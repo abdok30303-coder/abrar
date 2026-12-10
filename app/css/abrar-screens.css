@@ -132,13 +132,13 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-times__bar i { position: absolute; top: 0; right: 0; bottom: 0; background: #D4AF37; border-radius: 4px; }
 
 /* ---------- «حكمة اليوم» ---------- */
-.ah-wis { top: 604px; right: 80px; width: 1168px; height: 200px; padding: 20px 34px; display: flex; align-items: center; gap: 28px; }
+.ah-wis { top: 604px; right: 80px; width: 1168px; height: 200px; padding: 14px 34px; display: flex; align-items: center; gap: 28px; }
 .ah-wis__lab { flex: none; width: 200px; font-size: 28px; font-weight: 600; color: #C7CDD8; }
-.ah-wis__in { flex: 1 1 auto; min-width: 0; height: 160px; overflow: hidden; }
+.ah-wis__in { flex: 1 1 auto; min-width: 0; height: 172px; overflow: hidden; }
 /* no inner card: the verse sits on the card's own glass, not inside a second box */
 .ah-wis__in .sx-ev, .ah-wis__in .sx-ayah { width: 100%; background: none; border: 0; box-shadow: none; padding: 0; }
-.ah-wis__in .sx-ayah__t { font-size: 44px; line-height: 1.4; color: #FFFFFF; font-weight: 500; }
-.ah-wis__in .sx-ayah__s { font-size: 22px; font-weight: 600; line-height: 1.3; color: #C7CDD8; margin-top: 10px; }
+.ah-wis__in .sx-ayah__t { font-size: 40px; line-height: 1.34; color: #FFFFFF; font-weight: 500; }
+.ah-wis__in .sx-ayah__s { font-family: "Plex Arabic", "APL Tajawal", sans-serif; font-size: 24px; font-weight: 600; line-height: 1.3; color: #C7CDD8; margin-top: 10px; }
 .ah-wis.is-empty { display: none; }
 .ab-screen__inner.no-wis .ah-wis { display: none; }
 .ab-screen__inner.no-wis .ah-tasks { right: 80px; width: 1760px; }
@@ -177,10 +177,10 @@ body.has-abrar-home #skyB { opacity: 0; }
 /* review 3: label 22px, icon 40px, full contrast on the items that are not selected */
 .ah-nav__item {
     flex: 1 1 0; min-width: 0; height: 72px; border-radius: 16px;
-    display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 10px; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 8px; box-sizing: border-box;
     font-size: 24px; white-space: nowrap; flex: 1 1 0; min-width: 0; font-weight: 600; color: #FFFFFF;
 }
-.ah-nav__item svg { width: 34px; height: 34px; flex: none; }
+.ah-nav__item svg { width: 32px; height: 32px; flex: none; }
 .ah-nav__item span { flex: none; letter-spacing: 0; }
 /* review 2: the gold fill belongs to the active element only */
 .ah-nav__item.is-current { color: #1A1405; background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%); }

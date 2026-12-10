@@ -1817,7 +1817,7 @@ body.mihrab-active .home, body.mihrab-active .bg, body.mihrab-active .aplpage {
 
 /* ===== v7.2.0: interface font that REALLY changes (Settings > Appearance > Font). js/safe-mode.js adds body.font-ui + body.font-<name>
    (no font-ui = the old system font). One selector per rule, no :not(): Chromium 76 safe. The Mushaf text keeps its own Quran font. ===== */
-body.font-default, body.font-tajawal { --ui-font: "APL Tajawal", "SamsungOneArabic", "Noto Naskh Arabic", sans-serif; }
+body.font-default, body.font-tajawal { --ui-font: "Plex Arabic", "APL Tajawal", "SamsungOneArabic", "Noto Naskh Arabic", sans-serif; }
 body.font-cairo     { --ui-font: "APL Cairo", "APL Tajawal", "SamsungOneArabic", sans-serif; }
 body.font-almarai   { --ui-font: "APL Almarai", "APL Tajawal", "SamsungOneArabic", sans-serif; }
 body.font-plex      { --ui-font: "APL Plex Arabic", "APL Tajawal", "SamsungOneArabic", sans-serif; }

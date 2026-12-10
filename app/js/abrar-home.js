@@ -87,8 +87,8 @@
         { key: "adhkar", ar: "الأذكار", en: "Adhkar", icon: "adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
         { key: "tasbih", ar: "السبحة", en: "Tasbih", icon: "beads", run: function () { openTasbih(); } },
         { key: "radio", ar: "الراديو", en: "Radio", icon: "radio", run: function () { if (APL.prayerPage) APL.prayerPage.openStations(); } },
-        { key: "calc", ar: "حسابات", en: "Calculators", icon: "calc", run: function () { openCalculators(); } },
-        { key: "settings", ar: "إعدادات", en: "Settings", icon: "settings", run: function () { if (APL.settings) APL.settings.open(); } }
+        { key: "calc", ar: "الحسابات", en: "Calculators", icon: "calc", run: function () { openCalculators(); } },
+        { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.settings) APL.settings.open(); } }
     ];
 
     function openHadith() {
