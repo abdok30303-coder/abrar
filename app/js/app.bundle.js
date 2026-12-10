@@ -5631,8 +5631,7 @@ window.APL_LANG_FR = {
  "Page text; up and down to move between verses, OK for the tafsir, hold OK to start or stop the recitation, left for the next page, right for the menu": "Texte de la page ; haut et bas pour passer d'un verset à l'autre, OK pour le tafsir, maintenir OK pour lancer ou arrêter la récitation, gauche pour la page suivante, droite pour le menu",
  "Juz ": "Juz ",
  " verses": " versets",
- " · Page ": " · Page ",
- "▼ pick a verse · OK tafsir · hold OK recite · ◄ Next page · ▲ Previous page · ► Menu": "▼ choisir un verset · OK tafsir · maintenir OK réciter · ◄ Page suivante · ▲ Page précédente · ► Menu",
+ "OK tafsir · ◄ ► pages · Back": "OK tafsir · ◄ ► pages · Retour",
  "Bookmark added: ": "Signet ajouté : ",
  "Bookmark removed: ": "Signet supprimé : ",
  " bookmarked verses": " versets en signet",
@@ -21506,7 +21505,7 @@ window.APL_KEYS = {
             var c = el("div", "adhh-day" + (on ? " on" : "") + (x.total ? "" : " off"));
             var a1 = el("div", "adhh-dw"); a1.textContent = on ? (ar ? "النهاردة" : TX("Today")) : WK[x.d.getDay()];
             var a2 = el("div", "adhh-dn"); a2.textContent = dg(x.d.getDate());
-            var a3 = el("div", "adhh-dt"); a3.textContent = x.total ? dg(x.total) : "—";
+            var a3 = el("div", "adhh-dt"); a3.textContent = x.total ? dg(x.total) : "";   /* a day with nothing recorded shows no glyph: a dash read as a broken counter */
             c.appendChild(a1); c.appendChild(a2); c.appendChild(a3);
             c.title = x.date;
             wrap.appendChild(c);

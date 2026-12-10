@@ -364,7 +364,7 @@
             var c = el("div", "adhh-day" + (on ? " on" : "") + (x.total ? "" : " off"));
             var a1 = el("div", "adhh-dw"); a1.textContent = on ? (ar ? "النهاردة" : TX("Today")) : WK[x.d.getDay()];
             var a2 = el("div", "adhh-dn"); a2.textContent = dg(x.d.getDate());
-            var a3 = el("div", "adhh-dt"); a3.textContent = x.total ? dg(x.total) : "—";
+            var a3 = el("div", "adhh-dt"); a3.textContent = x.total ? dg(x.total) : "";   /* a day with nothing recorded shows no glyph: a dash read as a broken counter */
             c.appendChild(a1); c.appendChild(a2); c.appendChild(a3);
             c.title = x.date;
             wrap.appendChild(c);
