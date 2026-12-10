@@ -40398,7 +40398,20 @@ window.APL_DEVICES = [
     function parts() {
         var cc = APL.cityClock, out = { clock: "", date: "", hijri: "", city: "" };
         try { out.city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
-        try { if (cc && cc.now) { var n = cc.now(); out.clock = n.time || ""; out.date = n.date || ""; } } catch (e) {}
+        try { if (cc && cc.now) { var n = cc.now(); out.clock = n.time || n.t || ""; out.date = n.date || n.d || ""; } } catch (e) {}
+        /* the bar never asks a screen for its fields: if the clock module gives no date, the bar makes one */
+        if (!out.date) {
+            try {
+                if (APL.islamic && APL.islamic.gregorian) {
+                    var g = APL.islamic.gregorian(new Date());
+                    out.date = (g && g.date) || "";
+                }
+            } catch (e) {}
+        }
+        if (!out.date) {
+            var dd = new Date();
+            out.date = String(dd.getDate()) + "/" + String(dd.getMonth() + 1) + "/" + dd.getFullYear();
+        }
         if (!out.clock) {
             var d = new Date(), h = d.getHours(), m = d.getMinutes();
             var h12 = h % 12; if (!h12) h12 = 12;

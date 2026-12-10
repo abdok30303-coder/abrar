@@ -84,3 +84,10 @@
 }
 .abk__blklab { font-size: 24px; font-weight: 500; color: #C7CDD8; }
 .abk__blkval { font-size: 32px; font-weight: 700; color: #FFFFFF; margin-top: 6px; }
+
+/* one surface token, no gradient: the cards and the three lines under them are the same glass */
+.abk__card, .abk__blk {
+    background: #2A303D;                      /* the flat surface: the same pixels on every card */
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.abk__card::before, .abk__blk::before { display: none; }
