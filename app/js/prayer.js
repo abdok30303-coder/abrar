@@ -387,13 +387,22 @@
         function sin(x) { return Math.sin(x * R); }
         function cos(x) { return Math.cos(x * R); }
         function fix(x, a) { x = x - a * Math.floor(x / a); return x < 0 ? x + a : x; }
-        var d = (Date.UTC(+q[1], +q[2] - 1, +q[3], 12, 0, 0) - Date.UTC(2000, 0, 1, 12, 0, 0)) / 86400000;      // days since J2000.0 at 12:00 UT
-        var g = fix(357.529 + 0.98560028 * d, 360), qq = fix(280.459 + 0.98564736 * d, 360);
-        var L = fix(qq + 1.915 * sin(g) + 0.020 * sin(2 * g), 360), e = 23.439 - 0.00000036 * d;
-        var ra = fix(Math.atan2(cos(e) * sin(L), cos(L)) / R, 360) / 15;
-        var eqt = qq / 15 - ra, decl = Math.asin(sin(e) * sin(L)) / R;
-        eqt = eqt - 24 * Math.round(eqt / 24);
-        var noon = 12 - eqt - lon / 15 + tzHours(isoDay);   // local solar noon in the city's own time zone (v8.7.21)
+        /* v1.30: NOAA's full solar position (Meeus' series) instead of the old one-line approximation, so a day
+           worked out on the TV lands on the same minute AlAdhan gives online. The angles, the Asr rule, the
+           high-latitude rule and the Umm Al-Qura Isha minutes are unchanged; only the sun's declination and the
+           equation of time are the full NOAA ones. */
+        var jd = Date.UTC(+q[1], +q[2] - 1, +q[3], 0, 0, 0) / 86400000 + 2440587.5;    // Julian day at 0h UT
+        var T = (jd - 2451545 + 0.5) / 36525;                                            // Julian centuries at 0h UT
+        var L0 = fix(280.46646 + T * (36000.76983 + 0.0003032 * T), 360);                 // geometric mean longitude
+        var M = 357.52911 + T * (35999.05029 - 0.0001537 * T);                            // mean anomaly
+        var ecc = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);                     // eccentricity
+        var Cc = sin(M) * (1.914602 - T * (0.004817 + 0.000014 * T)) + sin(2 * M) * (0.019993 - 0.000101 * T) + sin(3 * M) * 0.000289;
+        var appLong = L0 + Cc - 0.00569 - 0.00478 * sin(125.04 - 1934.136 * T);           // apparent longitude
+        var obliq = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60 + 0.00256 * cos(125.04 - 1934.136 * T);
+        var decl = Math.asin(sin(obliq) * sin(appLong)) / R;                              // declination
+        var yy = Math.pow(Math.tan(obliq / 2 * R), 2);
+        var eqt = 4 * (yy * sin(2 * L0) - 2 * ecc * sin(M) + 4 * ecc * yy * sin(M) * cos(2 * L0) - 0.5 * yy * yy * sin(4 * L0) - 1.25 * ecc * ecc * sin(2 * M)) / R;   // equation of time, minutes
+        var noon = 12 - eqt / 60 - lon / 15 + tzHours(isoDay);   // local solar noon in the city's own time zone (v8.7.21)
         function span(angle) {                                                          // hours from noon to the sun at -angle (angle > 0 = below the horizon)
             var c = (-sin(angle) - sin(decl) * sin(lat)) / (cos(decl) * cos(lat));
             if (c < -1 || c > 1) return null;
@@ -973,6 +982,7 @@
         next: next,
         night: night,
         calibration: calib,
+        calcDay: calcDay,   // v1.30: exposed for the NOAA/local-maths test
         isCalc: function () { var d = days[todayKey()]; return !!(d && d.calc); },
         source: function () { var d = days[todayKey()], cb = calib(), c = city(); return { kind: !d ? "none" : (d.calc ? "calc" : "aladhan"), calibrated: !!(d && d.calc && cb && c && cb.city === c.key), n: cb ? cb.n : 0, adjusted: anyAdj() }; },   // v3.4.1
         _calcDay: calcDay,

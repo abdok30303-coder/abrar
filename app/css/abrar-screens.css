@@ -197,3 +197,6 @@ body.has-abrar-home #skyB { opacity: 0; }
     transform: scale(1.04);
     transition: transform 180ms cubic-bezier(.2, 0, .2, 1);
 }
+
+/* v1.30: the offline source note under the hero's counter — a quiet line, never gold */
+.ah-hero__calc { font-size: 22px; font-weight: 500; color: #C7CDD8; margin-top: 10px; }

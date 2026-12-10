@@ -264,6 +264,11 @@
         main.appendChild(line);
         refs.count = el("div", "ah-hero__count", m.next ? hms(m.left) : "--:--:--");
         main.appendChild(refs.count);
+        /* v1.30: when no month is saved and there is no network the times are worked out on the TV.
+           Say so, so a minute's difference from the online day reads as a source, not as an error. */
+        if (APL.prayer && APL.prayer.isCalc && APL.prayer.isCalc()) {
+            main.appendChild(el("div", "ah-hero__calc", L("مواقيت محسوبة محليًا", "Times calculated on this TV")));
+        }
 
         /* v1.14 §16.10: the hero's other half carries the window itself — its name above an 8px
            line, and how much of it has passed below. No dead space, no decoration. */

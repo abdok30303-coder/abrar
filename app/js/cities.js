@@ -50,7 +50,9 @@
 
     /* key, Arabic, English, latitude, longitude, country, IANA time zone */
     var WORLD = [
-        ["makkah",   "مكة المكرمة",   "Makkah",          21.3891,  39.8579, "SA", "Asia/Riyadh"],
+        /* v1.30: the Haram itself (21.4225N 39.8262E), not the point 4 km south-east of it: the old
+           coordinates put Makkah's sunset a minute early against Umm Al-Qura and AlAdhan alike. */
+        ["makkah",   "مكة المكرمة",   "Makkah",          21.4225,  39.8262, "SA", "Asia/Riyadh"],
         ["madinah",  "المدينة المنورة", "Madinah",        24.4686,  39.6142, "SA", "Asia/Riyadh"],
         ["riyadh",   "الرياض",        "Riyadh",          24.7136,  46.6753, "SA", "Asia/Riyadh"],
         ["jeddah",   "جدة",           "Jeddah",          21.4858,  39.1925, "SA", "Asia/Riyadh"],
