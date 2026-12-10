@@ -11897,7 +11897,7 @@ window.APL_CATALOG = [
             return node;
         } catch (e) { return null; }
     }
-    APL.homeStatus = { set: set, wideNode: wideNode, qaClock: qaClock, adopt: function () { if (box && box.classList.contains("statusx--wide")) { lastSig = null; paint(); } }, clear: function (id) { if (rows[id]) { delete rows[id]; paint(); } } };
+    APL.homeStatus = { set: set, wideNode: wideNode, qaClock: qaClock, hekamHtml: function () { try { return hekamHtml(); } catch (e) { return ""; } }, adopt: function () { if (box && box.classList.contains("statusx--wide")) { lastSig = null; paint(); } }, clear: function (id) { if (rows[id]) { delete rows[id]; paint(); } } };
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { build(); armHekamWidget(); });
     else { build(); armHekamWidget(); }
@@ -39776,6 +39776,7 @@ window.APL_DEVICES = [
         settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>',
         menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>',
         search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
+        beads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5" stroke-dasharray="2 3"/><circle cx="12" cy="12" r="2.4"/></svg>',
         star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.6l2.6 6.1 6.6.5-5 4.3 1.5 6.4-5.7-3.5-5.7 3.5 1.5-6.4-5-4.3 6.6-.5z"/></svg>',
         bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>'
     };
@@ -39785,6 +39786,7 @@ window.APL_DEVICES = [
         { key: "prayer", ar: "الصلاة", en: "Prayer", icon: "prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
         { key: "mushaf", ar: "المصحف", en: "Mushaf", icon: "mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
         { key: "hadith", ar: "الحديث", en: "Hadith", icon: "hadith", run: function () { openHadith(); } },
+        { key: "tasbih", ar: "السبحة", en: "Tasbih", icon: "beads", run: function () { openTasbih(); } },
         { key: "adhkar", ar: "الأذكار", en: "Adhkar", icon: "adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
         { key: "radio", ar: "الراديو", en: "Radio", icon: "radio", run: function () { if (APL.prayerPage) APL.prayerPage.openStations(); } },
         { key: "calc", ar: "الحسابات", en: "Calculators", icon: "calc", run: function () { openCalculators(); } },
@@ -39794,6 +39796,14 @@ window.APL_DEVICES = [
     function openHadith() {
         if (APL.hadithPage && APL.hadithPage.open) { APL.hadithPage.open(); return; }
         if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad();
+    }
+    function openTasbih() {
+        if (APL.tasbih) { APL.tasbih.open(); return; }
+        if (!APL.lazyLoad) return;
+        APL.lazyLoad("js/tasbih-engine.js", function (ok) {
+            if (!ok) return;
+            APL.lazyLoad("js/tasbih.js", function (ok2) { if (ok2 && APL.tasbih) APL.tasbih.open(); });
+        });
     }
     function openCalculators() {
         if (APL.calculators && APL.calculators.open) { APL.calculators.open(); return; }
@@ -39879,38 +39889,20 @@ window.APL_DEVICES = [
         return card;
     }
 
-    /* ---------- the five times ---------- */
-    function buildTimes() {
+    /* ---------- the wisdom strip ----------
+       The owner's call: the row of five times is gone and the launcher's wisdom widget
+       sits in its place, from the same source and with the same rotation. */
+    function buildWisdom() {
         var row = el("div", "ah-row ah-row--2");
-        refs.times = [];
-        var list = [];
-        try { list = (p() ? p().list() : []).filter(function (t) { return t.key !== "sunrise"; }); } catch (e) { list = []; }
-        var nx = p() ? p().next() : null;
-        if (!list.length) {
-            for (var k = 0; k < 5; k++) {
-                var sk = el("div", "ab-card ab-t ah-t");
-                row.appendChild(sk);
-            }
-            return row;
-        }
-        list.forEach(function (t) {
-            var isNext = !!(nx && nx.today && nx.key === t.key);
-            var card = el("div", "ab-card ah-t" + (isNext ? " is-next" : ""));
-            var top = el("div", "ah-t__top");
-            top.appendChild(el("div", "ah-t__name", t.name));
-            var nowMs = new global.Date().getTime();
-            var isPast = !!(t.at && t.at.getTime() < nowMs) && !isNext;
-            var chip = isNext ? el("span", "ab-chip ab-chip--gold", L("الآن", "Now"))
-                : isPast ? el("span", "ab-chip ab-chip--ok", "\u2713 " + L("أُدّيت", "Done"))
-                : el("span", "ab-chip ab-chip--off", L("قادمة", "Upcoming"));
-            top.appendChild(chip);
-            card.appendChild(top);
-            card.appendChild(el("div", "ah-t__time", hhmm(t.time)));
-            var run = function () { if (APL.prayerPage) APL.prayerPage.open(); };
-            card.addEventListener("click", run);
-            reg(card, run);
-            row.appendChild(card);
-        });
+        var card = el("div", "ab-card ah-hk");
+        var box = el("div", "ah-hk__in");
+        refs.hk = box;
+        try { if (APL.homeStatus && APL.homeStatus.hekamHtml) box.innerHTML = APL.homeStatus.hekamHtml() || ""; } catch (e) {}
+        card.appendChild(box);
+        var run = function () { if (APL.prayerPage && APL.prayerPage.openHekam) APL.prayerPage.openHekam(); };
+        card.addEventListener("click", run);
+        reg(card, run);
+        row.appendChild(card);
         return row;
     }
 
@@ -39959,7 +39951,7 @@ window.APL_DEVICES = [
         var row1 = el("div", "ah-row ah-row--1");
         row1.appendChild(buildPrayerWidget());
         inner.appendChild(row1);
-        inner.appendChild(buildTimes());
+        inner.appendChild(buildWisdom());
         inner.appendChild(buildShortcuts());
         buildNavBar();
         if (nav) {
@@ -39988,6 +39980,9 @@ window.APL_DEVICES = [
         if (refs.clock) refs.clock.textContent = clockText();
         if (refs.date) refs.date.textContent = dateText();
         if (refs.hijri) refs.hijri.textContent = hijriText();
+        if (refs.hk && APL.homeStatus && APL.homeStatus.hekamHtml) {
+            try { var hh = APL.homeStatus.hekamHtml() || ""; if (hh && hh !== refs.hk.innerHTML) refs.hk.innerHTML = hh; } catch (e) {}
+        }
         if (refs.pw && p() && p().widgetHtml) {
             try { var wh = p().widgetHtml({ variant: "home" }); if (wh) refs.pw.innerHTML = wh; } catch (e) {}
         }

@@ -1,0 +1,65 @@
+/* ============================================================
+   abrar-theme-layer.css — the identity layer from abrar-theme-layer.md v1.2.
+
+   This is NOT a layout. It only changes colour, type, glass, borders,
+   shadow, focus and motion on the launcher's own screens (Hadith, Adhkar,
+   Tasbih, Listen, Mihrab). No element moves, nothing is added or removed.
+   Loaded after every other stylesheet, so its tokens win.
+   ============================================================ */
+
+/* ---------- 1. the screen: one gradient, two glows ---------- */
+.aplpage, .rd-box, .tb-box, .hk-box {
+    background-image:
+        radial-gradient(circle 900px at 88% 6%, rgba(212, 175, 55, .14) 0%, rgba(212, 175, 55, 0) 65%),
+        radial-gradient(circle 1100px at 8% 96%, rgba(38, 90, 140, .18) 0%, rgba(38, 90, 140, 0) 70%),
+        linear-gradient(180deg, #0A1020 0%, #070B12 45%, #05070C 100%);
+    background-color: #05070C;
+}
+
+/* ---------- 3. type: Plex, and nothing under 22px ---------- */
+.aplpage, .aplpage *, .rd-box, .rd-box *, .tb-box, .tb-box *, .hk-box, .hk-box * {
+    font-family: "Plex Arabic", "APL Arabic", "Plex Sans", sans-serif;
+}
+.aplpage__title { font-size: 48px; font-weight: 700; line-height: 1.1; }
+.aplpage__sub { font-size: 24px; font-weight: 500; line-height: 1.45; color: #C7CDD8; }
+.aplpage__hint { font-size: 22px; color: #8E96A3; }
+
+/* ---------- 5. cards and rows on the glass tokens ---------- */
+.aplpage .aplx-card,
+.aplpage .aplx-row,
+.rd-box .aplx-card,
+.tb-box .aplx-card,
+.hk-box .aplx-card {
+    background: rgba(255, 255, 255, .07);
+    border: 1.5px solid rgba(255, 255, 255, .14);
+    border-radius: 32px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+}
+.aplpage .aplx-card__label { font-size: 22px; font-weight: 600; color: #8E96A3; letter-spacing: .3px; }
+.aplpage .aplx-card__value { font-size: 30px; font-weight: 600; color: #FFFFFF; }
+.aplpage .aplx-card__note { font-size: 24px; font-weight: 500; color: #8E96A3; }
+.aplx-badge { border-radius: 14px; height: 44px; font-size: 22px; font-weight: 600; }
+
+/* ---------- 6. focus: one ring, no scale on cards and rows ---------- */
+.aplpage .is-focused, .rd-box .is-focused, .tb-box .is-focused, .hk-box .is-focused,
+.aplpage .aplx-card.is-focused, .rd-box .aplx-card.is-focused {
+    outline: 4px solid #FFD95E;
+    outline-offset: 4px;
+    box-shadow: 0 0 0 10px rgba(255, 217, 94, .20);
+}
+/* small controls may grow; big cards and rows never do */
+.aplpage .aplx-badge.is-focused, .aplpage button.is-focused { transform: scale(1.04); }
+
+/* ---------- selected state: gold, one per screen ---------- */
+.aplpage .aplx-card.is-sel,
+.aplpage .is-sel {
+    background: rgba(212, 175, 55, .16);
+    border: 2px solid rgba(212, 175, 55, .55);
+}
+
+/* ---------- motion: transform and opacity only, 120-180ms ---------- */
+.aplpage .aplx-card, .rd-box .aplx-card, .tb-box .aplx-card, .hk-box .aplx-card,
+.aplpage .is-focused, .rd-box .is-focused, .tb-box .is-focused, .hk-box .is-focused {
+    transition: transform 140ms ease-out, opacity 140ms ease-out,
+                outline-color 140ms ease-out, box-shadow 140ms ease-out;
+}

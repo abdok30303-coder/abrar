@@ -175,3 +175,19 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ab-screen .ah-pw .pw__col.is-prev .pw__time { color: #C7CDD8; }
 .ab-screen .ah-pw .pw__nx, .ab-screen .ah-pw .pw__sn { color: #F2D67C; }
 .ab-screen .ah-pw .pw__left, .ab-screen .ah-pw .pw__nx { color: #F2D67C !important; }
+.ab-screen .ah-pw .pw__head .pw__left,
+.ab-screen .ah-pw .pw__head .pw__left * { color: #F2D67C !important; }
+/* the launcher's wisdom widget in row 2 (same markup, same source) */
+.ah-hk { box-sizing: border-box; padding: 22px 34px; display: flex; align-items: center; overflow: hidden; }
+.ah-hk__in { width: 100%; }
+.ah-hk__in * { font-family: "Plex Arabic", "APL Arabic", sans-serif !important; }
+.ah-hk__in .hk-txt, .ah-hk__in .hk-q, .ah-hk__in .hk-body { color: #FFFFFF; font-size: 26px; line-height: 1.5; }
+.ah-hk__in .hk-src, .ah-hk__in .hk-srcnote { color: #F2D67C; font-size: 22px; }
+/* nine nav items: 184 wide, the eight gaps share what is left of the 1760 bar */
+.ah-nav__item { width: 184px; }
+/* the wisdom text at TV size (its own markup: .sx-ev .sx-ayah__t + .sx-ayah__s) */
+.ah-hk__in .sx-ev, .ah-hk__in .sx-ayah { width: 100%; }
+.ah-hk__in .sx-ayah__t { font-size: 26px !important; line-height: 1.55 !important; color: #FFFFFF; font-weight: 500; }
+.ah-hk__in .sx-ayah__s { font-size: 22px !important; line-height: 1.4 !important; color: #F2D67C !important; margin-top: 10px; }
+.ab-screen .ah-pw .pw__head > span:nth-child(2),
+.ab-screen .ah-pw .pw__head > span:nth-child(2) * { color: #F2D67C !important; }
