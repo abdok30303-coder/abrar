@@ -40234,7 +40234,8 @@ window.APL_DEVICES = [
         var s = "";
         try { if (p() && p().hijri) s = p().hijri() || ""; } catch (e) { s = ""; }
         if (!s || APL.lang !== "ar") return s;
-        return arNum(s).replace(/\s*هـ\s*$/, "\u0647\u0640").replace(/\s*AH\s*$/i, "") + "\u0647\u0640";
+        /* «1 رجب 1448 هـ» -> «١ رجب ١٤٤٨هـ»: the suffix is normalised once, never doubled */
+        return arNum(String(s).replace(/\s*(هـ|AH)\s*$/i, "").replace(/\s+$/, "")) + "\u0647\u0640";
     }
     function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
 
