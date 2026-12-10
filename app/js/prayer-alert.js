@@ -1,0 +1,638 @@
+/* ============================================================
+   prayer-alert.js — spoken prayer alerts & task chimes via Vetro.
+
+   Routes alerts through Vetro's persistent GStreamer root daemon first
+   so alerts ALWAYS play reliably in both foreground and background
+   (pausing & resuming Quran Radio automatically). Falls back to HTML5
+   Audio + synthesized WebAudio chime on PC preview or when Vetro is
+   unreachable.
+   ============================================================ */
+(function (global) {
+    "use strict";
+    function TX(s) { return APL.tx ? APL.tx(s) : s; }   /* French: the English text is the key into lang-fr.js; missing = English */
+
+    var APL = global.APL, sys = APL && APL.sys;
+    if (!APL || !sys) return;
+
+    var FILES = {
+        fajr: "sounds/prayer/fajr.wav",
+        dhuhr: "sounds/prayer/dhuhr.wav",
+        asr: "sounds/prayer/asr.wav",
+        maghrib: "sounds/prayer/maghrib.wav",
+        isha: "sounds/prayer/isha.wav",
+        task: "sounds/task-alert.wav",
+        cannon: "sounds/ramadan-cannon.wav",
+        "ramadan-cannon": "sounds/ramadan-cannon.wav"
+    };
+    var el = null, playingKey = "", resumeTimer = null;
+    /* v8.9.136: a prayer alert does not bring back what it paused. The manager heard the Isha alert and then the
+       radio's own adhan (the station broadcasts it at the same minute), which sounds like takbeer right after the
+       alert. Only a non-prayer alert resumes now, and every alert records what was playing and what came back, for
+       Settings > Alert Readiness Check. */
+    var PRAYER_KEYS = { fajr: 1, dhuhr: 1, asr: 1, maghrib: 1, isha: 1, maghrib_ramadan: 1 };
+    function isPrayerAlert(key) { return !!PRAYER_KEYS[String(key || "")]; }
+    var wasPlaying = [];
+    function sourcesPlaying() {
+        var out = [];
+        try { if (APL.radio && APL.radio.isPlaying && APL.radio.isPlaying()) out.push("radio"); } catch (e1) {}
+        try { if (APL.audioPack && APL.audioPack.isPlaying && APL.audioPack.isPlaying()) out.push("recording"); } catch (e2) {}
+        try { if (APL.quranAudio && APL.quranAudio.isPlaying && APL.quranAudio.isPlaying()) out.push("quran"); } catch (e3) {}
+        return out;
+    }
+
+    function asset(p) { return p && global.APL_ASSET ? global.APL_ASSET(p) : p; }
+    function volume() {
+        var v = parseFloat(sys.pref("prayerAlertVolume"));
+        return (v >= 0 && v <= 1) ? v : 0.92;
+    }
+
+    function audio() {
+        if (el) return el;
+        el = document.createElement("audio");
+        el.preload = "auto";
+        el.addEventListener("ended", finish);
+        el.addEventListener("error", function () { beep(); finish(true); });   /* v8.9.136: the sound never played, so the paused sources come back */
+        document.body.appendChild(el);
+        return el;
+    }
+
+    function beep() {
+        try {
+            var AC = global.AudioContext || global.webkitAudioContext;
+            if (!AC) return;
+            var ctx = new AC();
+            [0, 0.28, 0.56].forEach(function (t, i) {
+                var o = ctx.createOscillator(), g = ctx.createGain();
+                o.type = "sine";
+                o.frequency.value = [523.25, 659.25, 880][i] || 880;
+                g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+                g.gain.exponentialRampToValueAtTime(0.25 * volume(), ctx.currentTime + t + 0.04);
+                g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.36);
+                o.connect(g); g.connect(ctx.destination);
+                o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.4);
+            });
+            setTimeout(function () { try { ctx.close(); } catch (e) {} }, 1400);
+        } catch (e) {}
+    }
+
+    function finish(force) {   /* v8.9.136: force = the alert never played (daemon failed), so the paused sources come back whatever the key is */
+        var ended = playingKey;                 /* v8.9.136: what just ended decides the resume and the diagnostic line */
+        clearTimeout(resumeTimer);
+        resumeTimer = null;
+        playingKey = "";
+        var resumed = [];
+        if (force || !isPrayerAlert(ended)) {
+            if (APL.radio && APL.radio.resumeAfterAlert) {
+                resumed.push("radio");
+                APL.radio.resumeAfterAlert().then(function (r) {
+                    if (r && APL.toast) APL.toast(APL.t("Radio resumed"), true);
+                });
+            }
+            /* v1.2.116: Surat Al-Kahf / the Eid takbeer (js/audio-pack.js) are paused and resumed like the radio */
+            if (APL.audioPack && APL.audioPack.resumeAfterAlert) {
+                resumed.push("recording");
+                APL.audioPack.resumeAfterAlert().then(function (r) {
+                    if (r && APL.toast) APL.toast(APL.t("Recording resumed"), true);
+                });
+            }
+            if (APL.quranAudio && APL.quranAudio.resumeAfterAlert) {
+                resumed.push("quran");
+                APL.quranAudio.resumeAfterAlert().then(function (r) {
+                    if (r && APL.toast) APL.toast(APL.lang === "ar" ? "تم استئناف تلاوة القرآن" : TX("Quran audio resumed"), true);
+                });
+            }
+        }
+        /* the line Settings > Alert Readiness Check shows: which alert, what it paused, what came back after it */
+        diag({ lastAlert: { key: ended || "", at: Date.now(), wasPlaying: wasPlaying, resumed: resumed } });
+        wasPlaying = [];
+        /* v8.9.125: the adhan of an alarm launch ended: close the small card now, which also takes the TV back to
+           the screen that was there before the alarm. The flag is cleared so a later alert cannot close a card twice. */
+        if (alarmLaunchKey) {
+            alarmLaunchKey = "";
+            try { if (APL.adhanScreen && APL.adhanScreen.done) APL.adhanScreen.done("audio-end"); } catch (e5) {}
+        }
+    }
+    function pauseAudioPack() {
+        var pPack = (!APL.audioPack || !APL.audioPack.isPlaying || !APL.audioPack.isPlaying())
+            ? Promise.resolve(false)
+            : APL.audioPack.pauseForAlert().then(function (p) { return !!p; }, function () { return false; });
+        return pPack.then(function (apPaused) {
+            if (APL.quranAudio && APL.quranAudio.isPlaying && APL.quranAudio.isPlaying()) {
+                return APL.quranAudio.pauseForAlert().then(function (qaPaused) {
+                    if (qaPaused && APL.toast) APL.toast(APL.lang === "ar" ? "تم إيقاف تلاوة القرآن مؤقتاً" : TX("Quran audio paused"), true);
+                    return apPaused || qaPaused;
+                }, function () { return apPaused; });
+            }
+            return apPaused;
+        });
+    }
+
+    function playHtml(key) {
+        if (key === "maghrib_ramadan") {
+            var cannonSrc = asset("sounds/ramadan-cannon.wav");
+            var adhanSrc = asset(FILES.maghrib);
+            var startSeq = function () {
+                var a = audio();
+                a.volume = volume();
+                playingKey = "maghrib_ramadan";
+                a.src = cannonSrc;
+                var onCannonEnd = function () {
+                    a.removeEventListener("ended", onCannonEnd);
+                    a.src = adhanSrc;
+                    a.addEventListener("ended", finish);
+                    a.play().catch(function () { beep(); finish(true); });   /* v8.9.136: same: no adhan played, give the sources back */
+                };
+                a.removeEventListener("ended", finish);
+                a.addEventListener("ended", onCannonEnd);
+                a.play().catch(function () {
+                    a.removeEventListener("ended", onCannonEnd);   /* v8.9.97: else the adhan starts a second time when it ends */
+                    a.src = adhanSrc;
+                    a.addEventListener("ended", finish);
+                    a.play().catch(function () { beep(); finish(true); });   /* v8.9.136: same: no adhan played, give the sources back */
+                });
+                clearTimeout(resumeTimer);
+                resumeTimer = setTimeout(finish, 26000);
+            };
+            pauseAudioPack().then(function (apPaused) {
+                if (APL.radio && APL.radio.pauseForAlert && APL.radio.isPlaying()) {
+                    APL.radio.pauseForAlert().then(function (paused) {
+                        if (paused && APL.toast) APL.toast(APL.t("Quran Radio paused"), true);
+                        setTimeout(startSeq, paused || apPaused ? 600 : 0);
+                    }, startSeq);
+                } else {
+                    if (apPaused) setTimeout(startSeq, 600); else startSeq();
+                }
+            });
+            return;
+        }
+        var src = asset(FILES[key] || FILES.isha);
+        var start = function () {
+            var a = audio();
+            a.volume = volume();
+            playingKey = key;
+            try {
+                a.src = src;
+                var p = a.play();
+                if (p && p.catch) p.catch(function () { beep(); finish(true); });   /* v8.9.136: the alert never played */
+            } catch (e) { beep(); finish(true); return; }   /* v8.9.136: the alert never played */
+            clearTimeout(resumeTimer);
+            resumeTimer = setTimeout(finish, 20000);
+        };
+        pauseAudioPack().then(function (apPaused) {
+            if (APL.radio && APL.radio.pauseForAlert && APL.radio.isPlaying()) {
+                APL.radio.pauseForAlert().then(function (paused) {
+                    if (paused && APL.toast) APL.toast(APL.t("Quran Radio paused"), true);
+                    setTimeout(start, paused || apPaused ? 600 : 0);
+                }, start);
+            } else {
+                if (apPaused) setTimeout(start, 600); else start();
+            }
+        });
+    }
+
+    /* v1.2.35: the root daemon plays the alert over the launcher's own AVPlay radio, which it
+       cannot pause. So the launcher pauses the radio itself and resumes it after a FIXED delay
+       (the daemon's PCM chime is about 1.5 s + its 4 s hold; the MP3 fallback is up to 5.7 s).
+       Change DAEMON_ALERT_MS if the alert on the TV turns out shorter or longer. Untested on TV. */
+    var DAEMON_ALERT_MS = 10000, daemonResume = null;
+    function cancelDaemonResume() { clearTimeout(daemonResume); daemonResume = null; }
+    function pauseRadioFirst(pauseRad) {
+        return (pauseRad ? pauseAudioPack() : Promise.resolve(false)).then(function (apPaused) {
+            if (!pauseRad || !APL.radio || !APL.radio.isPlaying || !APL.radio.isPlaying() || !APL.radio.pauseForAlert) {
+                return apPaused;
+            }
+            return APL.radio.pauseForAlert().then(function (paused) {
+                if (paused && APL.toast) APL.toast(APL.t("Quran Radio paused"), true);
+                return paused || apPaused;
+            }, function () { return apPaused; });
+        });
+    }
+    function scheduleDaemonResume(customMs) {
+        cancelDaemonResume();
+        daemonResume = setTimeout(function () { daemonResume = null; finish(); }, customMs || DAEMON_ALERT_MS);
+    }
+
+    /* v8.9.100: an alert that fires while the launcher is behind another app cannot come out of the WebView.
+       The TV gives the sound to the app in front, and system.js suspends our AudioContext the moment the page
+       is hidden, so playHtml() only looks like it played and the alert was lost. In the background the alert
+       goes through the root daemon or it does not play at all: one more install/availability attempt, then the
+       reason is recorded (Settings > Error Log) instead of falling back to an element nobody can hear. */
+    function hiddenNow() { try { return !!(global.document && global.document.hidden); } catch (e) { return false; } }
+    function bgWhy() {
+        try { var st = APL.bgAudio && APL.bgAudio.state && APL.bgAudio.state(); return (st && st.why) || "vetro unreachable"; } catch (e) { return "vetro unreachable"; }
+    }
+    function bgFailed(key) {
+        var rec = { at: Date.now(), key: key, why: bgWhy() };
+        try { APL.prayerAlert.bgFailure = rec; } catch (e) {}
+        try { if (global.APL_ERRLOG && global.APL_ERRLOG.push) global.APL_ERRLOG.push("alert", "no background audio route: " + rec.why, "prayer-alert.js"); } catch (e2) {}
+    }
+    /* install() starts the bridge and re-deposits the daemon, so it is the one repair worth trying before giving up */
+    function daemonReadyAgain() {
+        if (!APL.bgAudio || !APL.bgAudio.install) return Promise.resolve(false);
+        return Promise.resolve(APL.bgAudio.install()).then(function () { return APL.bgAudio.available(); }, function () { return false; });
+    }
+
+    function play(key) {
+        var rawKey = key;
+        var validKey = (rawKey === "maghrib_ramadan") ? "maghrib_ramadan" : (FILES[key] ? key : "isha");
+        wasPlaying = sourcesPlaying();   /* v8.9.136: recorded before anything is paused, for the diagnostic line */
+        var pauseRad = sys.pref("radioDuringAlert") !== false;
+        var isMagRam = (validKey === "maghrib_ramadan");
+        var resumeHold = isMagRam ? 22000 : DAEMON_ALERT_MS;
+        var hidden = hiddenNow();
+
+        /* failure before anything was paused: hidden = record why and stop, visible = HTML fallback as before */
+        function htmlOrNothing() {
+            if (hidden) { bgFailed(validKey); return; }
+            playHtml(validKey);
+        }
+        /* failure AFTER the radio / recitation was paused: give them back, or they stay silent with no alert */
+        function failedAfterPause(paused) {
+            cancelDaemonResume();
+            if (hidden) { bgFailed(validKey); if (paused) finish(true); return; }
+            playHtml(validKey);   /* pauses again if needed and calls finish() itself */
+        }
+
+        if (APL.bgAudio && APL.bgAudio.playAlert) {
+            var chain, attempted = false;
+            try { chain = APL.bgAudio.available(); } catch (e0) { chain = Promise.resolve(false); }
+            chain.then(function (ok) {
+                if (ok) return true;
+                return hidden ? daemonReadyAgain() : false;
+            }, function () {
+                return hidden ? daemonReadyAgain() : false;
+            }).then(function (ok) {
+                if (!ok) { htmlOrNothing(); return; }
+                return pauseRadioFirst(pauseRad).then(function (paused) {
+                    playingKey = validKey;
+                    clearTimeout(resumeTimer);
+                    resumeTimer = setTimeout(function () { playingKey = ""; }, isMagRam ? 24000 : 12000);
+                    var started;
+                    attempted = true;
+                    try { started = Promise.resolve(APL.bgAudio.playAlert(validKey, volume(), pauseRad)); } catch (e1) { started = Promise.reject(e1); }
+                    return started.then(function (st) {
+                        if (!st) failedAfterPause(paused);
+                        else if (paused) scheduleDaemonResume(resumeHold);
+                    }, function () { failedAfterPause(paused); });
+                });
+            }).then(null, function () { if (!attempted) htmlOrNothing(); });   /* once the daemon was asked, never add HTML on top (double sound) */
+            return;
+        }
+        htmlOrNothing();
+    }
+
+    /* ============================================================
+       v8.9.121: the prayer alert with another app (or an HDMI input) in front, WITHOUT root.
+       A Tizen alarm starts the launcher at the prayer time; the launcher is then the app in front, so its own audio is
+       heard, and it plays the azan on the way in. Nothing here is required: no alarm API, a refused privilege or a
+       missing app id all end in a quiet 0, and the old paths (the in-app timer, and the root daemon when there is one)
+       carry on exactly as before.
+       ============================================================ */
+    var ALARM_KEY = "apl.alarmIds", ALERT_PARAM = "apl_alert";
+    /* v8.9.125: set while the adhan playing belongs to an alarm launch, so the small adhan card is closed the
+       moment that sound ends (js/adhan-screen.js). Empty on every other path. */
+    var alarmLaunchKey = "";
+    function TZ(name) { try { return global.tizen && global.tizen[name] ? global.tizen[name] : null; } catch (e) { return null; } }
+    function appId() { try { return global.tizen.application.getCurrentApplication().appInfo.id; } catch (e) { return null; } }
+    /* v8.9.127: the stored list holds {id, at, key} so a re-sync can keep the alarms that are already right instead of
+       clearing everything first. Older builds stored bare ids, so both shapes are read. */
+    function alarmList() {
+        var a;
+        try { a = JSON.parse(global.localStorage.getItem(ALARM_KEY) || "[]"); } catch (e) { return []; }
+        if (!Array.isArray(a)) return [];
+        var out = [];
+        a.forEach(function (e) {
+            if (!e) return;
+            if (typeof e === "string") { out.push({ id: e, at: 0, key: "" }); return; }
+            if (e.id) out.push({ id: String(e.id), at: Number(e.at) || 0, key: String(e.key || "") });
+        });
+        return out;
+    }
+    function clearAlarms() {
+        var A = TZ("alarm"), n = 0;
+        if (!A || typeof A.remove !== "function") { try { global.localStorage.removeItem(ALARM_KEY); } catch (e0) {} return 0; }
+        alarmList().forEach(function (e) { try { A.remove(e.id); n++; } catch (e) {} });
+        try { global.localStorage.removeItem(ALARM_KEY); } catch (e2) {}
+        return n;
+    }
+    /* One alarm per prayer still ahead today, each carrying the prayer's name into the launch. */
+    function alarmSync() {
+        if (alertsOff()) { clearAlarms(); diag({ route: "off" }); return Promise.resolve(0); }
+        return daemonRoute().then(function (rooted) {
+            if (rooted) {
+                /* the daemon already holds the times: drop any alarm left from a root-less period and register none,
+                   so the TV never opens the launcher at the prayer time */
+                var cleared = clearAlarms();
+                diag({ route: "daemon", daemonAt: Date.now(), cleared: cleared });
+                return 0;
+            }
+            return alarmSyncSystem();
+        });
+    }
+    var ALARM_DAYS = 7;
+    /* v8.9.127: registering a week is only useful if a failure never takes the working alarms with it. So the old
+       list is read first, an alarm that is already right for the same prayer and minute is kept as it is, new ones are
+       added one by one, and only when something is actually in place does the rest of the old list get removed. If the
+       times are not ready, or every add fails, the old alarms are left exactly where they are. */
+    function alarmSyncSystem() {
+        var A = TZ("alarm"), made = [], kept = 0, failed = 0;
+        if (!A || typeof A.add !== "function" || !global.tizen.AlarmAbsolute ||
+            !global.tizen.ApplicationControl || !global.tizen.ApplicationControlData) {
+            diag({ route: "alarm", skipped: "no alarm api", count: alarmList().length });
+            return Promise.resolve(0);
+        }
+        var id = appId();
+        if (!id) {
+            diag({ route: "alarm", skipped: "no app id", count: alarmList().length });
+            return Promise.resolve(0);
+        }
+        var now = Date.now(), L = [];
+        /* a whole week ahead, offline: APL.prayer.upcoming() reads the saved month or the local calculation, never the
+           network. A build without upcoming() falls back to the today-only list. */
+        try {
+            if (APL.prayer && typeof APL.prayer.upcoming === "function") L = APL.prayer.upcoming(ALARM_DAYS) || [];
+            else if (APL.prayer && typeof APL.prayer.list === "function") L = APL.prayer.list() || [];
+        } catch (e) { L = []; }
+        var old = alarmList();
+        /* the times are not ready yet (a cold start before the schedule loads): keep what is already registered */
+        if (!L.length) {
+            diag({ route: "alarm", synced: Date.now(), count: old.length, skipped: "no times", days: ALARM_DAYS, listLen: 0 });
+            return Promise.resolve(0);
+        }
+        var used = {}, next = [];
+        function alreadyThere(key, at) {
+            for (var i = 0; i < old.length; i++) {
+                var e = old[i];
+                if (used[e.id] || !e.at) continue;
+                if (e.key === key && Math.abs(e.at - at) <= 60000) return e;
+            }
+            return null;
+        }
+        L.forEach(function (t) {
+            if (!t || !t.at || t.key === "sunrise" || !FILES[t.key]) return;
+            var at = t.at.getTime ? t.at.getTime() : Number(t.at);
+            if (!at || at < now + 30000) return;
+            var same = alreadyThere(t.key, at);
+            if (same) { used[same.id] = 1; kept++; next.push(same); return; }   /* already right: leave it alone */
+            try {
+                var data = [new global.tizen.ApplicationControlData(ALERT_PARAM, [t.key])];
+                var ac = new global.tizen.ApplicationControl("http://tizen.org/appcontrol/operation/default", null, null, null, data);
+                var aid = A.add(new global.tizen.AlarmAbsolute(new Date(at)), id, ac);
+                if (!aid) throw new Error("no alarm id");
+                next.push({ id: String(aid), at: at, key: t.key });
+                made.push(aid);
+            } catch (e2) { failed++; lastAlarmError = (e2 && e2.message) || "add failed"; }
+        });
+        /* nothing in place at all: the old alarms stay exactly as they are */
+        if (!next.length) {
+            diag({ route: "alarm", synced: Date.now(), count: old.length, added: 0, kept: 0, failed: failed, error: lastAlarmError || "" });
+            return Promise.resolve(0);
+        }
+        /* only now drop what is no longer part of the plan, and only when the whole sync went through: after a partial
+           failure every alarm that was already there is kept as well, so nothing is ever lost to a bad run */
+        if (failed) {
+            old.forEach(function (e) { if (!used[e.id]) next.push(e); });
+        } else {
+            old.forEach(function (e) { if (!used[e.id]) { try { A.remove(e.id); } catch (e3) {} } });
+        }
+        try { global.localStorage.setItem(ALARM_KEY, JSON.stringify(next)); } catch (e4) {}
+        diag({ route: "alarm", synced: Date.now(), count: next.length, added: made.length, kept: kept, failed: failed,
+               days: ALARM_DAYS, listLen: L.length, error: lastAlarmError || "" });
+        return Promise.resolve(next.length);
+    }
+    var lastAlarmError = "", lastAlarmAt = 0;
+    function alertsOff() { try { return !!(sys && sys.pref && sys.pref("prayerAlerts") === false); } catch (e) { return false; } }
+
+    /* v8.9.124: which route carries the prayer alert.
+       Root daemon reachable AND holding a fresh prayer schedule: the daemon plays the prayer itself in the background
+       (js/prayer.js pushes 30 days of times on every sync), so NO system alarm is registered and the launcher is never
+       pulled to the front. No root, or a schedule the daemon never received: the v8.9.121 system alarm starts the
+       launcher at the prayer time and the launcher plays the adhan. The route is decided the same way everywhere, and
+       written to apl.alarmDiag so Settings > Alert Readiness Check can say which one is in use. */
+    var SCHED_KEY = "apl.daemonScheduleAt", SCHED_FRESH_MS = 36 * 3600000, ROUTE_MS = 60000;
+    var routeCache = { at: 0, root: false };
+    function daemonScheduleFresh() {
+        var t = 0;
+        try { t = Number(global.localStorage.getItem(SCHED_KEY) || 0); } catch (e) { return false; }
+        return t > 0 && (Date.now() - t) < SCHED_FRESH_MS;
+    }
+    /* One Vetro round trip per minute at most: the retry ladder and every visibility change ask the same question. */
+    function daemonRoute() {
+        if (!APL.bgAudio || !APL.bgAudio.available) { routeCache = { at: Date.now(), root: false }; return Promise.resolve(false); }
+        if (routeCache.at && Date.now() - routeCache.at < ROUTE_MS) return Promise.resolve(routeCache.root);
+        var p;
+        try { p = Promise.resolve(APL.bgAudio.available()); } catch (e) { p = Promise.resolve(false); }
+        return p.then(function (ok) {
+            routeCache = { at: Date.now(), root: !!ok && daemonScheduleFresh() };
+            return routeCache.root;
+        }, function () { routeCache = { at: Date.now(), root: false }; return false; });
+    }
+    /* "fajr@2026-12-05_12:46" is the daemon's last-fired stamp: is it this prayer, close to this time? */
+    function daemonPlayed(stamp, key, at) {
+        var m = /^([a-z_]+)@(\d{4})-(\d{2})-(\d{2})_(\d{2}):(\d{2})$/.exec(String(stamp || ""));
+        if (!m || (m[1] !== key && m[1].indexOf(key + "_") !== 0)) return false;
+        var t = new Date(+m[2], +m[3] - 1, +m[4], +m[5], +m[6], 0, 0).getTime();
+        return Math.abs(t - at) <= 15 * 60000;
+    }
+    function routeName() { return !routeCache.at ? "unknown" : (routeCache.root ? "daemon" : "alarm"); }
+    /* Settings asks this before showing the readiness lines, so the answer is measured now and not from a cold cache. */
+    function routeCheck() {
+        return daemonRoute().then(function (rooted) {
+            diag({ route: rooted ? "daemon" : "alarm", routeAt: Date.now(), scheduleAt: Number(global.localStorage.getItem(SCHED_KEY) || 0) });
+            return rooted ? "daemon" : "alarm";
+        }, function () { return "alarm"; });
+    }
+    /* v8.9.122: what this TV can do with the alarm path, so a silent failure is never silent again. */
+    function alarmState() {
+        var A = TZ("alarm"), d = diag();
+        return { api: !!A, absolute: !!(global.tizen && global.tizen.AlarmAbsolute), control: !!(global.tizen && global.tizen.ApplicationControl),
+                 app: appId() || "", scheduled: alarmList().length, lastError: lastAlarmError, at: lastAlarmAt,
+                 off: alertsOff(), route: routeName(), routeAt: routeCache.at, scheduleAt: Number(global.localStorage.getItem(SCHED_KEY) || 0),
+                 last: (d && d.lastAlert) || null };   /* v8.9.136: the last alert, what was playing, what resumed */
+    }
+    /* A real system alarm a minute from now: the only way to prove on a TV that the path fires without waiting for a prayer. */
+    function alarmTest(seconds) {
+        var A = TZ("alarm"), id = appId();
+        var secs = Math.max(10, Math.min(120, Math.floor(Number(seconds) || 60)));
+        if (!A || !global.tizen.AlarmAbsolute || !global.tizen.ApplicationControl || !id) {
+            lastAlarmError = !A ? "no alarm api" : (!id ? "no app id" : "no alarm classes");
+            return Promise.resolve({ ok: false, why: lastAlarmError });
+        }
+        try {
+            var at = new Date(Date.now() + secs * 1000);
+            var data = [new global.tizen.ApplicationControlData(ALERT_PARAM, ["fajr"])];
+            var ac = new global.tizen.ApplicationControl("http://tizen.org/appcontrol/operation/default", null, null, null, data);
+            var aid = A.add(new global.tizen.AlarmAbsolute(at), id, ac);
+            lastAlarmError = ""; lastAlarmAt = Date.now();
+            return Promise.resolve({ ok: true, id: aid, at: at.getTime() });
+        } catch (e) {
+            lastAlarmError = (e && e.message) || "add failed";
+            return Promise.resolve({ ok: false, why: lastAlarmError });
+        }
+    }
+    var DIAG_KEY = "apl.alarmDiag";
+    function diag(patch) {
+        var d = {};
+        try { d = JSON.parse(global.localStorage.getItem(DIAG_KEY) || "{}") || {}; } catch (e) { d = {}; }
+        if (patch) {
+            for (var k in patch) if (patch.hasOwnProperty(k)) d[k] = patch[k];
+            try { global.localStorage.setItem(DIAG_KEY, JSON.stringify(d)); } catch (e2) {}
+        }
+        return d;
+    }
+    /* Do the alarms this app registered still exist in the system? This is what tells whether the TV drops them. */
+    function alarmCheck() {
+        var A = TZ("alarm"), ids = alarmList(), alive = 0, why = "";
+        if (!A) return Promise.resolve({ registered: ids.length, alive: 0, why: "no alarm api" });
+        ids.forEach(function (e) {
+            try {
+                if (typeof A.getRemainingSeconds === "function") { A.getRemainingSeconds(e.id); alive++; }
+                else alive++;
+            } catch (e) { why = (e && e.message) || "missing"; }
+        });
+        return Promise.resolve({ registered: ids.length, alive: alive, why: why });
+    }
+    var LAST_KEY = "apl.lastAlert";
+    function lastAlert() { try { return JSON.parse(global.localStorage.getItem(LAST_KEY) || "null"); } catch (e) { return null; } }
+    function markAlert(key) { try { global.localStorage.setItem(LAST_KEY, JSON.stringify({ key: key, at: Date.now() })); } catch (e) {} }
+    /* Tizen does not wake an app that is already running for an alarm, so a prayer that came in while the launcher was
+       behind another app is played the moment the launcher is in front again, if it is still close to the prayer time. */
+    function catchUp(minutes) {
+        /* always a promise: the answer may need one Vetro round trip (what the daemon last played) */
+        return Promise.resolve().then(function () { return catchUpNow(minutes); });
+    }
+    function catchUpNow(minutes) {
+        if (alertsOff()) return "";
+        var win = (Number(minutes) || 8) * 60000, now = Date.now(), L = [];
+        try { L = (APL.prayer && APL.prayer.list) ? (APL.prayer.list() || []) : []; } catch (e) { return ""; }
+        var best = null;
+        L.forEach(function (t) {
+            if (!t || !t.at || t.key === "sunrise" || !FILES[t.key]) return;
+            var at = t.at.getTime ? t.at.getTime() : Number(t.at);
+            if (!at || at > now || now - at > win) return;
+            if (!best || at > best.at) best = { key: t.key, at: at };
+        });
+        if (!best) return "";
+        var la = lastAlert();
+        if (la && la.key === best.key && la.at >= best.at) return "";
+        var fire = function (daemonStamp) {
+            if (daemonPlayed(daemonStamp, best.key, best.at)) {
+                /* the root daemon already played this prayer in the background: never play it a second time in the app */
+                markAlert(best.key);
+                diag({ catchUpSkipped: best.key, daemon: String(daemonStamp || "").slice(0, 40) });
+                return "";
+            }
+            markAlert(best.key);
+            try { play(best.key); } catch (e3) {}
+            return best.key;
+        };
+        return daemonRoute().then(function (rooted) {
+            if (!rooted || !APL.bgAudio || !APL.bgAudio.lastFired) return fire("");
+            try {
+                return Promise.resolve(APL.bgAudio.lastFired()).then(function (lf) { return fire(lf && lf.prayer); },
+                                                                  function () { return fire(""); });
+            } catch (e4) { return fire(""); }
+        }, function () { return fire(""); });
+    }
+    /* Which prayer the launcher was started for (an alarm), or "" for a normal start. */
+    function alertFromLaunch() {
+        try {
+            var app = global.tizen && global.tizen.application ? global.tizen.application.getCurrentApplication() : null;
+            var ctl = app && app.getRequestedAppControl ? app.getRequestedAppControl() : null;
+            var data = ctl && ctl.appControl ? ctl.appControl.data : null;
+            for (var i = 0; data && i < data.length; i++) {
+                if (data[i] && data[i].key === ALERT_PARAM) {
+                    var v = data[i].value;
+                    return String((v && v[0]) || "");
+                }
+            }
+        } catch (e) {}
+        try { var m = /[?&]apl_alert=([a-z_]+)/.exec(String(global.location && global.location.search || "")); if (m) return m[1]; } catch (e2) {}
+        return "";
+    }
+    /* The screen must be on and the TV must not be muted, or the azan plays to nobody. The mute is put back after. */
+    function alarmAudible() {
+        try { var P = TZ("power"); if (P && P.request) P.request("SCREEN_NORMAL"); } catch (e) {}
+        var AC = TZ("tvaudiocontrol"), was = false;
+        if (!AC || !AC.getMute || !AC.setMute) return function () {};
+        try { was = !!AC.getMute(); } catch (e2) { return function () {}; }
+        if (!was) return function () {};
+        try { AC.setMute(false); } catch (e3) { return function () {}; }
+        return function () { try { AC.setMute(true); } catch (e4) {} };
+    }
+    function alarmPlay() {
+        if (alertsOff()) return "";
+        var key = alertFromLaunch();
+        if (!key) return "";
+        diag({ launch: key, launchAt: Date.now() });
+        var restore = alarmAudible();
+        setTimeout(restore, 20000);
+        /* v8.9.125: an alarm launch opens the small adhan card instead of the Home screen. It is one DOM node with an
+           inline star, no library and no image, and the sound starts on the very next line; the card is closed by
+           finish() the moment the adhan ends, so the TV returns to the screen that was there before the alarm. */
+        alarmLaunchKey = key;
+        /* the sound is asked for first and the screen is painted after it, so nothing waits on the layout */
+        try { play(FILES[key] ? key : "isha"); } catch (e) {}
+        try {
+            if (APL.adhanScreen && APL.adhanScreen.show) {
+                APL.adhanScreen.show({ key: key, holdMs: key === "maghrib_ramadan" ? 26000 : 22000 });
+            }
+        } catch (e0) {}
+        return key;
+    }
+    if (global.document) {
+        var armOnce = false;
+        function arm() {
+            if (armOnce) return;
+            armOnce = true;
+            /* v8.9.125: an alarm launch shows the card and starts the adhan first, before anything else boots */
+            try { alarmPlay(); } catch (e) {}
+            /* v8.9.126: and the week is re-registered every six hours, so a launcher left open for days keeps a full
+               week of alarms ahead of it without anyone touching anything */
+            try { setInterval(function () { try { alarmSync(); } catch (e3) {} }, 6 * 3600 * 1000); } catch (e1) {}
+            /* the prayer times load late on a cold start, so the sync repeats until it registers at least one alarm */
+            [2500, 12000, 30000, 60000, 120000].forEach(function (ms) {
+                setTimeout(function () {
+                    try {
+                        alarmSync().then(function (n) {
+                            if (n > 0) diag({ firstOkAt: ms });
+                        }, function () {});
+                    } catch (e2) {}
+                }, ms);
+            });
+        }
+        try {
+            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", arm);
+            else arm();
+        } catch (e0) { arm(); }
+        /* the user comes back from another app: re-arm for the rest of the day (a no-op when it is already armed) */
+        try { if (global.document && typeof document.addEventListener === "function") document.addEventListener("visibilitychange", function () {
+            if (document.hidden) return;
+            try { alarmSync(); } catch (e) {}
+            try { catchUp(8); } catch (e2) {}
+        }); } catch (e1) {}
+    }
+    /* v8.9.121: end of the alarm path */
+
+    APL.prayerAlert = {
+        play: play,
+        test: function (key) { play(key || "isha"); },
+        /* v8.7.35: the Background Test. The TV's root daemon waits and plays, so it works with another app in front. */
+        testLater: function (key, seconds) {
+            var k = FILES[key] ? key : "dhuhr";
+            if (!APL.bgAudio || !APL.bgAudio.playAlertIn) return Promise.resolve(false);
+            return APL.bgAudio.playAlertIn(k, seconds || 8, volume(), sys.pref("radioDuringAlert") !== false);
+        },
+        isPlaying: function () { return !!playingKey; },
+        _isPrayerAlert: isPrayerAlert,     /* v8.9.136: tested on its own: a prayer alert resumes nothing */
+        _sourcesPlaying: sourcesPlaying,
+        alarmSync: alarmSync, clearAlarms: clearAlarms, alarmPlay: alarmPlay, alertFromLaunch: alertFromLaunch,
+        alarmState: alarmState, alarmTest: alarmTest, catchUp: catchUp, alarmCheck: alarmCheck, alarmDiag: diag,
+        routeCheck: routeCheck, daemonRoute: daemonRoute, daemonPlayed: daemonPlayed,
+        filesPresent: function () {
+            var ok = {};
+            ["fajr", "dhuhr", "asr", "maghrib", "isha"].forEach(function (k) { ok[k] = asset(FILES[k]); });
+            return ok;
+        }
+    };
+})(window);

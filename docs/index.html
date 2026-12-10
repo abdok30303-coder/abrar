@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salah Launcher | مواقيت الصلاة والمصحف على شاشة سامسونج</title>
+<meta name="description" content="Salah Launcher: free open-source Apple TV-style launcher for Samsung Tizen TVs with prayer times, offline Mushaf, tafsir, Quran radio and azkar. مشغّل مجاني مفتوح المصدر لشاشات سامسونج.">
+<meta property="og:title" content="Salah Launcher">
+<meta property="og:description" content="Prayer times and the Quran on your Samsung TV home screen. Free and open source.">
+<meta property="og:image" content="https://raw.githubusercontent.com/abdok30303-coder/apl-plus-musalla/main/docs/screenshots/01-home.jpg">
+<link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tajawal,"Segoe UI",system-ui,sans-serif;background:#0b1020;color:#e9ecf5;line-height:1.7}
+a{color:#e0b457}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header{padding:18px 0;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:1.2rem;color:#e0b457}
+button.lang{background:#1b2347;color:#e9ecf5;border:1px solid #33407a;border-radius:8px;padding:6px 14px;cursor:pointer;font:inherit}
+.hdr-right{display:flex;align-items:center;gap:12px}
+.dllink{font-weight:700;font-size:.95rem}
+.hero{text-align:center;padding:30px 0 20px}
+.hero img.icon{width:96px;height:96px;border-radius:22px}
+h1{font-size:2.2rem;margin:.4em 0 .2em}
+.sub{color:#b9c0dc;max-width:640px;margin:0 auto 22px}
+.btn{display:inline-block;background:#e0b457;color:#14172b;font-weight:700;padding:13px 26px;border-radius:12px;text-decoration:none;margin:6px}
+.btn.alt{background:transparent;color:#e0b457;border:1px solid #e0b457}
+.shot{width:100%;border-radius:14px;border:1px solid #28315c;margin:24px 0}
+section{padding:22px 0}
+h2{color:#e0b457;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:#131a35;border:1px solid #28315c;border-radius:14px;padding:16px}
+.card img{width:100%;border-radius:10px}
+ol li{margin:8px 0}
+code{background:#1b2347;padding:2px 7px;border-radius:6px}
+footer{border-top:1px solid #28315c;color:#9aa3c7;padding:22px 0 40px;font-size:.92rem}
+[data-l]{display:none}
+html[lang=ar] [data-l=ar],html[lang=en] [data-l=en]{display:revert}
+html[lang=ar] [data-l=ar].blk,html[lang=en] [data-l=en].blk{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><b>Salah Launcher</b><span class="hdr-right"><a href="download/" class="dllink" data-l="ar">صفحة التحميل</a><a href="download/" class="dllink" data-l="en">Download page</a><button class="lang" onclick="tg()">English / عربي</button></span></header>
+
+<div class="hero">
+<img class="icon" src="icon.png" alt="Salah Launcher">
+<h1 data-l="ar">مواقيت الصلاة والمصحف الكامل، على شاشة تلفزيونك.</h1>
+<h1 data-l="en">Prayer times and the full Quran, on your TV screen.</h1>
+<p class="sub" data-l="ar"><b>صلاة لانشر</b> (Salah Launcher) تطبيق مجاني ومفتوح المصدر لشاشات سامسونج، بشكل Apple TV وبالعربي من اليمين لليسار: مواقيت الصلاة، مصحف حفص بالتشكيل يعمل بدون إنترنت، تفسير السعدي، إذاعة القرآن، وأذكار.</p>
+<p class="sub" data-l="en">Salah Launcher is a free, open-source Apple TV-style launcher for Samsung TVs, Arabic-first right-to-left: prayer times, a Hafs Mushaf with tashkeel that works offline, Tafsir al-Sa'di, Quran radio and azkar.</p>
+<a class="btn" href="https://apps2samsung.com/install?app=Salah%20Launcher"><span data-l="ar">حمّله مجانًا (بدون برمجة)</span><span data-l="en">Get it free (no coding)</span></a>
+<a class="btn alt" href="https://github.com/abdok30303-coder/apl-plus-musalla/releases/latest"><span data-l="ar">تحميل آخر نسخة</span><span data-l="en">Download latest version</span></a>
+<a class="btn alt" href="#install"><span data-l="ar">طريقة التثبيت</span><span data-l="en">How to install</span></a>
+<img class="shot" src="screenshots/01-home.jpg" alt="Home screen with prayer times">
+</div>
+
+<section>
+<p data-l="ar" style="font-size:1.1em">التلفزيون هو الشاشة التي تجتمع حولها الأسرة كلها، لكن شاشته الرئيسية لا تعرف شيئًا عن إيقاع يومك: لا مواقيت صلاة، ولا تاريخ هجري، والمصحف بعيد في الموبايل.</p>
+<p data-l="en" style="font-size:1.1em">The TV is the screen the whole family gathers around, yet its home screen knows nothing about the rhythm of your day: no prayer times, no Hijri date, and the Quran is away on the phone.</p>
+</section>
+
+<section>
+<h2 data-l="ar">المميزات</h2><h2 data-l="en">Features</h2>
+<div class="grid">
+<div class="card"><b data-l="ar">مواقيت الصلاة</b><b data-l="en">Prayer times</b><p data-l="ar">بتتحسب على التلفزيون نفسه فتشتغل بدون إنترنت، مع عدّاد للصلاة القادمة وتنبيهات صوتية.</p><p data-l="en">Calculated on the TV itself, so they work offline. Live countdown to the next prayer and spoken alerts.</p></div>
+<div class="card"><b data-l="ar">مصحف كامل</b><b data-l="en">Full Mushaf</b><p data-l="ar">رواية حفص بالتشكيل، فهرس السور والأجزاء، وبحث فوري بلوحة مفاتيح عربية للريموت.</p><p data-l="en">Hafs text with tashkeel, surah and juz' indexes, instant search with an on-screen Arabic keyboard.</p></div>
+<div class="card"><b data-l="ar">تفسير وإذاعة وأذكار</b><b data-l="en">Tafsir, radio, azkar</b><p data-l="ar">تفسير السعدي، إذاعة القرآن الكريم من القاهرة، سورة الكهف بضغطة، أذكار وختمة، وعدّادات لرمضان والعشر الأواخر والنصف من شعبان والإسراء والمعراج وتكبيرات العيد.</p><p data-l="en">Tafsir al-Sa'di, Quran radio from Cairo, Al-Kahf in one press, azkar and a khatma tracker, plus countdowns for Ramadan, the last ten nights, mid-Sha'ban, Isra and Mi'raj, and Eid takbeer.</p></div>
+<div class="card"><b data-l="ar">لانشر حقيقي</b><b data-l="en">A real launcher</b><p data-l="ar">تطبيقاتك، مركز تحكم، مصادر HDMI، ملفات شخصية بقفل أطفال، طقس ومهام. عربي من اليمين لليسار.</p><p data-l="en">Your apps, Control Center, HDMI sources, kid-lock profiles, weather and tasks. Arabic-first RTL interface.</p></div>
+</div>
+</section>
+
+<section>
+<p data-l="ar" style="font-size:1.1em">مثالي لشاشات سامسونج اللي شغّالة على <b>Tizen 6.5 فأحدث</b>، ومبني ليكون سريع وخفيف، بواجهة حديثة ونظيفة من غير مشتتات.</p>
+<p data-l="en" style="font-size:1.1em">Ideal for Samsung TVs running <b>Tizen 6.5 and newer</b>, and built to feel fast and light: a modern, clean interface free of distractions.</p>
+</section>
+
+<section>
+<h2 data-l="ar">أكثر من ذلك</h2><h2 data-l="en">And more</h2>
+<div class="grid">
+<div class="card"><b data-l="ar">استماع بسورة كاملة وأصوات ٤١ قارئًا</b><b data-l="en">A whole surah, in the voice of 41 reciters</b><p data-l="ar">اختار سورة وقارئًا من ٤١ قارئًا معتمدًا، والآية بتظهر بنصها وتفسير السعدي وهي شغالة، مع تكرار الآية أو السورة وسرعة تلاوة وإذاعة القرآن الكريم.</p><p data-l="en">Pick a surah and one of 41 approved reciters; each verse shows its text and Tafsir al-Sa'di as it plays, with verse or surah repeat, recitation speed and Quran radio.</p></div>
+<div class="card"><b data-l="ar">شاشة المحراب الحي</b><b data-l="en">The Living Mihrab screen</b><p data-l="ar">شاشة توقف هادية: صور الحرمين والأقصى بتتبدّل، فوقها ساعة كبيرة والتاريخ وعدّاد دائري للصلاة القادمة والصلوات الخمس، واللون بيتغيّر مع وقت الصلاة الحقيقي. بدون إنترنت.</p><p data-l="en">A calm screen saver: the Haram, the Prophet's Mosque and Al-Aqsa crossfade under a large clock, the date, a ring counting down to the next prayer and the five prayers below, tinted by the real prayer time. Offline.</p></div>
+<div class="card"><b data-l="ar">ريموتك على مزاجك — مع فيترو</b><b data-l="en">Your remote, your way — with Vetro</b><p data-l="ar">لو فيترو متنصّب: حوّل أزرار Netflix وPrime Video وDisney+ وTV Plus والأزرار الملونة لأي تطبيق، وخلّي زر Home يفتح صلاة لانشر، وخلّي اللانشر هو شاشة التلفزيون الافتراضية. (محتاج فيترو)</p><p data-l="en">With Vetro installed: map Netflix, Prime Video, Disney+, TV Plus and the colour buttons to any app, send Home to Salah Launcher, and make it the screen's default. (Needs Vetro)</p></div>
+<div class="card"><b data-l="ar">تنظيف وتسريع التلفزيون — مع فيترو</b><b data-l="en">Cleaning and speeding up the TV — with Vetro</b><p data-l="ar">مع فيترو: تفريغ الذاكرة، ومسح الملفات المؤقتة وبقايا التثبيت، وقفل التطبيقات اللي بتفضل شغالة في الخلفية، وإعادة تشغيل الواجهة من غير ريستارت كامل. (محتاج فيترو)</p><p data-l="en">With Vetro: free the memory, clear temporary files and install leftovers, close apps left in the background, and restart the interface without a full reboot. (Needs Vetro)</p></div>
+<div class="card"><b data-l="ar">إعلانات وتتبّع أقل — مع فيترو</b><b data-l="en">Fewer ads, less tracking — with Vetro</b><p data-l="ar">مع فيترو: إيقاف خدمات الإعلانات وتجميع بيانات المشاهدة عند سامسونج، وفلتر DNS للإعلانات على الشاشة نفسها. (محتاج فيترو)</p><p data-l="en">With Vetro: switch off Samsung's advertising and viewing-data services, and block ad domains with a DNS filter on the TV itself. (Needs Vetro)</p></div>
+<div class="card"><b data-l="ar">تحديث من جوه اللانشر</b><b data-l="en">Updates from inside the launcher</b><p data-l="ar">بيدوّر على النسخة الجديدة لوحده (مرة كل ٢٤ ساعة على الأكثر) وبيقولك، والتثبيت بضغطة من الإعدادات › الدعم › تحديث اللانشر — من غير فلاشة ولا كمبيوتر. خطوة التثبيت محتاجة فيترو، وإعداداتك بتفضل زي ما هي.</p><p data-l="en">It looks for a new version by itself (at most once every 24 hours) and tells you; installing is one press in Settings › Support › Launcher Update, with no USB stick and no computer. The install step needs Vetro, and your settings are kept.</p></div>
+</div>
+</section>
+
+<section>
+<h2 data-l="ar">لقطات</h2><h2 data-l="en">Screenshots</h2>
+<div class="grid">
+<div class="card"><img loading="lazy" src="screenshots/02-prayer-page.jpg" alt="Prayer page"></div>
+<div class="card"><img loading="lazy" src="screenshots/03-mushaf.jpg" alt="Mushaf"></div>
+<div class="card"><img loading="lazy" src="screenshots/05-instant-search.jpg" alt="Instant search"></div>
+<div class="card"><img loading="lazy" src="screenshots/06-tafsir.jpg" alt="Tafsir"></div>
+<div class="card"><img loading="lazy" src="screenshots/07-control-center.jpg" alt="Control Center"></div>
+<div class="card"><img loading="lazy" src="screenshots/14-english-ramadan-widget.jpg" alt="English mode"></div>
+</div>
+</section>
+
+<section id="install">
+<h2 data-l="ar">التثبيت</h2><h2 data-l="en">Install</h2>
+<p data-l="ar">يشتغل على شاشات سامسونج <b>موديل 2022 أو أحدث</b> (Tizen 6.5 فأحدث).</p>
+<p data-l="en">Works on Samsung Smart TVs from <b>2022 or newer</b> (Tizen 6.5+).</p>
+<ol data-l="ar">
+<li>على التلفزيون: افتح <b>Apps</b> واكتب <code>12345</code> وفعّل <b>Developer mode</b>، اكتب عنوان IP بتاع الكمبيوتر، وأعد تشغيل التلفزيون.</li>
+<li>نزّل ملف <code>.wgt</code> من <a href="https://github.com/abdok30303-coder/apl-plus-musalla/releases/latest">صفحة الإصدارات</a>.</li>
+<li>افتح <a href="https://github.com/Apps2Samsung/Apps2Samsung/releases">Apps2Samsung</a> على الكمبيوتر، اختار تلفزيونك، واختار الملف واضغط Install.</li>
+<li>افتح <b>Salah Launcher</b> من قائمة التطبيقات.</li>
+</ol>
+<ol data-l="en">
+<li>On the TV: open <b>Apps</b>, type <code>12345</code>, turn <b>Developer mode</b> on, enter your computer's IP address, then restart the TV.</li>
+<li>Download the <code>.wgt</code> file from the <a href="https://github.com/abdok30303-coder/apl-plus-musalla/releases/latest">Releases page</a>.</li>
+<li>Open <a href="https://github.com/Apps2Samsung/Apps2Samsung/releases">Apps2Samsung</a> on your computer, pick your TV, choose the custom <code>.wgt</code> and press Install.</li>
+<li>Open <b>Salah Launcher</b> from the TV's Apps list.</li>
+</ol>
+<p><a href="https://apps2samsung.com/install?app=Salah%20Launcher"><span data-l="ar">أسرع طريقة: صفحة التثبيت على Apps2Samsung</span><span data-l="en">Fastest route: Apps2Samsung install page</span></a></p>
+<p><a href="https://github.com/abdok30303-coder/apl-plus-musalla/blob/main/docs/INSTALL.md"><span data-l="ar">الدليل الكامل وحل المشاكل</span><span data-l="en">Full guide and troubleshooting</span></a></p>
+</section>
+
+<section>
+<h2 data-l="ar">أسئلة شائعة</h2><h2 data-l="en">FAQ</h2>
+<div class="grid">
+<div class="card"><b data-l="ar">هل هو مجاني فعلًا؟</b><b data-l="en">Is it really free?</b><p data-l="ar">نعم، مجاني ومفتوح المصدر بترخيص MIT، بلا حساب ولا اشتراك.</p><p data-l="en">Yes. Free and open source under the MIT license, with no account and no subscription.</p></div>
+<div class="card"><b data-l="ar">هل هو رسمي من سامسونج؟</b><b data-l="en">Is it official from Samsung?</b><p data-l="ar">لا، مشروع مستقل غير تابع لسامسونج.</p><p data-l="en">No. It is an independent project, not affiliated with Samsung.</p></div>
+<div class="card"><b data-l="ar">هل يحتاج إنترنت؟</b><b data-l="en">Does it need internet?</b><p data-l="ar">المواقيت والمصحف والتفسير يعملون بدون إنترنت، والإذاعة والطقس يحتاجان اتصالًا.</p><p data-l="en">Prayer times, the Mushaf and tafsir work offline. Radio and weather need a connection.</p></div>
+<div class="card"><b data-l="ar">هل يمسح تطبيقاتي؟</b><b data-l="en">Will it remove my apps?</b><p data-l="ar">لا، تطبيقاتك ومصادر HDMI تبقى كما هي.</p><p data-l="en">No. Your apps and HDMI sources stay as they are.</p></div>
+<div class="card"><b data-l="ar">شاشتي أقدم من 2022؟</b><b data-l="en">My TV is older than 2022?</b><p data-l="ar">حاليًا الدعم من موديلات 2022 فأحدث، ودعم الموديلات الأقدم خطة قيد الدراسة وليس وعدًا.</p><p data-l="en">Support currently starts at 2022 models. Support for older models is under study, not a promise.</p></div>
+</div>
+</section>
+
+<footer>
+<p data-l="ar">Salah Launcher مشروع مجاني ومفتوح المصدر بترخيص MIT، وهو غير تابع لسامسونج.</p>
+<p data-l="en">Salah Launcher is free and open source, MIT licensed, not affiliated with Samsung.</p>
+<p><a href="https://github.com/abdok30303-coder/apl-plus-musalla">GitHub</a> · <a href="https://github.com/abdok30303-coder/apl-plus-musalla/issues">Issues / Feedback</a></p>
+</footer>
+</div>
+<script>
+function tg(){var h=document.documentElement,en=h.lang==="ar";h.lang=en?"en":"ar";h.dir=en?"ltr":"rtl";try{localStorage.l=h.lang}catch(e){}}
+(function(){var l;try{l=localStorage.l}catch(e){}if(!l)l=(navigator.language||"ar").slice(0,2)==="ar"?"ar":"en";var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr"})();
+</script>
+</body>
+</html>

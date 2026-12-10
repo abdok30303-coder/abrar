@@ -1,0 +1,249 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#111;color:white;font-family:Arial}.apl-gbox{background:#17202b;border:2px solid gold;border-radius:20px}</style></head><body><pre id="o"></pre><script>
+var results=[]; window.onerror=function(m){results.push('FAIL error '+m);document.getElementById('o').textContent=results.join('\n');};
+window.APL={lang:'en',KEY:{LEFT:37,UP:38,RIGHT:39,DOWN:40,ENTER:13,RETURN:10009,ESC:27,BACKSPACE:8},digits:String};
+window.XMLHttpRequest=function(){this.open=function(){};this.send=function(){};};
+function k(c,n){for(var i=0;i<(n||1);i++)document.dispatchEvent(new KeyboardEvent('keydown',{keyCode:c,bubbles:true,cancelable:true}));}
+function ok(v,n){results.push((v?'ok ':'FAIL ')+n);}
+function text(){return document.body.innerText;}
+function click(sel){var e=document.querySelector(sel);if(!e)throw Error('Missing '+sel);e.click();}
+function bottom(sel){k(40,300);var e=document.querySelector(sel);ok(e&&e.scrollTop+e.clientHeight>=e.scrollHeight-2,sel+' Down reaches bottom');}
+function visible(sel){var e=document.querySelector(sel),r=e.getBoundingClientRect(),b=e.closest('.qd-body,.zk-body,.mw-body').getBoundingClientRect();ok(r.top>=b.top-1&&r.bottom<=b.bottom+1,sel+' is visible');}
+</script><script src="../app/js/mawareeth-engine.js"></script><script src="../app/js/mawareeth.js"></script><script src="../app/js/zakat-engine.js"></script><script src="../app/js/zakat.js"></script><script src="../app/js/track-store.js"></script><script src="../app/js/qada.js"></script><script src="../app/js/finhealth.js"></script><script src="../app/js/kids.js"></script><script src="../app/js/retire-engine.js"></script><script src="../app/js/retire.js"></script><script src="../app/js/drip-engine.js"></script><script src="../app/js/drip.js"></script><script>
+['en','ar'].forEach(function(lang){APL.lang=lang;
+localStorage.removeItem('apl.track.state');localStorage.removeItem('apl.qada.state');localStorage.removeItem('apl.kids.chart');
+APL.kids.open();ok(!!document.querySelector('.kd-row[data-t=lessons]'),lang+' kids menu has lessons timetable');ok(!!document.querySelector('.kd-row[data-t=poster]'),lang+' kids menu has tasks poster');
+click('.kd-row[data-t=kids]');ok(document.querySelectorAll('.kd-card').length===13,lang+' kids today shows the 13 picture cards');
+k(13);ok(/1 \/ 13/.test(text()),lang+' kids today star toggles on');
+k(10009);click('.kd-row[data-t=lessons]');ok(document.querySelectorAll('.kd-lcell').length===35,lang+' lessons timetable has 35 editable cells on the pin image');
+ok(/الصف الخامس الابتدائي|5th primary/.test(text()),lang+' lessons grade defaults to 5th primary');
+k(13);ok(!!document.querySelector('.kd-row[data-i="1"]'),lang+' subject picker opens');
+click('.kd-row[data-i="2"]');ok(document.querySelector('.kd-lcell span')&&/لغة عربية|Arabic/.test(document.querySelector('.kd-lcell span').textContent),lang+' lesson recorded on its cell and persisted');
+ok(JSON.parse(localStorage.getItem('apl.kids.chart')).less['0-0']!==undefined,lang+' lesson saved to device');
+k(38);k(13);ok(/اختيار الصف|Choose the grade/.test(text()),lang+' grade title editable - picker opens');
+click('.kd-row[data-i="6"]');ok(/الصف السادس الابتدائي|6th primary/.test(text()),lang+' grade title edited');
+k(10009);click('.kd-row[data-t=poster]');ok(!!document.querySelector('.kd-poster img'),lang+' tasks poster image shows');
+k(10009);APL.kids.close();
+APL.tracker.open();ok(!document.querySelector('.qd-row[data-t=about]'),lang+' tracker About not in menu');click('.qd-row[data-t=cert]');k(lang==='ar'?37:39,2);k(13);ok(!!document.querySelector('.qd-txt'),lang+' incomplete cert About opens');bottom('.qd-txt');k(10009);ok(!!document.querySelector('.qd-btn'),lang+' About back to certificate');APL.tracker.close();
+APL.qada.open();ok(!!document.querySelector('.qd-row[data-t=about]'),lang+' qada About retained');click('.qd-row[data-t=about]');bottom('.qd-txt');k(10009);click('.qd-row[data-t=fast]');bottom('.qd-list');visible('.qd-row.is-focused');ok(document.querySelectorAll('.qd-row[data-o]').length===5,lang+' fasting reasons are 5');ok(!document.querySelector('.qd-row[data-o=oath]')&&!document.querySelector('.qd-row[data-o=late]'),lang+' no oath and no late reason inside the fasting window');click('.qd-row[data-o=perm]');k(428,2);ok(/الفدية|Fidya/.test(text())&&/كجم|kg/.test(text()),lang+' fidya result shows the kilos');bottom('.qd-txt');k(10009);click('.qd-row[data-t=fast]');click('.qd-row[data-o=temp]');k(428);click('.qd-row[data-o=yes]');k(428);ok(/فدية التأخير|delay fidya/i.test(text()),lang+' late-delay fidya stacks on the reason');bottom('.qd-txt');k(10009);click('.qd-row[data-t=oath]');k(428,2);ok(/عشرة مساكين|ten poor/i.test(text()),lang+' oath kaffara on its own path');bottom('.qd-txt');k(10009);/* Use Continue clicks to keep numeric input independent of pad focus. */
+APL.qada.close();APL.qada.open();click('.qd-row[data-t=calc]');
+function value(n){for(var i=0;i<n.length;i++)k(48+ +n[i]);var a=[].slice.call(document.querySelectorAll('.qd-btn'));a[a.length-1].click();}
+value('2');value('3');value('4');value('5');ok(/824|٨٢٤/.test(text())&&/4,120|٤,١٢٠/.test(text()),lang+' qada 2y 3m 4d = 824 days, 4120 prayers');bottom('.qd-txt');APL.qada.close();
+APL.finhealth.open();ok(!!document.querySelector('.fh-row[data-t=start]'),lang+' finhealth menu has start');
+click('.fh-row[data-t=start]');
+function fv(n){for(var i=0;i<n.length;i++)k(48+ +n[i]);var a=[].slice.call(document.querySelectorAll('.fh-btn'));a[a.length-1].click();}
+fv('6000');fv('3000');fv('18000');fv('0');fv('1200');fv('36000');fv('30');fv('72000');
+click('.fh-row[data-o=comprehensive]');
+ok(/980 \/ 1,000|980 \/ 1000|٩٨٠ \/ ١٠٠٠/.test(text()),lang+' finhealth 980/1000');
+ok(/A\+/.test(text()),lang+' finhealth grade A+');
+ok(/الدخل مقابل المصاريف|Income vs expenses/.test(text()),lang+' finhealth breakdown rows');
+bottom('.fh-txt');
+k(10009);
+click('.fh-row[data-t=guide]');click('.fh-row[data-g="0"]');ok(!!document.querySelector('.fh-txt'),lang+' finhealth guide opens');k(10009);k(10009);
+click('.fh-row[data-t=about]');bottom('.fh-txt');k(10009);
+APL.finhealth.close();
+APL.zakat.open();k(428);ok(!document.querySelector('.zk-row[data-t=about]'),lang+' zakat About not in menu');bottom('.zk-list');visible('.zk-row.is-focused');var list=document.querySelector('.zk-list'),dis=list.nextElementSibling;ok(list.getBoundingClientRect().bottom<=dis.getBoundingClientRect().top+1,lang+' zakat menu does not cover disclaimer');click('.zk-row[data-t=money]');k(428,20);bottom('.zk-list');k(lang==='ar'?37:39,40);k(13);ok(!!document.querySelector('.zk-txt'),lang+' zakat result About opens');bottom('.zk-txt');k(10009);ok(!!document.querySelector('.zk-btn'),lang+' About back to result');APL.zakat.close();
+APL.retire.open();ok(!!document.querySelector('.rt-row[data-t=start]'),lang+' retire menu has start');
+click('.rt-row[data-t=start]');
+function rv(n){for(var i=0;i<n.length;i++)k(48+ +n[i]);var a=[].slice.call(document.querySelectorAll('.rt-btn'));a[a.length-1].click();}
+rv('40');rv('60');rv('80');rv('100000');
+ok(!!document.querySelector('.rt-row[data-gm=direct]'),lang+' retire income-goal mode screen');
+click('.rt-row[data-gm=direct]');
+rv('2500');rv('1000');rv('0');rv('0');rv('0');rv('0');rv('0');rv('0');
+ok(!!document.querySelector('.rt-row[data-a=lump]'),lang+' retire advanced hub after the questions');
+ok(!!document.querySelector('.rt-row[data-a=mc]'),lang+' retire hub has the volatility simulation');
+var btns=[].slice.call(document.querySelectorAll('.rt-btn'));btns[btns.length-1].click();
+ok(/340,000|٣٤٠,٠٠٠/.test(text()),lang+' retire projected 340,000');
+ok(/600,000|٦٠٠,٠٠٠/.test(text()),lang+' retire needed 600,000');
+ok(/260,000|٢٦٠,٠٠٠/.test(text()),lang+' retire shortfall 260,000');
+ok(/2,500|٢,٥٠٠/.test(text()),lang+' retire result names the monthly income basis');
+ok(/1,083|١,٠٨٣/.test(text()),lang+' retire extra monthly 1,083');
+ok(/تقترب|Getting Warm/.test(text()),lang+' retire score Getting Warm');
+ok(/تنفد|run out/.test(text())&&/71|٧١/.test(text()),lang+' retire depletion age 71 shown');
+ok(/٤٪|4%/.test(text())&&/13,600|١٣,٦٠٠/.test(text()),lang+' retire 4% rule sustainable income 13,600');
+k(10009);
+var yb=[].slice.call(document.querySelectorAll('.rt-btn'));yb[yb.length-2].click();
+ok(document.querySelectorAll('.rt-list .rt-row').length===41,lang+' retire year table shows the header plus 40 rows');
+k(10009);
+var eb=[].slice.call(document.querySelectorAll('.rt-btn'));eb[eb.length-3].click();
+ok(/أقرب سن تقاعد|earliest retirement age/i.test(text())&&/67|٦٧/.test(text()),lang+' retire earliest age screen shows 67');
+k(10009);
+click('.rt-row[data-a=mc]');rv('10');
+ok(/تقلب السوق|volatility/i.test(text()),lang+' retire volatility listed in the hub');
+btns=[].slice.call(document.querySelectorAll('.rt-btn'));btns[btns.length-1].click();
+ok(/نجاح الخطة|success rate/i.test(text()),lang+' retire Monte Carlo success rate shown');
+k(10009);
+ok(!/نجاح الخطة|success rate/i.test(text()),lang+' retire hub still intact after result');
+click('.rt-row[data-a=stream]');rv('2000');rv('0');rv('60');rv('0');
+ok(/دخل شهري|Monthly income/.test(text())&&/2,000|٢,٠٠٠/.test(text()),lang+' retire stream shows the monthly income it stored');
+click('.rt-row[data-d=s0]');ok(!document.querySelector('.rt-row[data-d=s0]'),lang+' retire stream row deletes');
+click('.rt-row[data-a=lump]');click('.rt-row[data-o=in]');rv('50000');rv('55');
+ok(/في عمر|at age/.test(text()),lang+' retire lump sum listed in the hub');
+btns=[].slice.call(document.querySelectorAll('.rt-btn'));btns[btns.length-1].click();
+ok(/390,000|٣٩٠,٠٠٠/.test(text()),lang+' retire lump sum raises the projection to 390,000');
+k(10009);k(10009);
+click('.rt-row[data-t=start]');
+rv('40');rv('60');rv('80');rv('100000');
+click('.rt-row[data-gm=pct]');
+ok(/دخلك الشهري الحالي|current monthly income/i.test(text()),lang+' retire pct mode asks the current monthly income');
+rv('5000');rv('50');rv('1000');rv('0');rv('0');rv('0');rv('3');rv('0');rv('0');
+btns=[].slice.call(document.querySelectorAll('.rt-btn'));btns[btns.length-1].click();
+ok(/1,499,604|١,٤٩٩,٦٠٤/.test(text()),lang+' retire pct mode derives 30,000 income and applies inflation');
+ok(/بقيمة اليوم|today's value/i.test(text()),lang+' retire today-value line with inflation on');
+APL.retire.close();
+/* DRIP returns calculator: deterministic stub for the market data (services-ui has no network) */
+var DRIPT0=Date.UTC(2024,0,1), DRIPDAY=86400000;
+function dripHist(step,divs){var prices=[];for(var i=0;i<100;i++)prices.push({t:DRIPT0+i*DRIPDAY,c:100+step*i});return {prices:prices,dividends:(divs||[]).map(function(d){return {t:DRIPT0+d[0]*DRIPDAY,a:d[1]};}),currency:'USD',shortName:'Test'};}
+var ZZZFAIL=1, SPYFAIL=0;
+APL.dripFetch=function(sym,cb){ if(sym==='ZZZ'&&ZZZFAIL){ZZZFAIL=0;return cb('nodata');} if(sym==='SPY'&&SPYFAIL){SPYFAIL=0;return cb('nodata');} if(sym==='HANG'){window.HANGCB=cb;return;} if(sym==='BAD'||sym==='BRK.B')return cb('nodata'); cb(null,sym==='SPY'?dripHist(0):dripHist(1,[[20,2],[50,2]])); };
+APL.kids.open();ok(!!document.querySelector('.kd-row[data-t=drip]'),lang+' kids menu has the DRIP calculator');
+click('.kd-row[data-t=drip]');
+ok(!!document.querySelector('.dr-row[data-t=start]'),lang+' drip menu has start');
+click('.dr-row[data-t=start]');
+ok(!!document.querySelector('.dr-btn[data-p="A"]'),lang+' drip symbol pad shows letters');
+click('.dr-btn[data-p="A"]');click('.dr-btn[data-p="A"]');click('.dr-btn[data-p="P"]');click('.dr-btn[data-p="L"]');
+var db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+ok(/سنة البداية|start year/i.test(text()),lang+' drip asks the start year after the symbol');
+k(428);
+ok(/شهر البداية|start month/i.test(text()),lang+' drip asks the start month');
+click('.dr-row[data-i="1"]');
+k(428);k(428);k(428);k(428);
+ok(/قارن مع|Compare to/i.test(text()),lang+' drip compare screen after the dates');
+click('.dr-row[data-c=SPY]');
+ok(/مبلغ الاستثمار|investment amount/i.test(text()),lang+' drip amount question keeps the 10,000 default');
+k(428);
+ok(/Total return|العائد الكلي/.test(text()),lang+' drip result shows the total return row');
+ok(/AAPL/.test(text())&&/SPY/.test(text()),lang+' drip result has both symbol columns');
+ok(/20,501|٢٠,٥٠١/.test(text()),lang+' drip reinvested ending 20,501 from the stub data');
+ok(/\$4\.00|٤\.٠٠/.test(text()),lang+' drip dividends per share $4.00');
+ok(!!document.querySelector('.dr-body svg polyline'),lang+' drip result draws the growth chart');
+ok(/Dividends reinvested|إعادة استثمار الأرباح/.test(text()),lang+' drip starts on the reinvested view');
+var tg=[].slice.call(document.querySelectorAll('.dr-btn'));tg[0].click();
+ok(/Dividends collected|التوزيعات المُحصّلة/.test(text()),lang+' drip cash view shows collected dividends');
+ok(!/Starting shares|الأسهم في البداية/.test(text()),lang+' drip cash view hides the share counts like the reference');
+tg=[].slice.call(document.querySelectorAll('.dr-btn'));tg[0].click();
+ok(/Starting shares|الأسهم في البداية/.test(text()),lang+' drip reinvested view shows the share counts');
+k(10009);
+click('.dr-row[data-t=start]');
+click('.dr-btn[data-p="Z"]');click('.dr-btn[data-p="Z"]');click('.dr-btn[data-p="Z"]');
+db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+k(428);click('.dr-row[data-i="1"]');k(428);k(428);k(428);k(428);
+click('.dr-row[data-c=none]');k(428);
+ok(/No market data|لا توجد بيانات/.test(text()),lang+' drip unknown symbol shows a clear error');
+var rb=[].slice.call(document.querySelectorAll('.dr-btn'));
+ok(/Retry|إعادة المحاولة/.test(rb[0].textContent),lang+' drip error screen has a Retry button');
+rb[0].click();
+ok(/Total return|العائد الكلي/.test(text()),lang+' drip Retry re-fetches and reaches the result');
+k(10009);
+click('.dr-row[data-t=start]');
+click('.dr-btn[data-p="A"]');click('.dr-btn[data-p="P"]');click('.dr-btn[data-p="L"]');
+db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+['2','0','2','4'].forEach(function(d){k(48+ +d)});db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+click('.dr-row[data-i="2"]');
+['3','1'].forEach(function(d){k(48+ +d)});db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+['2','0','2','4'].forEach(function(d){k(48+ +d)});db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+click('.dr-row[data-i="3"]');
+['3','0'].forEach(function(d){k(48+ +d)});db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+click('.dr-row[data-c=none]');k(428);
+ok(/02\/29\/2024|٠٢\/٢٩\/٢٠٢٤/.test(text())&&!/03\/02\/2024|٠٣\/٠٢\/٢٠٢٤/.test(text()),lang+' drip Feb 31 clamps to Feb 29 instead of rolling into March');
+ok(/الرمز|Symbol/.test(text())&&/APL/.test(text()),lang+' drip single-symbol result still shows the symbol row like the site');
+k(10009);
+SPYFAIL=1;
+click('.dr-row[data-t=start]');
+click('.dr-btn[data-p="A"]');click('.dr-btn[data-p="A"]');click('.dr-btn[data-p="P"]');click('.dr-btn[data-p="L"]');
+db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+k(428);click('.dr-row[data-i="1"]');k(428);k(428);k(428);k(428);
+click('.dr-row[data-c=SPY]');k(428);
+ok(/No market data|لا توجد بيانات/.test(text())&&/SPY/.test(text()),lang+' drip compare-symbol failure names the compare symbol');
+k(10009);
+click('.dr-row[data-t=start]');
+click('.dr-btn[data-p="A"]');click('.dr-btn[data-p="A"]');click('.dr-btn[data-p="P"]');click('.dr-btn[data-p="L"]');
+db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+k(428);click('.dr-row[data-i="1"]');k(428);k(428);k(428);k(428);
+click('.dr-row[data-c=other]');
+ok(/رمز المقارنة|comparison symbol/i.test(text()),lang+' drip other-symbol pad opens for the compare symbol');
+click('.dr-btn[data-p="Q"]');click('.dr-btn[data-p="Q"]');click('.dr-btn[data-p="Q"]');
+db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+ok(/مبلغ الاستثمار|investment amount/i.test(text()),lang+' drip other-symbol pad leads to the amount question');
+k(428);
+ok(/AAPL/.test(text())&&/QQQ/.test(text()),lang+' drip other compare symbol shows as the second column');
+k(10009);
+click('.dr-row[data-t=start]');
+click('.dr-btn[data-p="H"]');click('.dr-btn[data-p="A"]');click('.dr-btn[data-p="N"]');click('.dr-btn[data-p="G"]');
+db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+k(428);click('.dr-row[data-i="1"]');k(428);k(428);k(428);k(428);
+click('.dr-row[data-c=none]');k(428);
+ok(/Fetching|جاري تحميل/.test(text()),lang+' drip shows the loading screen while fetching');
+APL.drip.close();
+var hangThrew=false;try{window.HANGCB(null,dripHist(1));}catch(e){hangThrew=true;}
+ok(!hangThrew,lang+' drip closing mid-fetch does not crash when the response lands');
+ok(!document.querySelector('.dr-box'),lang+' drip window closed cleanly during the fetch');
+click('.kd-row[data-t=drip]');
+ok(!!document.querySelector('.dr-row[data-t=start]'),lang+' drip reopens cleanly after a mid-fetch close');
+/* adversarial: Back at every step unwinds the whole flow to the menu */
+click('.dr-row[data-t=start]');click('.dr-btn[data-p="A"]');
+db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+k(428);k(428);k(428);k(428);k(428);k(428);k(428);
+ok(/مبلغ الاستثمار|investment amount/i.test(text()),lang+' drip driven to the amount question');
+k(10009);
+ok(/قارن مع|Compare to/i.test(text()),lang+' drip Back from amount lands on compare');
+k(10009);k(10009);k(10009);k(10009);k(10009);k(10009);k(10009);
+ok(!!document.querySelector('.dr-btn[data-p="A"]'),lang+' drip Back seven more times lands on the symbol pad');
+k(10009);
+ok(!!document.querySelector('.dr-row[data-t=start]'),lang+' drip Back from the first question lands on the menu');
+/* adversarial: Skip at every step keeps every default */
+click('.dr-row[data-t=start]');
+click('.dr-btn[data-p="A"]');click('.dr-btn[data-p="A"]');click('.dr-btn[data-p="P"]');click('.dr-btn[data-p="L"]');
+db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+k(428);k(428);k(428);k(428);k(428);k(428);k(428);k(428);
+ok(/Total return|العائد الكلي/.test(text())&&/10,000|١٠,٠٠٠/.test(text()),lang+' drip skipping every question computes with all defaults');
+ok(!/SPY|QQQ|DIA/.test(text()),lang+' drip all-skips means no comparison');
+k(10009);
+/* adversarial: compare symbol equal to the main symbol renders without crashing */
+click('.dr-row[data-t=start]');
+click('.dr-btn[data-p="A"]');click('.dr-btn[data-p="A"]');click('.dr-btn[data-p="P"]');click('.dr-btn[data-p="L"]');
+db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+k(428);click('.dr-row[data-i="1"]');k(428);k(428);k(428);k(428);
+click('.dr-row[data-c=other]');
+click('.dr-btn[data-p="A"]');click('.dr-btn[data-p="A"]');click('.dr-btn[data-p="P"]');click('.dr-btn[data-p="L"]');
+db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();k(428);
+ok(/Total return|العائد الكلي/.test(text())&&/AAPL/.test(text()),lang+' drip same-symbol comparison renders fine');
+k(10009);
+/* dot symbols: Yahoo spells class shares with a dash, the fallback must kick in */
+click('.dr-row[data-t=start]');
+click('.dr-btn[data-p="B"]');click('.dr-btn[data-p="R"]');click('.dr-btn[data-p="K"]');click('.dr-btn[data-p="."]');click('.dr-btn[data-p="B"]');
+db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+k(428);click('.dr-row[data-i="1"]');k(428);k(428);k(428);k(428);
+click('.dr-row[data-c=none]');k(428);
+ok(/Total return|العائد الكلي/.test(text())&&/BRK\.B/.test(text()),lang+' drip BRK.B falls back to the BRK-B feed and shows the typed symbol');
+k(10009);
+/* error then Close then reopen: clean state */
+click('.dr-row[data-t=start]');
+click('.dr-btn[data-p="B"]');click('.dr-btn[data-p="A"]');click('.dr-btn[data-p="D"]');
+db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+k(428);click('.dr-row[data-i="1"]');k(428);k(428);k(428);k(428);
+click('.dr-row[data-c=none]');k(428);
+ok(/No market data|لا توجد بيانات/.test(text()),lang+' drip BAD symbol errors');
+db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+ok(!document.querySelector('.dr-box'),lang+' drip Close on the error screen closes the window');
+click('.kd-row[data-t=drip]');
+ok(!!document.querySelector('.dr-row[data-t=start]'),lang+' drip reopens clean after an error close');
+/* stacked handlers proxy: after open/close cycles one Skip must advance exactly one screen */
+for(var cyc=0;cyc<3;cyc++){APL.drip.close();click('.kd-row[data-t=drip]');}
+click('.dr-row[data-t=start]');click('.dr-btn[data-p="A"]');
+db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+k(428);
+ok(/شهر البداية|start month/i.test(text())&&!/يوم البداية|start day/i.test(text()),lang+' drip one Skip advances exactly one screen after open/close cycles');
+k(10009);k(10009);k(10009);
+/* language switch mid-flow: the next screen renders in the new language, data intact */
+click('.dr-row[data-t=start]');click('.dr-btn[data-p="A"]');
+db=[].slice.call(document.querySelectorAll('.dr-btn'));db[db.length-1].click();
+var otherLang=lang==='ar'?'en':'ar';APL.lang=otherLang;k(428);
+ok(otherLang==='en'?/start month/i.test(text()):/شهر البداية/.test(text()),lang+' drip mid-flow language switch renders the next screen in the new language');
+APL.lang=lang;k(10009);k(10009);k(10009);
+ok(!!document.querySelector('.dr-row[data-t=start]'),lang+' drip back at the menu after the language switch');
+click('.dr-row[data-t=guide]');click('.dr-row[data-g="0"]');ok(!!document.querySelector('.dr-txt'),lang+' drip guide opens');k(10009);k(10009);
+click('.dr-row[data-t=about]');ok(!/dividendchannel|Yahoo|jina/.test(text()) && /investing website|مواقع الاستثمار/.test(text()),lang+' drip About keeps sources generic, no site names');
+APL.drip.close();APL.kids.close();
+APL.mawareeth.open();ok(/Start the calculation|ابدأ الحساب/.test(text()),lang+' inheritance start screen');k(40);k(13);ok(!!document.querySelector('.mw-about')||/About inheritance|عن المواريث/.test(text()),lang+' inheritance About reachable');k(10009);ok(/Start the calculation|ابدأ الحساب/.test(text()),lang+' inheritance About returns to start');APL.mawareeth.close();
+});document.getElementById('o').textContent=results.join('\n');
+</script></body></html>

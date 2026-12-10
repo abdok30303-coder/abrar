@@ -1,0 +1,39 @@
+/* node tests/abrar-app.test.js - Abrar is an app, not a launcher: the Home Screen is
+   Abrar's own features, nothing enumerates or launches the TV's apps, and the package
+   carries no home-screen role, no background service and no root-only privilege. */
+"use strict";
+var fs = require("fs"), path = require("path"), assert = require("assert");
+var root = path.join(__dirname, ".."), app = path.join(root, "app");
+function rd(p) { return fs.readFileSync(path.join(app, p), "utf8"); }
+
+var cfg = rd("config.xml");
+assert.ok(/id="com\.abrar\.salah\.Abrar"/.test(cfg), "package id is Abrar's own");
+assert.ok(!/<tizen:service/.test(cfg), "no background service");
+assert.ok(!/on-boot/.test(cfg), "no boot hook");
+assert.ok(!/privilege\/system"/.test(cfg), "no http://tizen.org/privilege/system");
+assert.ok(!/bluetooth/.test(cfg), "no bluetooth privileges");
+assert.ok(/required_version="6.5"/.test(cfg), "Tizen 6.5+");
+
+var L = rd("js/launcher.js");
+var ids = (L.match(/id: "abrar\.[a-z]+"/g) || []).map(function (s) { return s.slice(5, -1); });
+["abrar.prayer", "abrar.mushaf", "abrar.listen", "abrar.radio", "abrar.adhkar", "abrar.tasbih", "abrar.tasks", "abrar.khatma", "abrar.backup", "abrar.settings"]
+    .forEach(function (id) { assert.ok(ids.indexOf(id) >= 0, "Home tile " + id); });
+var virt = L.slice(L.indexOf("function virtualApps() {"), L.indexOf("function buildList(list) {"));
+assert.ok(!/apl\.tizentube|apl\.sources|apl\.samsunghome|apl\.kids/.test(virt), "no launcher-only tiles on the Home Screen");
+assert.ok(!/APL\.folders\.all\(\)\.map/.test(L.slice(L.indexOf("function buildList(list) {"), L.indexOf("var pkgTimer = null;"))), "no folders on the Home Screen");
+assert.ok(!/APL\.autoArt\.run/.test(L), "no artwork search at boot");
+
+var A = rd("js/apps.js");
+assert.ok(!/tizen\.application\.getAppsContext|tizen\.application\.launch/.test(A), "apps.js launches nothing");
+assert.ok(/loadApps = function \(\) \{ return Promise\.resolve\(\[\]\)/.test(A), "no app enumeration");
+
+var S = rd("js/sources.js");
+assert.ok(!/tvinputdevice|getSourceList|input_source|appcontrol/i.test(S), "no HDMI source code");
+
+assert.ok(!fs.existsSync(path.join(app, "bridge")), "no bridge service folder");
+assert.ok(!fs.existsSync(path.join(app, "native")), "no native helper folder");
+
+var U = rd("js/updater.js");
+assert.ok(!/raw\.githubusercontent|releases\/|Vetro/.test(U), "updater downloads nothing");
+
+console.log("abrar-app: ok (10 Home tiles, no launcher role, no root, no service, no self-update)");
