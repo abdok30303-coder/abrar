@@ -213,7 +213,7 @@
     function buildTop() {
         var bar = el("div", "ah-top");
         var left = el("div", "ah-top__side");
-        var menu = el("div", "ah-ico", SVG.menu + '<span class="ah-ico__t">' + L("القائمة", "Menu") + "</span>");
+        var menu = el("div", "ah-ico", SVG.menu + '<span class="ah-ico__t">' + L("خيارات", "Options") + "</span>");
         menu.setAttribute("role", "button");
         menu.setAttribute("aria-label", L("القائمة", "Menu"));
         menu.addEventListener("click", function () { close(); });
@@ -239,7 +239,7 @@
         center.appendChild(refs.hijri);
 
         var brand = el("div", "ah-brand", '<span class="ah-brand__star">' + SVG.star + "</span><span>" + L("أبرار", "Abrar") + "</span>");
-        bar.appendChild(left); bar.appendChild(center); bar.appendChild(brand);
+        bar.appendChild(brand); bar.appendChild(center); bar.appendChild(left);
         inner.appendChild(bar);
     }
     function searchAction() {
@@ -258,7 +258,9 @@
         refs.name = el("span", "ah-hero__name", m.next && m.next.name ? m.next.name : "--");
         line.appendChild(refs.name);
         refs.adhan = el("span", "ah-hero__adhan",
-            m.next && m.next.time ? L("الأذان ", "Adhan ") + hhmm(m.next.time) : "--:--");
+            m.next && m.next.time
+                ? L("أذان ", "Adhan ") + (m.next.name || "") + " " + hhmm(m.next.time)
+                : "--:--");
         line.appendChild(refs.adhan);
         main.appendChild(line);
         refs.count = el("div", "ah-hero__count", m.next ? hms(m.left) : "--:--:--");
@@ -391,14 +393,18 @@
         card.appendChild(el("div", "ah-tasks__lab", L("المهام", "Tasks")));
         var st = { doneToday: 0, totalToday: 0 };
         try { if (APL.tasks && APL.tasks.stats) st = APL.tasks.stats(); } catch (e) {}
-        var pct = st.totalToday ? Math.round(st.doneToday * 100 / st.totalToday) : 0;
-        card.appendChild(el("div", "ah-tasks__n",
-            "<b>" + arN(st.doneToday) + "</b> " + L("من ", "of ") + arN(st.totalToday) + " " + L("مهام", "tasks")));
-        var track = el("div", "ah-tasks__track");
-        var fill = el("i", "");
-        fill.style.width = pct + "%";
-        track.appendChild(fill);
-        card.appendChild(track);
+        if (!st.totalToday) {
+            card.appendChild(el("div", "ah-tasks__n", L("لا مهام اليوم", "No tasks today")));
+        } else {
+            var pct = Math.round(st.doneToday * 100 / st.totalToday);
+            card.appendChild(el("div", "ah-tasks__n",
+                "<b>" + arN(st.doneToday) + "</b> " + L("من ", "of ") + arN(st.totalToday) + " " + L("مهام", "tasks")));
+            var track = el("div", "ah-tasks__track");
+            var fill = el("i", "");
+            fill.style.width = pct + "%";
+            track.appendChild(fill);
+            card.appendChild(track);
+        }
         var run = function () { if (APL.tasksPage && APL.tasksPage.open) APL.tasksPage.open(); };
         card.addEventListener("click", run);
         reg(card, run);

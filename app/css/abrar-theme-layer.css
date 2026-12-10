@@ -114,7 +114,13 @@
 .pp2__left { height: 100%; }
 .pp2-times { display: flex; flex-direction: column; height: 100%; }
 .pp2-row { flex: 1 1 0; min-height: 88px; margin-bottom: 0; }
-.pp2-times .pp2-row + .pp2-row { margin-top: 12px; }
+.pp2-times .pp2-row + .pp2-row { margin-top: 8px; }
+.pp2-days { display: flex; gap: 12px; margin-top: 14px; }
+.pp2-daybtn { flex: 1 1 0; height: 64px; border-radius: 14px; box-sizing: border-box;
+              background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .14);
+              font-size: 28px; font-weight: 600; color: #FFFFFF;
+              display: flex; align-items: center; justify-content: center; }
+.pp2-daybtn--now { flex: 0 0 200px; border-color: rgba(212, 175, 55, .55); color: #F2D67C; }
 
 /* review: the times are 36px, not 38 */
 .pp2-row__time { font-size: 44px; font-weight: 700; }

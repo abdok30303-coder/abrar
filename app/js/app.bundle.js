@@ -6630,6 +6630,16 @@ window.APL_LANG_FR = {
     "of today's tasks": "des tâches du jour",
     "Tasks reset automatically after midnight": "Les tâches se réinitialisent automatiquement après minuit",
     "Yesterday": "Hier",
+    "خيارات": "Options",
+    "أذان ": "Adhan ",
+    "لا مهام اليوم": "Aucune tâche aujourd’hui",
+    "اليوم السابق": "Jour précédent",
+    "اليوم التالي": "Jour suivant",
+    "غدًا": "Demain",
+    "أمس": "Hier",
+    "الصلاة القادمة": "Prochaine prière",
+    "Previous day": "Jour précédent",
+    "Next day": "Jour suivant",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -22958,6 +22968,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var h12 = h % 12; if (!h12) h12 = 12;
         return dg(h12) + ":" + dg(m[2]) + " " + (h < 12 ? L("ص", "AM") : L("م", "PM"));
     }
+    /* v1.15 §6.2: the list can show another day. 0 = the day of the coming prayer. */
+    var ppDayOff = 0;
+    function pp2DayIso() {
+        var base = pp2Day().day;
+        return ppDayOff ? pp2Shift(base, ppDayOff) : base;
+    }
+    function pp2SetDay(off) {
+        ppDayOff = off;
+        if (APL.sound) APL.sound.tick();
+        render();
+    }
     function pp2Day() {
         var nx = p().next(), up = [], day = null, i;
         try { up = p().upcoming(3); } catch (e) { up = []; }
@@ -22974,15 +22995,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         head.appendChild(el("span", "pp2-times__city", p().cityName() || ""));
         card.appendChild(head);
         var d = pp2Day(), nx = d.nx, list = [];
-        try { list = p().list(d.day); } catch (e) { list = p().list(); }
+        var dayIso = pp2DayIso();
+        if (ppDayOff) head.replaceChild(el("span", "pp2-times__city", pp2DayName(dayIso)), head.lastChild);
+        try { list = p().list(dayIso); } catch (e) { list = p().list(); }
+        var nowMs0 = new Date().getTime();
         list.forEach(function (t) {
-            var isNext = !!(nx && nx.at && t.at && nx.at.getTime() === t.at.getTime());
+            var isNext = !ppDayOff && !!(nx && nx.at && t.at && nx.at.getTime() === t.at.getTime());
             var row = el("div", "pp2-row" + (isNext ? " is-next" : ""));
             row.appendChild(el("div", "pp2-row__name", t.name));
             row.appendChild(el("div", "pp2-row__time ab-num", pp2Hhmm(t.time)));
             var nowMs = new Date().getTime();
-            var isPast = !!(t.at && t.at.getTime() < nowMs) && !isNext;
-            var isNow = !!(t.at && t.at.getTime() <= new Date().getTime() && t.key !== "sunrise");
+            var isPast = !!ppDayOff || (!!(t.at && t.at.getTime() < nowMs) && !isNext);
+            var isNow = !ppDayOff && !!(t.at && t.at.getTime() <= nowMs0 && t.key !== "sunrise");
             var chip = null;
             if (isNext && nx) {
                 /* the coming prayer is the one highlight: its own countdown as plain 28px text */
@@ -22994,7 +23018,30 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (chip) row.appendChild(chip);
             card.appendChild(row);
         });
+        var foot = el("div", "pp2-days");
+        var prev = el("div", "pp2-daybtn", "\u2039 " + L("اليوم السابق", "Previous day"));
+        prev.addEventListener("click", function () { pp2SetDay(ppDayOff - 1); });
+        tiles.push({ el: prev, run: function () { pp2SetDay(ppDayOff - 1); } });
+        foot.appendChild(prev);
+        var next = el("div", "pp2-daybtn", L("اليوم التالي", "Next day") + " \u203a");
+        next.addEventListener("click", function () { pp2SetDay(ppDayOff + 1); });
+        tiles.push({ el: next, run: function () { pp2SetDay(ppDayOff + 1); } });
+        foot.appendChild(next);
+        if (ppDayOff) {
+            var back = el("div", "pp2-daybtn pp2-daybtn--now", L("الآن", "Now"));
+            back.addEventListener("click", function () { pp2SetDay(0); });
+            tiles.push({ el: back, run: function () { pp2SetDay(0); } });
+            foot.appendChild(back);
+        }
+        card.appendChild(foot);
         return card;
+    }
+    function pp2DayName(iso) {
+        var tk = pp2Day().day;
+        if (iso === tk) return L("اليوم", "Today");
+        if (iso === pp2Shift(tk, 1)) return L("غدًا", "Tomorrow");
+        if (iso === pp2Shift(tk, -1)) return L("أمس", "Yesterday");
+        return String(iso || "");
     }
 
     function buildMain() {
@@ -23360,6 +23407,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var tl = tiles[nav.index];
             if (tl && tl.key) { p().setAdj(tl.key, p().adjOf(tl.key) + (code === APL.KEY.RIGHT ? 1 : -1)); if (APL.sound) APL.sound.tick(); }
             else if (tl && tl.iqama) { p().setIqama(tl.iqama, p().iqamaOf(tl.iqama) + (code === APL.KEY.RIGHT ? 1 : -1)); if (APL.sound) APL.sound.tick(); }
+            return true;
+        }
+        if (mode === "main" && (code === APL.KEY.LEFT || code === APL.KEY.RIGHT)) {
+            pp2SetDay(ppDayOff + (code === APL.KEY.RIGHT ? 1 : -1));
             return true;
         }
         if (mode === "dhikr-info") return code === APL.KEY.LEFT || code === APL.KEY.RIGHT || code === APL.KEY.UP || code === APL.KEY.DOWN;
@@ -40483,7 +40534,7 @@ window.APL_DEVICES = [
     function buildTop() {
         var bar = el("div", "ah-top");
         var left = el("div", "ah-top__side");
-        var menu = el("div", "ah-ico", SVG.menu + '<span class="ah-ico__t">' + L("القائمة", "Menu") + "</span>");
+        var menu = el("div", "ah-ico", SVG.menu + '<span class="ah-ico__t">' + L("خيارات", "Options") + "</span>");
         menu.setAttribute("role", "button");
         menu.setAttribute("aria-label", L("القائمة", "Menu"));
         menu.addEventListener("click", function () { close(); });
@@ -40509,7 +40560,7 @@ window.APL_DEVICES = [
         center.appendChild(refs.hijri);
 
         var brand = el("div", "ah-brand", '<span class="ah-brand__star">' + SVG.star + "</span><span>" + L("أبرار", "Abrar") + "</span>");
-        bar.appendChild(left); bar.appendChild(center); bar.appendChild(brand);
+        bar.appendChild(brand); bar.appendChild(center); bar.appendChild(left);
         inner.appendChild(bar);
     }
     function searchAction() {
@@ -40528,7 +40579,9 @@ window.APL_DEVICES = [
         refs.name = el("span", "ah-hero__name", m.next && m.next.name ? m.next.name : "--");
         line.appendChild(refs.name);
         refs.adhan = el("span", "ah-hero__adhan",
-            m.next && m.next.time ? L("الأذان ", "Adhan ") + hhmm(m.next.time) : "--:--");
+            m.next && m.next.time
+                ? L("أذان ", "Adhan ") + (m.next.name || "") + " " + hhmm(m.next.time)
+                : "--:--");
         line.appendChild(refs.adhan);
         main.appendChild(line);
         refs.count = el("div", "ah-hero__count", m.next ? hms(m.left) : "--:--:--");
@@ -40661,14 +40714,18 @@ window.APL_DEVICES = [
         card.appendChild(el("div", "ah-tasks__lab", L("المهام", "Tasks")));
         var st = { doneToday: 0, totalToday: 0 };
         try { if (APL.tasks && APL.tasks.stats) st = APL.tasks.stats(); } catch (e) {}
-        var pct = st.totalToday ? Math.round(st.doneToday * 100 / st.totalToday) : 0;
-        card.appendChild(el("div", "ah-tasks__n",
-            "<b>" + arN(st.doneToday) + "</b> " + L("من ", "of ") + arN(st.totalToday) + " " + L("مهام", "tasks")));
-        var track = el("div", "ah-tasks__track");
-        var fill = el("i", "");
-        fill.style.width = pct + "%";
-        track.appendChild(fill);
-        card.appendChild(track);
+        if (!st.totalToday) {
+            card.appendChild(el("div", "ah-tasks__n", L("لا مهام اليوم", "No tasks today")));
+        } else {
+            var pct = Math.round(st.doneToday * 100 / st.totalToday);
+            card.appendChild(el("div", "ah-tasks__n",
+                "<b>" + arN(st.doneToday) + "</b> " + L("من ", "of ") + arN(st.totalToday) + " " + L("مهام", "tasks")));
+            var track = el("div", "ah-tasks__track");
+            var fill = el("i", "");
+            fill.style.width = pct + "%";
+            track.appendChild(fill);
+            card.appendChild(track);
+        }
         var run = function () { if (APL.tasksPage && APL.tasksPage.open) APL.tasksPage.open(); };
         card.addEventListener("click", run);
         reg(card, run);
