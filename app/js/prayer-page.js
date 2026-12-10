@@ -207,6 +207,11 @@
         if (m[idx] === undefined) {
             m[idx] = target;
         }
+        /* v1.22 (review): a counter never reads past its own total - «13 من 12» was possible after a
+           stored count met a changed dhikr. Clamped here so every screen that shows it agrees. */
+        if (typeof m[idx] !== "number" || isNaN(m[idx])) m[idx] = target;
+        if (m[idx] > target) m[idx] = target;
+        if (m[idx] < 0) m[idx] = 0;
         return m[idx];
     }
 
@@ -630,7 +635,7 @@ function __quranSpans(t) {
                 chipHtml = '<span class="adhkar__chip-done">✓</span>';
             } else {
                 chipHtml = '<span class="adhkar__chip-num">' + dg(rem) + '</span>' +
-                    (target > 1 ? '<span class="adhkar__chip-target">/' + dg(target) + '</span>' : '');
+                    (target > 1 ? '<span class="adhkar__chip-target"> ' + (APL.lang === "ar" ? "من " : "/ ") + dg(target) + '</span>' : '');
             }
 
             var metaHtml = "";

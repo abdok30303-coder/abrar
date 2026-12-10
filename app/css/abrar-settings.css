@@ -45,7 +45,7 @@
     background: rgba(212, 175, 55, .16);
     border: 2px solid rgba(212, 175, 55, .55);
 }
-.abset__sec.is-sel .abset__secn { color: #F2D67C; }
+.abset__sec.is-sel .abset__secn { color: #FFFFFF; }
 .abset__sec.is-sel .abset__chev { color: #F2D67C; }
 .abset__sec.is-focused, .abset__sec:focus {
     outline: 4px solid #FFD95E; outline-offset: 4px;
@@ -81,10 +81,10 @@
     display: flex; align-items: center; justify-content: flex-end;
 }
 .abset__btn {
-    font-size: 24px; font-weight: 600; color: #F2D67C;
-    border: 1.5px solid rgba(212, 175, 55, .60);
+    font-size: 24px; font-weight: 600; color: #FFFFFF;
+    border: 1.5px solid rgba(255, 255, 255, .28);
     border-radius: 12px; padding: 10px 22px;
-    background: rgba(212, 175, 55, .10);
+    background: rgba(255, 255, 255, .06);
     white-space: nowrap;
 }
 

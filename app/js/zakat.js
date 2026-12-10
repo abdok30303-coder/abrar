@@ -427,6 +427,15 @@
        crosses a daylight-saving change and lands an hour off, which shows (and reminds) a day early:
        1 May 2026 00:00 in Cairo + 354*86400000 ms = 19 Apr 2027 23:00, while the hawl's 354th day is 20 Apr. */
     function hawlPlus(base, days) { return new Date(base.getFullYear(), base.getMonth(), base.getDate() + (days || 354)); }
+    /* v1.22: one Hijri source for the whole app - the hawl note reads APL.islamic, the same calendar the
+       header, the prayer page and the khatma read, instead of asking Intl for a second opinion. */
+    function hijriLabel(dt) {
+        try {
+            if (!APL.islamic || !APL.islamic.toHijri) return "";
+            var h = APL.islamic.toHijri(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+            return h ? APL.islamic.hijriText(h) : "";
+        } catch (e) { return ""; }
+    }
     function hawlAnnivNote(due) {   /* hawl answered No + a typed date: show when the hawl completes.
         v8.9.99: only for a zakat that is actually due - below the nisab, or exempt worn jewellery, a
         date and its reminder button would point at a zakat that will not be owed */
@@ -437,7 +446,7 @@
         if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return;   /* invalid day (e.g. Feb 31) */
         var a = hawlPlus(dt), g = "", h = "";
         try { g = a.toLocaleDateString(ar() ? "ar-EG" : (APL.lang === "fr" ? "fr-FR" : "en-GB"), { day: "numeric", month: "long", year: "numeric" }); } catch (e) { g = a.toISOString().slice(0, 10); }
-        try { h = new Intl.DateTimeFormat((ar() ? "ar" : (APL.lang === "fr" ? "fr" : "en")) + "-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(a); } catch (e2) { h = ""; }
+        h = hijriLabel(a);
         st.remDate = a; note(T("hawlIn").replace("%s", dg(g + (h && h !== g ? " / " + h : ""))), false);
     }
     function hawlDateNote(due) {
@@ -445,7 +454,7 @@
         if (due !== true) return;
         var d = hawlPlus(new Date()), g = "", h = "";
         try { g = d.toLocaleDateString(ar() ? "ar-EG" : (APL.lang === "fr" ? "fr-FR" : "en-GB"), { day: "numeric", month: "long", year: "numeric" }); } catch (e) { g = d.toISOString().slice(0, 10); }
-        try { h = new Intl.DateTimeFormat((ar() ? "ar" : (APL.lang === "fr" ? "fr" : "en")) + "-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(d); } catch (e2) { h = ""; }
+        h = hijriLabel(d);
         st.remDate = d; note(T("hawlDate").replace("%s", dg(g + (h && h !== g ? " / " + h : ""))), false);
     }
     /* v8.9.97: OK on the reminder button puts the zakat date in Tasks (08:00 that day); it never adds one by itself */
