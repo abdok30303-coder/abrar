@@ -233,3 +233,13 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 /* the footer is read at 3 metres like everything else: 28px minimum, and if a line does not fit, cut commands
    rather than shrink the type (owner rule 11 Dec 2026) */
 .mq__stat-hint, .tb-foot { font-size: 28px !important; }
+
+/* ROOT CAUSE of the lime line inside the gold ring: custom.css:3953/3972 paint the focused mushaf element
+   with `box-shadow: inset 0 0 0 1px var(--mq-green, #a6e22e) !important` - a lime inset ring at higher
+   specificity than a plain `.is-focused` override. The focus mark in Abrar is the gold ring alone. */
+.mq .mq__paper.mq__focus.is-focused,
+.mq.mq--read .mq__focus.is-focused,
+.mq .mq__focus.is-focused {
+    box-shadow: none !important;
+    border-color: rgba(255, 255, 255, .16) !important;
+}
