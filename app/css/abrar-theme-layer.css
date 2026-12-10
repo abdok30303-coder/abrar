@@ -98,3 +98,13 @@
 .pp2-link { flex: 1 1 0; box-sizing: border-box; height: 96px; padding: 0 28px; display: flex; align-items: center;
             justify-content: space-between; font-size: 28px; font-weight: 600; color: #FFFFFF; }
 .pp2-link__arrow { color: #F2D67C; font-size: 34px; line-height: 1; }
+
+/* the prayer page fills the whole 1080: the two columns stretch, the times rows grow,
+   and the right column spreads its cards instead of leaving a strip of empty screen */
+.pp2 { height: 830px; align-items: stretch; }
+.pp2__right, .pp2__left { display: flex; flex-direction: column; }
+.pp2__right { justify-content: space-between; gap: 16px; }
+.pp2__left { height: 100%; }
+.pp2-times { display: flex; flex-direction: column; height: 100%; }
+.pp2-row { flex: 1 1 0; min-height: 94px; margin-bottom: 0; }
+.pp2-times .pp2-row + .pp2-row { margin-top: 12px; }
