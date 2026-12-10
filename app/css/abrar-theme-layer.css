@@ -22,7 +22,7 @@
 }
 .aplpage__title { font-size: 48px; font-weight: 700; line-height: 1.1; }
 .aplpage__sub { font-size: 28px; font-weight: 500; line-height: 1.45; color: #C7CDD8; }
-.aplpage__hint { font-size: 22px; color: #C7CDD8; }
+.aplpage__hint { font-size: 28px; color: #C7CDD8; }
 
 /* ---------- 5. cards and rows on the glass tokens ---------- */
 .aplpage .aplx-card,
@@ -139,12 +139,12 @@
 }
 .adhh-tile::before { display: none !important; }
 .adhh-ico { color: #FFFFFF !important; filter: none !important; }
-.adhh-name { font-size: 22px !important; font-weight: 600 !important; line-height: 1.15 !important; color: #FFFFFF !important; }
-.adhh-n { font-size: 22px !important; font-weight: 600 !important; color: #FFFFFF !important; letter-spacing: 0 !important; }
+.adhh-name { font-size: 28px !important; font-weight: 600 !important; line-height: 1.15 !important; color: #FFFFFF !important; }
+.adhh-n { font-size: 28px !important; font-weight: 600 !important; color: #FFFFFF !important; letter-spacing: 0 !important; }
 .adhh-tile.is-3l .adhh-ico { height: 28px !important; }
 .adhh-tile.is-3l .adhh-ico svg { width: 28px !important; height: 28px !important; }
-.adhh-tile.is-3l .adhh-name { font-size: 22px !important; line-height: 1.1 !important; }
-.adhh-tile.is-3l .adhh-n { font-size: 22px !important; }
+.adhh-tile.is-3l .adhh-name { font-size: 28px !important; line-height: 1.1 !important; }
+.adhh-tile.is-3l .adhh-n { font-size: 28px !important; }
 .adhh-tile.is-done { border-color: rgba(61, 220, 132, .55) !important; }
 .adhh-tile.is-done .adhh-n { color: #3DDC84 !important; }
 .adhh-tile.is-focused {
@@ -154,9 +154,9 @@
 }
 /* the week strip: the current day is a raised surface, not a gold one */
 .adhh-day.on { border-color: rgba(255, 255, 255, .30) !important; background: rgba(255, 255, 255, .10) !important; }
-.adhh-day { font-size: 22px; }
+.adhh-day { font-size: 28px; }
 /* every hint line on the launcher pages is functional text: 22px, not 12 */
-.aplpage__hint { font-size: 22px !important; font-weight: 500 !important; color: #C7CDD8 !important; }
+.aplpage__hint { font-size: 28px !important; font-weight: 500 !important; color: #C7CDD8 !important; }
 
 /* ---------- the two bars around a launcher page (§16.8) ---------- */
 .ab-bar { position: fixed !important; z-index: 71; }
@@ -216,7 +216,7 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 .tb-box { border-color: rgba(255, 255, 255, .16) !important; }
 
 /* the adhkar tile now carries two numbers on one line; it wraps to two lines rather than shrinking */
-.adhh-n { font-size: 17px !important; line-height: 1.4 !important; }
+.adhh-n { font-size: 28px !important; line-height: 1.4 !important; }
 
 /* The gold ring on the Mushaf page is the focus ring (design system: gold 4px, 3px gap) - correct. The lime
    line inside it was the launcher's own focused border on top of the ring: focus is the ring only. */
@@ -258,3 +258,12 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 .ah-top__clock { display: inline-flex; align-items: baseline; direction: rtl; }
 .ah-top__clocknum { font-variant-numeric: tabular-nums; unicode-bidi: isolate; }
 .ah-top__clockperiod { margin-right: 6px; unicode-bidi: isolate; }
+
+/* ---------- the type floor on the launcher pages (every text >= 28px, no exception) ---------- */
+.adhh-dw { font-size: 28px !important; line-height: 1.25 !important; }
+.adhh-dn { font-size: 28px !important; line-height: 1.2 !important; }
+.mq .mq__focus.mq__button { font-size: 28px !important; }
+.mq__surah-title { font-size: 28px !important; }
+.mq__surah-note { font-size: 28px !important; }
+.mq__side-foot { font-size: 28px !important; line-height: 1.6 !important; }
+.mq__lhead, .mq__menu, .mq__tab { font-size: 28px !important; }

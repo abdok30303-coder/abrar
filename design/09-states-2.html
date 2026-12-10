@@ -1,0 +1,107 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link rel="stylesheet" href="app.css"><style>
+.btitle{font-size:48px;font-weight:700}
+.bsub{font-size:28px;color:#C7CDD8;margin-top:8px;font-weight:500}
+.panel{position:relative;width:560px;height:640px;border-radius:26px;overflow:hidden;
+  background:linear-gradient(180deg,#0A1020,#05070C);border:1px solid rgba(255,255,255,.10);padding:22px}
+.pcap{position:absolute;top:-40px;right:0;font-size:28px;font-weight:600;color:#F2D67C;white-space:nowrap}
+.note{font-size:28px;color:#C7CDD8;line-height:1.5}
+</style></head><body><div class="screen"><div class="glow g1"></div><div class="glow g2"></div>
+<div style="position:absolute;left:80px;top:60px;width:1760px">
+  <div class="btitle">حالات إضافية — أوفلاين · نص طويل · إنجليزي LTR</div>
+  <div class="bsub">نفس الزجاج ونفس الإيقاع · لا نص أصغر من 22px · لا شيء يخرج عن الإطار</div>
+
+  <div style="display:flex;gap:40px;margin-top:74px">
+
+    <!-- ============ OFFLINE ============ -->
+    <div style="position:relative">
+      <div class="pcap">أوفلاين — شريط واحد ثابت + آخر تحديث</div>
+      <div class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <span class="card-title">مواقيت اليوم</span>
+          <span class="chip off"><svg width="22" height="22" viewBox="0 0 32 32" fill="none" stroke="#C7CDD8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M5 9h22"/><path d="M5 16h22"/><path d="M5 23h14"/></svg> بدون إنترنت</span>
+        </div>
+
+        <div class="glass" style="padding:16px 18px;display:flex;gap:14px;align-items:flex-start;border:1px solid rgba(255,176,32,.45);background:rgba(255,176,32,.08)">
+          <div style="width:44px;height:44px;border-radius:12px;background:rgba(255,176,32,.16);border:1px solid rgba(255,176,32,.5);display:flex;align-items:center;justify-content:center;flex:0 0 44px">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="#FFB020" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 6v13"/><circle cx="16" cy="25" r="1.6" fill="#FFB020" stroke="none"/></svg>
+          </div>
+          <div>
+            <div style="font-size:32px;font-weight:600;line-height:1.3">لا يوجد اتصال</div>
+            <div class="note" style="margin-top:6px">المواقيت محفوظة لليوم وتعمل بدون إنترنت. آخر تحديث: أمس 9:40 م</div>
+          </div>
+        </div>
+
+        <div style="margin-top:18px;display:flex;flex-direction:column;gap:10px">
+          <div class="glass-inner" style="height:74px;padding:0 18px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:32px;font-weight:600">الفجر</span><span style="font-size:32px;font-weight:600;color:#F2D67C;font-variant-numeric:tabular-nums">05:27</span></div>
+          <div class="glass-inner" style="height:74px;padding:0 18px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:32px;font-weight:600">الظهر</span><span style="font-size:32px;font-weight:600;color:#F2D67C;font-variant-numeric:tabular-nums">12:14</span></div>
+          <div class="glass-inner" style="height:74px;padding:0 18px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:32px;font-weight:600">العصر</span><span style="font-size:32px;font-weight:600;color:#F2D67C;font-variant-numeric:tabular-nums">15:19</span></div>
+        </div>
+
+        <div style="position:absolute;bottom:22px;right:22px;left:22px">
+          <div class="note">المحتوى الذي يحتاج إنترنت (الراديو · التحديث) يظهر عليه «بدون إنترنت» ولا يختفي من القائمة.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ LONG TEXT ============ -->
+    <div style="position:relative">
+      <div class="pcap">نص طويل — سطران في العنوان · التفاف في المتن</div>
+      <div class="panel">
+        <div class="card-title" style="margin-bottom:14px">بطاقة الحديث</div>
+        <div class="glass" style="padding:20px;height:252px;display:flex;flex-direction:column">
+          <div style="font-size:32px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">باب ما جاء في إسباغ الوضوء على المكاره وإطالة الغرة في الآخرة</div>
+          <div class="note" style="margin-top:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال: ألا أدلكم على ما يمحو الله به الخطايا ويرفع به الدرجات…</div>
+          <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+            <span class="chip ok">صحيح</span>
+            <span class="note">رقم 24 · مسلم</span>
+          </div>
+        </div>
+
+        <div class="card-title" style="margin:16px 0 10px">صف في قائمة — قصّ بـ …</div>
+        <div class="glass-inner" style="height:76px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <span style="font-size:32px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">إذاعة القرآن الكريم — تلاوات متواصلة بجودة عالية</span>
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="#C7CDD8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 26px"><path d="M20 7.5 11 16l9 8.5"/></svg>
+        </div>
+
+        <div style="position:absolute;bottom:22px;right:22px;left:22px">
+          <div class="note">العنوان سطران ثم «…» · المتن يلتف كاملًا داخل البطاقة · لا كلمة تُقطع في نصفها · الصفوف القصيرة بـ … ولا تمدد العرض.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ LTR ============ -->
+    <div style="position:relative">
+      <div class="pcap">إنجليزي LTR — نفس المكوّنات معكوسة</div>
+      <div class="panel" dir="ltr" style="text-align:left">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <span class="card-title">Settings</span>
+          <span class="chip now">Focus</span>
+        </div>
+        <div class="glass-inner fring" style="height:80px;padding:0 18px;display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:32px;font-weight:600">City &amp; location</span>
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="#F2D67C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5 21 16l-9 8.5"/></svg>
+        </div>
+        <div class="glass-inner" style="height:80px;padding:0 18px;margin-top:10px;display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:32px;font-weight:600">Calculation method</span>
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="#C7CDD8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5 21 16l-9 8.5"/></svg>
+        </div>
+        <div class="glass-inner" style="height:80px;padding:0 18px;margin-top:10px;display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:32px;font-weight:600">Text size</span>
+          <span style="font-size:32px;font-weight:700;color:#F2D67C">Large</span>
+        </div>
+        <div style="margin-top:20px" class="glass">
+          <div style="padding:16px 18px;display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:32px;font-weight:600">Next prayer</span>
+            <span style="font-size:40px;font-weight:700;color:#F2D67C;font-variant-numeric:tabular-nums">Asr 15:19</span>
+          </div>
+        </div>
+        <div style="position:absolute;bottom:22px;right:22px;left:22px;text-align:left">
+          <div class="note">اتجاه الصفحة كامل (dir=ltr): الأيقونة والسهم على اليمين، النص على اليسار، الأرقام لاتينية، النصوص العربية داخل نفس الشاشة تبقى RTL.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div></body></html>

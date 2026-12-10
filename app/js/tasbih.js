@@ -57,7 +57,7 @@
         ".tb-of{font-family:'TbCormorant','TbAmiri',serif;font-feature-settings:'lnum' 1}" +  /* lining figures like the reference "OF 33" (audit r4) */
         ".tb-of{font-size:26px;letter-spacing:4px;opacity:.8;margin-top:2px}" +
         ".tb-dhikr-long{font-size:44px;font-family:'TbAmiri',serif;color:var(--tb-tint,#f5ead6);line-height:1.65;text-align:center}" +
-        ".tb-setlbl{font-size:24px;opacity:.7;margin-top:6px}" +
+        ".tb-setlbl{font-size:28px;opacity:.7;margin-top:6px}" +
         ".tb-longen{font-size:0.5em;font-family:sans-serif;line-height:1.4;opacity:.8;margin-top:10px;text-align:center;letter-spacing:0}" +
         "@keyframes tbfade{from{opacity:0}to{opacity:1}}.tb-fadein{animation:tbfade .45s ease-out}" +
         ".tb-dias{display:flex;justify-content:center;margin-top:14px;direction:ltr}" +  /* the reference fills the diamonds left to right in every UI language (audit r6) */

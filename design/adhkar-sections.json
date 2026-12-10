@@ -1,0 +1,245 @@
+[
+  {
+    "order": 1,
+    "id": "morning",
+    "name": "أذكار الصباح",
+    "grid": "quick",
+    "type": "daily",
+    "dhikr_count": 23,
+    "repeat_total": 458
+  },
+  {
+    "order": 2,
+    "id": "evening",
+    "name": "أذكار المساء",
+    "grid": "quick",
+    "type": "daily",
+    "dhikr_count": 22,
+    "repeat_total": 358
+  },
+  {
+    "order": 3,
+    "id": "afterprayer",
+    "name": "أذكار بعد الصلاة",
+    "grid": "quick",
+    "type": "daily",
+    "dhikr_count": 21,
+    "repeat_total": 128
+  },
+  {
+    "order": 4,
+    "id": "sleep",
+    "name": "أذكار النوم والاستيقاظ",
+    "grid": "quick",
+    "type": "daily",
+    "dhikr_count": 35,
+    "repeat_total": 171
+  },
+  {
+    "order": 5,
+    "id": "dua",
+    "name": "أدعية من القرآن والسنة",
+    "grid": "quick",
+    "type": "daily",
+    "dhikr_count": 51,
+    "repeat_total": 51
+  },
+  {
+    "order": 6,
+    "id": "c1",
+    "name": "أذكار الخلاء",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 3,
+    "repeat_total": 3
+  },
+  {
+    "order": 7,
+    "id": "c2",
+    "name": "أذكار الوضوء",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 3,
+    "repeat_total": 3
+  },
+  {
+    "order": 8,
+    "id": "c3",
+    "name": "أذكار اللباس",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 6,
+    "repeat_total": 6
+  },
+  {
+    "order": 9,
+    "id": "c4",
+    "name": "أذكار دخول البيت والخروج منه",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 3,
+    "repeat_total": 3
+  },
+  {
+    "order": 10,
+    "id": "c5",
+    "name": "أذكار المسجد",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 8,
+    "repeat_total": 8
+  },
+  {
+    "order": 11,
+    "id": "c6",
+    "name": "أذكار الأذان",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 10,
+    "repeat_total": 13
+  },
+  {
+    "order": 12,
+    "id": "c7",
+    "name": "أذكار الصلاة",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 75,
+    "repeat_total": 103
+  },
+  {
+    "order": 13,
+    "id": "c8",
+    "name": "تكبيرات العيدين وما يليهما",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 10,
+    "repeat_total": 10
+  },
+  {
+    "order": 14,
+    "id": "c9",
+    "name": "ما يقرأ في الليل",
+    "grid": "library",
+    "type": "daily",
+    "dhikr_count": 6,
+    "repeat_total": 6
+  },
+  {
+    "order": 15,
+    "id": "c11",
+    "name": "الأذكار والدعوات للأمور العارضة",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 25,
+    "repeat_total": 29
+  },
+  {
+    "order": 16,
+    "id": "c12",
+    "name": "أذكار المرض",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 25,
+    "repeat_total": 43
+  },
+  {
+    "order": 17,
+    "id": "c13",
+    "name": "أذكار الموت",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 28,
+    "repeat_total": 28
+  },
+  {
+    "order": 18,
+    "id": "c14",
+    "name": "أذكار الصيام",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 6,
+    "repeat_total": 7
+  },
+  {
+    "order": 19,
+    "id": "c15",
+    "name": "أدعية الحج والعمرة والزيارة",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 25,
+    "repeat_total": 27
+  },
+  {
+    "order": 20,
+    "id": "c16",
+    "name": "أذكار المسافر",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 20,
+    "repeat_total": 20
+  },
+  {
+    "order": 21,
+    "id": "c17",
+    "name": "أذكار الغزو والجهاد",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 18,
+    "repeat_total": 18
+  },
+  {
+    "order": 22,
+    "id": "c18",
+    "name": "أذكار الأكل والشرب",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 12,
+    "repeat_total": 12
+  },
+  {
+    "order": 23,
+    "id": "c19",
+    "name": "أذكار العطاس",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 8,
+    "repeat_total": 8
+  },
+  {
+    "order": 24,
+    "id": "c20",
+    "name": "أذكار النكاح",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 16,
+    "repeat_total": 16
+  },
+  {
+    "order": 25,
+    "id": "c21",
+    "name": "أذكار تتعلق بالأمور العلوية",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 8,
+    "repeat_total": 8
+  },
+  {
+    "order": 26,
+    "id": "c22",
+    "name": "الأذكار المتفرقة",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 63,
+    "repeat_total": 65
+  },
+  {
+    "order": 27,
+    "id": "c23",
+    "name": "الأدعية المطلقة",
+    "grid": "library",
+    "type": "occasion",
+    "dhikr_count": 124,
+    "repeat_total": 130
+  }
+]

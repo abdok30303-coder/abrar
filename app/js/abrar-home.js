@@ -280,7 +280,7 @@
         refs.heroFill.style.width = Math.round(m.pct) + "%";
         track.appendChild(refs.heroFill);
         side.appendChild(track);
-        refs.heroPct = el("div", "ah-hero__pct", L("مضى ", "Elapsed ") + arN(Math.round(m.pct)) + L("٪ من الوقت", "% of the time"));
+        refs.heroPct = el("div", "ah-hero__pct", L("مضى ", "Elapsed ") + pctText(m.pct) + L(" من الوقت", " of the time"));
         side.appendChild(refs.heroPct);
 
         card.appendChild(main);
@@ -292,6 +292,9 @@
     }
     /* v1.14 §16.1: the times are Latin, the counters are Arabic-Indic */
     function arN(x) { return String(x); }   /* interface digits are Latin (owner) */
+    /* «74%»: Latin digits and a Latin percent sign inside an LTR isolate, so the sign stays
+       attached to its number and never jumps to the other side of it in the RTL line. */
+    function pctText(v) { return "\u2066" + Math.round(Number(v) || 0) + "%\u2069"; }
     function hm(ms) {
         var t = Math.max(0, Math.floor(ms / 1000));
         return Math.floor(t / 3600) + ":" + pad(Math.floor((t % 3600) / 60));
@@ -479,7 +482,7 @@
         if (refs.date) refs.date.textContent = dateText();
         if (refs.hijri) refs.hijri.textContent = hijriText();
         if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
-        if (refs.heroPct && model) refs.heroPct.textContent = L("مضى ", "Elapsed ") + arN(Math.round(model.pct)) + L("٪ من الوقت", "% of the time");
+        if (refs.heroPct && model) refs.heroPct.textContent = L("مضى ", "Elapsed ") + pctText(model.pct) + L(" من الوقت", " of the time");
         if (refs.count && model && model.next) {
             var left = model.next.at - new global.Date().getTime();
             refs.count.textContent = left > 0 ? hms(left) : arN("00:00:00");

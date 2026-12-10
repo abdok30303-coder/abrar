@@ -15418,7 +15418,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         markup: function (v) {
             if (!v) return "";
             var ref = v.ref;
-            /* the Arabic interface writes its numbers in Arabic-Indic digits, references included */
+            /* The 12 Dec review asked for Arabic-Indic digits on THIS line specifically («سورة
+               إبراهيم: ٧»), while the owner's v1.15 rule makes interface numbers Latin. The
+               specific instruction wins until the owner settles it, and tests/ayah-ref.test.js
+               pins it. Everything else in the interface is Latin. */
             try {
                 if (APL.lang === "ar" && APL.cityClock && APL.cityClock.arabicDigits) ref = APL.cityClock.arabicDigits(ref);
             } catch (e) {}
@@ -35242,7 +35245,7 @@ window.APL_DEVICES = [
         "رواية حفص عن عاصم": "Riwayat Hafs 'an 'Asim",
         "● أوفلاين بالكامل": "● Fully offline",
         "حفص": "Hafs",
-        "١١٤ سورة · ٣٠ جزءًا\nنص مُشكّل من مشروع تنزيل": "114 surahs · 30 juz\nVocalized text from the Tanzil Project",
+        "114 سورة · 30 جزءًا\nنص مُشكّل من مشروع تنزيل": "114 surahs · 30 juz\nVocalized text from the Tanzil Project",
         "◄ التالية": "◄ Next",
         "السابقة ►": "Previous ►",
         "− أ": "− A",
@@ -35257,8 +35260,8 @@ window.APL_DEVICES = [
         "فتح في المصحف": "Open in Mushaf",
         "إذاعة القرآن الكريم تعمل في الخلفية بدون انقطاع": "Quran Radio is playing in the background",
         "تم إيقاف إذاعة القرآن الكريم": "Quran Radio stopped",
-        "السور الـ ١١٤ بالترتيب · افتح السورة من أول آية": "The 114 surahs in order · open a surah from its first verse",
-        "٣٠ جزءًا بالترتيب · انتقال لأول آية في الجزء بدقة": "The 30 juz in order · jumps to the first verse of the juz",
+        "السور الـ 114 بالترتيب · افتح السورة من أول آية": "The 114 surahs in order · open a surah from its first verse",
+        "30 جزءًا بالترتيب · انتقال لأول آية في الجزء بدقة": "The 30 juz in order · jumps to the first verse of the juz",
         "الأسهم للتنقّل  ·  OK لفتح الاختيار  ·  رجوع من القراءة يرجّعك لنفس مكانك في الفهرس": "Arrows to move · OK to open · Back from reading returns you to the same place in the index",
         "بحث في المصحف": "Search the Mushaf",
         "اكتب حرف أو كلمة أو جملة · النتايج فورًا وبترتيب المصحف، مش بترتيب التشابه": "Type a letter, word or phrase · results appear at once, in Mushaf order",
@@ -35648,7 +35651,7 @@ window.APL_DEVICES = [
         /* v7.2.0/v8.4.1: reading controls live here; shown in read and book views */
         toolsEl = el("div", "mq__tools");
         aside.appendChild(toolsEl);
-        aside.appendChild(el("div", "mq__side-foot", T("١١٤ سورة · ٣٠ جزءًا\nنص مُشكّل من مشروع تنزيل")));
+        aside.appendChild(el("div", "mq__side-foot", T("114 سورة · 30 جزءًا\nنص مُشكّل من مشروع تنزيل")));
         var pane = el("div", "mq__pane"), head = el("header", "mq__head"), h = el("div", "");
         title = el("h1", "mq__title"); sub = el("div", "mq__subtitle"); h.appendChild(title); h.appendChild(sub); head.appendChild(h);
         var badge = el("div", "mq__edition", T("حفص")); head.appendChild(badge); pane.appendChild(head);
@@ -35991,7 +35994,7 @@ window.APL_DEVICES = [
     }
     function renderIndex(kind) {
         var surahs = kind === "surahs", count = surahs ? 114 : 30;
-        header(surahs ? T("فهرس السور") : T("فهرس الأجزاء"), surahs ? T("السور الـ ١١٤ بالترتيب · افتح السورة من أول آية") : T("٣٠ جزءًا بالترتيب · انتقال لأول آية في الجزء بدقة"),
+        header(surahs ? T("فهرس السور") : T("فهرس الأجزاء"), surahs ? T("السور الـ 114 بالترتيب · افتح السورة من أول آية") : T("30 جزءًا بالترتيب · انتقال لأول آية في الجزء بدقة"),
             T("الأسهم للتنقّل  ·  OK لفتح الاختيار  ·  رجوع من القراءة يرجّعك لنفس مكانك في الفهرس"));
         var grid = el("div", "mq__index");
         for (var i = 0; i < count; i++) (function (n) {
@@ -36067,7 +36070,7 @@ window.APL_DEVICES = [
         header(T("المصدر والرواية"), T("نص محلي موثّق · مش صور · مش نص مولّد"), T("رجوع: خروج  ·  تقدر تراجع بيانات المصدر والترخيص جوّه الحزمة"));
         var box = button("", "source-text", function () {}, "mq__source");
         box.appendChild(el("h2", "", T("رواية حفص عن عاصم")));
-        box.appendChild(el("p", "", Q("القرآن كامل: ١١٤ سورة، ٦٢٣٦ آية، ٣٠ جزءًا، بترقيم مصحف المدينة ٦٠٤ صفحات. النص العثماني المُشكّل من مشروع تنزيل، الإصدار 1.1، من غير إعادة صياغة أو تعديل الآيات.", "The complete Quran: 114 surahs, 6236 verses, 30 juz, in the Madinah Mushaf numbering of 604 pages. The vocalized Uthmani text is from the Tanzil Project, version 1.1, with no rewording or change to the verses.")));
+        box.appendChild(el("p", "", Q("القرآن كامل: 114 سورة، 6236 آية، 30 جزءًا، بترقيم مصحف المدينة 604 صفحات. النص العثماني المُشكّل من مشروع تنزيل، الإصدار 1.1، من غير إعادة صياغة أو تعديل الآيات.", "The complete Quran: 114 surahs, 6236 verses, 30 juz, in the Madinah Mushaf numbering of 604 pages. The vocalized Uthmani text is from the Tanzil Project, version 1.1, with no rewording or change to the verses.")));
         box.appendChild(el("p", "", Q("المصدر: Tanzil Project · https://tanzil.net/\nتوثيق حفص: https://tanzil.net/docs/Medina_Mushaf\nالترخيص: Creative Commons Attribution 3.0 · النص يُوزّع كما هو.", "Source: Tanzil Project · https://tanzil.net/\nHafs documentation: https://tanzil.net/docs/Medina_Mushaf\nLicense: Creative Commons Attribution 3.0 · the text is distributed as it is.")));
         box.appendChild(el("p", "", Q("البحث يستخدم نسخة إملائية موازية من نفس المصدر، وبيتجاهل التشكيل واختلاف الألف في فهرس بحث مؤقت بس. عرض الآيات دايمًا بالتشكيل الأصلي. البسملة الافتتاحية منفصلة عن ترقيم الآيات إلا الفاتحة.", "Search uses a parallel plain-spelling copy of the same source and ignores vocalization and alef variants, in a temporary search index only. Verses are always shown with the original vocalization. The opening basmala is separate from the verse numbering, except in Al-Fatihah.")));
         box.appendChild(el("p", "", Q("الخط: Amiri Quran · SIL Open Font License. كل النص والخط داخل الحزمة؛ مفيش تنزيل أو اتصال بالإنترنت أثناء القراءة أو البحث. الصفحات النصية قابلة للتمرير وليست صورة مطابقة لتخطيط الصفحة المطبوعة.", "Font: Amiri Quran · SIL Open Font License. All the text and the font are inside the package; nothing is downloaded and no internet is used while reading or searching. The text pages scroll and are not an image of the printed page layout.")));
@@ -40965,7 +40968,7 @@ window.APL_DEVICES = [
         refs.heroFill.style.width = Math.round(m.pct) + "%";
         track.appendChild(refs.heroFill);
         side.appendChild(track);
-        refs.heroPct = el("div", "ah-hero__pct", L("مضى ", "Elapsed ") + arN(Math.round(m.pct)) + L("٪ من الوقت", "% of the time"));
+        refs.heroPct = el("div", "ah-hero__pct", L("مضى ", "Elapsed ") + pctText(m.pct) + L(" من الوقت", " of the time"));
         side.appendChild(refs.heroPct);
 
         card.appendChild(main);
@@ -40977,6 +40980,9 @@ window.APL_DEVICES = [
     }
     /* v1.14 §16.1: the times are Latin, the counters are Arabic-Indic */
     function arN(x) { return String(x); }   /* interface digits are Latin (owner) */
+    /* «74%»: Latin digits and a Latin percent sign inside an LTR isolate, so the sign stays
+       attached to its number and never jumps to the other side of it in the RTL line. */
+    function pctText(v) { return "\u2066" + Math.round(Number(v) || 0) + "%\u2069"; }
     function hm(ms) {
         var t = Math.max(0, Math.floor(ms / 1000));
         return Math.floor(t / 3600) + ":" + pad(Math.floor((t % 3600) / 60));
@@ -41164,7 +41170,7 @@ window.APL_DEVICES = [
         if (refs.date) refs.date.textContent = dateText();
         if (refs.hijri) refs.hijri.textContent = hijriText();
         if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
-        if (refs.heroPct && model) refs.heroPct.textContent = L("مضى ", "Elapsed ") + arN(Math.round(model.pct)) + L("٪ من الوقت", "% of the time");
+        if (refs.heroPct && model) refs.heroPct.textContent = L("مضى ", "Elapsed ") + pctText(model.pct) + L(" من الوقت", " of the time");
         if (refs.count && model && model.next) {
             var left = model.next.at - new global.Date().getTime();
             refs.count.textContent = left > 0 ? hms(left) : arN("00:00:00");

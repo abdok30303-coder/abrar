@@ -20,7 +20,7 @@
     font-family: "Plex Arabic", "APL Tajawal", sans-serif;
 }
 .abset__chip {
-    font-size: 22px; font-weight: 600; color: #9BEFC0;
+    font-size: 28px; font-weight: 600; color: #9BEFC0;
     background: rgba(61, 220, 132, .14);
     border: 1.5px solid rgba(61, 220, 132, .45);
     border-radius: 999px; padding: 8px 20px;
@@ -81,7 +81,7 @@
     display: flex; align-items: center; justify-content: flex-end;
 }
 .abset__btn {
-    font-size: 24px; font-weight: 600; color: #FFFFFF;
+    font-size: 28px; font-weight: 600; color: #FFFFFF;
     border: 1.5px solid rgba(255, 255, 255, .18);
     border-radius: 12px; padding: 10px 22px;
     background: rgba(255, 255, 255, .06);
@@ -111,9 +111,9 @@
 .abset__foot {
     margin-top: auto; padding: 14px 2px 6px;
 }
-.abset__f1, .abset__f2 { font-size: 22px; font-weight: 500; line-height: 1.5; color: #C7CDD8; }
+.abset__f1, .abset__f2 { font-size: 28px; font-weight: 500; line-height: 1.5; color: #C7CDD8; }
 
 /* ---------- the nav bar ---------- */
 .abset__nav { top: 924px; }
-.abset__navt { font-size: 24px; font-weight: 600; color: #FFFFFF; }
+.abset__navt { font-size: 28px; font-weight: 600; color: #FFFFFF; }
 .abset__nav .ah-nav__item.is-current .abset__navt { color: #1A1405; }
