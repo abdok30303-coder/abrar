@@ -48,7 +48,7 @@
 .abset__sec.is-sel .abset__secn { color: #FFFFFF; }
 .abset__sec.is-sel .abset__chev { color: #F2D67C; }
 .abset__sec.is-focused, .abset__sec:focus {
-    outline: 4px solid #FFD95E; outline-offset: 4px;
+    outline: 4px solid #FFD95E; outline-offset: 3px;
 }
 
 /* ---------- the details panel ---------- */
@@ -68,7 +68,7 @@
 }
 .abset__row:last-of-type { border-bottom: 0; }
 .abset__row.is-focused, .abset__row:focus {
-    outline: 4px solid #FFD95E; outline-offset: -4px; border-radius: 14px;
+    outline: 4px solid #FFD95E; outline-offset: 3px; border-radius: 14px;
 }
 .abset__lbl { flex: 1 1 auto; min-width: 0; font-size: 28px; font-weight: 600; color: #FFFFFF; }
 .abset__val {

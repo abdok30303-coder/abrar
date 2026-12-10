@@ -44,7 +44,7 @@
 .aplpage .is-focused, .rd-box .is-focused, .tb-box .is-focused, .hk-box .is-focused,
 .aplpage .aplx-card.is-focused, .rd-box .aplx-card.is-focused {
     outline: 4px solid #FFD95E;
-    outline-offset: 4px;
+    outline-offset: 3px;
 }
 /* small controls may grow; big cards and rows never do */
 .aplpage .aplx-badge.is-focused, .aplpage button.is-focused { transform: scale(1.04); }

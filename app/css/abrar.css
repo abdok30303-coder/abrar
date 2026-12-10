@@ -147,7 +147,7 @@ body::after {
 /* ---------- focus: one ring for the whole app ---------- */
 :focus, .focused, [data-focused="true"] {
     outline: 4px solid var(--ab-focus) !important;
-    outline-offset: 4px !important;
+    outline-offset: 3px !important;
     transition: outline-color var(--ab-t-focus) var(--ab-ease), box-shadow var(--ab-t-focus) var(--ab-ease);
 }
 /* small controls may grow a little; large cards and rows never do */

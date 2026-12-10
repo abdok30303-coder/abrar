@@ -110,6 +110,7 @@
         root.setAttribute("role", "main");
         inner = el("div", "ab-screen__inner abc__inner");
 
+        if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar());
         inner.appendChild(el("h1", "abc__title", L("الحسابات", "Calculators")));
         var note = el("div", "abc__note");
         note.appendChild(el("span", "abc__noteic", ICO.info));

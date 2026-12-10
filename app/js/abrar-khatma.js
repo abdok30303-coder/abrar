@@ -89,15 +89,15 @@
         try { streak = (K() && K().streak && K().streak()) || 0; } catch (e) { streak = 0; }
         var row = el("div", "abk__blocks");
 
-        var b1 = el("div", "ab-card ab-card--inner abk__blk");
+        var b1 = el("div", "ab-card abk__blk");
         b1.appendChild(el("div", "abk__blklab", L("ختمات سابقة", "Previous khatmas")));
-        b1.appendChild(el("div", "abk__blkval", done ? plural(done, L("ختمة", "khatma"), L("ختمتان", "two"), L("ختمات", "khatmas"), L("ختمة", "khatmas")) : L("لا ختمات بعد", "None yet")));
+        b1.appendChild(el("div", "abk__blkval", done ? plural(done, L("ختمة", "khatma"), L("ختمتان", "two"), L("ختمات", "khatmas"), L("ختمة", "khatmas")) : L("لم تُختم بعد", "None yet")));
 
-        var b2 = el("div", "ab-card ab-card--inner abk__blk");
+        var b2 = el("div", "ab-card abk__blk");
         b2.appendChild(el("div", "abk__blklab", L("أطول سلسلة", "Longest streak")));
-        b2.appendChild(el("div", "abk__blkval", streak ? plural(streak, L("يوم", "day"), L("يومان", "two days"), L("أيام", "days"), L("يومًا", "days")) : L("لا سلسلة بعد", "None yet")));
+        b2.appendChild(el("div", "abk__blkval", streak ? plural(streak, L("يوم", "day"), L("يومان", "two days"), L("أيام", "days"), L("يومًا", "days")) : L("لا توجد سلسلة بعد", "None yet")));
 
-        var b3 = el("div", "ab-card ab-card--inner abk__blk");
+        var b3 = el("div", "ab-card abk__blk");
         b3.appendChild(el("div", "abk__blklab", L("تذكير الورد", "Daily reminder")));
         b3.appendChild(el("div", "abk__blkval", L("بعد المغرب", "After Maghrib")));
 
@@ -189,6 +189,7 @@
         root = el("section", "ab-screen abk");
         root.setAttribute("role", "main");
         inner = el("div", "ab-screen__inner abk__inner");
+        if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar());
         var top = el("div", "abk__top");
         var back = el("div", "ah-ico abk__back", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg><span class="ah-ico__t">' + L("رجوع", "Back") + '</span>');
         back.addEventListener("click", function () { close(); });

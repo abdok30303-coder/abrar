@@ -9,7 +9,7 @@
 .abk__inner { direction: rtl; }
 
 .abk__top {
-    position: absolute; top: 56px; right: 80px; width: 1760px; height: 88px;
+    position: absolute; top: 176px; right: 80px; width: 1760px; height: 88px;
     display: flex; align-items: center; justify-content: space-between;
 }
 .abk__back { gap: 12px; }
@@ -20,11 +20,11 @@
 }
 
 .abk__wrap {
-    position: absolute; top: 168px; right: 80px; width: 1760px; height: 462px;
+    position: absolute; top: 280px; right: 80px; width: 1760px; height: 420px;
     display: flex; flex-direction: row; gap: 40px; box-sizing: border-box;
 }
 .abk__card {
-    width: 860px; height: 462px; flex: none; box-sizing: border-box;
+    width: 860px; height: 420px; flex: none; box-sizing: border-box;
     padding: 34px 40px; display: flex; flex-direction: column;
 }
 
@@ -69,13 +69,13 @@
     border: 1.5px solid rgba(255, 255, 255, .26);
 }
 .abk__btn1.is-focused, .abk__btn2.is-focused, .abk__btn1:focus, .abk__btn2:focus {
-    outline: 4px solid #FFD95E; outline-offset: 4px;
+    outline: 4px solid #FFD95E; outline-offset: 3px;
 }
 .abset__nav { top: 924px; }
 
 /* the three lines under the cards */
 .abk__blocks {
-    position: absolute; top: 660px; right: 80px; width: 1760px; height: 120px;
+    position: absolute; top: 724px; right: 80px; width: 1760px; height: 120px;
     display: flex; flex-direction: row; gap: 40px;
 }
 .abk__blk {
