@@ -117,15 +117,15 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-t__head { display: flex; align-items: center; gap: 8px; }
 .ah-t__st { font-size: 24px; font-weight: 600; line-height: 1.1; color: #C7CDD8; min-height: 26px; }
 .ah-t__st.is-wait { font-size: 28px; font-weight: 600; color: #FFFFFF; }
-.ah-t__n { font-size: 32px; font-weight: 600; line-height: 1.1; color: #C7CDD8; }
+.ah-t__n { font-size: 32px; font-weight: 600; line-height: 1.1; color: #FFFFFF; }
 .ah-t__v { display: flex; align-items: baseline; gap: 8px; color: #FFFFFF; font-variant-numeric: tabular-nums; }
 .ah-t__d { font-size: 44px; font-weight: 700; line-height: 1.1; }
-.ah-t__s { font-size: 28px; font-weight: 600; line-height: 1.1; color: #C7CDD8; }
-.ah-t.is-passed .ah-t__n, .ah-t.is-passed .ah-t__v { color: #C7CDD8; }
+.ah-t__s { font-size: 28px; font-weight: 600; line-height: 1.1; color: #FFFFFF; }
+.ah-t.is-passed .ah-t__n, .ah-t.is-passed .ah-t__v { color: #FFFFFF; }
 .ah-t.is-now { background: rgba(212, 175, 55, .08); border: 1.5px solid rgba(212, 175, 55, .30); }
 .ah-t.is-now .ah-t__st { color: #C7CDD8; }
 .ah-t.is-next { background: linear-gradient(180deg, rgba(212, 175, 55, .13), rgba(212, 175, 55, .02)); border: 2px solid rgba(212, 175, 55, .38); }
-.ah-t.is-next .ah-t__n, .ah-t.is-next .ah-t__v { color: #F2D67C; }
+.ah-t.is-next .ah-t__n, .ah-t.is-next .ah-t__v { color: #FFFFFF; }
 .ah-t.is-next .ah-t__st { color: #C7CDD8; }
 /* review 6: the bar runs from the previous prayer to the next one */
 .ah-times__bar { position: relative; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; }
@@ -177,10 +177,11 @@ body.has-abrar-home #skyB { opacity: 0; }
 /* review 3: label 22px, icon 40px, full contrast on the items that are not selected */
 .ah-nav__item {
     flex: 1 1 0; min-width: 0; height: 72px; border-radius: 16px;
-    display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 2px; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 10px; box-sizing: border-box;
     font-size: 24px; white-space: nowrap; flex: 1 1 0; min-width: 0; font-weight: 600; color: #FFFFFF;
 }
-.ah-nav__item svg { width: 36px; height: 36px; flex: none; }
+.ah-nav__item svg { width: 34px; height: 34px; flex: none; }
+.ah-nav__item span { flex: none; letter-spacing: 0; }
 /* review 2: the gold fill belongs to the active element only */
 .ah-nav__item.is-current { color: #1A1405; background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%); }
 

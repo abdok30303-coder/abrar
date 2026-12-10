@@ -40408,8 +40408,8 @@ window.APL_DEVICES = [
         { key: "adhkar", ar: "الأذكار", en: "Adhkar", icon: "adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
         { key: "tasbih", ar: "السبحة", en: "Tasbih", icon: "beads", run: function () { openTasbih(); } },
         { key: "radio", ar: "الراديو", en: "Radio", icon: "radio", run: function () { if (APL.prayerPage) APL.prayerPage.openStations(); } },
-        { key: "calc", ar: "الحسابات", en: "Calculators", icon: "calc", run: function () { openCalculators(); } },
-        { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.settings) APL.settings.open(); } }
+        { key: "calc", ar: "حسابات", en: "Calculators", icon: "calc", run: function () { openCalculators(); } },
+        { key: "settings", ar: "إعدادات", en: "Settings", icon: "settings", run: function () { if (APL.settings) APL.settings.open(); } }
     ];
 
     function openHadith() {
@@ -40638,12 +40638,9 @@ window.APL_DEVICES = [
             var chip = el("div", "ah-t" + (next ? " is-next" : "") + (st ? " is-" + st : ""));
             var head = el("div", "ah-t__head");
             head.appendChild(el("span", "ah-t__n", r.name || ""));
-            /* v1.14 §16.3: one highlight for the coming prayer with its own countdown, «الآن» for the
-               window we are inside, and nothing repeated on the rows that are simply past */
-            /* two lines on every tile: the name (with the coming prayer's countdown beside it) and the time */
-            if (next && m.next) head.appendChild(el("span", "ah-t__st is-wait", L("بعد ", "in ") + arN(hm(m.left))));
-            else if (st === "now") head.appendChild(el("span", "ah-t__st", STATE_WORD.now()));
-            else if (st === "passed") head.appendChild(el("span", "ah-t__st", STATE_WORD.passed()));
+            /* owner v1.20 review: every tile is exactly the same shape, name over time, both white.
+               The countdown lives in the hero and nowhere else (one number per screen), «بعد 4:13» read
+               like a clock time, and the coming prayer is marked by its gold frame and lighter fill only. */
             chip.appendChild(head);
             var tv = el("span", "ah-t__v");
             var tp = timeParts(r.time);
