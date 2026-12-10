@@ -40539,7 +40539,14 @@ window.APL_DEVICES = [
         if (p.city && p.date) mid.appendChild(el("span", "ah-top__dot", "·"));
         if (p.date) mid.appendChild(el("span", "ah-top__date", p.date));
         if (p.date) mid.appendChild(el("span", "ah-top__dot", "·"));
-        mid.appendChild(el("span", "ah-top__clock", p.clock));
+        /* The clock is number then period, and in RTL that pair flips on its own: the weak number is laid
+           LTR and the Arabic «م» jumps to its right, so the bar read «م 12:14». Two spans in an RTL flex box
+           put the digits on the right and the period on their left, the way it reads, on every TV. */
+        var clk = el("span", "ah-top__clock");
+        var cp = clockParts(p.clock);
+        clk.appendChild(el("span", "ah-top__clocknum", cp.num));
+        if (cp.period) clk.appendChild(el("span", "ah-top__clockperiod", cp.period));
+        mid.appendChild(clk);
         if (p.hijri) { mid.appendChild(el("span", "ah-top__dot", "·")); mid.appendChild(el("span", "ah-top__date", p.hijri)); }
         bar.appendChild(mid);
 
@@ -40562,7 +40569,15 @@ window.APL_DEVICES = [
         return bar;
     }
 
-    APL.abrarChrome = { topBar: topBar };
+    /* «12:14 م» -> { num: "12:14", period: "م" }. The period is the last space-separated token, so «AM»/«PM»
+       and the Arabic «ص»/«م» all split the same way. */
+    function clockParts(s) {
+        var t = String(s == null ? "" : s).trim(), i = t.lastIndexOf(" ");
+        if (i < 0) return { num: t, period: "" };
+        return { num: t.slice(0, i).trim(), period: t.slice(i + 1).trim() };
+    }
+
+    APL.abrarChrome = { topBar: topBar, clockParts: clockParts };
 })(window);
 
 /* ============================================================
