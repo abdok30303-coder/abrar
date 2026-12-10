@@ -1667,6 +1667,8 @@ window.APL_LANG_FR = {
  "Which heirs are alive?": "Quels héritiers sont vivants ?",
  "▲▼ move · ◀▶ count · OK select · Back": "▲▼ se déplacer · ◀▶ nombre · OK choisir · Retour",
  "Next": "Suivant",
+  "Now": "À l’instant",
+  "Past": "Passé",
  "Calculate": "Calculer",
  "Edit heirs": "Modifier les héritiers",
  "New calculation": "Nouveau calcul",

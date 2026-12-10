@@ -4472,6 +4472,8 @@ window.APL_LANG_FR = {
  "Which heirs are alive?": "Quels héritiers sont vivants ?",
  "▲▼ move · ◀▶ count · OK select · Back": "▲▼ se déplacer · ◀▶ nombre · OK choisir · Retour",
  "Next": "Suivant",
+  "Now": "À l’instant",
+  "Past": "Passé",
  "Calculate": "Calculer",
  "Edit heirs": "Modifier les héritiers",
  "New calculation": "Nouveau calcul",
@@ -22756,17 +22758,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        A prayer page, not a settings board: the next prayer, the two alert buttons,
        today's times, the occasions and the last third of the night. Every other tool
        of the old grid moved to Settings > Prayer and listening tools (buildTools). */
+    /* the committee's card: one title (the prayer and its adhan time), the counter under it,
+       and a 28px line saying which window you are in right now */
     function pp2Next() {
         var n = p().next();
         var card = el("div", "ab-card ab-card--gold pp2-next");
-        var head = el("div", "pp2-next__head");
-        head.appendChild(el("div", "pp2-next__lab", L("الصلاة القادمة", "Next prayer")));
-        head.appendChild(el("span", "ab-chip ab-chip--gold", p().alertsOn() ? L("التنبيه مفعّل", "Alert on") : L("التنبيه مغلق", "Alert off")));
-        card.appendChild(head);
         var mid = el("div", "pp2-next__mid");
         mid.appendChild(el("div", "pp2-next__name", n ? n.name : L("جارٍ التحميل", "Loading")));
-        mid.appendChild(el("div", "pp2-next__time ab-num", n ? pp2Hhmm(n.time) : "--:--"));
+        var tm = el("div", "pp2-next__time ab-num");
+        var parts = pp2TimeParts(n ? n.time : "");
+        tm.appendChild(el("span", "pp2-next__num", parts.h));
+        if (parts.suf) tm.appendChild(el("span", "pp2-next__suf", parts.suf));
+        mid.appendChild(tm);
         card.appendChild(mid);
+        var sub = el("div", "pp2-next__sub");
+        sub.appendChild(el("span", "pp2-next__now", pp2NowLine()));
+        sub.appendChild(el("span", "pp2-next__alert", p().alertsOn() ? L("التنبيه مفعّل", "Alert on") : L("التنبيه مغلق", "Alert off")));
+        card.appendChild(sub);
         var foot = el("div", "pp2-next__foot");
         foot.appendChild(el("div", "pp2-next__cap", L("متبقي على الأذان", "Time to the adhan")));
         foot.appendChild(el("div", "pp2-next__count ab-num", n ? pp2Clock(n.ms) : ""));
@@ -22775,6 +22783,40 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         card.addEventListener("click", run);
         tiles.push({ el: card, run: run });
         return card;
+    }
+
+    /* «5:27» and its «ص» are one reading but not one size */
+    function pp2TimeParts(t) {
+        var full = pp2Hhmm(t);
+        var m = /^(.*?)\s+(\S+)$/.exec(full);
+        return m ? { h: m[1], suf: m[2] } : { h: full, suf: "" };
+    }
+
+    /* «العشاء · الآن»: the prayer whose window we are inside, and its state */
+    function pp2NowLine() {
+        var now = new global.Date().getTime(), cur = null, i, list = [];
+        try { list = p().list(); } catch (e) { list = []; }
+        for (i = 0; i < list.length; i++) {
+            var t = list[i];
+            if (!t.at || t.key === "sunrise") continue;
+            if (t.at.getTime() <= now) cur = t;
+        }
+        if (!cur) {                              /* before the first prayer: last night's Isha */
+            try {
+                var y = pp2Shift(p().next() && p().next().dayIso, -1);
+                var yl = p().list(y);
+                for (i = 0; i < yl.length; i++) if (yl[i].key !== "sunrise") cur = yl[i];
+            } catch (e) {}
+        }
+        if (!cur) return "";
+        return cur.name + " \u00b7 " + L("الآن", "now");
+    }
+    function pp2Shift(iso, n) {
+        if (!iso) return iso;
+        var d = new global.Date(String(iso) + "T00:00:00Z");
+        if (isNaN(d.getTime())) return iso;
+        d.setUTCDate(d.getUTCDate() + n);
+        return d.toISOString().slice(0, 10);
     }
 
     function pp2Btn(label, gold, run) {
@@ -22798,7 +22840,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function pp2Hhmm(t) {
         var m = /^(\d{1,2}):(\d{2})/.exec(String(t || ""));
-        return m ? (Number(m[1]) < 10 ? "0" : "") + Number(m[1]) + ":" + m[2] : (t || "--:--");
+        if (!m) return t || "--:--";
+        var h = Number(m[1]);
+        var use24 = false;
+        try { use24 = !!(APL.sys && APL.sys.pref && APL.sys.pref("clockFormat") === "24"); } catch (e) {}
+        if (use24) return (h < 10 ? "0" : "") + h + ":" + m[2];
+        var h12 = h % 12; if (!h12) h12 = 12;
+        return h12 + ":" + m[2] + " " + (h < 12 ? L("ص", "AM") : L("م", "PM"));
     }
     function pp2Day() {
         var nx = p().next(), up = [], day = null, i;
@@ -22824,11 +22872,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             row.appendChild(el("div", "pp2-row__time ab-num", pp2Hhmm(t.time)));
             var nowMs = new Date().getTime();
             var isPast = !!(t.at && t.at.getTime() < nowMs) && !isNext;
-            var chip = isNext ? el("span", "ab-chip ab-chip--gold", L("\u0627\u0644\u0635\u0644\u0627\u0629 \u0627\u0644\u0642\u0627\u062f\u0645\u0629", "Next"))
-                : (t.key === "sunrise" ? el("span", "ab-chip ab-chip--off", L("\u0644\u0627 \u0635\u0644\u0627\u0629", "No prayer"))
-                : (isPast ? el("span", "ab-chip ab-chip--ok", "\u2713 " + L("\u0623\u064f\u062f\u0651\u064a\u062a", "Done"))
-                : el("span", "ab-chip ab-chip--off", L("\u0644\u0645 \u062a\u064f\u0624\u062f\u064e\u0651", "Not yet"))));
-            row.appendChild(chip);
+            var isNow = !!(t.at && t.at.getTime() <= new Date().getTime() && t.key !== "sunrise");
+            var chip = null;
+            if (t.key === "sunrise") chip = null;                                  /* the sun rising is not a prayer */
+            else if (isNext) chip = el("span", "ab-chip ab-chip--next", L("\u0642\u0627\u062f\u0645\u0629", "Next"));
+            else if (isNow) chip = el("span", "ab-chip ab-chip--ok", L("\u0627\u0644\u0622\u0646", "Now"));
+            else chip = el("span", "ab-chip ab-chip--off", L("\u0645\u0636\u062a", "Past"));
+            if (chip) row.appendChild(chip);
             card.appendChild(row);
         });
         return card;
