@@ -191,3 +191,5 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-hk__in .sx-ayah__s { font-size: 22px !important; line-height: 1.4 !important; color: #F2D67C !important; margin-top: 10px; }
 .ab-screen .ah-pw .pw__head > span:nth-child(2),
 .ab-screen .ah-pw .pw__head > span:nth-child(2) * { color: #F2D67C !important; }
+/* review: every navigation label is 22px */
+.ah-nav__item { font-size: 22px; }
