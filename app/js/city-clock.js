@@ -77,8 +77,10 @@
     /* v1.15 (owner): every number in the app is Arabic-Indic — clock, dates, times,
        counters, percentages. One function so no screen can drift. */
     function digits(s) {
-        try { if (APL.lang !== "ar") return String(s); } catch (e) {}
-        return arabicDigits(s);
+        /* owner (v1.15 revision): interface numbers are Latin 0-9 everywhere — the clock, the
+           times, the counters, the percentages. Arabic-Indic lives only inside Quran and hadith
+           text and in the ayah numbers, where it is part of the text itself. */
+        return String(s);
     }
 
     /* Arabic counts: 1 singular, 2 dual, 3-10 plural, 11+ singular again */

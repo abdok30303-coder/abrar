@@ -252,10 +252,7 @@
        tasks, the completion log of the last seven days, the streak of days with at
        least one completion, and the time of the last schedule sync that really
        succeeded. Nothing on this screen is a constant. */
-    function arNum(x) {
-        try { if (APL.lang === "ar" && APL.cityClock && APL.cityClock.arabicDigits) return APL.cityClock.arabicDigits(String(x)); } catch (e) {}
-        return String(x);
-    }
+    function arNum(x) { return String(x); }   /* interface digits are Latin (owner) */
     function syncLine(ts) {
         if (!ts) return APL.t("Not synced yet");
         var d = new Date(ts), now = new Date();

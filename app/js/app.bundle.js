@@ -15275,8 +15275,10 @@ window.APL_CATALOG = [
     /* v1.15 (owner): every number in the app is Arabic-Indic — clock, dates, times,
        counters, percentages. One function so no screen can drift. */
     function digits(s) {
-        try { if (APL.lang !== "ar") return String(s); } catch (e) {}
-        return arabicDigits(s);
+        /* owner (v1.15 revision): interface numbers are Latin 0-9 everywhere — the clock, the
+           times, the counters, the percentages. Arabic-Indic lives only inside Quran and hadith
+           text and in the ayah numbers, where it is part of the text itself. */
+        return String(s);
     }
 
     /* Arabic counts: 1 singular, 2 dual, 3-10 plural, 11+ singular again */
@@ -24508,10 +24510,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        tasks, the completion log of the last seven days, the streak of days with at
        least one completion, and the time of the last schedule sync that really
        succeeded. Nothing on this screen is a constant. */
-    function arNum(x) {
-        try { if (APL.lang === "ar" && APL.cityClock && APL.cityClock.arabicDigits) return APL.cityClock.arabicDigits(String(x)); } catch (e) {}
-        return String(x);
-    }
+    function arNum(x) { return String(x); }   /* interface digits are Latin (owner) */
     function syncLine(ts) {
         if (!ts) return APL.t("Not synced yet");
         var d = new Date(ts), now = new Date();
@@ -40556,10 +40555,7 @@ window.APL_DEVICES = [
         return card;
     }
     /* v1.14 §16.1: the times are Latin, the counters are Arabic-Indic */
-    function arN(x) {
-        try { if (APL.lang === "ar" && APL.cityClock && APL.cityClock.arabicDigits) return APL.cityClock.arabicDigits(String(x)); } catch (e) {}
-        return String(x);
-    }
+    function arN(x) { return String(x); }   /* interface digits are Latin (owner) */
     function hm(ms) {
         var t = Math.max(0, Math.floor(ms / 1000));
         return Math.floor(t / 3600) + ":" + pad(Math.floor((t % 3600) / 60));

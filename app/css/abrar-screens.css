@@ -68,13 +68,13 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-brand__star { width: 34px; height: 34px; color: #D4AF37; }
 /* review 2: no white frame on any control - the focus ring is the only frame */
 .ah-ico {
-    width: 72px; height: 72px; border-radius: 18px;
+    min-width: 84px; height: 76px; border-radius: 18px; box-sizing: border-box;
+    padding: 0 16px; gap: 10px;
     display: flex; align-items: center; justify-content: center;
     background: rgba(255, 255, 255, .05);
     border: 0;
     color: #FFFFFF;
 }
-.ah-ico { height: 76px; min-width: 84px; padding: 0 18px; gap: 10px; font-size: 24px; font-weight: 600; color: #FFFFFF; }
 .ah-ico__t { font-size: 24px; font-weight: 600; color: #FFFFFF; }
 .ah-ico svg { width: 40px; height: 40px; flex: none; }
 

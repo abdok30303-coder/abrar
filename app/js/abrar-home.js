@@ -285,10 +285,7 @@
         return card;
     }
     /* v1.14 §16.1: the times are Latin, the counters are Arabic-Indic */
-    function arN(x) {
-        try { if (APL.lang === "ar" && APL.cityClock && APL.cityClock.arabicDigits) return APL.cityClock.arabicDigits(String(x)); } catch (e) {}
-        return String(x);
-    }
+    function arN(x) { return String(x); }   /* interface digits are Latin (owner) */
     function hm(ms) {
         var t = Math.max(0, Math.floor(ms / 1000));
         return Math.floor(t / 3600) + ":" + pad(Math.floor((t % 3600) / 60));
