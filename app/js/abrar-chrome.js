@@ -57,6 +57,9 @@
         var right = el("div", "ah-top__side");
         var brand = el("div", "ah-brand", STAR + "<span>" + L("أبرار", "Abrar") + "</span>");
         right.appendChild(brand);
+        /* the screen's own name rides in the top bar: the radio and the tasbih fill the screen, so a title
+           in the flow would eat the cards' height */
+        if (opts && opts.title) right.appendChild(el("span", "ah-top__page", opts.title));
         bar.appendChild(right);
 
         var mid = el("div", "ah-top__center");

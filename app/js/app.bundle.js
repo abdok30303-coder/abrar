@@ -40528,6 +40528,9 @@ window.APL_DEVICES = [
         var right = el("div", "ah-top__side");
         var brand = el("div", "ah-brand", STAR + "<span>" + L("أبرار", "Abrar") + "</span>");
         right.appendChild(brand);
+        /* the screen's own name rides in the top bar: the radio and the tasbih fill the screen, so a title
+           in the flow would eat the cards' height */
+        if (opts && opts.title) right.appendChild(el("span", "ah-top__page", opts.title));
         bar.appendChild(right);
 
         var mid = el("div", "ah-top__center");
@@ -42470,11 +42473,7 @@ window.APL_DEVICES = [
         root = el("section", "ab-screen ard");
         root.setAttribute("role", "main");
         inner = el("div", "ab-screen__inner ard__inner");
-        if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar({ back: function () { close(); } }));
-        /* the screen title, like every other Abrar screen (the radio was built without one) */
-        var trow = el("div", "ard__top");
-        trow.appendChild(el("h1", "ard__title-page", L("الراديو", "Radio")));
-        inner.appendChild(trow);
+        if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar({ back: function () { close(); }, title: L("الراديو", "Radio") }));
         var wrap = el("div", "ard__wrap");
         var right = el("div", "ard__right");
         right.appendChild(cardPlayer());

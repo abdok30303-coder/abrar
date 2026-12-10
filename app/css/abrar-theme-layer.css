@@ -250,3 +250,6 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 /* the column holds the text, the count and the label: give it the height it needs or the first line is clipped */
 .tb-txt { height: 94% !important; }
 .tb-dhikr-longin, .tb-dhikr-arb { max-width: 840px !important; margin-left: auto !important; margin-right: auto !important; }
+
+/* the current screen's name, next to the brand in the top bar */
+.ah-top__page { font-size: 28px; font-weight: 600; color: #C7CDD8; margin-right: 20px; }
