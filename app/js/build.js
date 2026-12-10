@@ -101,7 +101,8 @@ window.APL_BUILD = {
     "js/abrar-settings.js",
     "js/abrar-khatma.js",
     "js/abrar-calc.js",
-    "js/abrar-radio.js"
+    "js/abrar-radio.js",
+    "js/abrar-diag-screen.js"
   ],
   "images": [
     "images/apps/amazonmusic-tile.png",

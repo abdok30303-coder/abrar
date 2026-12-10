@@ -223,10 +223,14 @@
        40px and a dot, so the grouping is visible from the spacing and not only from the order. */
     function hmWords(ms) {
         var m = Math.max(0, Math.round((Number(ms) || 0) / 60000)), h = Math.floor(m / 60), mm = m % 60;
+        /* plural() returns the bare word for 0 and for 11 and up — that is how the line came out
+           «ساعة · دقيقة» with nothing counted. The count is written here, except in the two cases
+           where Arabic carries it inside the word: 1 «ساعة» and 2 «ساعتان». */
         function blk(n, one, two, few, many) {
             var t = plural(n, one, two, few, many), sp = t.indexOf(" ");
-            var num = sp > 0 ? t.slice(0, sp) : t, word = sp > 0 ? t.slice(sp + 1) : "";
-            return '<span class="ard__hm"><span class="ard__hmn">' + num + '</span><span class="ard__hmu">' + word + '</span></span>';
+            var ntxt = sp > 0 ? t.slice(0, sp) : (n === 1 || n === 2 ? "" : num(n));
+            var word = sp > 0 ? t.slice(sp + 1) : t;
+            return '<span class="ard__hm"><span class="ard__hmn">' + ntxt + '</span><span class="ard__hmu">' + word + '</span></span>';
         }
         return blk(h, L("ساعة", "hour"), L("ساعتان", "two hours"), L("ساعات", "hours"), L("ساعة", "hours")) +
             '<span class="ard__hmsep">\u00b7</span>' +
@@ -451,5 +455,5 @@
         APL.popNav(nav);
     }
 
-    APL.abrarRadio = { open: open, close: close, isOpen: function () { return openFlag; } };
+    APL.abrarRadio = { open: open, close: close, isOpen: function () { return openFlag; }, listenLine: listenLine, hmWords: hmWords };
 })(window);

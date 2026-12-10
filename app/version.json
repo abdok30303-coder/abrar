@@ -103,7 +103,8 @@
     "js/abrar-settings.js",
     "js/abrar-khatma.js",
     "js/abrar-calc.js",
-    "js/abrar-radio.js"
+    "js/abrar-radio.js",
+    "js/abrar-diag-screen.js"
   ],
  "styles": [
   "css/launcher.css",
