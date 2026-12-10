@@ -222,3 +222,6 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
    line inside it was the launcher's own focused border on top of the ring: focus is the ring only. */
 .mq .is-focused { border-color: rgba(255, 255, 255, .16) !important; box-shadow: none !important; }
 .mq__paper, .mq__paper.is-paper { border-color: rgba(255, 255, 255, .16) !important; }
+
+/* the launcher paints the focused mushaf card with the system accent; in Abrar the ring is the only focus mark */
+.mq *:focus, .mq *:focus-visible, .mq .is-focused { border-color: rgba(255, 255, 255, .16) !important; }
