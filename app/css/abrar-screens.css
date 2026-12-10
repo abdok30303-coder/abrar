@@ -181,7 +181,7 @@ body.has-abrar-home #skyB { opacity: 0; }
     font-size: 24px; white-space: nowrap; flex: 1 1 0; min-width: 0; font-weight: 600; color: #FFFFFF;
 }
 .ah-nav__item svg { width: 32px; height: 32px; flex: none; }
-.ah-nav__item span { flex: none; letter-spacing: 0; }
+.ah-nav__item span { flex: none; letter-spacing: 0; font-size: 28px; }
 /* review 2: the gold fill belongs to the active element only */
 .ah-nav__item.is-current { color: #1A1405; background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%); }
 

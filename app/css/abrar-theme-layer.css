@@ -267,3 +267,6 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 .mq__surah-note { font-size: 28px !important; }
 .mq__side-foot { font-size: 28px !important; line-height: 1.6 !important; }
 .mq__lhead, .mq__menu, .mq__tab { font-size: 28px !important; }
+
+/* the launcher pages' own subtitle line (date · city) — 19px in custom.css, 28px here */
+.aplpage__sub { font-size: 28px !important; line-height: 1.35 !important; }
