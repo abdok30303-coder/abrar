@@ -187,7 +187,9 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 .tb-head h1 { color: #FFFFFF !important; font-size: 48px !important; font-weight: 700 !important; font-family: "Plex Arabic", "APL Arabic", sans-serif !important; }
 .tb-head p { color: #C7CDD8 !important; font-size: 22px !important; opacity: 1 !important; }
 .tb-foot, .tb-foot * { font-size: 22px !important; color: #C7CDD8 !important; }
-.tb-count, .tb-box .tb-num { color: #FFFFFF !important; }
+.tb-count { color: #FFFFFF !important; }
+/* the tasbih has ONE hero number on screen, so it is the gold one (§16.28) */
+.tb-box .tb-num { color: #F5C842 !important; }
 .tb-box * { font-family: "Plex Arabic", "APL Arabic", "Plex Sans", sans-serif; }
 
 /* The launcher Mushaf reader window sits below the Abrar screens (45) in custom.css,
@@ -202,5 +204,5 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 .tb-textcol { padding: 0 140px !important; }
 .tb-num { color: #F5C842 !important; }
 .tb-of { font-size: 22px !important; color: #C7CDD8 !important; }
-.tb-textcol::after { content: "\0627\0636\063A\0637 \0644\0644\0639\062F\0651"; display: block; margin-top: 16px; font-size: 22px; color: #8A93A3; }
+.tb-textcol::after { content: "اضغط للعدّ"; display: block; margin-top: 16px; font-size: 22px; color: #8A93A3; }
 .tb-foot { font-size: 22px !important; color: #C7CDD8 !important; opacity: .92 !important; }

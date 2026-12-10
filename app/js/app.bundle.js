@@ -42185,6 +42185,10 @@ window.APL_DEVICES = [
             if (k && !seen[k]) { seen[k] = 1; out.push(k); }
         }
         var order = APL.lang === "ar" ? AR_ORDER : "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        /* only real letters get a button: a station whose name starts with a digit was producing a «1» and a
+           «2» group, and a group button that is not a letter is a button nobody reads. Those stations stay
+           reachable through «≡» (all). */
+        out = out.filter(function (ch) { return order.indexOf(ch) >= 0; });
         out.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
         return out;
     }
