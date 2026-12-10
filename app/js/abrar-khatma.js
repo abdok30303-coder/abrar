@@ -189,12 +189,8 @@
         root = el("section", "ab-screen abk");
         root.setAttribute("role", "main");
         inner = el("div", "ab-screen__inner abk__inner");
-        if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar());
+        if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar({ back: function () { close(); } }));
         var top = el("div", "abk__top");
-        var back = el("div", "ah-ico abk__back", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg><span class="ah-ico__t">' + L("رجوع", "Back") + '</span>');
-        back.addEventListener("click", function () { close(); });
-        reg(back, function () { close(); });
-        top.appendChild(back);
         top.appendChild(el("h1", "abk__title-page", L("الختمة", "Khatma")));
         inner.appendChild(top);
         var wrap = el("div", "abk__wrap");
@@ -237,10 +233,17 @@
         nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
     }
 
+    function primaryIndex() {
+        for (var i = 0; i < tiles.length; i++) {
+            if (tiles[i].el && tiles[i].el.classList && tiles[i].el.classList.contains("abk__btn1")) return i;
+        }
+        return 0;
+    }
+
     function open() {
         if (!root) build();
         openFlag = true;
-        render(0);
+        render(primaryIndex());
         fit();
         root.classList.add("is-open");
         document.body.classList.add("has-abrar-home");

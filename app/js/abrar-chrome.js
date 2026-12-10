@@ -49,7 +49,10 @@
         return out;
     }
 
-    function topBar() {
+    var BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>';
+
+    /* opts.back: a sub-screen hands the bar the way out, and the bar puts «رجوع» first on the left */
+    function topBar(opts) {
         var bar = el("div", "ah-top");
         var right = el("div", "ah-top__side");
         var brand = el("div", "ah-brand", STAR + "<span>" + L("أبرار", "Abrar") + "</span>");
@@ -67,6 +70,12 @@
         bar.appendChild(mid);
 
         var left = el("div", "ah-top__side");
+        if (opts && typeof opts.back === "function") {
+            var bk = el("div", "ah-ico", BACK + '<span class="ah-ico__t">' + L("رجوع", "Back") + "</span>");
+            bk.setAttribute("role", "button");
+            bk.addEventListener("click", opts.back);
+            left.appendChild(bk);
+        }
         var opt = el("div", "ah-ico", MENU + '<span class="ah-ico__t">' + L("خيارات", "Options") + "</span>");
         opt.setAttribute("role", "button");
         opt.addEventListener("click", function () { try { if (APL.contextMenu) APL.contextMenu.open(opt, []); } catch (e) {} });

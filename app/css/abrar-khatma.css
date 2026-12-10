@@ -66,10 +66,11 @@
 .abk__btn1 { background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%); color: #1A1405; }
 .abk__btn2 {
     background: rgba(255, 255, 255, .06); color: #FFFFFF;
-    border: 1.5px solid rgba(255, 255, 255, .26);
+    border: 1.5px solid rgba(255, 255, 255, .16);   /* v1.28: the secondary button is a grey edge, never gold */
 }
 .abk__btn1.is-focused, .abk__btn2.is-focused, .abk__btn1:focus, .abk__btn2:focus {
     outline: 4px solid #FFD95E; outline-offset: 3px;
+    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #FFD95E;
 }
 .abset__nav { top: 924px; }
 

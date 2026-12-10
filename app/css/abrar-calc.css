@@ -44,11 +44,14 @@
 .abc__d { font-size: 28px; font-weight: 500; color: #FFFFFF; margin-top: 10px; }
 .abc__btn {
     flex: none; font-size: 28px; font-weight: 700; color: #FFFFFF;
-    border: 1.5px solid rgba(255, 255, 255, .26);
+    border: 1.5px solid rgba(255, 255, 255, .18);
     border-radius: 16px; padding: 14px 34px;
     background: rgba(255, 255, 255, .05);
 }
-.abc__card.is-focused, .abc__card:focus { outline: 4px solid #FFD95E; outline-offset: 3px; }
+.abc__card.is-focused, .abc__card:focus {
+    outline: 4px solid #FFD95E; outline-offset: 3px;
+    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #FFD95E;
+}
 .abc__card.is-focused .abc__btn, .abc__card:focus .abc__btn {
     background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%);
     border-color: #D4AF37; color: #1A1405;

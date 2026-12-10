@@ -126,4 +126,4 @@
 .pp2-row__time { font-size: 44px; font-weight: 700; }
 .pp2-row.is-next-wait { background: linear-gradient(180deg, rgba(212, 175, 55, .13), rgba(212, 175, 55, .02)); border: 1px solid rgba(212, 175, 55, .38); }
 .pp2-row__wait { font-size: 28px; font-weight: 600; color: #FFFFFF; }
-.ab-chip--now { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .28); }
+.ab-chip--now { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .18); }

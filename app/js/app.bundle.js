@@ -40421,7 +40421,10 @@ window.APL_DEVICES = [
         return out;
     }
 
-    function topBar() {
+    var BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>';
+
+    /* opts.back: a sub-screen hands the bar the way out, and the bar puts «رجوع» first on the left */
+    function topBar(opts) {
         var bar = el("div", "ah-top");
         var right = el("div", "ah-top__side");
         var brand = el("div", "ah-brand", STAR + "<span>" + L("أبرار", "Abrar") + "</span>");
@@ -40439,6 +40442,12 @@ window.APL_DEVICES = [
         bar.appendChild(mid);
 
         var left = el("div", "ah-top__side");
+        if (opts && typeof opts.back === "function") {
+            var bk = el("div", "ah-ico", BACK + '<span class="ah-ico__t">' + L("رجوع", "Back") + "</span>");
+            bk.setAttribute("role", "button");
+            bk.addEventListener("click", opts.back);
+            left.appendChild(bk);
+        }
         var opt = el("div", "ah-ico", MENU + '<span class="ah-ico__t">' + L("خيارات", "Options") + "</span>");
         opt.setAttribute("role", "button");
         opt.addEventListener("click", function () { try { if (APL.contextMenu) APL.contextMenu.open(opt, []); } catch (e) {} });
@@ -41634,12 +41643,8 @@ window.APL_DEVICES = [
         root = el("section", "ab-screen abk");
         root.setAttribute("role", "main");
         inner = el("div", "ab-screen__inner abk__inner");
-        if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar());
+        if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar({ back: function () { close(); } }));
         var top = el("div", "abk__top");
-        var back = el("div", "ah-ico abk__back", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg><span class="ah-ico__t">' + L("رجوع", "Back") + '</span>');
-        back.addEventListener("click", function () { close(); });
-        reg(back, function () { close(); });
-        top.appendChild(back);
         top.appendChild(el("h1", "abk__title-page", L("الختمة", "Khatma")));
         inner.appendChild(top);
         var wrap = el("div", "abk__wrap");
@@ -41682,10 +41687,17 @@ window.APL_DEVICES = [
         nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
     }
 
+    function primaryIndex() {
+        for (var i = 0; i < tiles.length; i++) {
+            if (tiles[i].el && tiles[i].el.classList && tiles[i].el.classList.contains("abk__btn1")) return i;
+        }
+        return 0;
+    }
+
     function open() {
         if (!root) build();
         openFlag = true;
-        render(0);
+        render(primaryIndex());
         fit();
         root.classList.add("is-open");
         document.body.classList.add("has-abrar-home");

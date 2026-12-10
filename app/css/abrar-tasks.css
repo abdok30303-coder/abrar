@@ -17,7 +17,7 @@
 .tsk-row__meta { font-size: 24px; font-weight: 500; color: #C7CDD8; }
 .tsk-chip { flex: none; font-size: 24px; font-weight: 600; padding: 8px 18px; border-radius: 12px; box-sizing: border-box; }
 .tsk-chip--done { background: rgba(46, 158, 91, .22); color: #63D79A; border: 1px solid rgba(46, 158, 91, .55); }
-.tsk-chip--now { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .28); }
+.tsk-chip--now { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .18); }
 .tsk-chip--idle { background: rgba(255, 255, 255, .04); color: #C7CDD8; border: 1px solid rgba(255, 255, 255, .14); }
 
 .tsk-day { flex: 600 1 0; min-width: 0; box-sizing: border-box; padding: 26px 30px; display: flex; flex-direction: column; gap: 16px; }
