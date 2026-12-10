@@ -9,7 +9,7 @@
      glass feel, and backdrop-filter only as an optional enhancement
      (@supports), never on long lists.
    - One gold for live information only (next prayer, focus, OK).
-   - Focus ring is 4px #FFD95E + a soft halo. Small controls scale 1.04;
+   - Focus ring is 4px #F5C842 + a soft halo. Small controls scale 1.04;
      large cards and rows get the ring only.
    - No functional text under 22px.
    ============================================================ */
@@ -42,7 +42,7 @@
     --ab-ok: #3DDC84;
     --ab-warn: #FFB020;
     --ab-err: #FF5A5A;
-    --ab-focus: #FFD95E;
+    --ab-focus: #F5C842;
     --ab-off: #6B7280;
     /* glass */
     --ab-glass: rgba(255, 255, 255, .075);

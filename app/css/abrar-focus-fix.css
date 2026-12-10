@@ -3,7 +3,7 @@
    Loaded after every other sheet: legacy launcher rules set
    `outline: none !important` and a white 2px shadow on focused
    cards, which swallowed the gold ring on the new screens.
-   Owner rule: gold #FFD95E 4px, 3px gap of background colour.
+   Owner rule: gold #F5C842 4px, 3px gap of background colour.
    ============================================================ */
 .ab-screen .abc__card.is-focused,
 .ab-screen .abc__card:focus,
@@ -20,7 +20,7 @@
 .ab-screen .ab-card:focus,
 .ab-screen button.is-focused:not(.ab-nav-item),
 .ab-screen [tabindex].is-focused:not(.ab-nav-item) {
-    outline: 4px solid #FFD95E !important;
+    outline: 4px solid #F5C842 !important;
     outline-offset: 3px !important;
-    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #FFD95E !important;
+    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #F5C842 !important;
 }

@@ -69,8 +69,8 @@
     border: 1.5px solid rgba(255, 255, 255, .16);   /* v1.28: the secondary button is a grey edge, never gold */
 }
 .abk__btn1.is-focused, .abk__btn2.is-focused, .abk__btn1:focus, .abk__btn2:focus {
-    outline: 4px solid #FFD95E; outline-offset: 3px;
-    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #FFD95E;
+    outline: 4px solid #F5C842; outline-offset: 3px;
+    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #F5C842;
 }
 .abset__nav { top: 924px; }
 

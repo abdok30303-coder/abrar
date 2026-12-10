@@ -37,7 +37,7 @@
     var APL = global.APL;
     if (!APL || !APL.Nav) return;
 
-    var root = null, inner = null, nav = null, openFlag = false, ticker = null;
+    var root = null, inner = null, nav = null, openFlag = false, ticker = null, primaryIdx = 0;
     var tiles = [], refs = {}, model = null;
 
     function el(tag, cls, html) {
@@ -80,7 +80,7 @@
     };
 
     var NAV_ITEMS = [
-        { key: "home", ar: "الرئيسية", en: "Home", icon: "home", run: function () { if (nav) nav.focus(0); } },
+        { key: "home", ar: "الرئيسية", en: "Home", icon: "home", run: function () { if (nav) nav.focus(primaryIdx); } },
         { key: "prayer", ar: "الصلاة", en: "Prayer", icon: "prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
         { key: "mushaf", ar: "المصحف", en: "Mushaf", icon: "mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
         { key: "hadith", ar: "الحديث", en: "Hadith", icon: "hadith", run: function () { openHadith(); } },
@@ -453,12 +453,13 @@
     /* ---------- render / live update ---------- */
     function render() {
         if (!inner) return;
-        var keep = (nav && nav.index >= 0) ? nav.index : 0;
+        var keep = (nav && nav.index >= 0) ? nav.index : primaryIdx;
         model = buildModel();
         inner.innerHTML = "";
         tiles = [];
         refs = {};
         buildTop();
+        primaryIdx = tiles.length;   /* the hero card is where the screen opens (v1.30) */
         inner.appendChild(buildHero());
         inner.appendChild(buildTimes());
         inner.appendChild(buildWisdom());
@@ -514,8 +515,10 @@
 
     function open() {
         if (!root) build();
+        var first = !openFlag;   /* v1.30: the screen opens on its own content, never on the top bar */
         openFlag = true;
         render();
+        if (first && nav) nav.focus(primaryIdx);
         fit();
         root.classList.add("is-open");
         document.body.classList.add("has-abrar-home");
