@@ -22581,7 +22581,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     /* every number on this page is Latin, the Hijri date too */
     function pp2Latin(x) {
-        return String(x == null ? "" : x).replace(/[\u0660-\u0669]/g, function (ch) { return String(ch.charCodeAt(0) - 0x0660); });
+        return String(x == null ? "" : x).replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (ch) {
+            var c = ch.charCodeAt(0);
+            return String(c >= 0x06F0 ? c - 0x06F0 : c - 0x0660);
+        });
     }
     function pp2Hhmm(t) {
         var m = /^(\d{1,2}):(\d{2})/.exec(String(t || ""));
