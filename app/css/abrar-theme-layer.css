@@ -283,3 +283,8 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
     color: #FFFFFF !important; border-color: rgba(255, 255, 255, .16) !important;
 }
 .mq .mq__focus.mq__button svg, .mq .mq__menu svg { color: #FFFFFF !important; fill: currentColor !important; }
+
+/* §553: the prayer screen is a content-first screen, so it carries no page title. Removing the
+   100px headline is what lets the six times fit above the nav bar instead of scrolling. */
+.ab-prayer .aplpage__title { display: none !important; }
+.ab-prayer .aplpage__head { margin-bottom: 8px !important; }

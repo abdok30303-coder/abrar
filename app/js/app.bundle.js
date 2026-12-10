@@ -24126,7 +24126,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* ---------- build / render ---------- */
     function buildDom() {
-        root = el("section", "aplpage aplpage--glass");
+        root = el("section", "aplpage aplpage--glass ab-prayer");
         var head = el("div", "aplpage__head");
         var wrap = el("div", "aplpage__titlewrap");
         titleEl = el("h1", "aplpage__title");
@@ -42621,7 +42621,7 @@ window.APL_DEVICES = [
 
     function row(label, value, strong) {
         var d = global.document, line = d.createElement("div");
-        line.style.cssText = "display:flex;justify-content:space-between;gap:60px;padding:6px 0;" +
+        line.style.cssText = "display:flex;justify-content:space-between;gap:60px;padding:3px 0;" +
             "border-bottom:1px solid rgba(255,255,255,.10)";
         var a = d.createElement("span");
         a.textContent = label;
@@ -42640,7 +42640,7 @@ window.APL_DEVICES = [
         box = d.createElement("div");
         box.setAttribute("data-abrar-diag", "1");
         box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;" +
-            "background:#05080E;color:#FFF;direction:ltr;padding:44px 60px;box-sizing:border-box;" +
+            "background:#05080E;color:#FFF;direction:ltr;padding:26px 60px;box-sizing:border-box;" +
             "overflow:hidden;font-family:monospace";
         var h = d.createElement("div");
         h.textContent = "Abrar — viewport measured on this screen";
@@ -42704,12 +42704,12 @@ window.APL_DEVICES = [
        so the screen shows the same sentence at five sizes and numbers them. */
     function ladder() {
         var d = global.document, box2 = d.createElement("div");
-        box2.style.cssText = "margin-top:18px;border-top:1px solid rgba(255,255,255,.18);padding-top:14px";
-        var sizes = [28, 32, 36, 40, 44], i, line, num, txt;
+        box2.style.cssText = "margin-top:10px;border-top:1px solid rgba(255,255,255,.18);padding-top:8px";
+        var sizes = [28, 32, 36, 40, 44, 56, 64], i, line, num, txt;
         var sample = "أذان الفجر 5:27 ص · مضى 75% من الوقت · سورة إبراهيم: 7";
         for (i = 0; i < sizes.length; i++) {
             line = d.createElement("div");
-            line.style.cssText = "display:flex;align-items:baseline;gap:22px;padding:3px 0";
+            line.style.cssText = "display:flex;align-items:baseline;gap:18px;padding:1px 0";
             num = d.createElement("span");
             num.textContent = sizes[i] + "px";
             num.style.cssText = "color:#9AA3B2;font-size:22px;font-family:monospace;width:70px;flex:none";

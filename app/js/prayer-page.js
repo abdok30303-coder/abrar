@@ -2986,7 +2986,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* ---------- build / render ---------- */
     function buildDom() {
-        root = el("section", "aplpage aplpage--glass");
+        root = el("section", "aplpage aplpage--glass ab-prayer");
         var head = el("div", "aplpage__head");
         var wrap = el("div", "aplpage__titlewrap");
         titleEl = el("h1", "aplpage__title");
