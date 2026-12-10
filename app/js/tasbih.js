@@ -353,11 +353,16 @@
         }
         var num = el("div", "tb-num", esc(dg(n)));
         txt.appendChild(num);
-        var of = el("div", "tb-of", done && d.target === 100 ? esc(T("مائة اليوم", "A HUNDRED TODAY")) : (done ? esc(T("أتممت الجولة", "ROUND DONE")) : esc(T("من ", "OF ") + dg(d.target))));
+        /* a dhikr said once has no target to show: «من 1» over three diamonds said two things that contradicted
+           each other, so below two the line and the diamonds both go and the count stands alone. */
+        var multi = d.target > 1;
+        var of = el("div", "tb-of", !multi ? "" : (done && d.target === 100 ? esc(T("مائة اليوم", "A HUNDRED TODAY")) : (done ? esc(T("أتممت الجولة", "ROUND DONE")) : esc(T("من ", "OF ") + dg(d.target)))));
         txt.appendChild(of);
-        var dias = el("div", "tb-dias");
-        E().diamonds(n, d.target).forEach(function (on) { dias.appendChild(el("span", "tb-dia" + (on ? " on" : ""))); });
-        txt.appendChild(dias);
+        if (multi) {
+            var dias = el("div", "tb-dias");
+            E().diamonds(n, d.target).forEach(function (on) { dias.appendChild(el("span", "tb-dia" + (on ? " on" : ""))); });
+            txt.appendChild(dias);
+        }
         txt.style.flex = "1";
         txt.setAttribute("dir", APL.lang === "ar" ? "rtl" : "ltr");
         wrap.style.setProperty("--tb-tint", refs.cfg.tint);

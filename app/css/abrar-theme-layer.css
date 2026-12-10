@@ -229,3 +229,7 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 /* the launcher tints the mushaf's focused page with the system accent; inside Abrar that accent is white,
    so the focus mark is the gold ring alone (design system) with no second coloured line under it */
 .mq { --aplx-acc-rgb: 255, 255, 255; }
+
+/* the footer is read at 3 metres like everything else: 28px minimum, and if a line does not fit, cut commands
+   rather than shrink the type (owner rule 11 Dec 2026) */
+.mq__stat-hint, .tb-foot { font-size: 28px !important; }
