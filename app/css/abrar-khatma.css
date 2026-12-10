@@ -8,18 +8,23 @@
 
 .abk__inner { direction: rtl; }
 
+.abk__top {
+    position: absolute; top: 56px; right: 80px; width: 1760px; height: 88px;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.abk__back { gap: 12px; }
 .abk__title-page {
-    position: absolute; top: 56px; right: 80px; margin: 0;
+    margin: 0;
     font-size: 40px; font-weight: 700; line-height: 1.1; color: #FFFFFF;
     font-family: "Plex Arabic", "APL Tajawal", sans-serif;
 }
 
 .abk__wrap {
-    position: absolute; top: 168px; right: 80px; width: 1760px; height: 624px;
+    position: absolute; top: 168px; right: 80px; width: 1760px; height: 462px;
     display: flex; flex-direction: row; gap: 40px; box-sizing: border-box;
 }
 .abk__card {
-    width: 860px; height: 624px; flex: none; box-sizing: border-box;
+    width: 860px; height: 462px; flex: none; box-sizing: border-box;
     padding: 34px 40px; display: flex; flex-direction: column;
 }
 
@@ -46,7 +51,7 @@
 }
 
 .abk__exp {
-    margin-top: 26px; height: 96px; box-sizing: border-box;
+    margin-top: 20px; height: 88px; box-sizing: border-box;
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 26px; border-radius: 18px;
 }
@@ -54,7 +59,7 @@
 .abk__expval { font-size: 28px; font-weight: 700; color: #FFFFFF; }
 
 .abk__btn1, .abk__btn2 {
-    margin-top: auto; height: 88px; box-sizing: border-box; border-radius: 20px;
+    margin-top: 20px; height: 84px; box-sizing: border-box; border-radius: 20px;
     display: flex; align-items: center; justify-content: center;
     font-size: 30px; font-weight: 700;
 }
@@ -67,3 +72,15 @@
     outline: 4px solid #FFD95E; outline-offset: 4px;
 }
 .abset__nav { top: 924px; }
+
+/* the three lines under the cards */
+.abk__blocks {
+    position: absolute; top: 660px; right: 80px; width: 1760px; height: 120px;
+    display: flex; flex-direction: row; gap: 40px;
+}
+.abk__blk {
+    width: 560px; height: 120px; box-sizing: border-box; padding: 18px 26px;
+    display: flex; flex-direction: column; justify-content: center; border-radius: 18px;
+}
+.abk__blklab { font-size: 24px; font-weight: 500; color: #C7CDD8; }
+.abk__blkval { font-size: 32px; font-weight: 700; color: #FFFFFF; margin-top: 6px; }

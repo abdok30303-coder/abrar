@@ -40459,7 +40459,7 @@ window.APL_DEVICES = [
         { key: "adhkar", ar: "الأذكار", en: "Adhkar", icon: "adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
         { key: "tasbih", ar: "السبحة", en: "Tasbih", icon: "beads", run: function () { openTasbih(); } },
         { key: "radio", ar: "الراديو", en: "Radio", icon: "radio", run: function () { if (APL.prayerPage) APL.prayerPage.openStations(); } },
-        { key: "calc", ar: "الحسابات", en: "Calculators", icon: "calc", run: function () { openCalculators(); } },
+        { key: "calc", ar: "الحسابات", en: "Calculators", icon: "calc", run: function () { if (APL.abrarCalc) APL.abrarCalc.open(); else openCalculators(); } },
         { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); else if (APL.settings) APL.settings.open(); } }
     ];
 
@@ -41409,11 +41409,17 @@ window.APL_DEVICES = [
     function pagesText(n) {
         return plural(n, L("صفحة", "page"), L("صفحتان", "pages"), L("صفحات", "pages"), L("صفحة", "pages"));
     }
+    /* CONVENTION (written down because the design has not fixed it yet):
+       today counts as the first reading day. The pages still unread are divided by the daily share, and
+       the last of those days is the day the khatma lands, so the date is today + (days - 1).
+       With page 1 of 604 and a share of 21 that is ceil(603/21) = 29 days, and 29 days from 1 Rajab
+       lands on 30 Rajab — the same answer the owner worked out by hand. If the design later says the
+       reading starts tomorrow, only this one line changes: + days instead of + (days - 1). */
     function expected() {
         var st = state(), left = Math.max(0, PAGES - (st.page || 1)), plan = st.plan || 20;
         var days = Math.max(1, Math.ceil(left / plan));
         var d = new Date();
-        d.setDate(d.getDate() + days);
+        d.setDate(d.getDate() + (days - 1));
         var txt = "";
         try {
             if (APL.islamic && APL.islamic.toHijri) {
@@ -41431,6 +41437,31 @@ window.APL_DEVICES = [
         f.style.width = Math.max(0, Math.min(100, pct)) + "%";
         w.appendChild(f);
         return w;
+    }
+
+    /* the three lines under the cards: how many khatmas came before, the longest run of days,
+       and when the daily share is reminded. Each number agrees with its word. */
+    function blocks() {
+        var st = state();
+        var done = Math.max(0, parseInt(st.done, 10) || 0);
+        var streak = 0;
+        try { streak = (K() && K().streak && K().streak()) || 0; } catch (e) { streak = 0; }
+        var row = el("div", "abk__blocks");
+
+        var b1 = el("div", "ab-card ab-card--inner abk__blk");
+        b1.appendChild(el("div", "abk__blklab", L("ختمات سابقة", "Previous khatmas")));
+        b1.appendChild(el("div", "abk__blkval", done ? plural(done, L("ختمة", "khatma"), L("ختمتان", "two"), L("ختمات", "khatmas"), L("ختمة", "khatmas")) : L("لا ختمات بعد", "None yet")));
+
+        var b2 = el("div", "ab-card ab-card--inner abk__blk");
+        b2.appendChild(el("div", "abk__blklab", L("أطول سلسلة", "Longest streak")));
+        b2.appendChild(el("div", "abk__blkval", streak ? plural(streak, L("يوم", "day"), L("يومان", "two days"), L("أيام", "days"), L("يومًا", "days")) : L("لا سلسلة بعد", "None yet")));
+
+        var b3 = el("div", "ab-card ab-card--inner abk__blk");
+        b3.appendChild(el("div", "abk__blklab", L("تذكير الورد", "Daily reminder")));
+        b3.appendChild(el("div", "abk__blkval", L("بعد المغرب", "After Maghrib")));
+
+        row.appendChild(b1); row.appendChild(b2); row.appendChild(b3);
+        return row;
     }
 
     /* ---------- «ورد اليوم» ---------- */
@@ -41504,7 +41535,7 @@ window.APL_DEVICES = [
     function buildNavBar() {
         var bar = el("div", "ah-nav abset__nav");
         navItems().forEach(function (it, i) {
-            var item = el("div", "ah-nav__item");
+            var item = el("div", "ah-nav__item" + (i === 2 ? " is-current" : ""));
             item.appendChild(el("span", "abset__navt", L(it.ar, it.en)));
             item.addEventListener("click", it.run);
             reg(item, it.run);
@@ -41517,11 +41548,18 @@ window.APL_DEVICES = [
         root = el("section", "ab-screen abk");
         root.setAttribute("role", "main");
         inner = el("div", "ab-screen__inner abk__inner");
-        inner.appendChild(el("h1", "abk__title-page", L("الختمة", "Khatma")));
+        var top = el("div", "abk__top");
+        var back = el("div", "ah-ico abk__back", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg><span class="ah-ico__t">' + L("رجوع", "Back") + '</span>');
+        back.addEventListener("click", function () { close(); });
+        reg(back, function () { close(); });
+        top.appendChild(back);
+        top.appendChild(el("h1", "abk__title-page", L("الختمة", "Khatma")));
+        inner.appendChild(top);
         var wrap = el("div", "abk__wrap");
         wrap.appendChild(cardToday());
         wrap.appendChild(cardWhere());
         inner.appendChild(wrap);
+        inner.appendChild(blocks());
         root.appendChild(inner);
         document.body.appendChild(root);
 
@@ -41551,6 +41589,7 @@ window.APL_DEVICES = [
         wrap.appendChild(cardToday());
         wrap.appendChild(cardWhere());
         inner.appendChild(wrap);
+        inner.appendChild(blocks());
         buildNavBar();
         nav.setTiles(tiles.map(function (t) { return t.el; }), true);
         nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
@@ -41577,5 +41616,186 @@ window.APL_DEVICES = [
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-khatma.js"]=1;
+/* === js/abrar-calc.js === */
+/* ============================================================
+   abrar-calc.js — «الحسابات» for design system v1.20.
+
+     title    «الحسابات» 40px at y=56
+     note     «إرشاد حسابي وليس فتوى» on its own line under the title (v1.20 §16.9.5)
+     cards    four 848x236 cards, two by two, 40px apart, starting at y=168
+     footer   a plain informational line, no card and no border (v1.20 §16.9.6)
+     nav      the same nine items as Home
+
+   Each card is one target (v1.20 §16.9.1): the whole card runs its calculator.
+   The «ابدأ» button is part of the card, gold and filled only while the card is
+   focused, quiet on the three others (v1.20 §16.9.2). The word is «ابدأ» —
+   alef, beh, dal, alef with a hamza on top (v1.21 §16.20.1).
+   ============================================================ */
+(function (global) {
+    "use strict";
+
+    var APL = global.APL;
+    if (!APL) return;
+
+    var root = null, inner = null, nav = null, tiles = [], openFlag = false;
+
+    var ICO = {
+        zakat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 7h7a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h8"/></svg>',
+        mawarith: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2.5"/><circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M12 8v4M6 16v-2h12v2"/></svg>',
+        kaffara: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 14h16M8 9v5M16 9v5"/><path d="M5 19h14"/></svg>',
+        qada: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>',
+        info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="8" r=".9" fill="currentColor"/></svg>'
+    };
+
+    function el(tag, cls, html) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (html !== undefined) e.innerHTML = html;
+        return e;
+    }
+    function L(ar, en) { return APL.lang === "ar" ? ar : en; }
+    function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
+
+    var CARDS = [
+        {
+            ar: "الزكاة", en: "Zakat",
+            dar: "زكاة المال والذهب والأنعام", den: "Zakat on money, gold and livestock",
+            icon: "zakat", run: function () { if (APL.zakat) APL.zakat.open(); }
+        },
+        {
+            ar: "الميراث", en: "Inheritance",
+            dar: "توزيع التركة على الورثة", den: "Shares of an estate between heirs",
+            icon: "mawarith", run: function () { if (APL.mawareeth) APL.mawareeth.open(); }
+        },
+        {
+            ar: "الكفارة", en: "Expiation",
+            dar: "كفارة اليمين والفطر", den: "Expiation for an oath or a broken fast",
+            icon: "kaffara", run: function () { if (APL.qada) APL.qada.open(); }
+        },
+        {
+            ar: "قضاء الصلوات", en: "Missed prayers",
+            dar: "عدّ الصلوات الفائتة وقضاؤها", den: "Count and make up missed prayers",
+            icon: "qada", run: function () { if (APL.tracker) APL.tracker.open(); }
+        }
+    ];
+
+    var NAV = null;
+    function navItems() {
+        if (NAV) return NAV;
+        NAV = [
+            { ar: "الرئيسية", en: "Home", run: function () { close(); } },
+            { ar: "الصلاة", en: "Prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
+            { ar: "المصحف", en: "Mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
+            { ar: "الحديث", en: "Hadith", run: function () { if (APL.hadithPage && APL.hadithPage.open) APL.hadithPage.open(); } },
+            { ar: "الأذكار", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
+            { ar: "السبحة", en: "Tasbih", run: function () { if (APL.tasbih) APL.tasbih.open(); } },
+            { ar: "الراديو", en: "Radio", run: function () { if (APL.prayerPage) APL.prayerPage.openStations(); } },
+            { ar: "الحسابات", en: "Calculators", run: function () { } },
+            { ar: "الإعدادات", en: "Settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
+        ];
+        return NAV;
+    }
+
+    function buildNavBar() {
+        var bar = el("div", "ah-nav abset__nav");
+        navItems().forEach(function (it, i) {
+            var item = el("div", "ah-nav__item" + (i === 7 ? " is-current" : ""));
+            item.appendChild(el("span", "abset__navt", L(it.ar, it.en)));
+            item.addEventListener("click", it.run);
+            reg(item, it.run);
+            bar.appendChild(item);
+        });
+        inner.appendChild(bar);
+    }
+
+    function cardEl(c) {
+        var card = el("div", "ab-card abc__card");
+        var ic = el("div", "abc__ic", ICO[c.icon]);
+        card.appendChild(ic);
+        var body = el("div", "abc__body");
+        body.appendChild(el("div", "abc__t", L(c.ar, c.en)));
+        body.appendChild(el("div", "abc__d", L(c.dar, c.den)));
+        card.appendChild(body);
+        var btn = el("div", "abc__btn", L("ابدأ", "Start"));
+        card.appendChild(btn);
+        var run = function () { try { c.run(); } catch (e) {} };
+        card.addEventListener("click", run);
+        reg(card, run);
+        return card;
+    }
+
+    function build() {
+        root = el("section", "ab-screen abc");
+        root.setAttribute("role", "main");
+        inner = el("div", "ab-screen__inner abc__inner");
+
+        inner.appendChild(el("h1", "abc__title", L("الحسابات", "Calculators")));
+        var note = el("div", "abc__note");
+        note.appendChild(el("span", "abc__noteic", ICO.info));
+        note.appendChild(el("span", "abc__notet", L("إرشاد حسابي وليس فتوى", "A calculation, not a religious ruling")));
+        inner.appendChild(note);
+
+        var grid = el("div", "abc__grid");
+        CARDS.forEach(function (c) { grid.appendChild(cardEl(c)); });
+        inner.appendChild(grid);
+
+        var foot = el("div", "abc__foot", L("لا توجد حسابات محفوظة", "No saved calculations"));
+        inner.appendChild(foot);
+
+        buildNavBar();
+        root.appendChild(inner);
+        document.body.appendChild(root);
+
+        nav = new APL.Nav({
+            rows: true,
+            onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
+            onBack: function () { close(); }
+        });
+        global.addEventListener("resize", fit);
+    }
+
+    function fit() {
+        if (!root) return;
+        var w = global.innerWidth || 1920;
+        root.style.setProperty("--ab-s", String(Math.round((w / 1920) * 10000) / 10000));
+    }
+
+    function render(keepIdx) {
+        if (!inner) return;
+        var keep = (keepIdx !== undefined && keepIdx !== null) ? keepIdx : ((nav && nav.index >= 0) ? nav.index : 0);
+        tiles = [];
+        var grid = inner.querySelector(".abc__grid");
+        var bar = inner.querySelector(".ah-nav");
+        if (grid) grid.parentNode.removeChild(grid);
+        if (bar) bar.parentNode.removeChild(bar);
+        grid = el("div", "abc__grid");
+        CARDS.forEach(function (c) { grid.appendChild(cardEl(c)); });
+        inner.insertBefore(grid, inner.querySelector(".abc__foot"));
+        buildNavBar();
+        nav.setTiles(tiles.map(function (t) { return t.el; }), true);
+        nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
+    }
+
+    function open() {
+        if (!root) build();
+        openFlag = true;
+        render(0);
+        fit();
+        root.classList.add("is-open");
+        document.body.classList.add("has-abrar-home");
+        APL.pushNav(nav);
+    }
+    function close() {
+        if (!openFlag) return;
+        openFlag = false;
+        root.classList.remove("is-open");
+        document.body.classList.remove("has-abrar-home");
+        APL.popNav(nav);
+    }
+
+    APL.abrarCalc = { open: open, close: close, isOpen: function () { return openFlag; } };
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-calc.js"]=1;
 /* bundle end: boot.js checks this ran (cgn-18) */
 window.APL_BUNDLE_END = true;

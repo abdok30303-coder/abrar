@@ -50,11 +50,17 @@
     function pagesText(n) {
         return plural(n, L("صفحة", "page"), L("صفحتان", "pages"), L("صفحات", "pages"), L("صفحة", "pages"));
     }
+    /* CONVENTION (written down because the design has not fixed it yet):
+       today counts as the first reading day. The pages still unread are divided by the daily share, and
+       the last of those days is the day the khatma lands, so the date is today + (days - 1).
+       With page 1 of 604 and a share of 21 that is ceil(603/21) = 29 days, and 29 days from 1 Rajab
+       lands on 30 Rajab — the same answer the owner worked out by hand. If the design later says the
+       reading starts tomorrow, only this one line changes: + days instead of + (days - 1). */
     function expected() {
         var st = state(), left = Math.max(0, PAGES - (st.page || 1)), plan = st.plan || 20;
         var days = Math.max(1, Math.ceil(left / plan));
         var d = new Date();
-        d.setDate(d.getDate() + days);
+        d.setDate(d.getDate() + (days - 1));
         var txt = "";
         try {
             if (APL.islamic && APL.islamic.toHijri) {
@@ -72,6 +78,31 @@
         f.style.width = Math.max(0, Math.min(100, pct)) + "%";
         w.appendChild(f);
         return w;
+    }
+
+    /* the three lines under the cards: how many khatmas came before, the longest run of days,
+       and when the daily share is reminded. Each number agrees with its word. */
+    function blocks() {
+        var st = state();
+        var done = Math.max(0, parseInt(st.done, 10) || 0);
+        var streak = 0;
+        try { streak = (K() && K().streak && K().streak()) || 0; } catch (e) { streak = 0; }
+        var row = el("div", "abk__blocks");
+
+        var b1 = el("div", "ab-card ab-card--inner abk__blk");
+        b1.appendChild(el("div", "abk__blklab", L("ختمات سابقة", "Previous khatmas")));
+        b1.appendChild(el("div", "abk__blkval", done ? plural(done, L("ختمة", "khatma"), L("ختمتان", "two"), L("ختمات", "khatmas"), L("ختمة", "khatmas")) : L("لا ختمات بعد", "None yet")));
+
+        var b2 = el("div", "ab-card ab-card--inner abk__blk");
+        b2.appendChild(el("div", "abk__blklab", L("أطول سلسلة", "Longest streak")));
+        b2.appendChild(el("div", "abk__blkval", streak ? plural(streak, L("يوم", "day"), L("يومان", "two days"), L("أيام", "days"), L("يومًا", "days")) : L("لا سلسلة بعد", "None yet")));
+
+        var b3 = el("div", "ab-card ab-card--inner abk__blk");
+        b3.appendChild(el("div", "abk__blklab", L("تذكير الورد", "Daily reminder")));
+        b3.appendChild(el("div", "abk__blkval", L("بعد المغرب", "After Maghrib")));
+
+        row.appendChild(b1); row.appendChild(b2); row.appendChild(b3);
+        return row;
     }
 
     /* ---------- «ورد اليوم» ---------- */
@@ -145,7 +176,7 @@
     function buildNavBar() {
         var bar = el("div", "ah-nav abset__nav");
         navItems().forEach(function (it, i) {
-            var item = el("div", "ah-nav__item");
+            var item = el("div", "ah-nav__item" + (i === 2 ? " is-current" : ""));
             item.appendChild(el("span", "abset__navt", L(it.ar, it.en)));
             item.addEventListener("click", it.run);
             reg(item, it.run);
@@ -158,11 +189,18 @@
         root = el("section", "ab-screen abk");
         root.setAttribute("role", "main");
         inner = el("div", "ab-screen__inner abk__inner");
-        inner.appendChild(el("h1", "abk__title-page", L("الختمة", "Khatma")));
+        var top = el("div", "abk__top");
+        var back = el("div", "ah-ico abk__back", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg><span class="ah-ico__t">' + L("رجوع", "Back") + '</span>');
+        back.addEventListener("click", function () { close(); });
+        reg(back, function () { close(); });
+        top.appendChild(back);
+        top.appendChild(el("h1", "abk__title-page", L("الختمة", "Khatma")));
+        inner.appendChild(top);
         var wrap = el("div", "abk__wrap");
         wrap.appendChild(cardToday());
         wrap.appendChild(cardWhere());
         inner.appendChild(wrap);
+        inner.appendChild(blocks());
         root.appendChild(inner);
         document.body.appendChild(root);
 
@@ -192,6 +230,7 @@
         wrap.appendChild(cardToday());
         wrap.appendChild(cardWhere());
         inner.appendChild(wrap);
+        inner.appendChild(blocks());
         buildNavBar();
         nav.setTiles(tiles.map(function (t) { return t.el; }), true);
         nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);

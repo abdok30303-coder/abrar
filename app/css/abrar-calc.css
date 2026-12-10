@@ -1,0 +1,61 @@
+/* ============================================================
+   abrar-calc.css — «الحسابات» on the v1.20 grid.
+
+   title 40px at y=56, the «إرشاد حسابي وليس فتوى» line under it,
+   four 848x236 cards two by two, an informational footer line,
+   and the same nav bar at y=924.
+   ============================================================ */
+
+.abc__inner { direction: rtl; }
+
+.abc__title {
+    position: absolute; top: 56px; right: 80px; margin: 0;
+    font-size: 40px; font-weight: 700; line-height: 1.1; color: #FFFFFF;
+    font-family: "Plex Arabic", "APL Tajawal", sans-serif;
+}
+.abc__note {
+    position: absolute; top: 108px; right: 80px; width: 1760px; height: 40px;
+    display: flex; align-items: center; gap: 12px;
+}
+.abc__noteic { width: 24px; height: 24px; color: #C7CDD8; display: flex; }
+.abc__noteic svg { width: 24px; height: 24px; }
+.abc__notet { font-size: 28px; font-weight: 500; color: #C7CDD8; }
+
+.abc__grid {
+    position: absolute; top: 168px; right: 80px; width: 1760px; height: 512px;
+    display: flex; flex-wrap: wrap; gap: 40px; box-sizing: border-box;
+}
+.abc__card {
+    width: 860px; height: 236px; flex: none; box-sizing: border-box;
+    padding: 30px 34px; display: flex; align-items: center; gap: 26px;
+    background: rgba(255, 255, 255, .09);
+    border: 2px solid rgba(255, 255, 255, .18);
+}
+.abc__ic {
+    width: 104px; height: 104px; flex: none; border-radius: 26px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, .06);
+    border: 1.5px solid rgba(255, 255, 255, .14);
+    color: #FFFFFF;
+}
+.abc__ic svg { width: 54px; height: 54px; }
+.abc__body { flex: 1 1 auto; min-width: 0; }
+.abc__t { font-size: 32px; font-weight: 700; color: #FFFFFF; }
+.abc__d { font-size: 28px; font-weight: 500; color: #FFFFFF; margin-top: 10px; }
+.abc__btn {
+    flex: none; font-size: 28px; font-weight: 700; color: #FFFFFF;
+    border: 1.5px solid rgba(255, 255, 255, .26);
+    border-radius: 16px; padding: 14px 34px;
+    background: rgba(255, 255, 255, .05);
+}
+.abc__card.is-focused, .abc__card:focus { outline: 4px solid #FFD95E; outline-offset: 4px; }
+.abc__card.is-focused .abc__btn, .abc__card:focus .abc__btn {
+    background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%);
+    border-color: #D4AF37; color: #1A1405;
+}
+
+.abc__foot {
+    position: absolute; top: 716px; right: 80px; width: 1760px; height: 56px;
+    display: flex; align-items: center; font-size: 28px; font-weight: 500; color: #C7CDD8;
+}
+.abset__nav { top: 924px; }
