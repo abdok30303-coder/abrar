@@ -101,11 +101,12 @@
     background: #9AA3B2;
     transition: right 160ms ease, background 160ms ease;
 }
+/* §16.65: the switch is a state, not an action. White surface, dark knob — never gold. */
 .abset__sw.is-on {
-    background: #D4AF37;
-    border-color: #D4AF37;
+    background: #FFFFFF;
+    border-color: #FFFFFF;
 }
-.abset__sw.is-on i { right: auto; left: 5px; background: #FFFFFF; }
+.abset__sw.is-on i { right: auto; left: 5px; background: #1A2432; }
 
 /* ---------- the footer ---------- */
 .abset__foot {

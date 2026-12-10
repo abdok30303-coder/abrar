@@ -15418,13 +15418,9 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         markup: function (v) {
             if (!v) return "";
             var ref = v.ref;
-            /* The 12 Dec review asked for Arabic-Indic digits on THIS line specifically («سورة
-               إبراهيم: ٧»), while the owner's v1.15 rule makes interface numbers Latin. The
-               specific instruction wins until the owner settles it, and tests/ayah-ref.test.js
-               pins it. Everything else in the interface is Latin. */
-            try {
-                if (APL.lang === "ar" && APL.cityClock && APL.cityClock.arabicDigits) ref = APL.cityClock.arabicDigits(ref);
-            } catch (e) {}
+            /* §16.66 (settled 11 Dec): the ayah MARK ﴿٧﴾ keeps Arabic-Indic because it is part of
+               the revealed text; the source line «سورة إبراهيم: 7» is a label, so its number is
+               Latin like every other interface number. */
             return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + v.text +
                 '</div><div class="sx-ayah__s">' + ref + '</div></div>';
         }
@@ -35365,6 +35361,10 @@ window.APL_DEVICES = [
         back: '<path d="M4 12h16m-6-6 6 6-6 6"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>'
     };
     function dg(n) { return APL.digits ? APL.digits(String(n)) : String(n); }
+    /* §16.66: the ayah mark ﴿٧﴾ is part of the revealed text, so it is the one place in the
+       interface that stays Arabic-Indic. The source line, the counters and the page numbers
+       around it are Latin. */
+    function ayaNum(n) { return String(n).replace(/[0-9]/g, function (d) { return "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"[+d]; }); }
     function el(tag, cls, text) {
         var n = document.createElement(tag);
         if (cls) n.className = cls;
@@ -35919,7 +35919,7 @@ window.APL_DEVICES = [
                 };
             })(i, info.surah, info.ayah, info.name, split.body);
             verse.appendChild(document.createTextNode(split.body));
-            verse.appendChild(el("span", "mq__ayah-number", " ﴿" + dg(info.ayah) + "﴾ "));
+            verse.appendChild(el("span", "mq__ayah-number", " \uFDFC" + ayaNum(info.ayah) + "\uFDFD "));
             flow.appendChild(verse); flow.appendChild(document.createTextNode(" "));
         }
         main.appendChild(readBody);

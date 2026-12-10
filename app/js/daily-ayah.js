@@ -73,13 +73,9 @@
         markup: function (v) {
             if (!v) return "";
             var ref = v.ref;
-            /* The 12 Dec review asked for Arabic-Indic digits on THIS line specifically («سورة
-               إبراهيم: ٧»), while the owner's v1.15 rule makes interface numbers Latin. The
-               specific instruction wins until the owner settles it, and tests/ayah-ref.test.js
-               pins it. Everything else in the interface is Latin. */
-            try {
-                if (APL.lang === "ar" && APL.cityClock && APL.cityClock.arabicDigits) ref = APL.cityClock.arabicDigits(ref);
-            } catch (e) {}
+            /* §16.66 (settled 11 Dec): the ayah MARK ﴿٧﴾ keeps Arabic-Indic because it is part of
+               the revealed text; the source line «سورة إبراهيم: 7» is a label, so its number is
+               Latin like every other interface number. */
             return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + v.text +
                 '</div><div class="sx-ayah__s">' + ref + '</div></div>';
         }
