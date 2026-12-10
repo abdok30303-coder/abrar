@@ -97,6 +97,8 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-hero__side { display: flex; flex-direction: column; align-items: flex-start; gap: 0; text-align: left; }
 
 
+.ah-hero__track { position: relative; width: 560px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .12); overflow: hidden; margin-bottom: 10px; }
+.ah-hero__track i { position: absolute; top: 0; right: 0; bottom: 0; background: #D4AF37; border-radius: 3px; }
 .ah-hero__range { font-size: 28px; font-weight: 500; line-height: 1.2; color: #C7CDD8; }
 
 /* ---------- the times strip ---------- */
@@ -128,8 +130,8 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-wis__in { flex: 1 1 auto; min-width: 0; height: 160px; overflow: hidden; }
 /* no inner card: the verse sits on the card's own glass, not inside a second box */
 .ah-wis__in .sx-ev, .ah-wis__in .sx-ayah { width: 100%; background: none; border: 0; box-shadow: none; padding: 0; }
-.ah-wis__in .sx-ayah__t { font-size: 44px; line-height: 1.2; color: #FFFFFF; font-weight: 500; }
-.ah-wis__in .sx-ayah__s { font-size: 22px; line-height: 1.2; color: #C7CDD8; margin-top: 6px; }
+.ah-wis__in .sx-ayah__t { font-size: 48px; line-height: 1.35; color: #FFFFFF; font-weight: 500; }
+.ah-wis__in .sx-ayah__s { font-size: 28px; line-height: 1.2; color: #DDE3EC; margin-top: 10px; }
 .ah-wis.is-empty { display: none; }
 
 /* ---------- the action card ---------- */

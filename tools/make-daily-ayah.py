@@ -22,6 +22,9 @@ PICKS = [
 ]
 MAXLEN = 165
 
+# the reference must be spelled properly: one name in the shipped table lost its hamza
+NAME_FIX = {14: "\u0625\u0628\u0631\u0627\u0647\u064a\u0645"}
+
 def main():
     meta = json.load(io.open(os.path.join(QD, "meta.json"), encoding="utf-8"))
     surahs = meta["surahs"]
@@ -54,7 +57,7 @@ def main():
         if len(text) > MAXLEN:
             print("skip %d:%d (%d chars)" % (s, a, len(text)))
             continue
-        name = info.get(s) or ""
+        name = NAME_FIX.get(s) or info.get(s) or ""
         if not name:
             sys.exit("no surah name for %d (surahs-info.json)" % s)
         out.append({"s": s, "a": a, "name": name, "text": text, "ref": "\u0633\u0648\u0631\u0629 %s: %d" % (name, a)})

@@ -67,3 +67,4 @@ ok(bad === 0, "every juz mark lands on a real verse and the marks only go forwar
 
 if (fails) { console.log(fails + " numbering checks failed"); process.exit(1); }
 console.log("ok   quran numbering: first 10 surahs, basmala, juz marks (6236 verses)");
+

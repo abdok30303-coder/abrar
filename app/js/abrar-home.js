@@ -264,7 +264,13 @@
         refs.count = el("div", "ah-hero__count", m.next ? hms(m.left) : "--:--:--");
         main.appendChild(refs.count);
 
+        /* item 1 (review): the empty half of the hero now carries the window's own progress */
         var side = el("div", "ah-hero__side");
+        var track = el("div", "ah-hero__track");
+        refs.heroFill = el("i", "");
+        refs.heroFill.style.width = Math.round(m.pct) + "%";
+        track.appendChild(refs.heroFill);
+        side.appendChild(track);
         refs.range = el("div", "ah-hero__range", rangeText(m));
         side.appendChild(refs.range);
 
@@ -351,7 +357,7 @@
     function fitWisdom(box) {
         var t = box.querySelector(".sx-ayah__t");
         if (!t) return;
-        var size = 44;
+        var size = 48;
         t.style.fontSize = size + "px";
         while (size > 28 && box.scrollHeight > box.clientHeight + 1) {
             size -= 1;
@@ -420,6 +426,7 @@
         if (refs.city) refs.city.textContent = cityName();
         if (refs.date) refs.date.textContent = dateText();
         if (refs.hijri) refs.hijri.textContent = hijriText();
+        if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
         if (refs.count && model && model.next) {
             var left = model.next.at - new global.Date().getTime();
             refs.count.textContent = left > 0 ? hms(left) : "00:00:00";
