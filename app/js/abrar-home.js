@@ -422,6 +422,7 @@
         card.appendChild(txt);
         var run = function () {
             try {
+                if (APL.abrarKhatma) { APL.abrarKhatma.open(); return; }
                 if (APL.khatma && APL.khatma.open) { APL.khatma.open(page); return; }
                 if (APL.quran) APL.quran.open(page);
             } catch (e) {}

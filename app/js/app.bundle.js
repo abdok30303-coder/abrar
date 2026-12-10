@@ -40794,6 +40794,7 @@ window.APL_DEVICES = [
         card.appendChild(txt);
         var run = function () {
             try {
+                if (APL.abrarKhatma) { APL.abrarKhatma.open(); return; }
                 if (APL.khatma && APL.khatma.open) { APL.khatma.open(page); return; }
                 if (APL.quran) APL.quran.open(page);
             } catch (e) {}
@@ -41355,5 +41356,226 @@ window.APL_DEVICES = [
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-settings.js"]=1;
+/* === js/abrar-khatma.js === */
+/* ============================================================
+   abrar-khatma.js — «الختمة» for design system v1.20.
+
+   Two cards on the 1760 grid (860 each, 40 apart):
+
+     right  «ورد اليوم»   what today asks, its share, and when the khatma lands
+     left   «أنت في»      the hero number: the page you stopped at
+
+   Rules this screen follows:
+     - one gold number on the screen, the hero: «45 من 604»
+     - no slash inside a number: «45 من 604 صفحة», «14 من 20 صفحة»
+     - every number appears once: the juz lives in «أنت في», the daily plan in
+       «ورد اليوم», and «الختم المتوقع» is one line, not two cards repeating it
+     - inside a card: title, label, the number right under it, the bar, the button
+     - the bar fills from the right and is 24px thick
+     - «متابعة القراءة» is the gold primary button in «أنت في» (v1.19.4)
+   ============================================================ */
+(function (global) {
+    "use strict";
+
+    var APL = global.APL, sys = APL && APL.sys;
+    if (!APL || !sys) return;
+
+    var root = null, inner = null, nav = null, tiles = [], openFlag = false;
+
+    var PAGES = 604;
+    var PLANS = [21, 10, 7, 4, 2];
+
+    function el(tag, cls, html) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (html !== undefined) e.innerHTML = html;
+        return e;
+    }
+    function L(ar, en) { return APL.lang === "ar" ? ar : en; }
+    function num(n) { return String(n); }
+    function K() { return APL.khatma; }
+    function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
+    function state() {
+        try { return (K() && K().state()) || { page: 1, plan: 20 }; } catch (e) { return { page: 1, plan: 20 }; }
+    }
+    function readToday() { try { return K().today() || 0; } catch (e) { return 0; } }
+    function juzOf(p) { try { return K().juzOf(p); } catch (e) { return 1; } }
+    /* «1 صفحة / صفحتان / 3 صفحات / 11 صفحة» — the count agrees with the word */
+    function plural(n, one, two, few, many) {
+        var c = APL.cityClock;
+        if (c && c.plural) { try { return c.plural(n, one, two, few, many); } catch (e) {} }
+        return num(n) + " " + many;
+    }
+    function pagesText(n) {
+        return plural(n, L("صفحة", "page"), L("صفحتان", "pages"), L("صفحات", "pages"), L("صفحة", "pages"));
+    }
+    function expected() {
+        var st = state(), left = Math.max(0, PAGES - (st.page || 1)), plan = st.plan || 20;
+        var days = Math.max(1, Math.ceil(left / plan));
+        var d = new Date();
+        d.setDate(d.getDate() + days);
+        var txt = "";
+        try {
+            if (APL.islamic && APL.islamic.toHijri) {
+                var h = APL.islamic.toHijri(d.getFullYear(), d.getMonth() + 1, d.getDate());
+                if (h) txt = num(h.d) + " " + ((APL.islamic.monthName && APL.islamic.monthName(h.m)) || "");
+            }
+        } catch (e) { txt = ""; }
+        if (!txt) txt = num(d.getDate()) + "/" + num(d.getMonth() + 1);
+        return txt;
+    }
+
+    function bar(pct) {
+        var w = el("div", "abk__bar");
+        var f = el("i", "");
+        f.style.width = Math.max(0, Math.min(100, pct)) + "%";
+        w.appendChild(f);
+        return w;
+    }
+
+    /* ---------- «ورد اليوم» ---------- */
+    function cardToday() {
+        var st = state(), plan = st.plan || 20, done = Math.min(readToday(), plan);
+        var pct = plan ? Math.round(done * 100 / plan) : 0;
+        var card = el("div", "ab-card abk__card abk__card--today");
+
+        card.appendChild(el("div", "abk__title", L("ورد اليوم", "Today's share")));
+        card.appendChild(el("div", "abk__lab", L("قرأت اليوم", "Read today")));
+        var line = el("div", "abk__line");
+        line.appendChild(el("span", "abk__big", num(done) + " " + L("من", "of") + " " + num(plan) + " " + L("صفحة", "pages")));
+        line.appendChild(el("span", "abk__pct", num(pct) + "%"));
+        card.appendChild(line);
+        card.appendChild(bar(pct));
+
+        var exp = el("div", "ab-card ab-card--inner abk__exp");
+        exp.appendChild(el("span", "abk__explab", L("الختم المتوقع", "Expected completion")));
+        exp.appendChild(el("span", "abk__expval", expected()));
+        card.appendChild(exp);
+
+        var btn = el("div", "abk__btn2", L("ضبط الورد اليومي", "Set the daily share"));
+        var run = function () {
+            var i = PLANS.indexOf(state().plan);
+            var next = PLANS[(i + 1 + PLANS.length) % PLANS.length];
+            try { if (K().setPlan) K().setPlan(next); } catch (e) {}
+            render(nav && nav.index >= 0 ? nav.index : 0);
+        };
+        btn.addEventListener("click", run);
+        reg(btn, run);
+        card.appendChild(btn);
+        return card;
+    }
+
+    /* ---------- «أنت في» ---------- */
+    function cardWhere() {
+        var st = state(), page = st.page || 1, juz = juzOf(page);
+        var card = el("div", "ab-card abk__card abk__card--where");
+
+        card.appendChild(el("div", "abk__title", L("أنت في", "You are at")));
+        card.appendChild(el("div", "abk__lab", L("الصفحة الحالية", "Current page")));
+        card.appendChild(el("div", "abk__hero", num(page) + " " + L("من", "of") + " " + num(PAGES)));
+        card.appendChild(el("div", "abk__juz", L("الجزء ", "Juz ") + num(juz) + L(" من ", " of ") + num(30)));
+        card.appendChild(bar(page * 100 / PAGES));
+
+        var btn = el("div", "abk__btn1", L("متابعة القراءة", "Continue reading"));
+        var run = function () { try { if (K() && K().open) K().open(page); } catch (e) {} };
+        btn.addEventListener("click", run);
+        reg(btn, run);
+        card.appendChild(btn);
+        return card;
+    }
+
+    var NAV = null;
+    function navItems() {
+        if (NAV) return NAV;
+        NAV = [
+            { ar: "الرئيسية", en: "Home", run: function () { close(); } },
+            { ar: "الصلاة", en: "Prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
+            { ar: "المصحف", en: "Mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
+            { ar: "الحديث", en: "Hadith", run: function () { if (APL.hadithPage && APL.hadithPage.open) APL.hadithPage.open(); } },
+            { ar: "الأذكار", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
+            { ar: "السبحة", en: "Tasbih", run: function () { if (APL.tasbih) APL.tasbih.open(); } },
+            { ar: "الراديو", en: "Radio", run: function () { if (APL.prayerPage) APL.prayerPage.openStations(); } },
+            { ar: "الحسابات", en: "Calculators", run: function () { if (APL.calculators && APL.calculators.open) APL.calculators.open(); } },
+            { ar: "الإعدادات", en: "Settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
+        ];
+        return NAV;
+    }
+
+    function buildNavBar() {
+        var bar = el("div", "ah-nav abset__nav");
+        navItems().forEach(function (it, i) {
+            var item = el("div", "ah-nav__item");
+            item.appendChild(el("span", "abset__navt", L(it.ar, it.en)));
+            item.addEventListener("click", it.run);
+            reg(item, it.run);
+            bar.appendChild(item);
+        });
+        inner.appendChild(bar);
+    }
+
+    function build() {
+        root = el("section", "ab-screen abk");
+        root.setAttribute("role", "main");
+        inner = el("div", "ab-screen__inner abk__inner");
+        inner.appendChild(el("h1", "abk__title-page", L("الختمة", "Khatma")));
+        var wrap = el("div", "abk__wrap");
+        wrap.appendChild(cardToday());
+        wrap.appendChild(cardWhere());
+        inner.appendChild(wrap);
+        root.appendChild(inner);
+        document.body.appendChild(root);
+
+        nav = new APL.Nav({
+            rows: true,
+            onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
+            onBack: function () { close(); }
+        });
+        global.addEventListener("resize", fit);
+    }
+
+    function fit() {
+        if (!root) return;
+        var w = global.innerWidth || 1920;
+        root.style.setProperty("--ab-s", String(Math.round((w / 1920) * 10000) / 10000));
+    }
+
+    function render(keepIdx) {
+        if (!inner) return;
+        var keep = (keepIdx !== undefined && keepIdx !== null) ? keepIdx : ((nav && nav.index >= 0) ? nav.index : 0);
+        tiles = [];
+        var wrap = inner.querySelector(".abk__wrap");
+        var bar = inner.querySelector(".ah-nav");
+        if (wrap) wrap.parentNode.removeChild(wrap);
+        if (bar) bar.parentNode.removeChild(bar);
+        wrap = el("div", "abk__wrap");
+        wrap.appendChild(cardToday());
+        wrap.appendChild(cardWhere());
+        inner.appendChild(wrap);
+        buildNavBar();
+        nav.setTiles(tiles.map(function (t) { return t.el; }), true);
+        nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
+    }
+
+    function open() {
+        if (!root) build();
+        openFlag = true;
+        render(0);
+        fit();
+        root.classList.add("is-open");
+        document.body.classList.add("has-abrar-home");
+        APL.pushNav(nav);
+    }
+    function close() {
+        if (!openFlag) return;
+        openFlag = false;
+        root.classList.remove("is-open");
+        document.body.classList.remove("has-abrar-home");
+        APL.popNav(nav);
+    }
+
+    APL.abrarKhatma = { open: open, close: close, isOpen: function () { return openFlag; } };
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-khatma.js"]=1;
 /* bundle end: boot.js checks this ran (cgn-18) */
 window.APL_BUNDLE_END = true;

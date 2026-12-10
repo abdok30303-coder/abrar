@@ -99,7 +99,8 @@
     "js/qa-mi-timings.js",
     "js/quran-audio.js",
     "js/abrar-home.js",
-    "js/abrar-settings.js"
+    "js/abrar-settings.js",
+    "js/abrar-khatma.js"
   ],
  "styles": [
   "css/launcher.css",
