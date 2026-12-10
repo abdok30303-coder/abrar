@@ -193,3 +193,14 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 /* The launcher Mushaf reader window sits below the Abrar screens (45) in custom.css,
    so it opened behind the Home screen. Lift the launcher windows above them. */
 .mq, .khr { z-index: 70 !important; }
+
+/* v0.1.0 (owner review 11 Dec 2026): the tasbih is an Abrar screen, not the launcher's wooden-bead window.
+   The bead column goes, the count becomes the screen's one hero number and it is gold (§16.28), and the
+   footer reads as words at 22px instead of the launcher's chevron shorthand. */
+.tb-beadcol { display: none !important; }
+.tb-countwrap { background: linear-gradient(180deg, #0B1220 0%, #070B12 55%, #05070C 100%) !important; }
+.tb-textcol { padding: 0 140px !important; }
+.tb-num { color: #F5C842 !important; }
+.tb-of { font-size: 22px !important; color: #C7CDD8 !important; }
+.tb-textcol::after { content: "\0627\0636\063A\0637 \0644\0644\0639\062F\0651"; display: block; margin-top: 16px; font-size: 22px; color: #8A93A3; }
+.tb-foot { font-size: 22px !important; color: #C7CDD8 !important; opacity: .92 !important; }

@@ -2725,7 +2725,7 @@ window.APL_LANG_FR = {
  "Could not save the tasbih; this count may not be kept.": "Impossible d'enregistrer le tasbih ; ce compte pourrait ne pas être conservé.",
  "A HUNDRED TODAY": "CENT AUJOURD'HUI",
  "ROUND DONE": "TOUR TERMINÉ",
- "OK/▶ count · hold OK virtue · ◀ beads · ▲▼ or CH dhikr · Yellow: reset · Back": "OK/▶ compter · maintenir OK mérite · ◀ perles · ▲▼ ou CH dhikr · Jaune : remise à zéro · Retour",
+ "OK: count · hold OK: virtue · Up Down: dhikr · Yellow: reset · Back": "OK : compter · maintenir OK : mérite · Haut/Bas : dhikr · Jaune : remise à zéro · Retour",
  "VIRTUE": "MÉRITE",
  "No named hadith states a specific virtue for this dhikr.": "Aucun hadith nommé n'indique de mérite précis pour ce dhikr.",
  "Today: none yet": "Aujourd'hui : aucun pour l'instant",
