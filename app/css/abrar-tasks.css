@@ -25,7 +25,7 @@
 .tsk-day__count { font-size: 32px; font-weight: 600; color: #E8ECF3; }
 .tsk-day__count b { font-size: 48px; font-weight: 700; color: #FFFFFF; }
 .tsk-bar { position: relative; height: 24px; border-radius: 6px; background: rgba(255, 255, 255, .16); overflow: hidden; }
-.tsk-bar i { position: absolute; top: 0; right: 0; bottom: 0; background: #D4AF37; border-radius: 12px; transition: width 180ms ease-out; }
+.tsk-bar i { position: absolute; top: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .78); border-radius: 12px; transition: width 180ms ease-out; }
 .tsk-day__pct { font-size: 28px; font-weight: 600; color: #C7CDD8; }
 .tsk-stats { display: flex; gap: 16px; }
 .tsk-stat { flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 16px 20px; border-radius: 16px;
@@ -33,7 +33,7 @@
             display: flex; flex-direction: column; gap: 8px; }
 .tsk-stat span { font-size: 28px; font-weight: 500; color: #C7CDD8; }
 .tsk-stat b { font-size: 40px; font-weight: 700; color: #FFFFFF; }
-.tsk-add { height: 88px; border-radius: 18px; background: #D4AF37; color: #12161D;
+.tsk-add { height: 88px; border-radius: 18px; background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%); color: #1A1405;
            font-size: 36px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .tsk-acts { display: flex; gap: 12px; }
 .tsk-act { flex: 1 1 0; min-width: 0; height: 64px; border-radius: 14px; box-sizing: border-box;

@@ -28,10 +28,10 @@
     --ab-bg-top: #0A1020;
     --ab-scrim: rgba(3, 5, 10, .72);
     /* gold */
-    --ab-gold: #D4AF37;
+    --ab-gold: #F5C842;
     --ab-gold-light: #F2D67C;
     --ab-gold-dark: #9A7B24;
-    --ab-gold-num: linear-gradient(180deg, #F7E08A 0%, #D4AF37 55%, #A8842A 100%);
+    --ab-gold-num: linear-gradient(180deg, #FBE9A6 0%, #F5C842 55%, #C9A227 100%);
     --ab-gold-btn: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%);
     --ab-on-gold: #1A1405;
     /* text */

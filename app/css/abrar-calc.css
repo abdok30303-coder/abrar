@@ -54,7 +54,7 @@
 }
 .abc__card.is-focused .abc__btn, .abc__card:focus .abc__btn {
     background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%);
-    border-color: #D4AF37; color: #1A1405;
+    border-color: transparent; color: #1A1405; background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%);
 }
 
 .abc__foot {

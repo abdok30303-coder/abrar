@@ -65,7 +65,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-top__city { font-size: 28px; font-weight: 600; color: #C7CDD8; }
 .ah-top__dot { color: #C7CDD8; }
 .ah-brand { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 700; color: #FFFFFF; }
-.ah-brand__star { width: 34px; height: 34px; color: #D4AF37; }
+.ah-brand__star { width: 34px; height: 34px; color: #F5C842; }
 /* review 2: no white frame on any control - the focus ring is the only frame */
 .ah-ico {
     min-width: 84px; height: 76px; border-radius: 18px; box-sizing: border-box;
@@ -101,7 +101,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 
 
 .ah-hero__track { position: relative; width: 620px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .16); overflow: hidden; }
-.ah-hero__track i { position: absolute; top: 0; right: 0; bottom: 0; background: #D4AF37; border-radius: 4px; }
+.ah-hero__track i { position: absolute; top: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .78); border-radius: 4px; }
 .ah-hero__range { font-size: 28px; font-weight: 500; line-height: 1.2; color: #C7CDD8; }
 .ah-hero__pct { font-size: 28px; font-weight: 500; line-height: 1.2; color: #C7CDD8; }
 
@@ -129,7 +129,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-t.is-next .ah-t__st { color: #C7CDD8; }
 /* review 6: the bar runs from the previous prayer to the next one */
 .ah-times__bar { position: relative; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; }
-.ah-times__bar i { position: absolute; top: 0; right: 0; bottom: 0; background: #D4AF37; border-radius: 4px; }
+.ah-times__bar i { position: absolute; top: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .78); border-radius: 4px; }
 
 /* ---------- «حكمة اليوم» ---------- */
 .ah-wis { top: 604px; right: 80px; width: 1168px; height: 200px; padding: 14px 34px; display: flex; align-items: center; gap: 28px; }
@@ -150,7 +150,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-tasks__n { font-size: 28px; font-weight: 500; color: #FFFFFF; }
 .ah-tasks__n b { font-size: 40px; font-weight: 700; }
 .ah-tasks__track { position: relative; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .16); overflow: hidden; }
-.ah-tasks__track i { position: absolute; top: 0; right: 0; bottom: 0; background: #D4AF37; border-radius: 4px; }
+.ah-tasks__track i { position: absolute; top: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .78); border-radius: 4px; }
 
 /* ---------- the action card ---------- */
 .ah-go { top: 816px; height: 84px; padding: 0 40px; background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .18); display: flex; align-items: center; justify-content: flex-start; gap: 22px; }
@@ -161,7 +161,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-go__ic {
     flex: none; width: 64px; height: 64px; border-radius: 20px;
     display: flex; align-items: center; justify-content: center;
-    background: rgba(212, 175, 55, .14); border: 1.5px solid rgba(212, 175, 55, .45); color: #F2D67C;
+    background: rgba(255, 255, 255, .10); border: 1.5px solid rgba(255, 255, 255, .18); color: #FFFFFF;
 }
 .ah-go__ic svg { width: 38px; height: 38px; }
 

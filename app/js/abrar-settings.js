@@ -30,7 +30,7 @@
     var tiles = [], openFlag = false, secIdx = 0, focusIndex = 0;
     var SEC_COUNT = 6;
 
-    var GOLD = "#D4AF37";
+    var GOLD = "#F5C842";
 
     function el(tag, cls, html) {
         var e = document.createElement(tag);
