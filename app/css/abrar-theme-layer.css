@@ -108,7 +108,9 @@
 
 /* the prayer page fills the whole 1080: the two columns stretch, the times rows grow,
    and the right column spreads its cards instead of leaving a strip of empty screen */
-.pp2 { height: 830px; align-items: stretch; }
+/* the launcher sized this to 830px with no bars around it; with the nav bar at y=924 the last
+   rows fell under it. 720 keeps every card above the bar and lets the list scroll inside. */
+.pp2 { height: 720px; align-items: stretch; }
 .pp2__right, .pp2__left { display: flex; flex-direction: column; }
 .pp2__right { justify-content: flex-start; gap: 20px; }
 .pp2__links { margin-top: auto; }

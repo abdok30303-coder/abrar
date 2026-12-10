@@ -1759,7 +1759,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var n = null;
         try { n = p().night ? p().night() : null; } catch (e) { n = null; }
         if (!n) return null;
-        if (n.inLastThird) return { on: true, text: "\u2605 " + APL.t("Last third of the night now · until Fajr {f}", { f: p().hhmm(n.fajrHM) }) };
+        if (n.inLastThird) return { on: true, text: APL.t("Last third of the night now · until Fajr {f}", { f: p().hhmm(n.fajrHM) }) };
         return { on: false, text: APL.t("Last third of the night starts {t} · midnight {m}", { t: p().hhmm(n.lastThirdHM), m: p().hhmm(n.midnightHM) }) };
     }
 
