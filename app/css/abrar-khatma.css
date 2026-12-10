@@ -36,7 +36,7 @@
 
 /* the hero of the screen: one gold number, and it is this one */
 .abk__hero {
-    font-size: 96px; font-weight: 700; line-height: 1.1; color: #D4AF37;
+    font-size: 96px; font-weight: 700; line-height: 1.1; color: #FFFFFF;
     margin-top: 6px; font-variant-numeric: tabular-nums;
 }
 .abk__juz { font-size: 40px; font-weight: 600; color: #FFFFFF; margin-top: 6px; }
