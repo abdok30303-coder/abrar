@@ -246,7 +246,7 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 
 /* the tasbih dhikr read as one 1400px block: an eye loses the line. Cap the measure so it breaks into 3-4
    lines, and give the type room. */
-.tb-dhikr-long { font-size: 38px !important; line-height: 1.65 !important; }
+.tb-dhikr-long { font-size: 34px !important; line-height: 1.6 !important; }
 /* the column holds the text, the count and the label: give it the height it needs or the first line is clipped */
-.tb-txt { height: 86% !important; }
+.tb-txt { height: 94% !important; }
 .tb-dhikr-longin, .tb-dhikr-arb { max-width: 840px !important; margin-left: auto !important; margin-right: auto !important; }
