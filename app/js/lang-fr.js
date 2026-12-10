@@ -1218,6 +1218,7 @@ window.APL_LANG_FR = {
  "This needs Vetro, which isn't on this screen.": "Cela nécessite Vetro, qui n'est pas sur cet écran.",
  "Picture Mode: {mode}": "Mode d'image : {mode}",
  "Could not load settings, try again": "Impossible de charger les réglages, réessayez",
+ "Could not open the tasbih": "Impossible d'ouvrir le chapelet",
  "Auto Light Effects: heavy effects are off until the next restart": "Effets légers automatiques : les effets lourds sont désactivés jusqu'au prochain redémarrage",
  "Live TV": "TV en direct",
  "Component": "Composante",

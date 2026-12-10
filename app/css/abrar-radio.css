@@ -1,0 +1,150 @@
+/* ============================================================
+   abrar-radio.css — «الراديو» on the v1.32 grid.
+
+   wrap   y=180, 1760 wide, 720 tall
+   right  840: player 840x536 + volume 840x160 (24 apart)
+   left   896: rail 320 + list 552 (24 apart)
+   gold   the active category only; the focus ring is the other gold
+   ============================================================ */
+
+.ard__inner { direction: rtl; }
+
+.ard__wrap {
+    position: absolute; top: 180px; right: 80px; width: 1760px; height: 720px;
+    display: flex; flex-direction: row; gap: 24px; box-sizing: border-box;
+}
+.ard__right { width: 840px; flex: none; display: flex; flex-direction: column; gap: 24px; }
+.ard__left { width: 896px; flex: none; display: flex; flex-direction: row; gap: 24px; }
+
+/* ---------- the player panel ---------- */
+.ard__player {
+    width: 840px; height: 536px; box-sizing: border-box; padding: 30px 40px;
+    display: flex; flex-direction: column;
+}
+.ard__state { display: flex; align-items: center; gap: 12px; height: 28px; }
+.ard__dot {
+    width: 12px; height: 12px; border-radius: 50%; flex: none;
+    background: rgba(255, 255, 255, .30);
+}
+.ard__dot.is-on { background: #FFFFFF; }
+.ard__statet { font-size: 22px; font-weight: 600; color: #C7CDD8; letter-spacing: .3px; }
+.ard__dot.is-on + .ard__statet { color: #FFFFFF; }
+
+.ard__name {
+    margin-top: auto;
+    font-size: 40px; font-weight: 700; line-height: 1.2; color: #FFFFFF;
+    max-height: 96px; overflow: hidden;
+}
+.ard__sub {
+    margin-top: 10px;
+    font-size: 28px; font-weight: 500; line-height: 1.35; color: #C7CDD8;
+    max-height: 76px; overflow: hidden;
+}
+
+.ard__ctr { display: flex; align-items: flex-start; justify-content: center; gap: 34px; margin-top: auto; }
+.ard__tbtn { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.ard__tbico {
+    width: 92px; height: 92px; border-radius: 26px; box-sizing: border-box;
+    background: rgba(255, 255, 255, .075);
+    border: 1.5px solid rgba(255, 255, 255, .16);
+    display: flex; align-items: center; justify-content: center; color: #FFFFFF;
+}
+.ard__tbico svg { width: 40px; height: 40px; }
+.ard__tbtn--main .ard__tbico { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .22); }
+.ard__tblab { font-size: 22px; font-weight: 600; color: #FFFFFF; letter-spacing: .3px; }
+
+.ard__restart {
+    margin-top: 18px; height: 64px; box-sizing: border-box; border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 600; color: #FFFFFF;
+    background: rgba(255, 255, 255, .055);
+    border: 1.5px solid rgba(255, 255, 255, .12);
+}
+.ard__listen {
+    margin-top: 26px; padding-top: 0; text-align: center;
+    font-size: 22px; font-weight: 500; color: #C7CDD8;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- the volume: one horizontal element ---------- */
+.ard__vol {
+    width: 840px; height: 160px; box-sizing: border-box; padding: 34px 40px;
+    display: flex; align-items: center;
+}
+.ard__volrow {
+    width: 760px; height: 92px; box-sizing: border-box; border-radius: 22px;
+    display: flex; align-items: center; gap: 26px; padding: 0 26px;
+    background: rgba(255, 255, 255, .055);
+    border: 1.5px solid rgba(255, 255, 255, .12);
+}
+.ard__vollab { font-size: 30px; font-weight: 600; color: #FFFFFF; flex: none; }
+.ard__volbar {
+    position: relative; flex: 1; height: 16px; border-radius: 8px;
+    background: rgba(255, 255, 255, .14); overflow: hidden;
+}
+.ard__volbar i { position: absolute; top: 0; right: 0; bottom: 0; background: #D4AF37; border-radius: 8px; }
+.ard__volnum {
+    font-size: 44px; font-weight: 700; color: #FFFFFF; flex: none;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- the category rail ---------- */
+.ard__rail {
+    width: 320px; height: 720px; box-sizing: border-box; padding: 24px 16px;
+    display: flex; flex-direction: column; gap: 6px;
+}
+.ard__cat {
+    height: 58px; box-sizing: border-box; border-radius: 16px; padding: 0 18px;
+    display: flex; align-items: center;
+    font-size: 25px; font-weight: 600; color: #FFFFFF;
+    background: rgba(255, 255, 255, .045);
+    border: 1.5px solid rgba(255, 255, 255, .10);
+}
+/* the one gold surface of the screen: the category in view */
+.ard__cat.is-on { color: #1A1405; background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%); border-color: transparent; }
+
+/* ---------- the station list ---------- */
+.ard__list {
+    width: 552px; height: 720px; box-sizing: border-box; padding: 24px 22px;
+    display: flex; flex-direction: column;
+}
+.ard__lhead {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 0 8px 14px;
+}
+.ard__ltitle { font-size: 30px; font-weight: 600; color: #FFFFFF; }
+.ard__lcount { font-size: 22px; font-weight: 500; color: #C7CDD8; font-variant-numeric: tabular-nums; }
+.ard__lbody { flex: 1; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 8px; padding: 2px 6px 2px 2px; }
+.ard__lbody::-webkit-scrollbar { width: 0; }
+
+.ard__row {
+    min-height: 94px; box-sizing: border-box; border-radius: 20px; padding: 12px 20px;
+    display: flex; align-items: center; gap: 14px;
+    background: rgba(255, 255, 255, .05);
+    border: 1.5px solid rgba(255, 255, 255, .10);
+}
+/* the playing row is a quiet tint and a dot, no badge (§16.6.4) */
+.ard__row.is-playing { background: rgba(255, 255, 255, .10); border-color: rgba(255, 255, 255, .30); }
+.ard__rmain { flex: 1; min-width: 0; }
+.ard__rname {
+    font-size: 28px; font-weight: 600; color: #FFFFFF; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ard__rsub {
+    font-size: 22px; font-weight: 500; color: #C7CDD8; line-height: 1.3; margin-top: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ard__rdot { width: 12px; height: 12px; border-radius: 50%; background: #FFFFFF; flex: none; }
+.ard__empty { font-size: 24px; font-weight: 500; color: #C7CDD8; line-height: 1.5; padding: 40px 8px; }
+
+/* ---------- one focus ring, the owner's recipe ---------- */
+.ard .ard__cat.is-focused, .ard .ard__cat:focus,
+.ard .ard__row.is-focused, .ard .ard__row:focus,
+.ard .ard__tbtn.is-focused, .ard .ard__tbtn:focus,
+.ard .ard__volrow.is-focused, .ard .ard__volrow:focus,
+.ard .ard__restart.is-focused, .ard .ard__restart:focus,
+.ard .ah-nav__item.is-focused, .ard .ah-nav__item:focus {
+    outline: 4px solid #F5C842 !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #F5C842 !important;
+}

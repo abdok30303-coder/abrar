@@ -85,8 +85,12 @@
     function blocks() {
         var st = state();
         var done = Math.max(0, parseInt(st.done, 10) || 0);
-        var streak = 0;
-        try { streak = (K() && K().streak && K().streak()) || 0; } catch (e) { streak = 0; }
+        var streak = 0, best = 0;
+        try {
+            streak = (K() && K().streak && K().streak()) || 0;
+            best = (K() && K().bestStreak && K().bestStreak()) || streak;
+        } catch (e) { streak = 0; best = 0; }
+        var dayWord = function (n) { return plural(n, L("يوم", "day"), L("يومان", "two days"), L("أيام", "days"), L("يومًا", "days")); };
         var row = el("div", "abk__blocks");
 
         var b1 = el("div", "ab-card abk__blk");
@@ -95,7 +99,9 @@
 
         var b2 = el("div", "ab-card abk__blk");
         b2.appendChild(el("div", "abk__blklab", L("أطول سلسلة", "Longest streak")));
-        b2.appendChild(el("div", "abk__blkval", streak ? plural(streak, L("يوم", "day"), L("يومان", "two days"), L("أيام", "days"), L("يومًا", "days")) : L("لا توجد سلسلة بعد", "None yet")));
+        b2.appendChild(el("div", "abk__blkval", best ? dayWord(best) : L("لا توجد سلسلة بعد", "None yet")));
+        /* the current run sits under the record, so a reader who broke a long run sees both numbers */
+        b2.appendChild(el("div", "abk__blknote", L("الحالية: ", "Now: ") + (streak ? dayWord(streak) : L("لا شيء", "none"))));
 
         var b3 = el("div", "ab-card abk__blk");
         b3.appendChild(el("div", "abk__blklab", L("تذكير الورد", "Daily reminder")));
@@ -166,7 +172,7 @@
             { ar: "الحديث", en: "Hadith", run: function () { if (APL.hadithPage && APL.hadithPage.open) APL.hadithPage.open(); } },
             { ar: "الأذكار", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
             { ar: "السبحة", en: "Tasbih", run: function () { if (APL.tasbih) APL.tasbih.open(); } },
-            { ar: "الراديو", en: "Radio", run: function () { if (APL.prayerPage) APL.prayerPage.openStations(); } },
+            { ar: "الراديو", en: "Radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
             { ar: "الحسابات", en: "Calculators", run: function () { if (APL.calculators && APL.calculators.open) APL.calculators.open(); } },
             { ar: "الإعدادات", en: "Settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
         ];

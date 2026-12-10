@@ -551,6 +551,15 @@
         if (APL.sound && APL.sound.tick && c >= 37 && c <= 40) APL.sound.tick();
     }
     function open(done, opts) {
+        /* v0.1.0: the engine is its own lazy file. If a caller opens the window before that file has
+           arrived, the old code read APL.tasbihEngine.DHIKRS and threw "Cannot read properties of
+           undefined". Now the window fetches the engine and re-opens itself; a screen that throws is
+           worse than a screen that waits. */
+        if (!APL.tasbihEngine) {
+            if (APL.lazyLoad) { APL.lazyLoad("js/tasbih-engine.js", function (ok) { if (ok && APL.tasbihEngine) open(done, opts); }); return; }
+            if (APL.toast) APL.toast(T("تعذّر فتح السبحة", "Could not open the tasbih"));
+            return;
+        }
         ensureCss(); if (box) close();
         forceTab = (opts && opts.tab) || "";
         st = { kind: "count", items: [], f: 0, data: null, done: done };

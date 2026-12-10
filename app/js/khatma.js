@@ -56,6 +56,9 @@
         o.plan = PLANS.indexOf(o.plan) >= 0 ? o.plan : 21;
         o.log = (o.log && typeof o.log === "object") ? o.log : {};
         o.done = parseInt(o.done, 10) || 0;
+        o.best = Math.max(0, Math.min(400, parseInt(o.best, 10) || 0));
+        /* a device that already had a log before this key existed gets the longest run the log still holds */
+        if (!o.best) o.best = longestRun(o.log);
         o.kahf = (o.kahf && typeof o.kahf === "object") ? o.kahf : {};
         o.start = o.start || dayKey();
         return o;
@@ -72,12 +75,33 @@
     }
     function juzOf(p) { var j = 1; for (var i = 0; i < JUZ.length; i++) if (p >= JUZ[i]) j = i + 1; return j; }
     function today() { return S.log[dayKey()] || 0; }
-    function streak() {
+    /* the run of reading days that ends today (or yesterday, while today is still empty) */
+    /* the longest run of reading days inside the kept log (400 days), used once to seed the record */
+    function longestRun(log) {
+        var ks = [], k, i;
+        for (k in log) if (Object.prototype.hasOwnProperty.call(log, k) && (parseInt(log[k], 10) || 0) > 0) ks.push(k);
+        ks.sort();
+        var best = 0, run = 0, prev = null;
+        for (i = 0; i < ks.length; i++) {
+            var p = ks[i].split("-"), d = new Date(+p[0], (+p[1]) - 1, +p[2]);
+            if (prev && Math.round((d.getTime() - prev.getTime()) / 86400000) === 1) run++;
+            else run = 1;
+            if (run > best) best = run;
+            prev = d;
+        }
+        return Math.min(best, 400);
+    }
+    function streakOf(log) {
         var n = 0, d = cityDate();
-        if (!S.log[dayKey(d)]) d.setDate(d.getDate() - 1);          /* today may still be empty */
-        while (S.log[dayKey(d)] > 0 && n < 400) { n++; d.setDate(d.getDate() - 1); }
+        if (!log[dayKey(d)]) d.setDate(d.getDate() - 1);            /* today may still be empty */
+        while (log[dayKey(d)] > 0 && n < 400) { n++; d.setDate(d.getDate() - 1); }
         return n;
     }
+    function streak() { return streakOf(S.log); }
+    /* v0.1.0 (owner decision): «أطول سلسلة» used to print the CURRENT run, so a reader who read thirty
+       days and then missed one saw «0». The longest run is kept in S.best, raised whenever the current
+       run passes it; a device that already has a log gets its current run as the starting best. */
+    function bestStreak() { return Math.max(parseInt(S.best, 10) || 0, streak()); }
     function isFriday() { return cityDate().getDay() === 5; }
     function planDays() { return Math.ceil(PAGES / S.plan); }
     /* v8.9.108 (audit A13): a day that passed without reading used to leave no trace, so the panel kept saying
@@ -115,6 +139,8 @@
         if (n <= 0) return;
         var k = dayKey();
         S.log[k] = (S.log[k] || 0) + n;
+        var cur = streakOf(S.log);
+        if (cur > (parseInt(S.best, 10) || 0)) S.best = cur;
         save();
     }
     function goTo(p, silent) {
@@ -300,7 +326,7 @@
     APL.khatma = {
         open: openReader, panel: panel, state: function () { return S; },
         goTo: goTo, readPage: readPage, /* v7: same counters/position for the offline Hafs reader */
-        juzOf: juzOf, streak: streak, today: today, planDays: planDays, addRead: addRead,
+        juzOf: juzOf, streak: streak, bestStreak: bestStreak, today: today, planDays: planDays, addRead: addRead,
         isFriday: isFriday, kahfPlay: kahfPlay, pages: PAGES, _panelText: panelText, _restart: restart,
         setPlan: function (n) {
             if (PLANS.indexOf(n) < 0 || n === S.plan) return;

@@ -1,0 +1,378 @@
+/* ============================================================
+   abrar-radio.js — «الراديو» per design system v1.32 (§16.6 + §6.5).
+
+   right 840 : «يُشغَّل الآن» 840x536 + «حجم الصوت» 840x160
+   left  896 : category rail 320 + station list 552, 24 apart
+
+   Rules this screen follows:
+     - one gold surface: the active category. The focus ring is the only other gold.
+     - the playing state is white (a 12px dot + «قيد التشغيل» 22px), never gold, never a second badge
+     - no waveform: the volume is one horizontal element that reads «70%», filled from the right
+     - the playing station appears once, in the player panel; the list row only gets a quiet tint + a dot
+     - every station of radio-stations.js is reachable: the nine real categories, favourites,
+       the episodic kids lists with their progress, and the listening-time line
+   ============================================================ */
+(function (global) {
+    "use strict";
+
+    var APL = global.APL, sys = APL && APL.sys;
+    if (!APL || !sys) return;
+
+    var root = null, inner = null, nav = null, tiles = [], openFlag = false;
+    var CAT_ORDER = ["quran", "translation", "tafseer", "adhkar", "biography_of_the_prophet", "roqyah", "fatwas", "others", "kids"];
+    var FAV = "__fav";
+    var cat = "quran";
+
+    function el(tag, cls, html) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (html !== undefined) e.innerHTML = html;
+        return e;
+    }
+    function L(ar, en) { return APL.lang === "ar" ? ar : en; }
+    function num(n) { return String(n); }
+    function S() { return APL.radioStations; }
+    function R() { return APL.radio; }
+    function reg(node, run, extra) {
+        var t = { el: node, run: run }, k;
+        if (extra) for (k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) t[k] = extra[k];
+        tiles.push(t);
+        return node;
+    }
+    function toast(m) { try { APL.toast(m, true); } catch (e) {} }
+    function curId() { try { return sys.pref("radioStation") || ""; } catch (e) { return ""; } }
+    function rs() { try { return (R() && R().state()) || {}; } catch (e) { return {}; } }
+    function isPlaying() { var s = rs(); return !!s.playing || !!(R() && R().isPlaying && R().isPlaying()); }
+    function isStarting() { var s = rs(); return !!s.starting || (!!s.wanted && !s.playing); }
+    function catName(k) { var c = S() && S().cats ? S().cats[k] : null; return c ? L(c[0], c[1]) : ""; }
+    function favList() {
+        var a = sys.pref("radioFavs"), out = [], i;
+        if (!Array.isArray(a)) return out;
+        for (i = 0; i < a.length; i++) if (typeof a[i] === "string" && S() && S().get(a[i]) && out.indexOf(a[i]) < 0) out.push(a[i]);
+        return out;
+    }
+    function items() {
+        var out = [], i, all;
+        if (cat === FAV) {
+            var f = favList();
+            for (i = 0; i < f.length; i++) out.push(S().get(f[i]));
+            return out;
+        }
+        all = (S() && S().list) || [];
+        for (i = 0; i < all.length; i++) if (all[i].cat === cat) out.push(all[i]);
+        return out;
+    }
+    /* «أحمد الطرابلسي - رواية قالون عن نافع» is one station name; the part after the dash is its riwaya,
+       so the row reads as a name 28px and a line 22px instead of one long line that has to be clipped */
+    function splitName(o) {
+        var n = o ? (APL.lang === "ar" ? o.ar : (o.en || o.ar)) : "", at = n.indexOf(" - ");
+        if (at > 0) return { name: n.slice(0, at), sub: n.slice(at + 3).replace(/^\s+/, "") };
+        /* a station with no riwaya needs no second line: the category is already the list header */
+        return { name: n, sub: "" };
+    }
+
+    /* ---------- playback ---------- */
+    function pick(id) {
+        var r = R(), prev = curId(), s = rs();
+        /* OK on the station that is playing stops it; another station switches (the launcher's own rule) */
+        if (r && (id || "") === prev && (s.playing || s.starting || s.wanted)) {
+            try { r.stop(); } catch (e0) {}
+            toast(L("تم إيقاف الراديو", "Radio stopped"));
+            setTimeout(function () { if (openFlag) render(nav && nav.index); }, 150);
+            return;
+        }
+        sys.setPref("radioStation", id || "");
+        var o = id ? S().get(id) : null;
+        toast(L("جاري تشغيل: ", "Playing: ") + (o ? splitName(o).name : L("الإذاعة الأصلية · القاهرة", "Original radio · Cairo")) + " …");
+        if (!r) return;
+        try { r.stop(); } catch (e1) {}
+        setTimeout(function () {
+            try {
+                r.play().then(function () { if (openFlag) render(nav && nav.index); },
+                    function (e) {
+                        toast((e && e.message) || L("الراديو يحتاج إنترنت", "The radio needs the internet"));
+                        if (openFlag) render(nav && nav.index);
+                    });
+            } catch (e2) {}
+        }, 350);
+    }
+    function step(dir) {
+        var list = items(), i, at = -1;
+        if (!list.length) return;
+        for (i = 0; i < list.length; i++) if (list[i].id === curId()) { at = i; break; }
+        var n = at < 0 ? 0 : ((at + dir) % list.length + list.length) % list.length;
+        pick(list[n].id);
+    }
+    function toggleFav(id) {
+        var f = favList(), at = f.indexOf(id);
+        if (at >= 0) { f.splice(at, 1); toast(L("اتشالت من المفضلة", "Removed from favourites")); }
+        else { f.push(id); toast(L("اتضافت للمفضلة", "Added to favourites")); }
+        sys.setPref("radioFavs", f);
+        render(nav && nav.index);
+    }
+
+    /* ---------- the volume element (the TV's real volume) ---------- */
+    function vol() { try { return sys.audio.getVolume(); } catch (e) { return 0; } }
+    function setVol(v) {
+        v = Math.max(0, Math.min(100, Math.round(v)));
+        try { sys.audio.setVolume(v); } catch (e) {}
+        paintVol();
+    }
+    function paintVol() {
+        if (!inner) return;
+        var v = vol(), n = inner.querySelector(".ard__volnum"), f = inner.querySelector(".ard__volbar i");
+        if (n) n.textContent = num(v) + "%";
+        if (f) f.style.width = v + "%";
+    }
+
+    /* ---------- the player panel ---------- */
+    function icon(path, extra) {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' + (extra || "") + ">" + path + "</svg>";
+    }
+    var I_PREV = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.2 12 17 6.4v11.2z"/><rect x="5.2" y="6.2" width="2.4" height="11.6" rx="1.2"/></svg>';
+    var I_NEXT = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.8 12 7 6.4v11.2z"/><rect x="16.4" y="6.2" width="2.4" height="11.6" rx="1.2"/></svg>';
+    var I_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.4 5.6 19 12 8.4 18.4z"/></svg>';
+    var I_STOP = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>';
+
+    function tbtn(ic, label, run, extra) {
+        var b = el("div", "ard__tbtn" + (extra || ""));
+        b.appendChild(el("span", "ard__tbico", ic));
+        b.appendChild(el("span", "ard__tblab", label));
+        b.addEventListener("click", run);
+        reg(b, run);
+        return b;
+    }
+
+    function cardPlayer() {
+        var c = el("div", "ab-card ard__player");
+        var st = el("div", "ard__state");
+        var on = isPlaying();
+        st.appendChild(el("span", "ard__dot" + (on ? " is-on" : "")));
+        st.appendChild(el("span", "ard__statet", on ? L("قيد التشغيل", "Playing") : (isStarting() ? L("جارٍ التشغيل…", "Starting…") : L("غير مشغّل", "Not playing"))));
+        c.appendChild(st);
+
+        var id = curId(), o = id ? S().get(id) : null;
+        c.appendChild(el("div", "ard__name", o ? splitName(o).name : L("الإذاعة الأصلية · القاهرة", "Original radio · Cairo")));
+        var sub = o ? (splitName(o).sub || catName(o.cat)) : catName("quran");
+        var ep = null;
+        try { if (o && R() && R().episodeInfo) ep = R().episodeInfo(o.id); } catch (e0) {}
+        if (ep) sub += " · " + L("الحلقة ", "Episode ") + num(ep.i + 1) + L(" من ", " of ") + num(ep.n) + (ep.name ? ": " + ep.name : "");
+        c.appendChild(el("div", "ard__sub", sub));
+
+        var ctr = el("div", "ard__ctr");
+        ctr.appendChild(tbtn(I_PREV, L("السابق", "Previous"), function () { step(-1); }));
+        ctr.appendChild(tbtn(on ? I_STOP : I_PLAY, on ? L("إيقاف", "Stop") : L("تشغيل", "Play"), function () { pick(curId()); }, " ard__tbtn--main"));
+        ctr.appendChild(tbtn(I_NEXT, L("التالي", "Next"), function () { step(1); }));
+        c.appendChild(ctr);
+
+        /* the kids episode lists keep their «from the beginning» row */
+        if (o && ep) {
+            var rb = el("div", "ard__restart", L("من الأول", "From the beginning"));
+            var run = function () {
+                try { R().epReset(o.id); } catch (e1) {}
+                var s = rs();
+                if (s.playing || s.starting || s.wanted) {
+                    try { R().stop(); } catch (e2) {}
+                    setTimeout(function () { try { R().play(); } catch (e3) {} }, 400);
+                } else pick(o.id);
+            };
+            rb.addEventListener("click", run);
+            reg(rb, run);
+            c.appendChild(rb);
+        }
+        if (APL.listenTime && APL.listenTime.badgeText) {
+            var t = "";
+            try { t = APL.listenTime.badgeText(); } catch (e4) {}
+            if (t) c.appendChild(el("div", "ard__listen", t));
+        }
+        return c;
+    }
+
+    function cardVolume() {
+        var c = el("div", "ab-card ard__vol");
+        var row = el("div", "ard__volrow");
+        row.appendChild(el("span", "ard__vollab", L("حجم الصوت", "Volume")));
+        var bar = el("span", "ard__volbar");
+        var fill = el("i");
+        fill.style.width = vol() + "%";
+        bar.appendChild(fill);
+        row.appendChild(bar);
+        row.appendChild(el("span", "ard__volnum", num(vol()) + "%"));
+        row.setAttribute("data-vol", "1");
+        reg(row, function () {}, { vol: true });
+        c.appendChild(row);
+        return c;
+    }
+
+    /* ---------- the category rail and the station list ---------- */
+    function railCard() {
+        var c = el("div", "ab-card ard__rail");
+        var add = function (key, label) {
+            var it = el("div", "ard__cat" + (cat === key ? " is-on" : ""), label);
+            var run = function () { if (cat !== key) { cat = key; render(0); } };
+            it.addEventListener("click", run);
+            reg(it, run);
+            c.appendChild(it);
+        };
+        add(FAV, "\u2605 " + L("المفضلة", "Favourites"));
+        for (var i = 0; i < CAT_ORDER.length; i++) add(CAT_ORDER[i], catName(CAT_ORDER[i]));
+        return c;
+    }
+
+    function listCard() {
+        var c = el("div", "ab-card ard__list");
+        var list = items(), i, cur = curId();
+        var head = el("div", "ard__lhead");
+        head.appendChild(el("span", "ard__ltitle", cat === FAV ? L("المفضلة", "Favourites") : catName(cat)));
+        head.appendChild(el("span", "ard__lcount", num(list.length) + " " + L("إذاعة", "stations")));
+        c.appendChild(head);
+
+        var body = el("div", "ard__lbody");
+        if (!list.length) {
+            body.appendChild(el("div", "ard__empty", cat === FAV ? L("لا توجد إذاعات في المفضلة — اضغط OK مطوّلاً على أي إذاعة لإضافتها", "No favourites yet - hold OK on a station to add it") : L("لا توجد إذاعات في هذا التصنيف", "No stations in this category")));
+        }
+        for (i = 0; i < list.length; i++) {
+            var o = list[i], sn = splitName(o), on = o.id === cur;
+            var row = el("div", "ard__row" + (on ? " is-playing" : ""));
+            var main = el("div", "ard__rmain");
+            main.appendChild(el("div", "ard__rname", sn.name));
+            if (sn.sub) main.appendChild(el("div", "ard__rsub", sn.sub));
+            row.appendChild(main);
+            if (on) row.appendChild(el("span", "ard__rdot"));
+            var sid = o.id;
+            var run = function () { pick(sid); };
+            row.addEventListener("click", run);
+            reg(row, run, { sid: sid, hold: function () { toggleFav(sid); } });
+            body.appendChild(row);
+        }
+        c.appendChild(body);
+        return c;
+    }
+
+    /* ---------- the nine-item bar ---------- */
+    function navItems() {
+        return [
+            { ar: "الرئيسية", en: "Home", run: function () { close(); } },
+            { ar: "الصلاة", en: "Prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
+            { ar: "المصحف", en: "Mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
+            { ar: "الحديث", en: "Hadith", run: function () { if (APL.hadithPage && APL.hadithPage.open) APL.hadithPage.open(); } },
+            { ar: "الأذكار", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
+            { ar: "السبحة", en: "Tasbih", run: function () { if (APL.tasbih) APL.tasbih.open(); } },
+            { ar: "الراديو", en: "Radio", run: function () { } },
+            { ar: "الحسابات", en: "Calculators", run: function () { if (APL.calculators && APL.calculators.open) APL.calculators.open(); } },
+            { ar: "الإعدادات", en: "Settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
+        ];
+    }
+    function buildNavBar() {
+        var bar = el("div", "ah-nav abset__nav");
+        navItems().forEach(function (it, i) {
+            var item = el("div", "ah-nav__item" + (i === 6 ? " is-current" : ""));
+            item.appendChild(el("span", "abset__navt", L(it.ar, it.en)));
+            item.addEventListener("click", it.run);
+            reg(item, it.run);
+            bar.appendChild(item);
+        });
+        inner.appendChild(bar);
+    }
+
+    function build() {
+        root = el("section", "ab-screen ard");
+        root.setAttribute("role", "main");
+        inner = el("div", "ab-screen__inner ard__inner");
+        if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar({ back: function () { close(); } }));
+        var wrap = el("div", "ard__wrap");
+        var right = el("div", "ard__right");
+        right.appendChild(cardPlayer());
+        right.appendChild(cardVolume());
+        var left = el("div", "ard__left");
+        left.appendChild(railCard());
+        left.appendChild(listCard());
+        wrap.appendChild(right);
+        wrap.appendChild(left);
+        inner.appendChild(wrap);
+        root.appendChild(inner);
+        document.body.appendChild(root);
+
+        nav = new APL.Nav({
+            onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
+            onBack: function () { close(); },
+            canHold: function (i) { return !!(tiles[i] && tiles[i].hold); },
+            onLongPress: function (i) { if (tiles[i] && tiles[i].hold) tiles[i].hold(); },
+            onKey: function (code) {
+                var t = tiles[nav.index];
+                if (!t || !t.vol) return false;
+                if (code === APL.KEY.RIGHT) { setVol(vol() - 2); return true; }
+                if (code === APL.KEY.LEFT) { setVol(vol() + 2); return true; }
+                return false;
+            }
+        });
+        global.addEventListener("resize", fit);
+        if (R() && R().onChange) R().onChange(function () { if (openFlag) render(nav && nav.index); });
+    }
+
+    function fit() {
+        if (!root) return;
+        var w = global.innerWidth || 1920;
+        root.style.setProperty("--ab-s", String(Math.round((w / 1920) * 10000) / 10000));
+    }
+
+    function render(keepIdx) {
+        if (!inner) return;
+        var keep = (keepIdx !== undefined && keepIdx !== null && keepIdx >= 0) ? keepIdx : 0;
+        tiles = [];
+        var wrap = inner.querySelector(".ard__wrap");
+        var bar = inner.querySelector(".ah-nav");
+        if (wrap) wrap.parentNode.removeChild(wrap);
+        if (bar) bar.parentNode.removeChild(bar);
+        wrap = el("div", "ard__wrap");
+        var right = el("div", "ard__right");
+        right.appendChild(cardPlayer());
+        right.appendChild(cardVolume());
+        var left = el("div", "ard__left");
+        left.appendChild(railCard());
+        left.appendChild(listCard());
+        wrap.appendChild(right);
+        wrap.appendChild(left);
+        inner.appendChild(wrap);
+        buildNavBar();
+        scrollToPlaying();
+        if (!nav) return;
+        nav.setTiles(tiles.map(function (t) { return t.el; }), true);
+        nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
+    }
+
+    /* the station that is playing is brought into view when the screen opens on a long list */
+    function scrollToPlaying() {
+        var body = inner.querySelector(".ard__lbody"), row = inner.querySelector(".ard__row.is-playing");
+        if (!body || !row) return;
+        var rb = row.getBoundingClientRect(), bb = body.getBoundingClientRect();
+        /* snap to a row boundary so the list never opens on a half row */
+        var step = 102, y = Math.max(0, body.scrollTop + (rb.top - bb.top) - 140);
+        body.scrollTop = Math.round(y / step) * step;
+    }
+
+    /* the play button is where the screen opens (the panel's main action) */
+    function primaryIndex() {
+        for (var i = 0; i < tiles.length; i++) if (tiles[i].el && tiles[i].el.className.indexOf("ard__tbtn--main") >= 0) return i;
+        return 0;
+    }
+
+    function open() {
+        if (!root) build();
+        openFlag = true;
+        render(primaryIndex());
+        fit();
+        root.classList.add("is-open");
+        document.body.classList.add("has-abrar-home");
+        APL.pushNav(nav);
+    }
+    function close() {
+        if (!openFlag) return;
+        openFlag = false;
+        root.classList.remove("is-open");
+        document.body.classList.remove("has-abrar-home");
+        APL.popNav(nav);
+    }
+
+    APL.abrarRadio = { open: open, close: close, isOpen: function () { return openFlag; } };
+})(window);

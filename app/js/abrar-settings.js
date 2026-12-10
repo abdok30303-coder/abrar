@@ -325,7 +325,7 @@
             { ar: "الحديث", en: "Hadith", run: function () { if (APL.hadithPage && APL.hadithPage.open) APL.hadithPage.open(); } },
             { ar: "الأذكار", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
             { ar: "السبحة", en: "Tasbih", run: function () { if (APL.tasbih) APL.tasbih.open(); } },
-            { ar: "الراديو", en: "Radio", run: function () { if (APL.prayerPage) APL.prayerPage.openStations(); } },
+            { ar: "الراديو", en: "Radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
             { ar: "الحسابات", en: "Calculators", run: function () { if (APL.calculators && APL.calculators.open) APL.calculators.open(); } },
             { ar: "الإعدادات", en: "Settings", run: function () {} }
         ];

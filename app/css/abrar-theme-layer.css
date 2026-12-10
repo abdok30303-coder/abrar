@@ -30,8 +30,8 @@
 .rd-box .aplx-card,
 .tb-box .aplx-card,
 .hk-box .aplx-card {
-    background: rgba(255, 255, 255, .07);
-    border: 1.5px solid rgba(212, 175, 55, .18);
+    background: rgba(255, 255, 255, .075);
+    border: 2px solid rgba(255, 255, 255, .16);
     border-radius: 32px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
 }
@@ -52,8 +52,8 @@
 /* ---------- selected state: gold, one per screen ---------- */
 .aplpage .aplx-card.is-sel,
 .aplpage .is-sel {
-    background: rgba(212, 175, 55, .16);
-    border: 2px solid rgba(212, 175, 55, .55);
+    background: rgba(255, 255, 255, .10);
+    border: 2px solid rgba(255, 255, 255, .30);
 }
 
 /* ---------- motion: transform and opacity only, 120-180ms ---------- */
@@ -74,8 +74,8 @@
    nothing floating in the middle of the card */
 .pp2-next { box-sizing: border-box; padding: 30px 36px 26px; height: 620px; display: flex; flex-direction: column; gap: 12px; }
 .pp2-next__mid { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
-.pp2-next__name { font-size: 48px; font-weight: 700; color: #F2D67C; }
-.pp2-next__time { display: flex; align-items: baseline; gap: 10px; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.pp2-next__name { font-size: 48px; font-weight: 700; color: #FFFFFF; }
+.pp2-next__time { display: flex; align-items: baseline; gap: 10px; color: #F5C842; font-variant-numeric: tabular-nums; }
 .pp2-next__num { font-size: 160px; font-weight: 700; line-height: 1; }
 .pp2-next__suf { font-size: 56px; font-weight: 600; line-height: 1; color: #C7CDD8; }
 .pp2-next__sub { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 28px; order: -1; }
@@ -83,7 +83,7 @@
 .pp2-next__alert { color: #C7CDD8; }
 .pp2-next__foot { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; margin-top: auto; }
 .pp2-next__cap { font-size: 28px; font-weight: 600; color: #C7CDD8; }
-.pp2-next__count { font-size: 96px; font-weight: 700; color: #F2D67C; line-height: 1; }
+.pp2-next__count { font-size: 96px; font-weight: 700; color: #FFFFFF; line-height: 1; }
 
 .pp2-note { font-size: 28px; color: #C7CDD8; padding: 0 4px; }
 .pp2-note.is-on { color: #F2D67C; }
@@ -96,14 +96,14 @@
 .ab-chip--next { background: rgba(255, 255, 255, .10); color: #E8ECF3; border: 1px solid rgba(255, 255, 255, .18); }
 .pp2-row { display: flex; align-items: center; gap: 20px; height: 94px; padding: 0 24px; margin-bottom: 12px; box-sizing: border-box;
            background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .10); border-radius: 18px; }
-.pp2-row.is-next { background: rgba(212, 175, 55, .16); border: 2px solid rgba(212, 175, 55, .55); }
+.pp2-row.is-next { background: linear-gradient(180deg, rgba(212, 175, 55, .13), rgba(212, 175, 55, .02)); border: 1.5px solid rgba(255, 255, 255, .22); }
 .pp2-row__name { width: 140px; font-size: 32px; font-weight: 600; color: #FFFFFF; }
 .pp2-row__time { flex: 1; font-size: 38px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; }
 .pp2-occ { font-size: 28px; color: #C7CDD8; padding: 0 4px; }
 .pp2__links { display: flex; gap: 20px; }
 .pp2-link { flex: 1 1 0; box-sizing: border-box; height: 96px; padding: 0 28px; display: flex; align-items: center;
             justify-content: space-between; font-size: 28px; font-weight: 600; color: #FFFFFF; }
-.pp2-link__arrow { color: #F2D67C; font-size: 34px; line-height: 1; }
+.pp2-link__arrow { color: #FFFFFF; font-size: 34px; line-height: 1; }
 
 /* the prayer page fills the whole 1080: the two columns stretch, the times rows grow,
    and the right column spreads its cards instead of leaving a strip of empty screen */
@@ -120,10 +120,10 @@
               background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .14);
               font-size: 28px; font-weight: 600; color: #FFFFFF;
               display: flex; align-items: center; justify-content: center; }
-.pp2-daybtn--now { flex: 0 0 200px; border-color: rgba(212, 175, 55, .55); color: #F2D67C; }
+.pp2-daybtn--now { flex: 0 0 200px; border-color: rgba(255, 255, 255, .30); color: #FFFFFF; }
 
 /* review: the times are 36px, not 38 */
 .pp2-row__time { font-size: 44px; font-weight: 700; }
-.pp2-row.is-next-wait { background: linear-gradient(180deg, rgba(212, 175, 55, .13), rgba(212, 175, 55, .02)); border: 1px solid rgba(212, 175, 55, .38); }
+.pp2-row.is-next-wait { background: linear-gradient(180deg, rgba(212, 175, 55, .13), rgba(212, 175, 55, .02)); border: 1.5px solid rgba(255, 255, 255, .22); }
 .pp2-row__wait { font-size: 28px; font-weight: 600; color: #FFFFFF; }
 .ab-chip--now { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .18); }

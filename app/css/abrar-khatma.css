@@ -80,11 +80,12 @@
     display: flex; flex-direction: row; gap: 40px;
 }
 .abk__blk {
-    width: 560px; height: 120px; box-sizing: border-box; padding: 18px 26px;
+    width: 560px; height: 148px; box-sizing: border-box; padding: 16px 26px;
     display: flex; flex-direction: column; justify-content: center; border-radius: 18px;
 }
 .abk__blklab { font-size: 24px; font-weight: 500; color: #C7CDD8; }
 .abk__blkval { font-size: 32px; font-weight: 700; color: #FFFFFF; margin-top: 6px; }
+.abk__blknote { font-size: 22px; font-weight: 500; color: #C7CDD8; margin-top: 6px; }
 
 /* one surface token, no gradient: the cards and the three lines under them are the same glass */
 .abk__card, .abk__blk {
