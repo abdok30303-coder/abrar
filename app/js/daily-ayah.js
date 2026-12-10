@@ -72,8 +72,13 @@
         today: function (when) { return forDay(dayIndex(when)); },
         markup: function (v) {
             if (!v) return "";
+            var ref = v.ref;
+            /* the Arabic interface writes its numbers in Arabic-Indic digits, references included */
+            try {
+                if (APL.lang === "ar" && APL.cityClock && APL.cityClock.arabicDigits) ref = APL.cityClock.arabicDigits(ref);
+            } catch (e) {}
             return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + v.text +
-                '</div><div class="sx-ayah__s">' + v.ref + '</div></div>';
+                '</div><div class="sx-ayah__s">' + ref + '</div></div>';
         }
     };
 })(typeof window !== "undefined" ? window : globalThis);

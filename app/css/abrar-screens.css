@@ -126,7 +126,8 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-wis { top: 608px; height: 200px; padding: 20px 34px; display: flex; align-items: center; gap: 28px; }
 .ah-wis__lab { flex: none; width: 200px; font-size: 28px; font-weight: 700; color: #F2D67C; }
 .ah-wis__in { flex: 1 1 auto; min-width: 0; height: 160px; overflow: hidden; }
-.ah-wis__in .sx-ev, .ah-wis__in .sx-ayah { width: 100%; }
+/* no inner card: the verse sits on the card's own glass, not inside a second box */
+.ah-wis__in .sx-ev, .ah-wis__in .sx-ayah { width: 100%; background: none; border: 0; box-shadow: none; padding: 0; }
 .ah-wis__in .sx-ayah__t { font-size: 44px; line-height: 1.2; color: #FFFFFF; font-weight: 500; }
 .ah-wis__in .sx-ayah__s { font-size: 22px; line-height: 1.2; color: #C7CDD8; margin-top: 6px; }
 .ah-wis.is-empty { display: none; }
