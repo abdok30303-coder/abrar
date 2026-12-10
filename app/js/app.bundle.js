@@ -42471,6 +42471,10 @@ window.APL_DEVICES = [
         root.setAttribute("role", "main");
         inner = el("div", "ab-screen__inner ard__inner");
         if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar({ back: function () { close(); } }));
+        /* the screen title, like every other Abrar screen (the radio was built without one) */
+        var trow = el("div", "ard__top");
+        trow.appendChild(el("h1", "ard__title-page", L("الراديو", "Radio")));
+        inner.appendChild(trow);
         var wrap = el("div", "ard__wrap");
         var right = el("div", "ard__right");
         right.appendChild(cardPlayer());

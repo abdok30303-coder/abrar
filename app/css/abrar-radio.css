@@ -167,3 +167,10 @@
     outline-offset: 3px !important;
     box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #F5C842 !important;
 }
+
+/* the page title, same weight and colour as the other Abrar screens */
+.ard__top { position: absolute; top: 176px; right: 80px; margin: 0; }
+.ard__title-page {
+    margin: 0; font-size: 40px; font-weight: 700; line-height: 1.1; color: #FFFFFF;
+    font-family: "Plex Arabic", "APL Tajawal", sans-serif;
+}
