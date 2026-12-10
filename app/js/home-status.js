@@ -229,6 +229,20 @@
         hekamLastPick = Date.now();
         return hekamCur;
     }
+    /* Review 5 (design system v1.7): the Home screen shows a wisdom only together with its
+       source, so this picks one that carries a citation. The library has entries with an empty
+       ref; they are skipped here and never reach the screen. */
+    function hekamSourcedHtml() {
+        var i, cur = null;
+        for (i = 0; i < 12; i++) {
+            var got = null;
+            try { got = hekamPick(); } catch (e) { got = null; }
+            if (got && got.ref && String(got.ref).replace(/\s+/g, "")) { cur = got; break; }
+            if (!got && !hkIndex && !hekamCache) break;   /* nothing loaded yet: try again on the next refresh */
+        }
+        if (!cur) return "";
+        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + esc(cur.text) + '</div><div class="sx-ayah__s">' + esc(cur.ref) + '</div></div>';
+    }
     function hekamActive() {
         return !!(document.body && (document.body.classList.contains("screensaver-active") || document.body.classList.contains("mihrab-active")));
     }
@@ -917,7 +931,7 @@
             return node;
         } catch (e) { return null; }
     }
-    APL.homeStatus = { set: set, wideNode: wideNode, qaClock: qaClock, hekamHtml: function () { try { return hekamHtml(); } catch (e) { return ""; } }, adopt: function () { if (box && box.classList.contains("statusx--wide")) { lastSig = null; paint(); } }, clear: function (id) { if (rows[id]) { delete rows[id]; paint(); } } };
+    APL.homeStatus = { set: set, wideNode: wideNode, qaClock: qaClock, hekamHtml: function () { try { return hekamHtml(); } catch (e) { return ""; } }, sourcedHtml: function () { try { return hekamSourcedHtml(); } catch (e) { return ""; } }, adopt: function () { if (box && box.classList.contains("statusx--wide")) { lastSig = null; paint(); } }, clear: function (id) { if (rows[id]) { delete rows[id]; paint(); } } };
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { build(); armHekamWidget(); });
     else { build(); armHekamWidget(); }

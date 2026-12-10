@@ -11220,6 +11220,20 @@ window.APL_CATALOG = [
         hekamLastPick = Date.now();
         return hekamCur;
     }
+    /* Review 5 (design system v1.7): the Home screen shows a wisdom only together with its
+       source, so this picks one that carries a citation. The library has entries with an empty
+       ref; they are skipped here and never reach the screen. */
+    function hekamSourcedHtml() {
+        var i, cur = null;
+        for (i = 0; i < 12; i++) {
+            var got = null;
+            try { got = hekamPick(); } catch (e) { got = null; }
+            if (got && got.ref && String(got.ref).replace(/\s+/g, "")) { cur = got; break; }
+            if (!got && !hkIndex && !hekamCache) break;   /* nothing loaded yet: try again on the next refresh */
+        }
+        if (!cur) return "";
+        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + esc(cur.text) + '</div><div class="sx-ayah__s">' + esc(cur.ref) + '</div></div>';
+    }
     function hekamActive() {
         return !!(document.body && (document.body.classList.contains("screensaver-active") || document.body.classList.contains("mihrab-active")));
     }
@@ -11908,7 +11922,7 @@ window.APL_CATALOG = [
             return node;
         } catch (e) { return null; }
     }
-    APL.homeStatus = { set: set, wideNode: wideNode, qaClock: qaClock, hekamHtml: function () { try { return hekamHtml(); } catch (e) { return ""; } }, adopt: function () { if (box && box.classList.contains("statusx--wide")) { lastSig = null; paint(); } }, clear: function (id) { if (rows[id]) { delete rows[id]; paint(); } } };
+    APL.homeStatus = { set: set, wideNode: wideNode, qaClock: qaClock, hekamHtml: function () { try { return hekamHtml(); } catch (e) { return ""; } }, sourcedHtml: function () { try { return hekamSourcedHtml(); } catch (e) { return ""; } }, adopt: function () { if (box && box.classList.contains("statusx--wide")) { lastSig = null; paint(); } }, clear: function (id) { if (rows[id]) { delete rows[id]; paint(); } } };
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { build(); armHekamWidget(); });
     else { build(); armHekamWidget(); }
@@ -15142,6 +15156,75 @@ window.APL_CATALOG = [
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/prayer.js"]=1;
+/* === js/prayer-state.js === */
+/* ============================================================
+   prayer-state.js — the one place that decides, from the clock alone,
+   which prayer is now, which has passed and which is next.
+
+   The Home screen used to work this out in two places (the hero counter and
+   the times bar) and the two could disagree: after Isha the bar ran from Isha
+   to Asr while the hero counted to Fajr. Everything that needs a prayer state
+   now asks this module, and the counter, the strip and the "now" badge come
+   from the same answer.
+
+   The rule, in one line: the prayer whose adhan came last is «now» (its
+   window is open), every prayer whose window is over is «passed», and every
+   prayer after the clock is «upcoming». Nothing here says a prayer was
+   performed; that is the tracker's business, not the clock's.
+
+   `rows` may span several days (the caller passes yesterday, today and
+   tomorrow), so before Fajr the current prayer is last night's Isha and the
+   next one is Fajr. Pure: no DOM, no globals beyond the module export.
+   ============================================================ */
+(function (global) {
+    "use strict";
+    var APL = global.APL = global.APL || {};
+
+    function ts(v) {
+        if (v instanceof Date) return v.getTime();
+        if (typeof v === "number") return v;
+        var d = new Date(v);
+        return isNaN(d.getTime()) ? NaN : d.getTime();
+    }
+
+    /* of(rows, now) -> { nowMs, list, current, next, prev, states, left, span, pct }
+       states is keyed "key@timestamp" so two days of the same prayer stay apart. */
+    function of(rows, now) {
+        var nowMs = ts(now === undefined || now === null ? new Date() : now);
+        var list = (rows || []).filter(function (r) { return r && r.at !== undefined && !isNaN(ts(r.at)); })
+            .map(function (r) { return { key: r.key, name: r.name, time: r.time, at: ts(r.at), dayIso: r.dayIso }; })
+            .sort(function (a, b) { return a.at - b.at; });
+
+        /* sunrise is shown in the strip but it is not a prayer: it never becomes «now» and it never
+           takes the counter. Only the five prayers do. */
+        var prayers = list.filter(function (r) { return r.key !== "sunrise"; });
+        var out = { nowMs: nowMs, list: list, prayers: prayers, current: null, next: null, prev: null, states: {}, left: 0, span: 0, pct: 0 };
+        var i;
+        for (i = 0; i < prayers.length; i++) if (prayers[i].at <= nowMs) out.current = prayers[i];
+        out.prev = out.current;
+        for (i = 0; i < prayers.length; i++) if (prayers[i].at > nowMs) { out.next = prayers[i]; break; }
+        for (i = 0; i < prayers.length; i++) {
+            var r = prayers[i];
+            out.states[r.key + "@" + r.at] = (r.at > nowMs) ? "upcoming" : (out.current && r.at === out.current.at ? "now" : "passed");
+        }
+        if (out.current && out.next) {
+            out.left = Math.max(0, out.next.at - nowMs);
+            out.span = out.next.at - out.current.at;
+            out.pct = out.span > 0 ? Math.max(0, Math.min(100, ((nowMs - out.current.at) / out.span) * 100)) : 0;
+        }
+        return out;
+    }
+
+    /* the state of one row of the strip, by the same answer */
+    function stateOf(m, row) {
+        if (!m || !row) return "";
+        return m.states[row.key + "@" + ts(row.at)] || "";
+    }
+
+    APL.prayerState = { of: of, stateOf: stateOf };
+})(typeof window !== "undefined" ? window : this);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/prayer-state.js"]=1;
 /* === js/qibla.js === */
 /* ============================================================
    qibla.js — the qibla direction for a TV, with no sensor.
@@ -39873,19 +39956,37 @@ window.APL_DEVICES = [
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/quran-audio.js"]=1;
 /* === js/abrar-home.js === */
 /* ============================================================
-   abrar-home.js — the Home screen of design system v1.1.
+   abrar-home.js — the Home screen of design system v1.2.
 
    One authored grid (1920x1080) scaled to the screen:
 
-     top bar   1760x96 at y=60   (menu + search, clock and date, brand)
-     row 1     840x340           next prayer (gold) + qibla (static dial)
-     row 2     5 x 168           the five prayer times
-     row 3     3 x 164           Mushaf / Adhkar / Radio
-     nav bar   1760x96 at y=924  8 items x 208x72
+     top bar  1760x96  at y=60    menu + search, clock and date, brand
+     hero     1760x264 at y=180   one counter for the screen (review 1)
+     times    1760x152 at y=460   the day's six times + the progress bar
+     wisdom   1760x136 at y=628   «حكمة اليوم» with its source
+     action   1760x120 at y=780   «متابعة من حيث توقفت»
+     nav bar  1760x96  at y=924   nine items
 
-   The old launcher grid is still there underneath: the menu button closes
-   this screen and shows it, so nothing that used to be reachable is lost.
-   No sensor is read anywhere: the qibla is a fixed bearing for the city.
+   Review round on the Home screen (v1.2):
+     1. one counter, the hero of the screen: the prayer name at 40px above it,
+        the counter at 120px in light gold. The «since the last prayer» line is
+        gone from Home entirely, and no second small counter competes with it.
+     2. one 4px gold focus ring, a gold fill only on the active element, and no
+        white frame anywhere.
+     3. nine navigation items, label 22px, icon 40px, even spacing, and the
+        unselected items at full contrast.
+     4. secondary text in the cards is 28px #C7CDD8.
+     5. the wisdom card is «حكمة اليوم» at 136px: 32px text, two lines at most,
+        and its source at 22px under it. No religious text without a source.
+     6. the times bar runs from the previous prayer to the next one, so after
+        Isha it points at Fajr, not back at Asr.
+     7. the clock is 54px and the date 30px.
+     8. the cards that repeated the nav bar (Mushaf / Adhkar / Radio) are gone;
+        the card is an action («متابعة من حيث توقفت»), not a shortcut.
+
+   The old launcher grid is still there underneath: the menu button closes this
+   screen and shows it, so nothing that used to be reachable is lost.
+   No sensor is read anywhere.
    ============================================================ */
 (function (global) {
     "use strict";
@@ -39894,7 +39995,7 @@ window.APL_DEVICES = [
     if (!APL || !APL.Nav) return;
 
     var root = null, inner = null, nav = null, openFlag = false, ticker = null;
-    var tiles = [], refs = {};
+    var tiles = [], refs = {}, model = null;
 
     function el(tag, cls, html) {
         var e = document.createElement(tag);
@@ -39919,7 +40020,7 @@ window.APL_DEVICES = [
         search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
         beads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5" stroke-dasharray="2 3"/><circle cx="12" cy="12" r="2.4"/></svg>',
         star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.6l2.6 6.1 6.6.5-5 4.3 1.5 6.4-5.7-3.5-5.7 3.5 1.5-6.4-5-4.3 6.6-.5z"/></svg>',
-        bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>'
+        book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 4h5v15H6a2 2 0 0 0-2 1.5z"/><path d="M20 5.5A2 2 0 0 0 18 4h-5v15h5a2 2 0 0 1 2 1.5z"/><path d="M12 8.5v6"/></svg>'
     };
 
     var NAV_ITEMS = [
@@ -39927,8 +40028,8 @@ window.APL_DEVICES = [
         { key: "prayer", ar: "الصلاة", en: "Prayer", icon: "prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
         { key: "mushaf", ar: "المصحف", en: "Mushaf", icon: "mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
         { key: "hadith", ar: "الحديث", en: "Hadith", icon: "hadith", run: function () { openHadith(); } },
-        { key: "tasbih", ar: "السبحة", en: "Tasbih", icon: "beads", run: function () { openTasbih(); } },
         { key: "adhkar", ar: "الأذكار", en: "Adhkar", icon: "adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
+        { key: "tasbih", ar: "السبحة", en: "Tasbih", icon: "beads", run: function () { openTasbih(); } },
         { key: "radio", ar: "الراديو", en: "Radio", icon: "radio", run: function () { if (APL.prayerPage) APL.prayerPage.openStations(); } },
         { key: "calc", ar: "الحسابات", en: "Calculators", icon: "calc", run: function () { openCalculators(); } },
         { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.settings) APL.settings.open(); } }
@@ -39956,7 +40057,7 @@ window.APL_DEVICES = [
         var s = Math.max(0, Math.floor(ms / 1000));
         return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60);
     }
-    /* The times are stored as 24-hour "H:MM"; the design shows them the same way, never "AM 5:08". */
+    /* The times are stored as 24-hour "H:MM"; the design shows them the same way. */
     function hhmm(t) {
         var m = /^(\d{1,2}):(\d{2})/.exec(String(t || ""));
         return m ? pad(Number(m[1])) + ":" + m[2] : (t || "--:--");
@@ -39979,6 +40080,55 @@ window.APL_DEVICES = [
     }
     function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
 
+    /* ---------- the day model: the previous prayer and the next one ----------
+       The times bar used to run from Isha to Asr with Fajr as the next prayer,
+       which reads as nonsense on screen. The model walks the lists of the day
+       before, the day of the next prayer and the day after, so after midnight
+       the previous prayer is last night's Isha and the next one is Fajr. */
+    function shiftDay(iso, n) {
+        var d = new global.Date(String(iso) + "T00:00:00Z");
+        if (isNaN(d.getTime())) return iso;
+        d.setUTCDate(d.getUTCDate() + n);
+        return d.toISOString().slice(0, 10);
+    }
+    function dayKeyNow() {
+        try {
+            var t = APL.today && APL.today();
+            if (t && /^\d{4}-\d{2}-\d{2}$/.test(String(t))) return String(t);
+        } catch (e) {}
+        var d = new global.Date();
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    }
+    function buildModel() {
+        var now = new global.Date(), today = dayKeyNow();
+        var out = { now: now, prev: null, next: null, rows: [], day: today, pct: 0, left: 0, st: null };
+        if (!p() || !p().list) return out;
+        var days = [shiftDay(today, -1), today, shiftDay(today, 1)], lists = {}, cands = [];
+        days.forEach(function (iso) {
+            var rows = [];
+            try { rows = p().list(iso) || []; } catch (e) { rows = []; }
+            lists[iso] = rows;
+            rows.forEach(function (r) { if (r && r.at) cands.push(r); });
+        });
+        /* one answer for the counter, the strip and the bar (js/prayer-state.js) */
+        var st = (APL.prayerState && APL.prayerState.of) ? APL.prayerState.of(cands, now) : null;
+        out.st = st;
+        out.prev = st ? st.current : null;
+        out.next = st ? st.next : null;
+        out.left = st ? st.left : 0;
+        out.pct = st ? st.pct : 0;
+        /* the strip shows the day whose prayer is next, the same day the Prayer page shows */
+        var dayIso = today;
+        if (out.next) {
+            days.forEach(function (iso) {
+                (lists[iso] || []).forEach(function (r) { if (r && r.at && r.at.getTime() === out.next.at) dayIso = iso; });
+            });
+        }
+        out.day = dayIso;
+        out.rows = lists[dayIso] || [];
+        return out;
+    }
+
     /* ---------- top bar ---------- */
     function buildTop() {
         var bar = el("div", "ah-top");
@@ -39997,8 +40147,8 @@ window.APL_DEVICES = [
 
         var center = el("div", "ah-top__center");
         refs.clock = el("span", "ah-top__clock", clockText());
-        refs.date = el("span", "", dateText());
-        refs.hijri = el("span", "", hijriText());
+        refs.date = el("span", "ah-top__date", dateText());
+        refs.hijri = el("span", "ah-top__date", hijriText());
         center.appendChild(refs.date);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.clock);
@@ -40014,62 +40164,134 @@ window.APL_DEVICES = [
         close();
     }
 
-    /* ---------- the launcher's own prayer widget ----------
-       The owner's call: the Home screen carries the launcher's prayer widget itself,
-       the same markup, the same details and the same behaviour, with only the colour
-       and type tokens applied. Nothing here re-draws it. */
-    function buildPrayerWidget() {
-        var card = el("div", "ab-card ah-pw");
-        var wrap = el("div", "pw-wrap");
-        try { if (p() && p().widgetHtml) wrap.innerHTML = p().widgetHtml({ variant: "home" }); } catch (e) {}
-        refs.pw = wrap;
-        card.appendChild(wrap);
+    /* ---------- the hero: one counter for the screen ---------- */
+    function buildHero() {
+        var m = model || buildModel();
+        var card = el("div", "ab-card ah-hero");
+        var main = el("div", "ah-hero__main");
+        main.appendChild(el("div", "ah-hero__lab", L("الصلاة القادمة", "Next prayer")));
+        refs.name = el("div", "ah-hero__name", m.next && m.next.name ? m.next.name : "--");
+        refs.count = el("div", "ah-hero__count", m.next ? hms(m.left) : "--:--:--");
+        main.appendChild(refs.name);
+        main.appendChild(refs.count);
+
+        var side = el("div", "ah-hero__side");
+        side.appendChild(el("div", "ah-hero__slab", L("وقت الأذان", "Adhan at")));
+        side.appendChild(el("div", "ah-hero__time", m.next && m.next.time ? hhmm(m.next.time) : "--:--"));
+        refs.range = el("div", "ah-hero__range", rangeText(m));
+        side.appendChild(refs.range);
+
+        card.appendChild(main);
+        card.appendChild(side);
+        var run = function () { if (APL.prayerPage) APL.prayerPage.open(); };
+        card.addEventListener("click", run);
+        reg(card, run);
+        return card;
+    }
+    function rangeText(m) {
+        if (!m.prev || !m.next) return "";
+        return L("من ", "From ") + (m.prev.name || "") + L(" إلى ", " to ") + (m.next.name || "");
+    }
+
+    /* ---------- the times strip: three states, from the clock only ---------- */
+    var STATE_WORD = {
+        passed: function () { return L("مضت", "Passed"); },
+        now: function () { return L("الآن", "Now"); },
+        upcoming: function () { return L("قادمة", "Upcoming"); }
+    };
+    function buildTimes() {
+        var m = model || buildModel();
+        var card = el("div", "ab-card ah-times");
+        var row = el("div", "ah-times__row");
+        (m.rows || []).forEach(function (r) {
+            var st = (APL.prayerState && APL.prayerState.stateOf) ? APL.prayerState.stateOf(m.st, r) : "";
+            var next = !!(m.next && r.at && r.at.getTime() === m.next.at);
+            var chip = el("div", "ah-t" + (next ? " is-next" : "") + (st ? " is-" + st : ""));
+            var head = el("div", "ah-t__head");
+            head.appendChild(el("span", "ah-t__n", r.name || ""));
+            if (st && STATE_WORD[st]) head.appendChild(el("span", "ah-t__st", STATE_WORD[st]()));
+            chip.appendChild(head);
+            chip.appendChild(el("span", "ah-t__v", hhmm(r.time)));
+            row.appendChild(chip);
+        });
+        card.appendChild(row);
+        var bar = el("div", "ah-times__bar");
+        refs.fill = el("i", "");
+        refs.fill.style.width = Math.round(m.pct) + "%";
+        bar.appendChild(refs.fill);
+        card.appendChild(bar);
         var run = function () { if (APL.prayerPage) APL.prayerPage.open(); };
         card.addEventListener("click", run);
         reg(card, run);
         return card;
     }
 
-    /* ---------- the wisdom strip ----------
-       The owner's call: the row of five times is gone and the launcher's wisdom widget
-       sits in its place, from the same source and with the same rotation. */
+    /* ---------- «حكمة اليوم»: a wisdom, with its source ----------
+       A religious text never appears on this screen without its citation, so
+       the card keeps the launcher's own markup (text + .sx-ayah__s) and only
+       hides itself if that markup arrives without a source. */
     function buildWisdom() {
-        var row = el("div", "ah-row ah-row--2");
-        var card = el("div", "ab-card ah-hk");
-        var box = el("div", "ah-hk__in");
+        var card = el("div", "ab-card ah-wis");
+        var lab = el("div", "ah-wis__lab", L("حكمة اليوم", "Today's wisdom"));
+        var box = el("div", "ah-wis__in");
         refs.hk = box;
-        try { if (APL.homeStatus && APL.homeStatus.hekamHtml) box.innerHTML = APL.homeStatus.hekamHtml() || ""; } catch (e) {}
+        fillWisdom(box, card);
+        card.appendChild(lab);
         card.appendChild(box);
         var run = function () { if (APL.prayerPage && APL.prayerPage.openHekam) APL.prayerPage.openHekam(); };
         card.addEventListener("click", run);
         reg(card, run);
-        row.appendChild(card);
-        return row;
+        return card;
+    }
+    function fillWisdom(box, card) {
+        var html = "";
+        try {
+            if (APL.homeStatus && APL.homeStatus.sourcedHtml) html = APL.homeStatus.sourcedHtml() || "";
+            else if (APL.homeStatus && APL.homeStatus.hekamHtml) html = APL.homeStatus.hekamHtml() || "";
+        } catch (e) { html = ""; }
+        if (!html || html.indexOf("sx-ayah__s") < 0) {
+            box.innerHTML = "";
+            if (card) card.classList.add("is-empty");
+            return;
+        }
+        box.innerHTML = html;
+        fitWisdom(box);
+    }
+    /* review 9: 44px, two lines at most; a longer text steps down a little, it is never cut mid-verse */
+    function fitWisdom(box) {
+        var t = box.querySelector(".sx-ayah__t");
+        if (!t) return;
+        var size = 44;
+        t.style.fontSize = size + "px";
+        while (size > 28 && box.scrollHeight > box.clientHeight + 1) {
+            size -= 1;
+            t.style.fontSize = size + "px";
+        }
     }
 
-    /* ---------- shortcuts ---------- */
-    function buildShortcuts() {
-        var row = el("div", "ah-row ah-row--3");
-        var items = [
-            { icon: "mushaf", ar: "المصحف", en: "Mushaf", subAr: L("متابعة من حيث توقفت", "Continue where you left"), subEn: "Continue where you left", run: function () { if (APL.quran) APL.quran.open(); } },
-            { icon: "adhkar", ar: "الأذكار", en: "Adhkar", subAr: L("أذكار الصباح والمساء", "Morning and evening"), subEn: "Morning and evening", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
-            { icon: "radio", ar: "الراديو", en: "Radio", subAr: L("إذاعة القرآن الكريم", "Quran radio"), subEn: "Quran radio", run: function () { if (APL.prayerPage) APL.prayerPage.openStations(); } }
-        ];
-        items.forEach(function (it) {
-            var card = el("div", "ab-card ah-s");
-            var txt = el("div", "ah-s__txt");
-            txt.appendChild(el("div", "ah-s__title", L(it.ar, it.en)));
-            txt.appendChild(el("div", "ah-s__sub", L(it.subAr, it.subEn)));
-            card.appendChild(txt);
-            card.appendChild(el("div", "ah-s__ic", SVG[it.icon]));
-            card.addEventListener("click", it.run);
-            reg(card, it.run);
-            row.appendChild(card);
-        });
-        return row;
+    /* ---------- the action card ---------- */
+    function buildAction() {
+        var card = el("div", "ab-card ah-go");
+        var txt = el("div", "ah-go__txt");
+        txt.appendChild(el("div", "ah-go__t", L("متابعة من حيث توقفت", "Continue where you left off")));
+        var page = 1, juz = 0;
+        try { if (APL.khatma) { page = (APL.khatma.state() || {}).page || 1; juz = APL.khatma.juzOf ? APL.khatma.juzOf(page) : 0; } } catch (e) {}
+        txt.appendChild(el("div", "ah-go__s",
+            L("صفحة ", "Page ") + page + (juz ? L(" · الجزء ", " · Juz ") + juz : "")));
+        card.appendChild(txt);
+        card.appendChild(el("div", "ah-go__ic", SVG.book));
+        var run = function () {
+            try {
+                if (APL.khatma && APL.khatma.open) { APL.khatma.open(page); return; }
+                if (APL.quran) APL.quran.open(page);
+            } catch (e) {}
+        };
+        card.addEventListener("click", run);
+        reg(card, run);
+        return card;
     }
 
-    /* ---------- bottom navigation ---------- */
+    /* ---------- bottom navigation: nine items ---------- */
     function buildNavBar() {
         var bar = el("div", "ah-nav");
         NAV_ITEMS.forEach(function (it) {
@@ -40086,14 +40308,15 @@ window.APL_DEVICES = [
     function render() {
         if (!inner) return;
         var keep = (nav && nav.index >= 0) ? nav.index : 0;
+        model = buildModel();
         inner.innerHTML = "";
         tiles = [];
+        refs = {};
         buildTop();
-        var row1 = el("div", "ah-row ah-row--1");
-        row1.appendChild(buildPrayerWidget());
-        inner.appendChild(row1);
+        inner.appendChild(buildHero());
+        inner.appendChild(buildTimes());
         inner.appendChild(buildWisdom());
-        inner.appendChild(buildShortcuts());
+        inner.appendChild(buildAction());
         buildNavBar();
         if (nav) {
             nav.setTiles(tiles.map(function (t) { return t.el; }), true);
@@ -40102,30 +40325,21 @@ window.APL_DEVICES = [
         update();
     }
 
-    function progress() {
-        try {
-            var n = p().next();
-            if (!n || !n.at) return 0;
-            var now = new global.Date();
-            var list = p().list();
-            var prevAt = null;
-            for (var i = 0; i < list.length; i++) if (list[i].at && list[i].at <= now) prevAt = list[i].at;
-            if (!prevAt) return 0;
-            var span = n.at.getTime() - prevAt.getTime();
-            if (span <= 0) return 0;
-            return Math.max(0, Math.min(100, ((now.getTime() - prevAt.getTime()) / span) * 100));
-        } catch (e) { return 0; }
-    }
-
     function update() {
         if (refs.clock) refs.clock.textContent = clockText();
         if (refs.date) refs.date.textContent = dateText();
         if (refs.hijri) refs.hijri.textContent = hijriText();
-        if (refs.hk && APL.homeStatus && APL.homeStatus.hekamHtml) {
-            try { var hh = APL.homeStatus.hekamHtml() || ""; if (hh && hh !== refs.hk.innerHTML) refs.hk.innerHTML = hh; } catch (e) {}
+        if (refs.count && model && model.next) {
+            var left = model.next.at - new global.Date().getTime();
+            refs.count.textContent = left > 0 ? hms(left) : "00:00:00";
+            if (left <= 0) { render(); return; }   /* the prayer arrived: rebuild on the next one */
         }
-        if (refs.pw && p() && p().widgetHtml) {
-            try { var wh = p().widgetHtml({ variant: "home" }); if (wh) refs.pw.innerHTML = wh; } catch (e) {}
+        if (refs.fill && model) refs.fill.style.width = Math.round(model.pct) + "%";
+        /* the wisdom library loads a section at a time: keep trying while the card is empty */
+        if (refs.hk && !refs.hk.innerHTML && APL.homeStatus && APL.homeStatus.sourcedHtml) {
+            var card = refs.hk.parentNode;
+            fillWisdom(refs.hk, card);
+            if (refs.hk.innerHTML && card) card.classList.remove("is-empty");
         }
     }
 
@@ -40183,7 +40397,8 @@ window.APL_DEVICES = [
         close: close,
         toggle: function () { if (openFlag) close(); else open(); },
         isOpen: function () { return openFlag; },
-        refresh: function () { if (openFlag) render(); }
+        refresh: function () { if (openFlag) render(); },
+        _model: function () { return buildModel(); }
     };
 
     /* The Home screen is what the app shows first. The boot splash owns the screen for

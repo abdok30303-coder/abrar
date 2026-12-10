@@ -31,7 +31,7 @@
 .tb-box .aplx-card,
 .hk-box .aplx-card {
     background: rgba(255, 255, 255, .07);
-    border: 1.5px solid rgba(255, 255, 255, .14);
+    border: 1.5px solid rgba(212, 175, 55, .18);
     border-radius: 32px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
 }
