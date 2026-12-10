@@ -112,16 +112,25 @@
         var s = Math.max(0, Math.floor(ms / 1000));
         return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60);
     }
-    /* The times are stored as 24-hour "H:MM"; the design shows them the same way. */
+    /* item 1: the times read 12-hour with ص/م by default; Settings › Clock Format can ask for 24-hour.
+       The counter stays a plain duration (05:29:16), never a clock reading. */
+    function use24() {
+        try { return !!(APL.sys && APL.sys.pref && APL.sys.pref("clockFormat") === "24"); } catch (e) { return false; }
+    }
+    function suffix(h) { return h < 12 ? L("ص", "AM") : L("م", "PM"); }
     function hhmm(t) {
         var m = /^(\d{1,2}):(\d{2})/.exec(String(t || ""));
-        return m ? pad(Number(m[1])) + ":" + m[2] : (t || "--:--");
+        if (!m) return t || "--:--";
+        var h = Number(m[1]);
+        if (use24()) return pad(h) + ":" + m[2];
+        var h12 = h % 12; if (!h12) h12 = 12;
+        return h12 + ":" + m[2] + " " + suffix(h);
     }
     function clockText() {
-        var c = cc();
-        if (c && c.hhmm) { try { return c.hhmm(zone(), new global.Date()); } catch (e) {} }
-        var d = new global.Date();
-        return pad(d.getHours()) + ":" + pad(d.getMinutes());
+        var c = cc(), t = "";
+        if (c && c.hhmm) { try { t = c.hhmm(zone(), new global.Date()); } catch (e) { t = ""; } }
+        if (!t) { var d = new global.Date(); t = pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+        return hhmm(t);
     }
     var MON_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
     var MON_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -243,14 +252,18 @@
         var card = el("div", "ab-card ah-hero");
         var main = el("div", "ah-hero__main");
         main.appendChild(el("div", "ah-hero__lab", L("الصلاة القادمة", "Next prayer")));
-        refs.name = el("div", "ah-hero__name", m.next && m.next.name ? m.next.name : "--");
+        /* item 2: the name and its adhan time sit on one small line; the counter is the only big number */
+        var line = el("div", "ah-hero__line");
+        refs.name = el("span", "ah-hero__name", m.next && m.next.name ? m.next.name : "--");
+        line.appendChild(refs.name);
+        refs.adhan = el("span", "ah-hero__adhan",
+            m.next && m.next.time ? L("الأذان ", "Adhan ") + hhmm(m.next.time) : "--:--");
+        line.appendChild(refs.adhan);
+        main.appendChild(line);
         refs.count = el("div", "ah-hero__count", m.next ? hms(m.left) : "--:--:--");
-        main.appendChild(refs.name);
         main.appendChild(refs.count);
 
         var side = el("div", "ah-hero__side");
-        side.appendChild(el("div", "ah-hero__slab", L("وقت الأذان", "Adhan at")));
-        side.appendChild(el("div", "ah-hero__time", m.next && m.next.time ? hhmm(m.next.time) : "--:--"));
         refs.range = el("div", "ah-hero__range", rangeText(m));
         side.appendChild(refs.range);
 
@@ -282,17 +295,13 @@
             var chip = el("div", "ah-t" + (next ? " is-next" : "") + (st ? " is-" + st : ""));
             var head = el("div", "ah-t__head");
             head.appendChild(el("span", "ah-t__n", r.name || ""));
-            if (st && STATE_WORD[st]) head.appendChild(el("span", "ah-t__st", STATE_WORD[st]()));
+            /* «قادمة» was on every chip and said nothing; «الآن» and «مضت» still say something */
+            if (st === "now" || st === "passed") head.appendChild(el("span", "ah-t__st", STATE_WORD[st]()));
             chip.appendChild(head);
             chip.appendChild(el("span", "ah-t__v", hhmm(r.time)));
             row.appendChild(chip);
         });
         card.appendChild(row);
-        var bar = el("div", "ah-times__bar");
-        refs.fill = el("i", "");
-        refs.fill.style.width = Math.round(m.pct) + "%";
-        bar.appendChild(refs.fill);
-        card.appendChild(bar);
         var run = function () { if (APL.prayerPage) APL.prayerPage.open(); };
         card.addEventListener("click", run);
         reg(card, run);
@@ -355,8 +364,8 @@
         try { if (APL.khatma) { page = (APL.khatma.state() || {}).page || 1; juz = APL.khatma.juzOf ? APL.khatma.juzOf(page) : 0; } } catch (e) {}
         txt.appendChild(el("div", "ah-go__s",
             L("صفحة ", "Page ") + page + (juz ? L(" · الجزء ", " · Juz ") + juz : "")));
-        card.appendChild(txt);
         card.appendChild(el("div", "ah-go__ic", SVG.book));
+        card.appendChild(txt);
         var run = function () {
             try {
                 if (APL.khatma && APL.khatma.open) { APL.khatma.open(page); return; }
@@ -412,9 +421,9 @@
             refs.count.textContent = left > 0 ? hms(left) : "00:00:00";
             if (left <= 0) { render(); return; }   /* the prayer arrived: rebuild on the next one */
         }
-        if (refs.fill && model) refs.fill.style.width = Math.round(model.pct) + "%";
         /* the wisdom library loads a section at a time: keep trying while the card is empty */
-        if (refs.hk && !refs.hk.innerHTML && APL.dailyAyah) {
+        if (refs.hk && !refs.hk.innerHTML && APL.dailyAyah && !refs.hkAsked) {
+            refs.hkAsked = true;
             var card = refs.hk.parentNode;
             fillWisdom(refs.hk, card);
             if (refs.hk.innerHTML && card) card.classList.remove("is-empty");

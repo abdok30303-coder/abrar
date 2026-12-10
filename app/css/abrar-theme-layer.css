@@ -71,7 +71,7 @@
 .pp2__btns { display: flex; gap: 20px; }
 .pp2-btn { flex: 1 1 0; display: flex; align-items: center; justify-content: center; height: 76px; font-size: 28px; font-weight: 600; }
 
-.pp2-next { box-sizing: border-box; padding: 26px 32px 30px; min-height: 336px; display: flex; flex-direction: column; justify-content: space-between; }
+.pp2-next { box-sizing: border-box; padding: 22px 32px 22px; min-height: 256px; display: flex; flex-direction: column; justify-content: space-between; }
 .pp2-next__head { display: flex; align-items: center; justify-content: space-between; }
 .pp2-next__lab { font-size: 22px; font-weight: 600; color: #8E96A3; letter-spacing: .3px; }
 .pp2-next__mid { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }

@@ -14,7 +14,7 @@
     "use strict";
     var APL = global.APL = global.APL || {};
 
-    var list = null, loading = false, waiting = [];
+    var list = null, loading = false, tried = false, waiting = [];
 
     function path() {
         try { return global.APL_ASSET ? global.APL_ASSET("data/ayah-daily.json") : "data/ayah-daily.json"; }
@@ -29,6 +29,9 @@
 
     function load(cb) {
         if (list && list.length) { if (cb) { try { cb(list); } catch (e) {} } return; }
+        /* one attempt only: a failed read must never turn into a fetch loop (it froze the whole
+           screen behind a pending request on a device that could not read the file) */
+        if (tried) { if (cb) { try { cb(list); } catch (e) {} } return; }
         if (cb) waiting.push(cb);
         if (loading) return;
         loading = true;
@@ -42,11 +45,12 @@
                     var d = JSON.parse(x.responseText || "[]");
                     if (d && d.length) list = d;
                 } catch (e) { list = null; }
+                if (!list) tried = true;
                 fire();
             };
-            x.onerror = function () { loading = false; fire(); };
+            x.onerror = function () { loading = false; tried = true; fire(); };
             x.send();
-        } catch (e) { loading = false; fire(); }
+        } catch (e) { loading = false; tried = true; fire(); }
     }
 
     function dayIndex(when) {
