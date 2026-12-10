@@ -92,7 +92,8 @@ window.APL_BUILD = {
     "js/personal.js",
     "js/visual-fx.js",
     "js/qa-mi-timings.js",
-    "js/quran-audio.js"
+    "js/quran-audio.js",
+    "js/abrar-home.js"
   ],
   "images": [
     "images/apps/amazonmusic-tile.png",
