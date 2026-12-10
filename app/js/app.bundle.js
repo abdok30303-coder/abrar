@@ -7010,6 +7010,14 @@ window.APL_LANG_FR = {
     } catch (e) {}
 })(window);
 
+/* v0.1.0 (owner review 11 Dec 2026): a number and its counted noun («12 حديثًا») must read right to
+   left even when the box around it is laid out LTR - otherwise the number lands on the left and the
+   line reads «حديثًا 12». RLM opens an RTL run so the number sits on the right wherever it is used. */
+APL.countText = function (n, ar, en) {
+    var num = (APL.digits ? APL.digits(String(n)) : String(n));
+    return "\u200F" + num + " " + (APL.lang === "ar" ? ar : en);
+};
+
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/i18n.js"]=1;
 /* === js/data-usage.js === */
 /* ============================================================
@@ -17841,7 +17849,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         { text: "سبحان الله. (ثلاثاً وثلاثين مرة). متفق عليه.", count: 33 , wa: "يُقال عند النوم", we: "Said when going to bed" , r: ["البخاري (فتح الباري 7/71) ومسلم (4/2091)", "al-Bukhari (Fath al-Bari 7/71) and Muslim (4/2091)"] },
         { text: "الحمد لله. (ثلاثاً وثلاثين مرة). متفق عليه.", count: 33 , wa: "يُقال عند النوم", we: "Said when going to bed" , r: ["البخاري (فتح الباري 7/71) ومسلم (4/2091)", "al-Bukhari (Fath al-Bari 7/71) and Muslim (4/2091)"] },
         { text: "الحمد لله الذي أطعمنا وسقانا وكفانا وآوانا، فكم ممن لا كافي له ولا مؤوي. رواه مسلم.", count: 1 , wa: "يُقال عند النوم", we: "Said when going to bed" , r: ["مسلم (4/2085)", "Muslim (4/2085)"] },
-        { text: "عند الاستيقاظ: الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور. متفق عليه.", count: 1 , wa: "يُقال عند الاستيقاظ", we: "Said upon waking" , r: ["البخاري (فتح الباري 11/113) ومسلم (4/2083)", "al-Bukhari (Fath al-Bari 11/113) and Muslim (4/2083)"] }
+        { text: "عند الاستيقاظ: الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور. متفق عليه.", count: 1 , wa: "يُقال عند الاستيقاظ", we: "Said upon waking" , r: ["البخاري (فتح الباري 11/113) ومسلم (4/2083)", "al-Bukhari (Fath al-Bari 11/113) and Muslim (4/2083)"] },
     ];
 
     var DUAS = [
@@ -21511,6 +21519,9 @@ window.APL_KEYS = {
             adhkarCatTile(grid, tb, adhkarTabName(tb, ar), QI[tb] || "book", ((APL.adhkar && APL.adhkar[tb]) || []).length);
         });
         (APL.adhkarLib || []).forEach(function (c, k) {
+            /* c0 «أذكار الاستيقاظ» and c10 «أذكار النوم» are folded into the quick «أذكار النوم والاستيقاظ»
+               list (35): all 24 sleep texts and all 3 waking texts live there, so the tiles would repeat them. */
+            if (k === 0 || k === 10) return;
             adhkarCatTile(grid, "c" + k, LT(c, 0, 1), ADHH_CAT_ICONS[k] || "book", ((APL.adhkar && APL.adhkar["c" + k]) || []).length);
         });
         /* the strip takes its 76px and the grid scrolls inside what is left, so adding the strip can never cut

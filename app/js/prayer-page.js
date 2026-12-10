@@ -377,6 +377,9 @@
             adhkarCatTile(grid, tb, adhkarTabName(tb, ar), QI[tb] || "book", ((APL.adhkar && APL.adhkar[tb]) || []).length);
         });
         (APL.adhkarLib || []).forEach(function (c, k) {
+            /* c0 «أذكار الاستيقاظ» and c10 «أذكار النوم» are folded into the quick «أذكار النوم والاستيقاظ»
+               list (35): all 24 sleep texts and all 3 waking texts live there, so the tiles would repeat them. */
+            if (k === 0 || k === 10) return;
             adhkarCatTile(grid, "c" + k, LT(c, 0, 1), ADHH_CAT_ICONS[k] || "book", ((APL.adhkar && APL.adhkar["c" + k]) || []).length);
         });
         /* the strip takes its 76px and the grid scrolls inside what is left, so adding the strip can never cut

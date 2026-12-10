@@ -43,4 +43,18 @@
             for (j = 0; j < QUICK[k].length; j++) APL.adhkar[k].push(item(QUICK[k][j]));
         }
     }
+    /* v0.1.0 (owner decision 11 Dec 2026): «أذكار النوم» (24) was contained whole in the quick sleep list, and
+       «أذكار الاستيقاظ» (3) was only partly covered, so both tiles were folded into «أذكار النوم والاستيقاظ».
+       The two waking adhkar that lived ONLY in «أذكار الاستيقاظ» are appended here, last, so the merged section
+       reads sleep first and waking up at the end, and no dhikr is lost. */
+    if (APL.adhkar && APL.adhkar.sleep) {
+        APL.adhkar.sleep.push(item(["الحمد لله الذي عافاني في جسدي، وردَّ عليَّ روحي، وأذن لي بذكره.", 1,
+            "All praise is for Allah who granted me well-being in my body, returned my soul to me, and allowed me to remember Him.",
+            "رواه الترمذي (5/473)، وصححه الألباني في صحيح الترمذي (3/144)",
+            "Narrated in Sunan al-Tirmidhi 5/473, graded authentic by al-Albani in Sahih al-Tirmidhi 3/144",
+            "", "", "يُقال عند الاستيقاظ", "Said when waking up"]));
+        APL.adhkar.sleep.push(item(["أعوذ بالله من الشيطان الرجيم. بسم الله الرحمن الرحيم. ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ﴾ (سورة الفلق) ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ﴾ (سورة الناس).", 1,
+            "I seek refuge in Allah from the accursed Satan. In the name of Allah, the Most Gracious, the Most Merciful. Say: I seek refuge in the Lord of daybreak (Surat al-Falaq). Say: I seek refuge in the Lord of mankind (Surat an-Nas).",
+            "", "", "", "", "يُقال عند الاستيقاظ", "Said when waking up"]));
+    }
 })(window);

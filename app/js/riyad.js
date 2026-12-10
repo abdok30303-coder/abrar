@@ -267,7 +267,7 @@
         var items = st.items;
         box.classList.add("rd-list");
         st.h1.textContent = nameOf(doorOf(st.di)) || T("باب", "Door");
-        st.hs.textContent = dg(items.length) + " " + T("حديثًا", "hadiths");
+        st.hs.textContent = APL.countText ? APL.countText(items.length, "حديثًا", "hadiths") : (dg(items.length) + " " + T("حديثًا", "hadiths"));
         st.foot.textContent = T("موافق: فتح الحديث · ▲▼ التنقل · رجوع للأبواب", "OK: open the hadith · Up Down: move · Back: the doors");
         st.col.className = "rd-col rd-col--wide";
         st.col.innerHTML = "";

@@ -362,3 +362,11 @@
         document.documentElement.className = (document.documentElement.className + " lang-" + lang).replace(/^\s+/, "");
     } catch (e) {}
 })(window);
+
+/* v0.1.0 (owner review 11 Dec 2026): a number and its counted noun («12 حديثًا») must read right to
+   left even when the box around it is laid out LTR - otherwise the number lands on the left and the
+   line reads «حديثًا 12». RLM opens an RTL run so the number sits on the right wherever it is used. */
+APL.countText = function (n, ar, en) {
+    var num = (APL.digits ? APL.digits(String(n)) : String(n));
+    return "\u200F" + num + " " + (APL.lang === "ar" ? ar : en);
+};
