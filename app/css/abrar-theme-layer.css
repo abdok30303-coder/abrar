@@ -217,3 +217,8 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 
 /* the adhkar tile now carries two numbers on one line; it wraps to two lines rather than shrinking */
 .adhh-n { font-size: 17px !important; line-height: 1.4 !important; }
+
+/* The gold ring on the Mushaf page is the focus ring (design system: gold 4px, 3px gap) - correct. The lime
+   line inside it was the launcher's own focused border on top of the ring: focus is the ring only. */
+.mq .is-focused { border-color: rgba(255, 255, 255, .16) !important; box-shadow: none !important; }
+.mq__paper, .mq__paper.is-paper { border-color: rgba(255, 255, 255, .16) !important; }
