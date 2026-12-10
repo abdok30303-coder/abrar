@@ -124,9 +124,11 @@
     function refresh() {
         if (!body) return;
         while (body.firstChild) body.removeChild(body.firstChild);
+        /* The ladder comes FIRST: it is the part a person reads from three metres, and at the
+           bottom of the screen it was the part that fell off the edge on a shorter display. */
+        body.appendChild(ladder());
         var rows = read(), i;
         for (i = 0; i < rows.length; i++) body.appendChild(row(rows[i][0], rows[i][1], rows[i][2]));
-        body.appendChild(ladder());
     }
 
     function show() {
