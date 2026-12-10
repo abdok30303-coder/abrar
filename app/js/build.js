@@ -23,7 +23,6 @@ window.APL_BUILD = {
     "js/home-status.js",
     "js/weather.js",
     "js/home-wallpapers.js",
-    "js/bg-daemon.js",
     "js/background-engine.js",
     "js/radio-stations.js",
     "js/radio.js",

@@ -242,8 +242,8 @@
         "• الشاشة نفسها: سطوع حقيقي بأوامر روت، أسماء منافذ HDMI الحقيقية، وGame Mode من غير ما تلمس إعدادات صورتك.",
         "• صحة فيترو: نقطة صغيرة جنب الساعة (أخضر شغال، أحمر واقف)، واللانشر بيحاول يرجّعه لوحده.",
         "",
-        "إزاي تخلي صلاة لانشر هو شاشة التلفزيون الافتراضية؟",
-        "الخيار موجود جوه اللانشر: الإعدادات › General & Privacy › «Start on Salah Launcher». بيخلي الشاشة تفتح اللانشر أول ما تشتغل بدل مدخل التلفزيون. الخيار ده بيحتاج فيترو متنصّب، لأنه بيكتب إعداد الشاشة بأمر روت.",
+        "إزاي تخلي أبرار هو شاشة التلفزيون الافتراضية؟",
+        "الخيار موجود جوه اللانشر: الإعدادات › General & Privacy › «Start on Abrar». بيخلي الشاشة تفتح اللانشر أول ما تشتغل بدل مدخل التلفزيون. الخيار ده بيحتاج فيترو متنصّب، لأنه بيكتب إعداد الشاشة بأمر روت.",
         "وزر Home لوحده: الإعدادات › Remote and Devices › «Set Up the Remote Buttons» بيخلي زر Home يفتح اللانشر بدل Smart Hub (محتاج فيترو كمان). للرجوع: «Restore Home to Smart Hub».",
         "",
         "التثبيت (من صفحة فيترو): أسرع طريقة Apps2Samsung. بعدها تفتح فيترو مرة على الشاشة، وتحط Host PC IP = 127.0.0.1 في وضع المطوّر، وتعمل ريستارت للتلفزيون. لوحة التحكم بتفتح من الموبايل على نفس الشبكة، والمنفذ 8099 افتراضيًا.",
@@ -270,8 +270,8 @@
         "• The screen itself: real brightness through root, the real HDMI source names, and Game Mode without touching your picture settings.",
         "• Vetro health: a small dot beside the clock (green running, red stopped), and the launcher tries to bring it back by itself.",
         "",
-        "How to make Salah Launcher the screen's default",
-        "The option is already in the launcher: Settings › General & Privacy › “Start on Salah Launcher”. It makes the screen open this launcher at power-on instead of the TV input. It needs Vetro installed, because it writes the screen's own setting with a root command.",
+        "How to make Abrar the screen's default",
+        "The option is already in the launcher: Settings › General & Privacy › “Start on Abrar”. It makes the screen open this launcher at power-on instead of the TV input. It needs Vetro installed, because it writes the screen's own setting with a root command.",
         "The Home key on its own: Settings › Remote and Devices › “Set Up the Remote Buttons” makes Home open this launcher instead of Smart Hub (also needs Vetro). To undo it: “Restore Home to Smart Hub”.",
         "",
         "Install (from Vetro's own page): the fastest way is Apps2Samsung. Then open Vetro once on the TV, set Host PC IP to 127.0.0.1 in Developer Mode, and restart the TV. The dashboard opens from a phone on the same network, port 8099 by default.",
@@ -582,7 +582,7 @@
     function getRemapAppChoices() {
         var base = [
             ["default", APL.t("Default (Original TV Action)")],
-            ["APLMusalla.Home", APL.t("Salah Launcher")]
+            ["Abrar.Home", APL.t("Abrar")]
         ];
         /* v1.2.103: the screen's HDMI inputs, so a remote button can open one of them (handled by the launcher: system.js handleRemapKey). */
         try {
@@ -596,7 +596,7 @@
         if (typeof APL.allApps === "function") {
             try {
                 realApps = (APL.allApps() || []).filter(function (a) {
-                    return a && a.id && !a.virtual && a.id !== "APLMusalla.Home";
+                    return a && a.id && !a.virtual && a.id !== "Abrar.Home";
                 });
             } catch (e) {}
         }
@@ -1097,12 +1097,12 @@
                     ["playpause", APL.t("Play and Pause")]
                 ], APL.t("What the play/pause button does on the remote: open Samsung's Smart Hub, open the launcher's Control Center, or play and pause.")),
                 vetro(action(APL.t("Set Up the Remote Buttons"), function () { APL.overlay.setUpButtons(); },
-                    APL.t("Sends Home and ⏯ to Salah Launcher in Vetro, as APL Launcher Setup does. For a launcher installed from a phone with Apps2Samsung, or when Home opens Samsung's home again."), "remote")),
+                    APL.t("Sends Home and ⏯ to Abrar in Vetro, as Abrar does. For a launcher installed from a phone with Apps2Samsung, or when Home opens Samsung's home again."), "remote")),
                 vetro(action(APL.t("Alexa on the Microphone Button"), function () { APL.settings.close(); APL.services.alexaMic(); },
                     APL.t("Do this once: in the Voice menu, choose Amazon Alexa and sign in to your Amazon account. Then hold the microphone button on the remote and talk to Alexa."), "mic")),
                 toggle("Alexa (Echo Dot)", "alexaBridge", APL.t("Say “Alexa, discover my devices” once. Then: “Alexa, turn on TizenTube”, “Alexa, turn off the screen”, “Alexa, turn on the AirPods”, “Alexa, turn on game mode”.")),
                 toggle(APL.t("Channel Up / Down"), "channelKeys",
-                    APL.t("Opens Salah Launcher Settings with Channel Up or Channel Down. Samsung may keep these buttons for itself. Inside the Mushaf they bookmark the selected ayah, in the Hijri calendar they flip the month, and in the question windows they skip the step.")),
+                    APL.t("Opens Abrar Settings with Channel Up or Channel Down. Samsung may keep these buttons for itself. Inside the Mushaf they bookmark the selected ayah, in the Hijri calendar they flip the month, and in the question windows they skip the step.")),
                 action("Bluetooth", openAudio, APL.t("Connect or pair AirPods, headphones or a speaker."), "bluetooth")
             ], APL.t("The remote's buttons, Alexa, Bluetooth.")),
 
@@ -1117,7 +1117,7 @@
             menu(APL.t("Picture"), "display", [
                 { type: "tvmode", label: APL.t("Picture Mode"), desc: APL.t("Dynamic, Standard, Eco, Movie. Changes right away. Each mode keeps its own settings.") },
                 toggle(APL.t("Keep Picture Mode"), "pictureKept",
-                    APL.t("After a power cut the screen comes back on Dynamic. With this on, Salah Launcher puts the mode you had back once, at the next start. Off by default.")),
+                    APL.t("After a power cut the screen comes back on Dynamic. With this on, Abrar puts the mode you had back once, at the next start. Off by default.")),
                 tv("backlight", APL.t("Backlight"), APL.t("Screen brightness. ◀ ▶ to adjust, live.")),
                 tv("contrast", APL.t("Contrast"), APL.t("◀ ▶ to adjust, live.")),
                 tv("sharpness", APL.t("Sharpness"), APL.t("◀ ▶ to adjust, live.")),
@@ -1619,7 +1619,7 @@
 
                 /* -------- System UI & Power Controls -------- */
                 vetro(action(APL.t("Set Up the Remote Buttons"), function () { APL.overlay.setUpButtons(); },
-                    APL.t("Sends Home and ⏯ to Salah Launcher in Vetro, as APL Launcher Setup does."), "remote")),
+                    APL.t("Sends Home and ⏯ to Abrar in Vetro, as Abrar does."), "remote")),
 
                 vetro(action(APL.t("Restore Home to Smart Hub"), function () {
                     APL.alert({
@@ -1666,7 +1666,7 @@
 
                 /* v8.7.59: the last row of this page. An info screen about Vetro itself. */
                 action(APL.t("About Vetro"), function () { openVetroInfo(); },
-                    APL.t("What Vetro is, what it adds to this launcher, how to make Salah Launcher the default screen, how to install it, and what to be careful about."), "info")
+                    APL.t("What Vetro is, what it adds to this launcher, how to make Abrar the default screen, how to install it, and what to be careful about."), "info")
             ], APL.t("Vetro root agent, TV reboot, system cache, memory optimization, background daemon, remote button mapping.")),
 
             /* -------- General & Privacy -------- */
@@ -1818,7 +1818,7 @@
                         APL.lang === "ar" ? "للبحث عن الخط الأسود تحت ويدجت الاستماع: جرّب خيار خيار وشوف أنهي واحد بيخفّيه. لا يغيّر أي حاجة تانية." : TX("To find the dark line under the listening-page widget: try one option at a time and see which one removes it. Changes nothing else.")),
                     info(APL.t("Note"), function () { return APL.t("Light Mode was not measured on a television: no figure is claimed for it."); })
                 ], APL.t("Fewer background jobs.")),
-                n("homeApp", APL.t("Start on Salah Launcher"), APL.t("The screen opens Salah Launcher at power-on, about a second after the picture, instead of the TV input. Off: the screen starts as before."), ON_OFF),
+                n("homeApp", APL.t("Start on Abrar"), APL.t("The screen opens Abrar at power-on, about a second after the picture, instead of the TV input. Off: the screen starts as before."), ON_OFF),
                 vetro(toggle(APL.t("Close Apps at Start-Up"), "bootCleanup", APL.t("Once per full power-on, closes what the system opens on its own: Netflix, TV Plus, Disney+, Samsung Internet, Art Mode, the pieces of the Samsung home screen and the blocked services. Frees about 350 MB."))),
                 menu(APL.t("Power and Energy Saving"), "leaf", [
                     n("ecoSensor", APL.t("Brightness Optimization"), APL.t("Lowers the brightness in a dark room."), ON_OFF),
@@ -1865,7 +1865,7 @@
                     info(APL.t("Latest on GitHub"), function () {
                         var u = APL.updater, v = u && u.latest ? u.latest() : "";
                         return v || "-";
-                    }, APL.t("Updates come from the Salah Launcher repository on GitHub: abdok30303-coder/apl-plus-musalla.")),
+                    }, APL.t("Updates come from the Abrar repository on GitHub: abdok30303-coder/abrar.")),
                     action(APL.t("Check for Update"), function () { if (APL.updater) APL.updater.check(true); },
                         APL.t("Checks right away for a new version."), "update"),
                     action(APL.t("Install Update"), function () { if (APL.updater) APL.updater.install(); },
@@ -1875,7 +1875,7 @@
                         return r || "-";
                     }, APL.t("What happened the last time Install Update ran: the step and the reason if it failed."))
                 ], APL.t("Automatic updates from GitHub.")),
-                action(APL.t("Support Salah Launcher"), function () {
+                action(APL.t("Support Abrar"), function () {
                     var page = (window.APL_SITE && window.APL_SITE.support && window.APL_SITE.support.url) || "", qr = document.createElement("div");
                     if (!page) { APL.toast(APL.t("Support link is not set")); return; }
                     qr.className = "aplalert__qr";
@@ -1884,9 +1884,9 @@
                     url.className = "aplalert__qrurl";
                     url.textContent = page.replace(/^(?:https?:\/\/|mailto:)/i, "");   /* a mailto: address is shown bare, without the scheme */
                     qr.appendChild(url);
-                    APL.alert({ title: APL.t("Support Salah Launcher"), message: APL.t("Scan the code with your phone's camera. Thank you!"),
+                    APL.alert({ title: APL.t("Support Abrar"), message: APL.t("Scan the code with your phone's camera. Thank you!"),
                                 node: qr, buttons: [{ label: APL.t("OK") }] });
-                }, APL.t("Salah Launcher is free and open source. If it is useful to you, you can support its development: OK shows a code to scan with your phone."), "heart"),
+                }, APL.t("Abrar is free and open source. If it is useful to you, you can support its development: OK shows a code to scan with your phone."), "heart"),
                 /* v8.9.120: the support address, big, with a code the phone scans to write the mail. */
                 action(APL.t("Contact Support"), function () { if (APL.supportPage) APL.supportPage.open(); },
                     APL.t("The support address in large letters, and a code your phone scans to open the mail app ready to write."), "info"),
@@ -1966,7 +1966,7 @@
                             APL.alert({ title: APL.t("HDMI Picture Recording"), message: APL.t("Read-only. Take a photo of this screen."), node: node, buttons: btns });
                         }, function (e) { APL.toast((e && e.message) || APL.t("Could not read the recording")); });
                     }, APL.t("Shows what the recording captured: picture-setting changes and the source requests."), "info")),
-                    info("Salah Launcher", function () { return APL.t("Version {v}", { v: sys.version }); }, APL.t("Based on APL Launcher by Knikt (Gero Corp.)")), 
+                    info("Abrar", function () { return APL.t("Version {v}", { v: sys.version }); }, APL.t("Based on APL Launcher by Knikt (Gero Corp.)")), 
                     info(APL.t("Sources"), function () { return "TMDB, YouTube, App Store, Apple Music"; },
                         APL.t("Movies and shows: This product uses the TMDB API but is not endorsed or certified by TMDB."))
                 ], APL.t("Model, software and storage."))

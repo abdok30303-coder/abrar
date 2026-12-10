@@ -150,7 +150,7 @@
     /* ---------- app artwork ---------- */
     function slides() {
         var list = ((APL.allApps && APL.allApps()) || []).filter(function (a) { return a.bg; });
-        return list.length ? list : [{ name: "Salah Launcher", bg: null }];
+        return list.length ? list : [{ name: "Abrar", bg: null }];
     }
 
     function nextArt() {

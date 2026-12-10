@@ -35,7 +35,7 @@
 
         var head = el("div", "aplpage__head"), wrap = el("div", "aplpage__titlewrap");
         wrap.appendChild(el("h1", "aplpage__title", APL.t("Contact Support")));
-        wrap.appendChild(el("p", "aplpage__sub", APL.t("Write to us about a problem, a suggestion or a question about Salah Launcher.")));
+        wrap.appendChild(el("p", "aplpage__sub", APL.t("Write to us about a problem, a suggestion or a question about Abrar.")));
         head.appendChild(wrap);
 
         var body = el("div", "aplpage__body"), card = el("div", "supportcard");

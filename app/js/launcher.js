@@ -969,7 +969,7 @@
 
     /* Settings › Apps: closes the apps left open behind the launcher. Only Home Screen apps
        and the big video apps: never a screen service. TizenTube stays ready (20 s from cold). */
-    var KEEP_OPEN = /^(APLMusalla\.|APLauncher\.|apl\.launcher\.|xvvl3S1bvH\.|vetrotvapp)/;
+    var KEEP_OPEN = /^(Abrar\.|APLauncher\.|apl\.launcher\.|xvvl3S1bvH\.|vetrotvapp)/;
     var VIDEO_APPS = ["org.tizen.netflix-app", "org.tizen.primevideo", "HEPsqFNie0.tvplusstandalone"];   // their tile carries a different id
     function memoryLeft() {
         return APL.sys.exec("awk '/MemAvailable|SwapFree/{s+=$2} END{print s}' /proc/meminfo").then(function (r) { return parseInt(r.output, 10) || 0; });
@@ -1386,7 +1386,7 @@
         allApps = applySavedOrder(defaultOrder);
     }
 
-    /* An app installed, updated or deleted (by APL Launcher Setup, the App Store…):
+    /* An app installed, updated or deleted (by Abrar, the App Store…):
        the grid updates by itself, without restarting the launcher. */
     var pkgTimer = null;
     function watchPackages() {
@@ -1665,7 +1665,7 @@
     }
 
     /* ---------- "hold OK" menu (as on tvOS) ---------- */
-    var PROTECTED = /^(vetrotvapp|APLMusalla\.|APLauncher\.|xvvl3S1bvH\.|com\.samsung\.|org\.tizen\.|samsung\.)/i;   // xvvl3S1bvH: TizenBrew
+    var PROTECTED = /^(vetrotvapp|Abrar\.|APLauncher\.|xvvl3S1bvH\.|com\.samsung\.|org\.tizen\.|samsung\.)/i;   // xvvl3S1bvH: TizenBrew
 
     function openAppMenu(i, el) {
         var app = apps[i];
@@ -2049,7 +2049,7 @@
         if (APL.sources) APL.sources.open();
     };
 
-    /* Channel Up / Channel Down open Salah Launcher Settings (Settings › Remote and Devices › Channel Up / Down).
+    /* Channel Up / Channel Down open Abrar Settings (Settings › Remote and Devices › Channel Up / Down).
        These keys are only seen if Samsung hands them to the app: on many screens the system keeps
        them for its own channel list, and then nothing happens. */
     var CH_UP = 427, CH_DOWN = 428;

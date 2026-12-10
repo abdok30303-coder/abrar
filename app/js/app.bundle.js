@@ -767,7 +767,7 @@
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/timers.js"]=1;
 /* === js/lifecycle.js === */
 /* ============================================================
-   Salah Launcher — Lifecycle Management (APL.lifecycle)
+   Abrar — Lifecycle Management (APL.lifecycle)
    Centralized scope, timer suspension, audio teardown, and cache trimmer.
    ES2019 / Chromium 76 compatible.
    ============================================================ */
@@ -1081,12 +1081,12 @@
             "background:#1c1c1e;color:#fff;font:28px/1.45 sans-serif;box-shadow:0 30px 80px rgba(0,0,0,.6)";
         var title = document.createElement("div");
         title.style.cssText = "font-size:40px;font-weight:700;margin-bottom:18px";
-        title.textContent = t("Salah Launcher couldn't start");
+        title.textContent = t("Abrar couldn't start");
         var body = document.createElement("div");
         body.textContent = t("Please send a photo of this screen in a GitHub issue, so it can be fixed.");
         var details = document.createElement("pre");
         details.style.cssText = "margin:24px 0 0;white-space:pre-wrap;font:22px/1.4 monospace;color:#c7c7cc";
-        details.textContent = "Salah Launcher " + version + (screen() ? " · " + screen() : "") + "\n" +
+        details.textContent = "Abrar " + version + (screen() ? " · " + screen() : "") + "\n" +
             (errors.length ? errors.join("\n") : t("No script error was captured before the timeout."));
         box.appendChild(title);
         box.appendChild(body);
@@ -1288,7 +1288,7 @@ window.APL_LANG_AR = {
     "Preparing…": "جارٍ التحضير…",
     "Playback": "التشغيل",
     "Try the Radio Again": "إعادة محاولة تشغيل الراديو",
-    "The radio uses Samsung AVPlay inside Salah Launcher. It stops when you leave the launcher.": "يستخدم الراديو مشغل Samsung AVPlay داخل Salah Launcher فقط، ويتوقف عند الخروج من اللانشر.",
+    "The radio uses Samsung AVPlay inside Abrar. It stops when you leave the launcher.": "يستخدم الراديو مشغل Samsung AVPlay داخل Abrar فقط، ويتوقف عند الخروج من اللانشر.",
     "The status includes AVPlay preparation or error details.": "تتضمن الحالة تفاصيل تحضير AVPlay أو الخطأ.",
     "Starts the Samsung AVPlay radio path again and shows any preparation error.": "يعيد تشغيل مسار راديو Samsung AVPlay ويعرض أي خطأ في التحضير.",
     "Background engine unavailable: the radio stops when an app opens.": "محرّك الخلفية غير متاح: يتوقف الراديو عند فتح تطبيق.",
@@ -1364,7 +1364,7 @@ window.APL_LANG_AR = {
     "Statistics reset": "تم تصفير الإحصاءات",
     "Reset the Use Statistics": "تصفير إحصاءات الاستخدام",
     "Channel Up / Down": "زر تقليب القنوات",
-    "Opens Salah Launcher Settings with Channel Up or Channel Down. Samsung may keep these buttons for itself. Inside the Mushaf they bookmark the selected ayah, in the Hijri calendar they flip the month, and in the question windows they skip the step.": "يفتح إعدادات Salah Launcher بزر القناة الأعلى أو الأسفل. قد تحتفظ سامسونج بهذين الزرين. وداخل المصحف نفس الزر بيعلّم على الآية المحددة، وفي التقويم الهجري بيقلّب الشهر، وفي نوافذ الأسئلة بيتخطى الخطوة.",
+    "Opens Abrar Settings with Channel Up or Channel Down. Samsung may keep these buttons for itself. Inside the Mushaf they bookmark the selected ayah, in the Hijri calendar they flip the month, and in the question windows they skip the step.": "يفتح إعدادات Abrar بزر القناة الأعلى أو الأسفل. قد تحتفظ سامسونج بهذين الزرين. وداخل المصحف نفس الزر بيعلّم على الآية المحددة، وفي التقويم الهجري بيقلّب الشهر، وفي نوافذ الأسئلة بيتخطى الخطوة.",
     "Clock Format": "صيغة الساعة",
     "12-Hour Time": "12 ساعة",
     "24-Hour Time": "24 ساعة",
@@ -1400,7 +1400,7 @@ window.APL_LANG_AR = {
     "Press Down to read more": "اضغط لتحت لقراءة الباقي",
     "Press Up to go back": "اضغط لفوق للرجوع",
     "Downloads the newest version from GitHub and installs it here, then restarts the launcher.": "ينزّل أحدث نسخة من GitHub ويثبتها هنا ثم يعيد تشغيل اللانشر.",
-    "Updates come from the Salah Launcher repository on GitHub: abdok30303-coder/apl-plus-musalla.": "التحديثات من مستودع Salah Launcher على GitHub: abdok30303-coder/apl-plus-musalla.",
+    "Updates come from the Abrar repository on GitHub: abdok30303-coder/abrar.": "التحديثات من مستودع Abrar على GitHub: abdok30303-coder/abrar.",
     "The launcher checks GitHub once every 24 hours and tells you when a new version is out. It never installs on its own.": "اللانشر يفحص GitHub مرة كل 24 ساعة وينبهك لما تنزل نسخة جديدة. ما بيثبتش لوحده.",
     "Check for Update": "التحقق من التحديث",
     "Go Back to the Installed Version": "العودة إلى النسخة المثبّتة",
@@ -1421,7 +1421,7 @@ window.APL_LANG_AR = {
     "Applying…": "جاري التطبيق…",
     "Adaptive Picture adjusts the screen to the light in the room.": "الصورة التكيفية بتظبط الشاشة على ضوء الأوضة.",
     "Keep Picture Mode": "الاحتفاظ بوضع الصورة",
-    "After a power cut the screen comes back on Dynamic. With this on, Salah Launcher puts the mode you had back once, at the next start. Off by default.": "بعد قطع الكهرباء تعود الشاشة إلى «ديناميك». مع هذا الخيار يعيد البرنامج الوضع الذي كنت عليه مرة واحدة عند التشغيل التالي. مقفول افتراضيًا.",
+    "After a power cut the screen comes back on Dynamic. With this on, Abrar puts the mode you had back once, at the next start. Off by default.": "بعد قطع الكهرباء تعود الشاشة إلى «ديناميك». مع هذا الخيار يعيد البرنامج الوضع الذي كنت عليه مرة واحدة عند التشغيل التالي. مقفول افتراضيًا.",
     "Backlight": "الإضاءة الخلفية",
     "Contrast": "التباين",
     "Sharpness": "الوضوح",
@@ -1483,7 +1483,7 @@ window.APL_LANG_AR = {
     "Brightness Optimization": "تحسين السطوع",
     "Power Saving Mode": "وضع توفير الطاقة",
     "Close Apps at Start-Up": "إغلاق التطبيقات عند التشغيل",
-    "Start on Salah Launcher": "البدء بـ Salah Launcher",
+    "Start on Abrar": "البدء بـ Abrar",
     "Diagnostics": "التشخيص",
     "Unavailable": "غير متاح",
     "Visible": "ظاهر",
@@ -1592,10 +1592,10 @@ window.APL_LANG_AR_EXTRA = {
     "every 15 minutes": "كل 15 دقيقة",
     "Asks the weather service again now.": "يسأل خدمة الطقس مرة أخرى الآن.",
     "A public weather service, no key, no device location.": "خدمة طقس عامة، بلا مفتاح وبلا طلب لموقع التلفاز.",
-    "Films and series in What's Popular. Set it in APL Launcher Setup.": "الأفلام والمسلسلات في «الأكثر رواجًا». يُضبط في APL Launcher Setup.",
+    "Films and series in What's Popular. Set it in Abrar.": "الأفلام والمسلسلات في «الأكثر رواجًا». يُضبط في Abrar.",
     "Optional: trending videos in TizenTube's Top Shelf.": "اختياري: الفيديوهات الرائجة في رف TizenTube.",
-    "Optional: HD backgrounds for movies and shows. Set it in APL Launcher Setup.": "اختياري: خلفيات عالية الدقة للأفلام والمسلسلات. تُضبط في APL Launcher Setup.",
-    "The keys are set in APL Launcher Setup, on the PC.": "تُضبط المفاتيح في APL Launcher Setup على الكمبيوتر.",
+    "Optional: HD backgrounds for movies and shows. Set it in Abrar.": "اختياري: خلفيات عالية الدقة للأفلام والمسلسلات. تُضبط في Abrar.",
+    "The keys are set in Abrar, on the PC.": "تُضبط المفاتيح في Abrar على الكمبيوتر.",
     "A film or series that service streams right now, on the apps that have nothing of their own to show: the storefront's trending list for your country (JustWatch, no key). Apps with a Top Shelf keep it - What You're Watching, What's Popular, Plex, Spotify and the players' Continue Watching come first.": "فيلم أو مسلسل تعرضه الخدمة الآن، للتطبيقات التي لا شيء خاصًا بها لتعرضه: قائمة الرائج في متجرها لبلدك (JustWatch، بلا مفتاح). والتطبيقات التي لها رف علوي تحتفظ به — «ما تشاهده» و«الأكثر رواجًا» وPlex وSpotify و«متابعة المشاهدة» تأتي أولًا.",
     "Show on Home Screen": "إظهار في الشاشة الرئيسية",
     "A tile that opens Samsung's Smart Hub, the way out now that the Home button opens the launcher. Press Home there to come back.": "أيقونة تفتح Smart Hub من سامسونج، وهي المخرج الآن بعد أن أصبح زر Home يفتح اللانشر. اضغط Home هناك للعودة.",
@@ -1750,7 +1750,7 @@ window.APL_LANG_AR_EXTRA = {
     "Fewer background jobs.": "أعمال خلفية أقل.",
     "Last start type": "نوع آخر تشغيل",
     "Tells a reload of the page from a cold start of the app after the system closed it.": "يفرّق بين إعادة تحميل الصفحة وبين تشغيل جديد بعد ما النظام قفل التطبيق.",
-    "The screen opens Salah Launcher at power-on, about a second after the picture, instead of the TV input. Off: the screen starts as before.": "يفتح التلفاز Salah Launcher عند التشغيل، بعد ثانية تقريبًا من ظهور الصورة، بدلًا من مدخل التلفاز. عند الإيقاف: يبدأ التلفاز كما كان.",
+    "The screen opens Abrar at power-on, about a second after the picture, instead of the TV input. Off: the screen starts as before.": "يفتح التلفاز Abrar عند التشغيل، بعد ثانية تقريبًا من ظهور الصورة، بدلًا من مدخل التلفاز. عند الإيقاف: يبدأ التلفاز كما كان.",
     "Once per full power-on, closes what the system opens on its own: Netflix, TV Plus, Disney+, Samsung Internet, Art Mode, the pieces of the Samsung home screen and the blocked services. Frees about 350 MB.": "مرة واحدة عند كل تشغيل كامل، يغلق ما يفتحه النظام بنفسه: Netflix وTV Plus وDisney+ وSamsung Internet وArt Mode وأجزاء شاشة سامسونج والخدمات المحجوبة. يحرّر نحو 350 م.ب.",
     "Lowers the brightness in a dark room.": "يخفض السطوع في الغرفة المظلمة.",
     "Reduces power consumption.": "يقلل استهلاك الطاقة.",
@@ -1767,18 +1767,18 @@ window.APL_LANG_AR_EXTRA = {
     "This is a custom build: the original project's automatic updates are off, so they cannot replace these changes.": "هذه نسخة مخصصة: التحديث التلقائي للمشروع الأصلي مغلق حتى لا يستبدل هذه التعديلات.",
     "This is a custom build: automatic updates are off.": "هذه نسخة مخصصة: التحديث التلقائي مغلق.",
     "Checks right away for a new version.": "يتحقق من إصدار جديد الآن.",
-    "Forgets the downloaded updates and goes back to the version installed by APL Launcher Setup.": "ينسى التحديثات المنزّلة ويعود إلى الإصدار المثبّت من APL Launcher Setup.",
+    "Forgets the downloaded updates and goes back to the version installed by Abrar.": "ينسى التحديثات المنزّلة ويعود إلى الإصدار المثبّت من Abrar.",
     "Automatic updates from GitHub.": "تحديثات تلقائية من GitHub.",
-    "Support Salah Launcher": "ادعم Salah Launcher",
+    "Support Abrar": "ادعم Abrar",
     "Contact Support": "اتصل بالدعم",
-    "Write to us about a problem, a suggestion or a question about Salah Launcher.": "اكتب لنا لو عندك مشكلة أو اقتراح أو سؤال عن اللانشر.",
+    "Write to us about a problem, a suggestion or a question about Abrar.": "اكتب لنا لو عندك مشكلة أو اقتراح أو سؤال عن اللانشر.",
     "Scan the code with your phone's camera: the mail app opens with our address ready to write.": "امسح الكود بكاميرا الموبايل: هيفتح تطبيق الإيميل وعنواننا جاهز للكتابة.",
     "The screen cannot send email by itself, so the code is for your phone.": "الشاشة مش بتبعت إيميل لوحدها، فالكود ده للموبايل.",
     "Back closes this page.": "زر الرجوع بيقفل الصفحة.",
     "The support address in large letters, and a code your phone scans to open the mail app ready to write.": "عنوان الدعم بحروف كبيرة، وكود تمسحه بالموبايل يفتح الإيميل جاهز للكتابة.",
     "Support link is not set": "رابط الدعم غير مضبوط",
     "Scan the code with your phone's camera. Thank you!": "امسح الرمز بكاميرا هاتفك. شكرًا لك!",
-    "Salah Launcher is free and open source. If it is useful to you, you can support its development: OK shows a code to scan with your phone.": "Salah Launcher مجاني ومفتوح المصدر. إن أفادك يمكنك دعم تطويره: اضغط OK لعرض رمز تمسحه بهاتفك.",
+    "Abrar is free and open source. If it is useful to you, you can support its development: OK shows a code to scan with your phone.": "Abrar مجاني ومفتوح المصدر. إن أفادك يمكنك دعم تطويره: اضغط OK لعرض رمز تمسحه بهاتفك.",
     "Link to Vetro": "الاتصال بـ Vetro",
     "Vetro Health": "حالة Vetro",
     "Persistence Guard": "حارس الثبات",
@@ -2122,7 +2122,7 @@ window.APL_LANG_AR_EXTRA = {
     "Button mapped to TizenTube": "تم ربط الزر بتطبيق TizenTube",
     "Button mapped to YouTube": "تم ربط الزر بتطبيق YouTube",
     "Button mapped to Hot IPTV": "تم ربط الزر بتطبيق Hot IPTV",
-    "Button mapped to Salah Launcher": "تم ربط الزر باللانشر",
+    "Button mapped to Abrar": "تم ربط الزر باللانشر",
     "Button mapped to Stremio": "تم ربط الزر بتطبيق Stremio",
     "Restore Default Remote Buttons": "استعادة وظائف أزرار الريموت الأصلية",
     "Restore Remote Buttons?": "استعادة وظائف الريموت؟",
@@ -2313,8 +2313,8 @@ window.APL_LANG_AR_EXTRA = {
     "4.1 GB free of 8.0 GB (preview)": "4.1 جيجابايت متوفرة من 8.0 جيجابايت (معاينة)",
     "A black layer inside the launcher, not the screen": "طبقة سوداء داخل المشغل، وليست الشاشة",
     "A tile that opens Samsung": "بطاقة تفتح تطبيق سامسونج",
-    "Salah Launcher": "Salah Launcher",
-    "APL Overlay is not installed": "طبقة APL Overlay غير مثبتة",
+    "Abrar": "أبرار",
+    "Abrar is not installed": "طبقة Abrar غير مثبتة",
     "Access denied on the screen": "تم رفض الوصول على الشاشة",
     "Active": "نشط",
     "Add": "إضافة",
@@ -2412,12 +2412,12 @@ window.APL_LANG_AR_EXTRA = {
     "Hello, {name}!": "مرحباً، {name}!",
     "Hide": "إخفاء",
     "Hold OK = app menu": "اضغط مطولاً على OK = قائمة التطبيق",
-    "Home and \u23ef open APL Overlay: hold Home for the Control Center, press it twice for the open apps.": "زر Home و ⏯ يفتحان واجهة APL Overlay: اضغط مطولاً على Home لمركز التحكم، واضغطه مرتين للتطبيقات المفتوحة.",
+    "Home and \u23ef open Abrar: hold Home for the Control Center, press it twice for the open apps.": "زر Home و ⏯ يفتحان واجهة Abrar: اضغط مطولاً على Home لمركز التحكم، واضغطه مرتين للتطبيقات المفتوحة.",
     "Home app: add the screen, then Control Center \u203a Remote": "تطبيق Home: أضف الشاشة، ثم مركز التحكم › Remote",
-    "Home now opens Salah Launcher, and {keys} are back to Samsung. Run APL Launcher Setup again to get the overlay back.": "زر Home يفتح الآن Salah Launcher، واستعادت سامسونج أزرار {keys}. شغّل إعداد المشغل لاستعادة الواجهة السريعة.",
-    "Home now opens Salah Launcher, and {keys} is back to Samsung. Run APL Launcher Setup again to get the overlay back.": "زر Home يفتح الآن Salah Launcher، واستعادت سامسونج زر {keys}. شغّل إعداد المشغل لاستعادة الواجهة السريعة.",
-    "Home now opens Salah Launcher. Run APL Launcher Setup again to get the overlay back.": "زر Home يفتح الآن Salah Launcher. شغّل إعداد المشغل لاستعادة الواجهة السريعة.",
-    "Home opens Salah Launcher.": "زر Home يفتح Salah Launcher.",
+    "Home now opens Abrar, and {keys} are back to Samsung. Run Abrar again to get the overlay back.": "زر Home يفتح الآن Abrar، واستعادت سامسونج أزرار {keys}. شغّل إعداد المشغل لاستعادة الواجهة السريعة.",
+    "Home now opens Abrar, and {keys} is back to Samsung. Run Abrar again to get the overlay back.": "زر Home يفتح الآن Abrar، واستعادت سامسونج زر {keys}. شغّل إعداد المشغل لاستعادة الواجهة السريعة.",
+    "Home now opens Abrar. Run Abrar again to get the overlay back.": "زر Home يفتح الآن Abrar. شغّل إعداد المشغل لاستعادة الواجهة السريعة.",
+    "Home opens Abrar.": "زر Home يفتح Abrar.",
     "How the launcher talks to Vetro through the private bridge.": "كيفية اتصال المشغل مع Vetro عبر الجسر الداخلي.",
     "Humidity": "الرطوبة",
     "Invalid address": "عنوان غير صالح",
@@ -2506,8 +2506,8 @@ window.APL_LANG_AR_EXTRA = {
     "Searching\u2026": "جارٍ البحث…",
     "Select letters with OK \u00b7 Back when done.": "اختر الحروف بزر OK · اضغط رجوع عند الانتهاء.",
     "Send a Video or Photos": "إرسال فيديو أو صور",
-    "Sends Home and \u23ef to Salah Launcher in Vetro, as APL Launcher Setup does.": "يوجه زري Home و ⏯ لSalah Launcher عبر Vetro.",
-    "Sends Home and \u23ef to Salah Launcher in Vetro, as APL Launcher Setup does. For a launcher installed from a phone with Apps2Samsung, or when Home opens Samsung's home again.": "يوجه زري Home و ⏯ لSalah Launcher عبر Vetro (إذا كان مثبتاً عبر Apps2Samsung أو عاد زر Home لفتح واجهة سامسونج الأصلية).",
+    "Sends Home and \u23ef to Abrar in Vetro, as Abrar does.": "يوجه زري Home و ⏯ لAbrar عبر Vetro.",
+    "Sends Home and \u23ef to Abrar in Vetro, as Abrar does. For a launcher installed from a phone with Apps2Samsung, or when Home opens Samsung's home again.": "يوجه زري Home و ⏯ لAbrar عبر Vetro (إذا كان مثبتاً عبر Apps2Samsung أو عاد زر Home لفتح واجهة سامسونج الأصلية).",
     "Services restored: they will come back the next time the screen starts": "تمت استعادة الخدمات: ستعود للعمل عند إعادة تشغيل الشاشة القادمة",
     "Setting up the buttons in Vetro\u2026": "جارٍ إعداد الأزرار في Vetro…",
     "Show": "إظهار",
@@ -2564,8 +2564,8 @@ window.APL_LANG_AR_EXTRA = {
     "the screen's address": "عنوان الشاشة",
     "unavailable": "غير متوفر",
     "{free} free of {total}": "{free} متوفر من {total}",
-    "{keys} are back to Samsung. Run APL Launcher Setup again to get the overlay back.": "عادت أزرار {keys} لسامسونج. أعد تشغيل إعداد المشغل لاستعادتها.",
-    "{keys} is back to Samsung. Run APL Launcher Setup again to get the overlay back.": "عاد زر {keys} لسامسونج. أعد تشغيل إعداد المشغل لاستعادته.",
+    "{keys} are back to Samsung. Run Abrar again to get the overlay back.": "عادت أزرار {keys} لسامسونج. أعد تشغيل إعداد المشغل لاستعادتها.",
+    "{keys} is back to Samsung. Run Abrar again to get the overlay back.": "عاد زر {keys} لسامسونج. أعد تشغيل إعداد المشغل لاستعادته.",
     "{keys}: the key is set up in Vetro, but its rule is switched off there, so nothing happens yet. Switch the rule on in Vetro and it works.": "{keys}: الزرار متسجّل في Vetro، لكن القاعدة مقفولة هناك، فمفيش حاجة بتحصل لسه. افتح القاعدة من Vetro وهو يشتغل.",
     "{name} is no longer on the Home Screen.": "تمت إزالة {name} من الشاشة الرئيسية.",
     "{name} is on the Home Screen: hold OK on it to move it.": "{name} موجود على الشاشة الرئيسية: اضغط مطولاً على OK لتحريكه.",
@@ -2596,7 +2596,7 @@ window.APL_LANG_AR_EXTRA = {
     "\u2717 Root Alert Keeper: Stopped": "✗ الحارس الجذري: متوقف",
 
     /* ---------- start-up error screen (js/diag.js) ---------- */
-    "Salah Launcher couldn't start": "تعذّر تشغيل Salah Launcher",
+    "Abrar couldn't start": "تعذّر تشغيل Abrar",
     "Please send a photo of this screen in a GitHub issue, so it can be fixed.": "من فضلك صوّر هذه الشاشة وأرسل الصورة في بلاغ على GitHub حتى يتم إصلاح المشكلة.",
     "No script error was captured before the timeout.": "لم يُلتقط أي خطأ برمجي قبل انتهاء المهلة.",
     "Since {prayer}": "منذ {prayer}",
@@ -2743,7 +2743,7 @@ window.APL_LANG_AR_EXTRA = {
     "Enhanced Glass & Motion": "المؤثرات الحركية والزجاجية المتقدمة",
     "Apple TV-style depth, fluid spring motion and real frosted glass blur. Off by default for maximum speed; recommended for fast processors.": "عمق بصري بأسلوب Apple TV، وانتقالات حركية ناعمة، وتمويه زجاجي فائق. مغلق افتراضياً لضمان أعلى سرعة، ومناسب للمعالجات القوية.",
     "About Vetro": "عن فيترو (Vetro)",
-    "What Vetro is, what it adds to this launcher, how to make Salah Launcher the default screen, how to install it, and what to be careful about.": "يعني إيه فيترو، وإيه اللي بيضيفه للانشر، وإزاي تخلي صلاة لانشر هو الشاشة الافتراضية، وإزاي تثبّته، وإيه اللي لازم تاخد بالك منه.",
+    "What Vetro is, what it adds to this launcher, how to make Abrar the default screen, how to install it, and what to be careful about.": "يعني إيه فيترو، وإيه اللي بيضيفه للانشر، وإزاي تخلي أبرار هو الشاشة الافتراضية، وإزاي تثبّته، وإيه اللي لازم تاخد بالك منه.",
     "HDMI Picture Recording: START": "تسجيل صورة HDMI: ابدأ",
     "HDMI Picture Recording: SHOW": "تسجيل صورة HDMI: عرض",
     "Starting the HDMI picture recording…": "جارٍ بدء تسجيل صورة HDMI…",
@@ -2838,17 +2838,17 @@ window.APL_LANG_FR = {
  "Move the app with the arrows, then press OK": "Déplacez l'application avec les flèches, puis appuyez sur OK",
  "Tip: ⏯ opens Control Center, and Home twice shows open apps": "Astuce : ⏯ ouvre le Centre de contrôle, et deux appuis sur Accueil affichent les applications ouvertes",
  "key {code}": "touche {code}",
- "Home now opens Salah Launcher, and {keys} are back to Samsung. Run APL Launcher Setup again to get the overlay back.": "Accueil ouvre maintenant Salah Launcher, et {keys} sont rendues à Samsung. Relancez APL Launcher Setup pour retrouver la superposition.",
- "Home now opens Salah Launcher, and {keys} is back to Samsung. Run APL Launcher Setup again to get the overlay back.": "Accueil ouvre maintenant Salah Launcher, et {keys} est rendue à Samsung. Relancez APL Launcher Setup pour retrouver la superposition.",
- "Home now opens Salah Launcher. Run APL Launcher Setup again to get the overlay back.": "Accueil ouvre maintenant Salah Launcher. Relancez APL Launcher Setup pour retrouver la superposition.",
- "{keys} are back to Samsung. Run APL Launcher Setup again to get the overlay back.": "{keys} sont rendues à Samsung. Relancez APL Launcher Setup pour retrouver la superposition.",
- "{keys} is back to Samsung. Run APL Launcher Setup again to get the overlay back.": "{keys} est rendue à Samsung. Relancez APL Launcher Setup pour retrouver la superposition.",
- "APL Overlay is not installed": "APL Overlay n'est pas installé",
+ "Home now opens Abrar, and {keys} are back to Samsung. Run Abrar again to get the overlay back.": "Accueil ouvre maintenant Abrar, et {keys} sont rendues à Samsung. Relancez Abrar pour retrouver la superposition.",
+ "Home now opens Abrar, and {keys} is back to Samsung. Run Abrar again to get the overlay back.": "Accueil ouvre maintenant Abrar, et {keys} est rendue à Samsung. Relancez Abrar pour retrouver la superposition.",
+ "Home now opens Abrar. Run Abrar again to get the overlay back.": "Accueil ouvre maintenant Abrar. Relancez Abrar pour retrouver la superposition.",
+ "{keys} are back to Samsung. Run Abrar again to get the overlay back.": "{keys} sont rendues à Samsung. Relancez Abrar pour retrouver la superposition.",
+ "{keys} is back to Samsung. Run Abrar again to get the overlay back.": "{keys} est rendue à Samsung. Relancez Abrar pour retrouver la superposition.",
+ "Abrar is not installed": "Abrar n'est pas installé",
  "Vetro did not save the buttons": "Vetro n'a pas enregistré les boutons",
  "Setting up the buttons in Vetro…": "Configuration des boutons dans Vetro…",
  "Preview: the buttons are set on the screen": "Aperçu : les boutons sont configurés sur l'écran",
- "Home opens Salah Launcher.": "Accueil ouvre Salah Launcher.",
- "Home and ⏯ open APL Overlay: hold Home for the Control Center, press it twice for the open apps.": "Accueil et ⏯ ouvrent APL Overlay : maintenez Accueil pour le Centre de contrôle, appuyez deux fois pour les applications ouvertes.",
+ "Home opens Abrar.": "Accueil ouvre Abrar.",
+ "Home and ⏯ open Abrar: hold Home for the Control Center, press it twice for the open apps.": "Accueil et ⏯ ouvrent Abrar : maintenez Accueil pour le Centre de contrôle, appuyez deux fois pour les applications ouvertes.",
  "The buttons were already set up.": "Les boutons étaient déjà configurés.",
  "{keys}: the key is set up in Vetro, but its rule is switched off there, so nothing happens yet. Switch the rule on in Vetro and it works.": "{keys} : la touche est configurée dans Vetro, mais sa règle y est désactivée, donc rien ne se passe encore. Activez la règle dans Vetro et cela fonctionnera.",
  "One step left, in Vetro: on a phone or a computer, open {url}, then Remapper. Choose your remote (Smart Control when it is paired over Bluetooth, rc device by infrared) and turn on Remote interception.": "Une dernière étape, dans Vetro : sur un téléphone ou un ordinateur, ouvrez {url}, puis Remapper. Choisissez votre télécommande (Smart Control si elle est associée en Bluetooth, appareil rc en infrarouge) et activez l'interception de la télécommande.",
@@ -3287,7 +3287,7 @@ window.APL_LANG_FR = {
  "Can't open YouTube": "Impossible d'ouvrir YouTube",
  "Center": "Centre",
  "Default (Original TV Action)": "Par défaut (action d'origine du téléviseur)",
- "Salah Launcher": "Salah Launcher",
+ "Abrar": "Abrar",
  "Samsung Internet Browser": "Navigateur Samsung Internet",
  "Restored {name} to default action": "{name} rétabli à l'action par défaut",
  "Remapped {name} button successfully": "Bouton {name} réassigné",
@@ -3512,12 +3512,12 @@ window.APL_LANG_FR = {
  "Play and Pause": "Lecture et pause",
  "What the play/pause button does on the remote: open Samsung's Smart Hub, open the launcher's Control Center, or play and pause.": "Ce que fait le bouton lecture/pause de la télécommande : ouvrir le Smart Hub de Samsung, ouvrir le Centre de contrôle du lanceur, ou lecture et pause.",
  "Set Up the Remote Buttons": "Configurer les boutons de la télécommande",
- "Sends Home and ⏯ to Salah Launcher in Vetro, as APL Launcher Setup does. For a launcher installed from a phone with Apps2Samsung, or when Home opens Samsung's home again.": "Envoie Accueil et ⏯ à Salah Launcher dans Vetro, comme le fait APL Launcher Setup. Pour un lanceur installé depuis un téléphone avec Apps2Samsung, ou quand Accueil rouvre l'accueil de Samsung.",
+ "Sends Home and ⏯ to Abrar in Vetro, as Abrar does. For a launcher installed from a phone with Apps2Samsung, or when Home opens Samsung's home again.": "Envoie Accueil et ⏯ à Abrar dans Vetro, comme le fait Abrar. Pour un lanceur installé depuis un téléphone avec Apps2Samsung, ou quand Accueil rouvre l'accueil de Samsung.",
  "Alexa on the Microphone Button": "Alexa sur le bouton microphone",
  "Do this once: in the Voice menu, choose Amazon Alexa and sign in to your Amazon account. Then hold the microphone button on the remote and talk to Alexa.": "À faire une fois : dans le menu Voix, choisissez Amazon Alexa et connectez-vous à votre compte Amazon. Ensuite, maintenez le bouton microphone de la télécommande et parlez à Alexa.",
  "Say “Alexa, discover my devices” once. Then: “Alexa, turn on TizenTube”, “Alexa, turn off the screen”, “Alexa, turn on the AirPods”, “Alexa, turn on game mode”.": "Dites une fois « Alexa, découvre mes appareils ». Ensuite : « Alexa, allume TizenTube », « Alexa, éteins l'écran », « Alexa, allume les AirPods », « Alexa, active le mode jeu ».",
  "Channel Up / Down": "Chaîne + / −",
- "Opens Salah Launcher Settings with Channel Up or Channel Down. Samsung may keep these buttons for itself. Inside the Mushaf they bookmark the selected ayah, in the Hijri calendar they flip the month, and in the question windows they skip the step.": "Ouvre les réglages de Salah Launcher avec Chaîne + ou Chaîne −. Samsung peut garder ces boutons pour lui. Dans le Mushaf, ils placent un signet sur le verset sélectionné, dans le calendrier hégirien ils changent de mois, et dans les fenêtres de questions ils passent l'étape.",
+ "Opens Abrar Settings with Channel Up or Channel Down. Samsung may keep these buttons for itself. Inside the Mushaf they bookmark the selected ayah, in the Hijri calendar they flip the month, and in the question windows they skip the step.": "Ouvre les réglages de Abrar avec Chaîne + ou Chaîne −. Samsung peut garder ces boutons pour lui. Dans le Mushaf, ils placent un signet sur le verset sélectionné, dans le calendrier hégirien ils changent de mois, et dans les fenêtres de questions ils passent l'étape.",
  "Connect or pair AirPods, headphones or a speaker.": "Connecter ou associer des AirPods, un casque ou une enceinte.",
  "The remote's buttons, Alexa, Bluetooth.": "Les boutons de la télécommande, Alexa, Bluetooth.",
  "Users and Accounts": "Utilisateurs et comptes",
@@ -3542,7 +3542,7 @@ window.APL_LANG_FR = {
  "Adaptive Picture": "Image adaptative",
  "Adaptive Picture adjusts the screen to the light in the room.": "L'image adaptative adapte l'écran à la lumière de la pièce.",
  "Keep Picture Mode": "Conserver le mode d'image",
- "After a power cut the screen comes back on Dynamic. With this on, Salah Launcher puts the mode you had back once, at the next start. Off by default.": "Après une coupure de courant, l'écran revient sur Dynamique. Avec cette option, Salah Launcher remet une fois le mode que vous aviez au démarrage suivant. Désactivé par défaut.",
+ "After a power cut the screen comes back on Dynamic. With this on, Abrar puts the mode you had back once, at the next start. Off by default.": "Après une coupure de courant, l'écran revient sur Dynamique. Avec cette option, Abrar remet une fois le mode que vous aviez au démarrage suivant. Désactivé par défaut.",
  "Vetro's root is not connected": "La racine de Vetro n'est pas connectée",
  "Adjusts the picture to the light in the room.": "Adapte l'image à la lumière de la pièce.",
  "Eye protection and adaptive picture.": "Protection des yeux et image adaptative.",
@@ -3846,7 +3846,7 @@ window.APL_LANG_FR = {
  "Audio Diagnostic Report": "Rapport de diagnostic audio",
  "Diagnostic Report": "Rapport de diagnostic",
  "Full report of background audio routing, GStreamer, Pulse streams and daemon log.": "Rapport complet du routage audio en arrière-plan, de GStreamer, des flux Pulse et du journal du démon.",
- "Sends Home and ⏯ to Salah Launcher in Vetro, as APL Launcher Setup does.": "Envoie Accueil et ⏯ à Salah Launcher dans Vetro, comme le fait APL Launcher Setup.",
+ "Sends Home and ⏯ to Abrar in Vetro, as Abrar does.": "Envoie Accueil et ⏯ à Abrar dans Vetro, comme le fait Abrar.",
  "Restore Home to Smart Hub": "Rétablir Accueil vers Smart Hub",
  "Restore Home Button": "Rétablir le bouton Accueil",
  "Do you want to restore the Home button to Samsung's default Smart Hub?": "Voulez-vous rétablir le bouton Accueil sur le Smart Hub par défaut de Samsung ?",
@@ -3861,7 +3861,7 @@ window.APL_LANG_FR = {
  "Completely restarts your television using Vetro root privileges.": "Redémarre complètement votre téléviseur avec les privilèges root de Vetro.",
  "Reboot": "Redémarrer",
  "Full reboot of the screen via root.": "Redémarrage complet de l'écran via root.",
- "What Vetro is, what it adds to this launcher, how to make Salah Launcher the default screen, how to install it, and what to be careful about.": "Ce qu'est Vetro, ce qu'il apporte à ce lanceur, comment faire de Salah Launcher l'écran par défaut, comment l'installer et à quoi faire attention.",
+ "What Vetro is, what it adds to this launcher, how to make Abrar the default screen, how to install it, and what to be careful about.": "Ce qu'est Vetro, ce qu'il apporte à ce lanceur, comment faire de Abrar l'écran par défaut, comment l'installer et à quoi faire attention.",
  "Vetro root agent, TV reboot, system cache, memory optimization, background daemon, remote button mapping.": "Agent root Vetro, redémarrage du téléviseur, cache système, optimisation de la mémoire, démon d'arrière-plan, assignation des boutons de la télécommande.",
  "Language": "Langue",
  "Automatic follows the screen's language. The launcher restarts to apply it.": "Automatique suit la langue de l'écran. Le lanceur redémarre pour l'appliquer.",
@@ -3908,8 +3908,8 @@ window.APL_LANG_FR = {
  "Note": "Remarque",
  "Light Mode was not measured on a television: no figure is claimed for it.": "Le mode léger n'a pas été mesuré sur un téléviseur : aucun chiffre n'est annoncé.",
  "Fewer background jobs.": "Moins de tâches en arrière-plan.",
- "Start on Salah Launcher": "Démarrer sur Salah Launcher",
- "The screen opens Salah Launcher at power-on, about a second after the picture, instead of the TV input. Off: the screen starts as before.": "L'écran ouvre Salah Launcher à la mise sous tension, environ une seconde après l'image, au lieu de l'entrée TV. Désactivé : l'écran démarre comme avant.",
+ "Start on Abrar": "Démarrer sur Abrar",
+ "The screen opens Abrar at power-on, about a second after the picture, instead of the TV input. Off: the screen starts as before.": "L'écran ouvre Abrar à la mise sous tension, environ une seconde après l'image, au lieu de l'entrée TV. Désactivé : l'écran démarre comme avant.",
  "Power and Energy Saving": "Alimentation et économie d'énergie",
  "Brightness Optimization": "Optimisation de la luminosité",
  "Lowers the brightness in a dark room.": "Baisse la luminosité dans une pièce sombre.",
@@ -3947,7 +3947,7 @@ window.APL_LANG_FR = {
  "Automatic updates": "Mises à jour automatiques",
  "The launcher checks GitHub once every 24 hours and tells you when a new version is out. It never installs on its own.": "Le lanceur vérifie GitHub une fois toutes les 24 heures et vous prévient quand une nouvelle version est disponible. Il n'installe jamais rien tout seul.",
  "Latest on GitHub": "Dernière version sur GitHub",
- "Updates come from the Salah Launcher repository on GitHub: abdok30303-coder/apl-plus-musalla.": "Les mises à jour viennent du dépôt Salah Launcher sur GitHub : abdok30303-coder/apl-plus-musalla.",
+ "Updates come from the Abrar repository on GitHub: abdok30303-coder/abrar.": "Les mises à jour viennent du dépôt Abrar sur GitHub : abdok30303-coder/abrar.",
  "Check for Update": "Rechercher une mise à jour",
  "Checks right away for a new version.": "Vérifie tout de suite s'il y a une nouvelle version.",
  "Install Update": "Installer la mise à jour",
@@ -3955,16 +3955,16 @@ window.APL_LANG_FR = {
  "Last install result": "Dernier résultat d'installation",
  "What happened the last time Install Update ran: the step and the reason if it failed.": "Ce qui s'est passé la dernière fois que Installer la mise à jour a été lancé : l'étape et la raison en cas d'échec.",
  "Automatic updates from GitHub.": "Mises à jour automatiques depuis GitHub.",
- "Support Salah Launcher": "Soutenir Salah Launcher",
+ "Support Abrar": "Soutenir Abrar",
  "Contact Support": "Contacter le support",
- "Write to us about a problem, a suggestion or a question about Salah Launcher.": "Écrivez-nous pour un problème, une suggestion ou une question sur Salah Launcher.",
+ "Write to us about a problem, a suggestion or a question about Abrar.": "Écrivez-nous pour un problème, une suggestion ou une question sur Abrar.",
  "Scan the code with your phone's camera: the mail app opens with our address ready to write.": "Scannez le code avec l'appareil photo de votre téléphone : la messagerie s'ouvre avec notre adresse prête à écrire.",
  "The screen cannot send email by itself, so the code is for your phone.": "L'écran ne peut pas envoyer d'e-mail de lui-même : le code est pour votre téléphone.",
  "Back closes this page.": "Retour ferme cette page.",
  "The support address in large letters, and a code your phone scans to open the mail app ready to write.": "L'adresse du support en grands caractères, et un code à scanner avec votre téléphone pour ouvrir la messagerie prête à écrire.",
  "Support link is not set": "Le lien de soutien n'est pas défini",
  "Scan the code with your phone's camera. Thank you!": "Scannez le code avec l'appareil photo de votre téléphone. Merci !",
- "Salah Launcher is free and open source. If it is useful to you, you can support its development: OK shows a code to scan with your phone.": "Salah Launcher est gratuit et open source. S'il vous est utile, vous pouvez soutenir son développement : OK affiche un code à scanner avec votre téléphone.",
+ "Abrar is free and open source. If it is useful to you, you can support its development: OK shows a code to scan with your phone.": "Abrar est gratuit et open source. S'il vous est utile, vous pouvez soutenir son développement : OK affiche un code à scanner avec votre téléphone.",
  "About This Screen": "À propos de cet écran",
  "Name": "Nom",
  "Model": "Modèle",
@@ -4211,7 +4211,7 @@ window.APL_LANG_FR = {
  "Playing in the background through Vetro": "Lecture en arrière-plan via Vetro",
  "Playback": "Lecture",
  "Try the Radio Again": "Réessayer la radio",
- "The radio uses Samsung AVPlay inside Salah Launcher. It stops when you leave the launcher.": "La radio utilise Samsung AVPlay dans Salah Launcher. Elle s'arrête quand vous quittez le lanceur.",
+ "The radio uses Samsung AVPlay inside Abrar. It stops when you leave the launcher.": "La radio utilise Samsung AVPlay dans Abrar. Elle s'arrête quand vous quittez le lanceur.",
  "The status includes AVPlay preparation or error details.": "L'état inclut les détails de préparation ou d'erreur d'AVPlay.",
  "Starts the Samsung AVPlay radio path again and shows any preparation error.": "Relance la voie radio Samsung AVPlay et affiche toute erreur de préparation.",
  "Background engine unavailable: the radio stops when an app opens.": "Moteur d'arrière-plan indisponible : la radio s'arrête à l'ouverture d'une application.",
@@ -4265,10 +4265,10 @@ window.APL_LANG_FR = {
  "Pause the radio during the alert": "Mettre la radio en pause pendant l'alerte",
  "Your backup stays on this screen.": "Votre sauvegarde reste sur cet écran.",
  "Settings restored": "Réglages rétablis",
- "Films and series in What's Popular. Set it in APL Launcher Setup.": "Films et séries dans Les plus populaires. À régler dans APL Launcher Setup.",
+ "Films and series in What's Popular. Set it in Abrar.": "Films et séries dans Les plus populaires. À régler dans Abrar.",
  "Optional: trending videos in TizenTube's Top Shelf.": "Facultatif : vidéos tendance dans le Top Shelf de TizenTube.",
- "Optional: HD backgrounds for movies and shows. Set it in APL Launcher Setup.": "Facultatif : fonds HD pour les films et séries. À régler dans APL Launcher Setup.",
- "The keys are set in APL Launcher Setup, on the PC.": "Les clés se règlent dans APL Launcher Setup, sur le PC.",
+ "Optional: HD backgrounds for movies and shows. Set it in Abrar.": "Facultatif : fonds HD pour les films et séries. À régler dans Abrar.",
+ "The keys are set in Abrar, on the PC.": "Les clés se règlent dans Abrar, sur le PC.",
  "A film or series that service streams right now, on the apps that have nothing of their own to show: the storefront's trending list for your country (JustWatch, no key). Apps with a Top Shelf keep it - What You're Watching, What's Popular, Plex, Spotify and the players' Continue Watching come first.": "Un film ou une série que ce service diffuse en ce moment, pour les applications qui n'ont rien à afficher : la liste des tendances de la boutique pour votre pays (JustWatch, sans clé). Les applications avec un Top Shelf le gardent : Ce que vous regardez, Les plus populaires, Plex, Spotify et les « Reprendre la lecture » des lecteurs passent en premier.",
  "Sets the counters of this profile back to zero.": "Remet à zéro les compteurs de ce profil.",
  "Reset Home Screen": "Réinitialiser l'écran d'accueil",
@@ -4308,7 +4308,7 @@ window.APL_LANG_FR = {
  "automatic updates off": "mises à jour automatiques désactivées",
  "This is a custom build: the original project's automatic updates are off, so they cannot replace these changes.": "Ceci est une version personnalisée : les mises à jour automatiques du projet d'origine sont désactivées, elles ne peuvent donc pas remplacer ces modifications.",
  "This is a custom build: automatic updates are off.": "Ceci est une version personnalisée : les mises à jour automatiques sont désactivées.",
- "Forgets the downloaded updates and goes back to the version installed by APL Launcher Setup.": "Oublie les mises à jour téléchargées et revient à la version installée par APL Launcher Setup.",
+ "Forgets the downloaded updates and goes back to the version installed by Abrar.": "Oublie les mises à jour téléchargées et revient à la version installée par Abrar.",
  "Vetro is not responding — reconnecting…": "Vetro ne répond pas — reconnexion…",
  "Vetro is back": "Vetro est de retour",
  "Smart Hub needs Vetro. Without it, Home on the remote opens Samsung's home.": "Smart Hub nécessite Vetro. Sans lui, Accueil sur la télécommande ouvre l'accueil de Samsung.",
@@ -4346,7 +4346,7 @@ window.APL_LANG_FR = {
  "Button mapped to TizenTube": "Bouton assigné à TizenTube",
  "Button mapped to YouTube": "Bouton assigné à YouTube",
  "Button mapped to Hot IPTV": "Bouton assigné à Hot IPTV",
- "Button mapped to Salah Launcher": "Bouton assigné à Salah Launcher",
+ "Button mapped to Abrar": "Bouton assigné à Abrar",
  "Button mapped to Stremio": "Bouton assigné à Stremio",
  "Background alert played successfully": "Alerte d'arrière-plan jouée avec succès",
  "Detailed Weather Forecast": "Prévisions météo détaillées",
@@ -4373,7 +4373,7 @@ window.APL_LANG_FR = {
  "Max: {max}° · Min: {min}° · Rain: {r}% · UV: {uv}": "Max : {max}° · Min : {min}° · Pluie : {r} % · UV : {uv}",
  "OK: return to the app · ▲: close it · Back: Home": "OK : revenir à l'application · ▲ : la fermer · Retour : Accueil",
  "Radio in the background (experimental)": "Radio en arrière-plan (expérimental)",
- "Salah Launcher couldn't start": "Salah Launcher n'a pas pu démarrer",
+ "Abrar couldn't start": "Abrar n'a pas pu démarrer",
  "Please send a photo of this screen in a GitHub issue, so it can be fixed.": "Veuillez envoyer une photo de cet écran dans un ticket GitHub, pour qu'il soit corrigé.",
  "No script error was captured before the timeout.": "Aucune erreur de script n'a été capturée avant le délai.",
  "Prayer times are already in Cairo time. Turn Summer Time on only if you need one more hour.": "Les horaires de prière sont déjà à l'heure du Caire. Activez l'heure d'été seulement si vous avez besoin d'une heure de plus.",
@@ -7044,7 +7044,7 @@ window.APL_LANG_FR = {
     }
     function classify(url) {
         var u = String(url || "");
-        if (/github|githubusercontent|apl-plus-musalla|\/releases\//i.test(u)) return "updates";
+        if (/github|githubusercontent|abrar|\/releases\//i.test(u)) return "updates";
         /* v8.7.98: the ayah look-ahead prefetch in quran-audio.js (preloadAhead) is a plain XHR, so its bytes
            landed in "data". everyayah.com is the default reciter CDN; the SSSAAA.mp3 pattern also covers a custom
            base with the same naming. Any other naming still falls through to "data", unchanged. */
@@ -8171,7 +8171,7 @@ window.APL_CATALOG = [
    Remote keys, picture, Game Mode: root commands through Vetro
    (via the private bridge, bridge/service.js). Without Vetro, the local
    network remote (ws://127.0.0.1:8001) puts the screen to sleep: the first
-   time, the screen asks whether to allow Salah Launcher, which must be accepted.
+   time, the screen asks whether to allow Abrar, which must be accepted.
 
    On PC (preview), everything is simulated and marked "(preview)".
    ============================================================ */
@@ -8268,12 +8268,12 @@ window.APL_CATALOG = [
         alexaBridge: true,          // the Echo Dot can open apps (overlay/Alexa.cs)
         servicesCut: {},            // blocked Samsung services and their original settings (services.js)
         bootCleanup: true,          // once per power-on: closes what Samsung opens on its own
-        homeAppSaved: null,         // { home, autostart } before "Start on Salah Launcher", put back when it is turned off
+        homeAppSaved: null,         // { home, autostart } before "Start on Abrar", put back when it is turned off
         idleClose: true,            // an app left in the background for 10 min is closed (overlay/IdleApps.cs)
         pauseKey: "samsunghome",    // ⏯ on the remote: "samsunghome" | "controlcenter" | "playpause"
         language: "auto",           // "auto" (screen language) | "ar" | "en": read at start-up by i18n.js
 
-        /* ---- this build (Salah Launcher — Egypt) ---- */
+        /* ---- this build (Abrar — Egypt) ---- */
         clockFormat: "12",          // "12" (with AM/PM, ص/م) | "24": the Home Screen clock (launcher.js startClock)
         digitStyle: "west",         // v1.2.97: "west" (1 2 3) | "arabic" (١ ٢ ٣): prayer widget, clock, weather, in Arabic only (i18n.js)
         homeDate: "full",           // the date beside the clock: "full" (Gregorian + Hijri) | "greg" | "off" (js/home-clock.js)
@@ -8449,14 +8449,9 @@ window.APL_CATALOG = [
         if (pref("homeReturn") !== before) (listeners.homeReturn || []).forEach(function (fn) { fn(true); });
     }
     function detectVetro() {
-        if (PREVIEW) {
-            // The PC preview has no Vetro to look for: ?novetro shows the screen without it
-            if (global.location && /[?&]novetro\b/.test(global.location.search)) markNoVetro();
-            return;
-        }
-        /* Keep all Vetro permissions unlocked on Tizen 6.5+: Vetro may run as a background root
-           daemon or custom package ID not listed in getAppsInfo. */
-        noVetro = false;
+        /* Abrar: a store app. There is no Vetro, no root and no bridge on the screen it runs on,
+           so the screen is always "without Vetro" and every root-only row and path stays off. */
+        markNoVetro();
     }
     detectVetro();
 
@@ -8634,7 +8629,7 @@ window.APL_CATALOG = [
     var TOKEN_KEY = "apl.remoteToken";
     function wsRemoteKey(key) {
         return new Promise(function (resolve, reject) {
-            var name = global.btoa("Salah Launcher");
+            var name = global.btoa("Abrar");
             var token = "";
             try { token = global.localStorage.getItem(TOKEN_KEY) || ""; } catch (e) {}
             var urls = [
@@ -9065,7 +9060,7 @@ window.APL_CATALOG = [
        /screen. The launcher's private bridge (bridge/service.js, a service in this package) makes
        the other requests and sends the answer back through a trusted Tizen message port
        (reserved for apps signed with the same certificate; no network port is opened). */
-    var BRIDGE_ID = "APLMusalla.Bridge", BRIDGE_PORT = "APL_BRIDGE", BRIDGE_PORT_PLAIN = "APL_BRIDGE_PLAIN";
+    var BRIDGE_ID = "Abrar.Bridge", BRIDGE_PORT = "APL_BRIDGE", BRIDGE_PORT_PLAIN = "APL_BRIDGE_PLAIN";
     var replyPort = null, plainReplyPort = null, pending = {}, seq = 0, bridgeDownUntil = 0, bridgeStarting = null;
     var usePlainBridge = false;
     var bridgeToken = "";
@@ -9236,6 +9231,8 @@ window.APL_CATALOG = [
         return replyPort || plainReplyPort;
     }
     function bridgeRequest(method, path, body, waitMs) {
+        /* Abrar ships no bridge service: nothing on this screen answers it. */
+        return Promise.reject(new Error("Abrar has no bridge"));
         if (PREVIEW || !tz || !tz.messageport || Date.now() < bridgeDownUntil) return Promise.reject(new Error("bridge unavailable"));
         var timeoutMs = waitMs || 25000;
         return initBridgeToken().then(function (tok) {
@@ -9307,6 +9304,7 @@ window.APL_CATALOG = [
         setTimeout(function () { startBridge().catch(function () {}); if (!document.hidden) bridgeFront(true); }, 1500);
     }
     function vetroGet(path) {
+        return Promise.reject(new Error("Abrar has no root"));   /* store app: no root path */
         return bridgeRequest("GET", path, "").then(function (r) {
             if (!r || r.status === 0 || r.status >= 400) throw new Error("Vetro " + (r ? r.status : 0));
             return JSON.parse(r.body);
@@ -9318,6 +9316,7 @@ window.APL_CATALOG = [
         });
     }
     function vetroPost(path, body) {
+        return Promise.reject(new Error("Abrar has no root"));   /* store app: no root path */
         /* v8.9.103: every root command starts with umask 022. The relay's own umask is open (000), which made files written
            through the bridge come out 666 and folders 777; the daemon then refused its own source file. */
         if (path === "/exec" && body && typeof body.cmd === "string" && body.cmd.indexOf("umask 022") !== 0) {
@@ -9420,6 +9419,7 @@ window.APL_CATALOG = [
 
     /* Root command on the screen, through Vetro and the bridge. No backslashes in commands: Vetro doubles them. */
     function tvExec(cmd) {
+        return Promise.reject(new Error("Abrar has no root"));   /* store app: no root path */
         if (rootDown()) return Promise.reject(new Error(APL.t("Vetro's root is not connected")));
         return vetroPost("/exec", { cmd: cmd }).then(function (r) {
             if (!r || r.sent) throw new Error(APL.t("Vetro is not responding (open Vetro once on the screen)"));
@@ -9663,7 +9663,7 @@ window.APL_CATALOG = [
         /* The screen's home app (db/appfw/home_appid). At power-on the screen puts either the TV input or the
            home app in front, and Autorun Smart Hub chooses the home app: with the launcher as home app, it is
            on screen about a second after power-on instead of after the start-up service (~1 min). Autorun
-           also opened Samsung's home at every wake: APL Overlay turns it off while the screen sleeps and
+           also opened Samsung's home at every wake: Abrar turns it off while the screen sleeps and
            on again once it is awake (overlay/Autorun.cs). Off: the screen's own home app again, as the
            firmware records it in db/first_screen/type. */
         homeApp:    { home: true }
@@ -9675,7 +9675,7 @@ window.APL_CATALOG = [
         if (PREVIEW) return Promise.resolve(MOCK_NATIVE[id] || (d.min !== undefined ? Math.round((d.min + d.max) / 2) : 0));
         if (d.home) {
             // On only if both took: with Autorun off the screen still starts on the TV input
-            return withTimeout(homeAppRead(), 15000).then(function (s) { return s.home === "APLMusalla.Home" && s.autostart === 1 ? 1 : 0; });
+            return withTimeout(homeAppRead(), 15000).then(function (s) { return s.home === "Abrar.Home" && s.autostart === 1 ? 1 : 0; });
         }
         if (d.vconf) {
             return tvExec("vconftool get " + d.vconf + " 2>&1").then(function (r) {
@@ -9694,7 +9694,7 @@ window.APL_CATALOG = [
     function nativeSet(id, value) {
         var d = NATIVE[id];
         if (PREVIEW) { MOCK_NATIVE[id] = value; return Promise.resolve(value); }
-        // Start on Salah Launcher first: it has no D-Bus method, and reading d.set below threw before anything was
+        // Start on Abrar first: it has no D-Bus method, and reading d.set below threw before anything was
         // written, so OK only showed "…" on every screen (an S90F). The timeout covers the read back too.
         if (d.home) return withTimeout(homeAppSet(value).then(function (r) { return homeAppCheck(value, r); }), 20000);
         var write = d.vconf ? "vconftool set -f -t int " + d.vconf + " " + value + " 2>&1" : AVOC + d.set.replace("V", value) + " 2>&1";
@@ -9711,11 +9711,11 @@ window.APL_CATALOG = [
             p.then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
         });
     }
-    /* Start on Salah Launcher read back. When the screen doesn't keep it, the message says what it kept
+    /* Start on Abrar read back. When the screen doesn't keep it, the message says what it kept
        (and what vconftool answered, when it said anything): "refused" alone told nobody why. */
     function homeAppCheck(value, written) {
         return homeAppRead().then(function (s) {
-            var back = s.home === "APLMusalla.Home" && s.autostart === 1 ? 1 : 0;
+            var back = s.home === "Abrar.Home" && s.autostart === 1 ? 1 : 0;
             if (back === value) return back;
             var said = String((written && written.output) || "").replace(/\s+/g, " ").trim().slice(0, 90);
             throw new Error(APL.t("The screen kept {app} as its home app, Autorun Smart Hub {state}.",
@@ -9736,15 +9736,15 @@ window.APL_CATALOG = [
     function homeAppSet(value) {
         return homeAppRead().then(function (cur) {
             if (value === 1) {
-                if (cur.home !== "APLMusalla.Home") setPref("homeAppSaved", { home: cur.home, autostart: cur.autostart });
-                return tvExec("vconftool set -f -t string " + HOME_KEY + " APLMusalla.Home 2>&1; vconftool set -f -t int " + AUTOSTART_KEY + " 1 2>&1");
+                if (cur.home !== "Abrar.Home") setPref("homeAppSaved", { home: cur.home, autostart: cur.autostart });
+                return tvExec("vconftool set -f -t string " + HOME_KEY + " Abrar.Home 2>&1; vconftool set -f -t int " + AUTOSTART_KEY + " 1 2>&1");
             }
             var saved = pref("homeAppSaved") || {};
-            var home = saved.home && saved.home !== "APLMusalla.Home" && APP_ID_RE.test(saved.home) ? saved.home : null;
+            var home = saved.home && saved.home !== "Abrar.Home" && APP_ID_RE.test(saved.home) ? saved.home : null;
             var autostart = saved.autostart === 1 ? 1 : 0;
             var setHome = home ? "vconftool set -f -t string " + HOME_KEY + " " + home + " 2>&1"
                 : "h=$(vconftool get db/first_screen/type 2>/dev/null | awk '{print $4}'); " +
-                  "if [ -z \"$h\" ] || [ \"$h\" = APLMusalla.Home ]; then h=com.samsung.tv.csfs; fi; " +
+                  "if [ -z \"$h\" ] || [ \"$h\" = Abrar.Home ]; then h=com.samsung.tv.csfs; fi; " +
                   "vconftool set -f -t string " + HOME_KEY + " \"$h\" 2>&1";
             return tvExec(setHome + "; vconftool set -f -t int " + AUTOSTART_KEY + " " + autostart + " 2>&1").then(function (r) {
                 setPref("homeAppSaved", null);
@@ -9897,7 +9897,7 @@ window.APL_CATALOG = [
 
     function restartSystemUI() {
         if (PREVIEW) return Promise.reject(new Error(APL.t("PC preview: UI restart not sent")));
-        return tvExec("killall -9 xwalk; app_launcher -k org.tizen.tv-viewer; sleep 1; app_launcher -s APLMusalla.Home 2>&1; true");
+        return tvExec("killall -9 xwalk; app_launcher -k org.tizen.tv-viewer; sleep 1; app_launcher -s Abrar.Home 2>&1; true");
     }
 
     function clearSystemCache() {
@@ -10155,7 +10155,7 @@ window.APL_CATALOG = [
 
         if (sound && sound.select) sound.select();
 
-        if (matchedApp === "APLMusalla.Home") {
+        if (matchedApp === "Abrar.Home") {
             if (global.APL && global.APL.goHome) global.APL.goHome();
             return true;
         }
@@ -10323,10 +10323,10 @@ window.APL_CATALOG = [
                 "while [ $(($(date +%s) - start)) -lt 12 ]; do " +
                 "for k in memory/appfw/current_fullscreen_appid memory/appfw/current_appid; do " +
                 "app=$(vconftool get $k 2>/dev/null); " +
-                "case \"$app\" in ''|*Error*|*error*|*APLMusalla*) ;; *) " +
+                "case \"$app\" in ''|*Error*|*error*|*Abrar*) ;; *) " +
                 "printf '%s\\n' \"$app\" > /tmp/apl-captured-app; " +
                 "/usr/bin/app_launcher -k \"$app\" >/dev/null 2>&1; " +
-                "/usr/bin/app_launcher -s APLMusalla.Home >/dev/null 2>&1; " +
+                "/usr/bin/app_launcher -s Abrar.Home >/dev/null 2>&1; " +
                 "exit 0 ;; esac; done; " +
                 "usleep 80000 2>/dev/null || sleep 0.1 2>/dev/null || sleep 1; " +
                 "done) >/dev/null 2>&1 &";
@@ -10401,7 +10401,7 @@ window.APL_CATALOG = [
                 tvExec("cat /tmp/apl-captured-app 2>/dev/null").then(function (res) {
                     if (done) return;
                     var app = (res && res.output && res.output.trim()) || "";
-                    if (app && app.indexOf("Error") === -1 && app.indexOf("APLMusalla") === -1 && app.indexOf("APLauncher") === -1) {
+                    if (app && app.indexOf("Error") === -1 && app.indexOf("Abrar") === -1 && app.indexOf("APLauncher") === -1) {
                         var code = "226";
                         var name = "OTT Button";
                         if (app.indexOf("3201512006785") !== -1 || app.indexOf("shahid") !== -1) {
@@ -12498,769 +12498,35 @@ window.APL_CATALOG = [
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/home-wallpapers.js"]=1;
-/* === js/bg-daemon.js === */
-window.APL_BG_DAEMON = "#!/bin/sh\n# ============================================================\n# APL Vetro Background Audio & Alert Supervisor Daemon (v4.18)\n#   - Runs independently of the launcher UI through Vetro's root agent.\n#   - Keeps the alert schedule and a detached root keeper alive across apps,\n#     YouTube, Samsung TV+, IPTV and HDMI inputs.\n#   - Uses PulseAudio's standard event role for Quran radio and alerts, then\n#     re-binds them after every external foreground-app/source transition.\n#   - Records compact, on-device diagnostics at each foreground audio handoff.\n# ============================================================\n\nDAEMON_VER=\"4.23\"\ntrap '' HUP 2>/dev/null || true\n\nexport PATH=\"/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:$PATH\"\n\n# v4.18: routes 0/1 carry no stream-properties on purpose: the tags reach the player through the\n# PULSE_PROP environment (exported by try_url_pipelines around every route), which libpulse applies\n# without any GstStructure parsing of a space-bearing value.\n# v4.18: this TV's OpenMAX audio decoder dies on Shoutcast MP3 streams (\"GStreamer\n# encountered a general stream error\" from omxaudiodec0, verified on the owner's TV\n# 2026-12-03). playbin picks decoders by feature rank, so demote omxaudiodec to 0 and\n# let the software MP3 decoder (avdec/mpg123/mad, whatever the build ships) take over.\nGST_PLUGIN_FEATURE_RANK=\"omxaudiodec:0${GST_PLUGIN_FEATURE_RANK:+,$GST_PLUGIN_FEATURE_RANK}\"\nexport GST_PLUGIN_FEATURE_RANK\n\n# Tizen 6.5 User Execution Prevention refuses an unsigned shell file when it is\n# passed to bash as a pathname, even after Vetro has written it as root. The\n# daemon is deliberately loaded from its readable source through standard input\n# to the signed system shell instead. Never execute $APL_DAEMON_SOURCE directly.\nDAEMON_SOURCE=\"${APL_DAEMON_SOURCE:-/opt/usr/home/owner/APL/bg-daemon.sh}\"\nexport APL_DAEMON_SOURCE=\"$DAEMON_SOURCE\"\n# v4.7: a file cannot carry a valid hash of itself (the old embedded SHA-256 never matched and blocked every\n# spawn). Integrity is enforced OUTSIDE this file: the bridge/launcher refuse to pipe it unless it is a non-symlink\n# owned by root ([ -O ], root is the effective uid).\n# v4.16: that ownership rule is now re-checked here before every re-spawn, not just claimed in this comment\n# (cgn-17 #3: the old check only looked at symlink/readable/regular, so a file that became writable by another\n# account after the bridge validated it would still be piped into a root shell). The check runs only when this\n# shell is root, which is the case the rule is about; a group/other-writable file is always rejected.\nverify_daemon_source() {\n    if [ -L \"$APL_DAEMON_SOURCE\" ] || [ ! -r \"$APL_DAEMON_SOURCE\" ] || [ ! -f \"$APL_DAEMON_SOURCE\" ]; then\n        type log_msg >/dev/null 2>&1 && log_msg \"daemon source rejected (symlink, unreadable or missing): $APL_DAEMON_SOURCE\"\n        return 1\n    fi\n    # POSIX sh only: dash/ash have no test -g/-o/-O, so read the permission bits from ls instead.\n    src_bits=$(ls -l \"$APL_DAEMON_SOURCE\" 2>/dev/null | cut -c5-10)\n    case \"$src_bits\" in\n        *w*) type log_msg >/dev/null 2>&1 && log_msg \"daemon source rejected (writable by group or other): $APL_DAEMON_SOURCE $(ls -l \"$APL_DAEMON_SOURCE\" 2>/dev/null | cut -c1-10)\"\n             return 1 ;;\n    esac\n    if [ \"$(id -u 2>/dev/null)\" = \"0\" ]; then\n        src_uid=$(stat -c '%u' \"$APL_DAEMON_SOURCE\" 2>/dev/null || echo \"\")\n        if [ -n \"$src_uid\" ] && [ \"$src_uid\" != \"0\" ]; then\n            type log_msg >/dev/null 2>&1 && log_msg \"daemon source rejected (not owned by root): $APL_DAEMON_SOURCE uid=$src_uid\"\n            return 1\n        fi\n    fi\n    return 0\n}\n\n# Radio URLs reach \"sh -c\" as root: allow only a plain http(s) URL without quotes, spaces, backticks, $ or backslashes.\nvalid_url() {\n    case \"$1\" in http://?*|https://?*) ;; *) return 1 ;; esac\n    case \"$1\" in *[!A-Za-z0-9._~:/?#@%+=,\\&-]*) return 1 ;; esac\n    return 0\n}\n\ndaemon_pipe() {\n    verify_daemon_source || return 1\n    cat \"$APL_DAEMON_SOURCE\" | APL_DAEMON_SOURCE=\"$APL_DAEMON_SOURCE\" sh -s -- \"$@\"\n}\n\ndaemon_spawn() {\n    verify_daemon_source || return 1\n    # A POSIX shell function cannot be passed to setsid/nohup. Start a clean\n    # signed /bin/sh, then feed it this same daemon source on stdin.\n    if command -v setsid >/dev/null 2>&1; then\n        setsid sh -c 'cat \"$APL_DAEMON_SOURCE\" | APL_DAEMON_SOURCE=\"$APL_DAEMON_SOURCE\" sh -s -- \"$@\"' apl-daemon \"$@\" </dev/null >>\"$LOGFILE\" 2>&1 3>&- 4>&- 5>&- &\n    else\n        nohup sh -c 'cat \"$APL_DAEMON_SOURCE\" | APL_DAEMON_SOURCE=\"$APL_DAEMON_SOURCE\" sh -s -- \"$@\"' apl-daemon \"$@\" </dev/null >>\"$LOGFILE\" 2>&1 3>&- 4>&- 5>&- &\n    fi\n}\n\n# IMPORTANT FOR HDMI and external video apps:\n#   1) Do NOT pin PULSE_SERVER globally. Foreground apps can replace the TV's\n#      audio session; each GStreamer pipeline selects a freshly validated socket.\n#   2) \"notification\" is not a standard PulseAudio media.role. Use the standard\n#      event role for our alert-style stream, so the system policy can classify it\n#      instead of silently treating it as ordinary background media.\nunset PULSE_SERVER PULSE_RUNTIME_PATH 2>/dev/null || true\nexport PULSE_PROP=\"media.role=event application.name=APL_Launcher application.id=APLMusalla.Home\"\n\nsetup_tls_env() {\n    if [ -z \"$XDG_RUNTIME_DIR\" ] && [ -d /run ]; then\n        export XDG_RUNTIME_DIR=/run\n    fi\n    for cert in /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt /etc/ssl/cert.pem /etc/pki/tls/cert.pem; do\n        if [ -f \"$cert\" ]; then\n            export SSL_CERT_FILE=\"$cert\"\n            export CURL_CA_BUNDLE=\"$cert\"\n            export GTLS_SYSTEM_CA_FILE=\"$cert\"\n            break\n        fi\n    done\n}\nsetup_tls_env\n\n# Tizen builds put their Pulse socket in different per-user directories. Check the\n# known locations first, then make one cheap fallback scan. This is only called by\n# the detached supervisor / alert worker, never by the visible launcher UI.\npulse_socket_usable() {\n    pdir=\"$1\"\n    [ -n \"$pdir\" ] && [ -S \"$pdir/native\" ] || return 1\n    # A socket pathname may survive an app/source transition while its server\n    # does not. When pactl is available, accept only the live session it can\n    # actually query. Builds without pactl still let GStreamer test the socket.\n    if command -v pactl >/dev/null 2>&1; then\n        PULSE_RUNTIME_PATH=\"$pdir\" PULSE_SERVER=\"unix:$pdir/native\" pactl info >/dev/null 2>&1 || return 1\n    fi\n    return 0\n}\n\n# Tizen builds put their live Pulse socket in different per-user directories.\n# Revalidate it on each route repair: YouTube and HDMI can recreate the session.\nfind_pulse_dir() {\n    if [ -n \"${APL_PULSE_DIR:-}\" ] && pulse_socket_usable \"$APL_PULSE_DIR\"; then\n        echo \"$APL_PULSE_DIR\"\n        return 0\n    fi\n    for pdir in /run/user/*/pulse /var/run/user/*/pulse /run/pulse /var/run/pulse /tmp/pulse-* /home/*/.config/pulse; do\n        if pulse_socket_usable \"$pdir\"; then\n            APL_PULSE_DIR=\"$pdir\"\n            echo \"$pdir\" > \"$RUNDIR/pulse.dir\" 2>/dev/null\n            echo \"$pdir\"\n            return 0\n        fi\n    done\n    for sock in $(find /run /var/run /tmp -type s -path '*/pulse*/native' 2>/dev/null | head -n 12); do\n        pdir=${sock%/native}\n        if pulse_socket_usable \"$pdir\"; then\n            APL_PULSE_DIR=\"$pdir\"\n            echo \"$pdir\" > \"$RUNDIR/pulse.dir\" 2>/dev/null\n            echo \"$pdir\"\n            return 0\n        fi\n    done\n    APL_PULSE_DIR=\"\"\n    rm -f \"$RUNDIR/pulse.dir\" 2>/dev/null\n    return 1\n}\n\n# v4.13: the alert must start fast. The full search above runs \"pactl info\" against every candidate folder and\n# can wait on a dead socket; this one trusts the folder that worked last time (its socket must still exist).\n# If playing through it fails, the slower full search is used by the fallback routes.\nfind_pulse_dir_fast() {\n    fp=$(cat \"$RUNDIR/pulse.dir\" 2>/dev/null)\n    if [ -n \"$fp\" ] && [ -S \"$fp/native\" ]; then echo \"$fp\"; return 0; fi\n    find_pulse_dir\n}\n\n# v4.13: a pactl that waits on a dead Pulse socket must not freeze the alert (old busybox: \"timeout -t N\").\nPTMO=\"\"\npick_timeout() {\n    if command -v timeout >/dev/null 2>&1; then\n        if timeout 1 true >/dev/null 2>&1; then PTMO=\"timeout 5\"; elif timeout -t 1 true >/dev/null 2>&1; then PTMO=\"timeout -t 5\"; fi\n    fi\n}\n\n# Keep our APL-owned event stream audible when a foreground app or HDMI transition\n# changes the active sink. The APL name/role is set on every alert pipeline below,\n# so this never changes the foreground app's own stream.\nrepair_pulse_streams() {\n    command -v pactl >/dev/null 2>&1 || return 0\n    pdir=$(find_pulse_dir) || return 0\n    (\n        export PULSE_RUNTIME_PATH=\"$pdir\"\n        export PULSE_SERVER=\"unix:$pdir/native\"\n        sink=$(pactl get-default-sink 2>/dev/null)\n        [ -n \"$sink\" ] || sink=$(pactl info 2>/dev/null | awk -F': ' '/Default Sink:/{print $2; exit}')\n        pactl list sink-inputs 2>/dev/null | awk '\n            /^Sink Input #/ { sub(/#/, \"\", $3); id=$3; ours=0 }\n            /media.name = \"APL|application.name = \"APL Launcher\"|application.id = \"APLMusalla.Home\"|APL-Alert|APL Alert/ { ours=1 }\n            /^$/ { if (id != \"\" && ours) print id; id=\"\" }\n            END { if (id != \"\" && ours) print id }\n        ' | while read -r sid; do\n            [ -n \"$sid\" ] || continue\n            pactl set-sink-input-mute \"$sid\" 0 >/dev/null 2>&1\n            pactl set-sink-input-volume \"$sid\" 100% >/dev/null 2>&1\n            [ -n \"$sink\" ] && pactl move-sink-input \"$sid\" \"$sink\" >/dev/null 2>&1 || true\n        done\n    ) >/dev/null 2>&1 || true\n}\n\nunmute_pulse_streams() { repair_pulse_streams; }\n\n# A compact view of only APL's Pulse stream. This deliberately does not dump the\n# foreground app's media properties: the report is for routing state, not content.\npulse_stream_summary() {\n    command -v pactl >/dev/null 2>&1 || { echo \"PULSE_STREAM=pactl-missing\"; return 0; }\n    pdir=$(find_pulse_dir 2>/dev/null || echo \"\")\n    [ -n \"$pdir\" ] || { echo \"PULSE_STREAM=server-unavailable\"; return 0; }\n    PULSE_RUNTIME_PATH=\"$pdir\" PULSE_SERVER=\"unix:$pdir/native\" pactl list sink-inputs 2>/dev/null | awk '\n        /^Sink Input #/ { emit(); id=$3; sub(/#/, \"\", id); sink=\"?\"; cork=\"?\"; mute=\"?\"; role=\"?\"; name=\"?\"; app=\"?\"; ours=0; seen=1 }\n        /^[[:space:]]*Sink:/ { sink=$2 }\n        /^[[:space:]]*Corked:/ { cork=$2 }\n        /^[[:space:]]*Mute:/ { mute=$2 }\n        /media.role =/ { role=$0; sub(/^.*media.role = \"/, \"\", role); sub(/\".*$/, \"\", role) }\n        /media.name = \"APL|application.name = \"APL Launcher\"|application.id = \"APLMusalla.Home\"/ { ours=1 }\n        /media.name =/ { name=$0; sub(/^.*media.name = \"/, \"\", name); sub(/\".*$/, \"\", name) }\n        /application.name =/ { app=$0; sub(/^.*application.name = \"/, \"\", app); sub(/\".*$/, \"\", app) }\n        /^$/ { emit(); seen=0 }\n        function emit() { if (seen && ours) { printf(\"APL_STREAM id=%s sink=%s corked=%s mute=%s role=%s name=%s app=%s\\n\", id, sink, cork, mute, role, name, app); found=1 } }\n        END { emit(); if (!found) print \"APL_STREAM=none\" }\n    '\n}\n\n# Pulse's full sink-input listing is expensive on several TV firmwares. The\n# detached keeper, supervisor and bridge can all ask for a tick, so coalesce\n# background maintenance without delaying an explicit source/alert repair.\nrepair_pulse_if_due() {\n    now=$(date +%s 2>/dev/null || echo 0)\n    prev=$(cat \"$ROUTECHECK\" 2>/dev/null)\n    case \"$now\" in ''|*[!0-9]*) now=0 ;; esac\n    case \"$prev\" in ''|*[!0-9]*) prev=0 ;; esac\n    if [ \"$now\" -gt 0 ] && [ \"$prev\" -gt 0 ] && [ $((now - prev)) -lt 25 ]; then\n        return 0\n    fi\n    [ \"$now\" -gt 0 ] && echo \"$now\" > \"$ROUTECHECK\" 2>/dev/null\n    repair_pulse_streams\n}\n\n# Persistent state directory (survives /tmp cleanups and reboots)\nDATADIR=\"/opt/usr/home/owner/APL/bg\"\nif ! mkdir -p \"$DATADIR\" 2>/dev/null; then\n    DATADIR=\"/tmp/apl-bg-data\"\n    mkdir -p \"$DATADIR\" 2>/dev/null\nfi\nmkdir -p \"$DATADIR/sounds/prayer\" 2>/dev/null\n# Keep the state folder to its owner. Every reader and writer goes through the root bridge (tvExec) or this\n# daemon, both root, so this changes nothing for the launcher; it stops other apps on the TV from reading the\n# prayer schedule, the alert config and the fired-alert log. Non-fatal: a chmod failure must never stop the daemon.\nchmod 700 \"$DATADIR\" 2>/dev/null\n\n# Secure runtime directory\nRUNDIR=\"\"\nif [ -d /run ]; then\n    mkdir -p /run/apl-bg 2>/dev/null\n    chmod 755 /run/apl-bg 2>/dev/null\n    if [ ! -L /run/apl-bg ] && [ -d /run/apl-bg ]; then\n        RUNDIR=\"/run/apl-bg\"\n    fi\nfi\nif [ -z \"$RUNDIR\" ]; then\n    mkdir -p /tmp/apl-bg 2>/dev/null\n    chmod 755 /tmp/apl-bg 2>/dev/null\n    if [ ! -L /tmp/apl-bg ] && [ -d /tmp/apl-bg ]; then\n        RUNDIR=\"/tmp/apl-bg\"\n    fi\nfi\n\nPIDFILE=\"$RUNDIR/audio.pid\"\n# the address actually playing right now (can be a fallback mirror); URLFILE\n# always keeps the user's chosen station so every start tries it first\nPLAYURLFILE=\"$RUNDIR/radio.playurl\"\nURLFILE=\"$DATADIR/radio.url\"\nWANTFILE=\"$DATADIR/radio.want\"\nPAUSEFILE=\"$DATADIR/radio.paused\"\nSUPFILE=\"$RUNDIR/audio.sup\"\nLOCKDIR=\"$RUNDIR/audio.lock\"\nLOGFILE=\"$RUNDIR/audio.log\"\nPIPEFILE=\"$DATADIR/radio.pipe\"\n# v4.22: per-address route memory (survives kill_player, which drops PIPEFILE) and the\n# per-boot list of routes that already failed for an address (skipped on later sweeps).\nROUTECACHEFILE=\"$DATADIR/radio.routecache\"\nBADROUTES=\"$RUNDIR/radio.badroutes\"\nROUTECHECK=\"$DATADIR/pulse-repair-at\"\nRETRYFILE=\"$RUNDIR/audio.retry\"\nSPAWNLOCK=\"$RUNDIR/spawn.lock\"\nRETRYAT=\"$RUNDIR/audio.retry.at\"\nBACKOFFLOG=\"$RUNDIR/audio.backoff.logged\"\nBYTESFILE=\"$RUNDIR/audio.bytes\"\nSTALLFILE=\"$RUNDIR/audio.stall\"\nHDMIFILE=\"$RUNDIR/audio.in_hdmi\"\nHDMINUDGE=\"$RUNDIR/audio.hdmi_nudge\"\nYIELDFILE=\"$RUNDIR/audio.yielded\"\nFOREGROUNDFILE=\"$DATADIR/foreground-app\"\n\nALERTLOCK=\"$RUNDIR/alert.lock\"\nALERTPID=\"$RUNDIR/alert.pid\"\nALERTPLAYPID=\"$RUNDIR/alert.play.pid\"\nKEEPERPID=\"$DATADIR/alert-keeper.pid\"\nKEEPERLOCK=\"$RUNDIR/alert-keeper.lock\"\nKEEPERBEAT=\"$DATADIR/alert-keeper.beat\"\nPRAYERSCHED=\"$DATADIR/prayer-schedule.tsv\"\nTASKSCHED=\"$DATADIR/task-schedule.tsv\"\nALERTCFG=\"$DATADIR/alert-config.env\"\nFIREDFILE=\"$DATADIR/alerts-fired.log\"\nLASTPRAYER=\"$DATADIR/last-prayer-fired\"\nLASTTASK=\"$DATADIR/last-task-fired\"\nWGTDIRCACHE=\"$DATADIR/wgt-root\"\nREMAPTABLE=\"$DATADIR/remap-table.tsv\"\nREMAPLOCK=\"$RUNDIR/remap.lock\"\nREMAPPID=\"$DATADIR/remap-watcher.pid\"\n\nGUARDPID=\"$DATADIR/guard.pid\"\nGUARDLOCK=\"$RUNDIR/guard.lock\"\nGUARDBEAT=\"$DATADIR/guard.beat\"\nGUARDSTATE=\"$DATADIR/guard-events.log\"\nGUARDOFF=\"$DATADIR/guard.disabled\"\nGUARDUNITDIR=\"${APL_GUARD_UNITDIR:-/opt/usr/home/owner/.config/systemd/user}\"\nGUARDUNIT=\"$GUARDUNITDIR/apl-guard.service\"\nGUARDWATCH=\"/opt/usr/home/owner/APL/apl-guard-watch.sh\"\nAIRPLAYOFF=\"$DATADIR/airplay-off.enabled\"\n# Set only when OUR pkgcmd -D succeeded: uninstall and status key the restore to it,\n# so we never re-activate an AirPlay that Samsung or the owner disabled for another reason.\nAIRPLAYWEDIS=\"$DATADIR/airplay.we-disabled\"\n\nFALLBACK_URLS=\"https://radio.xecod.com/station/quran-cairo https://backup.qurango.net/radio/tarateel\"\nPIPELINE_TOTAL=6\n# A late wake after a heavy HDMI/app transition still gets a chance to play.\nALERT_GRACE=600\n\n# Root-side guard shells (keeper, supervisor, remap watcher, alert worker, the\n# persistence guard) are tiny sleep loops: protecting them from the OOM killer\n# costs the TV almost nothing and stops a memory cleanup from silencing alerts.\n# GStreamer/player children must NOT inherit the protection: on a memory-\n# constrained TV a protected player makes WebRuntime (the visible launcher) the\n# process that gets reclaimed instead. Every player spawn resets its own score.\nprotect_oom() { echo -1000 > /proc/self/oom_score_adj 2>/dev/null || true; }\nOOM_RESET='echo 0 > /proc/self/oom_score_adj 2>/dev/null; '\n# Direct player spawns (no sh -c wrapper): reset the inherited -1000 in a subshell\n# that then execs the player, so the protected worker's score stays its own.\noom_child() { echo 0 > /proc/self/oom_score_adj 2>/dev/null; exec \"$@\"; }\n\nlog_msg() {\n    if [ -f \"$LOGFILE\" ]; then\n        sz=$(wc -c < \"$LOGFILE\" 2>/dev/null || echo 0)\n        case \"$sz\" in ''|*[!0-9]*) sz=0 ;; esac\n        if [ \"$sz\" -gt 32768 ]; then\n            tail -n 80 \"$LOGFILE\" > \"$LOGFILE.tmp\" 2>/dev/null && mv \"$LOGFILE.tmp\" \"$LOGFILE\" 2>/dev/null\n        fi\n    fi\n    printf '%s %s\\n' \"$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null || echo '--')\" \"$1\" >> \"$LOGFILE\" 2>/dev/null\n}\n\nalive() {\n    [ -n \"$1\" ] && kill -0 \"$1\" 2>/dev/null\n}\n\nrunning_pid() {\n    if [ -f \"$PIDFILE\" ]; then\n        pid=$(cat \"$PIDFILE\" 2>/dev/null)\n        if alive \"$pid\"; then\n            echo \"$pid\"\n            return 0\n        fi\n    fi\n    return 1\n}\n\nplayer_bin() {\n    if command -v gst-launch-1.0 >/dev/null 2>&1; then echo \"gst-launch-1.0\"; return 0; fi\n    if command -v gst-launch >/dev/null 2>&1; then echo \"gst-launch\"; return 0; fi\n    echo \"\"\n    return 1\n}\n\nhas_curl() {\n    command -v curl >/dev/null 2>&1\n}\n\nwanted() { [ -f \"$WANTFILE\" ]; }\npaused() { [ -f \"$PAUSEFILE\" ]; }\n\nis_hdmi_fg() {\n    fg=\"\"\n    if [ \"${FGSNAP_SET:-0}\" = \"1\" ]; then\n        fg=\"$FGSNAP\"\n    elif command -v vconftool >/dev/null 2>&1; then\n        fg=$(vconftool get memory/appfw/current_fullscreen_appid 2>/dev/null)\n    fi\n    case \"$fg\" in\n        *tv-viewer*|*tvviewer*|*live-tv*|*live_tv*|*source*) return 0 ;;\n    esac\n    return 1\n}\n\nload_alert_cfg() {\n    PRAYER_ALERTS=1\n    TASK_ALERTS=1\n    PAUSE_RADIO=1\n    ALERT_VOL=\"0.92\"\n    if [ -f \"$ALERTCFG\" ]; then\n        while IFS='=' read -r k v; do\n            case \"$k\" in\n                PRAYER_ALERTS) PRAYER_ALERTS=\"$v\" ;;\n                TASK_ALERTS)   TASK_ALERTS=\"$v\" ;;\n                PAUSE_RADIO)   PAUSE_RADIO=\"$v\" ;;\n                ALERT_VOL)     ALERT_VOL=\"$v\" ;;\n            esac\n        done < \"$ALERTCFG\"\n    fi\n}\n\n# Uninstall cleanup: once the app is gone its root loops must not keep running forever. Conservative on purpose:\n# it needs BOTH the deposited daemon source and the cached package folder to be missing, six checks in a row, so a\n# transient read failure can never stop a real alert. Any sign of life resets the counter.\nGONEFILE=\"$DATADIR/app-gone.count\"\napp_uninstalled() {\n    if [ -f \"$APL_DAEMON_SOURCE\" ]; then rm -f \"$GONEFILE\" 2>/dev/null; return 1; fi\n    wr=$(cat \"$WGTDIRCACHE\" 2>/dev/null)\n    if [ -n \"$wr\" ] && [ -d \"$wr\" ]; then rm -f \"$GONEFILE\" 2>/dev/null; return 1; fi\n    # v4.17: the first miss is stored as a time and the loop stops only after 30 minutes of continuous\n    # absence. The old rule (6 misses in a row) is ~1 minute for the 10 s supervisor, which is shorter than\n    # an app update on a slow TV: the keeper and supervisor stopped during the update and never came back.\n    now=$(date +%s 2>/dev/null)\n    case \"$now\" in ''|*[!0-9]*) return 1 ;; esac\n    first=$(cat \"$GONEFILE\" 2>/dev/null)\n    case \"$first\" in ''|*[!0-9]*) first=0 ;; esac\n    if [ \"$first\" -lt 1000000000 ] || [ \"$first\" -gt \"$now\" ]; then\n        echo \"$now\" > \"$GONEFILE\" 2>/dev/null\n        return 1\n    fi\n    if [ $((now - first)) -ge 1800 ]; then\n        log_msg \"the app is gone (daemon source and package folder both missing for 30 min): stopping this loop\"\n        return 0\n    fi\n    return 1\n}\n\nsupervise_needed() {\n    app_uninstalled && return 1\n    [ -s \"$REMAPTABLE\" ] && return 0\n    if wanted || paused; then return 0; fi\n    load_alert_cfg\n    if [ \"$PRAYER_ALERTS\" = \"1\" ] && [ -s \"$PRAYERSCHED\" ]; then return 0; fi\n    if [ \"$TASK_ALERTS\" = \"1\" ] && [ -s \"$TASKSCHED\" ]; then return 0; fi\n    return 1\n}\n\n# Unlike the old supervisor, this keeper stays alive while either class of alert\n# is enabled even if a schedule was briefly empty during a refresh. It is a root\n# process, detached from the WGT WebView, so suspension behind another app cannot\n# stop the alert clock. The bridge heartbeat can also recreate it if firmware\n# reclaims a background process.\nkeeper_needed() {\n    app_uninstalled && return 1\n    [ -s \"$REMAPTABLE\" ] && return 0\n    if wanted || paused; then return 0; fi\n    load_alert_cfg\n    [ \"$PRAYER_ALERTS\" = \"1\" ] || [ \"$TASK_ALERTS\" = \"1\" ]\n}\n\nremap_loop() {\n    protect_oom\n    echo $$ > \"$REMAPPID\"\n    log_msg \"remap supervisor started pid=$$\"\n    last_fg=\"\"\n    while [ -s \"$REMAPTABLE\" ] && ! app_uninstalled; do\n        fg=$(vconftool get memory/appfw/current_fullscreen_appid 2>/dev/null)\n        case \"$fg\" in\n            ''|*Error*|*error*)\n                fg=$(vconftool get memory/appfw/foreground_appid 2>/dev/null)\n                ;;\n        esac\n        case \"$fg\" in\n            ''|*Error*|*error*) ;;\n            \"$last_fg\") ;;\n            *APLMusalla*|*APLauncher*)\n                last_fg=\"$fg\"\n                ;;\n            *)\n                last_fg=\"$fg\"\n                target=$(awk -v app=\"$fg\" '\n                    $1 != \"\" && $2 != \"\" {\n                        if (index(app, $1) > 0 || index($1, app) > 0) {\n                            print $2;\n                            exit;\n                        }\n                    }\n                ' \"$REMAPTABLE\" 2>/dev/null)\n                if [ -n \"$target\" ] && [ \"$target\" != \"none\" ] && [ \"$target\" != \"$fg\" ]; then\n                    log_msg \"remap intercepted $fg -> launching $target\"\n                    pkg=$(awk -v app=\"$fg\" '$1 != \"\" && (index(app, $1) > 0 || index($1, app) > 0) { print $1; exit }' \"$REMAPTABLE\" 2>/dev/null)\n                    [ -n \"$pkg\" ] && ( oom_child /usr/bin/app_launcher -k \"$pkg\" ) >/dev/null 2>&1 || true\n                    ( oom_child /usr/bin/app_launcher -s \"$target\" ) >/dev/null 2>&1 || true\n                    sleep 1\n                    last_fg=\"\"\n                fi\n                ;;\n        esac\n        busybox usleep 300000 2>/dev/null || usleep 300000 2>/dev/null || sleep 0.3 2>/dev/null || sleep 1\n    done\n    rm -f \"$REMAPPID\"\n    rmdir \"$REMAPLOCK\" 2>/dev/null || true\n    log_msg \"remap supervisor stopped (no rules)\"\n    exit 0\n}\n\nstart_remap_watcher() {\n    [ -s \"$REMAPTABLE\" ] || return 0\n    rp=$(cat \"$REMAPPID\" 2>/dev/null)\n    if [ -n \"$rp\" ] && alive \"$rp\"; then return 0; fi\n    rm -rf \"$REMAPLOCK\" 2>/dev/null\n    daemon_spawn _remap_watcher\n    rp=$!\n    echo \"$rp\" > \"$REMAPPID\" 2>/dev/null || true\n    return 0\n}\n\nkeeper_alive() {\n    kp=$(cat \"$KEEPERPID\" 2>/dev/null)\n    alive \"$kp\"\n}\n\n# A child that already exited is a zombie until this shell reaps it: kill -0 still\n# succeeds on it, so aliveness alone cannot see an instantly-dead route.\nproc_gone() {\n    [ -n \"$1\" ] || return 0\n    kill -0 \"$1\" 2>/dev/null || return 0\n    gline=$(cat \"/proc/$1/stat\" 2>/dev/null) || return 0\n    gafter=${gline#*)}\n    set -- $gafter\n    [ \"$1\" = \"Z\" ]\n}\n\ngroup_has_player() {\n    grp=\"$1\"\n    [ -n \"$grp\" ] || return 1\n    for st in /proc/[0-9]*/stat; do\n        [ -r \"$st\" ] || continue\n        line=$(cat \"$st\" 2>/dev/null) || continue\n        after=${line#*)}\n        set -- $after\n        pgrp=\"$3\"\n        if [ \"$pgrp\" = \"$grp\" ]; then\n            case \"$line\" in\n                *gst-launch*|*ffplay*|*ffmpeg*|*mpg123*|*paplay*|*aplay*)\n                    return 0\n                    ;;\n            esac\n        fi\n    done\n    alive \"$grp\"\n}\n\ngroup_bytes() {\n    grp=\"$1\"\n    total=0\n    has_io=0\n    for st in /proc/[0-9]*/stat; do\n        [ -r \"$st\" ] || continue\n        line=$(cat \"$st\" 2>/dev/null) || continue\n        p=${st#/proc/}\n        p=${p%/stat}\n        after=${line#*)}\n        set -- $after\n        if [ \"$3\" = \"$grp\" ] && [ -r \"/proc/$p/io\" ]; then\n            has_io=1\n            rb=$(awk '/^rchar:/{print $2}' \"/proc/$p/io\" 2>/dev/null)\n            case \"$rb\" in ''|*[!0-9]*) rb=0 ;; esac\n            total=$((total + rb))\n        fi\n    done\n    if [ \"$has_io\" = \"0\" ]; then\n        echo \"-1\"\n    else\n        echo \"$total\"\n    fi\n}\n\nkill_group() {\n    pid=\"$1\"\n    if [ -n \"$pid\" ]; then\n        kill -TERM \"-$pid\" 2>/dev/null || kill -TERM -- \"-$pid\" 2>/dev/null || kill -TERM \"$pid\" 2>/dev/null\n        i=0\n        while alive \"$pid\" && [ $i -lt 5 ]; do sleep 1; i=$((i + 1)); done\n        if alive \"$pid\"; then\n            kill -KILL \"-$pid\" 2>/dev/null || kill -KILL -- \"-$pid\" 2>/dev/null || kill -KILL \"$pid\" 2>/dev/null\n            sleep 1\n        fi\n    fi\n}\n\nkill_player() {\n    pid=$(running_pid)\n    [ -n \"$pid\" ] && kill_group \"$pid\"\n    pkill -9 -f 'gst-launch.*(radio|quran|station)' 2>/dev/null || true\n    pkill -9 -f 'pacat.*APL' 2>/dev/null || true\n    pkill -9 -f 'curl.*(quran-cairo|radiojar)' 2>/dev/null || true\n    rm -f \"$PIDFILE\" \"$BYTESFILE\" \"$STALLFILE\" \"$PIPEFILE\" \"$PLAYURLFILE\"\n}\n\nadvance_pipeline() {\n    n=\"$1\"; total=\"$2\"\n    case \"$n\" in ''|*[!0-9]*) n=0 ;; esac\n    case \"$total\" in ''|*[!0-9]*|0) total=1 ;; esac\n    echo $(( (n + 1) % total )) > \"$PIPEFILE\" 2>/dev/null\n}\n\n# ---------------------------------------------------------------- radio pipelines (Pulse only; strictly no ALSA hijacking)\n\n# v4.18: this TV's Pulse server defaults to u8 mono, so a pipeline that lets pulsesink\n# negotiate freely lands on 8-bit mono (owner's probe: sink input \"u8 1ch 44100Hz\",\n# 2026-12-03) - that was the audible \"bad quality\". Pin every Pulse route to 16-bit\n# stereo 44.1k; the server remixes down for the hardware if it must.\nPULSECAPS='audio/x-raw,format=S16LE,rate=44100,channels=2'\n\n# v4.18: playbin auto-plugs this TV's OpenMAX audio decoder, which dies on Shoutcast\n# MP3 (\"general stream error\" from omxaudiodec0, owner's probe 2026-12-03) and the\n# feature-rank demotion did not move it. The first two routes name a SOFTWARE decoder\n# explicitly - whichever the build actually ships, probed once and cached on disk.\npick_decoder() {\n    kind=\"$1\"\n    dfile=\"$RUNDIR/dec.$kind\"\n    if [ -f \"$dfile\" ]; then\n        d=$(cat \"$dfile\" 2>/dev/null)\n        if [ \"$d\" = \"none\" ]; then rm -f \"$dfile\" 2>/dev/null\n        elif [ -n \"$d\" ]; then echo \"$d\"; return 0; fi\n    fi\n    ibin=$(command -v gst-inspect-1.0 2>/dev/null || command -v gst-inspect 2>/dev/null)\n    if [ -n \"$ibin\" ]; then\n        if [ \"$kind\" = \"aac\" ]; then list=\"faad avdec_aac\"; else list=\"mpg123audiodec avdec_mp3 mad flump3dec\"; fi\n        for d in $list; do\n            if \"$ibin\" \"$d\" >/dev/null 2>&1; then\n                echo \"$d\" > \"$dfile\" 2>/dev/null\n                echo \"$d\"\n                return 0\n            fi\n        done\n    fi\n    # not cached: gst-inspect may be missing now and found later\n    return 1\n}\n\npipe_cmd() {\n    bin=\"$1\"; url=\"$2\"; nth=\"$3\"\n    pdir=$(find_pulse_dir 2>/dev/null || echo \"\")\n    penv=\"\"\n    if [ -n \"$pdir\" ]; then\n        penv=\"PULSE_RUNTIME_PATH='$pdir' PULSE_SERVER='unix:$pdir/native' PULSE_PROP='media.role=event application.name=APL_Launcher application.id=APLMusalla.Home'\"\n    fi\n    case \"$nth\" in\n        0) dec=$(pick_decoder mp3) || { echo \"\"; return 0; }\n           echo \"$penv $bin -q souphttpsrc location='$url' ! mpegaudioparse ! $dec ! audioconvert ! audioresample quality=8 ! $PULSECAPS ! pulsesink\" ;;\n        1) dec=$(pick_decoder aac) || { echo \"\"; return 0; }\n           echo \"$penv $bin -q souphttpsrc location='$url' ! aacparse ! $dec ! audioconvert ! audioresample quality=8 ! $PULSECAPS ! pulsesink\" ;;\n        2) echo \"$penv $bin -q playbin uri='$url' audio-sink='audioconvert ! audioresample quality=8 ! $PULSECAPS ! pulsesink'\" ;;\n        # Pulse only on every route (never autoaudiosink: it can pick alsasink and\n        # hijack the card from the alerts). 2/3 differ in resampler quality, 4 is the\n        # unpinned last resort.\n        3) echo \"$penv $bin -q playbin uri='$url' audio-sink='audioconvert ! audioresample ! $PULSECAPS ! pulsesink'\" ;;\n        4) echo \"$penv $bin -q playbin uri='$url' audio-sink='audioconvert ! audioresample ! pulsesink'\" ;;\n        # v4.22: the last resort leaves Pulse. On some TVs the HDMI output never reaches the\n        # Pulse server, so every pulsesink route dies while HDMI is the output. This runs only\n        # after every Pulse route failed, so it cannot take a healthy card from the alerts.\n        5) echo \"$penv $bin -q playbin uri='$url' audio-sink='autoaudiosink'\" ;;\n        *) echo \"\" ;;\n    esac\n}\n\nsnapshot_radio_route() {\n    pdir=$(find_pulse_dir 2>/dev/null || echo \"\")\n    {\n        echo \"AUDIO_SNAPSHOT after-radio-spawn\"\n        echo \"PULSE=${pdir:-none}\"\n        pulse_stream_summary\n    } >> \"$LOGFILE\" 2>/dev/null\n}\n\nroute_fail_reason() {\n    mark=\"$1\"\n    case \"$mark\" in ''|*[!0-9]*) mark=0 ;; esac\n    # the log rotates at 32KB: a marker beyond the current size means a rotated file\n    sz=$(wc -c < \"$LOGFILE\" 2>/dev/null || echo 0)\n    [ \"$sz\" -lt \"$mark\" ] && mark=0\n    t=$(tail -c +$(( mark + 1 )) \"$LOGFILE\" 2>/dev/null)\n    case \"$t\" in\n        *[Tt][Ll][Ss]*|*[Ss][Ss][Ll]*|*certificate*|*gio*) echo \"TLS\" ;;\n        *[Ii][Cc][Yy]*|*icy*) echo \"ICY\" ;;\n        *omx*|*decoder*|*OpenMAX*|*not-negotiated*) echo \"decoder\" ;;\n        *pulse*|*socket*|*Connection\\ refused*) echo \"socket\" ;;\n        *) echo \"unknown\" ;;\n    esac\n}\n\n# v4.22: the route that played an address is remembered per address, so the next start of a\n# station begins on its proven route instead of sweeping from route 0. Addresses carry no\n# spaces (valid_url), so the file is \"address route\" per line.\nroute_cache_get() {\n    cu=\"$1\"\n    [ -f \"$ROUTECACHEFILE\" ] || return 1\n    while read -r ru rn; do\n        if [ \"$ru\" = \"$cu\" ]; then echo \"$rn\"; return 0; fi\n    done < \"$ROUTECACHEFILE\"\n    return 1\n}\nroute_cache_put() {\n    pu=\"$1\"; pn=\"$2\"\n    ctmp=\"$ROUTECACHEFILE.tmp\"\n    grep -vF \"$pu \" \"$ROUTECACHEFILE\" 2>/dev/null > \"$ctmp\"\n    echo \"$pu $pn\" >> \"$ctmp\"\n    mv \"$ctmp\" \"$ROUTECACHEFILE\"\n}\n\n# v4.23: a learned failure expires after two minutes and every mark for an address is\n# dropped when its full sweep fails, so a bad patch of network or a slow start can never\n# lock the radio out until reboot (the supervisor alone used to clear these).\nBAD_ROUTE_TTL=120\nroute_known_bad() {\n    bu=\"$1\"; bn=\"$2\"\n    [ -f \"$BADROUTES\" ] || return 1\n    know=$(date +%s)\n    while read -r bu2 bn2 bt; do\n        [ \"$bu2\" = \"$bu\" ] && [ \"$bn2\" = \"$bn\" ] || continue\n        case \"$bt\" in ''|*[!0-9]*) return 1 ;; esac\n        [ $((know - bt)) -lt $BAD_ROUTE_TTL ] && return 0\n    done < \"$BADROUTES\"\n    return 1\n}\nroute_mark_bad() {\n    echo \"$1 $2 $(date +%s)\" >> \"$BADROUTES\"\n}\nroute_clear_bad() {\n    [ -f \"$BADROUTES\" ] || return 0\n    ctmp=\"$BADROUTES.tmp\"\n    grep -vF \"$1 \" \"$BADROUTES\" 2>/dev/null > \"$ctmp\"\n    mv \"$ctmp\" \"$BADROUTES\"\n}\n\ntry_url_pipelines() {\n    bin=\"$1\"; turl=\"$2\"; start_at=\"$3\"; requrl=\"$4\"\n    # v4.23: the non-Pulse last resort (route 5) is NOT part of the rotation - a wrapped\n    # sweep or a cached route must never try autoaudiosink before the Pulse routes.\n    # A cached route >= 5 wraps to 0, so a learned last resort never pre-empts Pulse.\n    order=\"\"\n    t=0\n    while [ \"$t\" -lt 5 ]; do\n        order=\"$order $(( (start_at + t) % 5 ))\"\n        t=$((t + 1))\n    done\n    order=\"$order 5\"\n    for nth in $order; do\n        # v4.22: a route that recently failed for this address is skipped, so a flaky early\n        # route does not add its seconds to every respawn (v4.23: the mark expires).\n        if route_known_bad \"$turl\" \"$nth\"; then\n            continue\n        fi\n        cmd=$(pipe_cmd \"$bin\" \"$turl\" \"$nth\")\n        if [ -n \"$cmd\" ]; then\n            logmark=$(wc -c < \"$LOGFILE\" 2>/dev/null || echo 0)\n            if command -v setsid >/dev/null 2>&1; then\n                setsid sh -c \"export PULSE_PROP='media.role=event application.name=APL_Launcher application.id=APLMusalla.Home'; $OOM_RESET$cmd\" </dev/null >>\"$LOGFILE\" 2>&1 3>&- 4>&- 5>&- &\n            else\n                nohup sh -c \"export PULSE_PROP='media.role=event application.name=APL_Launcher application.id=APLMusalla.Home'; $OOM_RESET$cmd\" </dev/null >>\"$LOGFILE\" 2>&1 3>&- 4>&- 5>&- &\n            fi\n            newpid=$!\n            echo \"$newpid\" > \"$PIDFILE\"\n            # v4.22: no blind 2s wait. An early death is caught at the next 0.2s poll (a\n            # dead route fails in well under a second, not five), and the first sighting of\n            # our Pulse sink-input declares the route audible (about a second, not 2-5).\n            # The non-Pulse last resort has no sink-input to wait for: 1s alive is enough.\n            psok=0\n            j=0\n            while [ \"$j\" -lt 25 ]; do\n                proc_gone \"$newpid\" && break\n                case \"$j\" in\n                    5|10|15|20|24)\n                        case \"$nth\" in\n                            0|1|2|3|4) radio_pulse_stream_present && psok=1 ;;\n                            *) psok=1 ;;\n                        esac\n                        [ \"$psok\" = \"1\" ] && break\n                        ;;\n                esac\n                busybox usleep 200000 2>/dev/null || usleep 200000 2>/dev/null || sleep 0.2 2>/dev/null || sleep 1\n                j=$((j + 1))\n            done\n            if ! wanted; then\n                kill_group \"$newpid\"\n                rm -f \"$PIDFILE\"\n                return 1\n            fi\n            if [ -n \"$requrl\" ] && [ \"$requrl\" != \"$(cat \"$URLFILE\" 2>/dev/null)\" ]; then\n                log_msg \"station changed during spawn; dropping the old stream\"\n                kill_group \"$newpid\"\n                rm -f \"$PIDFILE\"\n                return 1\n            fi\n            if [ \"$psok\" = \"1\" ] && ! proc_gone \"$newpid\" && group_has_player \"$newpid\"; then\n                unmute_pulse_streams\n                echo \"$nth\" > \"$PIPEFILE\"\n                echo \"$turl\" > \"$PLAYURLFILE\"\n                route_cache_put \"$turl\" \"$nth\"\n                rm -f \"$RETRYFILE\" \"$RETRYAT\" \"$BYTESFILE\" \"$STALLFILE\" \"$BACKOFFLOG\"\n                log_msg \"radio playing pid=$newpid pipe=$nth url=$turl\"\n                # The process being alive is insufficient evidence of audible\n                # output. Capture the actual Pulse sink-input state shortly after.\n                ( sleep 3; snapshot_radio_route ) >/dev/null 2>&1 &\n                echo \"PLAYING $newpid $turl\"\n                return 0\n            fi\n            route_mark_bad \"$turl\" \"$nth\"\n            if proc_gone \"$newpid\"; then\n                log_msg \"radio route $nth died at spawn: $(route_fail_reason \"$logmark\")\"\n            else\n                log_msg \"radio route $nth has no sink input ($(route_fail_reason \"$logmark\")); trying fallback\"\n            fi\n            kill_group \"$newpid\"\n            rm -f \"$PIDFILE\"\n        fi\n    done\n    # the whole sweep failed: drop this address's marks so the next spawn retries\n    # everything (a transient outage must not outlive its own sweep).\n    route_clear_bad \"$turl\"\n    return 1\n}\n\nspawn_player() {\n    if ! mkdir \"$SPAWNLOCK\" 2>/dev/null; then\n        sp=$(cat \"$SPAWNLOCK/pid\" 2>/dev/null)\n        if [ -n \"$sp\" ] && ! alive \"$sp\"; then\n            rm -rf \"$SPAWNLOCK\"\n            mkdir \"$SPAWNLOCK\" 2>/dev/null || { echo \"BUSY\"; return 1; }\n        else\n            echo \"BUSY\"\n            return 1\n        fi\n    fi\n    echo $$ > \"$SPAWNLOCK/pid\" 2>/dev/null\n    spawn_player_inner \"$1\"\n    rc=$?\n    rm -rf \"$SPAWNLOCK\"\n    return $rc\n}\n\nspawn_player_inner() {\n    url=\"$1\"\n    [ -n \"$url\" ] || url=$(cat \"$URLFILE\" 2>/dev/null)\n    [ -n \"$url\" ] || { echo \"NOURL\"; return 1; }\n    valid_url \"$url\" || { echo \"BADURL\"; return 1; }\n    bin=$(player_bin)\n    [ -n \"$bin\" ] || { echo \"NOGST\"; return 1; }\n\n    start_at=$(route_cache_get \"$url\")\n    case \"$start_at\" in ''|*[!0-9]*) start_at=$(cat \"$PIPEFILE\" 2>/dev/null) ;; esac\n    case \"$start_at\" in ''|*[!0-9]*) start_at=0 ;; esac\n\n    if try_url_pipelines \"$bin\" \"$url\" \"$start_at\" \"$url\"; then\n        return 0\n    fi\n\n    for fb in $FALLBACK_URLS; do\n        [ \"$fb\" = \"$url\" ] && continue\n        fbstart=$(route_cache_get \"$fb\")\n        case \"$fbstart\" in ''|*[!0-9]*) fbstart=0 ;; esac\n        if try_url_pipelines \"$bin\" \"$fb\" \"$fbstart\" \"$url\"; then\n            # the station's own stream failed and a mirror is playing. URLFILE keeps the\n            # requested station (the page rotates its own addresses; the next start tries\n            # the chosen one first); the playing address lives in PLAYURLFILE for status.\n            log_msg \"radio on fallback url $fb (requested $url)\"\n            return 0\n        fi\n    done\n\n    rm -f \"$PIPEFILE\"\n    log_msg \"radio spawn failed for $url\"\n    echo \"FAILED\"\n    return 1\n}\n\nradio_pulse_stream_present() {\n    command -v pactl >/dev/null 2>&1 || return 0\n    pdir=$(find_pulse_dir 2>/dev/null || echo \"\")\n    # If the active server cannot be queried, leave GStreamer to report a\n    # genuine failure; a missing name alone must not cause a restart loop.\n    [ -n \"$pdir\" ] || return 0\n    PULSE_RUNTIME_PATH=\"$pdir\" PULSE_SERVER=\"unix:$pdir/native\" \\\n        pactl list sink-inputs 2>/dev/null | grep -Eq 'APL Quran Radio|application.name = \"APL[ _]Launcher\"|application.id = \"APLMusalla.Home\"'\n}\n\ncheck_radio_health() {\n    pid=$(running_pid)\n    if [ -z \"$pid\" ]; then\n        return 1\n    fi\n    if ! group_has_player \"$pid\"; then\n        log_msg \"player child exited in group $pid; advancing route\"\n        advance_pipeline \"$(cat \"$PIPEFILE\" 2>/dev/null)\" \"$PIPELINE_TOTAL\"\n        kill_player\n        return 1\n    fi\n    route=$(cat \"$PIPEFILE\" 2>/dev/null)\n    case \"$route\" in\n        0|1|2)\n            if ! radio_pulse_stream_present; then\n                log_msg \"radio Pulse stream vanished; advancing route\"\n                advance_pipeline \"$route\" \"$PIPELINE_TOTAL\"\n                kill_player\n                return 1\n            fi\n            ;;\n    esac\n    repair_pulse_if_due\n    b=$(group_bytes \"$pid\")\n    if [ \"$b\" != \"-1\" ]; then\n        prev=$(cat \"$BYTESFILE\" 2>/dev/null)\n        echo \"$b\" > \"$BYTESFILE\"\n        if [ -n \"$prev\" ] && [ \"$b\" = \"$prev\" ]; then\n            st=$(cat \"$STALLFILE\" 2>/dev/null)\n            case \"$st\" in ''|*[!0-9]*) st=0 ;; esac\n            st=$((st + 1))\n            echo \"$st\" > \"$STALLFILE\"\n            if [ \"$st\" -ge 2 ]; then\n                log_msg \"radio stalled ($st checks, bytes=$b), advancing route & restarting\"\n                advance_pipeline \"$(cat \"$PIPEFILE\" 2>/dev/null)\" \"$PIPELINE_TOTAL\"\n                kill_player\n                return 1\n            fi\n        else\n            rm -f \"$STALLFILE\"\n        fi\n    fi\n    return 0\n}\n\n# A Samsung TV can keep a Pulse client process alive but revoke its audible\n# route when *any* external video app acquires the foreground\u2014not only HDMI.\n# Save the raw vconf value because its exact formatting varies by firmware.\nforeground_app_read() {\n    command -v vconftool >/dev/null 2>&1 || return 1\n    for key in memory/appfw/current_fullscreen_appid memory/appfw/current_appid memory/appfw/foreground_appid; do\n        value=$(vconftool get \"$key\" 2>/dev/null)\n        case \"$value\" in ''|*Error*|*error*) continue ;; esac\n        printf '%s' \"$value\" | tr '\\r\\n' ' '\n        return 0\n    done\n    return 1\n}\n\n# v4.9: the supervisor reads the foreground app ONCE per tick (FGSNAP) and every check in that tick reuses it,\n# instead of forking vconftool two or three times per tick. Outside the supervisor loop nothing is cached.\nforeground_app() {\n    if [ \"${FGSNAP_SET:-0}\" = \"1\" ]; then\n        [ -n \"$FGSNAP\" ] || return 1\n        printf '%s' \"$FGSNAP\"\n        return 0\n    fi\n    foreground_app_read\n}\n\nis_apl_foreground() {\n    case \"$1\" in *APLMusalla*|*APLauncher*|*apl-launcher*) return 0 ;; esac\n    return 1\n}\n\n# v4.18: only a known external media app makes us yield the radio. The Vetro home screen,\n# HDMI/tv-viewer and other system surfaces must NOT stop it (his request, Dec 3: the radio\n# keeps playing in the background). Extra substrings can be added on-device, one per line,\n# in yield-apps.list under the data dir, without a release.\nis_media_app() {\n    lc=$(printf '%s' \"$1\" | tr '[:upper:]' '[:lower:]')\n    case \"$lc\" in\n        *youtube*|*tizentube*|*tizenbrew*|*netflix*|*primevideo*|*prime.video*|*aria-video*|*disney*|*appletv*|*apple.tv*|*plex*|*shahid*|*crunchyroll*|*twitch*|*stremio*|*spotify*|*iptv*|*tvplus*|*tv.plus*|*kodi*|*vlc*|*hbo*|*applemusic*|*apple.music*) return 0 ;;\n    esac\n    if [ -f \"$DATADIR/yield-apps.list\" ]; then\n        while IFS= read -r pat; do\n            case \"$pat\" in ''|'#'*) continue ;; esac\n            pl=$(printf '%s' \"$pat\" | tr '[:upper:]' '[:lower:]')\n            case \"$lc\" in *\"$pl\"*) return 0 ;; esac\n        done < \"$DATADIR/yield-apps.list\"\n    fi\n    return 1\n}\n\naudio_snapshot() {\n    tag=\"$1\"\n    {\n        printf '%s AUDIO_SNAPSHOT %s\\n' \"$(date '+%H:%M:%S' 2>/dev/null || echo '--')\" \"$tag\"\n        printf 'FOREGROUND=%s\\n' \"$(foreground_app 2>/dev/null || echo unavailable)\"\n        printf 'RADIO wanted=%s paused=%s pid=%s pipe=%s\\n' \\\n            \"$(wanted && echo yes || echo no)\" \"$(paused && echo yes || echo no)\" \\\n            \"$(running_pid 2>/dev/null || echo none)\" \"$(cat \"$PIPEFILE\" 2>/dev/null || echo none)\"\n        pulse_stream_summary\n    } >> \"$LOGFILE\" 2>/dev/null\n}\n\nrebind_radio_after_foreground_change() {\n    # Let the TV finish its output/device change before creating a new event\n    # stream. Recreating the client is required because an uncork/move does not\n    # revive a stream attached to the previous foreground audio session.\n    sleep 2\n    repair_pulse_streams\n    check_all_schedules\n    if wanted && ! paused && [ ! -d \"$ALERTLOCK\" ]; then\n        rm -f \"$PIPEFILE\"\n        kill_player >/dev/null 2>&1\n        spawn_player \"$(cat \"$URLFILE\" 2>/dev/null)\" >/dev/null 2>&1\n        repair_pulse_streams\n    fi\n}\n\ncheck_foreground_transition() {\n    APL_FG_REBOUND=0\n    now_fg=$(foreground_app 2>/dev/null || echo \"\")\n    [ -n \"$now_fg\" ] || return 0\n    # Check remapped apps table\n    if [ -f \"$DATADIR/remap-table.tsv\" ]; then\n        for fg_part in $now_fg; do\n            target_app=$(awk -v app=\"$fg_part\" '$1 == app { print $2; exit }' \"$DATADIR/remap-table.tsv\" 2>/dev/null)\n            if [ -n \"$target_app\" ] && [ \"$target_app\" != \"none\" ]; then\n                log_msg \"foreground transition: intercepted $fg_part -> launching $target_app\"\n                /usr/bin/app_launcher -k \"$fg_part\" >/dev/null 2>&1 || true\n                /usr/bin/app_launcher -s \"$target_app\" >/dev/null 2>&1 || true\n                return 0\n            fi\n        done\n    fi\n    prev_fg=$(cat \"$FOREGROUNDFILE\" 2>/dev/null)\n    [ \"$now_fg\" = \"$prev_fg\" ] && return 0\n    printf '%s\\n' \"$now_fg\" > \"$FOREGROUNDFILE\" 2>/dev/null\n    # First observation merely establishes the baseline. The next external app\n    # change does the actual recovery.\n    [ -n \"$prev_fg\" ] || return 0\n    if is_apl_foreground \"$now_fg\"; then\n        log_msg \"foreground returned to launcher\"\n        [ -f \"$YIELDFILE\" ] && log_msg \"yield marker cleared on launcher return\"\n        rm -f \"$YIELDFILE\"\n        repair_pulse_streams\n        return 0\n    fi\n    # v4.18: yield only to a known external media app, and make the yield sticky through a\n    # marker the supervisor respects (a plain kill never was: the supervisor respawns a wanted\n    # player within seconds). The marker clears on the next foreground change off the media app,\n    # so the radio comes back on its own when the user leaves YouTube & co.\n    if is_media_app \"$now_fg\"; then\n        if wanted; then\n            log_msg \"media app in foreground ($now_fg); yielding audio to prevent conflicts\"\n            : > \"$YIELDFILE\"\n            kill_player >/dev/null 2>&1\n        fi\n    else\n        rm -f \"$YIELDFILE\"\n    fi\n}\n\n# Detect transition into HDMI (org.tizen.tv-viewer) or explicit HDMI recovery nudge\ncheck_hdmi_transition() {\n    prev_hdmi=$(cat \"$HDMIFILE\" 2>/dev/null)\n    [ -z \"$prev_hdmi\" ] && prev_hdmi=\"0\"\n    now_hdmi=\"0\"\n    if is_hdmi_fg; then\n        now_hdmi=\"1\"\n    fi\n    nudge=\"0\"\n    if [ -f \"$HDMINUDGE\" ]; then\n        rm -f \"$HDMINUDGE\"\n        nudge=\"1\"\n    fi\n    echo \"$now_hdmi\" > \"$HDMIFILE\"\n\n    # Entered HDMI just now (or explicit switchSource nudge): wait for AVOC hardware\n    # audio routing to settle, unmute streams, and re-bind radio cleanly onto post-HDMI mixer\n    if { [ \"$now_hdmi\" = \"1\" ] && [ \"$prev_hdmi\" = \"0\" ]; } || [ \"$nudge\" = \"1\" ]; then\n        if [ \"${APL_FG_REBOUND:-0}\" = \"1\" ]; then\n            log_msg \"HDMI transition already recovered by foreground watcher\"\n        else\n            log_msg \"HDMI transition detected (now=$now_hdmi nudge=$nudge) \u2014 settling audio route\"\n            rebind_radio_after_foreground_change\n        fi\n    elif [ \"$now_hdmi\" = \"0\" ] && [ \"$prev_hdmi\" = \"1\" ]; then\n        log_msg \"Returned from HDMI \u2014 verifying audio route\"\n        unmute_pulse_streams\n    fi\n}\n\n# ---------------------------------------------------------------- prayer & task alerts\n\nfind_wgt_root() {\n    if [ -f \"$WGTDIRCACHE\" ]; then\n        cached=$(cat \"$WGTDIRCACHE\" 2>/dev/null)\n        if [ -n \"$cached\" ] && { [ -f \"$cached/sounds/prayer/isha.wav\" ] || [ -f \"$cached/sounds/prayer/isha.mp3\" ]; }; then\n            echo \"$cached\"\n            return 0\n        fi\n    fi\n    for d in \\\n        \"$DATADIR\" \\\n        \"/opt/usr/home/owner/apps_rw/APLMusalla/res/wgt\" \\\n        \"/opt/usr/home/owner/apps_rw/APLMusalla.Home/res/wgt\" \\\n        \"/home/owner/apps_rw/APLMusalla/res/wgt\" \\\n        \"/home/owner/apps_rw/APLMusalla.Home/res/wgt\" \\\n        \"/opt/usr/apps/APLMusalla/res/wgt\" \\\n        \"/opt/usr/apps/APLMusalla.Home/res/wgt\" \\\n        \"/usr/apps/APLMusalla/res/wgt\" \\\n        \"/usr/apps/APLMusalla.Home/res/wgt\" \\\n        \"/opt/usr/apps/APLMusalla\" \\\n        \"/opt/usr/apps/APLMusalla.Home\" \\\n        \"/opt/usr/home/owner/apps_rw/APLMusalla\" \\\n        \"/opt/usr/home/owner/apps_rw/APLMusalla.Home\" \\\n        \"/home/owner/apps_rw/APLMusalla\" \\\n        \"/home/owner/apps_rw/APLMusalla.Home\" \\\n        \"/home/owner/share/APLMusalla\" \\\n        \"/home/owner/share/APLMusalla.Home\"\n    do\n        if [ -f \"$d/sounds/prayer/isha.wav\" ] || [ -f \"$d/sounds/prayer/isha.mp3\" ]; then\n            echo \"$d\" > \"$WGTDIRCACHE\" 2>/dev/null\n            echo \"$d\"\n            return 0\n        fi\n    done\n    found=$(find /opt /usr /home -maxdepth 14 -name \"isha.wav\" 2>/dev/null | grep -v \"$DATADIR\" | head -n 1)\n    [ -n \"$found\" ] || found=$(find /opt /usr /home -maxdepth 14 -name \"isha.wav\" 2>/dev/null | grep -v \"$DATADIR\" | head -n 1)\n    if [ -n \"$found\" ]; then\n        root=${found%/sounds/prayer/isha.*}\n        echo \"$root\" > \"$WGTDIRCACHE\" 2>/dev/null\n        echo \"$root\"\n        return 0\n    fi\n    echo \"\"\n    return 1\n}\n\nfind_real_wgt_root() {\n    if [ -f \"$WGTDIRCACHE\" ]; then\n        cached=$(cat \"$WGTDIRCACHE\" 2>/dev/null)\n        if [ -n \"$cached\" ] && [ -f \"$cached/sounds/prayer/isha.wav\" ]; then\n            echo \"$cached\"\n            return 0\n        fi\n    fi\n    for d in \\\n        \"/opt/usr/home/owner/apps_rw/APLMusalla/res/wgt\" \\\n        \"/opt/usr/home/owner/apps_rw/APLMusalla.Home/res/wgt\" \\\n        \"/home/owner/apps_rw/APLMusalla/res/wgt\" \\\n        \"/home/owner/apps_rw/APLMusalla.Home/res/wgt\" \\\n        \"/opt/usr/apps/APLMusalla/res/wgt\" \\\n        \"/opt/usr/apps/APLMusalla.Home/res/wgt\" \\\n        \"/usr/apps/APLMusalla/res/wgt\" \\\n        \"/usr/apps/APLMusalla.Home/res/wgt\" \\\n        \"/opt/usr/apps/APLMusalla\" \\\n        \"/opt/usr/apps/APLMusalla.Home\" \\\n        \"/opt/usr/home/owner/apps_rw/APLMusalla\" \\\n        \"/opt/usr/home/owner/apps_rw/APLMusalla.Home\" \\\n        \"/home/owner/apps_rw/APLMusalla\" \\\n        \"/home/owner/apps_rw/APLMusalla.Home\" \\\n        \"/home/owner/share/APLMusalla\" \\\n        \"/home/owner/share/APLMusalla.Home\"\n    do\n        if [ -f \"$d/sounds/prayer/isha.wav\" ]; then\n            echo \"$d\" > \"$WGTDIRCACHE\" 2>/dev/null\n            echo \"$d\"\n            return 0\n        fi\n    done\n    found=$(find /opt /usr /home -maxdepth 14 -path \"*/sounds/prayer/isha.wav\" 2>/dev/null | grep -v \"$DATADIR\" | head -n 1)\n    if [ -n \"$found\" ]; then\n        root=\"${found%/sounds/prayer/isha.wav}\"\n        echo \"$root\" > \"$WGTDIRCACHE\" 2>/dev/null\n        echo \"$root\"\n        return 0\n    fi\n    echo \"\"\n    return 1\n}\n\nfind_sound_file() {\n    key=\"$1\"\n    case \"$key\" in\n        fajr|dhuhr|asr|maghrib|isha)\n            for ext in wav mp3; do\n                rel=\"sounds/prayer/$key.$ext\"\n                if [ -f \"$DATADIR/$rel\" ]; then echo \"$DATADIR/$rel\"; return 0; fi\n                root=$(find_wgt_root)\n                if [ -n \"$root\" ] && [ -f \"$root/$rel\" ]; then echo \"$root/$rel\"; return 0; fi\n            done\n            ;;\n        ramadan-cannon|cannon)\n            rel=\"sounds/ramadan-cannon.wav\"\n            # v4.12: the place that worked last time is tried first - the slow filesystem search below\n            # took about 7 s on a real TV, and it ran twice per cannon (worker + player).\n            cache=\"$DATADIR/cannon.path\"\n            cp=$(cat \"$cache\" 2>/dev/null)\n            if [ -n \"$cp\" ] && [ -f \"$cp\" ]; then echo \"$cp\"; return 0; fi\n            found=\"\"\n            if [ -f \"$DATADIR/$rel\" ]; then found=\"$DATADIR/$rel\"; fi\n            if [ -z \"$found\" ]; then\n                root=$(find_wgt_root)\n                if [ -n \"$root\" ] && [ -f \"$root/$rel\" ]; then found=\"$root/$rel\"; fi\n            fi\n            # v4.11: the exact package folder the launcher wrote down, then the real package folders, then a search by name\n            if [ -z \"$found\" ]; then\n                root=$(cat \"$DATADIR/wgt-root\" 2>/dev/null)\n                if [ -n \"$root\" ] && [ -f \"$root/$rel\" ]; then found=\"$root/$rel\"; fi\n            fi\n            if [ -z \"$found\" ]; then\n                root=$(find_real_wgt_root)\n                if [ -n \"$root\" ] && [ -f \"$root/$rel\" ]; then found=\"$root/$rel\"; fi\n            fi\n            if [ -z \"$found\" ]; then\n                f=$(find /opt /usr /home -maxdepth 14 -name ramadan-cannon.wav -path \"*/sounds/*\" 2>/dev/null | grep -v \"$DATADIR\" | head -n 1)\n                if [ -n \"$f\" ] && [ -f \"$f\" ]; then found=\"$f\"; fi\n            fi\n            if [ -n \"$found\" ]; then echo \"$found\" > \"$cache\" 2>/dev/null; echo \"$found\"; return 0; fi\n            ;;\n        task)\n            rel=\"sounds/task-alert.wav\"\n            if [ -f \"$DATADIR/$rel\" ]; then echo \"$DATADIR/$rel\"; return 0; fi\n            root=$(find_wgt_root)\n            if [ -n \"$root\" ] && [ -f \"$root/$rel\" ]; then echo \"$root/$rel\"; return 0; fi\n            ;;\n        *)\n            for ext in wav mp3; do\n                rel=\"sounds/prayer/isha.$ext\"\n                if [ -f \"$DATADIR/$rel\" ]; then echo \"$DATADIR/$rel\"; return 0; fi\n                root=$(find_wgt_root)\n                if [ -n \"$root\" ] && [ -f \"$root/$rel\" ]; then echo \"$root/$rel\"; return 0; fi\n            done\n            ;;\n    esac\n    echo \"\"\n    return 1\n}\n\nrun_single_alert_cmd() {\n    cmd=\"$1\"\n    attempt=\"$LOGFILE.alert.$$\"\n    rm -f \"$attempt\"\n    if command -v setsid >/dev/null 2>&1; then\n        setsid sh -c \"export PULSE_PROP='media.role=event application.name=APL_Launcher application.id=APLMusalla.Home'; ${OOM_RESET}exec $cmd\" </dev/null >>\"$attempt\" 2>&1 &\n    else\n        sh -c \"export PULSE_PROP='media.role=event application.name=APL_Launcher application.id=APLMusalla.Home'; ${OOM_RESET}exec $cmd\" </dev/null >>\"$attempt\" 2>&1 &\n    fi\n    apid=$!\n    # ALERTPID belongs to the worker. Keeping the two PIDs separate prevents a\n    # second scheduled event from racing in while the worker is between routes.\n    echo \"$apid\" > \"$ALERTPLAYPID\"\n    ( sleep 1; repair_pulse_streams; sleep 2; repair_pulse_streams ) >/dev/null 2>&1 &\n    ( sleep 28; if kill -0 \"$apid\" 2>/dev/null; then kill -TERM \"-$apid\" 2>/dev/null || kill -TERM \"$apid\" 2>/dev/null; fi ) >/dev/null 2>&1 &\n    wd=$!\n    wait \"$apid\" 2>/dev/null\n    rc=$?\n    kill \"$wd\" 2>/dev/null\n    cat \"$attempt\" >> \"$LOGFILE\" 2>/dev/null\n    if grep -Eqi 'ERROR:|Failed to|doesn.t want to preroll|Connection terminated|GStreamer-CRITICAL' \"$attempt\" 2>/dev/null; then\n        rc=1\n    fi\n    rm -f \"$attempt\" \"$ALERTPLAYPID\"\n    return \"$rc\"\n}\n\nplay_pulse_sample() {\n    wav=\"$1\"\n    pdir=$(find_pulse_dir_fast 2>/dev/null || echo \"\")\n    pick_timeout\n    [ -n \"$pdir\" ] && [ -f \"$wav\" ] || return 1\n    sample=\"apl-alert-$$\"\n    penv=\"PULSE_RUNTIME_PATH='$pdir' PULSE_SERVER='unix:$pdir/native'\"\n    # Unmute and set default sink volume if possible\n    sink=$(PULSE_RUNTIME_PATH=\"$pdir\" PULSE_SERVER=\"unix:$pdir/native\" $PTMO pactl get-default-sink 2>/dev/null)\n    [ -n \"$sink\" ] || sink=$(PULSE_RUNTIME_PATH=\"$pdir\" PULSE_SERVER=\"unix:$pdir/native\" $PTMO pactl info 2>/dev/null | awk -F': ' '/Default Sink:/{print $2; exit}')\n    if [ -n \"$sink\" ]; then\n        sh -c \"$penv $PTMO pactl set-sink-mute '$sink' 0\" >/dev/null 2>&1 || true\n        sh -c \"$penv $PTMO pactl set-sink-volume '$sink' 100%\" >/dev/null 2>&1 || true\n    fi\n    # v4.17: record where the sound is going. \"pactl play-sample\" exits 0 even when the stream is dropped\n    # or goes to an output nobody listens to, so the log must say which sink, its state and its volume.\n    log_msg \"alert route=pulse-sample default_sink=${sink:-none} sinks=$(sh -c \"$penv $PTMO pactl list short sinks\" 2>/dev/null | awk '{printf \"%s=%s \", $2, $NF}')\"\n    # Stream ids that exist before ours starts. A stream of ours is any id that was not in this list, so another\n    # app's stream ending (the radio) can never hide it, and it cannot be mistaken for ours.\n    ids_before=\" $(sh -c \"$penv $PTMO pactl list short sink-inputs\" 2>/dev/null | awk '{printf \"%s \", $1}')\"\n    sh -c \"$penv $PTMO pactl upload-sample '$wav' '$sample'\" >>\"$LOGFILE\" 2>&1 || return 1\n    if [ -n \"$sink\" ]; then\n        sh -c \"$penv $PTMO pactl play-sample '$sample' '$sink'\" >>\"$LOGFILE\" 2>&1 || sh -c \"$penv $PTMO pactl play-sample '$sample'\" >>\"$LOGFILE\" 2>&1 || {\n            sh -c \"$penv pactl remove-sample '$sample'\" >/dev/null 2>&1\n            return 1\n        }\n    else\n        sh -c \"$penv $PTMO pactl play-sample '$sample'\" >>\"$LOGFILE\" 2>&1 || {\n            sh -c \"$penv pactl remove-sample '$sample'\" >/dev/null 2>&1\n            return 1\n        }\n    fi\n    # v4.17: a success exit is not proof that a stream exists. Look for a NEW sink input every 200 ms for up to\n    # 1.6 s (8 looks): the first one seen means it is playing, and the route is done at once. Only when no new\n    # stream ever showed, and the sample's own name is not in the full listing either, is the route treated as\n    # silent and the next one tried. A sound is never started a second time while there is any sign of the first.\n    seen=\"\"\n    n=0\n    while [ \"$n\" -lt 8 ]; do\n        n=$((n + 1))\n        for sid in $(sh -c \"$penv $PTMO pactl list short sink-inputs\" 2>/dev/null | awk '{print $1}'); do\n            case \"$ids_before\" in *\" $sid \"*) ;; *) seen=\"$sid\"; break ;; esac\n        done\n        [ -n \"$seen\" ] && break\n        busybox usleep 200000 2>/dev/null || usleep 200000 2>/dev/null || sleep 0.2 2>/dev/null || sleep 1\n    done\n    if [ -z \"$seen\" ] && sh -c \"$penv $PTMO pactl list sink-inputs\" 2>/dev/null | grep -q \"$sample\"; then seen=\"by-name\"; fi\n    if [ -z \"$seen\" ]; then\n        log_msg \"alert route=pulse-sample produced no stream in 1.6 s (no new sink input, sample name not listed); trying the next route\"\n        sh -c \"$penv pactl remove-sample '$sample'\" >/dev/null 2>&1 || true\n        return 1\n    fi\n    log_msg \"alert route=pulse-sample stream up (sink input $seen) sink=${sink:-default}\"\n    # v4.12: wait for the whole sound from the real PCM rate (16-bit mono 22050 Hz = 44100 bytes a second):\n    # the cannon is 7.7 s, so it waits 8 s now (v4.11 waited 10), the adhan after it starts ~2 s sooner.\n    bytes=$(wc -c < \"$wav\" 2>/dev/null | tr -dc '0-9'); [ -n \"$bytes\" ] || bytes=0\n    secs=$((bytes / 44100 + 1)); [ \"$secs\" -lt 6 ] && secs=6; [ \"$secs\" -gt 25 ] && secs=25\n    sleep \"$secs\"\n    sh -c \"$penv pactl remove-sample '$sample'\" >/dev/null 2>&1 || true\n    return 0\n}\n\nplay_file_blocking() {\n    sfile=\"$1\"; vol=\"$2\"\n    bin=$(player_bin)\n    [ -z \"$vol\" ] && vol=\"0.92\"\n    pdir=$(find_pulse_dir 2>/dev/null || echo \"\")\n\n    if [ -n \"$bin\" ]; then\n        # Prefer the verified Pulse server for the bundled PCM chime. Direct\n        # ALSA is busy on this TV and GStreamer PulseSink is terminated.\n        # v4.5: a prayer key plays its own adhan PCM wav (the TV cannot decode\n        # MP3 in the background); anything else keeps the task chime.\n        wav=\"\"\n        case \"$key\" in\n            fajr|dhuhr|asr|maghrib|isha)\n                wav=\"$DATADIR/sounds/prayer/$key.wav\"\n                if [ ! -f \"$wav\" ]; then\n                    wroot=$(find_real_wgt_root)\n                    if [ -n \"$wroot\" ] && [ -f \"$wroot/sounds/prayer/$key.wav\" ]; then wav=\"$wroot/sounds/prayer/$key.wav\"; else wav=\"\"; fi\n                fi\n                ;;\n            ramadan-cannon|cannon)\n                # v4.12: the worker already found the file and passes it in $sfile - use it instead of\n                # searching the whole filesystem a second time (that second search cost ~7 s on the TV).\n                # A lookup only runs when nothing usable was passed. NEVER the task chime for the cannon:\n                # if the file cannot be found, say so in the log and stay silent instead of playing the wrong sound.\n                if [ -n \"$sfile\" ] && [ -f \"$sfile\" ]; then\n                    wav=\"$sfile\"\n                else\n                    wav=\"$(find_sound_file ramadan-cannon)\"\n                fi\n                if [ -z \"$wav\" ] || [ ! -f \"$wav\" ]; then\n                    log_msg \"cannon wav NOT FOUND (DATADIR=$DATADIR wgt-root=$(cat \"$DATADIR/wgt-root\" 2>/dev/null))\"\n                    return 1\n                fi\n                log_msg \"cannon wav: $wav ($(wc -c < \"$wav\" 2>/dev/null) bytes)\"\n                ;;\n        esac\n        if [ -z \"$wav\" ]; then\n            wav=\"$DATADIR/sounds/task-alert.wav\"\n            [ -f \"$wav\" ] || wav=\"$(find_sound_file task)\"\n        fi\n        if [ -n \"$wav\" ] && [ -f \"$wav\" ] && play_pulse_sample \"$wav\"; then\n            log_msg \"alert Pulse sample completed key=$key file=$wav\"\n            return 0\n        fi\n        if [ -n \"$sfile\" ] && [ -f \"$sfile\" ]; then\n            uri=\"file://$sfile\"\n            # event is a standard PulseAudio role (unlike \"notification\"). On TV\n            # firmware it is the closest system-event path for mixing over a video;\n            # direct ALSA remains the fallback if no live Pulse server exists.\n            if [ -n \"$pdir\" ]; then\n                modes=\"pulse_notif pulse_plain alsasink alsasink_def default auto\"\n            else\n                modes=\"alsasink alsasink_def default auto pulse_plain\"\n            fi\n            for mode in $modes; do\n                case \"$mode\" in\n                    alsasink)     cmd=\"$bin -q playbin uri='$uri' volume=$vol audio-sink=alsasink\" ;;\n                    alsasink_def) cmd=\"$bin -q playbin uri='$uri' volume=$vol audio-sink='alsasink device=default'\" ;;\n                    default)      cmd=\"$bin -q playbin uri='$uri' volume=$vol\" ;;\n                    auto)         cmd=\"$bin -q playbin uri='$uri' volume=$vol audio-sink=autoaudiosink\" ;;\n                    pulse_notif)\n                        cmd=\"env PULSE_RUNTIME_PATH='$pdir' PULSE_SERVER='unix:$pdir/native' PULSE_PROP='media.role=event application.name=APL_Launcher application.id=APLMusalla.Home' $bin -q playbin uri='$uri' volume=$vol audio-sink='audioconvert ! audioresample ! $PULSECAPS ! pulsesink stream-properties=\\\"props,media.role=event,media.name=APL Alert,application.name=APL Launcher,application.id=APLMusalla.Home\\\"'\"\n                        ;;\n                    pulse_plain)\n                        if [ -n \"$pdir\" ]; then\n                            cmd=\"env PULSE_RUNTIME_PATH='$pdir' PULSE_SERVER='unix:$pdir/native' PULSE_PROP='media.role=event application.name=APL_Launcher application.id=APLMusalla.Home' $bin -q playbin uri='$uri' volume=$vol audio-sink='audioconvert ! audioresample ! $PULSECAPS ! pulsesink'\"\n                        else\n                            cmd=\"$bin -q playbin uri='$uri' volume=$vol audio-sink='audioconvert ! audioresample ! $PULSECAPS ! pulsesink'\"\n                        fi\n                        ;;\n                esac\n                if run_single_alert_cmd \"$cmd\"; then\n                    log_msg \"alert route=$mode completed key=$key\"\n                    repair_pulse_streams\n                    return 0\n                fi\n            done\n        fi\n        # The TV's OMX MP3 decoder can fail with caps/buffer errors. The bundled\n        # PCM task chime bypasses it and remains an audible prayer-time fallback.\n        wav=\"$DATADIR/sounds/task-alert.wav\"\n        [ -f \"$wav\" ] || wav=\"$(find_sound_file task)\"\n        if [ -n \"$wav\" ] && [ -f \"$wav\" ]; then\n            if command -v aplay >/dev/null 2>&1 && run_single_alert_cmd \"aplay -q '$wav'\"; then\n                log_msg \"alert PCM fallback completed key=$key via=aplay\"\n                return 0\n            fi\n            for wsink in \"alsasink\" \"alsasink device=default\" \"autoaudiosink\"; do\n                if run_single_alert_cmd \"$bin -q playbin uri='file://$wav' volume=$vol audio-sink='$wsink'\"; then\n                    log_msg \"alert PCM fallback completed key=$key sink=$wsink\"\n                    return 0\n                fi\n            done\n        fi\n        # Synthesized chime fallback if the packaged audio file was unavailable.\n        for sink in \"pulsesink\" \"alsasink\" \"alsasink device=default\" \"autoaudiosink\"; do\n            ( oom_child $bin -q audiotestsrc wave=sine freq=880 num-buffers=18 volume=0.35 ! audioconvert ! audioresample ! $PULSECAPS ! $sink ) >/dev/null 2>&1 && {\n                ( oom_child $bin -q audiotestsrc wave=sine freq=660 num-buffers=22 volume=0.35 ! audioconvert ! audioresample ! $PULSECAPS ! $sink ) >/dev/null 2>&1\n                return 0\n            }\n        done\n    fi\n    if [ -n \"$sfile\" ] && command -v aplay >/dev/null 2>&1; then\n        ( oom_child aplay -q \"$sfile\" ) >/dev/null 2>&1 && return 0\n    fi\n    if [ -n \"$sfile\" ] && command -v paplay >/dev/null 2>&1; then\n        if [ -n \"$pdir\" ]; then\n            ( export PULSE_RUNTIME_PATH=\"$pdir\" PULSE_SERVER=\"unix:$pdir/native\" PULSE_PROP=\"media.role=event application.name=APL_Launcher application.id=APLMusalla.Home\"; oom_child paplay \"$sfile\" ) >/dev/null 2>&1 && return 0\n        else\n            ( export PULSE_PROP=\"media.role=event application.name=APL_Launcher application.id=APLMusalla.Home\"; oom_child paplay \"$sfile\" ) >/dev/null 2>&1 && return 0\n        fi\n    fi\n    return 1\n}\ncleanup_alert_worker() {\n    rm -f \"$ALERTPID\" \"$ALERTPLAYPID\"\n    rmdir \"$ALERTLOCK\" 2>/dev/null || rm -rf \"$ALERTLOCK\"\n}\n\nrun_alert_worker() {\n    key=\"$1\"; vol=\"$2\"; pause_rad=\"$3\"\n    if ! mkdir \"$ALERTLOCK\" 2>/dev/null; then\n        ap=$(cat \"$ALERTPID\" 2>/dev/null)\n        if alive \"$ap\"; then exit 0; fi\n        rm -rf \"$ALERTLOCK\"\n        mkdir \"$ALERTLOCK\" 2>/dev/null || exit 0\n    fi\n    protect_oom\n    echo $$ > \"$ALERTPID\"\n    trap 'cleanup_alert_worker; exit 1' HUP INT TERM\n    load_alert_cfg\n    [ -z \"$vol\" ] && vol=\"$ALERT_VOL\"\n    [ -z \"$pause_rad\" ] && pause_rad=\"$PAUSE_RADIO\"\n\n    did_pause=0\n    if [ \"$pause_rad\" = \"1\" ] && wanted && ! paused; then\n        : > \"$PAUSEFILE\"\n        kill_player >/dev/null 2>&1\n        did_pause=1\n        sleep 1\n    fi\n\n    if [ \"$key\" = \"maghrib_ramadan\" ]; then\n        cfile=$(find_sound_file \"ramadan-cannon\")\n        if [ -n \"$cfile\" ] && [ -f \"$cfile\" ]; then\n            log_msg \"playing Ramadan cannon before Maghrib Adhan: $cfile\"\n            # v4.10: play_file_blocking picks its wav from $key. While the key was still \"maghrib_ramadan\" it matched no\n            # case and fell back to the task chime, so the cannon was never heard (the task alert sounded instead).\n            key=\"ramadan-cannon\"\n            play_file_blocking \"$cfile\" \"$vol\"\n            sleep 1\n        fi\n        key=\"maghrib\"\n    fi\n\n    sfile=$(find_sound_file \"$key\")\n    log_msg \"playing alert key=$key file=${sfile:-tone} paused_radio=$did_pause\"\n    played=0\n    if play_file_blocking \"$sfile\" \"$vol\"; then\n        played=1\n    elif [ \"$did_pause\" = \"0\" ] && [ -n \"$(running_pid)\" ]; then\n        # Single-open ALSA cards are yielded as a final fallback. This is reached\n        # only after event-role Pulse and direct routes were already tried.\n        : > \"$PAUSEFILE\"\n        kill_player >/dev/null 2>&1\n        did_pause=1\n        sleep 1\n        play_file_blocking \"$sfile\" \"$vol\" && played=1\n    fi\n    repair_pulse_streams\n    [ \"$played\" = \"1\" ] && log_msg \"alert completed key=$key\" || log_msg \"alert playback failed key=$key\"\n\n    if [ \"$did_pause\" = \"1\" ]; then\n        rm -f \"$PAUSEFILE\"\n        # a media app in front (YIELDED) is treated like paused: do not bring the radio back over it\n        if wanted && [ ! -f \"$YIELDFILE\" ]; then\n            spawn_player \"$(cat \"$URLFILE\" 2>/dev/null)\" >/dev/null 2>&1\n        fi\n    elif wanted && [ -z \"$(running_pid)\" ] && [ ! -f \"$YIELDFILE\" ]; then\n        # play was pressed during the alert (do_start deferred to here)\n        log_msg \"starting the radio deferred by this alert\"\n        spawn_player \"$(cat \"$URLFILE\" 2>/dev/null)\" >/dev/null 2>&1\n    fi\n    cleanup_alert_worker\n    trap - HUP INT TERM\n    exit 0\n}\n\n# v4.13: a test that must play a few seconds later, while another app is in front. The wait happens here, in the\n# root process, because the launcher's own timer stops when the launcher goes behind another app.\nrun_alert_later() {\n    secs=\"$1\"; key=\"$2\"; vol=\"$3\"; pause_rad=\"$4\"\n    case \"$secs\" in ''|*[!0-9]*) secs=8 ;; esac\n    [ \"$secs\" -gt 120 ] && secs=120\n    log_msg \"delayed test alert key=$key in ${secs}s\"\n    sleep \"$secs\"\n    run_alert_worker \"$key\" \"$vol\" \"$pause_rad\"\n}\n\ntrigger_alert_later() {\n    daemon_spawn _alert_later \"$1\" \"$2\" \"$3\" \"$4\"\n    echo \"SCHEDULED $2 in $1\"\n}\n\ntrigger_alert_bg() {\n    key=\"$1\"; vol=\"$2\"; pause_rad=\"$3\"\n    daemon_spawn _alert_worker \"$key\" \"$vol\" \"$pause_rad\"\n    echo \"ALERTING $key\"\n}\n\nalready_fired() {\n    [ -f \"$FIREDFILE\" ] && grep -Fqx \"$1\" \"$FIREDFILE\" 2>/dev/null\n}\n\nmark_fired() {\n    stamp=\"$1\"; kind=\"$2\"\n    echo \"$stamp\" >> \"$FIREDFILE\" 2>/dev/null\n    if [ -f \"$FIREDFILE\" ]; then\n        tail -n 200 \"$FIREDFILE\" > \"$FIREDFILE.tmp\" 2>/dev/null && mv \"$FIREDFILE.tmp\" \"$FIREDFILE\" 2>/dev/null\n    fi\n    if [ \"$kind\" = \"prayer\" ]; then\n        echo \"$stamp\" > \"$LASTPRAYER\" 2>/dev/null\n    else\n        echo \"$stamp\" > \"$LASTTASK\" 2>/dev/null\n    fi\n}\n\ncheck_schedule_file() {\n    sfile=\"$1\"; expected_kind=\"$2\"; now_ts=\"$3\"\n    [ -s \"$sfile\" ] || return 0\n    while IFS='\t' read -r ts stamp kind skey; do\n        case \"$ts\" in ''|*[!0-9]*) continue ;; esac\n        diff=$((now_ts - ts))\n        if [ \"$diff\" -ge 0 ] && [ \"$diff\" -le \"$ALERT_GRACE\" ]; then\n            if ! already_fired \"$stamp\"; then\n                mark_fired \"$stamp\" \"$expected_kind\"\n                log_msg \"scheduled $expected_kind alert due: $stamp (delta=${diff}s)\"\n                trigger_alert_bg \"${skey:-$expected_kind}\" \"$ALERT_VOL\" \"$PAUSE_RADIO\" >/dev/null 2>&1\n                return 2\n            fi\n        fi\n    done < \"$sfile\"\n    return 0\n}\n\ncheck_all_schedules() {\n    # Wait if an alert is currently playing so simultaneous prayer + task alerts play sequentially\n    if [ -d \"$ALERTLOCK\" ]; then\n        ap=$(cat \"$ALERTPID\" 2>/dev/null)\n        if alive \"$ap\"; then return 0; fi\n        # A process reclaimed by firmware must never leave alerts permanently locked.\n        cleanup_alert_worker\n    fi\n    load_alert_cfg\n    now_ts=$(date +%s 2>/dev/null)\n    case \"$now_ts\" in ''|*[!0-9]*) return 0 ;; esac\n    if [ \"$PRAYER_ALERTS\" = \"1\" ]; then\n        check_schedule_file \"$PRAYERSCHED\" \"prayer\" \"$now_ts\"\n        [ $? -eq 2 ] && return 0\n    fi\n    if [ \"$TASK_ALERTS\" = \"1\" ]; then\n        check_schedule_file \"$TASKSCHED\" \"task\" \"$now_ts\"\n    fi\n}\n\n# ---------------------------------------------------------------- supervisor\n\nsupervise_loop() {\n    protect_oom\n    echo $$ > \"$SUPFILE\"\n    log_msg \"supervisor v$DAEMON_VER started pid=$$\"\n    rm -f \"$BADROUTES\"\n    sup_tick=0\n    while supervise_needed; do\n        FGSNAP_SET=0\n        FGSNAP=$(foreground_app_read 2>/dev/null)\n        FGSNAP_SET=1\n        if [ -z \"$FG_LOGGED\" ]; then\n            FG_LOGGED=1\n            if [ -n \"$FGSNAP\" ]; then log_msg \"foreground read OK: $FGSNAP\"; else log_msg \"foreground read EMPTY (no vconftool/appid?): yield rule cannot work\"; fi\n        fi\n        check_all_schedules\n        check_foreground_transition\n        check_hdmi_transition\n\n        sup_tick=$((sup_tick + 1))\n        if [ \"$sup_tick\" -ge 2 ]; then\n            sup_tick=0\n            if wanted && ! paused && [ ! -d \"$ALERTLOCK\" ] && [ ! -f \"$YIELDFILE\" ]; then\n                if ! check_radio_health; then\n                    waitfor=$(cat \"$RETRYFILE\" 2>/dev/null)\n                    case \"$waitfor\" in ''|*[!0-9]*) waitfor=2 ;; esac\n                    # a time gate, not a sleep: this loop also watches alerts, the\n                    # foreground and HDMI, so it must never stall for minutes\n                    now_s=$(date +%s 2>/dev/null || echo 0)\n                    last_s=$(cat \"$RETRYAT\" 2>/dev/null)\n                    case \"$last_s\" in ''|*[!0-9]*) last_s=0 ;; esac\n                    if [ $((now_s - last_s)) -ge \"$waitfor\" ]; then\n                        echo \"$now_s\" > \"$RETRYAT\"\n                        spawn_player \"$(cat \"$URLFILE\" 2>/dev/null)\" >/dev/null 2>&1\n                        waitfor=$((waitfor * 2))\n                        [ \"$waitfor\" -gt 300 ] && waitfor=300\n                        echo \"$waitfor\" > \"$RETRYFILE\"\n                        if [ \"$waitfor\" -ge 60 ] && [ ! -f \"$BACKOFFLOG\" ]; then\n                            log_msg \"radio unreachable: retrying every ${waitfor}s\"\n                            : > \"$BACKOFFLOG\"\n                        fi\n                    fi\n                else\n                    rm -f \"$RETRYFILE\" \"$RETRYAT\" \"$BACKOFFLOG\"\n                fi\n            fi\n        fi\n        sleep 5\n    done\n    log_msg \"supervisor exiting cleanly (nothing to watch)\"\n    rm -f \"$SUPFILE\"\n    rmdir \"$LOCKDIR\" 2>/dev/null\n    exit 0\n}\n\nstart_supervisor() {\n    supervise_needed || return 0\n    if mkdir \"$LOCKDIR\" 2>/dev/null; then\n        :\n    else\n        sp=$(cat \"$SUPFILE\" 2>/dev/null)\n        if alive \"$sp\"; then return 0; fi\n        rm -rf \"$LOCKDIR\"\n        mkdir \"$LOCKDIR\" 2>/dev/null || return 0\n    fi\n    daemon_spawn _supervise\n    sleep 1\n    return 0\n}\n\nkeeper_loop() {\n    protect_oom\n    echo $$ > \"$KEEPERPID\"\n    log_msg \"alert keeper v$DAEMON_VER started pid=$$\"\n    while keeper_needed; do\n        date +%s > \"$KEEPERBEAT\" 2>/dev/null || true\n        # tick is idempotent: it repairs the sink, reaps a stale alert lock and\n        # recreates the schedule supervisor if the OS reclaimed it.\n        daemon_pipe tick >/dev/null 2>&1 || true\n        # the guard must outlive anything: re-arm it from the keeper as well, not\n        # only from the page-driven tick, so it comes back with the launcher closed\n        guard_alive 2>/dev/null || start_guard 2>/dev/null || true\n        sleep 60\n    done\n    log_msg \"alert keeper stopped (all alerts disabled)\"\n    rm -f \"$KEEPERPID\" \"$KEEPERBEAT\"\n    rmdir \"$KEEPERLOCK\" 2>/dev/null || true\n    exit 0\n}\n\nstart_keeper() {\n    keeper_needed || return 0\n    if mkdir \"$KEEPERLOCK\" 2>/dev/null; then\n        :\n    else\n        if keeper_alive; then return 0; fi\n        rm -rf \"$KEEPERLOCK\"\n        mkdir \"$KEEPERLOCK\" 2>/dev/null || return 0\n    fi\n    daemon_spawn _keeper\n    kp=$!\n    echo \"$kp\" > \"$KEEPERPID\" 2>/dev/null || true\n    return 0\n}\n\n# ---------------------------------------------------------------- persistence guard\n# A tiny root loop the user asked for (\"the guard must stay and never close when\n# the system cleans memory\"): it re-spawns the alert keeper, restarts the bridge\n# service (headless: the screen never changes) and brings the launcher UI back\n# ONLY when no intended app is in the foreground. It never pulls the screen away\n# from YouTube, HDMI, live TV or any other app the user opened: in that case it\n# only records the death, because alerts already fire from this root side.\nguard_event() {\n    printf '%s %s\\n' \"$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null)\" \"$1\" >> \"$GUARDSTATE\" 2>/dev/null || return 0\n    sz=$(wc -l < \"$GUARDSTATE\" 2>/dev/null || echo 0)\n    case \"$sz\" in ''|*[!0-9]*) sz=0 ;; esac\n    if [ \"$sz\" -gt 60 ]; then\n        tail -n 40 \"$GUARDSTATE\" > \"$GUARDSTATE.tmp\" 2>/dev/null && mv \"$GUARDSTATE.tmp\" \"$GUARDSTATE\" 2>/dev/null\n    fi\n}\n\n# Log an event only when its dedup key changed since the last one, so a launcher\n# left dead under another foreground app does not rewrite the log every 20 s.\n# Rate-limited guard logging: one event per continuous outage (the once-file marks\n# it), and one recovery event when the watched process is seen alive again.\nguard_mark_bad() {\n    # Dedup by the exact message: a repeated state logs once, a CHANGED state logs again.\n    [ \"$(cat \"$RUNDIR/guard.once.$1\" 2>/dev/null)\" = \"$2\" ] && return 0\n    printf '%s' \"$2\" > \"$RUNDIR/guard.once.$1\" 2>/dev/null\n    guard_event \"$2\"\n}\nguard_mark_ok() {\n    if [ -f \"$RUNDIR/guard.once.$1\" ]; then\n        rm -f \"$RUNDIR/guard.once.$1\" 2>/dev/null\n        [ -n \"$2\" ] && guard_event \"$2\"\n    fi\n}\n\napp_proc_alive() {\n    # Bridge service only: the nodejs runtime can carry the id anywhere down its\n    # command line, so a loose args match is right here. The launcher UI must NOT\n    # use this (see app_ui_alive).\n    ps -eo args 2>/dev/null | grep -v grep | grep -q \"$1\"\n}\n\napp_ui_alive() {\n    # The launcher UI process, matched by its executable path only. The alert-player\n    # wrappers carry \"application.id=APLMusalla.Home\" in their PULSE_PROP string, and\n    # a loose args match would mistake a playing alert for a living UI app.\n    ps -eo args 2>/dev/null | grep -v grep | grep -Eq '(^|/)APLMusalla[.]Home([[:space:]]|$)'\n}\n\n# AirPlay keep-off (opt-in): pkgcmd -D deactivates the package without\n# uninstalling it, amd then refuses to launch it, and pkgcmd -A brings it back.\n# Samsung can silently re-activate the preload at boot, so the guard re-applies\n# the deactivate whenever it finds an AirPlay process alive again.\nairplay_pids() {\n    ps -eo pid,args 2>/dev/null | grep -E 'airplay-app|airplay-service|airplayd|AirPlayWebApp' | grep -v grep | awk '{print $1}'\n}\n\nairplay_deactivate_pkgs() {\n    command -v pkgcmd >/dev/null 2>&1 || return 0\n    pkgcmd -D -t tpk -n com.samsung.tv.airplay-app --global >/dev/null 2>&1; rc1=$?\n    pkgcmd -D -t wgt -n NRi6kdBYJ0 --global >/dev/null 2>&1; rc2=$?\n    # The tpk is the actual AirPlay service: its success alone sets the marker. The\n    # web-app widget is best-effort (absent on some models, where its command fails).\n    if [ \"$rc1\" = 0 ]; then\n        : > \"$AIRPLAYWEDIS\" 2>/dev/null\n    else\n        guard_mark_bad airplay \"airplay-disable-failed rc=$rc1/$rc2\"\n    fi\n    if [ \"$rc2\" = 0 ]; then guard_mark_ok airplayw; else guard_mark_bad airplayw \"airplay-widget-disable-failed rc=$rc2\"; fi\n}\n\nguard_check() {\n    [ -f \"$GUARDOFF\" ] && return 1\n    if [ -f \"$AIRPLAYOFF\" ]; then\n        apids=$(airplay_pids)\n        if [ -n \"$apids\" ]; then\n            airplay_deactivate_pkgs\n            pkgcmd -k -n com.samsung.tv.airplay-app >/dev/null 2>&1 || true\n            for p in $apids; do kill \"$p\" 2>/dev/null; done\n            log_msg \"guard: AirPlay found running (pids: $apids); packages re-deactivated and processes killed\"\n            guard_mark_bad airplay \"airplay-redisabled why=found-running\"\n        else\n            # Every ~5 minutes (15 passes x 20 s) re-assert the deactivate, so a\n            # preload Samsung silently re-activated at boot is turned off even\n            # before any AirPlay process starts. pkgcmd is too heavy for every pass.\n            ap_n=$(cat \"$RUNDIR/airplay.n\" 2>/dev/null || echo 0)\n            case \"$ap_n\" in ''|*[!0-9]*) ap_n=0 ;; esac\n            ap_n=$((ap_n + 1))\n            if [ \"$ap_n\" -ge 15 ]; then\n                ap_n=0\n                airplay_deactivate_pkgs\n            fi\n            echo \"$ap_n\" > \"$RUNDIR/airplay.n\" 2>/dev/null\n        fi\n    fi\n    if keeper_needed && ! keeper_alive; then\n        guard_mark_bad keeper \"keeper-respawned why=missing\"\n        start_keeper\n    else\n        guard_mark_ok keeper \"keeper-back\"\n    fi\n    if app_proc_alive \"APLMusalla.Bridge\"; then\n        guard_mark_ok bridge \"bridge-back\"\n    else\n        ( oom_child app_launcher -s APLMusalla.Bridge ) >/dev/null 2>&1 || true\n        guard_mark_bad bridge \"bridge-restarted why=missing\"\n    fi\n    if app_ui_alive; then\n        guard_mark_ok launcher \"launcher-recovered\"\n    else\n        if is_hdmi_fg; then\n            guard_mark_bad launcher \"launcher-held why=hdmi-foreground\"\n        else\n            fg=$(foreground_app_read 2>/dev/null)\n            case \"$fg\" in\n                ''|*APLMusalla*|*APLauncher*|*csfs*|*home.sidebar*|*coba.newhome*|*home.media*)\n                    # An empty read can be a mid-transition glimpse while another app is\n                    # still going fullscreen: only relaunch when a second read, taken a\n                    # moment later and with HDMI re-checked, agrees nothing else is up.\n                    sleep 3\n                    if is_hdmi_fg; then\n                        guard_mark_bad launcher \"launcher-held why=hdmi-foreground\"\n                    else\n                        fg2=$(foreground_app_read 2>/dev/null)\n                        case \"$fg2\" in\n                            ''|*APLMusalla*|*APLauncher*|*csfs*|*home.sidebar*|*coba.newhome*|*home.media*)\n                                ( oom_child app_launcher -s APLMusalla.Home ) >/dev/null 2>&1 || true\n                                guard_mark_bad launcher \"launcher-relaunched fg=${fg2:-none}\"\n                                ;;\n                            *)\n                                guard_mark_bad launcher \"launcher-held why=foreground-busy fg=$fg2\"\n                                ;;\n                        esac\n                    fi\n                    ;;\n                *)\n                    guard_mark_bad launcher \"launcher-held why=foreground-busy fg=$fg\"\n                    ;;\n            esac\n        fi\n    fi\n    return 0\n}\n\nguard_loop() {\n    [ -f \"$GUARDOFF\" ] && exit 0\n    protect_oom\n    echo $$ > \"$GUARDPID\"\n    log_msg \"persistence guard v$DAEMON_VER started pid=$$\"\n    guard_event \"guard-started pid=$$\"\n    while [ ! -f \"$GUARDOFF\" ] && ! app_uninstalled; do\n        date +%s > \"$GUARDBEAT\" 2>/dev/null || true\n        guard_check\n        sleep 20\n    done\n    guard_event \"guard-stopped\"\n    rm -f \"$GUARDPID\" \"$GUARDBEAT\"\n    rmdir \"$GUARDLOCK\" 2>/dev/null || true\n    log_msg \"persistence guard stopped\"\n    exit 0\n}\n\nguard_alive() {\n    gp=$(cat \"$GUARDPID\" 2>/dev/null)\n    alive \"$gp\"\n}\n\nstart_guard() {\n    [ -f \"$GUARDOFF\" ] && return 0\n    app_uninstalled && return 0\n    if mkdir \"$GUARDLOCK\" 2>/dev/null; then\n        :\n    else\n        if guard_alive; then return 0; fi\n        rm -rf \"$GUARDLOCK\"\n        mkdir \"$GUARDLOCK\" 2>/dev/null || return 0\n    fi\n    daemon_spawn _guard\n    gp=$!\n    echo \"$gp\" > \"$GUARDPID\" 2>/dev/null || true\n    return 0\n}\n\n# After a TV reboot the APL bridge service (on-boot + auto-restart) re-arms the\n# guard through the normal daemon tick. This owner systemd --user unit is a\n# second, best-effort belt on models where the user manager starts at boot: it\n# asks Vetro's local API to pipe the daemon with guard-arm. It can never undo a\n# user uninstall: guard-arm goes through start_guard, which honours $GUARDOFF.\ninstall_boot_unit() {\n    ud=\"$GUARDUNITDIR\"\n    mkdir -p \"$ud/default.target.wants\" 2>/dev/null || return 1\n    cat > \"$GUARDWATCH\" <<'APLWATCH'\n#!/bin/sh\n# Re-arms the APL root persistence guard after a TV reboot: asks Vetro's local\n# API to pipe the daemon with guard-arm. Best-effort belt; the APL bridge\n# service (on-boot, auto-restart) does the same through its daemon heartbeat.\nwhile :; do\n    sleep 60\n    ps -eo args 2>/dev/null | grep -v grep | grep -q \"apl-daemon _guard\" && continue\n    cmd='{\"cmd\":\"cat /opt/usr/home/owner/APL/bg-daemon.sh | APL_DAEMON_SOURCE=/opt/usr/home/owner/APL/bg-daemon.sh sh -s -- guard-arm\"}'\n    if command -v curl >/dev/null 2>&1; then\n        curl -s -m 5 -X POST -H \"Content-Type: application/json\" -d \"$cmd\" http://127.0.0.1:8099/exec >/dev/null 2>&1\n    else\n        wget -qO- --post-data \"$cmd\" --header=\"Content-Type: application/json\" http://127.0.0.1:8099/exec >/dev/null 2>&1\n    fi\ndone\nAPLWATCH\n    chmod 755 \"$GUARDWATCH\" 2>/dev/null\n    cat > \"$GUARDUNIT\" <<'APLUNIT'\n[Unit]\nDescription=APL persistence guard re-arm\nAfter=default.target\n\n[Service]\nType=simple\nExecStart=/bin/sh -c 'cat /opt/usr/home/owner/APL/apl-guard-watch.sh | sh'\nRestart=always\nRestartSec=30\n\n[Install]\nWantedBy=default.target\nAPLUNIT\n    ln -sf ../apl-guard.service \"$ud/default.target.wants/apl-guard.service\" 2>/dev/null || true\n    chown 5001:5001 \"$GUARDWATCH\" \"$GUARDUNIT\" 2>/dev/null || true\n    chown -R 5001:5001 \"$ud\" 2>/dev/null || true\n    return 0\n}\n\ndo_guard_status() {\n    gp=$(cat \"$GUARDPID\" 2>/dev/null)\n    galive=0; alive \"$gp\" && galive=1\n    goom=\"none\"\n    if [ \"$galive\" = \"1\" ]; then goom=$(cat \"/proc/$gp/oom_score_adj\" 2>/dev/null || echo \"?\"); fi\n    kalive=0; keeper_alive && kalive=1\n    balive=0; app_proc_alive \"APLMusalla.Bridge\" && balive=1\n    lalive=0; app_ui_alive && lalive=1\n    off=0; [ -f \"$GUARDOFF\" ] && off=1\n    unit=missing; [ -f \"$GUARDUNIT\" ] && unit=installed\n    beat=$(cat \"$GUARDBEAT\" 2>/dev/null); now=$(date +%s 2>/dev/null)\n    age=-1\n    case \"$beat\" in ''|*[!0-9]*) ;; *) case \"$now\" in ''|*[!0-9]*) ;; *) age=$((now - beat)) ;; esac ;; esac\n    echo \"GUARD_STATUS alive=$galive pid=${gp:-none} oom=$goom keeper=$kalive bridge=$balive launcher=$lalive disabled=$off boot_unit=$unit beat_age=$age\"\n    echo \"GUARD_EVENTS_BEGIN\"\n    tail -n 10 \"$GUARDSTATE\" 2>/dev/null\n    echo \"GUARD_EVENTS_END\"\n    return 0\n}\n\ndo_guard_uninstall() {\n    # The disable file comes first, so the keeper's next tick and the boot unit\n    # never re-arm the guard while we are killing it.\n    : > \"$GUARDOFF\" 2>/dev/null\n    gp=$(cat \"$GUARDPID\" 2>/dev/null)\n    [ -n \"$gp\" ] && kill \"$gp\" 2>/dev/null\n    rm -f \"$GUARDPID\" \"$GUARDBEAT\" \"$RUNDIR\"/guard.once.* 2>/dev/null\n    rm -rf \"$GUARDLOCK\" 2>/dev/null\n    # Uninstall undoes the AirPlay deactivation ONLY when our marker says we applied\n    # it: an AirPlay that Samsung or the owner disabled for another reason stays as it is.\n    if [ -f \"$AIRPLAYWEDIS\" ] && command -v pkgcmd >/dev/null 2>&1; then\n        pkgcmd -A -t tpk -n com.samsung.tv.airplay-app --global >/dev/null 2>&1; rc1=$?\n        pkgcmd -A -t wgt -n NRi6kdBYJ0 --global >/dev/null 2>&1; rc2=$?\n        if [ \"$rc1\" = 0 ]; then\n            rm -f \"$AIRPLAYWEDIS\" 2>/dev/null\n            guard_event \"airplay-restored why=uninstall widget_rc=$rc2\"\n        else\n            guard_event \"airplay-restore-failed why=uninstall rc=$rc1/$rc2\"\n        fi\n    fi\n    rm -f \"$GUARDUNIT\" \"$GUARDUNITDIR/default.target.wants/apl-guard.service\" \"$GUARDWATCH\" 2>/dev/null\n    kp=$(cat \"$KEEPERPID\" 2>/dev/null); sp=$(cat \"$SUPFILE\" 2>/dev/null)\n    for p in \"$kp\" \"$sp\"; do\n        [ -n \"$p\" ] && echo 0 > \"/proc/$p/oom_score_adj\" 2>/dev/null\n    done\n    guard_event \"guard-uninstalled\"\n    echo \"GUARD_UNINSTALLED\"\n    return 0\n}\n\ndo_guard_enable() {\n    rm -f \"$GUARDOFF\" 2>/dev/null\n    [ -f \"$GUARDUNIT\" ] || install_boot_unit || true\n    start_guard\n    guard_event \"guard-enabled\"\n    echo \"GUARD_ENABLED\"\n    return 0\n}\n\ndo_airplay_on() {\n    : > \"$AIRPLAYOFF\" 2>/dev/null\n    airplay_deactivate_pkgs\n    apids=$(airplay_pids)\n    if [ -n \"$apids\" ]; then\n        pkgcmd -k -n com.samsung.tv.airplay-app --global >/dev/null 2>&1 || true\n        for p in $apids; do kill \"$p\" 2>/dev/null; done\n    fi\n    guard_event \"airplay-keepoff-enabled\"\n    echo \"AIRPLAY_KEEP_OFF_ON\"\n    return 0\n}\n\n# Turning the option off only stops the enforcement: AirPlay is left exactly as\n# it is (still deactivated if it was). It is never re-activated from here.\ndo_airplay_off() {\n    rm -f \"$AIRPLAYOFF\" 2>/dev/null\n    guard_event \"airplay-keepoff-disabled\"\n    echo \"AIRPLAY_KEEP_OFF_OFF\"\n    return 0\n}\n\ndo_airplay_restore() {\n    # Explicit user action (the Vetro window's restore button): re-activate the two\n    # AirPlay packages. Syntax verified on a TV (pkgcmd --help, Tizen 6.5,\n    # 2026-12-03): \"-A, --activate  enable package or app\" with -t/-n/--global, the same\n    # documented form as the -D call above. Never called on option cancel: cancelling\n    # only stops the enforcement, per the owner's instruction. The success event is\n    # logged only when the tpk command actually succeeds (the widget logs its own rc).\n    if command -v pkgcmd >/dev/null 2>&1; then\n        pkgcmd -A -t tpk -n com.samsung.tv.airplay-app --global >/dev/null 2>&1; rc1=$?\n        pkgcmd -A -t wgt -n NRi6kdBYJ0 --global >/dev/null 2>&1; rc2=$?\n        if [ \"$rc1\" = 0 ]; then\n            rm -f \"$AIRPLAYWEDIS\" 2>/dev/null\n            guard_event \"airplay-restored why=user-restore widget_rc=$rc2\"\n        else\n            guard_event \"airplay-restore-failed why=user-restore rc=$rc1/$rc2\"\n        fi\n    else\n        guard_event \"airplay-restore-failed why=no-pkgcmd\"\n    fi\n    do_airplay_status\n    return 0\n}\n\ndo_airplay_status() {\n    on=0; [ -f \"$AIRPLAYOFF\" ] && on=1\n    apids=$(airplay_pids)\n    nrun=0; [ -n \"$apids\" ] && nrun=$(echo $apids | wc -w)\n    pkg=\"unknown\"\n    if command -v pkgcmd >/dev/null 2>&1; then\n        if pkgcmd -l 2>/dev/null | grep -q \"com.samsung.tv.airplay-app\"; then pkg=\"installed\"; else pkg=\"absent\"; fi\n    fi\n    wed=0; [ -f \"$AIRPLAYWEDIS\" ] && wed=1\n    echo \"AIRPLAY_STATUS keepoff=$on running=$nrun package=$pkg wedisabled=$wed\"\n    echo \"AIRPLAY_EVENTS_BEGIN\"\n    grep \"airplay\" \"$GUARDSTATE\" 2>/dev/null | tail -n 5\n    echo \"AIRPLAY_EVENTS_END\"\n    return 0\n}\n\n# ---------------------------------------------------------------- commands\n\n# Keep the launcher on Vetro's Extra-performance keep-open list, so that mode's\n# 15-minute background cleanup never closes it (his ask: always on, no switch).\n# The file is Vetro's own saved state; the merge keeps every other entry.\nvetro_guard() {\n    vf=\"/opt/usr/home/owner/share/vetro-performance.json\"\n    vtmp=\"$RUNDIR/vetro-performance.apltmp\"\n    if [ -f \"$vf\" ]; then\n        grep -q '\"APLMusalla.Home\"' \"$vf\" 2>/dev/null && return 0\n        if grep -q '\"keepOpen\":\\[\\]' \"$vf\" 2>/dev/null; then\n            sed 's/\"keepOpen\":\\[\\]/\"keepOpen\":[\"APLMusalla.Home\"]/' \"$vf\" > \"$vtmp\" 2>/dev/null\n        elif grep -q '\"keepOpen\":\\[' \"$vf\" 2>/dev/null; then\n            sed 's/\"keepOpen\":\\[/\"keepOpen\":[\"APLMusalla.Home\",/' \"$vf\" > \"$vtmp\" 2>/dev/null\n        else\n            return 0\n        fi\n        # overwrite Vetro's file only through a verified non-empty temp (cat keeps the inode, owner and mode)\n        if [ -s \"$vtmp\" ] && grep -q '\"APLMusalla.Home\"' \"$vtmp\" 2>/dev/null; then\n            cat \"$vtmp\" > \"$vf\" 2>/dev/null && log_msg \"vetro guard: launcher added to the performance keep-open list\"\n        fi\n        rm -f \"$vtmp\" 2>/dev/null\n    else\n        printf '%s\\n' '{\"on\":false,\"keepOpen\":[\"APLMusalla.Home\"]}' > \"$vf\" 2>/dev/null && log_msg \"vetro guard: keep-open list created for the launcher\"\n    fi\n    return 0\n}\n\ndo_start() {\n    url=\"$1\"\n    [ -n \"$url\" ] || url=$(cat \"$URLFILE\" 2>/dev/null)\n    [ -n \"$url\" ] || { echo \"NOURL\"; return 1; }\n    valid_url \"$url\" || { echo \"BADURL\"; return 1; }\n\n    old=$(cat \"$URLFILE\" 2>/dev/null)\n    pid=$(running_pid)\n    echo \"$url\" > \"$URLFILE\"\n    rm -f \"$PAUSEFILE\"\n    : > \"$WANTFILE\"\n\n    # a media app owns the audio right now: an explicit start is recorded, and\n    # playback begins on its own when the foreground leaves the media app\n    if [ -f \"$YIELDFILE\" ]; then\n        log_msg \"start recorded while yielded ($url)\"\n        echo \"YIELDED $url\"\n        return 0\n    fi\n\n    if [ -d \"$ALERTLOCK\" ]; then\n        log_msg \"play requested during an alert; the alert worker starts the radio when it ends\"\n        echo \"DEFERRED\"\n        return 0\n    fi\n\n    if [ -n \"$pid\" ] && [ \"$old\" = \"$url\" ] && group_has_player \"$pid\"; then\n        unmute_pulse_streams\n        start_supervisor\n        purl=$(cat \"$PLAYURLFILE\" 2>/dev/null)\n        [ -n \"$purl\" ] || purl=\"$url\"\n        echo \"PLAYING $pid $purl\"\n        return 0\n    fi\n\n    [ -n \"$pid\" ] && kill_player >/dev/null 2>&1\n    out=$(spawn_player \"$url\")\n    start_supervisor\n    echo \"$out\"\n    [ \"${out%% *}\" = \"PLAYING\" ] && return 0\n    return 1\n}\n\ndo_stop() {\n    rm -f \"$WANTFILE\" \"$PAUSEFILE\" \"$YIELDFILE\"\n    kill_player >/dev/null 2>&1\n    rm -f \"$RETRYFILE\"\n    if ! supervise_needed; then\n        sp=$(cat \"$SUPFILE\" 2>/dev/null)\n        [ -n \"$sp\" ] && kill \"$sp\" 2>/dev/null\n        rm -f \"$SUPFILE\"\n        rmdir \"$LOCKDIR\" 2>/dev/null\n    fi\n    echo \"STOPPED\"\n}\n\ndo_pause() {\n    rm -f \"$YIELDFILE\"\n    url=$(cat \"$URLFILE\" 2>/dev/null)\n    if wanted; then\n        : > \"$PAUSEFILE\"\n        kill_player >/dev/null 2>&1\n        echo \"PAUSED $url\"\n        return 0\n    fi\n    echo \"NOTHING\"\n    return 1\n}\n\ndo_resume() {\n    url=$(cat \"$URLFILE\" 2>/dev/null)\n    if [ -z \"$url\" ]; then echo \"NOTHING\"; return 1; fi\n    rm -f \"$PAUSEFILE\" \"$YIELDFILE\"\n    do_start \"$url\"\n}\n\ndo_ensure() {\n    vetro_guard\n    start_keeper\n    start_supervisor\n    repair_pulse_streams\n    wanted || { echo \"STOPPED\"; return 1; }\n    paused && { echo \"PAUSED $(cat \"$URLFILE\" 2>/dev/null)\"; return 1; }\n    pid=$(running_pid)\n    if [ -n \"$pid\" ] && group_has_player \"$pid\"; then\n        purl=$(cat \"$PLAYURLFILE\" 2>/dev/null)\n        [ -n \"$purl\" ] || purl=$(cat \"$URLFILE\" 2>/dev/null)\n        echo \"PLAYING $pid $purl\"\n        return 0\n    fi\n    do_start \"$(cat \"$URLFILE\" 2>/dev/null)\"\n}\n\ndo_hdmi_recover() {\n    : > \"$HDMINUDGE\"\n    repair_pulse_streams\n    check_all_schedules\n    start_keeper\n    start_supervisor\n    # If supervisor wasn't running (no schedules/radio), nothing else to do;\n    # if radio is wanted and supervisor is running, check_hdmi_transition will re-bind cleanly.\n    echo \"HDMI_RECOVER\"\n}\n\ndo_status() {\n    url=$(cat \"$URLFILE\" 2>/dev/null)\n    pid=$(running_pid)\n    if [ -n \"$pid\" ] && group_has_player \"$pid\"; then\n        purl=$(cat \"$PLAYURLFILE\" 2>/dev/null)\n        [ -n \"$purl\" ] || purl=\"$url\"\n        echo \"PLAYING $pid $purl\"\n        return 0\n    fi\n    if paused; then echo \"PAUSED $url\"; return 0; fi\n    if wanted && [ -f \"$YIELDFILE\" ]; then echo \"YIELDED $url\"; return 0; fi\n    if wanted; then echo \"STARTING $url\"; return 0; fi\n    echo \"STOPPED\"\n    return 0\n}\n\ndo_tick() {\n    vetro_guard\n    repair_pulse_if_due\n    check_all_schedules\n    start_keeper\n    start_supervisor\n    start_remap_watcher\n    if [ ! -f \"$GUARDOFF\" ]; then\n        [ -f \"$GUARDUNIT\" ] || install_boot_unit || true\n        start_guard\n    fi\n    do_status\n}\n\ndo_health() {\n    kp=$(cat \"$KEEPERPID\" 2>/dev/null); sp=$(cat \"$SUPFILE\" 2>/dev/null); ap=$(cat \"$ALERTPID\" 2>/dev/null)\n    kstate=0; sstate=0; astate=0; hstate=0\n    alive \"$kp\" && kstate=1\n    alive \"$sp\" && sstate=1\n    alive \"$ap\" && astate=1\n    is_hdmi_fg && hstate=1\n    pdir=$(find_pulse_dir 2>/dev/null || echo \"\")\n    echo \"HEALTH keeper=$kstate supervisor=$sstate alert=$astate hdmi=$hstate pulse=${pdir:-none}\"\n}\n\ndo_decoder_snapshot() {\n    echo \"APL_DECODER_CAPABILITY_SNAPSHOT\"\n    if ! command -v gst-inspect-1.0 >/dev/null 2>&1; then\n        echo \"GST_INSPECT=missing\"\n        return 0\n    fi\n    echo \"GST_INSPECT=present\"\n    for element in avdec_mp3 mpg123audiodec mad omxaudiodec omxaudiodeco mpegaudioparse decodebin uridecodebin pulsesink alsasink; do\n        if gst-inspect-1.0 \"$element\" >/dev/null 2>&1; then\n            echo \"$element=yes\"\n        else\n            echo \"$element=no\"\n        fi\n    done\n}\n\ndo_pulse_snapshot() {\n    echo \"APL_PULSE_CONNECTION_SNAPSHOT\"\n    echo \"ID=$(id 2>/dev/null || echo unknown)\"\n    echo \"DEFAULT_PACTL=$(pactl info >/dev/null 2>&1; echo $?)\"\n    tools=\"\"\n    for tool in pactl paplay pacat mpg123 ffplay ffmpeg aplay gst-launch-1.0; do\n        command -v \"$tool\" >/dev/null 2>&1 && tools=\"$tools $tool\"\n    done\n    echo \"AUDIO_TOOLS=${tools# }\"\n    seen=\"\"\n    for pdir in /run/pulse /var/run/pulse /run/user/*/pulse /var/run/user/*/pulse; do\n        [ -S \"$pdir/native\" ] || continue\n        case \" $seen \" in *\" $pdir \"*) continue ;; esac\n        seen=\"$seen $pdir\"\n        perms=$(ls -ld \"$pdir\" \"$pdir/native\" 2>/dev/null | tr '\\n' '|')\n        info=$(PULSE_RUNTIME_PATH=\"$pdir\" PULSE_SERVER=\"unix:$pdir/native\" pactl info 2>&1)\n        rc=$?\n        server=$(printf '%s\\n' \"$info\" | awk -F': ' '/^Server String:/{print $2; exit}')\n        sink=$(printf '%s\\n' \"$info\" | awk -F': ' '/^Default Sink:/{print $2; exit}')\n        err=$(printf '%s' \"$info\" | tr '\\r\\n' '  ' | tail -c 180)\n        echo \"SOCKET=$pdir/native\"\n        echo \"PERMS=$perms\"\n        echo \"PACTL_RC=$rc\"\n        echo \"SERVER=${server:-none}\"\n        echo \"DEFAULT_SINK=${sink:-none}\"\n        [ \"$rc\" = \"0\" ] || echo \"PACTL_ERROR=${err:-none}\"\n    done\n    [ -n \"$seen\" ] || echo \"SOCKET=none\"\n}\n\ndo_diagnostic() {\n    echo \"APL_AUDIO_DIAGNOSTIC daemon=$DAEMON_VER\"\n    echo \"DATADIR=$DATADIR mode=$(stat -c '%a' \"$DATADIR\" 2>/dev/null || echo unknown) uid=$(stat -c '%u' \"$DATADIR\" 2>/dev/null || echo unknown)\"\n    echo \"DAEMON_SOURCE=$APL_DAEMON_SOURCE mode=$(stat -c '%a' \"$APL_DAEMON_SOURCE\" 2>/dev/null || echo unknown) uid=$(stat -c '%u' \"$APL_DAEMON_SOURCE\" 2>/dev/null || echo unknown) euid=$(id -u 2>/dev/null || echo unknown) verify=$(verify_daemon_source && echo pass || echo reject)\"\n    echo \"TIME=$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null || echo unknown)\"\n    echo \"FOREGROUND=$(foreground_app 2>/dev/null || echo unavailable)\"\n    echo \"RADIO wanted=$(wanted && echo yes || echo no) paused=$(paused && echo yes || echo no) pid=$(running_pid 2>/dev/null || echo none) pipe=$(cat \"$PIPEFILE\" 2>/dev/null || echo none)\"\n    pdir=$(find_pulse_dir 2>/dev/null || echo \"\")\n    echo \"PULSE=${pdir:-none} pactl=$(command -v pactl >/dev/null 2>&1 && echo yes || echo no)\"\n    echo \"PLAYER_BIN=$(player_bin 2>/dev/null || echo none)\"\n    echo \"PLAYER_PID=$(running_pid 2>/dev/null || echo none)\"\n    echo \"KEEPER_PID=$(cat \"$KEEPERPID\" 2>/dev/null || echo none)\"\n    echo \"SUPERVISOR_PID=$(cat \"$SUPFILE\" 2>/dev/null || echo none)\"\n    pulse_stream_summary\n    echo \"RECENT_EVENTS\"\n    tail -n 48 \"$LOGFILE\" 2>/dev/null || true\n}\n\ndo_sounds_check() {\n    for k in fajr dhuhr asr maghrib isha task; do\n        f=$(find_sound_file \"$k\")\n        if [ -z \"$f\" ] || [ ! -f \"$f\" ]; then\n            echo \"MISSING $k\"\n            return 1\n        fi\n    done\n    rroot=$(find_real_wgt_root)\n    for k in fajr dhuhr asr maghrib isha; do\n        if [ ! -f \"$DATADIR/sounds/prayer/$k.wav\" ] && { [ -z \"$rroot\" ] || [ ! -f \"$rroot/sounds/prayer/$k.wav\" ]; }; then\n            echo \"MISSING $k.wav\"\n            return 1\n        fi\n    done\n    echo \"OK $(find_wgt_root)\"\n    return 0\n}\n\n# v4.6: the root daemon copies the sounds from the installed package itself\n# (one fast cp per file) instead of the launcher uploading them in many chunks.\ndo_sounds_sync() {\n    rroot=$(find_real_wgt_root)\n    if [ -z \"$rroot\" ]; then echo \"NOROOT\"; return 1; fi\n    mkdir -p \"$DATADIR/sounds/prayer\" 2>/dev/null\n    for k in fajr dhuhr asr maghrib isha; do\n        for ext in wav mp3; do\n            src=\"$rroot/sounds/prayer/$k.$ext\"\n            dst=\"$DATADIR/sounds/prayer/$k.$ext\"\n            [ -f \"$src\" ] || continue\n            cmp -s \"$src\" \"$dst\" 2>/dev/null || cp -f \"$src\" \"$dst\" 2>/dev/null\n        done\n    done\n    if [ -f \"$rroot/sounds/task-alert.wav\" ]; then\n        cmp -s \"$rroot/sounds/task-alert.wav\" \"$DATADIR/sounds/task-alert.wav\" 2>/dev/null || cp -f \"$rroot/sounds/task-alert.wav\" \"$DATADIR/sounds/task-alert.wav\" 2>/dev/null\n    fi\n    if [ -f \"$rroot/sounds/ramadan-cannon.wav\" ]; then\n        cmp -s \"$rroot/sounds/ramadan-cannon.wav\" \"$DATADIR/sounds/ramadan-cannon.wav\" 2>/dev/null || cp -f \"$rroot/sounds/ramadan-cannon.wav\" \"$DATADIR/sounds/ramadan-cannon.wav\" 2>/dev/null\n    fi\n    echo \"SYNCED $rroot\"\n    return 0\n}\n\ndo_last_fired() {\n    lp=$(cat \"$LASTPRAYER\" 2>/dev/null | tr -d '\\r\\n')\n    lt=$(cat \"$LASTTASK\" 2>/dev/null | tr -d '\\r\\n')\n    printf 'PRAYER=%s\\tTASK=%s\\n' \"$lp\" \"$lt\"\n}\n\ncase \"$1\" in\n    start)         do_start \"$2\" ;;\n    stop)          do_stop ;;\n    pause)         do_pause ;;\n    resume)        do_resume ;;\n    ensure)        do_ensure ;;\n    hdmi-recover)  do_hdmi_recover ;;\n    status)        do_status ;;\n    tick|heartbeat) do_tick ;;\n    alert)           trigger_alert_bg \"$2\" \"$3\" \"$4\"; start_keeper ;;\n    alert-in)        trigger_alert_later \"$2\" \"$3\" \"$4\" \"$5\"; start_keeper ;;\n    repair)           repair_pulse_streams; echo REPAIRED ;;\n    health)           do_health ;;\n    diagnostic)       do_diagnostic ;;\n    pulse-snapshot)   do_pulse_snapshot ;;\n    decoder-snapshot) do_decoder_snapshot ;;\n    sounds-ok)        do_sounds_check ;;\n    sounds-sync)      do_sounds_sync ;;\n    last-fired)    do_last_fired ;;\n    version)       echo \"$DAEMON_VER\" ;;\n    log)           tail -n 25 \"$LOGFILE\" 2>/dev/null ;;\n    remap-ensure)  start_remap_watcher; echo \"REMAP_OK\" ;;\n    remap-stop)    rm -f \"$REMAPPID\"; echo \"REMAP_STOPPED\" ;;\n    guard-status)    do_guard_status ;;\n    airplay-keepoff-on)   do_airplay_on ;;\n    airplay-keepoff-off)  do_airplay_off ;;\n    airplay-status)       do_airplay_status ;;\n    airplay-restore)      do_airplay_restore ;;\n    guard-enable)    do_guard_enable ;;\n    guard-uninstall) do_guard_uninstall ;;\n    guard-arm)       start_guard; echo \"GUARD_ARMED\" ;;\n    guard-check)     if guard_check; then echo \"GUARD_CHECK_OK\"; else echo \"GUARD_DISABLED\"; fi ;;\n    _guard)          guard_loop ;;\n    _supervise)     supervise_loop ;;\n    _keeper)         keeper_loop ;;\n    _remap_watcher)  remap_loop ;;\n    _alert_worker)   run_alert_worker \"$2\" \"$3\" \"$4\" ;;\n    _alert_later)    run_alert_later \"$2\" \"$3\" \"$4\" \"$5\" ;;\n    *)\n        echo \"USAGE start|stop|pause|resume|ensure|hdmi-recover|status|tick|heartbeat|alert|repair|health|diagnostic|sounds-ok|sounds-sync|last-fired|version|log|guard-status|guard-enable|guard-uninstall|guard-arm|guard-check|airplay-keepoff-on|airplay-keepoff-off|airplay-status|airplay-restore\"\n        ;;\nesac\nexit 0\n";
-
-;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/bg-daemon.js"]=1;
 /* === js/background-engine.js === */
 /* ============================================================
-   background-engine.js — Vetro root audio and alert engine (v4.6).
-
-   Deploys a detached root alert keeper plus the audio supervisor to persistent
-   TV storage. Schedules and alert audio survive when the WGT WebView is
-   suspended behind YouTube, IPTV, Samsung TV+, or an HDMI input.
+   background-engine.js (Abrar) — REMOVED. This was the link to the root
+   daemon that played the adhan in the background through Vetro. A store
+   app has no daemon: the prayer alert is a Tizen system alarm that starts
+   Abrar at the prayer time (js/prayer-alert.js, alarmSyncSystem), and the
+   app itself plays the adhan. Every name the rest of the code asks for is
+   still here and answers "not available", so nothing throws.
    ============================================================ */
 (function (global) {
     "use strict";
-
-    var APL = global.APL, sys = APL && APL.sys;
-    if (!APL || !sys) return;
-
-    var PERSIST_DIR = "/opt/usr/home/owner/APL";
-    var PERSIST_SCRIPT = PERSIST_DIR + "/bg-daemon.sh";
-    var RUN_SCRIPT = "/run/apl-bg/bg-daemon.sh";
-    var DATA_DIR = PERSIST_DIR + "/bg";
-    var DAEMON_VERSION = "4.23";
-
-    var installed = false, installing = null, checking = null, queues = {};
-    var soundsChecked = false, soundsSyncing = null, soundsFallbackTried = false;
-    var state = { playing: false, starting: false, paused: false, phase: "STOPPED", url: "", pid: "", why: "" };
-    var cachedCfg = { prayerAlerts: true, taskAlerts: true, pauseRadio: true, alertVol: "0.92" };
-
-    function preview() { return !!sys.PREVIEW; }
-    function script() { return global.APL_BG_DAEMON || ""; }
-
-    function runExec(cmd) {
-        return sys.exec(cmd).then(function (r) {
-            if (!r) throw new Error("Vetro root command returned empty response");
-            if (r.ok === false) {
-                var why = String(r.error || r.stderr || r.output || "root command failed").replace(/[\r\n]+/g, " ").trim();
-                throw new Error(why.slice(0, 260));
-            }
-            if (r.exit_code !== undefined && Number(r.exit_code) !== 0) {
-                var why = String(r.error || r.stderr || r.output || "root command exit " + r.exit_code).replace(/[\r\n]+/g, " ").trim();
-                throw new Error(why.slice(0, 260));
-            }
-            return String(r.output !== undefined ? r.output : (r.result !== undefined ? r.result : "")).trim();
-        });
-    }
-
-    function execCheck(cmd) {
-        return sys.exec(cmd).then(function (r) {
-            if (!r) return false;
-            if (r.ok === false) return false;
-            if (r.exit_code !== undefined && Number(r.exit_code) !== 0) return false;
-            return true;
-        }, function () { return false; });
-    }
-
-    // Tizen 6.5 UEP rejects an unsigned shell pathname from writable storage.
-    // The source is readable, so feed it to the signed system shell on stdin.
-    /* POSIX single-quote a value for a shell command: ' becomes '\'' so a quote in a path cannot end the string. */
-    function shq(v) { return "'" + String(v).replace(/'/g, "'\\''") + "'"; }
-
-    function daemonRun(path, args) {
-        return "APL_DAEMON_SOURCE=" + shq(path) + "; export APL_DAEMON_SOURCE; cat " + shq(path) + " | sh -s -- " + args;
-    }
-
-    function validDaemonTest(path) {
-        // Some Tizen BusyBox grep builds do not support the option combination
-        // used in v1.2.19. Keep this verification entirely POSIX: the shell
-        // strips the final newline from v, then compares the exact version.
-        // Quotes below are shell quotes, not literal backslash-quote characters.
-        var versionRun = "APL_DAEMON_SOURCE=" + shq(path) + " sh -c 'cat \"$APL_DAEMON_SOURCE\" | sh -s -- version' 2>/dev/null";
-        // v8.9.103: a file group or others can write is not valid either (the daemon rejects it), so it is
-        // re-deposited with safe permissions instead of being trusted because its version number matches.
-        return "[ -r " + shq(path) + " ] && [ ! -L " + shq(path) + " ] && [ -O " + shq(path) + " ] && [ -z \"$(ls -l " + shq(path) + " 2>/dev/null | cut -c5-10 | grep w)\" ] && v=$(" + versionRun + ") && [ \"$v\" = '" + DAEMON_VERSION + "' ]";
-    }
-
-    // Prefer the persistent copy, but only if its stdin-loaded command reports
-    // the exact daemon version expected by this build. A failed persistent upload
-    // must never mask the verified /run fallback on Tizen 6.5.
-    function runner(args) {
-        return "if " + validDaemonTest(PERSIST_SCRIPT) + "; then " + daemonRun(PERSIST_SCRIPT, args) +
-               "; elif " + validDaemonTest(RUN_SCRIPT) + "; then " + daemonRun(RUN_SCRIPT, args) +
-               "; else echo MISSING_DAEMON; fi";
-    }
-
-    function toBase64Utf8(str) {
-        var utf8 = unescape(encodeURIComponent(String(str || "")));
-        return global.btoa(utf8);
-    }
-
-    function arrayBufferToBase64(buf) {
-        var bytes = new Uint8Array(buf);
-        var chunks = [], step = 8192;
-        for (var i = 0; i < bytes.length; i += step) {
-            chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + step, bytes.length))));
-        }
-        return global.btoa(chunks.join(""));
-    }
-
-    function fetchLocalBinaryBase64(relPath) {
-        var resolved = relPath && global.APL_ASSET ? global.APL_ASSET(relPath) : relPath;
-        return new Promise(function (resolve, reject) {
-            try {
-                var xhr = new XMLHttpRequest();
-                xhr.open("GET", resolved, true);
-                xhr.responseType = "arraybuffer";
-                xhr.onload = function () {
-                    if ((xhr.status === 200 || xhr.status === 0) && xhr.response && xhr.response.byteLength > 0) {
-                        resolve(arrayBufferToBase64(xhr.response));
-                    } else {
-                        reject(new Error("sound load failed: " + relPath));
-                    }
-                };
-                xhr.onerror = function () { reject(new Error("sound xhr error: " + relPath)); };
-                xhr.send();
-            } catch (e) { reject(e); }
-        });
-    }
-
-    // Stage every root-side file and rename it atomically. The detached keeper can
-    // read schedules/config at any moment, so it must never see a half-written file.
-    function writeRemoteBase64(destPath, b64, executable) {
-        /* Tizen 6.5 MessagePort accepts replies in chunks but does not chunk outgoing
-           commands. 24 KB base64 commands can silently disappear on some TVs even
-           while small bridge checks succeed. Keep every upload command well below
-           the message-port limit. */
-        var chunkLen = 6000;
-        var dir = destPath.slice(0, destPath.lastIndexOf("/"));
-        var stage = destPath + ".apl-next";
-        var parts = [];
-        for (var i = 0; i < b64.length; i += chunkLen) parts.push(b64.slice(i, i + chunkLen));
-        /* v8.9.103: the relay runs with an open umask. Nobody but root may write in the folder (a file in a folder
-           others can write can be replaced), and the schedule / config files are readable by root only. */
-        var dirMode = (dir === DATA_DIR) ? "700" : "go-w";
-        var p = runExec("mkdir -p '" + dir + "' && chmod " + dirMode + " '" + dir + "' && rm -f '" + stage + "' '" + stage + ".b64' && : > '" + stage + ".b64'");
-        parts.forEach(function (part) {
-            p = p.then(function () {
-                return runExec("printf '%s' '" + part + "' >> '" + stage + ".b64'");
-            });
-        });
-        return p.then(function () {
-            var tail = executable ? " && chmod 755 '" + stage + "'" : " && chmod 600 '" + stage + "'";
-            var exists = executable ? "[ -x '" + destPath + "' ]" : "[ -f '" + destPath + "' ]";
-            // Do not depend on echo output here: this TV's Vetro relay returns
-            // a reliable exit code but an empty stdout even for `echo`.
-            return runExec("base64 -d '" + stage + ".b64' > '" + stage + "' && [ -s '" + stage + "' ]" + tail +
-                           " && mv -f '" + stage + "' '" + destPath + "' && " + exists +
-                           " && rm -f '" + stage + ".b64'").then(function () { return true; });
-        });
-    }
-
-    function ensureSounds() {
-        if (soundsChecked) return Promise.resolve(true);
-        if (soundsSyncing) return soundsSyncing;
-        /* v1.2.45: the root daemon copies the sounds out of the installed package itself
-           (a few fast cp commands). The launcher no longer uploads the adhan files in
-           hundreds of chunks, which made the first alert wait (or never play). */
-        var wgtDir = (global.location && global.location.pathname) ? global.location.pathname.replace(/\/[^/]*$/, "") : "";
-        var seedCmd = "";
-        if (wgtDir && /^\/[\w\-.\/]+$/.test(wgtDir)) {   /* v8.9.97: a path with a quote or a space is never put into the shell command */
-            seedCmd = "mkdir -p '" + DATA_DIR + "/sounds/prayer' && printf '%s' '" + wgtDir + "' > '" + DATA_DIR + "/wgt-root' 2>/dev/null; " +
-                      "cp -f '" + wgtDir + "/sounds/prayer/'*.wav '" + DATA_DIR + "/sounds/prayer/' 2>/dev/null; " +
-                      "cp -f '" + wgtDir + "/sounds/'*.wav '" + DATA_DIR + "/sounds/' 2>/dev/null; ";
-        }
-        soundsSyncing = execCheck(seedCmd + runner("sounds-sync") + " >/dev/null 2>&1").then(function () {
-            return execCheck(runner("sounds-ok") + " >/dev/null 2>&1");
-        }).then(function (ok) {
-            if (ok || soundsFallbackTried) return ok;
-            soundsFallbackTried = true;
-            /* Last resort, once per launch: only the small task chime is uploaded. */
-            return fetchLocalBinaryBase64("sounds/task-alert.wav").then(function (b64) {
-                return writeRemoteBase64(DATA_DIR + "/sounds/task-alert.wav", b64, false);
-            }).catch(function () {}).then(function () {
-                return execCheck(runner("sounds-ok") + " >/dev/null 2>&1");
-            });
-        }).then(function (ok) {
-            soundsChecked = !!ok;
-            soundsSyncing = null;
-            return soundsChecked;
-        }, function () {
-            soundsSyncing = null;
-            return false;
-        });
-        return soundsSyncing;
-    }
-
-    function parseStatusLine(out) {
-        var f = String(out || "").trim().split(/\s+/), phase = (f[0] || "STOPPED").toUpperCase();
-        state.phase = phase;
-        state.playing = phase === "PLAYING";
-        state.starting = phase === "STARTING";
-        state.paused = phase === "PAUSED";
-        state.yielded = phase === "YIELDED";
-        if (phase === "PLAYING") {
-            state.pid = f[1] || "";
-            state.url = f[2] || "";
-            state.why = "";
-        } else {
-            state.pid = "";
-            state.url = f[1] || state.url || "";
-        }
-        return state;
-    }
-
-    function binaryRadioStatus() {
-        var pauseCheck = "test -f '" + DATA_DIR + "/radio.paused' || test -f /run/apl-bg/radio.paused || test -f /tmp/apl-bg/radio.paused";
-        var wantedCheck = "test -f '" + DATA_DIR + "/radio.want' || test -f /run/apl-bg/radio.want || test -f /tmp/apl-bg/radio.want";
-        var pidCheck = "p=$(cat /run/apl-bg/audio.pid /tmp/apl-bg/audio.pid 2>/dev/null | head -1); test -n \"$p\" && kill -0 \"$p\" 2>/dev/null";
-        return execCheck(pauseCheck).then(function (pausedNow) {
-            if (pausedNow) return parseStatusLine("PAUSED");
-            return execCheck(pidCheck).then(function (live) {
-                if (live) return parseStatusLine("PLAYING");
-                return execCheck(wantedCheck).then(function (wantedNow) {
-                    return parseStatusLine(wantedNow ? "STARTING" : "STOPPED");
-                });
-            });
-        });
-    }
-
-    function status() {
-        if (preview()) return Promise.resolve(state);
-        return runExec(runner("status") + " 2>/dev/null | tail -1").then(function (out) {
-            // Some Vetro root agents preserve exit status but strip stdout. In that
-            // case the daemon did answer; obtain its state through file/PID checks.
-            if (!out || out === "MISSING_DAEMON") return binaryRadioStatus();
-            return parseStatusLine(out);
-        }, function (e) {
-            state.playing = false; state.phase = "UNKNOWN";
-            state.why = (e && e.message) || "vetro";
-            return state;
-        });
-    }
-
-    var availOkAt = 0;
-    function available() {
-        if (preview()) return Promise.resolve(false);
-        /* v8.7.35: a good answer is reused for 5 minutes, so a test alert does not wait for one more round trip to Vetro */
-        if (availOkAt && Date.now() - availOkAt < 300000) return Promise.resolve(true);
-        if (checking) return checking;
-        checking = sys.exec("command -v gst-launch-1.0 >/dev/null 2>&1 || command -v gst-launch >/dev/null 2>&1").then(function (r) {
-            checking = null;
-            if (!r || typeof r.ok !== "boolean" || r.exit_code === undefined) { state.why = "vetro unreachable (port 8099)"; return false; }
-            if (r.ok !== true || Number(r.exit_code) !== 0) { state.why = "no gstreamer"; return false; }
-            state.why = "";
-            availOkAt = Date.now();
-            return true;
-        }, function (e) {
-            checking = null;
-            state.why = (e && e.message) || "vetro";
-            return false;
-        });
-        return checking;
-    }
-
-    function daemonReady() {
-        // && and || have the same left-associative precedence in POSIX sh.
-        // Group each complete test so a valid persistent daemon does not then
-        // accidentally require the missing /run fallback to pass as well.
-        return execCheck("if { " + validDaemonTest(PERSIST_SCRIPT) + "; } || { " +
-                         validDaemonTest(RUN_SCRIPT) + "; }; then exit 0; else exit 1; fi");
-    }
-
-    function deployDaemonAt(path, b64, label) {
-        /* v8.9.103: written executable (chmod 755). A file written with the relay's open umask came out 666 and the
-           daemon refuses to run a source that group or others can write, so nothing in the background ever started. */
-        return writeRemoteBase64(path, b64, true).then(function () {
-            return execCheck(validDaemonTest(path));
-        }).then(function (ok) {
-            if (!ok) throw new Error(label + " verification failed");
-            return path;
-        });
-    }
-
-    function install() {
-        if (preview()) return Promise.reject(new Error(APL.t("Preview: the background player is set on the screen")));
-        if (installed) return Promise.resolve(true);
-        if (installing) return installing;
-        var text = script();
-        if (!text) return Promise.reject(new Error("daemon script missing"));
-
-        installing = daemonReady().then(function (ready) {
-            if (ready) {
-                /* v8.9.103: once per session, make sure the folders holding the daemon are not writable by others */
-                return execCheck("chmod go-w '" + PERSIST_DIR + "' '/run/apl-bg' 2>/dev/null; true").then(function () { return true; });
-            }
-            var b64 = toBase64Utf8(text);
-            // /opt is preferred because it survives a reboot. If this firmware or
-            // root agent rejects that location, a verified /run copy still lets us
-            // collect the current-session audio evidence.
-            return deployDaemonAt(PERSIST_SCRIPT, b64, "persistent daemon").catch(function (persistentError) {
-                return deployDaemonAt(RUN_SCRIPT, b64, "runtime daemon").catch(function (runtimeError) {
-                    throw new Error("persistent: " + ((persistentError && persistentError.message) || "failed") +
-                                    " | runtime: " + ((runtimeError && runtimeError.message) || "failed"));
-                });
-            });
-        }).then(function () {
-            return daemonReady();
-        }).then(function (ready) {
-            if (!ready) throw new Error("daemon verification failed");
-            installed = true;
-            installing = null;
-            return true;
-        }, function (e) {
-            installing = null;
-            throw e;
-        });
-        return installing;
-    }
-
-    function binaryReport(title, reason) {
-        var compact = String((reason && reason.message) || reason || "").replace(/[\r\n]+/g, " ").slice(0, 360);
-        var pulseList = "p=$(find /run /var/run /tmp -type s -path '*/pulse*/native' 2>/dev/null | head -n 1); test -n \"$p\" && PULSE_RUNTIME_PATH=\"${p%/native}\" PULSE_SERVER=\"unix:$p\" pactl list sink-inputs 2>/dev/null | grep -E -q 'APLMusalla.Home|APL Launcher|APL Radio|APL Alert'";
-        var fg = "{ vconftool get memory/appfw/current_fullscreen_appid 2>/dev/null; vconftool get memory/appfw/current_appid 2>/dev/null; vconftool get memory/appfw/foreground_appid 2>/dev/null; }";
-        var checks = [
-            ["ROOT_EXEC", "true"],
-            ["PERSIST_DAEMON", validDaemonTest(PERSIST_SCRIPT)],
-            ["RUN_DAEMON", validDaemonTest(RUN_SCRIPT)],
-            ["BASE64", "command -v base64 >/dev/null 2>&1"],
-            ["TMP_WRITE", "t=/tmp/.apl-write-probe; : > \"$t\" 2>/dev/null && rm -f \"$t\""],
-            ["PERSIST_WRITE", "t='" + PERSIST_DIR + "/.apl-write-probe'; mkdir -p '" + PERSIST_DIR + "' 2>/dev/null && : > \"$t\" 2>/dev/null && rm -f \"$t\""],
-            ["RADIO_WANTED", "test -f '" + DATA_DIR + "/radio.want' || test -f /run/apl-bg/radio.want || test -f /tmp/apl-bg/radio.want"],
-            ["RADIO_PAUSED", "test -f '" + DATA_DIR + "/radio.paused' || test -f /run/apl-bg/radio.paused || test -f /tmp/apl-bg/radio.paused"],
-            ["RADIO_PID_ALIVE", "p=$(cat /run/apl-bg/audio.pid /tmp/apl-bg/audio.pid 2>/dev/null | head -1); test -n \"$p\" && kill -0 \"$p\" 2>/dev/null"],
-            ["PULSE_SOCKET", "find /run /var/run /tmp -type s -path '*/pulse*/native' -print -quit 2>/dev/null | grep -q ."],
-            ["PACTL", "command -v pactl >/dev/null 2>&1"],
-            ["APL_STREAM", pulseList],
-            ["FG_YOUTUBE", fg + " | grep -qi youtube"],
-            ["FG_HDMI", fg + " | grep -Eqi 'org.tizen.tv-viewer|hdmi'"],
-            ["FG_APL", fg + " | grep -qi APLMusalla"],
-            ["LOG_FOREGROUND_REBIND", "grep -q 'foreground audio transition detected' /run/apl-bg/audio.log /tmp/apl-bg/audio.log 2>/dev/null"],
-            ["LOG_REBIND_SNAPSHOT", "grep -q 'after-foreground-rebind' /run/apl-bg/audio.log /tmp/apl-bg/audio.log 2>/dev/null"]
-        ];
-        var lines = [title, "ROOT_STDOUT=unavailable; exit-status probes", compact ? "NOTE=" + compact : ""], chain = Promise.resolve();
-        checks.forEach(function (pair) {
-            chain = chain.then(function () {
-                return execCheck(pair[1]).then(function (ok) { lines.push(pair[0] + "=" + (ok ? "yes" : "no")); });
-            });
-        });
-        return chain.then(function () { return lines.filter(function (x) { return x !== ""; }).join("\n"); });
-    }
-
-    function bootstrapDiagnostic(reason) {
-        return binaryReport("APL_AUDIO_DIAGNOSTIC_BOOTSTRAP", reason);
-    }
-
-    function safeArg(s) {
-        return "'" + String(s || "").replace(/'/g, "%27") + "'";
-    }
-
-    /* v8.9.98 (his go, Dec 3): "cmd 2>&1 | tail -1" made the pipeline's exit status tail's, never the
-       daemon's, so a silently dying daemon looked successful. Carry the daemon's own status as a marker
-       line through the pipe and strip it here; a failed command with no output is now an error. */
-    function runDaemonCmd(fullArgs) {
-        return runExec("{ " + runner(fullArgs) + " 2>&1; echo \"__RC=$?\"; } | tail -2").then(function (out) {
-            var m = /__RC=(\d+)\s*$/.exec(out || "");
-            if (m) {
-                out = String(out).slice(0, m.index).replace(/\s+$/, "");
-                if (+m[1] !== 0 && !out) throw new Error("The background player command failed (exit " + m[1] + ")");
-            }
-            return out;
-        });
-    }
-
-    function command(action, argLine) {
-        var qk = action + "|" + (argLine || "");   /* v8.9.97: keyed by the arguments too, so a second call with other arguments is not answered with the first one's result */
-        if (queues[qk]) return queues[qk];
-        var fullArgs = action + (argLine ? " " + argLine : "");
-        var p = install().then(function () {
-            return runDaemonCmd(fullArgs);
-        }).then(function (out) {
-            if (out === "MISSING_DAEMON") {
-                installed = false;
-                return install().then(function () {
-                    return runDaemonCmd(fullArgs);
-                });
-            }
-            return out;
-        }).then(function (out) {
-            queues[qk] = null;
-            return out;
-        }, function (e) {
-            queues[qk] = null;
-            throw e;
-        });
-        queues[qk] = p;
-        return p;
-    }
-
-    function start(url) {
-        return command("start", safeArg(url)).then(function (out) {
-            // v8.9.98: empty output is NOT proof of success - a daemon that dies silently
-            // produces exactly that. Only an explicit PLAYING/STARTING is; silence and
-            // anything else is settled by the real status query below.
-            if (out && /^YIELDED/.test(out)) {
-                /* a media app owns the audio: the daemon recorded the want and plays
-                   when it closes. Not an error, and no in-page fallback may fire. */
-                state.phase = "YIELDED"; state.yielded = true; state.playing = false; state.starting = false;
-                state.url = url; state.why = "";
-                return "yielded";
-            }
-            if (out && /^(BUSY|DEFERRED)/.test(out)) {
-                /* a spawn is already running, or an alert is sounding first: the
-                   daemon will play shortly; the page keeps polling status */
-                state.phase = "STARTING"; state.starting = true; state.playing = false;
-                state.url = url; state.why = "";
-                return "starting";
-            }
-            if (out && /^PLAYING|^STARTING/.test(out)) {
-                state.playing = true; state.starting = !/^PLAYING/.test(out || "STARTING");
-                state.paused = false; state.phase = state.starting ? "STARTING" : "PLAYING";
-                state.url = url; state.why = "";
-                return true;
-            }
-            return status().then(function (s) {
-                if (s.playing || s.starting) return true;
-                throw new Error(/NOGST/.test(out) ? APL.t("No player on this screen") : APL.t("The background player did not start"));
-            });
-        });
-    }
-
-    function stop() {
-        return command("stop").then(function () { return status(); }).then(function () { state.playing = false; return true; });
-    }
-
-    function pause() {
-        return command("pause").then(function () { return status(); }).then(function () { state.playing = false; return true; });
-    }
-
-    function resume() {
-        return command("resume").then(function (out) {
-            if (out && /^PLAYING/.test(out)) { state.playing = true; state.paused = false; state.phase = "PLAYING"; return true; }
-            return status().then(function (s) { state.playing = s.playing; return s.playing; });
-        });
-    }
-
-    function ensure() {
-        if (preview()) return Promise.resolve(state);
-        return command("ensure").then(function (out) {
-            if (!out || /^PLAYING|^STARTING|^PAUSED/.test(out)) return status();
-            var u = state.url || "";
-            if (!u) return status();
-            return start(u).then(function () { return status(); }, function () { return status(); });
-        }, function (e) {
-            state.playing = false; state.why = (e && e.message) || "vetro";
-            return state;
-        });
-    }
-
-    function writeAlertConfig() {
-        var content = [
-            "PRAYER_ALERTS=" + (cachedCfg.prayerAlerts ? "1" : "0"),
-            "TASK_ALERTS=" + (cachedCfg.taskAlerts ? "1" : "0"),
-            "PAUSE_RADIO=" + (cachedCfg.pauseRadio ? "1" : "0"),
-            "ALERT_VOL=" + cachedCfg.alertVol
-        ].join("\n") + "\n";
-        return writeRemoteBase64(DATA_DIR + "/alert-config.env", toBase64Utf8(content), false);
-    }
-
-    function syncPrayerSchedule(entries, cfg) {
-        if (preview()) return Promise.resolve(false);
-        if (cfg) {
-            if ("prayerAlerts" in cfg) cachedCfg.prayerAlerts = !!cfg.prayerAlerts;
-            if ("pauseRadio" in cfg) cachedCfg.pauseRadio = !!cfg.pauseRadio;
-            if ("alertVol" in cfg && isFinite(cfg.alertVol)) {
-                cachedCfg.alertVol = String(Math.max(0.1, Math.min(1.5, Number(cfg.alertVol))).toFixed(2));
-            }
-        }
-        return install().then(ensureSounds).then(function () {
-            var lines = (entries || []).map(function (e) {
-                return [Math.floor(Number(e.epoch) || 0), String(e.id || "").replace(/[\t\r\n]/g, " "), "prayer", String(e.key || "isha").replace(/[\t\r\n]/g, " ")].join("\t");
-            }).filter(function (l) { return /^[1-9]/.test(l); }).join("\n") + "\n";
-            return writeRemoteBase64(DATA_DIR + "/prayer-schedule.tsv", toBase64Utf8(lines), false);
-        }).then(writeAlertConfig).then(function () {
-            return command("tick");
-        });
-    }
-
-    function syncTaskSchedule(entries, enabled) {
-        if (preview()) return Promise.resolve(false);
-        if (typeof enabled === "boolean") cachedCfg.taskAlerts = enabled;
-        return install().then(ensureSounds).then(function () {
-            var lines = (entries || []).map(function (e) {
-                return [Math.floor(Number(e.epoch) || 0), String(e.id || "").replace(/[\t\r\n]/g, " "), "task", "task"].join("\t");
-            }).filter(function (l) { return /^[1-9]/.test(l); }).join("\n") + "\n";
-            return writeRemoteBase64(DATA_DIR + "/task-schedule.tsv", toBase64Utf8(lines), false);
-        }).then(writeAlertConfig).then(function () {
-            return command("tick");
-        });
-    }
-
-    function playAlert(key, volume, pauseRadio) {
-        if (preview()) return Promise.reject(new Error("preview"));
-        var vol = isFinite(volume) ? String(Math.max(0.1, Math.min(1.5, Number(volume))).toFixed(2)) : cachedCfg.alertVol;
-        var pr = pauseRadio === false ? "0" : "1";
-        // Alerts, unlike a read-only report, need the durable local sound library.
-        return install().then(ensureSounds).then(function () {
-            return command("alert", safeArg(key || "isha") + " " + safeArg(vol) + " " + safeArg(pr));
-        }).then(function (out) {
-            return !out || /^ALERTING/.test(out || "");
-        });
-    }
-
-    /* v8.7.35: this TV's root relay can drop the text a command prints, which made every line of the readiness check
-       show a red X even when the keeper was running. When the daemon's reply is empty the same facts are read with
-       yes/no probes (process id files and the Pulse socket), which do not depend on printed text. */
-    function healthByProbes() {
-        var out = { keeper: false, supervisor: false, alert: false, hdmi: false, pulse: "", probed: true };
-        return execCheck("p=$(cat '" + DATA_DIR + "/alert-keeper.pid' 2>/dev/null | head -1); test -n \"$p\" && kill -0 \"$p\" 2>/dev/null").then(function (k) {
-            out.keeper = k;
-            return execCheck("p=$(cat /run/apl-bg/audio.sup /tmp/apl-bg/audio.sup 2>/dev/null | head -1); test -n \"$p\" && kill -0 \"$p\" 2>/dev/null");
-        }).then(function (s) {
-            out.supervisor = s;
-            return execCheck("p=$(cat /run/apl-bg/alert.pid /tmp/apl-bg/alert.pid 2>/dev/null | head -1); test -n \"$p\" && kill -0 \"$p\" 2>/dev/null");
-        }).then(function (a) {
-            out.alert = a;
-            return execCheck("find /run /var/run /tmp -type s -path '*/pulse*/native' -print -quit 2>/dev/null | grep -q .");
-        }).then(function (pl) {
-            out.pulse = pl ? "found" : "";
-            return out;
-        });
-    }
-
-    function health() {
-        if (preview()) return Promise.resolve({ keeper: false, supervisor: false, alert: false });
-        return install().then(function () {
-            return runExec(runner("health") + " 2>/dev/null | tail -1");
-        }).then(function (line) {
-            var out = {}, re = /([a-z]+)=([^\s]+)/g, m;
-            while ((m = re.exec(line || ""))) out[m[1]] = m[2];
-            if (out.keeper === undefined) return healthByProbes();
-            return { keeper: out.keeper === "1", supervisor: out.supervisor === "1", alert: out.alert === "1", hdmi: out.hdmi === "1", pulse: (out.pulse && out.pulse !== "none") ? out.pulse : "" };
-        }).then(null, function (e) {
-            return healthByProbes().then(function (h) { h.why = (e && e.message) || "daemon not installed"; return h; }, function () {
-                return { keeper: false, supervisor: false, alert: false, pulse: "", why: (e && e.message) || "vetro" };
-            });
-        });
-    }
-
-    /* v8.9.101: the readiness screen showed the root keeper stopped and the supervisor disconnected after an
-       update, and nothing started them again until a schedule changed. This checks, and when the keeper is down
-       it re-deposits the daemon, asks it to tick (a tick starts the keeper and the supervisor) and checks again.
-       The result says whether it was repaired, or why not (the last matching lines of the daemon log). */
-    var lastEnsureAt = 0;
-    function ensureRunning(force) {
-        if (preview()) return Promise.resolve({ keeper: false, supervisor: false, alert: false, pulse: "" });
-        lastEnsureAt = Date.now();
-        function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-        return health().then(function (h) {
-            if (h && h.keeper && !force) return h;
-            h.cfg = null;
-            installed = false;
-            return install().then(function () { return command("tick"); }).then(function () { return pause(2500); })
-                .then(function () { return health(); }).then(function (h2) {
-                    if (h2 && h2.keeper) { h2.repaired = true; return h2; }
-                    /* what the daemon itself reads, so the screen does not guess from the settings screen's own values */
-                    var cfgP = runExec("cat '" + DATA_DIR + "/alert-config.env' 2>/dev/null").then(function (t) {
-                        var c = {}; String(t || "").split(/\r?\n/).forEach(function (l) { var m = /^(PRAYER_ALERTS|TASK_ALERTS)=([01])$/.exec(l); if (m) c[m[1]] = m[2] === "1"; });
-                        h2.cfg = (c.PRAYER_ALERTS !== undefined || c.TASK_ALERTS !== undefined) ? c : null;
-                    }, function () {});
-                    return cfgP.then(function () { return runExec("tail -n 60 /run/apl-bg/audio.log /tmp/apl-bg/audio.log 2>/dev/null | grep -iE 'rejected|gone|keeper|spawn|source' | tail -n 2").then(function (t) {
-                        if (/writable by group or other/.test(String(t || ""))) h2.permsFix = true;
-                        h2.why = h2.why || String(t || "").replace(/[\r\n]+/g, " | ").slice(0, 160) || "tick sent, keeper did not start";
-                        return h2;
-                    }, function (e) { h2.why = h2.why || (e && e.message) || "keeper did not start"; return h2; }); });
-                }, function (e) { return { keeper: false, supervisor: false, alert: false, pulse: "", why: (e && e.message) || "repair failed" }; });
-        }, function (e) { return { keeper: false, supervisor: false, alert: false, pulse: "", why: (e && e.message) || "vetro" }; });
-    }
-    /* a quiet self-check: shortly after start and when the app comes back to the front after 10 minutes or more */
-    if (!preview()) {
-        setTimeout(function () { ensureRunning(false).then(null, function () {}); }, 20000);
-        try {
-            document.addEventListener("visibilitychange", function () {
-                if (!document.hidden && Date.now() - lastEnsureAt > 600000) ensureRunning(false).then(null, function () {});
-            });
-        } catch (e0) {}
-    }
-
-    function soundsOk() {
-        if (preview()) return Promise.resolve(false);
-        return install().then(function () { return execCheck(runner("sounds-ok") + " >/dev/null 2>&1"); }, function () { return false; });
-    }
-
-    /* v8.7.35: play a test alert after N seconds. The wait runs in the root daemon, because the launcher's own timer
-       stops as soon as another app (YouTube, an HDMI input) comes in front, so a timer here never fired there. */
-    function playAlertIn(key, seconds, volume, pauseRadio) {
-        if (preview()) return Promise.reject(new Error("preview"));
-        var vol = isFinite(volume) ? String(Math.max(0.1, Math.min(1.5, Number(volume))).toFixed(2)) : cachedCfg.alertVol;
-        var pr = pauseRadio === false ? "0" : "1";
-        var secs = Math.max(1, Math.min(120, Math.floor(Number(seconds) || 8)));
-        Object.keys(queues).forEach(function (qq) { if (qq.indexOf("alert-in|") === 0) queues[qq] = null; });
-        return install().then(ensureSounds).then(function () {
-            return command("alert-in", secs + " " + safeArg(key || "dhuhr") + " " + safeArg(vol) + " " + safeArg(pr));
-        }).then(function (out) {
-            return !out || /^SCHEDULED/.test(out || "");
-        });
-    }
-
-    function repairAudio() { return command("repair"); }
-
-    /* Alert readiness: what the prayer/task alerts need, as plain yes/no lines. Read-only: starts no audio. */
-    function readiness() {
-        if (preview()) return Promise.resolve("Preview: nothing to check here");
-        var lines = [], out = {};
-        function row(k, v) { out[k] = v; lines.push(k + ": " + (v === true ? "OK" : v === false ? "NO" : v)); }
-        function chk(label, cmd) { return execCheck(cmd).then(function (ok) { row(label, ok); return ok; }); }
-        return available().then(function (up) {
-            row("Vetro reachable (port 8099) + GStreamer", up);
-            if (!up) { lines.push("Why: " + (state.why || "unknown")); return null; }
-            return install().then(function () { row("Daemon installed", true); }, function (e) {
-                row("Daemon installed", false); lines.push("Why: " + String((e && e.message) || e).slice(0, 200));
-            }).then(function () {
-                return chk("Pulse socket found", "find /run /var/run /tmp -type s -path '*/pulse*/native' -print -quit 2>/dev/null | grep -q .");
-            }).then(function () { return chk("pactl available", "command -v pactl >/dev/null 2>&1"); })
-              .then(function () { return chk("Alert sounds stored on the TV", runner("sounds-ok") + " >/dev/null 2>&1"); })
-              .then(function () { return health().then(function (h) { row("Alert keeper running", !!h.keeper); row("Pulse route", h.pulse || "unknown"); }); });
-        }).then(function () {
-            lines.push("");
-            lines.push(out["Pulse socket found"] === true && out["pactl available"] === true
-                ? "Next: press \"Play a Test Alert\" with YouTube or an HDMI input in front, and listen."
-                : "The test alert is not likely to be heard until the NO lines above are fixed.");
-            return lines.join("\n");
-        });
-    }
-
-    // Read-only decoder availability snapshot. It executes no playback command.
-    function decoderSnapshot() {
-        if (preview()) return Promise.resolve("APL_DECODER_CAPABILITY_SNAPSHOT preview");
-        return install().then(function () {
-            return runExec(runner("decoder-snapshot") + " 2>&1");
-        }).then(function (out) {
-            return "APL_DECODER_CAPABILITY_SNAPSHOT\n" + String(out || "no decoder snapshot returned").slice(0, 1600);
-        }, function (e) {
-            return "APL_DECODER_CAPABILITY_SNAPSHOT\nERROR=" + String((e && e.message) || e || "unknown").replace(/[\r\n]+/g, " ").slice(0, 420);
-        });
-    }
-
-    // Read-only Pulse connectivity snapshot. It executes no playback command.
-    function pulseSnapshot() {
-        if (preview()) return Promise.resolve("APL_PULSE_CONNECTION_SNAPSHOT preview");
-        return install().then(function () {
-            return runExec(runner("pulse-snapshot") + " 2>&1");
-        }).then(function (out) {
-            return "APL_PULSE_CONNECTION_SNAPSHOT\n" + String(out || "no snapshot returned").slice(0, 2400);
-        }, function (e) {
-            return "APL_PULSE_CONNECTION_SNAPSHOT\nERROR=" + String((e && e.message) || e || "unknown").replace(/[\r\n]+/g, " ").slice(0, 420);
-        });
-    }
-
-    // Read-only report used after reproducing an external-video handoff. The
-    // direct MessagePort response is shown first because some older root-agent /
-    // Vetro combinations resolve commands but lose their JSON body on the way
-    // back to the WebView. Do not infer "yes" from such an empty reply.
-    function transportProbe() {
-        if (!sys.bridge) return Promise.resolve({ usable: false, report: "APL_VETRO_TRANSPORT\nBRIDGE_API=missing" });
-        return sys.bridge("POST", "/exec", JSON.stringify({ cmd: "printf APL_TRANSPORT_PROBE" }), 12000).then(function (r) {
-            var status = r && r.status, raw = String((r && r.body) || ""), data = null;
-            try { data = JSON.parse(raw); } catch (e) {}
-            var lines = [
-                "APL_VETRO_TRANSPORT",
-                "HTTP_STATUS=" + (status || 0),
-                "REPLY_BYTES=" + raw.length,
-                "JSON_REPLY=" + (data ? "yes" : "no")
-            ];
-            if (data) {
-                lines.push("JSON_KEYS=" + Object.keys(data).sort().join(","));
-                lines.push("EXEC_OK=" + (data.ok === true ? "yes" : data.ok === false ? "no" : "missing"));
-                lines.push("EXIT_CODE=" + (data.exit_code === undefined ? "missing" : data.exit_code));
-                lines.push("OUTPUT_BYTES=" + String(data.output || "").length);
-                lines.push("STDERR_BYTES=" + String(data.stderr || "").length);
-                if (data.error !== undefined) lines.push("VETRO_ERROR=" + String(data.error || "").replace(/[\r\n]+/g, " ").slice(0, 420));
-                lines.push("PROBE_OUTPUT=" + String(data.output || "").replace(/[\r\n]+/g, " ").slice(0, 100));
-            } else if (raw) {
-                lines.push("RAW_REPLY=" + raw.replace(/[\r\n]+/g, " ").slice(0, 420));
-            }
-            return { usable: !!(data && typeof data.ok === "boolean" && data.exit_code !== undefined), report: lines.join("\n") };
-        }, function (e) {
-            return { usable: false, report: "APL_VETRO_TRANSPORT\nBRIDGE_ERROR=" + String((e && e.message) || e || "unknown").replace(/[\r\n]+/g, " ").slice(0, 420) };
-        });
-    }
-
-    function installFailureReport(reason) {
-        var why = String((reason && reason.message) || reason || "daemon install failed").replace(/[\r\n]+/g, " ").slice(0, 360);
-        var probe = [
-            "echo APL_DAEMON_INSTALL_DEBUG",
-            "echo FAILURE=" + why.replace(/[^A-Za-z0-9 ._:/=-]/g, "_"),
-            "for p in '" + PERSIST_SCRIPT + "' '" + RUN_SCRIPT + "'; do",
-            "echo PATH=$p",
-            "if [ -e \"$p\" ]; then",
-            "ls -l \"$p\" 2>&1",
-            "wc -c < \"$p\" 2>/dev/null | sed 's/^/BYTES=/'",
-            "head -n 1 \"$p\" 2>/dev/null | sed 's/^/FIRST=/'",
-            "sh -n < \"$p\" 2>/dev/null; echo SYNTAX_EXIT=$?",
-            "v=$(APL_DAEMON_SOURCE=\"$p\" sh -c 'cat \"$APL_DAEMON_SOURCE\" | sh -s -- version' 2>&1); rc=$?; echo \"VERSION=$v\"; echo VERSION_EXIT=$rc",
-            "else echo MISSING; fi",
-            "done"
-        ].join("\n");
-        return runExec(probe).then(function (out) {
-            return "APL_DAEMON_INSTALL_DEBUG\n" + String(out || "no debug output").slice(0, 2600);
-        }, function (e) {
-            return "APL_DAEMON_INSTALL_DEBUG\nFAILURE=" + why + "\nDEBUG_COMMAND_ERROR=" +
-                   String((e && e.message) || e || "unknown").replace(/[\r\n]+/g, " ").slice(0, 420);
-        });
-    }
-
-    function diagnostic() {
-        if (preview()) return Promise.resolve("APL_AUDIO_DIAGNOSTIC preview");
-        return transportProbe().then(function (probe) {
-            // With no verifiable raw response, the old result could only mark every
-            // check yes. Return the transport facts instead of a misleading report.
-            if (!probe.usable) return probe.report;
-            return install().then(function () {
-                return runExec(runner("diagnostic") + " 2>&1");
-            }).then(function (out) {
-                if (out && out !== "MISSING_DAEMON") return probe.report + "\n\n" + out;
-                return binaryReport("APL_AUDIO_DIAGNOSTIC", "daemon command completed; root stdout unavailable").then(function (report) {
-                    return probe.report + "\n\n" + report;
-                });
-            }, function (e) {
-                return installFailureReport(e).then(function (report) {
-                    return probe.report + "\n\n" + report;
-                });
-            });
-        });
-    }
-
-    function lastFired() {
-        if (preview()) return Promise.resolve({ prayer: "", task: "" });
-        return install().then(function () {
-            return runExec(runner("last-fired") + " 2>/dev/null | tail -1");
-        }).then(function (line) {
-            var mp = /PRAYER=([^\t\r\n]*)/.exec(line || "");
-            var mt = /TASK=([^\t\r\n]*)/.exec(line || "");
-            return { prayer: mp ? mp[1] : "", task: mt ? mt[1] : "" };
-        }, function () { return { prayer: "", task: "" }; });
-    }
-
+    var APL = global.APL = global.APL || {};
+    function no() { return Promise.resolve(false); }
+    function empty() { return Promise.resolve({}); }
     APL.bgAudio = {
-        scriptPath: PERSIST_SCRIPT,
-        available: available,
-        install: install,
-        start: start,
-        stop: stop,
-        ensure: ensure,
-        hdmiRecover: function () { return command("hdmi-recover"); },
-        repairAudio: repairAudio,
-        decoderSnapshot: decoderSnapshot,
-        pulseSnapshot: pulseSnapshot,
-        diagnostic: diagnostic,
-        health: health,
-        ensureRunning: ensureRunning,
-        readiness: readiness,
-        pause: pause,
-        resume: resume,
-        status: status,
-        state: function () { return state; },
-        playAlert: playAlert,
-        playAlertIn: playAlertIn,
-        soundsOk: soundsOk,
-        test: function (key) { return playAlert(key || "dhuhr"); },
-        syncPrayerSchedule: syncPrayerSchedule,
-        syncTaskSchedule: syncTaskSchedule,
-        lastFired: lastFired,
-        log: function () { return runExec(runner("log") + " 2>/dev/null | tail -12"); }
+        available: no,
+        install: no,
+        ensureRunning: no,
+        health: empty,
+        diagnostic: function () { return Promise.resolve("Abrar has no background daemon: the prayer alert is a system alarm."); },
+        state: function () { return { ok: false, why: "no daemon in Abrar" }; },
+        lastFired: function () { return Promise.resolve(null); },
+        log: function () { return Promise.resolve([]); },
+        soundsOk: no,
+        playAlert: no,
+        playAlertIn: no,
+        stop: no,
+        syncPrayerSchedule: no,
+        syncTaskSchedule: no
     };
 })(window);
 
@@ -13579,7 +12845,7 @@ window.APL_BG_DAEMON = "#!/bin/sh\n# ===========================================
 
    v8.9.107: the radio is back to in-page playback (Samsung AVPlay, with the
    page's own audio element as the fallback engine), the 8.9.103 design: it
-   sounds while Salah Launcher is in front and stops when it is not. The
+   sounds while Abrar is in front and stops when it is not. The
    background engine is reserved for prayer/task alerts; a background radio
    left over from the 8.9.104-106 builds is stopped once on load. Kids
    episode stations keep their in-page ordered playback with the saved
@@ -14116,7 +13382,7 @@ window.APL_BG_DAEMON = "#!/bin/sh\n# ===========================================
         closeAvPlay();
         playing = false;
         mode = "";
-        why = "Stopped because Salah Launcher is no longer in front.";
+        why = "Stopped because Abrar is no longer in front.";
         changed();
     }
 
@@ -14574,7 +13840,7 @@ window.APL_BG_DAEMON = "#!/bin/sh\n# ===========================================
     }
 
     /* leaving the launcher stops it (the position is kept), like the radio */
-    function left() { if (current || paused) stop(true, "Stopped because Salah Launcher is no longer in front."); }
+    function left() { if (current || paused) stop(true, "Stopped because Abrar is no longer in front."); }
     document.addEventListener("visibilitychange", function () { if (document.hidden) left(); });
     global.addEventListener("pagehide", left);
 
@@ -14780,7 +14046,7 @@ window.APL_BG_DAEMON = "#!/bin/sh\n# ===========================================
    - Syncs a rolling 30-day schedule of exact UTC Unix timestamps
      to Vetro's persistent root daemon (/opt/usr/home/owner/APL/bg/)
      so prayer alerts ALWAYS play on time in the background even
-     when Salah Launcher is suspended behind YouTube, Netflix, IPTV,
+     when Abrar is suspended behind YouTube, Netflix, IPTV,
      or HDMI inputs.
    ============================================================ */
 (function (global) {
@@ -17017,7 +16283,7 @@ window.APL_BG_DAEMON = "#!/bin/sh\n# ===========================================
        (feed/hijri-announced.json: { "updated": "YYYY-MM-DD", "countries": { "EG": { "1448-9": "2027-02-08" } } }).
        Treated as data only: the text is parsed as JSON and only month keys and dates are kept; anything else is dropped.
        Cached in storage; offline, or before the first fetch, the saved copy and then the crescent estimate are used. */
-    var FEED_URL = "https://raw.githubusercontent.com/abdok30303-coder/apl-plus-musalla/main/feed/hijri-announced.json";
+    var FEED_URL = "https://raw.githubusercontent.com/abdok30303-coder/abrar/main/feed/hijri-announced.json";
     var FEED_KEY = "apl.hijri.feed", FEED_EVERY = 12 * 3600 * 1000, FEED_RETRY = 3600 * 1000;
     var feedMem = null, feedBusy = false;
     function feedSanitize(txt) {
@@ -18561,7 +17827,7 @@ window.APL_BG_DAEMON = "#!/bin/sh\n# ===========================================
    tasks.js — Scheduled Tasks & Next-Task Countdown Engine.
 
    - Lets the user add, edit, complete, snooze, and delete tasks
-     directly inside Salah Launcher.
+     directly inside Abrar.
    - Displays a live countdown showing the exact remaining time
      until the next upcoming task on the Home Screen status card
      (controlled by the "Show Next Task Countdown" option).
@@ -25725,7 +24991,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
         var head = el("div", "aplpage__head"), wrap = el("div", "aplpage__titlewrap");
         wrap.appendChild(el("h1", "aplpage__title", APL.t("Contact Support")));
-        wrap.appendChild(el("p", "aplpage__sub", APL.t("Write to us about a problem, a suggestion or a question about Salah Launcher.")));
+        wrap.appendChild(el("p", "aplpage__sub", APL.t("Write to us about a problem, a suggestion or a question about Abrar.")));
         head.appendChild(wrap);
 
         var body = el("div", "aplpage__body"), card = el("div", "supportcard");
@@ -26047,7 +25313,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             // Two values: OK switches straight from one to the other
             if (item.options.length === 2) {
                 var next = item.options[0][0] === n ? item.options[1] : item.options[0];
-                // The other screen settings of the menu too: one switch can change another (Start on Salah Launcher, Autorun)
+                // The other screen settings of the menu too: one switch can change another (Start on Abrar, Autorun)
                 var slot = row.querySelector(".srow__value");
                 if (slot) slot.textContent = "…";                         // the screen is being asked: shown at once
                 // Any failure says so, even one thrown before the write starts: "…" must never stay on its own
@@ -27941,7 +27207,7 @@ window.APL_DEVICES = [
        leave them) and says how much memory came back, measured (MemAvailable before and after).
        Only apps the launcher knows (the same list as the app switcher) are closed; never the launcher, Vetro
        or anything of the system. Nothing else is touched: radio, alerts and the root daemon keep running. */
-    var KEEP = /(APLMusalla|APLauncher|vetro|dropbear|ssh)/i;
+    var KEEP = /(Abrar|APLauncher|vetro|dropbear|ssh)/i;
     function mb(n) { return APL.digits ? APL.digits(n) : String(n); }
     function clean() {
         if (cleaning) return;
@@ -28436,7 +27702,7 @@ window.APL_DEVICES = [
     /* ---------- app artwork ---------- */
     function slides() {
         var list = ((APL.allApps && APL.allApps()) || []).filter(function (a) { return a.bg; });
-        return list.length ? list : [{ name: "Salah Launcher", bg: null }];
+        return list.length ? list : [{ name: "Abrar", bg: null }];
     }
 
     function nextArt() {
@@ -29788,7 +29054,7 @@ window.APL_DEVICES = [
 
     /* Settings › Apps: closes the apps left open behind the launcher. Only Home Screen apps
        and the big video apps: never a screen service. TizenTube stays ready (20 s from cold). */
-    var KEEP_OPEN = /^(APLMusalla\.|APLauncher\.|apl\.launcher\.|xvvl3S1bvH\.|vetrotvapp)/;
+    var KEEP_OPEN = /^(Abrar\.|APLauncher\.|apl\.launcher\.|xvvl3S1bvH\.|vetrotvapp)/;
     var VIDEO_APPS = ["org.tizen.netflix-app", "org.tizen.primevideo", "HEPsqFNie0.tvplusstandalone"];   // their tile carries a different id
     function memoryLeft() {
         return APL.sys.exec("awk '/MemAvailable|SwapFree/{s+=$2} END{print s}' /proc/meminfo").then(function (r) { return parseInt(r.output, 10) || 0; });
@@ -30205,7 +29471,7 @@ window.APL_DEVICES = [
         allApps = applySavedOrder(defaultOrder);
     }
 
-    /* An app installed, updated or deleted (by APL Launcher Setup, the App Store…):
+    /* An app installed, updated or deleted (by Abrar, the App Store…):
        the grid updates by itself, without restarting the launcher. */
     var pkgTimer = null;
     function watchPackages() {
@@ -30484,7 +29750,7 @@ window.APL_DEVICES = [
     }
 
     /* ---------- "hold OK" menu (as on tvOS) ---------- */
-    var PROTECTED = /^(vetrotvapp|APLMusalla\.|APLauncher\.|xvvl3S1bvH\.|com\.samsung\.|org\.tizen\.|samsung\.)/i;   // xvvl3S1bvH: TizenBrew
+    var PROTECTED = /^(vetrotvapp|Abrar\.|APLauncher\.|xvvl3S1bvH\.|com\.samsung\.|org\.tizen\.|samsung\.)/i;   // xvvl3S1bvH: TizenBrew
 
     function openAppMenu(i, el) {
         var app = apps[i];
@@ -30868,7 +30134,7 @@ window.APL_DEVICES = [
         if (APL.sources) APL.sources.open();
     };
 
-    /* Channel Up / Channel Down open Salah Launcher Settings (Settings › Remote and Devices › Channel Up / Down).
+    /* Channel Up / Channel Down open Abrar Settings (Settings › Remote and Devices › Channel Up / Down).
        These keys are only seen if Samsung hands them to the app: on many screens the system keeps
        them for its own channel list, and then nothing happens. */
     var CH_UP = 427, CH_DOWN = 428;
@@ -32966,7 +32232,7 @@ window.APL_DEVICES = [
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
-                "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات صلاة لانشر لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
+                "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
                 "✔ 8.9.140:  كارت «الموعد التالي» في الشاشة الرئيسية بقى بيقول أقرب موعد جاي فعلاً — كان بياخد أول مهمة لسه جاية في القائمة، والمهمة اليومية اللي عدّى وقتها النهارده بتبقى «فات» فكان بيتخطاها ويسيب مهمة تانية بعيدة (مثال المالك: 9:00 بتذكير الكهف بعد 10 ساعات، والمهمة 12:50 ص كانت على بعد ساعتين). دلوقتي بيختار الأقرب من كل المهام، والعدّاد بيتحدّث كل 15 ثانية، ووقت بعد منتصف الليل بيتكتب «ص» صح. مفيش تغيير في الديمون ولا التحديث.",
                 "✔ 8.9.139:  المهام اللي عدّى وقتها مابقتش تختفي — بقت تفضل في القائمة بشارة «فات» تحت المهام الجاية، فتقدر تعلّمها بدل ما تضيع، والترتيب زي ما هو: الجاي بالأقرب وبعده اللي فات. وصفحة المهام بقت تقول «القائمة فاضية» لما مفيش حاجة بتتعرض فعلاً. وفي الأذان: سجل الرجوع بقى منفصل عن «سجل تبديل HDMI» فمابيمسحوش، ومهلة قراءة مدخل الشاشة بقت 3 ثواني، وحراسة الـ12 ثانية بتتقفل في كل المسارات فمش هتتنادى تاني بعد رجوعك. مفيش تغيير في الديمون ولا التحديث.",
                 "✔ 8.9.138:  بعد الأذان التلفزيون بيرجع للمدخل اللي كان عليه — بطاقة الأذان كانت بتقفل بـ hide() بس من غير أي طلب تبديل، فالتلفزيون كان بيفضل على اللانشر. دلوقتي بنسجّل المدخل اللي الشاشة عليه (HDMI أو TV) وبعد الأذان بنبعت نفس طلب مربع HDMI (app-control)، من غير روت ومن غير Vetro، ومن غير أي لمس لصوت اللانشر ولا Game Mode. لو مفيش مدخل معروف أو الشاشة رفضت، بيرجع لـ hide() وبعدها exit() زي الأول، وكل خطوة بتتكتب في «سجل تبديل HDMI». التطبيقات زي يوتيوب مش بترجع من غير روت. مفيش تغيير في الديمون ولا التحديث.",
@@ -33089,7 +32355,7 @@ window.APL_DEVICES = [
         "\u26a0 Untested on the TV \u2014 \u0645\u062d\u062a\u0627\u062c \u062a\u062c\u0631\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629"
     ];
     var NEWS_EN = [
-                "✔ 0.1.0:  Abrar, the first standalone build - the same Islamic features as Salah Launcher, as an ordinary app: no root, no launcher, no HDMI layer, no self-update. Prayer times and the adhan, the Hijri calendar, Ramadan and the two Eids, the Mushaf with recitation and tafsir, memorisation, radio and nasheeds, adhkar, tasbih, wallpapers and widgets, and the inheritance, zakat and qada/kaffara calculators. The Home Screen is Abrar's own pages.",
+                "✔ 0.1.0:  Abrar, the first standalone build - the same Islamic features as Abrar, as an ordinary app: no root, no launcher, no HDMI layer, no self-update. Prayer times and the adhan, the Hijri calendar, Ramadan and the two Eids, the Mushaf with recitation and tafsir, memorisation, radio and nasheeds, adhkar, tasbih, wallpapers and widgets, and the inheritance, zakat and qada/kaffara calculators. The Home Screen is Abrar's own pages.",
                 "✔ 8.9.140: the Home Screen next-task card now names the nearest appointment ahead - it used to take the first upcoming row, so a daily task whose own time had already gone by today (a miss row) was skipped and a task hours away was named (the manager's case: 9:00 Al-Kahf with 10 h 21 min left while a 00:50 task was two hours away). It now picks the nearest across every task, the countdown refreshes every 15 s, and a time after midnight reads as the morning half. No daemon or updater change.",
                 "✔ 8.9.139: a task whose time went by no longer disappears - it stays in the list with a short Missed badge below the upcoming ones, so you can still tick it, and the order is unchanged: nearest upcoming first, passed rows below. The Tasks page also says the list is empty only when nothing was actually shown. In the adhan: the way back keeps a record of its own, separate from the HDMI Switch Record, the screen's input read gets 3 s, and the 12 s guard is disarmed on every path so it cannot fire again after you are back. No daemon or updater change.",
                 "✔ 8.9.138: after the adhan the TV goes back to the input it was on - the adhan card used to close with hide() alone and no request at all, so the TV stayed on the launcher. The input the screen is on (HDMI or TV) is now remembered and asked for again when the adhan ends, through the same app-control request the HDMI tile sends, with no root and no Vetro, and without touching the launcher's sound or Game Mode. When no input is known, or the screen refuses, it falls back to hide() and then exit(), and every step is written into the HDMI Switch Record. Apps such as YouTube cannot be returned to without root. No daemon or updater change.",
@@ -33107,7 +32373,7 @@ window.APL_DEVICES = [
                 "✔ 8.9.124: the prayer alert route now depends on the TV - with a root daemon that holds the prayer times the daemon plays the alert in the background and the launcher is never opened at all, and without root it stays on the system alarm that opens the launcher, as in 8.9.122. No double adhan either: if the daemon played the prayer, the app does not play it again when it comes back to the front. The alert readiness check now says which route is in use. No daemon or updater change.",
                 "✔ 8.9.123: the HDMI picture recording SHOW screen is fixed - it used to say \"press START first\" with no button to do it, and now when there are no saved snapshots it has a \"Start the recording now\" button inside the screen with a text that says what is missing; the recorder command lives in one place instead of being repeated. No daemon, alert or updater change.",
                 "✔ 8.9.122: the background adhan is fixed - it now respects the prayer alerts setting (before this it played the adhan even when that setting was off), it re-registers the system alarms until they actually take instead of leaving them empty without saying so, Settings has a real 60-second alarm test, the alert readiness check now says whether the system alarms are available, how many are registered and what the last error was, and a prayer that passed while the launcher was behind another app is caught up as soon as it is back in front. No daemon or updater change.",
-                "✔ 8.9.121: background adhan alerts without root - a system alarm wakes Salah Launcher at the prayer time and it plays the adhan itself even when the TV is on another app or an HDMI input, and it falls back to the old behaviour quietly if the system refuses the privilege. The Adaptive Picture tile in the Control Center reads the TV's real state, Picture Mode comes back by itself after a power cut, and the Control Center and Settings now let a Vetro command fail in a second instead of hanging. No daemon or updater change.",
+                "✔ 8.9.121: background adhan alerts without root - a system alarm wakes Abrar at the prayer time and it plays the adhan itself even when the TV is on another app or an HDMI input, and it falls back to the old behaviour quietly if the system refuses the privilege. The Adaptive Picture tile in the Control Center reads the TV's real state, Picture Mode comes back by itself after a power cut, and the Control Center and Settings now let a Vetro command fail in a second instead of hanging. No daemon or updater change.",
                 "✔ 8.9.119: two new approved reading themes — Navy and gold, and Dark olive — in the hadith window and the Wisdom window (Settings > Appearance or the CH keys, one choice for both), settings for the hadith and wisdom type size and ink colour, Riyad as-Salihin explanations now on 787 hadiths (an-Nawawi, Ibn Uthaymeen, Dalil al-Falihin) with their source line, the difficult words of every hadith in the explanation panel, Bank el-Haz and chess, the «حديث» button on the Home Screen with its new order, and the Arabic comma «،» no longer drawn as an empty box. No change to the daemon, alerts or the updater.",
                 "✔ 8.9.118: the hadith widget - a hadith card beside the wisdom or on its own (wisdom only / hadiths only / both), same size, place, colour and 5-minute rotation; Riyad as-Salihin is 382 hadiths over 8 doors; and the frosted glass is back on the Settings page and the tool page exactly as before. No change to the daemon, alerts or the updater.",
                 "✔ 8.9.117: Riyad as-Salihin doors 4 and 5 loaded (257 hadiths, 835 word meanings). The tool page is opaque, no blur over the Home Screen. No change to the daemon, alerts or the updater. · 8.9.116: the tool page is opaque, with no blur over the Home Screen (that was the tear when a page opens); Riyad as-Salihin with door 4 at 151 hadiths, Bank el-Haz, and the three kids sites in Tools. No change to the daemon, alerts or the updater.",

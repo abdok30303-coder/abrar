@@ -228,7 +228,7 @@
        (feed/hijri-announced.json: { "updated": "YYYY-MM-DD", "countries": { "EG": { "1448-9": "2027-02-08" } } }).
        Treated as data only: the text is parsed as JSON and only month keys and dates are kept; anything else is dropped.
        Cached in storage; offline, or before the first fetch, the saved copy and then the crescent estimate are used. */
-    var FEED_URL = "https://raw.githubusercontent.com/abdok30303-coder/apl-plus-musalla/main/feed/hijri-announced.json";
+    var FEED_URL = "https://raw.githubusercontent.com/abdok30303-coder/abrar/main/feed/hijri-announced.json";
     var FEED_KEY = "apl.hijri.feed", FEED_EVERY = 12 * 3600 * 1000, FEED_RETRY = 3600 * 1000;
     var feedMem = null, feedBusy = false;
     function feedSanitize(txt) {

@@ -3,7 +3,7 @@
 
    v8.9.107: the radio is back to in-page playback (Samsung AVPlay, with the
    page's own audio element as the fallback engine), the 8.9.103 design: it
-   sounds while Salah Launcher is in front and stops when it is not. The
+   sounds while Abrar is in front and stops when it is not. The
    background engine is reserved for prayer/task alerts; a background radio
    left over from the 8.9.104-106 builds is stopped once on load. Kids
    episode stations keep their in-page ordered playback with the saved
@@ -540,7 +540,7 @@
         closeAvPlay();
         playing = false;
         mode = "";
-        why = "Stopped because Salah Launcher is no longer in front.";
+        why = "Stopped because Abrar is no longer in front.";
         changed();
     }
 

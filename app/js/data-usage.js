@@ -85,7 +85,7 @@
     }
     function classify(url) {
         var u = String(url || "");
-        if (/github|githubusercontent|apl-plus-musalla|\/releases\//i.test(u)) return "updates";
+        if (/github|githubusercontent|abrar|\/releases\//i.test(u)) return "updates";
         /* v8.7.98: the ayah look-ahead prefetch in quran-audio.js (preloadAhead) is a plain XHR, so its bytes
            landed in "data". everyayah.com is the default reciter CDN; the SSSAAA.mp3 pattern also covers a custom
            base with the same naming. Any other naming still falls through to "data", unchanged. */

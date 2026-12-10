@@ -10,7 +10,7 @@
    Remote keys, picture, Game Mode: root commands through Vetro
    (via the private bridge, bridge/service.js). Without Vetro, the local
    network remote (ws://127.0.0.1:8001) puts the screen to sleep: the first
-   time, the screen asks whether to allow Salah Launcher, which must be accepted.
+   time, the screen asks whether to allow Abrar, which must be accepted.
 
    On PC (preview), everything is simulated and marked "(preview)".
    ============================================================ */
@@ -107,12 +107,12 @@
         alexaBridge: true,          // the Echo Dot can open apps (overlay/Alexa.cs)
         servicesCut: {},            // blocked Samsung services and their original settings (services.js)
         bootCleanup: true,          // once per power-on: closes what Samsung opens on its own
-        homeAppSaved: null,         // { home, autostart } before "Start on Salah Launcher", put back when it is turned off
+        homeAppSaved: null,         // { home, autostart } before "Start on Abrar", put back when it is turned off
         idleClose: true,            // an app left in the background for 10 min is closed (overlay/IdleApps.cs)
         pauseKey: "samsunghome",    // ⏯ on the remote: "samsunghome" | "controlcenter" | "playpause"
         language: "auto",           // "auto" (screen language) | "ar" | "en": read at start-up by i18n.js
 
-        /* ---- this build (Salah Launcher — Egypt) ---- */
+        /* ---- this build (Abrar — Egypt) ---- */
         clockFormat: "12",          // "12" (with AM/PM, ص/م) | "24": the Home Screen clock (launcher.js startClock)
         digitStyle: "west",         // v1.2.97: "west" (1 2 3) | "arabic" (١ ٢ ٣): prayer widget, clock, weather, in Arabic only (i18n.js)
         homeDate: "full",           // the date beside the clock: "full" (Gregorian + Hijri) | "greg" | "off" (js/home-clock.js)
@@ -288,14 +288,9 @@
         if (pref("homeReturn") !== before) (listeners.homeReturn || []).forEach(function (fn) { fn(true); });
     }
     function detectVetro() {
-        if (PREVIEW) {
-            // The PC preview has no Vetro to look for: ?novetro shows the screen without it
-            if (global.location && /[?&]novetro\b/.test(global.location.search)) markNoVetro();
-            return;
-        }
-        /* Keep all Vetro permissions unlocked on Tizen 6.5+: Vetro may run as a background root
-           daemon or custom package ID not listed in getAppsInfo. */
-        noVetro = false;
+        /* Abrar: a store app. There is no Vetro, no root and no bridge on the screen it runs on,
+           so the screen is always "without Vetro" and every root-only row and path stays off. */
+        markNoVetro();
     }
     detectVetro();
 
@@ -473,7 +468,7 @@
     var TOKEN_KEY = "apl.remoteToken";
     function wsRemoteKey(key) {
         return new Promise(function (resolve, reject) {
-            var name = global.btoa("Salah Launcher");
+            var name = global.btoa("Abrar");
             var token = "";
             try { token = global.localStorage.getItem(TOKEN_KEY) || ""; } catch (e) {}
             var urls = [
@@ -904,7 +899,7 @@
        /screen. The launcher's private bridge (bridge/service.js, a service in this package) makes
        the other requests and sends the answer back through a trusted Tizen message port
        (reserved for apps signed with the same certificate; no network port is opened). */
-    var BRIDGE_ID = "APLMusalla.Bridge", BRIDGE_PORT = "APL_BRIDGE", BRIDGE_PORT_PLAIN = "APL_BRIDGE_PLAIN";
+    var BRIDGE_ID = "Abrar.Bridge", BRIDGE_PORT = "APL_BRIDGE", BRIDGE_PORT_PLAIN = "APL_BRIDGE_PLAIN";
     var replyPort = null, plainReplyPort = null, pending = {}, seq = 0, bridgeDownUntil = 0, bridgeStarting = null;
     var usePlainBridge = false;
     var bridgeToken = "";
@@ -1075,6 +1070,8 @@
         return replyPort || plainReplyPort;
     }
     function bridgeRequest(method, path, body, waitMs) {
+        /* Abrar ships no bridge service: nothing on this screen answers it. */
+        return Promise.reject(new Error("Abrar has no bridge"));
         if (PREVIEW || !tz || !tz.messageport || Date.now() < bridgeDownUntil) return Promise.reject(new Error("bridge unavailable"));
         var timeoutMs = waitMs || 25000;
         return initBridgeToken().then(function (tok) {
@@ -1146,6 +1143,7 @@
         setTimeout(function () { startBridge().catch(function () {}); if (!document.hidden) bridgeFront(true); }, 1500);
     }
     function vetroGet(path) {
+        return Promise.reject(new Error("Abrar has no root"));   /* store app: no root path */
         return bridgeRequest("GET", path, "").then(function (r) {
             if (!r || r.status === 0 || r.status >= 400) throw new Error("Vetro " + (r ? r.status : 0));
             return JSON.parse(r.body);
@@ -1157,6 +1155,7 @@
         });
     }
     function vetroPost(path, body) {
+        return Promise.reject(new Error("Abrar has no root"));   /* store app: no root path */
         /* v8.9.103: every root command starts with umask 022. The relay's own umask is open (000), which made files written
            through the bridge come out 666 and folders 777; the daemon then refused its own source file. */
         if (path === "/exec" && body && typeof body.cmd === "string" && body.cmd.indexOf("umask 022") !== 0) {
@@ -1259,6 +1258,7 @@
 
     /* Root command on the screen, through Vetro and the bridge. No backslashes in commands: Vetro doubles them. */
     function tvExec(cmd) {
+        return Promise.reject(new Error("Abrar has no root"));   /* store app: no root path */
         if (rootDown()) return Promise.reject(new Error(APL.t("Vetro's root is not connected")));
         return vetroPost("/exec", { cmd: cmd }).then(function (r) {
             if (!r || r.sent) throw new Error(APL.t("Vetro is not responding (open Vetro once on the screen)"));
@@ -1502,7 +1502,7 @@
         /* The screen's home app (db/appfw/home_appid). At power-on the screen puts either the TV input or the
            home app in front, and Autorun Smart Hub chooses the home app: with the launcher as home app, it is
            on screen about a second after power-on instead of after the start-up service (~1 min). Autorun
-           also opened Samsung's home at every wake: APL Overlay turns it off while the screen sleeps and
+           also opened Samsung's home at every wake: Abrar turns it off while the screen sleeps and
            on again once it is awake (overlay/Autorun.cs). Off: the screen's own home app again, as the
            firmware records it in db/first_screen/type. */
         homeApp:    { home: true }
@@ -1514,7 +1514,7 @@
         if (PREVIEW) return Promise.resolve(MOCK_NATIVE[id] || (d.min !== undefined ? Math.round((d.min + d.max) / 2) : 0));
         if (d.home) {
             // On only if both took: with Autorun off the screen still starts on the TV input
-            return withTimeout(homeAppRead(), 15000).then(function (s) { return s.home === "APLMusalla.Home" && s.autostart === 1 ? 1 : 0; });
+            return withTimeout(homeAppRead(), 15000).then(function (s) { return s.home === "Abrar.Home" && s.autostart === 1 ? 1 : 0; });
         }
         if (d.vconf) {
             return tvExec("vconftool get " + d.vconf + " 2>&1").then(function (r) {
@@ -1533,7 +1533,7 @@
     function nativeSet(id, value) {
         var d = NATIVE[id];
         if (PREVIEW) { MOCK_NATIVE[id] = value; return Promise.resolve(value); }
-        // Start on Salah Launcher first: it has no D-Bus method, and reading d.set below threw before anything was
+        // Start on Abrar first: it has no D-Bus method, and reading d.set below threw before anything was
         // written, so OK only showed "…" on every screen (an S90F). The timeout covers the read back too.
         if (d.home) return withTimeout(homeAppSet(value).then(function (r) { return homeAppCheck(value, r); }), 20000);
         var write = d.vconf ? "vconftool set -f -t int " + d.vconf + " " + value + " 2>&1" : AVOC + d.set.replace("V", value) + " 2>&1";
@@ -1550,11 +1550,11 @@
             p.then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
         });
     }
-    /* Start on Salah Launcher read back. When the screen doesn't keep it, the message says what it kept
+    /* Start on Abrar read back. When the screen doesn't keep it, the message says what it kept
        (and what vconftool answered, when it said anything): "refused" alone told nobody why. */
     function homeAppCheck(value, written) {
         return homeAppRead().then(function (s) {
-            var back = s.home === "APLMusalla.Home" && s.autostart === 1 ? 1 : 0;
+            var back = s.home === "Abrar.Home" && s.autostart === 1 ? 1 : 0;
             if (back === value) return back;
             var said = String((written && written.output) || "").replace(/\s+/g, " ").trim().slice(0, 90);
             throw new Error(APL.t("The screen kept {app} as its home app, Autorun Smart Hub {state}.",
@@ -1575,15 +1575,15 @@
     function homeAppSet(value) {
         return homeAppRead().then(function (cur) {
             if (value === 1) {
-                if (cur.home !== "APLMusalla.Home") setPref("homeAppSaved", { home: cur.home, autostart: cur.autostart });
-                return tvExec("vconftool set -f -t string " + HOME_KEY + " APLMusalla.Home 2>&1; vconftool set -f -t int " + AUTOSTART_KEY + " 1 2>&1");
+                if (cur.home !== "Abrar.Home") setPref("homeAppSaved", { home: cur.home, autostart: cur.autostart });
+                return tvExec("vconftool set -f -t string " + HOME_KEY + " Abrar.Home 2>&1; vconftool set -f -t int " + AUTOSTART_KEY + " 1 2>&1");
             }
             var saved = pref("homeAppSaved") || {};
-            var home = saved.home && saved.home !== "APLMusalla.Home" && APP_ID_RE.test(saved.home) ? saved.home : null;
+            var home = saved.home && saved.home !== "Abrar.Home" && APP_ID_RE.test(saved.home) ? saved.home : null;
             var autostart = saved.autostart === 1 ? 1 : 0;
             var setHome = home ? "vconftool set -f -t string " + HOME_KEY + " " + home + " 2>&1"
                 : "h=$(vconftool get db/first_screen/type 2>/dev/null | awk '{print $4}'); " +
-                  "if [ -z \"$h\" ] || [ \"$h\" = APLMusalla.Home ]; then h=com.samsung.tv.csfs; fi; " +
+                  "if [ -z \"$h\" ] || [ \"$h\" = Abrar.Home ]; then h=com.samsung.tv.csfs; fi; " +
                   "vconftool set -f -t string " + HOME_KEY + " \"$h\" 2>&1";
             return tvExec(setHome + "; vconftool set -f -t int " + AUTOSTART_KEY + " " + autostart + " 2>&1").then(function (r) {
                 setPref("homeAppSaved", null);
@@ -1736,7 +1736,7 @@
 
     function restartSystemUI() {
         if (PREVIEW) return Promise.reject(new Error(APL.t("PC preview: UI restart not sent")));
-        return tvExec("killall -9 xwalk; app_launcher -k org.tizen.tv-viewer; sleep 1; app_launcher -s APLMusalla.Home 2>&1; true");
+        return tvExec("killall -9 xwalk; app_launcher -k org.tizen.tv-viewer; sleep 1; app_launcher -s Abrar.Home 2>&1; true");
     }
 
     function clearSystemCache() {
@@ -1994,7 +1994,7 @@
 
         if (sound && sound.select) sound.select();
 
-        if (matchedApp === "APLMusalla.Home") {
+        if (matchedApp === "Abrar.Home") {
             if (global.APL && global.APL.goHome) global.APL.goHome();
             return true;
         }
@@ -2162,10 +2162,10 @@
                 "while [ $(($(date +%s) - start)) -lt 12 ]; do " +
                 "for k in memory/appfw/current_fullscreen_appid memory/appfw/current_appid; do " +
                 "app=$(vconftool get $k 2>/dev/null); " +
-                "case \"$app\" in ''|*Error*|*error*|*APLMusalla*) ;; *) " +
+                "case \"$app\" in ''|*Error*|*error*|*Abrar*) ;; *) " +
                 "printf '%s\\n' \"$app\" > /tmp/apl-captured-app; " +
                 "/usr/bin/app_launcher -k \"$app\" >/dev/null 2>&1; " +
-                "/usr/bin/app_launcher -s APLMusalla.Home >/dev/null 2>&1; " +
+                "/usr/bin/app_launcher -s Abrar.Home >/dev/null 2>&1; " +
                 "exit 0 ;; esac; done; " +
                 "usleep 80000 2>/dev/null || sleep 0.1 2>/dev/null || sleep 1; " +
                 "done) >/dev/null 2>&1 &";
@@ -2240,7 +2240,7 @@
                 tvExec("cat /tmp/apl-captured-app 2>/dev/null").then(function (res) {
                     if (done) return;
                     var app = (res && res.output && res.output.trim()) || "";
-                    if (app && app.indexOf("Error") === -1 && app.indexOf("APLMusalla") === -1 && app.indexOf("APLauncher") === -1) {
+                    if (app && app.indexOf("Error") === -1 && app.indexOf("Abrar") === -1 && app.indexOf("APLauncher") === -1) {
                         var code = "226";
                         var name = "OTT Button";
                         if (app.indexOf("3201512006785") !== -1 || app.indexOf("shahid") !== -1) {
