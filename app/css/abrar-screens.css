@@ -133,6 +133,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 
 /* ---------- the action card ---------- */
 .ah-go { top: 824px; height: 76px; padding: 0 40px; display: flex; align-items: center; justify-content: flex-start; gap: 22px; }
+.ab-screen__inner.no-wis .ah-go { top: 700px; }
 .ah-go__txt { display: flex; flex-direction: column; gap: 0; flex: 1 1 auto; min-width: 0; }
 .ah-go__t { font-size: 30px; font-weight: 700; line-height: 1.15; color: #FFFFFF; }
 .ah-go__s { font-size: 28px; font-weight: 500; line-height: 1.15; color: #C7CDD8; }

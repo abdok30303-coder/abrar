@@ -1687,7 +1687,7 @@
                 choice(APL.t("Language"), "language", [["auto", APL.t("Automatic")], ["ar", "العربية"], ["en", "English"], ["fr", "Français"]],
                     APL.t("Automatic follows the screen's language. The launcher restarts to apply it."),
                     function (v) { if (v !== language) setTimeout(function () { global.location.reload(); }, 400); }),
-                choice(APL.t("Clock Format"), "clockFormat", [["12", APL.t("12-Hour Time")], ["24", APL.t("24-Hour Time")]],
+                choice(APL.lang === "ar" ? "نظام الساعة" : APL.t("Clock Format"), "clockFormat", [["12", APL.lang === "ar" ? "١٢ ساعة (ص/م)" : APL.t("12-Hour Time")], ["24", APL.lang === "ar" ? "٢٤ ساعة" : APL.t("24-Hour Time")]],
                     APL.t("Time format on the Home Screen and in Control Center.")),
                 choice(APL.t("Digits"), "digitStyle", [["west", APL.t("Western (1 2 3)")], ["arabic", APL.t("Arabic (١ ٢ ٣)")]],
                     APL.t("One choice for the prayer widget, the clock and the weather. Only in Arabic.")),
@@ -1794,7 +1794,6 @@
                         APL.t("What changed in this version."), "info"),
                     action(APL.t("TV Check"), function () { if (APL.tvCheck) APL.tvCheck.show(); },
                         APL.t("One screen that checks the launcher on the TV: OK, needs attention, or not working, with a short reason. Can be saved to a USB stick."), "info"),
-                        "نسخة احتياطية من اللانشر على التلفزيون، والرجوع ليها لو النسخة الجديدة وقفت في التشغيل.", "info"),
                     action(APL.t("Clear Error Log"), function () { if (APL.errorLog) APL.errorLog.clear(); },
                         APL.t("Empties the launcher's error list."), "info"),
                     info("\u0648\u0642\u062a \u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0644\u0627\u0646\u0634\u0631", function () {

@@ -339,9 +339,12 @@
         if (!html || html.indexOf("sx-ayah__s") < 0) {
             box.innerHTML = "";
             if (card) card.classList.add("is-empty");
+            if (inner) inner.classList.add("no-wis");   /* the card below takes the space, no empty hole */
             return;
         }
         box.innerHTML = html;
+        if (card) card.classList.remove("is-empty");
+        if (inner) inner.classList.remove("no-wis");
         fitWisdom(box);
     }
     /* review 9: 44px, two lines at most; a longer text steps down a little, it is never cut mid-verse */
