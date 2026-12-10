@@ -42372,8 +42372,10 @@ window.APL_DEVICES = [
         var t = null;
         try { if (APL.listenTime && APL.listenTime.totals) t = APL.listenTime.totals(); } catch (e) {}
         if (!t) return "";
-        return L("سماع القرآن \u2014 اليوم ", "Quran listening - today ") + hmWords(t.day) +
-            L(" \u00b7 هذا الشهر ", " \u00b7 this month ") + hmWords(t.month);
+        /* Two rows, not one: at the 28px floor the single line wrapped mid-block and left
+           «0 دقيقة» alone on a second line, which reads as a broken number. */
+        return '<span class="ard__lstrow">' + L("سماع القرآن \u2014 اليوم ", "Quran listening - today ") + hmWords(t.day) + '</span>' +
+            '<span class="ard__lstrow">' + L("هذا الشهر ", "this month ") + hmWords(t.month) + '</span>';
     }
 
     function cardVolume() {

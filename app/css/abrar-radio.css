@@ -70,6 +70,7 @@
 .ard__hmn { font-weight: 600; color: #FFFFFF; }
 .ard__hmu { margin-right: 8px; }
 .ard__hmsep { display: inline-block; margin: 0 20px; color: #8A93A3; }
+.ard__lstrow { display: block; }
 
 /* ---------- the volume: one horizontal element ---------- */
 .ard__vol {
