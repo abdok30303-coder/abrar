@@ -332,7 +332,7 @@
     /* Abrar: a store app is not opened every day, and a Tizen alarm is consumed when it fires.
        Registering a fortnight ahead means a TV that sits untouched for two weeks still has alarms,
        and every app start plus the 6-hourly re-sync pushes the horizon forward again. */
-    var ALARM_DAYS = 14;
+    var ALARM_DAYS = 30;   /* review: a month ahead, so a TV left alone for weeks still calls the adhan */
     /* v8.9.127: registering a week is only useful if a failure never takes the working alarms with it. So the old
        list is read first, an alarm that is already right for the same prayer and minute is kept as it is, new ones are
        added one by one, and only when something is actually in place does the rest of the old list get removed. If the
@@ -590,8 +590,8 @@
             armOnce = true;
             /* v8.9.125: an alarm launch shows the card and starts the adhan first, before anything else boots */
             try { alarmPlay(); } catch (e) {}
-            /* v8.9.126: and the week is re-registered every six hours, so a launcher left open for days keeps a full
-               week of alarms ahead of it without anyone touching anything */
+            /* review: the month is re-registered every six hours, on every return to the app (visibilitychange
+               below) and whenever the TV's clock or zone changes, so a month of alarms is always in place */
             try { setInterval(function () { try { alarmSync(); } catch (e3) {} }, 6 * 3600 * 1000); } catch (e1) {}
             /* the prayer times load late on a cold start, so the sync repeats until it registers at least one alarm */
             [2500, 12000, 30000, 60000, 120000].forEach(function (ms) {
@@ -609,6 +609,15 @@
             else arm();
         } catch (e0) { arm(); }
         /* the user comes back from another app: re-arm for the rest of the day (a no-op when it is already armed) */
+        /* the TV's clock or time zone changed: the absolute alarms are now at the wrong wall clock, re-register them */
+        try {
+            if (global.tizen && global.tizen.time && typeof global.tizen.time.setDateTimeChangeListener === "function") {
+                global.tizen.time.setDateTimeChangeListener(function () { try { alarmSync(); } catch (eT) {} });
+            }
+            if (global.tizen && global.tizen.time && typeof global.tizen.time.setTimezoneChangeListener === "function") {
+                global.tizen.time.setTimezoneChangeListener(function () { try { alarmSync(); } catch (eZ) {} });
+            }
+        } catch (eTC) {}
         try { if (global.document && typeof document.addEventListener === "function") document.addEventListener("visibilitychange", function () {
             if (document.hidden) return;
             try { alarmSync(); } catch (e) {}

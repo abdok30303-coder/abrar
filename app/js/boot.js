@@ -28,7 +28,6 @@
     global.APL_ASSET = function (p) { return p; };
     global.APL_UPDATE = {
         LOADER: LOADER,
-        REPO: "abdok30303-coder/abrar", BRANCH: "main", RAW: "https://raw.githubusercontent.com/abdok30303-coder/abrar/main/",
         cmp: function () { return 0; },
         installed: BUILD.version,
         running: BUILD.version,

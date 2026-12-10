@@ -52,7 +52,7 @@ function world(opts) {
 }
 function at(mins) { return new Date(Date.now() + mins * 60000); }
 var week = [];
-for (var d = 0; d < 14; d++) {
+for (var d = 0; d < 30; d++) {
     ["fajr", "dhuhr", "asr", "maghrib", "isha"].forEach(function (k, i) {
         week.push({ key: k, at: at(d * 1440 + 60 + i * 120), dayIso: "day" + d });
     });
@@ -63,21 +63,21 @@ function diagOf(w) { return JSON.parse(w.ctx.localStorage.getItem("apl.alarmDiag
 var w = world({ upcoming: week });
 w.ctx.localStorage.setItem("apl.alarmIds", JSON.stringify([{ id: "old-1", at: at(-300).getTime(), key: "isha" }]));
 w.ctx.alarmSync().then(function (n) {
-    assert.strictEqual(n, 70, "70 alarms: five prayers over fourteen days");
-    assert.strictEqual(w.added.length, 70, "all of them reached the system");
-    assert.strictEqual(w.ctx.askedDays, 14, "it asked for a fortnight");
-    assert.deepStrictEqual(w.removed, ["old-1"], "the expired alarm is removed once the new week is in place");
-    assert.strictEqual(diagOf(w).days, 14, "the diagnostics record the fortnight");
-    assert.strictEqual(diagOf(w).count, 70, "the diagnostics record the count");
-    assert.strictEqual(w.ctx.alarmState().scheduled, 70, "the state reports the fortnight");
+    assert.strictEqual(n, 150, "150 alarms: five prayers over thirty days");
+    assert.strictEqual(w.added.length, 150, "all of them reached the system");
+    assert.strictEqual(w.ctx.askedDays, 30, "it asked for a month");
+    assert.deepStrictEqual(w.removed, ["old-1"], "the expired alarm is removed once the new month is in place");
+    assert.strictEqual(diagOf(w).days, 30, "the diagnostics record the month");
+    assert.strictEqual(diagOf(w).count, 150, "the diagnostics record the count");
+    assert.strictEqual(w.ctx.alarmState().scheduled, 150, "the state reports the month");
 
     /* 2. running it again does not duplicate anything: the week that is already right is kept as it is */
     return w.ctx.alarmSync();
 }).then(function (n2) {
-    assert.strictEqual(n2, 70, "the second run still reports the fortnight");
-    assert.strictEqual(w.added.length, 70, "nothing was added twice");
+    assert.strictEqual(n2, 150, "the second run still reports the month");
+    assert.strictEqual(w.added.length, 150, "nothing was added twice");
     assert.deepStrictEqual(w.removed, ["old-1"], "nothing was removed twice");
-    assert.strictEqual(diagOf(w).kept, 70, "the second run kept all 70");
+    assert.strictEqual(diagOf(w).kept, 150, "the second run kept all 150");
 
     /* 3. a prayer that already passed is never registered, and sunrise is not an alert */
     var w2 = world({ upcoming: [{ key: "isha", at: at(-5) }, { key: "sunrise", at: at(60) }, { key: "fajr", at: at(120) }] });

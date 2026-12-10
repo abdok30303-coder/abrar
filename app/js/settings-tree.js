@@ -1794,7 +1794,6 @@
                         APL.t("What changed in this version."), "info"),
                     action(APL.t("TV Check"), function () { if (APL.tvCheck) APL.tvCheck.show(); },
                         APL.t("One screen that checks the launcher on the TV: OK, needs attention, or not working, with a short reason. Can be saved to a USB stick."), "info"),
-                    action("آخر نسخة شغالة", function () { if (APL.safeRestore) APL.safeRestore.panel(); },
                         "نسخة احتياطية من اللانشر على التلفزيون، والرجوع ليها لو النسخة الجديدة وقفت في التشغيل.", "info"),
                     action(APL.t("Clear Error Log"), function () { if (APL.errorLog) APL.errorLog.clear(); },
                         APL.t("Empties the launcher's error list."), "info"),

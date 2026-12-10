@@ -1072,63 +1072,8 @@
     function bridgeRequest(method, path, body, waitMs) {
         /* Abrar ships no bridge service: nothing on this screen answers it. */
         return Promise.reject(new Error("Abrar has no bridge"));
-        if (PREVIEW || !tz || !tz.messageport || Date.now() < bridgeDownUntil) return Promise.reject(new Error("bridge unavailable"));
-        var timeoutMs = waitMs || 25000;
-        return initBridgeToken().then(function (tok) {
-            function sendOnce(forcePlain) {
-                return new Promise(function (resolve, reject) {
-                    var rem = getRemotePort(forcePlain);
-                    ensureReplyPort();
-                    var id = rndId() + "." + String(++seq);
-                    pending[id] = {
-                        resolve: resolve,
-                        chunks: [],
-                        got: 0,
-                        timer: setTimeout(function () { delete pending[id]; reject(new Error("timeout")); }, timeoutMs)
-                    };
-                    /* The bridge gets a shorter time than this side waits: when Vetro is only slow, the bridge
-                       answers with its own error first. If this side timed out first it would send the same
-                       command again through the plain port, and a slow command would run twice. */
-                    var bridgeMs = timeoutMs > 8000 ? timeoutMs - 4000 : Math.max(1000, Math.round(timeoutMs * 0.6));
-                    var msg = [
-                        { key: "id", value: id },
-                        { key: "method", value: method },
-                        { key: "path", value: path },
-                        { key: "body", value: body || "" },
-                        { key: "timeout", value: String(bridgeMs) },
-                        { key: "token", value: tok || bridgeToken || "" }
-                    ];
-                    /* v7.0.7: the plain port always carries a reply port: the bridge checks its appId (the sender) before
-                       relaying a command; without it the plain port only answers read-only diagnostics. */
-                    var attach = isOldTizen() ? (rem.plain ? (plainReplyPort || replyPort) : (replyPort || plainReplyPort))
-                                              : (rem.plain ? (plainReplyPort || replyPort) : null);
-                    try {
-                        if (attach) {
-                            try { rem.port.sendMessage(msg, attach); return; } catch (e) {}
-                        }
-                        rem.port.sendMessage(msg);
-                    } catch (e3) {
-                        if (pending[id]) { clearTimeout(pending[id].timer); delete pending[id]; }
-                        reject(e3);
-                    }
-                });
-            }
-            return sendOnce(false).catch(function (e) {
-                /* v8.9.121: a timeout is NOT a lost request. The bridge may have relayed it and only the answer came late,
-                   so sending it again through the plain port ran the same root command twice (app_launcher -k, a key press,
-                   a picture write). On a screen with no working root that doubling is what made Vetro look collapsed. Only
-                   a send that failed outright (the bridge is not there at all) goes on to the plain port below. */
-                if (e && e.message === "timeout") throw e;
-                return startBridge().then(function () { return sendOnce(false); }).catch(function () {
-                    if (tizenMajor() < 9) return sendOnce(true).then(function (res) { usePlainBridge = true; return res; });
-                    throw e;
-                });
-            });
-        }).catch(function (e) {
-            if (!(e && e.message === "timeout")) bridgeDownUntil = Date.now() + 3000;
-            throw e;
-        });
     }
+
     /* Tells the bridge whether the launcher is in front: if the screen goes to sleep on it, the
        bridge brings it back at wake-up on screens that come back on the TV input (bridge/service.js). */
     function bridgeFront(visible) {
