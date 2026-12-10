@@ -21424,7 +21424,14 @@ window.APL_KEYS = {
         var pr = adhkarTabProgress(tab);
         var total = pr.total || n;
         /* "4 / 22" flips to "22 / 4" in an RTL line; a word cannot be misread. */
-        var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total) : dg(total);
+        /* the mock asks for «23 ذكرًا · 458 تكرارًا». Both numbers come from the loaded data - the repeat total is
+           the sum of each dhikr's own count - so nothing on the tile is invented. Before the reader starts, the
+           tile shows the section's size; once started it shows progress instead. */
+        var reps = 0;
+        ((APL.adhkar && APL.adhkar[tab]) || []).forEach(function (x) { reps += (Number(x.count) || 1); });
+        var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total)
+            : (APL.countText ? APL.countText(total, "ذكرًا", "adhkar") + " · " + APL.countText(reps, "تكرارًا", "repeats")
+                             : dg(total) + " · " + dg(reps));
         var t = el("div", "adhh-tile" + (total && pr.done >= total ? " is-done" : ""),
             '<div class="adhh-ico">' + APL.icon(icon, 46, 1.5) + '</div>' +
             '<div class="adhh-name">' + name + '</div>' +
@@ -35916,8 +35923,8 @@ window.APL_DEVICES = [
         main.appendChild(readBody);
         var progress = el("div", "mq__progress"), fill = el("i", ""); fill.style.width = (page/604*100).toFixed(2) + "%"; progress.appendChild(fill); main.appendChild(progress);
         var stat = el("div", "mq__reading-stat");
-        stat.appendChild(el("span", "mq__stat-main", Q("سورة ", "Surah ") + SN(m.name) + Q(" · صفحة ", " · Page ") + dg(page) + Q(" من ", " of ") + dg(604) + Q(" · الجزء ", " · Juz ") + dg(m.juz)));
-        stat.appendChild(el("span", "mq__stat-hint", Q("▼ تحديد آية · OK تفسير السعدي · OK مطوّلة تلاوة · ◄ الصفحة التالية · ▲ السابقة · ► القائمة", "▼ pick a verse · OK tafsir · hold OK recite · ◄ Next page · ▲ Previous page · ► Menu")));
+        stat.appendChild(el("span", "mq__stat-main", Q("صفحة ", "Page ") + dg(page) + Q(" من ", " of ") + dg(604) + Q(" · الجزء ", " · Juz ") + dg(m.juz)));
+        stat.appendChild(el("span", "mq__stat-hint", Q("OK تفسير السعدي · ◄ ► الصفحات · رجوع", "OK tafsir · ◄ ► pages · Back")));
         main.appendChild(stat);
         applyLook();      /* needs the text and the final size of the area: auto-fit happens here */
         var token = generation, currentBody = readBody;

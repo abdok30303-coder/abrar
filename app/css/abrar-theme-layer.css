@@ -206,3 +206,14 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 .tb-of { font-size: 22px !important; color: #C7CDD8 !important; }
 .tb-textcol::after { content: "اضغط للعدّ"; display: block; margin-top: 16px; font-size: 22px; color: #8A93A3; }
 .tb-foot { font-size: 22px !important; color: #C7CDD8 !important; opacity: .92 !important; }
+
+/* Owner decision 11 Dec 2026: the Mushaf keeps its cream paper (Quran text reads on light paper, dark glass
+   would strain the eye) but the launcher's green frame is the launcher's identity, not Abrar's. */
+.mq { --mq-stroke: rgba(255, 255, 255, .16) !important; }
+.mq__card, .mq__head, .mq__footer, .mq__brand { border-color: rgba(255, 255, 255, .16) !important; }
+
+/* the tasbih window's own edge, same rule as every other card: white at most .18 */
+.tb-box { border-color: rgba(255, 255, 255, .16) !important; }
+
+/* the adhkar tile now carries two numbers on one line; it wraps to two lines rather than shrinking */
+.adhh-n { font-size: 17px !important; line-height: 1.4 !important; }

@@ -282,7 +282,14 @@
         var pr = adhkarTabProgress(tab);
         var total = pr.total || n;
         /* "4 / 22" flips to "22 / 4" in an RTL line; a word cannot be misread. */
-        var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total) : dg(total);
+        /* the mock asks for «23 ذكرًا · 458 تكرارًا». Both numbers come from the loaded data - the repeat total is
+           the sum of each dhikr's own count - so nothing on the tile is invented. Before the reader starts, the
+           tile shows the section's size; once started it shows progress instead. */
+        var reps = 0;
+        ((APL.adhkar && APL.adhkar[tab]) || []).forEach(function (x) { reps += (Number(x.count) || 1); });
+        var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total)
+            : (APL.countText ? APL.countText(total, "ذكرًا", "adhkar") + " · " + APL.countText(reps, "تكرارًا", "repeats")
+                             : dg(total) + " · " + dg(reps));
         var t = el("div", "adhh-tile" + (total && pr.done >= total ? " is-done" : ""),
             '<div class="adhh-ico">' + APL.icon(icon, 46, 1.5) + '</div>' +
             '<div class="adhh-name">' + name + '</div>' +
