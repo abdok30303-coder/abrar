@@ -275,7 +275,7 @@
         refs.heroFill.style.width = Math.round(m.pct) + "%";
         track.appendChild(refs.heroFill);
         side.appendChild(track);
-        refs.heroPct = el("div", "ah-hero__pct", L("مضى ", "Elapsed ") + arN(Math.round(m.pct)) + L("٪ من النافذة", "% of the window"));
+        refs.heroPct = el("div", "ah-hero__pct", L("مضى ", "Elapsed ") + arN(Math.round(m.pct)) + L("٪ من الوقت", "% of the time"));
         side.appendChild(refs.heroPct);
 
         card.appendChild(main);
@@ -319,8 +319,10 @@
             head.appendChild(el("span", "ah-t__n", r.name || ""));
             /* v1.14 §16.3: one highlight for the coming prayer with its own countdown, «الآن» for the
                window we are inside, and nothing repeated on the rows that are simply past */
+            /* two lines on every tile: the name (with the coming prayer's countdown beside it) and the time */
             if (next && m.next) head.appendChild(el("span", "ah-t__st is-wait", L("بعد ", "in ") + arN(hm(m.left))));
             else if (st === "now") head.appendChild(el("span", "ah-t__st", STATE_WORD.now()));
+            else if (st === "passed") head.appendChild(el("span", "ah-t__st", STATE_WORD.passed()));
             chip.appendChild(head);
             var tv = el("span", "ah-t__v");
             var tp = timeParts(r.time);
@@ -473,7 +475,7 @@
         if (refs.date) refs.date.textContent = dateText();
         if (refs.hijri) refs.hijri.textContent = hijriText();
         if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
-        if (refs.heroPct && model) refs.heroPct.textContent = L("مضى ", "Elapsed ") + arN(Math.round(model.pct)) + L("٪ من النافذة", "% of the window");
+        if (refs.heroPct && model) refs.heroPct.textContent = L("مضى ", "Elapsed ") + arN(Math.round(model.pct)) + L("٪ من الوقت", "% of the time");
         if (refs.count && model && model.next) {
             var left = model.next.at - new global.Date().getTime();
             refs.count.textContent = left > 0 ? hms(left) : arN("00:00:00");

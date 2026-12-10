@@ -92,6 +92,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-hero__line { display: flex; align-items: baseline; gap: 16px; }
 .ah-hero__name { font-size: 40px; font-weight: 700; line-height: 1.15; color: #C7CDD8; }
 .ah-hero__adhan { font-size: 40px; font-weight: 700; line-height: 1.15; color: #FFFFFF; }
+.ah-hero__line, .ah-hero__line * { color: #FFFFFF; }
 .ah-hero__count {
     font-size: 120px; font-weight: 700; line-height: .95; color: #F2D67C;
     font-variant-numeric: tabular-nums; letter-spacing: -2px;
@@ -114,7 +115,7 @@ body.has-abrar-home #skyB { opacity: 0; }
     border: 1.5px solid rgba(212, 175, 55, .12);
 }
 .ah-t__head { display: flex; align-items: center; gap: 8px; }
-.ah-t__st { font-size: 24px; font-weight: 600; line-height: 1.1; color: #C7CDD8; }
+.ah-t__st { font-size: 24px; font-weight: 600; line-height: 1.1; color: #C7CDD8; min-height: 26px; }
 .ah-t__st.is-wait { font-size: 28px; font-weight: 600; color: #FFFFFF; }
 .ah-t__n { font-size: 32px; font-weight: 600; line-height: 1.1; color: #C7CDD8; }
 .ah-t__v { display: flex; align-items: baseline; gap: 8px; color: #FFFFFF; font-variant-numeric: tabular-nums; }
@@ -132,7 +133,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 
 /* ---------- «حكمة اليوم» ---------- */
 .ah-wis { top: 604px; right: 80px; width: 1168px; height: 200px; padding: 20px 34px; display: flex; align-items: center; gap: 28px; }
-.ah-wis__lab { flex: none; width: 200px; font-size: 28px; font-weight: 700; color: #F2D67C; }
+.ah-wis__lab { flex: none; width: 200px; font-size: 28px; font-weight: 600; color: #C7CDD8; }
 .ah-wis__in { flex: 1 1 auto; min-width: 0; height: 160px; overflow: hidden; }
 /* no inner card: the verse sits on the card's own glass, not inside a second box */
 .ah-wis__in .sx-ev, .ah-wis__in .sx-ayah { width: 100%; background: none; border: 0; box-shadow: none; padding: 0; }
