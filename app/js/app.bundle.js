@@ -2799,6 +2799,18 @@ window.APL_LANG_AR_EXTRA = {
     "Ramadan cannon": "مدفع رمضان",
     "Recording": "تسجيل",
     "Task": "مهمة",
+    "This week": "هذا الأسبوع",
+    "Best streak": "أفضل سلسلة",
+    "Last sync": "آخر مزامنة",
+    "Not synced yet": "لم تتم المزامنة بعد",
+    "Not started": "لم تبدأ",
+    "In progress": "جارٍ الآن",
+    "Now": "الآن",
+    "of": "من",
+    "tasks": "مهام",
+    "of today's tasks": "من مهام اليوم",
+    "Tasks reset automatically after midnight": "المهام تُصفَّر تلقائيًا كل يوم بعد منتصف الليل",
+    "Yesterday": "أمس",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-ar.js"]=1;
@@ -6607,6 +6619,17 @@ window.APL_LANG_FR = {
  "Adhan alert off": "Alerte de l'adhan désactivée",
  "Iqama alert": "Alerte de l'iqama",
  "Prayer and listening tools": "Outils de prière et d'écoute",
+    "This week": "Cette semaine",
+    "Best streak": "Meilleure série",
+    "Last sync": "Dernière synchronisation",
+    "Not synced yet": "Pas encore synchronisé",
+    "Not started": "Pas commencée",
+    "In progress": "En cours",
+    "of": "sur",
+    "tasks": "tâches",
+    "of today's tasks": "des tâches du jour",
+    "Tasks reset automatically after midnight": "Les tâches se réinitialisent automatiquement après minuit",
+    "Yesterday": "Hier",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -15249,9 +15272,25 @@ window.APL_CATALOG = [
         return at;
     }
 
+    /* v1.15 (owner): every number in the app is Arabic-Indic — clock, dates, times,
+       counters, percentages. One function so no screen can drift. */
+    function digits(s) {
+        try { if (APL.lang !== "ar") return String(s); } catch (e) {}
+        return arabicDigits(s);
+    }
+
+    /* Arabic counts: 1 singular, 2 dual, 3-10 plural, 11+ singular again */
+    function plural(n, one, two, few, many) {
+        var v = Math.abs(parseInt(n, 10) || 0);
+        if (v === 1) return one;
+        if (v === 2) return two || one;
+        if (v >= 3 && v <= 10) return few || one;
+        return many || one;
+    }
+
     APL.cityClock = {
         offset: offset, parts: parts, hhmm: hhmm, instant: instant,
-        arabicDigits: arabicDigits, pad: pad
+        arabicDigits: arabicDigits, digits: digits, plural: plural, pad: pad
     };
 })(typeof window !== "undefined" ? window : globalThis);
 if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typeof window !== "undefined" ? window : globalThis).APL; }
@@ -18173,6 +18212,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 
     var STORAGE_KEY = "apl.tasks.list";
     var LAST_FIRED_KEY = "apl.tasks.lastFired";
+    /* the screen's numbers come from a real record, never from constants:
+       every completion is logged with its day, and every successful schedule sync is stamped */
+    var HISTORY_KEY = "apl.tasks.history";
+    var LAST_SYNC_KEY = "apl.tasks.lastSync";
 
     var tasks = [];
     var waiters = [];
@@ -18277,6 +18320,39 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             tasks = [];
         }
         try { lastFired = global.localStorage.getItem(LAST_FIRED_KEY) || ""; } catch (e2) {}
+        try { historySeed(); } catch (e3) {}
+    }
+
+    function historyRead() {
+        try {
+            var a = JSON.parse(global.localStorage.getItem(HISTORY_KEY) || "[]");
+            return Array.isArray(a) ? a.filter(function (e) { return e && e.day; }) : [];
+        } catch (e) { return []; }
+    }
+    function historyWrite(list) {
+        try { global.localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(-400))); } catch (e) {}
+    }
+    /* a task completed before this log existed still counts for the day it was marked done */
+    function historySeed() {
+        var h = historyRead(), have = {}, i;
+        for (i = 0; i < h.length; i++) have[h[i].id + "|" + h[i].day] = 1;
+        for (i = 0; i < tasks.length; i++) {
+            var t = tasks[i], day = t.doneDate || (t.done ? (t.date || "") : "");
+            if (!day) continue;
+            if (have[t.id + "|" + day]) continue;
+            h.push({ id: t.id, day: day, ts: 0 });
+            have[t.id + "|" + day] = 1;
+        }
+        historyWrite(h);
+    }
+    function historyLog(id, day, done) {
+        var h = historyRead(), out = [], i, found = false;
+        for (i = 0; i < h.length; i++) {
+            if (h[i].id === id && h[i].day === day) { found = true; if (!done) continue; }
+            out.push(h[i]);
+        }
+        if (done && !found) out.push({ id: id, day: day, ts: Date.now() });
+        historyWrite(out);
     }
 
     function saveTasks() {
@@ -18537,8 +18613,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             if (recurs(t)) {
                 t.doneDate = (t.doneDate === tk) ? "" : tk;
                 if (t.doneDate) delete t.snoozeUntil;
+                historyLog(t.id, tk, !!t.doneDate);
             } else {
                 t.done = !t.done;
+                historyLog(t.id, t.date || tk, !!t.done);
             }
             saveTasks();
             return t;
@@ -18720,6 +18798,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             if (!ok) { syncingVetro = false; syncFailed = true; backOff(); return; }
             return APL.bgAudio.syncTaskSchedule(entries, alertsOn).then(function () {
                 syncedSig = sig;
+                try { global.localStorage.setItem(LAST_SYNC_KEY, String(Date.now())); } catch (eS) {}
                 syncFailed = false;
                 syncingVetro = false;
                 retryStep = 0; retryAt = 0;
@@ -18859,6 +18938,23 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         snooze: snooze,
         clearFinished: clearFinished,
         finishedCount: finishedCount,
+        /* real numbers for the Tasks screen: what was completed today, this week, and the streak */
+        stats: function () {
+            var tk = todayKey(), h = historyRead(), days = {}, week = 0, i;
+            var weekStart = dayPlus(-6, tk);
+            for (i = 0; i < h.length; i++) {
+                days[h[i].day] = 1;
+                if (h[i].day >= weekStart && h[i].day <= tk) week++;
+            }
+            var streak = 0, cur = days[tk] ? tk : dayPlus(-1, tk);
+            while (days[cur]) { streak++; cur = dayPlus(-1, cur); }
+            var todayList = list().filter(function (x) { return x.today; });
+            var doneToday = 0;
+            todayList.forEach(function (x) { if (x.done) doneToday++; });
+            var syncAt = 0;
+            try { syncAt = parseInt(global.localStorage.getItem(LAST_SYNC_KEY) || "0", 10) || 0; } catch (e) {}
+            return { doneToday: doneToday, totalToday: todayList.length, week: week, streak: streak, lastSync: syncAt };
+        },
         hhmm: hhmmText,
         render: render,
         clockParts: clockParts,
@@ -22772,7 +22868,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         mid.appendChild(tm);
         card.appendChild(mid);
         var sub = el("div", "pp2-next__sub");
-        sub.appendChild(el("span", "pp2-next__now", pp2NowLine()));
+        sub.appendChild(el("span", "pp2-next__now", L("الصلاة القادمة", "Next prayer")));
         sub.appendChild(el("span", "pp2-next__alert", p().alertsOn() ? L("التنبيه مفعّل", "Alert on") : L("التنبيه مغلق", "Alert off")));
         card.appendChild(sub);
         var foot = el("div", "pp2-next__foot");
@@ -22792,7 +22888,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return m ? { h: m[1], suf: m[2] } : { h: full, suf: "" };
     }
 
-    /* «العشاء · الآن»: the prayer whose window we are inside, and its state */
+    /* v1.15 §6.2: the line above the big name says what the card is about */
     function pp2NowLine() {
         var now = new global.Date().getTime(), cur = null, i, list = [];
         try { list = p().list(); } catch (e) { list = []; }
@@ -22826,10 +22922,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return b;
     }
 
+    function pp2Hm(ms) {
+        var t = Math.max(0, Math.floor(ms / 1000));
+        var out = Math.floor(t / 3600) + ":" + (Math.floor((t % 3600) / 60) < 10 ? "0" : "") + Math.floor((t % 3600) / 60);
+        try { if (APL.lang === "ar" && APL.cityClock && APL.cityClock.digits) return APL.cityClock.digits(out); } catch (e) {}
+        return out;
+    }
     function pp2Clock(ms) {
         var t = Math.max(0, Math.floor(ms / 1000));
         function two(v) { return (v < 10 ? "0" : "") + v; }
-        return two(Math.floor(t / 3600)) + ":" + two(Math.floor((t % 3600) / 60)) + ":" + two(t % 60);
+        var out = two(Math.floor(t / 3600)) + ":" + two(Math.floor((t % 3600) / 60)) + ":" + two(t % 60);
+        try { if (APL.lang === "ar" && APL.cityClock && APL.cityClock.digits) return APL.cityClock.digits(out); } catch (e) {}
+        return out;
     }
     /* every number on this page is Latin, the Hijri date too */
     function pp2Latin(x) {
@@ -22844,9 +22948,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var h = Number(m[1]);
         var use24 = false;
         try { use24 = !!(APL.sys && APL.sys.pref && APL.sys.pref("clockFormat") === "24"); } catch (e) {}
-        if (use24) return (h < 10 ? "0" : "") + h + ":" + m[2];
+        var dg = function (x) {
+            try { if (APL.lang === "ar" && APL.cityClock && APL.cityClock.digits) return APL.cityClock.digits(x); } catch (e) {}
+            return String(x);
+        };
+        if (use24) return dg((h < 10 ? "0" : "") + h + ":" + m[2]);
         var h12 = h % 12; if (!h12) h12 = 12;
-        return h12 + ":" + m[2] + " " + (h < 12 ? L("ص", "AM") : L("م", "PM"));
+        return dg(h12) + ":" + dg(m[2]) + " " + (h < 12 ? L("ص", "AM") : L("م", "PM"));
     }
     function pp2Day() {
         var nx = p().next(), up = [], day = null, i;
@@ -22874,10 +22982,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var isPast = !!(t.at && t.at.getTime() < nowMs) && !isNext;
             var isNow = !!(t.at && t.at.getTime() <= new Date().getTime() && t.key !== "sunrise");
             var chip = null;
-            if (t.key === "sunrise") chip = null;                                  /* the sun rising is not a prayer */
-            else if (isNext) chip = el("span", "ab-chip ab-chip--next", L("\u0642\u0627\u062f\u0645\u0629", "Next"));
-            else if (isNow) chip = el("span", "ab-chip ab-chip--ok", L("\u0627\u0644\u0622\u0646", "Now"));
-            else chip = el("span", "ab-chip ab-chip--off", L("\u0645\u0636\u062a", "Past"));
+            if (isNext && nx) {
+                /* the coming prayer is the one highlight: its own countdown as plain 28px text */
+                row.classList.add("is-next-wait");
+                chip = el("span", "pp2-row__wait", L("بعد ", "in ") + pp2Hm(nx.ms));
+            } else if (t.key === "sunrise") chip = null;                            /* the sun rising is not a prayer */
+            else if (isNow) chip = el("span", "ab-chip ab-chip--now", L("الآن", "Now"));
+            else if (isPast) chip = el("span", "ab-chip ab-chip--off", L("مضت", "Past"));
             if (chip) row.appendChild(chip);
             card.appendChild(row);
         });
@@ -24392,119 +24503,145 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
     }
 
+    /* ---------- the Tasks screen (design v1.13) ----------
+       Every number here is read from the record: APL.tasks.stats() counts today's done
+       tasks, the completion log of the last seven days, the streak of days with at
+       least one completion, and the time of the last schedule sync that really
+       succeeded. Nothing on this screen is a constant. */
+    function arNum(x) {
+        try { if (APL.lang === "ar" && APL.cityClock && APL.cityClock.arabicDigits) return APL.cityClock.arabicDigits(String(x)); } catch (e) {}
+        return String(x);
+    }
+    function syncLine(ts) {
+        if (!ts) return APL.t("Not synced yet");
+        var d = new Date(ts), now = new Date();
+        var tk = tApi().todayKey(), dk = tApi().dayPlus(0, tk);
+        var day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var diff = Math.round((today - day) / 86400000);
+        var clock = tApi().clockParts(d.getHours(), d.getMinutes());
+        var when = diff === 0 ? APL.t("Today") : diff === 1 ? APL.t("Yesterday") : arNum(d.getDate() + "/" + (d.getMonth() + 1));
+        return APL.t("Last sync") + ": " + when + " " + arNum(clock.t) + (clock.s ? " " + clock.s : "");
+    }
     function buildMain() {
         bodyEl.innerHTML = "";
         tiles = [];
         titleEl.textContent = APL.t("Tasks");
-        subEl.textContent = APL.t("Schedule tasks inside the launcher and see the live countdown until the next task.");
+        subEl.textContent = "";                        /* review: the title alone is enough, no instructional line */
+        hintEl.textContent = "";
 
-        bodyEl.appendChild(nextHeroCard());
-
-        var showHome = sys.pref("showNextTask") !== false;
-        var alertsOn = sys.pref("taskAlerts") !== false;
-
-        var actionsRow = el("div", "aplx-cards");
-        actionsRow.appendChild(card(
-            APL.t("Add Task"),
-            "＋ " + APL.t("New Task"),
-            APL.t("Add a task with custom title, time, and daily or one-time schedule."),
-            function () {
-                initDraft(null);
-                mode = "edit";
-                focusIndex = 0;
-                render();
-            },
-            { cls: "aplx-badge--on", text: "NEW" }
-        ));
-        actionsRow.appendChild(card(
-            APL.t("Show Next Task Countdown"),
-            showHome ? APL.t("On") : APL.t("Off"),
-            APL.t("Shows how much time is left until the next task on the Home Screen."),
-            function () {
-                sys.setPref("showNextTask", !showHome);
-                render();
-            },
-            { cls: showHome ? "aplx-badge--on" : "aplx-badge--off", text: showHome ? APL.t("On") : APL.t("Off") }
-        ));
-        actionsRow.appendChild(card(
-            APL.t("Task Alerts"),
-            alertsOn ? APL.t("On") : APL.t("Off"),
-            APL.t("Plays a sound alert through Vetro even if another app is open."),
-            function () {
-                sys.setPref("taskAlerts", !alertsOn);
-                render();
-            },
-            { cls: alertsOn ? "aplx-badge--on" : "aplx-badge--off", text: alertsOn ? APL.t("On") : APL.t("Off") }
-        ));
-        actionsRow.appendChild(card(
-            APL.t("Clear Finished"),
-            "✓",
-            APL.t("Removes completed one-time tasks. Overdue tasks stay. Asks first."),
-            function () {
-                /* v8.9.108 (audit): a bulk delete asks first: the first OK shows how many, a second OK within 6 s clears */
-                var cnt = tApi().finishedCount ? tApi().finishedCount() : 0, nowT = Date.now();
-                if (!cnt) { if (APL.toast) APL.toast(APL.t("Nothing to clear"), true); return; }
-                if (!clearArmedAt || nowT - clearArmedAt > 6000) {
-                    clearArmedAt = nowT;
-                    if (APL.toast) APL.toast(APL.t("Press OK again to clear {n} finished tasks", { n: cnt }), true);
-                    return;
-                }
-                clearArmedAt = 0;
-                var n = tApi().clearFinished();
-                if (APL.toast) APL.toast(n ? APL.t("Cleared {n} finished tasks", { n: n }) : APL.t("Nothing to clear"), true);
-                render();
-            }
-        ));
-        bodyEl.appendChild(actionsRow);
-
+        var st = tApi() && tApi().stats ? tApi().stats()
+            : { doneToday: 0, totalToday: 0, week: 0, streak: 0, lastSync: 0 };
         var items = tApi() ? tApi().list() : [];
-        var listWrap = el("div", "aplx-list task-list");
+        var nextId = "";
+        for (var i = 0; i < items.length; i++) { if (items[i].status === "upcoming") { nextId = items[i].id; break; } }
+
+        var grid = el("div", "tsk");
+
+        /* right: the tasks, one row each */
+        var listCard = el("div", "ab-card tsk-list");
         items.forEach(function (it) {
-            var badgeCls = "aplx-badge--on";
-            var badgeTxt = "";
-            var icon = "";
-            if (it.status === "upcoming") {
-                badgeCls = "aplx-badge--on";
-                badgeTxt = tApi().left(it.ms);
-                icon = "";
-            } else if (it.status === "done") {
-                badgeCls = "aplx-badge--off";
-                badgeTxt = APL.t("Done") + " ✓";
-                icon = "✓ ";
-            } else {
-                /* v8.9.139: "فات" (a short "missed"), not the long "Past due" */
-                badgeCls = "aplx-badge--warn";
-                badgeTxt = APL.t("Missed");
-                icon = "";
-            }
-            var sub = tApi().dayLabel(it.targetDay, it.repeat) + " · " + tApi().hhmm(it.time) +
-                      (it.repeat === "daily" ? " · " + APL.t("Repeats daily") : it.repeat === "weekly" ? " · " + APL.t("Repeats weekly") : "");
-            var row = el("div", "aplx-row task-row" + (it.status === "done" ? " is-done" : ""),
-                '<div class="aplx-row__main">' +
-                '<span class="aplx-row__label">' + icon + esc(it.title) + "</span>" +
-                '<span class="aplx-row__sub num">' + esc(sub) + "</span>" +
-                "</div>" +
-                '<span class="aplx-badge ' + badgeCls + '">' + esc(badgeTxt) + "</span>");
+            var isNext = it.id === nextId;
+            var chip = it.done ? '<span class="tsk-chip tsk-chip--done">' + esc(APL.t("Done")) + "</span>"
+                : isNext ? '<span class="tsk-chip tsk-chip--now">' + esc(APL.t("In progress")) + "</span>"
+                : '<span class="tsk-chip tsk-chip--idle">' + esc(APL.t("Not started")) + "</span>";
+            var meta = tApi().dayLabel(it.targetDay, it.repeat) + " \u00b7 " + tApi().hhmm(it.time) +
+                (it.repeat === "daily" ? " \u00b7 " + APL.t("Repeats daily") : it.repeat === "weekly" ? " \u00b7 " + APL.t("Repeats weekly") : "");
+            var row = el("div", "tsk-row" + (it.done ? " is-done" : ""),
+                '<span class="tsk-row__circle' + (it.done ? " is-done" : "") + '">' + (it.done ? "\u2713" : "") + "</span>" +
+                '<div class="tsk-row__main">' +
+                '<span class="tsk-row__title">' + esc(it.title) + "</span>" +
+                '<span class="tsk-row__meta">' + esc(meta) + "</span>" +
+                "</div>" + chip);
             tiles.push({ el: row, run: function () { openTaskActions(it, row); } });
-            listWrap.appendChild(row);
+            listCard.appendChild(row);
         });
-        /* v8.9.139 (review): the empty message follows what was actually rendered, not the raw count, so a list
-           that filtered everything out shows the message instead of a blank screen. */
-        if (!listWrap.children.length) {
-            var empty = el("div", "aplx-row task-row--empty",
-                '<div class="aplx-row__main">' +
-                '<span class="aplx-row__label">' + esc(APL.t("Your task list is empty")) + "</span>" +
-                '<span class="aplx-row__sub">' + esc(APL.t("Press OK here to add your first task now.")) + "</span>" +
-                "</div>" +
-                '<span class="aplx-badge aplx-badge--on">＋ ' + esc(APL.t("Add Task")) + "</span>");
-            tiles.push({
-                el: empty,
-                run: function () { initDraft(null); mode = "edit"; focusIndex = 0; render(); }
-            });
-            listWrap.appendChild(empty);
+        if (!items.length) {
+            var empty = el("div", "tsk-row tsk-row--empty",
+                '<span class="tsk-row__circle"></span>' +
+                '<div class="tsk-row__main"><span class="tsk-row__title">' + esc(APL.t("Your task list is empty")) + "</span></div>");
+            tiles.push({ el: empty, run: function () { initDraft(null); mode = "edit"; focusIndex = 0; render(); } });
+            listCard.appendChild(empty);
         }
-        bodyEl.appendChild(listWrap);
-        hintEl.textContent = APL.t("OK on a task for options · Back to return");
+        grid.appendChild(listCard);
+
+        /* left: «اليوم» — the real count, one bar filled from the right, real week and streak */
+        var day = el("div", "ab-card tsk-day");
+        day.appendChild(el("div", "tsk-day__title", APL.t("Today")));
+        var total = st.totalToday, doneN = st.doneToday;
+        var pct = total ? Math.round(doneN * 100 / total) : 0;
+        day.appendChild(el("div", "tsk-day__count",
+            "<b>" + arNum(doneN) + "</b> " + esc(APL.t("of")) + " " + arNum(total) + " " + esc(APL.t("tasks"))));
+        var bar = el("div", "tsk-bar");
+        var fill = el("i", "");
+        fill.style.width = pct + "%";
+        bar.appendChild(fill);
+        day.appendChild(bar);
+        day.appendChild(el("div", "tsk-day__pct", arNum(pct) + "% " + esc(APL.t("of today's tasks"))));
+        var stats = el("div", "tsk-stats");
+        stats.appendChild(el("div", "tsk-stat",
+            "<span>" + esc(APL.t("This week")) + "</span><b>" + arNum(st.week) + " " + esc(APL.t("tasks")) + "</b>"));
+        stats.appendChild(el("div", "tsk-stat",
+            "<span>" + esc(APL.t("Best streak")) + "</span><b>" + arNum(st.streak) + " " + esc(APL.t("days")) + "</b>"));
+        day.appendChild(stats);
+
+        var addBtn = el("div", "tsk-add", APL.t("Add Task"));
+        var addRun = function () { initDraft(null); mode = "edit"; focusIndex = 0; render(); };
+        addBtn.addEventListener("click", addRun);
+        tiles.push({ el: addBtn, run: addRun });
+        day.appendChild(addBtn);
+
+        /* the launcher's own switches stay reachable, as three quiet buttons */
+        var acts = el("div", "tsk-acts");
+        function quiet(label, on, run) {
+            var b = el("div", "tsk-act", esc(label) + (on === null ? "" : ' <i class="tsk-act__dot' + (on ? " is-on" : "") + '"></i>'));
+            b.addEventListener("click", run);
+            tiles.push({ el: b, run: run });
+            acts.appendChild(b);
+            return b;
+        }
+        quiet(APL.t("Show Next Task Countdown"), sys.pref("showNextTask") !== false, function () {
+            sys.setPref("showNextTask", sys.pref("showNextTask") === false);
+            render();
+        });
+        quiet(APL.t("Task Alerts"), sys.pref("taskAlerts") !== false, function () {
+            sys.setPref("taskAlerts", sys.pref("taskAlerts") === false);
+            render();
+        });
+        quiet(APL.t("Clear Finished"), null, function () {
+            /* v8.9.108 (audit): a bulk delete asks first: the first OK shows how many, a second OK within 6 s clears */
+            var cnt = tApi().finishedCount ? tApi().finishedCount() : 0, nowT = Date.now();
+            if (!cnt) { if (APL.toast) APL.toast(APL.t("Nothing to clear"), true); return; }
+            if (!clearArmedAt || nowT - clearArmedAt > 6000) {
+                clearArmedAt = nowT;
+                if (APL.toast) APL.toast(APL.t("Press OK again to clear {n} finished tasks", { n: cnt }), true);
+                return;
+            }
+            clearArmedAt = 0;
+            var n = tApi().clearFinished();
+            if (APL.toast) APL.toast(n ? APL.t("Cleared {n} finished tasks", { n: n }) : APL.t("Nothing to clear"), true);
+            render();
+        });
+        day.appendChild(acts);
+        grid.appendChild(day);
+        bodyEl.appendChild(grid);
+
+        var foot = el("div", "tsk-foot");
+        foot.appendChild(el("div", "tsk-foot__right", APL.t("Tasks reset automatically after midnight")));
+        foot.appendChild(el("div", "tsk-foot__left", esc(syncLine(st.lastSync))));
+        bodyEl.appendChild(foot);
+
+        /* review: Tasks is a sub-screen — a Back button in the head, and the nav bar stays on Home */
+        var head = titleEl && titleEl.parentNode ? titleEl.parentNode.parentNode : null;
+        if (head) {
+            var old = head.querySelector(".tsk-back");
+            if (old) old.parentNode.removeChild(old);
+            var back = el("div", "tsk-back", "\u2039 " + esc(APL.t("Back")));
+            var backRun = function () { close(); };
+            back.addEventListener("click", backRun);
+            tiles.push({ el: back, run: backRun });
+            head.appendChild(back);
+        }
     }
 
     function stepperRow(label, sub, valueText, onStep, onOk) {
@@ -40244,7 +40381,7 @@ window.APL_DEVICES = [
     /* ---------- small helpers ---------- */
     function hms(ms) {
         var s = Math.max(0, Math.floor(ms / 1000));
-        return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60);
+        return arN(pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60));
     }
     /* item 1: the times read 12-hour with ص/م by default; Settings › Clock Format can ask for 24-hour.
        The counter stays a plain duration (05:29:16), never a clock reading. */
@@ -40256,9 +40393,9 @@ window.APL_DEVICES = [
         var m = /^(\d{1,2}):(\d{2})/.exec(String(t || ""));
         if (!m) return t || "--:--";
         var h = Number(m[1]);
-        if (use24()) return pad(h) + ":" + m[2];
+        if (use24()) return arN(pad(h) + ":" + m[2]);
         var h12 = h % 12; if (!h12) h12 = 12;
-        return h12 + ":" + m[2] + " " + suffix(h);
+        return arN(h12) + ":" + arN(m[2]) + " " + suffix(h);
     }
     function clockText() {
         var c = cc(), t = "";
@@ -40347,12 +40484,12 @@ window.APL_DEVICES = [
     function buildTop() {
         var bar = el("div", "ah-top");
         var left = el("div", "ah-top__side");
-        var menu = el("div", "ah-ico", SVG.menu);
+        var menu = el("div", "ah-ico", SVG.menu + '<span class="ah-ico__t">' + L("القائمة", "Menu") + "</span>");
         menu.setAttribute("role", "button");
         menu.setAttribute("aria-label", L("القائمة", "Menu"));
         menu.addEventListener("click", function () { close(); });
         reg(menu, function () { close(); });
-        var search = el("div", "ah-ico", SVG.search);
+        var search = el("div", "ah-ico", SVG.search + '<span class="ah-ico__t">' + L("بحث", "Search") + "</span>");
         search.setAttribute("role", "button");
         search.setAttribute("aria-label", L("بحث", "Search"));
         search.addEventListener("click", function () { searchAction(); });
@@ -40398,15 +40535,18 @@ window.APL_DEVICES = [
         refs.count = el("div", "ah-hero__count", m.next ? hms(m.left) : "--:--:--");
         main.appendChild(refs.count);
 
-        /* item 1 (review): the empty half of the hero now carries the window's own progress */
+        /* v1.14 §16.10: the hero's other half carries the window itself — its name above an 8px
+           line, and how much of it has passed below. No dead space, no decoration. */
         var side = el("div", "ah-hero__side");
+        refs.range = el("div", "ah-hero__range", rangeText(m));
+        side.appendChild(refs.range);
         var track = el("div", "ah-hero__track");
         refs.heroFill = el("i", "");
         refs.heroFill.style.width = Math.round(m.pct) + "%";
         track.appendChild(refs.heroFill);
         side.appendChild(track);
-        refs.range = el("div", "ah-hero__range", rangeText(m));
-        side.appendChild(refs.range);
+        refs.heroPct = el("div", "ah-hero__pct", L("مضى ", "Elapsed ") + arN(Math.round(m.pct)) + L("٪ من النافذة", "% of the window"));
+        side.appendChild(refs.heroPct);
 
         card.appendChild(main);
         card.appendChild(side);
@@ -40414,6 +40554,15 @@ window.APL_DEVICES = [
         card.addEventListener("click", run);
         reg(card, run);
         return card;
+    }
+    /* v1.14 §16.1: the times are Latin, the counters are Arabic-Indic */
+    function arN(x) {
+        try { if (APL.lang === "ar" && APL.cityClock && APL.cityClock.arabicDigits) return APL.cityClock.arabicDigits(String(x)); } catch (e) {}
+        return String(x);
+    }
+    function hm(ms) {
+        var t = Math.max(0, Math.floor(ms / 1000));
+        return Math.floor(t / 3600) + ":" + pad(Math.floor((t % 3600) / 60));
     }
     function rangeText(m) {
         if (!m.prev || !m.next) return "";
@@ -40426,6 +40575,11 @@ window.APL_DEVICES = [
         now: function () { return L("الآن", "Now"); },
         upcoming: function () { return L("قادمة", "Upcoming"); }
     };
+    function timeParts(t) {
+        var full = hhmm(t);
+        var mm = /^(.*?)\s+(\S+)$/.exec(full);
+        return mm ? { h: mm[1], s: mm[2] } : { h: full, s: "" };
+    }
     function buildTimes() {
         var m = model || buildModel();
         var card = el("div", "ab-card ah-times");
@@ -40436,10 +40590,16 @@ window.APL_DEVICES = [
             var chip = el("div", "ah-t" + (next ? " is-next" : "") + (st ? " is-" + st : ""));
             var head = el("div", "ah-t__head");
             head.appendChild(el("span", "ah-t__n", r.name || ""));
-            /* «قادمة» was on every chip and said nothing; «الآن» and «مضت» still say something */
-            if (st === "now" || st === "passed") head.appendChild(el("span", "ah-t__st", STATE_WORD[st]()));
+            /* v1.14 §16.3: one highlight for the coming prayer with its own countdown, «الآن» for the
+               window we are inside, and nothing repeated on the rows that are simply past */
+            if (next && m.next) head.appendChild(el("span", "ah-t__st is-wait", L("بعد ", "in ") + arN(hm(m.left))));
+            else if (st === "now") head.appendChild(el("span", "ah-t__st", STATE_WORD.now()));
             chip.appendChild(head);
-            chip.appendChild(el("span", "ah-t__v", hhmm(r.time)));
+            var tv = el("span", "ah-t__v");
+            var tp = timeParts(r.time);
+            tv.appendChild(el("span", "ah-t__d", tp.h));
+            if (tp.s) tv.appendChild(el("span", "ah-t__s", tp.s));
+            chip.appendChild(tv);
             row.appendChild(chip);
         });
         card.appendChild(row);
@@ -40499,6 +40659,26 @@ window.APL_DEVICES = [
         }
     }
 
+    /* ---------- the tasks card: today's real count, beside the wisdom ---------- */
+    function buildTasksCard() {
+        var card = el("div", "ab-card ah-tasks");
+        card.appendChild(el("div", "ah-tasks__lab", L("المهام", "Tasks")));
+        var st = { doneToday: 0, totalToday: 0 };
+        try { if (APL.tasks && APL.tasks.stats) st = APL.tasks.stats(); } catch (e) {}
+        var pct = st.totalToday ? Math.round(st.doneToday * 100 / st.totalToday) : 0;
+        card.appendChild(el("div", "ah-tasks__n",
+            "<b>" + arN(st.doneToday) + "</b> " + L("من ", "of ") + arN(st.totalToday) + " " + L("مهام", "tasks")));
+        var track = el("div", "ah-tasks__track");
+        var fill = el("i", "");
+        fill.style.width = pct + "%";
+        track.appendChild(fill);
+        card.appendChild(track);
+        var run = function () { if (APL.tasksPage && APL.tasksPage.open) APL.tasksPage.open(); };
+        card.addEventListener("click", run);
+        reg(card, run);
+        return card;
+    }
+
     /* ---------- the action card ---------- */
     function buildAction() {
         var card = el("div", "ab-card ah-go");
@@ -40546,6 +40726,7 @@ window.APL_DEVICES = [
         inner.appendChild(buildHero());
         inner.appendChild(buildTimes());
         inner.appendChild(buildWisdom());
+        inner.appendChild(buildTasksCard());
         inner.appendChild(buildAction());
         buildNavBar();
         if (nav) {
@@ -40561,9 +40742,10 @@ window.APL_DEVICES = [
         if (refs.date) refs.date.textContent = dateText();
         if (refs.hijri) refs.hijri.textContent = hijriText();
         if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
+        if (refs.heroPct && model) refs.heroPct.textContent = L("مضى ", "Elapsed ") + arN(Math.round(model.pct)) + L("٪ من النافذة", "% of the window");
         if (refs.count && model && model.next) {
             var left = model.next.at - new global.Date().getTime();
-            refs.count.textContent = left > 0 ? hms(left) : "00:00:00";
+            refs.count.textContent = left > 0 ? hms(left) : arN("00:00:00");
             if (left <= 0) { render(); return; }   /* the prayer arrived: rebuild on the next one */
         }
         /* the wisdom library loads a section at a time: keep trying while the card is empty */

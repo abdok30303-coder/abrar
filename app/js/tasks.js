@@ -17,6 +17,10 @@
 
     var STORAGE_KEY = "apl.tasks.list";
     var LAST_FIRED_KEY = "apl.tasks.lastFired";
+    /* the screen's numbers come from a real record, never from constants:
+       every completion is logged with its day, and every successful schedule sync is stamped */
+    var HISTORY_KEY = "apl.tasks.history";
+    var LAST_SYNC_KEY = "apl.tasks.lastSync";
 
     var tasks = [];
     var waiters = [];
@@ -121,6 +125,39 @@
             tasks = [];
         }
         try { lastFired = global.localStorage.getItem(LAST_FIRED_KEY) || ""; } catch (e2) {}
+        try { historySeed(); } catch (e3) {}
+    }
+
+    function historyRead() {
+        try {
+            var a = JSON.parse(global.localStorage.getItem(HISTORY_KEY) || "[]");
+            return Array.isArray(a) ? a.filter(function (e) { return e && e.day; }) : [];
+        } catch (e) { return []; }
+    }
+    function historyWrite(list) {
+        try { global.localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(-400))); } catch (e) {}
+    }
+    /* a task completed before this log existed still counts for the day it was marked done */
+    function historySeed() {
+        var h = historyRead(), have = {}, i;
+        for (i = 0; i < h.length; i++) have[h[i].id + "|" + h[i].day] = 1;
+        for (i = 0; i < tasks.length; i++) {
+            var t = tasks[i], day = t.doneDate || (t.done ? (t.date || "") : "");
+            if (!day) continue;
+            if (have[t.id + "|" + day]) continue;
+            h.push({ id: t.id, day: day, ts: 0 });
+            have[t.id + "|" + day] = 1;
+        }
+        historyWrite(h);
+    }
+    function historyLog(id, day, done) {
+        var h = historyRead(), out = [], i, found = false;
+        for (i = 0; i < h.length; i++) {
+            if (h[i].id === id && h[i].day === day) { found = true; if (!done) continue; }
+            out.push(h[i]);
+        }
+        if (done && !found) out.push({ id: id, day: day, ts: Date.now() });
+        historyWrite(out);
     }
 
     function saveTasks() {
@@ -381,8 +418,10 @@
             if (recurs(t)) {
                 t.doneDate = (t.doneDate === tk) ? "" : tk;
                 if (t.doneDate) delete t.snoozeUntil;
+                historyLog(t.id, tk, !!t.doneDate);
             } else {
                 t.done = !t.done;
+                historyLog(t.id, t.date || tk, !!t.done);
             }
             saveTasks();
             return t;
@@ -564,6 +603,7 @@
             if (!ok) { syncingVetro = false; syncFailed = true; backOff(); return; }
             return APL.bgAudio.syncTaskSchedule(entries, alertsOn).then(function () {
                 syncedSig = sig;
+                try { global.localStorage.setItem(LAST_SYNC_KEY, String(Date.now())); } catch (eS) {}
                 syncFailed = false;
                 syncingVetro = false;
                 retryStep = 0; retryAt = 0;
@@ -703,6 +743,23 @@
         snooze: snooze,
         clearFinished: clearFinished,
         finishedCount: finishedCount,
+        /* real numbers for the Tasks screen: what was completed today, this week, and the streak */
+        stats: function () {
+            var tk = todayKey(), h = historyRead(), days = {}, week = 0, i;
+            var weekStart = dayPlus(-6, tk);
+            for (i = 0; i < h.length; i++) {
+                days[h[i].day] = 1;
+                if (h[i].day >= weekStart && h[i].day <= tk) week++;
+            }
+            var streak = 0, cur = days[tk] ? tk : dayPlus(-1, tk);
+            while (days[cur]) { streak++; cur = dayPlus(-1, cur); }
+            var todayList = list().filter(function (x) { return x.today; });
+            var doneToday = 0;
+            todayList.forEach(function (x) { if (x.done) doneToday++; });
+            var syncAt = 0;
+            try { syncAt = parseInt(global.localStorage.getItem(LAST_SYNC_KEY) || "0", 10) || 0; } catch (e) {}
+            return { doneToday: doneToday, totalToday: todayList.length, week: week, streak: streak, lastSync: syncAt };
+        },
         hhmm: hhmmText,
         render: render,
         clockParts: clockParts,

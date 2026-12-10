@@ -60,7 +60,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-top__side { display: flex; align-items: center; gap: 16px; }
 .ah-top__center { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 500; color: #C7CDD8; }
 /* review 7: the clock is 54px and the date 30px */
-.ah-top__clock { font-size: 56px; font-weight: 700; line-height: 1; color: #FFFFFF; font-variant-numeric: tabular-nums; letter-spacing: .5px; }
+.ah-top__clock { font-size: 54px; font-weight: 700; line-height: 1; color: #FFFFFF; font-variant-numeric: tabular-nums; letter-spacing: .5px; }
 .ah-top__date { font-size: 30px; font-weight: 500; color: #C7CDD8; }
 .ah-top__city { font-size: 28px; font-weight: 600; color: #F2D67C; }
 .ah-top__dot { color: #C7CDD8; }
@@ -74,7 +74,9 @@ body.has-abrar-home #skyB { opacity: 0; }
     border: 0;
     color: #FFFFFF;
 }
-.ah-ico svg { width: 34px; height: 34px; }
+.ah-ico { height: 76px; min-width: 84px; padding: 0 18px; gap: 10px; font-size: 24px; font-weight: 600; color: #FFFFFF; }
+.ah-ico__t { font-size: 24px; font-weight: 600; color: #FFFFFF; }
+.ah-ico svg { width: 40px; height: 40px; flex: none; }
 
 /* ---------- rows (all full width, stacked on the spec grid) ---------- */
 .ah-hero, .ah-times, .ah-wis, .ah-go { position: absolute; right: 80px; width: 1760px; box-sizing: border-box; }
@@ -94,30 +96,34 @@ body.has-abrar-home #skyB { opacity: 0; }
     font-size: 120px; font-weight: 700; line-height: .95; color: #F2D67C;
     font-variant-numeric: tabular-nums; letter-spacing: -2px;
 }
-.ah-hero__side { display: flex; flex-direction: column; align-items: flex-start; gap: 0; text-align: left; }
+.ah-hero__side { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; }
 
 
-.ah-hero__track { position: relative; width: 560px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .12); overflow: hidden; margin-bottom: 10px; }
-.ah-hero__track i { position: absolute; top: 0; right: 0; bottom: 0; background: #D4AF37; border-radius: 3px; }
+.ah-hero__track { position: relative; width: 620px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+.ah-hero__track i { position: absolute; top: 0; right: 0; bottom: 0; background: #D4AF37; border-radius: 4px; }
 .ah-hero__range { font-size: 28px; font-weight: 500; line-height: 1.2; color: #C7CDD8; }
+.ah-hero__pct { font-size: 28px; font-weight: 500; line-height: 1.2; color: #C7CDD8; }
 
 /* ---------- the times strip ---------- */
-.ah-times { top: 436px; height: 156px; padding: 18px 32px; display: flex; flex-direction: column; justify-content: space-between; }
+.ah-times { top: 436px; height: 176px; padding: 18px 32px; display: flex; flex-direction: column; justify-content: space-between; }
 .ah-times__row { display: flex; gap: 12px; }
 .ah-t {
-    flex: 1 1 0; min-width: 0; height: 96px; box-sizing: border-box;
+    flex: 1 1 0; min-width: 0; height: 116px; box-sizing: border-box;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     border-radius: 16px; background: rgba(255, 255, 255, .05);
     border: 1.5px solid rgba(212, 175, 55, .12);
 }
 .ah-t__head { display: flex; align-items: center; gap: 8px; }
-.ah-t__st { font-size: 22px; font-weight: 600; line-height: 1.1; color: #C7CDD8; }
+.ah-t__st { font-size: 24px; font-weight: 600; line-height: 1.1; color: #C7CDD8; }
+.ah-t__st.is-wait { font-size: 28px; font-weight: 600; color: #FFFFFF; }
 .ah-t__n { font-size: 32px; font-weight: 600; line-height: 1.1; color: #C7CDD8; }
-.ah-t__v { font-size: 44px; font-weight: 700; line-height: 1.1; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.ah-t__v { display: flex; align-items: baseline; gap: 8px; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.ah-t__d { font-size: 44px; font-weight: 700; line-height: 1.1; }
+.ah-t__s { font-size: 28px; font-weight: 600; line-height: 1.1; color: #C7CDD8; }
 .ah-t.is-passed .ah-t__n, .ah-t.is-passed .ah-t__v { color: #C7CDD8; }
 .ah-t.is-now { background: rgba(212, 175, 55, .08); border: 1.5px solid rgba(212, 175, 55, .30); }
 .ah-t.is-now .ah-t__st { color: #C7CDD8; }
-.ah-t.is-next { background: rgba(212, 175, 55, .14); border: 2px solid rgba(212, 175, 55, .60); }
+.ah-t.is-next { background: linear-gradient(180deg, rgba(212, 175, 55, .13), rgba(212, 175, 55, .02)); border: 2px solid rgba(212, 175, 55, .38); }
 .ah-t.is-next .ah-t__n, .ah-t.is-next .ah-t__v { color: #F2D67C; }
 .ah-t.is-next .ah-t__st { color: #C7CDD8; }
 /* review 6: the bar runs from the previous prayer to the next one */
@@ -125,14 +131,25 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-times__bar i { position: absolute; top: 0; right: 0; bottom: 0; background: #D4AF37; border-radius: 4px; }
 
 /* ---------- «حكمة اليوم» ---------- */
-.ah-wis { top: 608px; height: 200px; padding: 20px 34px; display: flex; align-items: center; gap: 28px; }
+.ah-wis { top: 624px; right: 80px; width: 1168px; height: 200px; padding: 20px 34px; display: flex; align-items: center; gap: 28px; }
 .ah-wis__lab { flex: none; width: 200px; font-size: 28px; font-weight: 700; color: #F2D67C; }
 .ah-wis__in { flex: 1 1 auto; min-width: 0; height: 160px; overflow: hidden; }
 /* no inner card: the verse sits on the card's own glass, not inside a second box */
 .ah-wis__in .sx-ev, .ah-wis__in .sx-ayah { width: 100%; background: none; border: 0; box-shadow: none; padding: 0; }
-.ah-wis__in .sx-ayah__t { font-size: 48px; line-height: 1.35; color: #FFFFFF; font-weight: 500; }
-.ah-wis__in .sx-ayah__s { font-size: 28px; line-height: 1.2; color: #DDE3EC; margin-top: 10px; }
+.ah-wis__in .sx-ayah__t { font-size: 44px; line-height: 1.4; color: #FFFFFF; font-weight: 500; }
+.ah-wis__in .sx-ayah__s { font-size: 22px; font-weight: 600; line-height: 1.3; color: #C7CDD8; margin-top: 10px; }
 .ah-wis.is-empty { display: none; }
+.ab-screen__inner.no-wis .ah-wis { display: none; }
+.ab-screen__inner.no-wis .ah-tasks { right: 80px; width: 1760px; }
+
+/* ---------- the tasks card: 568x200 beside the wisdom ---------- */
+.ah-tasks { top: 624px; right: 1272px; width: 568px; height: 200px; box-sizing: border-box;
+            padding: 22px 30px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.ah-tasks__lab { font-size: 28px; font-weight: 700; color: #C7CDD8; }
+.ah-tasks__n { font-size: 28px; font-weight: 500; color: #FFFFFF; }
+.ah-tasks__n b { font-size: 40px; font-weight: 700; }
+.ah-tasks__track { position: relative; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+.ah-tasks__track i { position: absolute; top: 0; right: 0; bottom: 0; background: #D4AF37; border-radius: 4px; }
 
 /* ---------- the action card ---------- */
 .ah-go { top: 824px; height: 76px; padding: 0 40px; display: flex; align-items: center; justify-content: flex-start; gap: 22px; }
@@ -158,9 +175,9 @@ body.has-abrar-home #skyB { opacity: 0; }
 }
 /* review 3: label 22px, icon 40px, full contrast on the items that are not selected */
 .ah-nav__item {
-    flex: 1 1 0; min-width: 0; height: 76px; border-radius: 16px;
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    font-size: 22px; font-weight: 600; color: #FFFFFF;
+    flex: 1 1 0; min-width: 0; height: 72px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 6px; box-sizing: border-box;
+    font-size: 24px; white-space: nowrap; font-weight: 600; color: #FFFFFF;
 }
 .ah-nav__item svg { width: 40px; height: 40px; flex: none; }
 /* review 2: the gold fill belongs to the active element only */
@@ -171,11 +188,10 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-hero:focus, .ah-times:focus, .ah-wis:focus, .ah-go:focus,
 .ah-ico.is-focused, .ah-ico:focus {
     outline: 4px solid #FFD95E; outline-offset: 4px;
-    box-shadow: 0 0 0 10px rgba(255, 217, 94, .20), 0 12px 32px rgba(0, 0, 0, .35);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
 }
 .ah-nav__item.is-focused, .ah-nav__item:focus {
     outline: 4px solid #FFD95E; outline-offset: 4px;
-    box-shadow: 0 0 0 10px rgba(255, 217, 94, .20);
     transform: scale(1.04);
     transition: transform 180ms cubic-bezier(.2, 0, .2, 1);
 }

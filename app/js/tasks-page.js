@@ -247,119 +247,145 @@
         }
     }
 
+    /* ---------- the Tasks screen (design v1.13) ----------
+       Every number here is read from the record: APL.tasks.stats() counts today's done
+       tasks, the completion log of the last seven days, the streak of days with at
+       least one completion, and the time of the last schedule sync that really
+       succeeded. Nothing on this screen is a constant. */
+    function arNum(x) {
+        try { if (APL.lang === "ar" && APL.cityClock && APL.cityClock.arabicDigits) return APL.cityClock.arabicDigits(String(x)); } catch (e) {}
+        return String(x);
+    }
+    function syncLine(ts) {
+        if (!ts) return APL.t("Not synced yet");
+        var d = new Date(ts), now = new Date();
+        var tk = tApi().todayKey(), dk = tApi().dayPlus(0, tk);
+        var day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var diff = Math.round((today - day) / 86400000);
+        var clock = tApi().clockParts(d.getHours(), d.getMinutes());
+        var when = diff === 0 ? APL.t("Today") : diff === 1 ? APL.t("Yesterday") : arNum(d.getDate() + "/" + (d.getMonth() + 1));
+        return APL.t("Last sync") + ": " + when + " " + arNum(clock.t) + (clock.s ? " " + clock.s : "");
+    }
     function buildMain() {
         bodyEl.innerHTML = "";
         tiles = [];
         titleEl.textContent = APL.t("Tasks");
-        subEl.textContent = APL.t("Schedule tasks inside the launcher and see the live countdown until the next task.");
+        subEl.textContent = "";                        /* review: the title alone is enough, no instructional line */
+        hintEl.textContent = "";
 
-        bodyEl.appendChild(nextHeroCard());
-
-        var showHome = sys.pref("showNextTask") !== false;
-        var alertsOn = sys.pref("taskAlerts") !== false;
-
-        var actionsRow = el("div", "aplx-cards");
-        actionsRow.appendChild(card(
-            APL.t("Add Task"),
-            "＋ " + APL.t("New Task"),
-            APL.t("Add a task with custom title, time, and daily or one-time schedule."),
-            function () {
-                initDraft(null);
-                mode = "edit";
-                focusIndex = 0;
-                render();
-            },
-            { cls: "aplx-badge--on", text: "NEW" }
-        ));
-        actionsRow.appendChild(card(
-            APL.t("Show Next Task Countdown"),
-            showHome ? APL.t("On") : APL.t("Off"),
-            APL.t("Shows how much time is left until the next task on the Home Screen."),
-            function () {
-                sys.setPref("showNextTask", !showHome);
-                render();
-            },
-            { cls: showHome ? "aplx-badge--on" : "aplx-badge--off", text: showHome ? APL.t("On") : APL.t("Off") }
-        ));
-        actionsRow.appendChild(card(
-            APL.t("Task Alerts"),
-            alertsOn ? APL.t("On") : APL.t("Off"),
-            APL.t("Plays a sound alert through Vetro even if another app is open."),
-            function () {
-                sys.setPref("taskAlerts", !alertsOn);
-                render();
-            },
-            { cls: alertsOn ? "aplx-badge--on" : "aplx-badge--off", text: alertsOn ? APL.t("On") : APL.t("Off") }
-        ));
-        actionsRow.appendChild(card(
-            APL.t("Clear Finished"),
-            "✓",
-            APL.t("Removes completed one-time tasks. Overdue tasks stay. Asks first."),
-            function () {
-                /* v8.9.108 (audit): a bulk delete asks first: the first OK shows how many, a second OK within 6 s clears */
-                var cnt = tApi().finishedCount ? tApi().finishedCount() : 0, nowT = Date.now();
-                if (!cnt) { if (APL.toast) APL.toast(APL.t("Nothing to clear"), true); return; }
-                if (!clearArmedAt || nowT - clearArmedAt > 6000) {
-                    clearArmedAt = nowT;
-                    if (APL.toast) APL.toast(APL.t("Press OK again to clear {n} finished tasks", { n: cnt }), true);
-                    return;
-                }
-                clearArmedAt = 0;
-                var n = tApi().clearFinished();
-                if (APL.toast) APL.toast(n ? APL.t("Cleared {n} finished tasks", { n: n }) : APL.t("Nothing to clear"), true);
-                render();
-            }
-        ));
-        bodyEl.appendChild(actionsRow);
-
+        var st = tApi() && tApi().stats ? tApi().stats()
+            : { doneToday: 0, totalToday: 0, week: 0, streak: 0, lastSync: 0 };
         var items = tApi() ? tApi().list() : [];
-        var listWrap = el("div", "aplx-list task-list");
+        var nextId = "";
+        for (var i = 0; i < items.length; i++) { if (items[i].status === "upcoming") { nextId = items[i].id; break; } }
+
+        var grid = el("div", "tsk");
+
+        /* right: the tasks, one row each */
+        var listCard = el("div", "ab-card tsk-list");
         items.forEach(function (it) {
-            var badgeCls = "aplx-badge--on";
-            var badgeTxt = "";
-            var icon = "";
-            if (it.status === "upcoming") {
-                badgeCls = "aplx-badge--on";
-                badgeTxt = tApi().left(it.ms);
-                icon = "";
-            } else if (it.status === "done") {
-                badgeCls = "aplx-badge--off";
-                badgeTxt = APL.t("Done") + " ✓";
-                icon = "✓ ";
-            } else {
-                /* v8.9.139: "فات" (a short "missed"), not the long "Past due" */
-                badgeCls = "aplx-badge--warn";
-                badgeTxt = APL.t("Missed");
-                icon = "";
-            }
-            var sub = tApi().dayLabel(it.targetDay, it.repeat) + " · " + tApi().hhmm(it.time) +
-                      (it.repeat === "daily" ? " · " + APL.t("Repeats daily") : it.repeat === "weekly" ? " · " + APL.t("Repeats weekly") : "");
-            var row = el("div", "aplx-row task-row" + (it.status === "done" ? " is-done" : ""),
-                '<div class="aplx-row__main">' +
-                '<span class="aplx-row__label">' + icon + esc(it.title) + "</span>" +
-                '<span class="aplx-row__sub num">' + esc(sub) + "</span>" +
-                "</div>" +
-                '<span class="aplx-badge ' + badgeCls + '">' + esc(badgeTxt) + "</span>");
+            var isNext = it.id === nextId;
+            var chip = it.done ? '<span class="tsk-chip tsk-chip--done">' + esc(APL.t("Done")) + "</span>"
+                : isNext ? '<span class="tsk-chip tsk-chip--now">' + esc(APL.t("In progress")) + "</span>"
+                : '<span class="tsk-chip tsk-chip--idle">' + esc(APL.t("Not started")) + "</span>";
+            var meta = tApi().dayLabel(it.targetDay, it.repeat) + " \u00b7 " + tApi().hhmm(it.time) +
+                (it.repeat === "daily" ? " \u00b7 " + APL.t("Repeats daily") : it.repeat === "weekly" ? " \u00b7 " + APL.t("Repeats weekly") : "");
+            var row = el("div", "tsk-row" + (it.done ? " is-done" : ""),
+                '<span class="tsk-row__circle' + (it.done ? " is-done" : "") + '">' + (it.done ? "\u2713" : "") + "</span>" +
+                '<div class="tsk-row__main">' +
+                '<span class="tsk-row__title">' + esc(it.title) + "</span>" +
+                '<span class="tsk-row__meta">' + esc(meta) + "</span>" +
+                "</div>" + chip);
             tiles.push({ el: row, run: function () { openTaskActions(it, row); } });
-            listWrap.appendChild(row);
+            listCard.appendChild(row);
         });
-        /* v8.9.139 (review): the empty message follows what was actually rendered, not the raw count, so a list
-           that filtered everything out shows the message instead of a blank screen. */
-        if (!listWrap.children.length) {
-            var empty = el("div", "aplx-row task-row--empty",
-                '<div class="aplx-row__main">' +
-                '<span class="aplx-row__label">' + esc(APL.t("Your task list is empty")) + "</span>" +
-                '<span class="aplx-row__sub">' + esc(APL.t("Press OK here to add your first task now.")) + "</span>" +
-                "</div>" +
-                '<span class="aplx-badge aplx-badge--on">＋ ' + esc(APL.t("Add Task")) + "</span>");
-            tiles.push({
-                el: empty,
-                run: function () { initDraft(null); mode = "edit"; focusIndex = 0; render(); }
-            });
-            listWrap.appendChild(empty);
+        if (!items.length) {
+            var empty = el("div", "tsk-row tsk-row--empty",
+                '<span class="tsk-row__circle"></span>' +
+                '<div class="tsk-row__main"><span class="tsk-row__title">' + esc(APL.t("Your task list is empty")) + "</span></div>");
+            tiles.push({ el: empty, run: function () { initDraft(null); mode = "edit"; focusIndex = 0; render(); } });
+            listCard.appendChild(empty);
         }
-        bodyEl.appendChild(listWrap);
-        hintEl.textContent = APL.t("OK on a task for options · Back to return");
+        grid.appendChild(listCard);
+
+        /* left: «اليوم» — the real count, one bar filled from the right, real week and streak */
+        var day = el("div", "ab-card tsk-day");
+        day.appendChild(el("div", "tsk-day__title", APL.t("Today")));
+        var total = st.totalToday, doneN = st.doneToday;
+        var pct = total ? Math.round(doneN * 100 / total) : 0;
+        day.appendChild(el("div", "tsk-day__count",
+            "<b>" + arNum(doneN) + "</b> " + esc(APL.t("of")) + " " + arNum(total) + " " + esc(APL.t("tasks"))));
+        var bar = el("div", "tsk-bar");
+        var fill = el("i", "");
+        fill.style.width = pct + "%";
+        bar.appendChild(fill);
+        day.appendChild(bar);
+        day.appendChild(el("div", "tsk-day__pct", arNum(pct) + "% " + esc(APL.t("of today's tasks"))));
+        var stats = el("div", "tsk-stats");
+        stats.appendChild(el("div", "tsk-stat",
+            "<span>" + esc(APL.t("This week")) + "</span><b>" + arNum(st.week) + " " + esc(APL.t("tasks")) + "</b>"));
+        stats.appendChild(el("div", "tsk-stat",
+            "<span>" + esc(APL.t("Best streak")) + "</span><b>" + arNum(st.streak) + " " + esc(APL.t("days")) + "</b>"));
+        day.appendChild(stats);
+
+        var addBtn = el("div", "tsk-add", APL.t("Add Task"));
+        var addRun = function () { initDraft(null); mode = "edit"; focusIndex = 0; render(); };
+        addBtn.addEventListener("click", addRun);
+        tiles.push({ el: addBtn, run: addRun });
+        day.appendChild(addBtn);
+
+        /* the launcher's own switches stay reachable, as three quiet buttons */
+        var acts = el("div", "tsk-acts");
+        function quiet(label, on, run) {
+            var b = el("div", "tsk-act", esc(label) + (on === null ? "" : ' <i class="tsk-act__dot' + (on ? " is-on" : "") + '"></i>'));
+            b.addEventListener("click", run);
+            tiles.push({ el: b, run: run });
+            acts.appendChild(b);
+            return b;
+        }
+        quiet(APL.t("Show Next Task Countdown"), sys.pref("showNextTask") !== false, function () {
+            sys.setPref("showNextTask", sys.pref("showNextTask") === false);
+            render();
+        });
+        quiet(APL.t("Task Alerts"), sys.pref("taskAlerts") !== false, function () {
+            sys.setPref("taskAlerts", sys.pref("taskAlerts") === false);
+            render();
+        });
+        quiet(APL.t("Clear Finished"), null, function () {
+            /* v8.9.108 (audit): a bulk delete asks first: the first OK shows how many, a second OK within 6 s clears */
+            var cnt = tApi().finishedCount ? tApi().finishedCount() : 0, nowT = Date.now();
+            if (!cnt) { if (APL.toast) APL.toast(APL.t("Nothing to clear"), true); return; }
+            if (!clearArmedAt || nowT - clearArmedAt > 6000) {
+                clearArmedAt = nowT;
+                if (APL.toast) APL.toast(APL.t("Press OK again to clear {n} finished tasks", { n: cnt }), true);
+                return;
+            }
+            clearArmedAt = 0;
+            var n = tApi().clearFinished();
+            if (APL.toast) APL.toast(n ? APL.t("Cleared {n} finished tasks", { n: n }) : APL.t("Nothing to clear"), true);
+            render();
+        });
+        day.appendChild(acts);
+        grid.appendChild(day);
+        bodyEl.appendChild(grid);
+
+        var foot = el("div", "tsk-foot");
+        foot.appendChild(el("div", "tsk-foot__right", APL.t("Tasks reset automatically after midnight")));
+        foot.appendChild(el("div", "tsk-foot__left", esc(syncLine(st.lastSync))));
+        bodyEl.appendChild(foot);
+
+        /* review: Tasks is a sub-screen — a Back button in the head, and the nav bar stays on Home */
+        var head = titleEl && titleEl.parentNode ? titleEl.parentNode.parentNode : null;
+        if (head) {
+            var old = head.querySelector(".tsk-back");
+            if (old) old.parentNode.removeChild(old);
+            var back = el("div", "tsk-back", "\u2039 " + esc(APL.t("Back")));
+            var backRun = function () { close(); };
+            back.addEventListener("click", backRun);
+            tiles.push({ el: back, run: backRun });
+            head.appendChild(back);
+        }
     }
 
     function stepperRow(label, sub, valueText, onStep, onOk) {

@@ -21,8 +21,8 @@
     font-family: "Plex Arabic", "APL Arabic", "Plex Sans", sans-serif;
 }
 .aplpage__title { font-size: 48px; font-weight: 700; line-height: 1.1; }
-.aplpage__sub { font-size: 24px; font-weight: 500; line-height: 1.45; color: #C7CDD8; }
-.aplpage__hint { font-size: 22px; color: #8E96A3; }
+.aplpage__sub { font-size: 28px; font-weight: 500; line-height: 1.45; color: #C7CDD8; }
+.aplpage__hint { font-size: 22px; color: #C7CDD8; }
 
 /* ---------- 5. cards and rows on the glass tokens ---------- */
 .aplpage .aplx-card,
@@ -35,9 +35,9 @@
     border-radius: 32px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
 }
-.aplpage .aplx-card__label { font-size: 22px; font-weight: 600; color: #8E96A3; letter-spacing: .3px; }
+.aplpage .aplx-card__label { font-size: 22px; font-weight: 600; color: #C7CDD8; letter-spacing: .3px; }
 .aplpage .aplx-card__value { font-size: 30px; font-weight: 600; color: #FFFFFF; }
-.aplpage .aplx-card__note { font-size: 24px; font-weight: 500; color: #8E96A3; }
+.aplpage .aplx-card__note { font-size: 28px; font-weight: 500; color: #C7CDD8; }
 .aplx-badge { border-radius: 14px; height: 44px; font-size: 22px; font-weight: 600; }
 
 /* ---------- 6. focus: one ring, no scale on cards and rows ---------- */
@@ -45,7 +45,6 @@
 .aplpage .aplx-card.is-focused, .rd-box .aplx-card.is-focused {
     outline: 4px solid #FFD95E;
     outline-offset: 4px;
-    box-shadow: 0 0 0 10px rgba(255, 217, 94, .20);
 }
 /* small controls may grow; big cards and rows never do */
 .aplpage .aplx-badge.is-focused, .aplpage button.is-focused { transform: scale(1.04); }
@@ -73,32 +72,32 @@
 
 /* committee 12:41: one title on the card (name + adhan time), the counter under it,
    nothing floating in the middle of the card */
-.pp2-next { box-sizing: border-box; padding: 30px 34px 26px; min-height: 320px; display: flex; flex-direction: column; gap: 12px; }
+.pp2-next { box-sizing: border-box; padding: 30px 36px 26px; height: 620px; display: flex; flex-direction: column; gap: 12px; }
 .pp2-next__mid { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
-.pp2-next__name { font-size: 40px; font-weight: 700; color: #F2D67C; }
+.pp2-next__name { font-size: 48px; font-weight: 700; color: #F2D67C; }
 .pp2-next__time { display: flex; align-items: baseline; gap: 10px; color: #FFFFFF; font-variant-numeric: tabular-nums; }
-.pp2-next__num { font-size: 110px; font-weight: 700; line-height: 1; }
-.pp2-next__suf { font-size: 40px; font-weight: 600; line-height: 1; }
-.pp2-next__sub { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 28px; }
+.pp2-next__num { font-size: 160px; font-weight: 700; line-height: 1; }
+.pp2-next__suf { font-size: 56px; font-weight: 600; line-height: 1; color: #C7CDD8; }
+.pp2-next__sub { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 28px; order: -1; }
 .pp2-next__now { color: #DDE3EC; font-weight: 600; }
-.pp2-next__alert { color: #9AA3B0; }
-.pp2-next__foot { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: auto; }
-.pp2-next__cap { font-size: 28px; font-weight: 600; color: #9AA3B0; }
-.pp2-next__count { font-size: 28px; font-weight: 700; color: #F2D67C; }
+.pp2-next__alert { color: #C7CDD8; }
+.pp2-next__foot { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; margin-top: auto; }
+.pp2-next__cap { font-size: 28px; font-weight: 600; color: #C7CDD8; }
+.pp2-next__count { font-size: 96px; font-weight: 700; color: #F2D67C; line-height: 1; }
 
-.pp2-note { font-size: 28px; color: #9AA3B0; padding: 0 4px; }
+.pp2-note { font-size: 28px; color: #C7CDD8; padding: 0 4px; }
 .pp2-note.is-on { color: #F2D67C; }
 
 .pp2-times { box-sizing: border-box; padding: 26px 30px; }
 .pp2-times__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
 .pp2-times__title { font-size: 32px; font-weight: 600; color: #FFFFFF; margin: 0; }
-.pp2-times__city { font-size: 28px; color: #9AA3B0; }
+.pp2-times__city { font-size: 28px; color: #C7CDD8; }
 .pp2-row .ab-chip { font-size: 28px; }
 .ab-chip--next { background: rgba(255, 255, 255, .10); color: #E8ECF3; border: 1px solid rgba(255, 255, 255, .18); }
 .pp2-row { display: flex; align-items: center; gap: 20px; height: 94px; padding: 0 24px; margin-bottom: 12px; box-sizing: border-box;
            background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .10); border-radius: 18px; }
 .pp2-row.is-next { background: rgba(212, 175, 55, .16); border: 2px solid rgba(212, 175, 55, .55); }
-.pp2-row__name { width: 150px; font-size: 30px; font-weight: 600; color: #FFFFFF; }
+.pp2-row__name { width: 140px; font-size: 32px; font-weight: 600; color: #FFFFFF; }
 .pp2-row__time { flex: 1; font-size: 38px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; }
 .pp2-occ { font-size: 28px; color: #C7CDD8; padding: 0 4px; }
 .pp2__links { display: flex; gap: 20px; }
@@ -114,8 +113,11 @@
 .pp2__links { margin-top: auto; }
 .pp2__left { height: 100%; }
 .pp2-times { display: flex; flex-direction: column; height: 100%; }
-.pp2-row { flex: 1 1 0; min-height: 94px; margin-bottom: 0; }
+.pp2-row { flex: 1 1 0; min-height: 88px; margin-bottom: 0; }
 .pp2-times .pp2-row + .pp2-row { margin-top: 12px; }
 
 /* review: the times are 36px, not 38 */
-.pp2-row__time { font-size: 36px; }
+.pp2-row__time { font-size: 44px; font-weight: 700; }
+.pp2-row.is-next-wait { background: linear-gradient(180deg, rgba(212, 175, 55, .13), rgba(212, 175, 55, .02)); border: 1px solid rgba(212, 175, 55, .38); }
+.pp2-row__wait { font-size: 28px; font-weight: 600; color: #FFFFFF; }
+.ab-chip--now { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .28); }

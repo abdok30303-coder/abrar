@@ -37,7 +37,7 @@ assert.strictEqual(api.clear(), 1); assert.deepStrictEqual(st.tasks.map(function
 assert.strictEqual(api.clear(), 0); assert.strictEqual(st.saved, 1, "nothing removed: nothing saved");
 console.log("ok   3a: clearFinished removes only finished tasks; a missed task stays");
 
-var tp = src("tasks-page.js"), cb = /function \(\) \{\n\s+\/\* v8\.9\.108 \(audit\): a bulk delete[\s\S]*?\n                render\(\);\n            \}/.exec(tp); assert.ok(cb, "page callback");
+var tp = src("tasks-page.js"), cb = /function \(\) \{\s*\/\* v8\.9\.108 \(audit\): a bulk delete[\s\S]*?render\(\);\s*\}/.exec(tp); assert.ok(cb, "page callback");
 var log = { toasts: [], cleared: 0, renders: 0 }, clk = 1000000;
 var page = new Function("tApi", "APL", "Date", "render", "var clearArmedAt = 0;\nreturn " + cb[0] + ";")(
     function () { return { finishedCount: function () { return log.cnt; }, clearFinished: function () { log.cleared++; return log.cnt; } }; },

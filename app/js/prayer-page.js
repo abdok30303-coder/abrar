@@ -1816,7 +1816,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         mid.appendChild(tm);
         card.appendChild(mid);
         var sub = el("div", "pp2-next__sub");
-        sub.appendChild(el("span", "pp2-next__now", pp2NowLine()));
+        sub.appendChild(el("span", "pp2-next__now", L("الصلاة القادمة", "Next prayer")));
         sub.appendChild(el("span", "pp2-next__alert", p().alertsOn() ? L("التنبيه مفعّل", "Alert on") : L("التنبيه مغلق", "Alert off")));
         card.appendChild(sub);
         var foot = el("div", "pp2-next__foot");
@@ -1836,7 +1836,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return m ? { h: m[1], suf: m[2] } : { h: full, suf: "" };
     }
 
-    /* «العشاء · الآن»: the prayer whose window we are inside, and its state */
+    /* v1.15 §6.2: the line above the big name says what the card is about */
     function pp2NowLine() {
         var now = new global.Date().getTime(), cur = null, i, list = [];
         try { list = p().list(); } catch (e) { list = []; }
@@ -1870,10 +1870,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return b;
     }
 
+    function pp2Hm(ms) {
+        var t = Math.max(0, Math.floor(ms / 1000));
+        var out = Math.floor(t / 3600) + ":" + (Math.floor((t % 3600) / 60) < 10 ? "0" : "") + Math.floor((t % 3600) / 60);
+        try { if (APL.lang === "ar" && APL.cityClock && APL.cityClock.digits) return APL.cityClock.digits(out); } catch (e) {}
+        return out;
+    }
     function pp2Clock(ms) {
         var t = Math.max(0, Math.floor(ms / 1000));
         function two(v) { return (v < 10 ? "0" : "") + v; }
-        return two(Math.floor(t / 3600)) + ":" + two(Math.floor((t % 3600) / 60)) + ":" + two(t % 60);
+        var out = two(Math.floor(t / 3600)) + ":" + two(Math.floor((t % 3600) / 60)) + ":" + two(t % 60);
+        try { if (APL.lang === "ar" && APL.cityClock && APL.cityClock.digits) return APL.cityClock.digits(out); } catch (e) {}
+        return out;
     }
     /* every number on this page is Latin, the Hijri date too */
     function pp2Latin(x) {
@@ -1888,9 +1896,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var h = Number(m[1]);
         var use24 = false;
         try { use24 = !!(APL.sys && APL.sys.pref && APL.sys.pref("clockFormat") === "24"); } catch (e) {}
-        if (use24) return (h < 10 ? "0" : "") + h + ":" + m[2];
+        var dg = function (x) {
+            try { if (APL.lang === "ar" && APL.cityClock && APL.cityClock.digits) return APL.cityClock.digits(x); } catch (e) {}
+            return String(x);
+        };
+        if (use24) return dg((h < 10 ? "0" : "") + h + ":" + m[2]);
         var h12 = h % 12; if (!h12) h12 = 12;
-        return h12 + ":" + m[2] + " " + (h < 12 ? L("ص", "AM") : L("م", "PM"));
+        return dg(h12) + ":" + dg(m[2]) + " " + (h < 12 ? L("ص", "AM") : L("م", "PM"));
     }
     function pp2Day() {
         var nx = p().next(), up = [], day = null, i;
@@ -1918,10 +1930,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var isPast = !!(t.at && t.at.getTime() < nowMs) && !isNext;
             var isNow = !!(t.at && t.at.getTime() <= new Date().getTime() && t.key !== "sunrise");
             var chip = null;
-            if (t.key === "sunrise") chip = null;                                  /* the sun rising is not a prayer */
-            else if (isNext) chip = el("span", "ab-chip ab-chip--next", L("\u0642\u0627\u062f\u0645\u0629", "Next"));
-            else if (isNow) chip = el("span", "ab-chip ab-chip--ok", L("\u0627\u0644\u0622\u0646", "Now"));
-            else chip = el("span", "ab-chip ab-chip--off", L("\u0645\u0636\u062a", "Past"));
+            if (isNext && nx) {
+                /* the coming prayer is the one highlight: its own countdown as plain 28px text */
+                row.classList.add("is-next-wait");
+                chip = el("span", "pp2-row__wait", L("بعد ", "in ") + pp2Hm(nx.ms));
+            } else if (t.key === "sunrise") chip = null;                            /* the sun rising is not a prayer */
+            else if (isNow) chip = el("span", "ab-chip ab-chip--now", L("الآن", "Now"));
+            else if (isPast) chip = el("span", "ab-chip ab-chip--off", L("مضت", "Past"));
             if (chip) row.appendChild(chip);
             card.appendChild(row);
         });

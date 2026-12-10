@@ -45,10 +45,10 @@
     --ab-focus: #FFD95E;
     --ab-off: #6B7280;
     /* glass */
-    --ab-glass: rgba(255, 255, 255, .07);
-    --ab-glass-2: rgba(255, 255, 255, .05);
-    --ab-edge: rgba(212, 175, 55, .20);
-    --ab-edge-2: rgba(212, 175, 55, .14);
+    --ab-glass: rgba(255, 255, 255, .075);
+    --ab-glass-2: rgba(255, 255, 255, .055);
+    --ab-edge: rgba(255, 255, 255, .16);
+    --ab-edge-2: rgba(255, 255, 255, .12);
     --ab-shadow: 0 12px 32px rgba(0, 0, 0, .35);
     --ab-shadow-2: 0 8px 24px rgba(0, 0, 0, .28);
     --ab-r: 32px;
@@ -89,7 +89,7 @@ body::after {
 .ab-card {
     position: relative;
     background: var(--ab-glass);
-    border: 1.5px solid var(--ab-edge);
+    border: 2px solid var(--ab-edge);
     border-radius: var(--ab-r);
     box-shadow: var(--ab-shadow);
     overflow: hidden;
@@ -98,7 +98,7 @@ body::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(160deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .02) 38%, rgba(255, 255, 255, 0) 62%);
 }
-.ab-card--inner { background: var(--ab-glass-2); border: 1px solid var(--ab-edge-2); border-radius: var(--ab-r-2); box-shadow: var(--ab-shadow-2); }
+.ab-card--inner { background: var(--ab-glass-2); border: 1.5px solid var(--ab-edge-2); border-radius: var(--ab-r-2); box-shadow: var(--ab-shadow-2); }
 .ab-card--gold {
     background: linear-gradient(180deg, rgba(212, 175, 55, .14), rgba(212, 175, 55, .07));
     border: 2px solid rgba(212, 175, 55, .55);
@@ -148,7 +148,6 @@ body::after {
 :focus, .focused, [data-focused="true"] {
     outline: 4px solid var(--ab-focus) !important;
     outline-offset: 4px !important;
-    box-shadow: 0 0 0 10px rgba(255, 217, 94, .20) !important;
     transition: outline-color var(--ab-t-focus) var(--ab-ease), box-shadow var(--ab-t-focus) var(--ab-ease);
 }
 /* small controls may grow a little; large cards and rows never do */

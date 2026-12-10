@@ -74,9 +74,25 @@
         return at;
     }
 
+    /* v1.15 (owner): every number in the app is Arabic-Indic — clock, dates, times,
+       counters, percentages. One function so no screen can drift. */
+    function digits(s) {
+        try { if (APL.lang !== "ar") return String(s); } catch (e) {}
+        return arabicDigits(s);
+    }
+
+    /* Arabic counts: 1 singular, 2 dual, 3-10 plural, 11+ singular again */
+    function plural(n, one, two, few, many) {
+        var v = Math.abs(parseInt(n, 10) || 0);
+        if (v === 1) return one;
+        if (v === 2) return two || one;
+        if (v >= 3 && v <= 10) return few || one;
+        return many || one;
+    }
+
     APL.cityClock = {
         offset: offset, parts: parts, hhmm: hhmm, instant: instant,
-        arabicDigits: arabicDigits, pad: pad
+        arabicDigits: arabicDigits, digits: digits, plural: plural, pad: pad
     };
 })(typeof window !== "undefined" ? window : globalThis);
 if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typeof window !== "undefined" ? window : globalThis).APL; }

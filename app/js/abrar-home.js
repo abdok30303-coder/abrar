@@ -110,7 +110,7 @@
     /* ---------- small helpers ---------- */
     function hms(ms) {
         var s = Math.max(0, Math.floor(ms / 1000));
-        return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60);
+        return arN(pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60));
     }
     /* item 1: the times read 12-hour with ص/م by default; Settings › Clock Format can ask for 24-hour.
        The counter stays a plain duration (05:29:16), never a clock reading. */
@@ -122,9 +122,9 @@
         var m = /^(\d{1,2}):(\d{2})/.exec(String(t || ""));
         if (!m) return t || "--:--";
         var h = Number(m[1]);
-        if (use24()) return pad(h) + ":" + m[2];
+        if (use24()) return arN(pad(h) + ":" + m[2]);
         var h12 = h % 12; if (!h12) h12 = 12;
-        return h12 + ":" + m[2] + " " + suffix(h);
+        return arN(h12) + ":" + arN(m[2]) + " " + suffix(h);
     }
     function clockText() {
         var c = cc(), t = "";
@@ -213,12 +213,12 @@
     function buildTop() {
         var bar = el("div", "ah-top");
         var left = el("div", "ah-top__side");
-        var menu = el("div", "ah-ico", SVG.menu);
+        var menu = el("div", "ah-ico", SVG.menu + '<span class="ah-ico__t">' + L("القائمة", "Menu") + "</span>");
         menu.setAttribute("role", "button");
         menu.setAttribute("aria-label", L("القائمة", "Menu"));
         menu.addEventListener("click", function () { close(); });
         reg(menu, function () { close(); });
-        var search = el("div", "ah-ico", SVG.search);
+        var search = el("div", "ah-ico", SVG.search + '<span class="ah-ico__t">' + L("بحث", "Search") + "</span>");
         search.setAttribute("role", "button");
         search.setAttribute("aria-label", L("بحث", "Search"));
         search.addEventListener("click", function () { searchAction(); });
@@ -264,15 +264,18 @@
         refs.count = el("div", "ah-hero__count", m.next ? hms(m.left) : "--:--:--");
         main.appendChild(refs.count);
 
-        /* item 1 (review): the empty half of the hero now carries the window's own progress */
+        /* v1.14 §16.10: the hero's other half carries the window itself — its name above an 8px
+           line, and how much of it has passed below. No dead space, no decoration. */
         var side = el("div", "ah-hero__side");
+        refs.range = el("div", "ah-hero__range", rangeText(m));
+        side.appendChild(refs.range);
         var track = el("div", "ah-hero__track");
         refs.heroFill = el("i", "");
         refs.heroFill.style.width = Math.round(m.pct) + "%";
         track.appendChild(refs.heroFill);
         side.appendChild(track);
-        refs.range = el("div", "ah-hero__range", rangeText(m));
-        side.appendChild(refs.range);
+        refs.heroPct = el("div", "ah-hero__pct", L("مضى ", "Elapsed ") + arN(Math.round(m.pct)) + L("٪ من النافذة", "% of the window"));
+        side.appendChild(refs.heroPct);
 
         card.appendChild(main);
         card.appendChild(side);
@@ -280,6 +283,15 @@
         card.addEventListener("click", run);
         reg(card, run);
         return card;
+    }
+    /* v1.14 §16.1: the times are Latin, the counters are Arabic-Indic */
+    function arN(x) {
+        try { if (APL.lang === "ar" && APL.cityClock && APL.cityClock.arabicDigits) return APL.cityClock.arabicDigits(String(x)); } catch (e) {}
+        return String(x);
+    }
+    function hm(ms) {
+        var t = Math.max(0, Math.floor(ms / 1000));
+        return Math.floor(t / 3600) + ":" + pad(Math.floor((t % 3600) / 60));
     }
     function rangeText(m) {
         if (!m.prev || !m.next) return "";
@@ -292,6 +304,11 @@
         now: function () { return L("الآن", "Now"); },
         upcoming: function () { return L("قادمة", "Upcoming"); }
     };
+    function timeParts(t) {
+        var full = hhmm(t);
+        var mm = /^(.*?)\s+(\S+)$/.exec(full);
+        return mm ? { h: mm[1], s: mm[2] } : { h: full, s: "" };
+    }
     function buildTimes() {
         var m = model || buildModel();
         var card = el("div", "ab-card ah-times");
@@ -302,10 +319,16 @@
             var chip = el("div", "ah-t" + (next ? " is-next" : "") + (st ? " is-" + st : ""));
             var head = el("div", "ah-t__head");
             head.appendChild(el("span", "ah-t__n", r.name || ""));
-            /* «قادمة» was on every chip and said nothing; «الآن» and «مضت» still say something */
-            if (st === "now" || st === "passed") head.appendChild(el("span", "ah-t__st", STATE_WORD[st]()));
+            /* v1.14 §16.3: one highlight for the coming prayer with its own countdown, «الآن» for the
+               window we are inside, and nothing repeated on the rows that are simply past */
+            if (next && m.next) head.appendChild(el("span", "ah-t__st is-wait", L("بعد ", "in ") + arN(hm(m.left))));
+            else if (st === "now") head.appendChild(el("span", "ah-t__st", STATE_WORD.now()));
             chip.appendChild(head);
-            chip.appendChild(el("span", "ah-t__v", hhmm(r.time)));
+            var tv = el("span", "ah-t__v");
+            var tp = timeParts(r.time);
+            tv.appendChild(el("span", "ah-t__d", tp.h));
+            if (tp.s) tv.appendChild(el("span", "ah-t__s", tp.s));
+            chip.appendChild(tv);
             row.appendChild(chip);
         });
         card.appendChild(row);
@@ -365,6 +388,26 @@
         }
     }
 
+    /* ---------- the tasks card: today's real count, beside the wisdom ---------- */
+    function buildTasksCard() {
+        var card = el("div", "ab-card ah-tasks");
+        card.appendChild(el("div", "ah-tasks__lab", L("المهام", "Tasks")));
+        var st = { doneToday: 0, totalToday: 0 };
+        try { if (APL.tasks && APL.tasks.stats) st = APL.tasks.stats(); } catch (e) {}
+        var pct = st.totalToday ? Math.round(st.doneToday * 100 / st.totalToday) : 0;
+        card.appendChild(el("div", "ah-tasks__n",
+            "<b>" + arN(st.doneToday) + "</b> " + L("من ", "of ") + arN(st.totalToday) + " " + L("مهام", "tasks")));
+        var track = el("div", "ah-tasks__track");
+        var fill = el("i", "");
+        fill.style.width = pct + "%";
+        track.appendChild(fill);
+        card.appendChild(track);
+        var run = function () { if (APL.tasksPage && APL.tasksPage.open) APL.tasksPage.open(); };
+        card.addEventListener("click", run);
+        reg(card, run);
+        return card;
+    }
+
     /* ---------- the action card ---------- */
     function buildAction() {
         var card = el("div", "ab-card ah-go");
@@ -412,6 +455,7 @@
         inner.appendChild(buildHero());
         inner.appendChild(buildTimes());
         inner.appendChild(buildWisdom());
+        inner.appendChild(buildTasksCard());
         inner.appendChild(buildAction());
         buildNavBar();
         if (nav) {
@@ -427,9 +471,10 @@
         if (refs.date) refs.date.textContent = dateText();
         if (refs.hijri) refs.hijri.textContent = hijriText();
         if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
+        if (refs.heroPct && model) refs.heroPct.textContent = L("مضى ", "Elapsed ") + arN(Math.round(model.pct)) + L("٪ من النافذة", "% of the window");
         if (refs.count && model && model.next) {
             var left = model.next.at - new global.Date().getTime();
-            refs.count.textContent = left > 0 ? hms(left) : "00:00:00";
+            refs.count.textContent = left > 0 ? hms(left) : arN("00:00:00");
             if (left <= 0) { render(); return; }   /* the prayer arrived: rebuild on the next one */
         }
         /* the wisdom library loads a section at a time: keep trying while the card is empty */
