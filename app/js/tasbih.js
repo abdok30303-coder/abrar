@@ -569,7 +569,10 @@
         load();
         box = el("div", "tb-box apl-gbox"); var head = el("div", "tb-head"); headT = el("h1"); headS = el("p"); head.appendChild(headT); head.appendChild(headS);
         body = el("div", "tb-body"); foot = el("div", "tb-foot"); box.appendChild(head); box.appendChild(body); box.appendChild(foot);
-        document.body.appendChild(box); document.body.classList.add("tb-modal"); handler = onKey; document.addEventListener("keydown", handler, true);
+        document.body.appendChild(box); document.body.classList.add("tb-modal");
+        /* §16.8: the same two bars on every screen. Decorative here: the tasbih keeps its own remote
+           mapping (OK counts, arrows change the dhikr), so they are not added to any tile list. */
+        try { if (APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "tasbih", back: function () { close(); }, page: box }); } catch (e0) {} handler = onKey; document.addEventListener("keydown", handler, true);
         handlerUp = function (e) {
             if (e.keyCode !== APL.KEY.ENTER || !st) return;
             clearTimeout(st.holdT);
@@ -605,6 +608,7 @@
         document.removeEventListener("keydown", handler, true);
         if (handlerUp) document.removeEventListener("keyup", handlerUp, true);
         if (box.parentNode) box.parentNode.removeChild(box);
+        try { if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars(); } catch (e1) {}
         document.body.classList.remove("tb-modal");
         box = null; var d = st && st.done; st = null; if (d) d();
     }

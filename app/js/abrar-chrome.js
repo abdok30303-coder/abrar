@@ -90,3 +90,104 @@
 
     APL.abrarChrome = { topBar: topBar };
 })(window);
+
+/* ============================================================
+   The two bars on a launcher page (Adhkar, Hadith, Tasbih, Mushaf).
+   §16.8: the top bar and the bottom bar sit in the same place on all nine
+   screens. Those four pages keep the launcher's own layout and remote order,
+   so the bars are added around them, not in place of anything:
+     - they are fixed at 60 and 924, above the page, and the page gets
+       `.has-abrar-bars` (padding-top/bottom) so no content hides under them;
+     - their items are appended to the page's own Nav tile list, so the remote
+       reaches them after the page content and nothing else changes.
+   ============================================================ */
+(function (global) {
+    "use strict";
+    var APL = global.APL;
+    if (!APL || !APL.abrarChrome) return;
+
+    var ITEMS = [
+        { ar: "الرئيسية", en: "Home", go: function () { if (APL.abrarHome) APL.abrarHome.open(); } },
+        { ar: "الصلاة", en: "Prayer", go: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
+        { ar: "المصحف", en: "Mushaf", go: function () { if (APL.quran) APL.quran.open(); } },
+        { ar: "الحديث", en: "Hadith", go: function () { if (APL.hadithPage && APL.hadithPage.open) APL.hadithPage.open(); else if (APL.prayerPage) APL.prayerPage.openRiyad(); } },
+        { ar: "الأذكار", en: "Adhkar", go: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
+        { ar: "السبحة", en: "Tasbih", go: function () { if (APL.tasbih) APL.tasbih.open(); } },
+        { ar: "الراديو", en: "Radio", go: function () { if (APL.abrarRadio) APL.abrarRadio.open(); } },
+        { ar: "الحسابات", en: "Calculators", go: function () { if (APL.calculators && APL.calculators.open) APL.calculators.open(); } },
+        { ar: "الإعدادات", en: "Settings", go: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
+    ];
+    var L = function (ar, en) { return APL.lang === "ar" ? ar : en; };
+    function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+
+    var cur = null;
+
+    function hook(nav, extras) {
+        if (!nav || nav.__abrarHooked) { if (nav) nav.__abrarExtras = extras; return; }
+        nav.__abrarHooked = true;
+        nav.__abrarExtras = extras;
+        var origSet = nav.setTiles, origSel = nav.onSelect;
+        nav.setTiles = function (tiles, keep) {
+            origSet.call(nav, tiles.concat(nav.__abrarExtras || []), keep);
+        };
+        nav.onSelect = function (i, e) {
+            var ex = nav.__abrarExtras || [];
+            if (e && ex.indexOf(e) >= 0) { if (e.__run) e.__run(); return; }
+            origSel.call(nav, i, e);
+        };
+    }
+
+    /* opts: { current, back, nav, page } */
+    function attachBars(opts) {
+        opts = opts || {};
+        detachBars();
+        var top = APL.abrarChrome.topBar({ back: opts.back });
+        top.classList.add("ab-bar", "ab-bar--top");
+        var bar = el("div", "ah-nav abset__nav ab-bar ab-bar--nav");
+        var extras = [];
+        [].slice.call(top.querySelectorAll(".ah-ico")).forEach(function (b) {
+            b.__run = function () { b.click(); };
+            extras.push(b);
+        });
+        ITEMS.forEach(function (it, i) {
+            var item = el("div", "ah-nav__item");
+            item.appendChild(el("span", "abset__navt", L(it.ar, it.en)));
+            item.__run = it.go;
+            item.addEventListener("click", it.go);
+            bar.appendChild(item);
+            extras.push(item);
+        });
+        document.body.appendChild(top);
+        document.body.appendChild(bar);
+        if (opts.page) {
+            opts.page.classList.add("has-abrar-bars");
+            /* the inset itself is CSS (.aplpage.has-abrar-bars): the launcher locks its padding with !important */
+        }
+        setCurrent(opts.current);
+        if (opts.nav) hook(opts.nav, extras);
+        /* the Home screen's own bars must not show through a page that brings its own */
+        document.body.classList.add("has-abrar-bars-page");
+        cur = { top: top, bar: bar, extras: extras, page: opts.page, nav: opts.nav };
+        return cur;
+    }
+    function setCurrent(key) {
+        if (!cur) return;
+        var items = cur.bar.querySelectorAll(".ah-nav__item");
+        for (var i = 0; i < items.length; i++) items[i].classList.toggle("is-current", ITEMS[i] && ITEMS[i].en.toLowerCase() === key);
+    }
+    function detachBars() {
+        if (!cur) return;
+        try { cur.top.parentNode.removeChild(cur.top); } catch (e) {}
+        try { cur.bar.parentNode.removeChild(cur.bar); } catch (e) {}
+        if (cur.page) {
+            cur.page.classList.remove("has-abrar-bars");
+
+        }
+        if (cur.nav) cur.nav.__abrarExtras = [];
+        document.body.classList.remove("has-abrar-bars-page");
+        cur = null;
+    }
+    APL.abrarChrome.attachBars = attachBars;
+    APL.abrarChrome.detachBars = detachBars;
+    APL.abrarChrome.setBarCurrent = setCurrent;
+})(window);

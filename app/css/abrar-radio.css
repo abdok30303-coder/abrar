@@ -114,7 +114,21 @@
 }
 .ard__ltitle { font-size: 30px; font-weight: 600; color: #FFFFFF; }
 .ard__lcount { font-size: 22px; font-weight: 500; color: #C7CDD8; font-variant-numeric: tabular-nums; }
-.ard__lbody { flex: 1; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 8px; padding: 2px 6px 2px 2px; }
+.ard__lwrap { flex: 1; display: flex; flex-direction: row; gap: 10px; min-height: 0; }
+.ard__lcol {
+    width: 46px; flex: none; display: flex; flex-direction: column; gap: 2px;
+    overflow-y: auto; scrollbar-width: none;
+}
+.ard__lcol::-webkit-scrollbar { width: 0; }
+.ard__lt {
+    height: 26px; flex: none; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 600; color: #C7CDD8;
+    background: rgba(255, 255, 255, .045);
+    border: 1px solid rgba(255, 255, 255, .08);
+}
+.ard__lt.is-on { color: #1A1405; background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%); border-color: transparent; }
+.ard__lbody { flex: 1; padding: 8px 2px 8px 2px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 8px; padding: 2px 6px 2px 2px; }
 .ard__lbody::-webkit-scrollbar { width: 0; }
 
 .ard__row {

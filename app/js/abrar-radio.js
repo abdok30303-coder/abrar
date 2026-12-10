@@ -21,7 +21,7 @@
     var root = null, inner = null, nav = null, tiles = [], openFlag = false;
     var CAT_ORDER = ["quran", "translation", "tafseer", "adhkar", "biography_of_the_prophet", "roqyah", "fatwas", "others", "kids"];
     var FAV = "__fav";
-    var cat = "quran";
+    var cat = "quran", letter = "";
 
     function el(tag, cls, html) {
         var e = document.createElement(tag);
@@ -31,6 +31,11 @@
     }
     function L(ar, en) { return APL.lang === "ar" ? ar : en; }
     function num(n) { return String(n); }
+    function plural(n, one, two, few, many) {
+        var c = APL.cityClock;
+        if (c && c.plural) { try { return c.plural(n, one, two, few, many); } catch (e) {} }
+        return num(n) + " " + many;
+    }
     function S() { return APL.radioStations; }
     function R() { return APL.radio; }
     function reg(node, run, extra) {
@@ -51,6 +56,30 @@
         for (i = 0; i < a.length; i++) if (typeof a[i] === "string" && S() && S().get(a[i]) && out.indexOf(a[i]) < 0) out.push(a[i]);
         return out;
     }
+    /* §16.6 + the owner's correction: a category longer than 30 gets a letter column, so a station at the
+       end of «تلاوات القرآن الكريم» (128 rows) is a few presses away instead of 128. */
+    var AR_ORDER = "ابتثجحخدذرزسشصضطظعغفقكلمنهوىي";
+    function firstLetter(o) {
+        var n = String(o ? (APL.lang === "ar" ? o.ar : (o.en || o.ar)) : "").replace(/^\s+/, "");
+        if (!n) return "";
+        var c = n.charAt(0);
+        if (APL.lang === "ar") {
+            if (/[\u0623\u0625\u0622\u0671]/.test(c)) return "\u0627";
+            if (c === "\u0629") return "\u0647";
+            return c;
+        }
+        return c.toUpperCase();
+    }
+    function lettersOf(list) {
+        var seen = {}, out = [], i, k;
+        for (i = 0; i < list.length; i++) {
+            k = firstLetter(list[i]);
+            if (k && !seen[k]) { seen[k] = 1; out.push(k); }
+        }
+        var order = APL.lang === "ar" ? AR_ORDER : "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        out.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+        return out;
+    }
     function items() {
         var out = [], i, all;
         if (cat === FAV) {
@@ -59,7 +88,7 @@
             return out;
         }
         all = (S() && S().list) || [];
-        for (i = 0; i < all.length; i++) if (all[i].cat === cat) out.push(all[i]);
+        for (i = 0; i < all.length; i++) if (all[i].cat === cat && (!letter || firstLetter(all[i]) === letter)) out.push(all[i]);
         return out;
     }
     /* «أحمد الطرابلسي - رواية قالون عن نافع» is one station name; the part after the dash is its riwaya,
@@ -180,12 +209,23 @@
             reg(rb, run);
             c.appendChild(rb);
         }
-        if (APL.listenTime && APL.listenTime.badgeText) {
-            var t = "";
-            try { t = APL.listenTime.badgeText(); } catch (e4) {}
-            if (t) c.appendChild(el("div", "ard__listen", t));
-        }
+        var lt = listenLine();
+        if (lt) c.appendChild(el("div", "ard__listen", lt));
         return c;
+    }
+
+    /* the listening time in full words: «00 ساعة · 00 دقيقة», never «0 س 00 د» (the owner's rule on numbers) */
+    function hmWords(ms) {
+        var m = Math.max(0, Math.round((Number(ms) || 0) / 60000)), h = Math.floor(m / 60), mm = m % 60;
+        return plural(h, L("ساعة", "hour"), L("ساعتان", "two hours"), L("ساعات", "hours"), L("ساعة", "hours")) + " \u00b7 " +
+            plural(mm, L("دقيقة", "minute"), L("دقيقتان", "two minutes"), L("دقائق", "minutes"), L("دقيقة", "minutes"));
+    }
+    function listenLine() {
+        var t = null;
+        try { if (APL.listenTime && APL.listenTime.totals) t = APL.listenTime.totals(); } catch (e) {}
+        if (!t) return "";
+        return L("سماع القرآن \u2014 اليوم ", "Quran listening - today ") + hmWords(t.day) +
+            L(" \u00b7 هذا الشهر ", " \u00b7 this month ") + hmWords(t.month);
     }
 
     function cardVolume() {
@@ -209,7 +249,7 @@
         var c = el("div", "ab-card ard__rail");
         var add = function (key, label) {
             var it = el("div", "ard__cat" + (cat === key ? " is-on" : ""), label);
-            var run = function () { if (cat !== key) { cat = key; render(0); } };
+            var run = function () { if (cat !== key) { cat = key; letter = ""; render(0); } };
             it.addEventListener("click", run);
             reg(it, run);
             c.appendChild(it);
@@ -221,13 +261,35 @@
 
     function listCard() {
         var c = el("div", "ab-card ard__list");
-        var list = items(), i, cur = curId();
+        var all = items(), i, cur = curId();
+        var lts = all.length > 30 ? lettersOf(all) : [];
+        var list = all;
         var head = el("div", "ard__lhead");
         head.appendChild(el("span", "ard__ltitle", cat === FAV ? L("المفضلة", "Favourites") : catName(cat)));
         head.appendChild(el("span", "ard__lcount", num(list.length) + " " + L("إذاعة", "stations")));
+        if (letter) head.appendChild(el("span", "ard__lcount", L("حرف ", "letter ") + letter));
         c.appendChild(head);
 
+        var wrapRow = el("div", "ard__lwrap");
+        if (lts.length) {
+            var col = el("div", "ard__lcol");
+            var allBtn = el("div", "ard__lt" + (letter ? "" : " is-on"), "\u2261");
+            var mk = function (ch) {
+                var it = el("div", "ard__lt" + (letter === ch ? " is-on" : ""), ch);
+                var run = function () { letter = ch; render(0); };
+                it.addEventListener("click", run);
+                reg(it, run);
+                return it;
+            };
+            var runAll = function () { letter = ""; render(0); };
+            allBtn.addEventListener("click", runAll);
+            reg(allBtn, runAll);
+            col.appendChild(allBtn);
+            for (i = 0; i < lts.length; i++) col.appendChild(mk(lts[i]));
+            wrapRow.appendChild(col);
+        }
         var body = el("div", "ard__lbody");
+        wrapRow.appendChild(body);
         if (!list.length) {
             body.appendChild(el("div", "ard__empty", cat === FAV ? L("لا توجد إذاعات في المفضلة — اضغط OK مطوّلاً على أي إذاعة لإضافتها", "No favourites yet - hold OK on a station to add it") : L("لا توجد إذاعات في هذا التصنيف", "No stations in this category")));
         }
@@ -245,7 +307,7 @@
             reg(row, run, { sid: sid, hold: function () { toggleFav(sid); } });
             body.appendChild(row);
         }
-        c.appendChild(body);
+        c.appendChild(wrapRow);
         return c;
     }
 

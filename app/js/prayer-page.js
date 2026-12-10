@@ -237,8 +237,29 @@
 
     /* v8.9.98 (his 52120389 + 52121412): the page is "Du'as & Adhkar" and opens on a grid of the
        categories (the same sections, unchanged); picking one opens the beaded tasbih on its content */
-    function openAdhkar(tab) {
+    /* v0.1.0: the entry points below used to set a mode and render into a page that was never made
+       visible, so «الأذكار» opened from the Abrar bar showed nothing. ensureOpen() puts the page on
+       screen exactly as open() does, once. */
+    function ensureOpen() {
         if (!root) buildDom();
+        if (openFlag) return;
+        openFlag = true;
+        root.classList.add("is-open");
+        document.body.classList.add("has-aplpage");
+        APL.pushNav(nav);
+        bars("adhkar");
+    }
+    /* the two bars around the launcher pages (§16.8), kept on the current tab */
+    function bars(key) {
+        try {
+            if (!APL.abrarChrome || !APL.abrarChrome.attachBars) return;
+            if (!barsOn) { APL.abrarChrome.attachBars({ current: key, back: function () { close(); }, nav: nav, page: root }); barsOn = true; }
+            else APL.abrarChrome.setBarCurrent(key);
+        } catch (e) {}
+    }
+    var barsOn = false;
+    function openAdhkar(tab) {
+        ensureOpen();
         mainReturn = focusIndex;
         mode = "adhkar-home";
         focusIndex = 0;
@@ -833,7 +854,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     /* رياض الصالحين: the Wisdom page's own home grid, then its reading window (js/riyad.js). */
     function openRiyad() {
-        if (!root) buildDom();
+        ensureOpen();
         mainReturn = focusIndex;
         mode = "riyad-home";
         focusIndex = 0;
@@ -3010,6 +3031,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function render() {
+        if (openFlag) bars(mode === "riyad-home" ? "hadith" : (mode.indexOf("adhkar") === 0 ? "adhkar" : "prayer"));
         var keep = Math.min(focusIndex, 999);
         if (hintEl) hintEl.style.cssText = "";   /* the wisdom page enlarges its own hint line */
         /* v8.9.98: a background load can grow the adhkar list under the reader, so remember the dhikr
@@ -3087,6 +3109,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         clearInterval(tickTimer);
         root.classList.remove("is-open");
         document.body.classList.remove("has-aplpage");
+        barsOn = false;
+        try { if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars(); } catch (e) {}
         hekamCacheClear();          // v8.6.5: the big wisdom data goes back to the system on leaving the page
         APL.popNav(nav);
     }

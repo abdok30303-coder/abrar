@@ -21371,8 +21371,29 @@ window.APL_KEYS = {
 
     /* v8.9.98 (his 52120389 + 52121412): the page is "Du'as & Adhkar" and opens on a grid of the
        categories (the same sections, unchanged); picking one opens the beaded tasbih on its content */
-    function openAdhkar(tab) {
+    /* v0.1.0: the entry points below used to set a mode and render into a page that was never made
+       visible, so «الأذكار» opened from the Abrar bar showed nothing. ensureOpen() puts the page on
+       screen exactly as open() does, once. */
+    function ensureOpen() {
         if (!root) buildDom();
+        if (openFlag) return;
+        openFlag = true;
+        root.classList.add("is-open");
+        document.body.classList.add("has-aplpage");
+        APL.pushNav(nav);
+        bars("adhkar");
+    }
+    /* the two bars around the launcher pages (§16.8), kept on the current tab */
+    function bars(key) {
+        try {
+            if (!APL.abrarChrome || !APL.abrarChrome.attachBars) return;
+            if (!barsOn) { APL.abrarChrome.attachBars({ current: key, back: function () { close(); }, nav: nav, page: root }); barsOn = true; }
+            else APL.abrarChrome.setBarCurrent(key);
+        } catch (e) {}
+    }
+    var barsOn = false;
+    function openAdhkar(tab) {
+        ensureOpen();
         mainReturn = focusIndex;
         mode = "adhkar-home";
         focusIndex = 0;
@@ -21967,7 +21988,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     /* رياض الصالحين: the Wisdom page's own home grid, then its reading window (js/riyad.js). */
     function openRiyad() {
-        if (!root) buildDom();
+        ensureOpen();
         mainReturn = focusIndex;
         mode = "riyad-home";
         focusIndex = 0;
@@ -24144,6 +24165,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function render() {
+        if (openFlag) bars(mode === "riyad-home" ? "hadith" : (mode.indexOf("adhkar") === 0 ? "adhkar" : "prayer"));
         var keep = Math.min(focusIndex, 999);
         if (hintEl) hintEl.style.cssText = "";   /* the wisdom page enlarges its own hint line */
         /* v8.9.98: a background load can grow the adhkar list under the reader, so remember the dhikr
@@ -24221,6 +24243,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         clearInterval(tickTimer);
         root.classList.remove("is-open");
         document.body.classList.remove("has-aplpage");
+        barsOn = false;
+        try { if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars(); } catch (e) {}
         hekamCacheClear();          // v8.6.5: the big wisdom data goes back to the system on leaving the page
         APL.popNav(nav);
     }
@@ -36735,6 +36759,7 @@ window.APL_DEVICES = [
         if (APL.tip) APL.tip("tipAyahHold", "تلميح: اضغط OK مطولاً على الصفحة لتشغيل تلاوة الآية", "Tip: hold OK on the page to play the recitation of the verse", 3000);
         savedScroll = !page && prefs.page === APL.khatma.state().page ? Number(prefs.scroll) || 0 : 0;
         build(); APL.pushNav(nav); root.classList.add("is-open"); document.body.classList.add("has-quran");
+
         if (APL.quranAudio && APL.quranAudio.onMushaf) APL.quranAudio.onMushaf(followRecitation);
         header(T("المصحف الشريف"), T("بنفتح النص المحلي…"), T("النص موجود جوّه الحزمة؛ مش محتاج إنترنت"));
         main.appendChild(el("div", "mq__empty", T("جارٍ فتح مصحف حفص…"))); refreshNav("menu-search");
@@ -36744,6 +36769,8 @@ window.APL_DEVICES = [
             if (!page && (!mode || mode === "read") && prefs.ayah >= 0 && prefs.page === APL.khatma.state().page &&
                 prefs.ayah >= data.pages[prefs.page - 1] && prefs.ayah < data.pages[prefs.page]) target = prefs.ayah;
             show(mode || "read");
+            /* §16.8: the two bars go up when the reader is really on screen, not before the text loads */
+            try { if (APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "mushaf", back: function () { close(); }, page: root }); } catch (e0) {}
         }, function () {
             if (!opened || generation !== token) return;
             failScreen(mode);
@@ -36751,6 +36778,7 @@ window.APL_DEVICES = [
     }
     function failScreen(mode) {
         if (!opened || !main) return;
+        try { if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars(); } catch (e9) {}
         clearMain(); header("النص المحلي مش متاح", "ملفات data/quran ناقصة أو ما اتقرتش", "جرّب تفتح تاني؛ مفيش نص بديل أو قرآن من الإنترنت");
         main.appendChild(button(T("إعادة المحاولة"), "retry", function () { var p = APL.khatma.state().page; close(); open(p, mode); })); refreshNav("retry");
     }
@@ -36758,6 +36786,7 @@ window.APL_DEVICES = [
         if (!opened) return;
         rememberScroll(); opened = false; generation++; returnTo = null; target = -1;
         document.body.classList.remove("has-quran"); document.body.classList.remove("has-mushaf-read");
+        try { if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars(); } catch (e1) {}
         reciting = false;
         if (APL.quranAudio) { if (APL.quranAudio.onMushaf) APL.quranAudio.onMushaf(null); if (APL.quranAudio.mushafStop) APL.quranAudio.mushafStop(); }
         if (field) field.blur();
@@ -40516,6 +40545,107 @@ window.APL_DEVICES = [
     APL.abrarChrome = { topBar: topBar };
 })(window);
 
+/* ============================================================
+   The two bars on a launcher page (Adhkar, Hadith, Tasbih, Mushaf).
+   §16.8: the top bar and the bottom bar sit in the same place on all nine
+   screens. Those four pages keep the launcher's own layout and remote order,
+   so the bars are added around them, not in place of anything:
+     - they are fixed at 60 and 924, above the page, and the page gets
+       `.has-abrar-bars` (padding-top/bottom) so no content hides under them;
+     - their items are appended to the page's own Nav tile list, so the remote
+       reaches them after the page content and nothing else changes.
+   ============================================================ */
+(function (global) {
+    "use strict";
+    var APL = global.APL;
+    if (!APL || !APL.abrarChrome) return;
+
+    var ITEMS = [
+        { ar: "الرئيسية", en: "Home", go: function () { if (APL.abrarHome) APL.abrarHome.open(); } },
+        { ar: "الصلاة", en: "Prayer", go: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
+        { ar: "المصحف", en: "Mushaf", go: function () { if (APL.quran) APL.quran.open(); } },
+        { ar: "الحديث", en: "Hadith", go: function () { if (APL.hadithPage && APL.hadithPage.open) APL.hadithPage.open(); else if (APL.prayerPage) APL.prayerPage.openRiyad(); } },
+        { ar: "الأذكار", en: "Adhkar", go: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
+        { ar: "السبحة", en: "Tasbih", go: function () { if (APL.tasbih) APL.tasbih.open(); } },
+        { ar: "الراديو", en: "Radio", go: function () { if (APL.abrarRadio) APL.abrarRadio.open(); } },
+        { ar: "الحسابات", en: "Calculators", go: function () { if (APL.calculators && APL.calculators.open) APL.calculators.open(); } },
+        { ar: "الإعدادات", en: "Settings", go: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
+    ];
+    var L = function (ar, en) { return APL.lang === "ar" ? ar : en; };
+    function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+
+    var cur = null;
+
+    function hook(nav, extras) {
+        if (!nav || nav.__abrarHooked) { if (nav) nav.__abrarExtras = extras; return; }
+        nav.__abrarHooked = true;
+        nav.__abrarExtras = extras;
+        var origSet = nav.setTiles, origSel = nav.onSelect;
+        nav.setTiles = function (tiles, keep) {
+            origSet.call(nav, tiles.concat(nav.__abrarExtras || []), keep);
+        };
+        nav.onSelect = function (i, e) {
+            var ex = nav.__abrarExtras || [];
+            if (e && ex.indexOf(e) >= 0) { if (e.__run) e.__run(); return; }
+            origSel.call(nav, i, e);
+        };
+    }
+
+    /* opts: { current, back, nav, page } */
+    function attachBars(opts) {
+        opts = opts || {};
+        detachBars();
+        var top = APL.abrarChrome.topBar({ back: opts.back });
+        top.classList.add("ab-bar", "ab-bar--top");
+        var bar = el("div", "ah-nav abset__nav ab-bar ab-bar--nav");
+        var extras = [];
+        [].slice.call(top.querySelectorAll(".ah-ico")).forEach(function (b) {
+            b.__run = function () { b.click(); };
+            extras.push(b);
+        });
+        ITEMS.forEach(function (it, i) {
+            var item = el("div", "ah-nav__item");
+            item.appendChild(el("span", "abset__navt", L(it.ar, it.en)));
+            item.__run = it.go;
+            item.addEventListener("click", it.go);
+            bar.appendChild(item);
+            extras.push(item);
+        });
+        document.body.appendChild(top);
+        document.body.appendChild(bar);
+        if (opts.page) {
+            opts.page.classList.add("has-abrar-bars");
+            /* the inset itself is CSS (.aplpage.has-abrar-bars): the launcher locks its padding with !important */
+        }
+        setCurrent(opts.current);
+        if (opts.nav) hook(opts.nav, extras);
+        /* the Home screen's own bars must not show through a page that brings its own */
+        document.body.classList.add("has-abrar-bars-page");
+        cur = { top: top, bar: bar, extras: extras, page: opts.page, nav: opts.nav };
+        return cur;
+    }
+    function setCurrent(key) {
+        if (!cur) return;
+        var items = cur.bar.querySelectorAll(".ah-nav__item");
+        for (var i = 0; i < items.length; i++) items[i].classList.toggle("is-current", ITEMS[i] && ITEMS[i].en.toLowerCase() === key);
+    }
+    function detachBars() {
+        if (!cur) return;
+        try { cur.top.parentNode.removeChild(cur.top); } catch (e) {}
+        try { cur.bar.parentNode.removeChild(cur.bar); } catch (e) {}
+        if (cur.page) {
+            cur.page.classList.remove("has-abrar-bars");
+
+        }
+        if (cur.nav) cur.nav.__abrarExtras = [];
+        document.body.classList.remove("has-abrar-bars-page");
+        cur = null;
+    }
+    APL.abrarChrome.attachBars = attachBars;
+    APL.abrarChrome.detachBars = detachBars;
+    APL.abrarChrome.setBarCurrent = setCurrent;
+})(window);
+
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-chrome.js"]=1;
 /* === js/abrar-home.js === */
 /* ============================================================
@@ -41988,7 +42118,7 @@ window.APL_DEVICES = [
     var root = null, inner = null, nav = null, tiles = [], openFlag = false;
     var CAT_ORDER = ["quran", "translation", "tafseer", "adhkar", "biography_of_the_prophet", "roqyah", "fatwas", "others", "kids"];
     var FAV = "__fav";
-    var cat = "quran";
+    var cat = "quran", letter = "";
 
     function el(tag, cls, html) {
         var e = document.createElement(tag);
@@ -41998,6 +42128,11 @@ window.APL_DEVICES = [
     }
     function L(ar, en) { return APL.lang === "ar" ? ar : en; }
     function num(n) { return String(n); }
+    function plural(n, one, two, few, many) {
+        var c = APL.cityClock;
+        if (c && c.plural) { try { return c.plural(n, one, two, few, many); } catch (e) {} }
+        return num(n) + " " + many;
+    }
     function S() { return APL.radioStations; }
     function R() { return APL.radio; }
     function reg(node, run, extra) {
@@ -42018,6 +42153,30 @@ window.APL_DEVICES = [
         for (i = 0; i < a.length; i++) if (typeof a[i] === "string" && S() && S().get(a[i]) && out.indexOf(a[i]) < 0) out.push(a[i]);
         return out;
     }
+    /* §16.6 + the owner's correction: a category longer than 30 gets a letter column, so a station at the
+       end of «تلاوات القرآن الكريم» (128 rows) is a few presses away instead of 128. */
+    var AR_ORDER = "ابتثجحخدذرزسشصضطظعغفقكلمنهوىي";
+    function firstLetter(o) {
+        var n = String(o ? (APL.lang === "ar" ? o.ar : (o.en || o.ar)) : "").replace(/^\s+/, "");
+        if (!n) return "";
+        var c = n.charAt(0);
+        if (APL.lang === "ar") {
+            if (/[\u0623\u0625\u0622\u0671]/.test(c)) return "\u0627";
+            if (c === "\u0629") return "\u0647";
+            return c;
+        }
+        return c.toUpperCase();
+    }
+    function lettersOf(list) {
+        var seen = {}, out = [], i, k;
+        for (i = 0; i < list.length; i++) {
+            k = firstLetter(list[i]);
+            if (k && !seen[k]) { seen[k] = 1; out.push(k); }
+        }
+        var order = APL.lang === "ar" ? AR_ORDER : "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        out.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+        return out;
+    }
     function items() {
         var out = [], i, all;
         if (cat === FAV) {
@@ -42026,7 +42185,7 @@ window.APL_DEVICES = [
             return out;
         }
         all = (S() && S().list) || [];
-        for (i = 0; i < all.length; i++) if (all[i].cat === cat) out.push(all[i]);
+        for (i = 0; i < all.length; i++) if (all[i].cat === cat && (!letter || firstLetter(all[i]) === letter)) out.push(all[i]);
         return out;
     }
     /* «أحمد الطرابلسي - رواية قالون عن نافع» is one station name; the part after the dash is its riwaya,
@@ -42147,12 +42306,23 @@ window.APL_DEVICES = [
             reg(rb, run);
             c.appendChild(rb);
         }
-        if (APL.listenTime && APL.listenTime.badgeText) {
-            var t = "";
-            try { t = APL.listenTime.badgeText(); } catch (e4) {}
-            if (t) c.appendChild(el("div", "ard__listen", t));
-        }
+        var lt = listenLine();
+        if (lt) c.appendChild(el("div", "ard__listen", lt));
         return c;
+    }
+
+    /* the listening time in full words: «00 ساعة · 00 دقيقة», never «0 س 00 د» (the owner's rule on numbers) */
+    function hmWords(ms) {
+        var m = Math.max(0, Math.round((Number(ms) || 0) / 60000)), h = Math.floor(m / 60), mm = m % 60;
+        return plural(h, L("ساعة", "hour"), L("ساعتان", "two hours"), L("ساعات", "hours"), L("ساعة", "hours")) + " \u00b7 " +
+            plural(mm, L("دقيقة", "minute"), L("دقيقتان", "two minutes"), L("دقائق", "minutes"), L("دقيقة", "minutes"));
+    }
+    function listenLine() {
+        var t = null;
+        try { if (APL.listenTime && APL.listenTime.totals) t = APL.listenTime.totals(); } catch (e) {}
+        if (!t) return "";
+        return L("سماع القرآن \u2014 اليوم ", "Quran listening - today ") + hmWords(t.day) +
+            L(" \u00b7 هذا الشهر ", " \u00b7 this month ") + hmWords(t.month);
     }
 
     function cardVolume() {
@@ -42176,7 +42346,7 @@ window.APL_DEVICES = [
         var c = el("div", "ab-card ard__rail");
         var add = function (key, label) {
             var it = el("div", "ard__cat" + (cat === key ? " is-on" : ""), label);
-            var run = function () { if (cat !== key) { cat = key; render(0); } };
+            var run = function () { if (cat !== key) { cat = key; letter = ""; render(0); } };
             it.addEventListener("click", run);
             reg(it, run);
             c.appendChild(it);
@@ -42188,13 +42358,35 @@ window.APL_DEVICES = [
 
     function listCard() {
         var c = el("div", "ab-card ard__list");
-        var list = items(), i, cur = curId();
+        var all = items(), i, cur = curId();
+        var lts = all.length > 30 ? lettersOf(all) : [];
+        var list = all;
         var head = el("div", "ard__lhead");
         head.appendChild(el("span", "ard__ltitle", cat === FAV ? L("المفضلة", "Favourites") : catName(cat)));
         head.appendChild(el("span", "ard__lcount", num(list.length) + " " + L("إذاعة", "stations")));
+        if (letter) head.appendChild(el("span", "ard__lcount", L("حرف ", "letter ") + letter));
         c.appendChild(head);
 
+        var wrapRow = el("div", "ard__lwrap");
+        if (lts.length) {
+            var col = el("div", "ard__lcol");
+            var allBtn = el("div", "ard__lt" + (letter ? "" : " is-on"), "\u2261");
+            var mk = function (ch) {
+                var it = el("div", "ard__lt" + (letter === ch ? " is-on" : ""), ch);
+                var run = function () { letter = ch; render(0); };
+                it.addEventListener("click", run);
+                reg(it, run);
+                return it;
+            };
+            var runAll = function () { letter = ""; render(0); };
+            allBtn.addEventListener("click", runAll);
+            reg(allBtn, runAll);
+            col.appendChild(allBtn);
+            for (i = 0; i < lts.length; i++) col.appendChild(mk(lts[i]));
+            wrapRow.appendChild(col);
+        }
         var body = el("div", "ard__lbody");
+        wrapRow.appendChild(body);
         if (!list.length) {
             body.appendChild(el("div", "ard__empty", cat === FAV ? L("لا توجد إذاعات في المفضلة — اضغط OK مطوّلاً على أي إذاعة لإضافتها", "No favourites yet - hold OK on a station to add it") : L("لا توجد إذاعات في هذا التصنيف", "No stations in this category")));
         }
@@ -42212,7 +42404,7 @@ window.APL_DEVICES = [
             reg(row, run, { sid: sid, hold: function () { toggleFav(sid); } });
             body.appendChild(row);
         }
-        c.appendChild(body);
+        c.appendChild(wrapRow);
         return c;
     }
 

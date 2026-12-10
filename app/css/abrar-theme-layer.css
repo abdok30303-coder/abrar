@@ -127,3 +127,65 @@
 .pp2-row.is-next-wait { background: linear-gradient(180deg, rgba(212, 175, 55, .13), rgba(212, 175, 55, .02)); border: 1.5px solid rgba(255, 255, 255, .22); }
 .pp2-row__wait { font-size: 28px; font-weight: 600; color: #FFFFFF; }
 .ab-chip--now { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .18); }
+
+/* ---------- the adhkar grid: the identity layer on the launcher's own tiles ----------
+   Same tiles, same grid, same remote order. Colour, type and glass only:
+   one flat surface, a white edge, white pictograms, 22px text, and the gold ring for focus
+   (the launcher's gold edge + gold icon + gold count are the parts §16.2 rules out). */
+.adhh-tile {
+    background: rgba(255, 255, 255, .075) !important;
+    border: 2px solid rgba(255, 255, 255, .16) !important;
+    box-shadow: none !important;
+}
+.adhh-tile::before { display: none !important; }
+.adhh-ico { color: #FFFFFF !important; filter: none !important; }
+.adhh-name { font-size: 22px !important; font-weight: 600 !important; line-height: 1.15 !important; color: #FFFFFF !important; }
+.adhh-n { font-size: 22px !important; font-weight: 600 !important; color: #FFFFFF !important; letter-spacing: 0 !important; }
+.adhh-tile.is-3l .adhh-ico { height: 28px !important; }
+.adhh-tile.is-3l .adhh-ico svg { width: 28px !important; height: 28px !important; }
+.adhh-tile.is-3l .adhh-name { font-size: 22px !important; line-height: 1.1 !important; }
+.adhh-tile.is-3l .adhh-n { font-size: 22px !important; }
+.adhh-tile.is-done { border-color: rgba(61, 220, 132, .55) !important; }
+.adhh-tile.is-done .adhh-n { color: #3DDC84 !important; }
+.adhh-tile.is-focused {
+    background: rgba(255, 255, 255, .10) !important;
+    border-color: rgba(255, 255, 255, .16) !important;
+    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #F5C842 !important;
+}
+/* the week strip: the current day is a raised surface, not a gold one */
+.adhh-day.on { border-color: rgba(255, 255, 255, .30) !important; background: rgba(255, 255, 255, .10) !important; }
+.adhh-day { font-size: 22px; }
+/* every hint line on the launcher pages is functional text: 22px, not 12 */
+.aplpage__hint { font-size: 22px !important; font-weight: 500 !important; color: #C7CDD8 !important; }
+
+/* ---------- the two bars around a launcher page (§16.8) ---------- */
+.ab-bar { position: fixed !important; z-index: 71; }
+.ab-bar--top { top: 60px !important; right: 80px !important; width: 1760px !important; }
+.ab-bar--nav { top: 924px !important; right: 80px !important; width: 1760px !important; }
+/* custom.css locks the page padding with !important (the TV overscan margin), so the inset has to
+   win the same way: overscan + 128 above (bar 60..156), overscan + 124 below (bar 924..1020). */
+.aplpage.has-abrar-bars {
+    padding-top: calc(var(--apl-overscan-margin, 48px) + 128px) !important;
+    padding-bottom: calc(var(--apl-overscan-margin, 48px) + 124px) !important;
+}
+.tb-box.has-abrar-bars { top: 176px !important; bottom: 156px !important; }
+.mq.has-abrar-bars { padding-top: 176px !important; padding-bottom: 156px !important; }
+/* the counts read «118 حديثًا»: an LTR paragraph put the number on the wrong side of its word */
+html[dir="rtl"] .adhh-tile { direction: rtl; }
+
+/* the Home screen's bars step aside while a page brings its own */
+body.has-abrar-bars-page .ab-screen .ah-top,
+body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
+
+/* ---------- the tasbih window: identity layer (colour, type, glass) ---------- */
+.tb-box {
+    border: 2px solid rgba(255, 255, 255, .16) !important;
+    border-radius: 32px !important;
+    /* opaque: the Home screen behind must never show through the beads */
+    background: linear-gradient(180deg, #0A1020 0%, #070B12 45%, #05070C 100%) !important;
+}
+.tb-head h1 { color: #FFFFFF !important; font-size: 48px !important; font-weight: 700 !important; font-family: "Plex Arabic", "APL Arabic", sans-serif !important; }
+.tb-head p { color: #C7CDD8 !important; font-size: 22px !important; opacity: 1 !important; }
+.tb-foot, .tb-foot * { font-size: 22px !important; color: #C7CDD8 !important; }
+.tb-count, .tb-box .tb-num { color: #FFFFFF !important; }
+.tb-box * { font-family: "Plex Arabic", "APL Arabic", "Plex Sans", sans-serif; }
