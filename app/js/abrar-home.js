@@ -72,6 +72,11 @@
         var s = Math.max(0, Math.floor(ms / 1000));
         return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60);
     }
+    /* The times are stored as 24-hour "H:MM"; the design shows them the same way, never "AM 5:08". */
+    function hhmm(t) {
+        var m = /^(\d{1,2}):(\d{2})/.exec(String(t || ""));
+        return m ? pad(Number(m[1])) + ":" + m[2] : (t || "--:--");
+    }
     function clockText() {
         var d = new global.Date();
         return pad(d.getHours()) + ":" + pad(d.getMinutes());
@@ -125,52 +130,19 @@
         close();
     }
 
-    /* ---------- next prayer ---------- */
-    function buildNext() {
-        var n = p() ? p().next() : null;
-        var card = el("div", "ab-card ab-card--gold ah-np");
-        var head = el("div", "ah-np__head");
-        head.appendChild(el("div", "ah-np__label", L("الصلاة القادمة", "Next prayer")));
-        var chip = el("span", "ab-chip ab-chip--gold", '<span style="width:20px;height:20px;display:inline-flex">' + SVG.bell + "</span>" + L("التنبيه مفعّل", "Alert on"));
-        head.appendChild(chip);
-        card.appendChild(head);
-
-        var mid = el("div", "ah-np__mid");
-        mid.appendChild(el("div", "ah-np__name", n ? n.name : L("جارٍ التحميل", "Loading")));
-        refs.npTime = el("div", "ah-np__time", n ? p().hhmm(n.time) : "--:--");
-        mid.appendChild(refs.npTime);
-        card.appendChild(mid);
-
-        var foot = el("div", "ah-np__foot");
-        var leftCol = el("div", "ah-np__left");
-        leftCol.appendChild(el("div", "ah-np__cap", L("متبقي على الأذان", "Time to the adhan")));
-        refs.npCount = el("div", "ah-np__count", n ? hms(n.ms) : "--:--:--");
-        leftCol.appendChild(refs.npCount);
-        foot.appendChild(leftCol);
-        refs.npBar = el("div", "ah-np__bar", "<i style=\"width:0%\"></i>");
-        foot.appendChild(refs.npBar);
-        card.appendChild(foot);
-
-        card.addEventListener("click", function () { if (APL.prayerPage) APL.prayerPage.open(); });
-        reg(card, function () { if (APL.prayerPage) APL.prayerPage.open(); });
-        return card;
-    }
-
-    /* ---------- qibla (a fixed dial, never a live compass) ---------- */
-    function buildQibla() {
-        var card = el("div", "ab-card ah-qib");
-        var q = (APL.qibla && APL.qibla.label) ? APL.qibla.label(APL.lang !== "ar") : { text: "", point: "" };
-        var info = el("div", "ah-qib__info");
-        info.appendChild(el("div", "ah-qib__label", L("اتجاه القبلة", "Qibla direction")));
-        info.appendChild(el("div", "ah-qib__deg", q.text || "\u2014"));
-        info.appendChild(el("div", "ah-qib__from", q.point ? (L("من الشمال", "from north") + " \u00b7 " + L("مكة المكرمة", "Makkah")) : L("اختر المدينة", "Choose a city")));
-        info.appendChild(el("div", "ah-qib__hint", L("قرص ثابت لمكة المكرمة \u00b7 OK للتفاصيل", "Fixed dial for Makkah \u00b7 OK for details")));
-        card.appendChild(info);
-        var dial = el("div", "ah-qib__dial");
-        if (APL.qibla && APL.qibla.dial && q.bearing !== null && q.bearing !== undefined) dial.innerHTML = APL.qibla.dial(230, q.bearing);
-        card.appendChild(dial);
-        card.addEventListener("click", function () { if (APL.prayerPage) APL.prayerPage.open(); });
-        reg(card, function () { if (APL.prayerPage) APL.prayerPage.open(); });
+    /* ---------- the launcher's own prayer widget ----------
+       The owner's call: the Home screen carries the launcher's prayer widget itself,
+       the same markup, the same details and the same behaviour, with only the colour
+       and type tokens applied. Nothing here re-draws it. */
+    function buildPrayerWidget() {
+        var card = el("div", "ab-card ah-pw");
+        var wrap = el("div", "pw-wrap");
+        try { if (p() && p().widgetHtml) wrap.innerHTML = p().widgetHtml({ variant: "home" }); } catch (e) {}
+        refs.pw = wrap;
+        card.appendChild(wrap);
+        var run = function () { if (APL.prayerPage) APL.prayerPage.open(); };
+        card.addEventListener("click", run);
+        reg(card, run);
         return card;
     }
 
@@ -193,12 +165,14 @@
             var card = el("div", "ab-card ah-t" + (isNext ? " is-next" : ""));
             var top = el("div", "ah-t__top");
             top.appendChild(el("div", "ah-t__name", t.name));
-            var chip = t.past ? el("span", "ab-chip ab-chip--ok", "\u2713 " + L("أُدّيت", "Done"))
-                : isNext ? el("span", "ab-chip ab-chip--gold", L("الآن", "Now"))
-                : el("span", "ab-chip ab-chip--off", L("قادمة", "Next"));
+            var nowMs = new global.Date().getTime();
+            var isPast = !!(t.at && t.at.getTime() < nowMs) && !isNext;
+            var chip = isNext ? el("span", "ab-chip ab-chip--gold", L("الآن", "Now"))
+                : isPast ? el("span", "ab-chip ab-chip--ok", "\u2713 " + L("أُدّيت", "Done"))
+                : el("span", "ab-chip ab-chip--off", L("قادمة", "Upcoming"));
             top.appendChild(chip);
             card.appendChild(top);
-            card.appendChild(el("div", "ah-t__time", p().hhmm(t.time)));
+            card.appendChild(el("div", "ah-t__time", hhmm(t.time)));
             var run = function () { if (APL.prayerPage) APL.prayerPage.open(); };
             card.addEventListener("click", run);
             reg(card, run);
@@ -250,8 +224,7 @@
         tiles = [];
         buildTop();
         var row1 = el("div", "ah-row ah-row--1");
-        row1.appendChild(buildNext());
-        row1.appendChild(buildQibla());
+        row1.appendChild(buildPrayerWidget());
         inner.appendChild(row1);
         inner.appendChild(buildTimes());
         inner.appendChild(buildShortcuts());
@@ -282,14 +255,8 @@
         if (refs.clock) refs.clock.textContent = clockText();
         if (refs.date) refs.date.textContent = dateText();
         if (refs.hijri) refs.hijri.textContent = hijriText();
-        var n = p() ? p().next() : null;
-        if (n && refs.npCount) {
-            refs.npCount.textContent = hms(n.ms);
-            if (refs.npTime) refs.npTime.textContent = p().hhmm(n.time);
-        }
-        if (refs.npBar) {
-            var fill = refs.npBar.firstChild;
-            if (fill) fill.style.width = progress().toFixed(1) + "%";
+        if (refs.pw && p() && p().widgetHtml) {
+            try { var wh = p().widgetHtml({ variant: "home" }); if (wh) refs.pw.innerHTML = wh; } catch (e) {}
         }
     }
 

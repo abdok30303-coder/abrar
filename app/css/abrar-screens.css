@@ -74,8 +74,8 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-np { box-sizing: border-box; padding: 26px 32px 30px; display: flex; flex-direction: column; justify-content: space-between; }
 .ah-np__head { display: flex; align-items: center; justify-content: space-between; }
 .ah-np__label { font-size: 22px; font-weight: 600; color: #8E96A3; letter-spacing: .3px; }
-.ah-np__mid { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
-.ah-np__name { font-size: 36px; font-weight: 700; color: #F2D67C; padding-bottom: 22px; }
+.ah-np__mid { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.ah-np__name { font-size: 36px; font-weight: 700; color: #F2D67C; padding-top: 10px; }
 .ah-np__time { font-size: 140px; font-weight: 700; line-height: 1; color: #FFFFFF; font-variant-numeric: tabular-nums; letter-spacing: -2px; }
 .ah-np__foot { display: flex; align-items: flex-end; gap: 28px; }
 .ah-np__left { display: flex; flex-direction: column; gap: 2px; }
@@ -144,3 +144,34 @@ body.has-abrar-home #skyB { opacity: 0; }
     transform: scale(1.04);
     transition: transform 180ms cubic-bezier(.2, 0, .2, 1);
 }
+
+/* ---------- the launcher's prayer widget, in the row-1 card ----------
+   Same markup and same behaviour as the Home Screen widget; only the accent
+   colour, the icon size and the type come from the design tokens. */
+.ah-pw {
+    --aplx-acc: #D4AF37; --aplx-acc-rgb: 212, 175, 55; --aplx-acc-hi: #F2D67C;
+    box-sizing: border-box; padding: 26px 40px;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.ah-pw .pw-wrap { width: 100%; }
+.ah-pw .pw { --ico: 84px; width: 100%; }
+.ah-pw .pw__head { margin-bottom: 22px; }
+.ah-pw .pw__since { font-size: 26px; font-weight: 600; }
+.ah-pw .pw__left { font-size: 26px; font-weight: 600; color: #F2D67C; }
+.ah-pw .pw__name { font-size: 26px; font-family: "Plex Arabic", "APL Arabic", sans-serif; }
+.ah-pw .pw__time { font-size: 30px; font-family: "Plex Arabic", "APL Arabic", sans-serif; }
+.ah-pw .pw__nx { font-size: 24px; color: #F2D67C; }
+
+/* the widget's own accent, on the design tokens (gold for the next prayer only) */
+.ab-screen .ah-pw .pw__ico { background: rgba(255, 255, 255, .06); color: #C7CDD8; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .14); }
+.ab-screen .ah-pw .pw__col.is-next .pw__ico { background: rgba(212, 175, 55, .16); color: #F2D67C; box-shadow: 0 0 0 3px #D4AF37, 0 0 20px rgba(212, 175, 55, .45); }
+.ab-screen .ah-pw .pw__col.is-next .pw__name,
+.ab-screen .ah-pw .pw__col.is-next .pw__time { color: #F2D67C; }
+.ab-screen .ah-pw .pw__grid::before { background: rgba(255, 255, 255, .18); }
+.ab-screen .ah-pw .pw__fill, .ab-screen .ah-pw .pw__bar, .ab-screen .ah-pw .pw__prog { background: #D4AF37; }
+.ab-screen .ah-pw .pw__left { color: #F2D67C; }
+.ab-screen .ah-pw .pw__col.is-prev .pw__ico { background: rgba(255, 255, 255, .06); color: #8E96A3; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .10); }
+.ab-screen .ah-pw .pw__col.is-prev .pw__name,
+.ab-screen .ah-pw .pw__col.is-prev .pw__time { color: #C7CDD8; }
+.ab-screen .ah-pw .pw__nx, .ab-screen .ah-pw .pw__sn { color: #F2D67C; }
+.ab-screen .ah-pw .pw__left, .ab-screen .ah-pw .pw__nx { color: #F2D67C !important; }
