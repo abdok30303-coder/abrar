@@ -225,3 +225,7 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 
 /* the launcher paints the focused mushaf card with the system accent; in Abrar the ring is the only focus mark */
 .mq *:focus, .mq *:focus-visible, .mq .is-focused { border-color: rgba(255, 255, 255, .16) !important; }
+
+/* the launcher tints the mushaf's focused page with the system accent; inside Abrar that accent is white,
+   so the focus mark is the gold ring alone (design system) with no second coloured line under it */
+.mq { --aplx-acc-rgb: 255, 255, 255; }
