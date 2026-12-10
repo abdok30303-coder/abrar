@@ -65,6 +65,11 @@
     font-size: 22px; font-weight: 500; color: #C7CDD8;
     font-variant-numeric: tabular-nums;
 }
+/* number+unit stick together (8px), blocks stand apart (20+20 = 40px) around the dot */
+.ard__hm { display: inline-flex; align-items: baseline; direction: rtl; }
+.ard__hmn { font-weight: 600; color: #FFFFFF; }
+.ard__hmu { margin-right: 8px; }
+.ard__hmsep { display: inline-block; margin: 0 20px; color: #8A93A3; }
 
 /* ---------- the volume: one horizontal element ---------- */
 .ard__vol {

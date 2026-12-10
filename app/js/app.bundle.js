@@ -42323,10 +42323,18 @@ window.APL_DEVICES = [
     }
 
     /* the listening time in full words: «00 ساعة · 00 دقيقة», never «0 س 00 د» (the owner's rule on numbers) */
+    /* Each block is number+unit as ONE unit (the unit 8px from its number) and the blocks are separated by
+       40px and a dot, so the grouping is visible from the spacing and not only from the order. */
     function hmWords(ms) {
         var m = Math.max(0, Math.round((Number(ms) || 0) / 60000)), h = Math.floor(m / 60), mm = m % 60;
-        return plural(h, L("ساعة", "hour"), L("ساعتان", "two hours"), L("ساعات", "hours"), L("ساعة", "hours")) + " \u00b7 " +
-            plural(mm, L("دقيقة", "minute"), L("دقيقتان", "two minutes"), L("دقائق", "minutes"), L("دقيقة", "minutes"));
+        function blk(n, one, two, few, many) {
+            var t = plural(n, one, two, few, many), sp = t.indexOf(" ");
+            var num = sp > 0 ? t.slice(0, sp) : t, word = sp > 0 ? t.slice(sp + 1) : "";
+            return '<span class="ard__hm"><span class="ard__hmn">' + num + '</span><span class="ard__hmu">' + word + '</span></span>';
+        }
+        return blk(h, L("ساعة", "hour"), L("ساعتان", "two hours"), L("ساعات", "hours"), L("ساعة", "hours")) +
+            '<span class="ard__hmsep">\u00b7</span>' +
+            blk(mm, L("دقيقة", "minute"), L("دقيقتان", "two minutes"), L("دقائق", "minutes"), L("دقيقة", "minutes"));
     }
     function listenLine() {
         var t = null;
