@@ -6594,6 +6594,18 @@ window.APL_LANG_FR = {
  "No route opened it": "Aucune voie ne l'a ouverte",
  "What the launcher asked the screen for, which route opened the input, and what the screen said it was showing. Read-only; the last twelve steps of the last switch.": "Ce que le lanceur a demandé à l'écran, la voie qui a ouvert l'entrée, et ce que l'écran disait afficher. Lecture seule ; les douze dernières étapes du dernier changement.",
  "nothing": "rien",
+ "Alert on": "Alerte activée",
+ "Alert off": "Alerte désactivée",
+ "Time to the adhan": "Temps avant l'adhan",
+ "Today's times": "Horaires du jour",
+ "No prayer": "Pas de prière",
+ "Not yet": "Pas encore",
+ "Adhan alert": "Alerte de l'adhan",
+ "Adhan alert on": "Alerte de l'adhan activée",
+ "Adhan alert off": "Alerte de l'adhan désactivée",
+ "Iqama alert": "Alerte de l'iqama",
+ "OK on the next prayer: times and iqama": "OK sur la prochaine prière : horaires et iqama",
+ "Prayer and listening tools": "Outils de prière et d'écoute",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -22531,10 +22543,116 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return r;
     }
 
+    /* ---------- the Prayer page (design system v1.4) ----------
+       A prayer page, not a settings board: the next prayer, the two alert buttons,
+       today's times, the occasions and the last third of the night. Every other tool
+       of the old grid moved to Settings > Prayer and listening tools (buildTools). */
+    function pp2Next() {
+        var n = p().next();
+        var card = el("div", "ab-card ab-card--gold pp2-next");
+        var head = el("div", "pp2-next__head");
+        head.appendChild(el("div", "pp2-next__lab", L("الصلاة القادمة", "Next prayer")));
+        head.appendChild(el("span", "ab-chip ab-chip--gold", p().alertsOn() ? L("التنبيه مفعّل", "Alert on") : L("التنبيه مغلق", "Alert off")));
+        card.appendChild(head);
+        var mid = el("div", "pp2-next__mid");
+        mid.appendChild(el("div", "pp2-next__name", n ? n.name : L("جارٍ التحميل", "Loading")));
+        mid.appendChild(el("div", "pp2-next__time ab-num", n ? pp2Hhmm(n.time) : "--:--"));
+        card.appendChild(mid);
+        var foot = el("div", "pp2-next__foot");
+        foot.appendChild(el("div", "pp2-next__cap", L("متبقي على الأذان", "Time to the adhan")));
+        foot.appendChild(el("div", "pp2-next__count", n ? p().left(n.ms) : ""));
+        card.appendChild(foot);
+        var run = function () { mainReturn = focusIndex; openAdjust(); };
+        card.addEventListener("click", run);
+        tiles.push({ el: card, run: run });
+        return card;
+    }
+
+    function pp2Btn(label, gold, run) {
+        var b = el("div", "ab-btn pp2-btn" + (gold ? "" : " ab-btn--2"), label);
+        b.addEventListener("click", run);
+        tiles.push({ el: b, run: run });
+        return b;
+    }
+
+    function pp2Hhmm(t) {
+        var m = /^(\d{1,2}):(\d{2})/.exec(String(t || ""));
+        return m ? (Number(m[1]) < 10 ? "0" : "") + Number(m[1]) + ":" + m[2] : (t || "--:--");
+    }
+    function pp2Day() {
+        var nx = p().next(), up = [], day = null, i;
+        try { up = p().upcoming(3); } catch (e) { up = []; }
+        if (nx && nx.at) {
+            for (i = 0; i < up.length; i++) if (up[i].at && up[i].at.getTime() === nx.at.getTime()) { day = up[i].dayIso; break; }
+        }
+        if (!day && up.length) day = up[0].dayIso;
+        return { day: day, up: up, nx: nx };
+    }
+    function pp2Times() {
+        var card = el("div", "ab-card pp2-times");
+        var head = el("div", "pp2-times__head");
+        head.appendChild(el("h2", "pp2-times__title", L("مواقيت اليوم", "Today's times")));
+        head.appendChild(el("span", "pp2-times__city", p().cityName() || ""));
+        card.appendChild(head);
+        var d = pp2Day(), nx = d.nx, list = [];
+        try {
+            var dt = d.day ? (p().dayTimes(d.day) || {}) : {};
+            d.up.forEach(function (u) { if (!d.day || u.dayIso === d.day) list.push({ key: u.key, name: p().nameOf(u.key), time: dt[u.key] || "", at: u.at }); });
+        } catch (e) { list = p().list(); }
+        list.forEach(function (t) {
+            var isNext = !!(nx && nx.at && t.at && nx.at.getTime() === t.at.getTime());
+            var row = el("div", "pp2-row" + (isNext ? " is-next" : ""));
+            row.appendChild(el("div", "pp2-row__name", t.name));
+            row.appendChild(el("div", "pp2-row__time ab-num", pp2Hhmm(t.time)));
+            var nowMs = new Date().getTime();
+            var isPast = !!(t.at && t.at.getTime() < nowMs) && !isNext;
+            var chip = isNext ? el("span", "ab-chip ab-chip--gold", L("\u0627\u0644\u0635\u0644\u0627\u0629 \u0627\u0644\u0642\u0627\u062f\u0645\u0629", "Next"))
+                : (t.key === "sunrise" ? el("span", "ab-chip ab-chip--off", L("\u0644\u0627 \u0635\u0644\u0627\u0629", "No prayer"))
+                : (isPast ? el("span", "ab-chip ab-chip--ok", "\u2713 " + L("\u0623\u064f\u062f\u0651\u064a\u062a", "Done"))
+                : el("span", "ab-chip ab-chip--off", L("\u0644\u0645 \u062a\u064f\u0624\u062f\u064e\u0651", "Not yet"))));
+            row.appendChild(chip);
+            card.appendChild(row);
+        });
+        return card;
+    }
+
     function buildMain() {
+        bodyEl.innerHTML = ""; tiles = [];
+        titleEl.textContent = L("الصلاة", "Prayer");
+        subEl.textContent = (p().hijri() ? p().hijri() + " \u00b7 " : "") + p().cityName();
+        var grid = el("div", "pp2");
+        var right = el("div", "pp2__right");
+        right.appendChild(pp2Next());
+        var btns = el("div", "pp2__btns");
+        btns.appendChild(pp2Btn(L("تنبيه الأذان", "Adhan alert"), true, function () {
+            var on = !p().alertsOn();
+            p().setAlerts(on);
+            if (APL.toast) APL.toast(on ? L("تم تشغيل تنبيه الأذان", "Adhan alert on") : L("تم إيقاف تنبيه الأذان", "Adhan alert off"), true);
+            render();
+        }));
+        btns.appendChild(pp2Btn(L("تنبيه الإقامة", "Iqama alert"), false, function () { mainReturn = focusIndex; openAdjust(); }));
+        right.appendChild(btns);
+        var nl = nightText();
+        if (nl) right.appendChild(el("div", "pp2-note" + (nl.on ? " is-on" : ""), nl.text));
+        try {
+            var occ = APL.islamic && APL.islamic.occasions ? APL.islamic.occasions() : null;
+            if (occ && occ.length) {
+                var oc = occ[0];
+                right.appendChild(el("div", "pp2-occ", (oc.name || oc.title || "") + (oc.days !== undefined ? " \u00b7 " + oc.days + " " + L("\u064a\u0648\u0645", "days") : "")));
+            }
+        } catch (e) {}
+        var left = el("div", "pp2__left");
+        left.appendChild(pp2Times());
+        grid.appendChild(right); grid.appendChild(left);
+        bodyEl.appendChild(grid);
+        mainHint = L("OK على الصلاة القادمة: تعديل المواعيد والإقامة", "OK on the next prayer: times and iqama");
+        hintEl.textContent = mainHint;
+    }
+
+    function buildTools() {
         bodyEl.innerHTML = "";
         tiles = [];
-        titleEl.textContent = APL.t("Prayer and Quran");
+        titleEl.textContent = L("أدوات الصلاة والاستماع", "Prayer and listening tools");
         subEl.textContent = (p().hijri() ? p().hijri() + " \u00B7 " : "") + p().cityName() + badge();
 
         var wrap = el("div", "pw-wrap", p().widgetHtml({ variant: "page" }));
@@ -23487,6 +23605,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (mode === "hekam-random") { mode = "hekam"; focusIndex = 0; render(); return; }
                 if (mode === "stations" && stLang) { stLang = false; focusIndex = 1; render(); return; }      /* v8.7.69: back from the languages to the normal list */
         if (mode === "stations") { mode = "main"; focusIndex = stationReturn; render(); return; }
+                if (mode === "tools") { focusIndex = mainReturn; mode = "main"; render(); return; }
                 if (mode === "hikam-home") { focusIndex = mainReturn; mode = "main"; render(); return; }
                 if (mode === "riyad-home") { focusIndex = mainReturn; mode = "main"; render(); return; }
                 if (mode === "hekam") { mode = "hikam-home"; focusIndex = HK_BAR_AT; render(); return; }
@@ -23516,6 +23635,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (mode === "city") buildCity();
         else if (mode === "sleep") buildSleep();
         else if (mode === "stations") buildStations();
+        else if (mode === "tools") buildTools();
         else if (mode === "events") buildEvents();
         else if (mode === "weather") buildWeather();
         else if (mode === "wxday") buildWxDay();
@@ -23721,6 +23841,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         isOpen: function () { return openFlag; },
         refresh: function () { if (openFlag) render(); },
         openOccasions: openOccasions,
+        openTools: function () { if (!root) buildDom(); mainReturn = focusIndex; mode = "tools"; focusIndex = 0; render(); },
         openAdhkar: openAdhkar,
         openHekam: openHekam,
         openRiyad: openRiyad,

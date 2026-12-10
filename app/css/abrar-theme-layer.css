@@ -63,3 +63,34 @@
     transition: transform 140ms ease-out, opacity 140ms ease-out,
                 outline-color 140ms ease-out, box-shadow 140ms ease-out;
 }
+
+/* ---------- the Prayer page (design system v1.4): two columns ---------- */
+.pp2 { display: flex; gap: 24px; align-items: flex-start; width: 100%; }
+.pp2__right { flex: 840 1 0; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.pp2__left { flex: 896 1 0; min-width: 0; }
+.pp2__btns { display: flex; gap: 20px; }
+.pp2-btn { flex: 1 1 0; display: flex; align-items: center; justify-content: center; height: 76px; font-size: 28px; font-weight: 600; }
+
+.pp2-next { box-sizing: border-box; padding: 26px 32px 30px; min-height: 336px; display: flex; flex-direction: column; justify-content: space-between; }
+.pp2-next__head { display: flex; align-items: center; justify-content: space-between; }
+.pp2-next__lab { font-size: 22px; font-weight: 600; color: #8E96A3; letter-spacing: .3px; }
+.pp2-next__mid { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+.pp2-next__name { font-size: 36px; font-weight: 700; color: #F2D67C; }
+.pp2-next__time { font-size: 96px; font-weight: 700; line-height: 1; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.pp2-next__foot { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.pp2-next__cap { font-size: 22px; font-weight: 600; color: #8E96A3; }
+.pp2-next__count { font-size: 32px; font-weight: 700; color: #F2D67C; }
+
+.pp2-note { font-size: 22px; color: #8E96A3; padding: 0 4px; }
+.pp2-note.is-on { color: #F2D67C; }
+
+.pp2-times { box-sizing: border-box; padding: 26px 30px; }
+.pp2-times__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+.pp2-times__title { font-size: 32px; font-weight: 600; color: #FFFFFF; margin: 0; }
+.pp2-times__city { font-size: 22px; color: #8E96A3; }
+.pp2-row { display: flex; align-items: center; gap: 20px; height: 94px; padding: 0 24px; margin-bottom: 12px; box-sizing: border-box;
+           background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .10); border-radius: 18px; }
+.pp2-row.is-next { background: rgba(212, 175, 55, .16); border: 2px solid rgba(212, 175, 55, .55); }
+.pp2-row__name { width: 150px; font-size: 30px; font-weight: 600; color: #FFFFFF; }
+.pp2-row__time { flex: 1; font-size: 38px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.pp2-occ { font-size: 24px; color: #C7CDD8; padding: 0 4px; }
