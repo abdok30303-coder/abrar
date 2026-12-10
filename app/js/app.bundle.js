@@ -1106,6 +1106,14 @@
    {name} placeholders stay as they are.
    ============================================================ */
 window.APL_LANG_AR = {
+    "Prayer Alarm Status": "حالة منبّهات الصلاة",
+    "\u2713 Absolute alarms: available": "\u2713 منبّهات بوقت محدد: متاحة",
+    "\u2717 Absolute alarms: not on this TV": "\u2717 منبّهات بوقت محدد: غير متاحة على هذا التلفزيون",
+    "\u2717 Prayer alerts are switched off in settings": "\u2717 تنبيهات الصلاة مقفولة في الإعدادات",
+    "\u2713 Prayer alerts are on": "\u2713 تنبيهات الصلاة مفعّلة",
+    "No alarm error recorded": "مفيش خطأ منبّه مسجّل",
+    "Shows whether this TV accepts the prayer alarms and how many are scheduled.": "بيوضّح لو التلفزيون بيقبل منبّهات الصلاة وكام واحد مسجّل.",
+
     "Elderly Mode": "وضع كبير السن",
     "Elderly Mode: large text, high contrast, less motion": "وضع كبير السن: نص كبير، تباين عالي، وحركة أقل",
     "Turns on Large Text, High Contrast and Reduce Motion together.": "يشغّل معاً: نص كبير، تباين عالي، وتقليل الحركة.",
@@ -15455,7 +15463,10 @@ window.APL_CATALOG = [
             return alarmSyncSystem();
         });
     }
-    var ALARM_DAYS = 7;
+    /* Abrar: a store app is not opened every day, and a Tizen alarm is consumed when it fires.
+       Registering a fortnight ahead means a TV that sits untouched for two weeks still has alarms,
+       and every app start plus the 6-hourly re-sync pushes the horizon forward again. */
+    var ALARM_DAYS = 14;
     /* v8.9.127: registering a week is only useful if a failure never takes the working alarms with it. So the old
        list is read first, an alarm that is already right for the same prayer and minute is kept as it is, new ones are
        added one by one, and only when something is actually in place does the rest of the old list get removed. If the

@@ -1609,6 +1609,19 @@
                     }, function (e) { APL.toast((e && e.message) || APL.t("The alarm path is not loaded")); });
                 }, APL.t("Schedules one real system alarm a minute from now, to prove the background alert on this TV."), "timer"),
 
+                /* Abrar: the alarm state in plain words - no root, no daemon, just what the TV can do. */
+                action(APL.t("Prayer Alarm Status"), function () {
+                    var al = (APL.prayerAlert && APL.prayerAlert.alarmState) ? APL.prayerAlert.alarmState() : null;
+                    if (!al) { APL.toast(APL.t("The alarm path is not loaded")); return; }
+                    var lines = [
+                        (al.api ? APL.t("\u2713 System Alarm API: available ({n} scheduled)", { n: al.scheduled }) : APL.t("\u2717 System Alarm API: not on this TV")),
+                        (al.absolute ? APL.t("\u2713 Absolute alarms: available") : APL.t("\u2717 Absolute alarms: not on this TV")),
+                        (al.off ? APL.t("\u2717 Prayer alerts are switched off in settings") : APL.t("\u2713 Prayer alerts are on")),
+                        (al.lastError ? APL.t("Last alarm error: {w}", { w: al.lastError }) : APL.t("No alarm error recorded"))
+                    ];
+                    APL.alert({ title: APL.t("Prayer Alarm Status"), message: lines.join("\n"), buttons: [{ label: APL.t("OK") }] });
+                }, APL.t("Shows whether this TV accepts the prayer alarms and how many are scheduled."), "timer"),
+
                 vetro(action(APL.t("Audio Diagnostic Report"), function () {
                     if (APL.bgAudio && APL.bgAudio.diagnostic) {
                         APL.bgAudio.diagnostic().then(function (text) {

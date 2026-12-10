@@ -4,6 +4,14 @@
    {name} placeholders stay as they are.
    ============================================================ */
 window.APL_LANG_AR = {
+    "Prayer Alarm Status": "حالة منبّهات الصلاة",
+    "\u2713 Absolute alarms: available": "\u2713 منبّهات بوقت محدد: متاحة",
+    "\u2717 Absolute alarms: not on this TV": "\u2717 منبّهات بوقت محدد: غير متاحة على هذا التلفزيون",
+    "\u2717 Prayer alerts are switched off in settings": "\u2717 تنبيهات الصلاة مقفولة في الإعدادات",
+    "\u2713 Prayer alerts are on": "\u2713 تنبيهات الصلاة مفعّلة",
+    "No alarm error recorded": "مفيش خطأ منبّه مسجّل",
+    "Shows whether this TV accepts the prayer alarms and how many are scheduled.": "بيوضّح لو التلفزيون بيقبل منبّهات الصلاة وكام واحد مسجّل.",
+
     "Elderly Mode": "وضع كبير السن",
     "Elderly Mode: large text, high contrast, less motion": "وضع كبير السن: نص كبير، تباين عالي، وحركة أقل",
     "Turns on Large Text, High Contrast and Reduce Motion together.": "يشغّل معاً: نص كبير، تباين عالي، وتقليل الحركة.",
