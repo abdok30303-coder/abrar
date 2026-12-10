@@ -91,7 +91,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 /* review 1: the name at 40px above the counter, the counter at 120px in light gold */
 .ah-hero__line { display: flex; align-items: baseline; gap: 16px; }
 .ah-hero__name { font-size: 40px; font-weight: 700; line-height: 1.15; color: #C7CDD8; }
-.ah-hero__adhan { font-size: 28px; font-weight: 600; line-height: 1.15; color: #C7CDD8; }
+.ah-hero__adhan { font-size: 40px; font-weight: 700; line-height: 1.15; color: #FFFFFF; }
 .ah-hero__count {
     font-size: 120px; font-weight: 700; line-height: .95; color: #F2D67C;
     font-variant-numeric: tabular-nums; letter-spacing: -2px;
@@ -167,7 +167,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 /* ---------- bottom navigation: nine items, even spacing ---------- */
 .ah-nav {
     position: absolute; top: 924px; right: 80px; width: 1760px; height: 96px;
-    box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; gap: 4px;
+    box-sizing: border-box; padding: 0 8px; display: flex; align-items: center; gap: 2px;
     background: rgba(7, 11, 18, .68);
     border: 1.5px solid rgba(212, 175, 55, .18);
     border-radius: 24px;
@@ -176,10 +176,10 @@ body.has-abrar-home #skyB { opacity: 0; }
 /* review 3: label 22px, icon 40px, full contrast on the items that are not selected */
 .ah-nav__item {
     flex: 1 1 0; min-width: 0; height: 72px; border-radius: 16px;
-    display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 4px; box-sizing: border-box;
-    font-size: 24px; white-space: nowrap; flex-shrink: 0; font-weight: 600; color: #FFFFFF;
+    display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 2px; box-sizing: border-box;
+    font-size: 24px; white-space: nowrap; flex: 1 1 0; min-width: 0; font-weight: 600; color: #FFFFFF;
 }
-.ah-nav__item svg { width: 40px; height: 40px; flex: none; }
+.ah-nav__item svg { width: 36px; height: 36px; flex: none; }
 /* review 2: the gold fill belongs to the active element only */
 .ah-nav__item.is-current { color: #1A1405; background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%); }
 

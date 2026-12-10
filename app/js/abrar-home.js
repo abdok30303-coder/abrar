@@ -58,7 +58,8 @@
         return "";
     }
     function cc() { return APL.cityClock; }
-    function arNum(s) { return (cc() && cc().arabicDigits) ? cc().arabicDigits(s) : String(s); }
+    /* owner v1.17: the date and the Hijri date read Latin digits like the clock */
+    function arNum(s) { return String(s); }
     function p() { return APL.prayer; }
     function L(ar, en) { return APL.lang === "ar" ? ar : en; }
 
@@ -255,8 +256,6 @@
         main.appendChild(el("div", "ah-hero__lab", L("الصلاة القادمة", "Next prayer")));
         /* item 2: the name and its adhan time sit on one small line; the counter is the only big number */
         var line = el("div", "ah-hero__line");
-        refs.name = el("span", "ah-hero__name", m.next && m.next.name ? m.next.name : "--");
-        line.appendChild(refs.name);
         refs.adhan = el("span", "ah-hero__adhan",
             m.next && m.next.time
                 ? L("أذان ", "Adhan ") + (m.next.name || "") + " " + hhmm(m.next.time)
