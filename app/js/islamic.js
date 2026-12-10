@@ -395,7 +395,49 @@
         if (i >= eff.length) return tabularMonths(j, count, w);
         return eff.slice(i, i + count);
     }
+    /* ---------- Umm al-Qura, from the platform itself (v1.22) ----------
+       The astronomy above is an estimate: it decides a month by the age of the new moon at sunset, and the
+       review caught it 12 days off one month. The television already carries the Umm al-Qura table inside
+       Intl, the same table Saudi Arabia announces from, so that is the source now. The estimate stays only
+       for a device whose Intl has no islamic-umalqura calendar, and a month the viewer corrected by hand
+       always wins over both. */
+    var uqFmt = null, uqTried = false;
+    function umalquraOk() {
+        if (uqTried) return !!uqFmt;
+        uqTried = true;
+        try {
+            uqFmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { timeZone: "UTC", year: "numeric", month: "numeric", day: "numeric" });
+            var probe = uqFmt.formatToParts(new Date(Date.UTC(2026, 11, 11)));
+            var seen = {}, i;
+            for (i = 0; i < probe.length; i++) seen[probe[i].type] = probe[i].value;
+            if (!seen.year || !seen.month || !seen.day) uqFmt = null;
+        } catch (e) { uqFmt = null; }
+        return !!uqFmt;
+    }
+    function hijriUmalqura(j) {
+        var g = ymd(j), o = {}, parts;
+        try { parts = uqFmt.formatToParts(new Date(Date.UTC(g.y, g.m - 1, g.d, 12, 0, 0))); } catch (e) { return null; }
+        for (var i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
+        var y = parseInt(o.year, 10), m = parseInt(o.month, 10), d = parseInt(o.day, 10);
+        if (!y || !m || !d) return null;
+        return { y: y, m: m, d: d, exact: true };
+    }
+    function hasFixes() {
+        var f = fixes();
+        for (var k in f) { if (Object.prototype.hasOwnProperty.call(f, k)) return true; }
+        return false;
+    }
+    /* what this build reads, for the Settings row and for the tests */
+    function calendarSource() {
+        if (hasFixes()) return "manual";
+        return umalquraOk() ? "umalqura" : "astronomy";
+    }
+
     function hijriOnDay(j) {
+        if (!hasFixes() && umalquraOk()) {
+            var uq = hijriUmalqura(j);
+            if (uq) return uq;
+        }
         var mo = monthsFrom(j, 1)[0], out = { y: mo.y, m: mo.m, d: j - mo.start + 1, exact: mo.exact };
         /* v8.9.108 (review 1): the month list is computed up to a horizon that moves with the day being asked, and
            near a new month the estimate can land a day earlier than the firm start. Asked about 2026-02-18 the
@@ -663,6 +705,7 @@
         hijriToday: hijriToday, hijriText: hijriText, gregorian: gregorian,
         /* v8.7.22: Hijri date of any Gregorian day (y, m, d), same offset and rules as hijriToday. prayer.js needs it to mark Ramadan Maghrib in the background schedule. */
         toHijri: function (y, m, d) { return hijriOnDay(jdn(y, m, d) + offset()); },
+        calendarSource: calendarSource,
         occasions: occasions, occasionsOn: occasionsOn, _eventKeys: function () { return EVENTS.map(function (e) { return e.key; }); },
         monthName: function (m) { return pick(HIJRI_MONTHS)[m - 1]; },
         /* v8.7.27 */

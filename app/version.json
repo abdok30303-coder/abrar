@@ -98,7 +98,8 @@
     "js/visual-fx.js",
     "js/qa-mi-timings.js",
     "js/quran-audio.js",
-    "js/abrar-home.js"
+    "js/abrar-home.js",
+    "js/abrar-settings.js"
   ],
  "styles": [
   "css/launcher.css",

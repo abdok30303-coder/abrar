@@ -153,7 +153,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-tasks__track i { position: absolute; top: 0; right: 0; bottom: 0; background: #D4AF37; border-radius: 4px; }
 
 /* ---------- the action card ---------- */
-.ah-go { top: 816px; height: 84px; padding: 0 40px; display: flex; align-items: center; justify-content: flex-start; gap: 22px; }
+.ah-go { top: 816px; height: 84px; padding: 0 40px; background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .18); display: flex; align-items: center; justify-content: flex-start; gap: 22px; }
 .ab-screen__inner.no-wis .ah-go { top: 700px; }
 .ah-go__txt { display: flex; flex-direction: column; gap: 0; flex: 1 1 auto; min-width: 0; }
 .ah-go__t { font-size: 28px; font-weight: 700; line-height: 1.15; color: #FFFFFF; }

@@ -96,7 +96,8 @@ window.APL_BUILD = {
     "js/visual-fx.js",
     "js/qa-mi-timings.js",
     "js/quran-audio.js",
-    "js/abrar-home.js"
+    "js/abrar-home.js",
+    "js/abrar-settings.js"
   ],
   "images": [
     "images/apps/amazonmusic-tile.png",

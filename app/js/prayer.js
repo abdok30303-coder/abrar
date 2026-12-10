@@ -279,6 +279,9 @@
                 days[isoDay] = out;
             });
             try { global.localStorage.setItem(monthKey(y, m), JSON.stringify({ at: Date.now(), city: locSig(), days: store })); } catch (e) {}
+            /* v1.22: the Settings footer says when the times were last brought down from the network, so the
+               screen needs a real stamp rather than a guess. */
+            try { global.localStorage.setItem("apl.prayer.syncedAt", String(Date.now())); } catch (e) {}
             loadedMonths[mk] = true;
             lastError = "";
             syncedSig = "";

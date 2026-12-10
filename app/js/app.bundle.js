@@ -14331,6 +14331,9 @@ window.APL_CATALOG = [
                 days[isoDay] = out;
             });
             try { global.localStorage.setItem(monthKey(y, m), JSON.stringify({ at: Date.now(), city: locSig(), days: store })); } catch (e) {}
+            /* v1.22: the Settings footer says when the times were last brought down from the network, so the
+               screen needs a real stamp rather than a guess. */
+            try { global.localStorage.setItem("apl.prayer.syncedAt", String(Date.now())); } catch (e) {}
             loadedMonths[mk] = true;
             lastError = "";
             syncedSig = "";
@@ -16832,7 +16835,49 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (i >= eff.length) return tabularMonths(j, count, w);
         return eff.slice(i, i + count);
     }
+    /* ---------- Umm al-Qura, from the platform itself (v1.22) ----------
+       The astronomy above is an estimate: it decides a month by the age of the new moon at sunset, and the
+       review caught it 12 days off one month. The television already carries the Umm al-Qura table inside
+       Intl, the same table Saudi Arabia announces from, so that is the source now. The estimate stays only
+       for a device whose Intl has no islamic-umalqura calendar, and a month the viewer corrected by hand
+       always wins over both. */
+    var uqFmt = null, uqTried = false;
+    function umalquraOk() {
+        if (uqTried) return !!uqFmt;
+        uqTried = true;
+        try {
+            uqFmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { timeZone: "UTC", year: "numeric", month: "numeric", day: "numeric" });
+            var probe = uqFmt.formatToParts(new Date(Date.UTC(2026, 11, 11)));
+            var seen = {}, i;
+            for (i = 0; i < probe.length; i++) seen[probe[i].type] = probe[i].value;
+            if (!seen.year || !seen.month || !seen.day) uqFmt = null;
+        } catch (e) { uqFmt = null; }
+        return !!uqFmt;
+    }
+    function hijriUmalqura(j) {
+        var g = ymd(j), o = {}, parts;
+        try { parts = uqFmt.formatToParts(new Date(Date.UTC(g.y, g.m - 1, g.d, 12, 0, 0))); } catch (e) { return null; }
+        for (var i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
+        var y = parseInt(o.year, 10), m = parseInt(o.month, 10), d = parseInt(o.day, 10);
+        if (!y || !m || !d) return null;
+        return { y: y, m: m, d: d, exact: true };
+    }
+    function hasFixes() {
+        var f = fixes();
+        for (var k in f) { if (Object.prototype.hasOwnProperty.call(f, k)) return true; }
+        return false;
+    }
+    /* what this build reads, for the Settings row and for the tests */
+    function calendarSource() {
+        if (hasFixes()) return "manual";
+        return umalquraOk() ? "umalqura" : "astronomy";
+    }
+
     function hijriOnDay(j) {
+        if (!hasFixes() && umalquraOk()) {
+            var uq = hijriUmalqura(j);
+            if (uq) return uq;
+        }
         var mo = monthsFrom(j, 1)[0], out = { y: mo.y, m: mo.m, d: j - mo.start + 1, exact: mo.exact };
         /* v8.9.108 (review 1): the month list is computed up to a horizon that moves with the day being asked, and
            near a new month the estimate can land a day earlier than the firm start. Asked about 2026-02-18 the
@@ -17100,6 +17145,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         hijriToday: hijriToday, hijriText: hijriText, gregorian: gregorian,
         /* v8.7.22: Hijri date of any Gregorian day (y, m, d), same offset and rules as hijriToday. prayer.js needs it to mark Ramadan Maghrib in the background schedule. */
         toHijri: function (y, m, d) { return hijriOnDay(jdn(y, m, d) + offset()); },
+        calendarSource: calendarSource,
         occasions: occasions, occasionsOn: occasionsOn, _eventKeys: function () { return EVENTS.map(function (e) { return e.key; }); },
         monthName: function (m) { return pick(HIJRI_MONTHS)[m - 1]; },
         /* v8.7.27 */
@@ -40409,7 +40455,7 @@ window.APL_DEVICES = [
         { key: "tasbih", ar: "السبحة", en: "Tasbih", icon: "beads", run: function () { openTasbih(); } },
         { key: "radio", ar: "الراديو", en: "Radio", icon: "radio", run: function () { if (APL.prayerPage) APL.prayerPage.openStations(); } },
         { key: "calc", ar: "الحسابات", en: "Calculators", icon: "calc", run: function () { openCalculators(); } },
-        { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.settings) APL.settings.open(); } }
+        { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); else if (APL.settings) APL.settings.open(); } }
     ];
 
     function openHadith() {
@@ -40877,5 +40923,432 @@ window.APL_DEVICES = [
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-home.js"]=1;
+/* === js/abrar-settings.js === */
+/* ============================================================
+   abrar-settings.js — «الإعدادات» for design system v1.20.
+
+   The grid (authored 1920x1080, scaled by --ab-s):
+
+     title      «الإعدادات» 40px at y=84, the saved chip on the left
+     sections   640x624 at x=80, y=168   six rows of 76px, 14px apart
+     details    1080x624 at x=760, y=168 rows of 96px: label / value / action
+     nav bar    1760x96 at y=924         the same nine items as Home
+
+   Rules this screen follows:
+     - the details panel has no title: the selected section names it (v1.19.1)
+     - every row is three columns: the label takes the room left, the value
+       column is a fixed 300px with its text on one left line, and the action
+       column is a fixed 156px, at least 16px from the value (v1.20.2)
+     - every on/off row is a switch plus its state word, never a bare word
+     - the time zone row only displays: it follows the chosen city (v1.21.3)
+     - one status chip for the screen («محفوظ تلقائيًا»); every change is
+       written the moment it is made, so there is no save button to press
+     - the footer is two 22px lines, and the version is read from the manifest
+       as one whole number
+   ============================================================ */
+(function (global) {
+    "use strict";
+
+    var APL = global.APL, sys = APL && APL.sys;
+    if (!APL || !sys) return;
+
+    var root = null, inner = null, listEl = null, panelEl = null, nav = null;
+    var tiles = [], openFlag = false, secIdx = 0, focusIndex = 0;
+    var SEC_COUNT = 6;
+
+    var GOLD = "#D4AF37";
+
+    function el(tag, cls, html) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (html !== undefined) e.innerHTML = html;
+        return e;
+    }
+    function L(ar, en) { return APL.lang === "ar" ? ar : en; }
+    function pref(k) { try { return sys.pref(k); } catch (e) { return undefined; } }
+    function setPref(k, v) { try { sys.setPref(k, v); } catch (e) {} }
+    function num(n) { return String(n); }
+    function p() { return APL.prayer; }
+    function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
+
+    /* ---------- values ---------- */
+    var TZ_NAME = {
+        "Asia/Riyadh": ["توقيت السعودية", "Saudi time"],
+        "Africa/Cairo": ["توقيت مصر", "Egypt time"],
+        "Asia/Dubai": ["توقيت الإمارات", "UAE time"],
+        "Asia/Kuwait": ["توقيت الكويت", "Kuwait time"],
+        "Asia/Qatar": ["توقيت قطر", "Qatar time"],
+        "Asia/Amman": ["توقيت الأردن", "Jordan time"],
+        "Asia/Beirut": ["توقيت لبنان", "Lebanon time"],
+        "Asia/Baghdad": ["توقيت العراق", "Iraq time"],
+        "Africa/Casablanca": ["توقيت المغرب", "Morocco time"],
+        "Africa/Tunis": ["توقيت تونس", "Tunisia time"],
+        "Africa/Algiers": ["توقيت الجزائر", "Algeria time"],
+        "Europe/London": ["توقيت لندن", "London time"],
+        "Europe/Paris": ["توقيت باريس", "Paris time"],
+        "Europe/Istanbul": ["توقيت تركيا", "Turkey time"],
+        "America/New_York": ["توقيت نيويورك", "New York time"]
+    };
+    function tzLabel() {
+        var tz = "";
+        try { tz = (p() && p().tz && p().tz()) || ""; } catch (e) { tz = ""; }
+        var n = TZ_NAME[tz];
+        var base = n ? (APL.lang === "ar" ? n[0] : n[1]) : (tz || L("غير مضبوط", "Not set"));
+        var off = tzOffset(tz);
+        return off ? base + " · " + off : base;
+    }
+    /* the offset the city's zone is on right now, written the way a clock reads it */
+    function tzOffset(tz) {
+        if (!tz) return "";
+        try {
+            var d = new Date();
+            var parts = {};
+            new Intl.DateTimeFormat("en-US", {
+                timeZone: tz, hour12: false, year: "numeric", month: "2-digit", day: "2-digit",
+                hour: "2-digit", minute: "2-digit"
+            }).formatToParts(d).forEach(function (x) { parts[x.type] = x.value; });
+            var asUTC = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour % 24, +parts.minute);
+            var diff = Math.round((asUTC - d.getTime()) / 60000);
+            var sign = diff < 0 ? "-" : "+";
+            var a = Math.abs(diff);
+            return "UTC" + sign + Math.floor(a / 60) + (a % 60 ? ":" + ("0" + (a % 60)).slice(-2) : "");
+        } catch (e) { return ""; }
+    }
+    function methodName() {
+        var id = null;
+        try { id = (p() && p().methodId) ? p().methodId() : null; } catch (e) { id = null; }
+        var list = global.APL_METHODS || [];
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].id === id) return APL.lang === "ar" ? list[i].ar : list[i].en;
+        }
+        return L("غير مضبوط", "Not set");
+    }
+    var METHOD_CYCLE = ["auto", 4, 5, 3, 2, 1, 8, 13];
+    function methodNext() {
+        var v = pref("prayerMethod");
+        var cur = (v === undefined || v === null || v === "auto") ? "auto" : parseInt(v, 10);
+        var i = METHOD_CYCLE.indexOf(cur);
+        var next = METHOD_CYCLE[(i + 1 + METHOD_CYCLE.length) % METHOD_CYCLE.length];
+        setPref("prayerMethod", next === "auto" ? "auto" : String(next));
+        reloadTimes();
+    }
+    function reloadTimes() {
+        try { if (p() && p().reload) p().reload(); } catch (e) {}
+    }
+    function school() { return parseInt(pref("prayerSchool"), 10) === 1; }
+    var HL = [["تلقائي", "Automatic"], ["منتصف الليل", "Middle of the night"], ["سُبع الليل", "One seventh"], ["حسب الزاوية", "Angle based"]];
+    function hlIdx() { var n = parseInt(pref("prayerHighLat"), 10); return (n >= 1 && n <= 3) ? n : 0; }
+    function langLabel() {
+        var v = pref("language");
+        if (v === "ar") return "العربية";
+        if (v === "en") return "English";
+        if (v === "fr") return "Français";
+        return APL.lang === "ar" ? "العربية (تلقائي)" : "Automatic";
+    }
+    var LANG_CYCLE = ["ar", "en", "fr", "auto"];
+    function langNext() {
+        var v = pref("language") || "auto";
+        var i = LANG_CYCLE.indexOf(v);
+        var next = LANG_CYCLE[(i + 1 + LANG_CYCLE.length) % LANG_CYCLE.length];
+        setPref("language", next);
+        /* i18n.js fixes the language at start-up, so the screen restarts like the launcher does */
+        global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
+    }
+    var SIZES = ["100", "125", "150"];
+    function fontPct() {
+        var v = String(pref("fontScale") || (pref("bigText") ? "125" : "100"));
+        return SIZES.indexOf(v) >= 0 ? v : "100";
+    }
+    function fontNext() {
+        var v = SIZES[(SIZES.indexOf(fontPct()) + 1) % SIZES.length];
+        setPref("fontScale", v);
+        setPref("bigText", v !== "100");
+    }
+    var VOLS = [30, 50, 70, 100];
+    function volPct() {
+        var v = parseFloat(pref("prayerAlertVolume"));
+        if (isNaN(v)) v = 0.7;
+        return Math.round(v * 100);
+    }
+    function volNext() {
+        var i = VOLS.indexOf(volPct());
+        setPref("prayerAlertVolume", String(VOLS[(i + 1) % VOLS.length] / 100));
+    }
+    function stamp() {
+        var at = 0;
+        try { at = parseInt(global.localStorage.getItem("apl.prayer.syncedAt"), 10) || 0; } catch (e) { at = 0; }
+        if (!at) return L("آخر تحديث للموقع: لم يُحدَّث بعد", "Site update: not yet");
+        var d = new Date(at);
+        var hh = d.getHours(), mm = d.getMinutes();
+        var h12 = hh % 12; if (!h12) h12 = 12;
+        var t = num(h12) + ":" + ("0" + mm).slice(-2) + (hh < 12 ? L(" ص", " AM") : L(" م", " PM"));
+        var today = new Date();
+        var sameDay = d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
+        return L("آخر تحديث للموقع: ", "Site update: ") + (sameDay ? L("اليوم ", "today ") : (num(d.getDate()) + "/" + num(d.getMonth() + 1) + " ")) + t;
+    }
+    function version() {
+        try { return String((global.APL_BUILD && global.APL_BUILD.version) || "0.1.0"); } catch (e) { return "0.1.0"; }
+    }
+
+    /* ---------- the six sections ---------- */
+    function rowsCity() {
+        return [
+            {
+                label: L("المدينة", "City"), value: function () { return (p() && p().cityName) ? p().cityName() : ""; },
+                action: L("تغيير", "Change"), run: function () {
+                    try { if (APL.prayerPage && APL.prayerPage.openCity) APL.prayerPage.openCity(); } catch (e) {}
+                }
+            },
+            { label: L("المنطقة الزمنية", "Time zone"), value: tzLabel },
+            {
+                label: L("تحديد الموقع تلقائيًا", "Set location automatically"),
+                value: function () { return pref("prayerAuto") === true ? L("مفعّل", "On") : L("مطفأ", "Off"); },
+                sw: { on: function () { return pref("prayerAuto") === true; }, set: function (v) { setPref("prayerAuto", v); if (v && APL.autoLocation && APL.autoLocation.detect) { try { APL.autoLocation.detect(); } catch (e) {} } } }
+            }
+        ];
+    }
+    function rowsMethod() {
+        return [
+            { label: L("طريقة الحساب", "Calculation method"), value: methodName, action: L("تغيير", "Change"), run: methodNext },
+            {
+                label: L("مذهب العصر", "Asr school"),
+                value: function () { return school() ? L("الحنفي", "Hanafi") : L("الشافعي", "Shafi'i"); },
+                action: L("تغيير", "Change"), run: function () { setPref("prayerSchool", school() ? "0" : "1"); reloadTimes(); }
+            },
+            {
+                label: L("قاعدة العروض العالية", "High-latitude rule"),
+                value: function () { var h = HL[hlIdx()]; return APL.lang === "ar" ? h[0] : h[1]; },
+                action: L("تغيير", "Change"), run: function () { setPref("prayerHighLat", String((hlIdx() + 1) % 4)); reloadTimes(); }
+            }
+        ];
+    }
+    function rowsLang() {
+        return [
+            { label: L("لغة الواجهة", "Interface language"), value: langLabel, action: L("تغيير", "Change"), run: langNext }
+        ];
+    }
+    function rowsFont() {
+        return [
+            { label: L("حجم خط الواجهة", "Interface text size"), value: function () { return fontPct() + "%"; }, action: L("تغيير", "Change"), run: fontNext }
+        ];
+    }
+    function rowsSound() {
+        return [
+            {
+                label: L("تنبيه الأذان", "Adhan alert"),
+                value: function () { return pref("prayerAlerts") !== false ? L("مفعّل", "On") : L("مطفأ", "Off"); },
+                sw: { on: function () { return pref("prayerAlerts") !== false; }, set: function (v) { setPref("prayerAlerts", v); } }
+            },
+            { label: L("مستوى صوت التنبيه", "Alert volume"), value: function () { return volPct() + "%"; }, action: L("تغيير", "Change"), run: volNext },
+            {
+                label: L("أصوات التنقل", "Navigation sounds"),
+                value: function () { return pref("uiSounds") !== false ? L("مفعّل", "On") : L("مطفأ", "Off"); },
+                sw: { on: function () { return pref("uiSounds") !== false; }, set: function (v) { setPref("uiSounds", v); } }
+            },
+            {
+                label: L("عدم الإزعاج", "Do not disturb"),
+                value: function () { return pref("dnd") === true ? L("مفعّل", "On") : L("مطفأ", "Off"); },
+                sw: { on: function () { return pref("dnd") === true; }, set: function (v) { setPref("dnd", v); } }
+            }
+        ];
+    }
+    function rowsLook() {
+        return [
+            {
+                label: L("نظام 24 ساعة", "24-hour clock"),
+                value: function () { return pref("clockFormat") === "24" ? L("مفعّل", "On") : L("مطفأ", "Off"); },
+                sw: { on: function () { return pref("clockFormat") === "24"; }, set: function (v) { setPref("clockFormat", v ? "24" : "12"); } }
+            },
+            {
+                label: L("تقليل الحركة", "Reduce motion"),
+                value: function () { return pref("reduceMotion") === true ? L("مفعّل", "On") : L("مطفأ", "Off"); },
+                sw: { on: function () { return pref("reduceMotion") === true; }, set: function (v) { setPref("reduceMotion", v); } }
+            },
+            {
+                label: L("تعتيم ليلي", "Night dimming"),
+                value: function () { return pref("nightDim") !== false ? L("مفعّل", "On") : L("مطفأ", "Off"); },
+                sw: { on: function () { return pref("nightDim") !== false; }, set: function (v) { setPref("nightDim", v); } }
+            }
+        ];
+    }
+
+    var SECTIONS = [
+        { ar: "المدينة والموقع", en: "City and location", rows: rowsCity },
+        { ar: "طريقة حساب المواقيت", en: "Prayer time method", rows: rowsMethod },
+        { ar: "اللغة", en: "Language", rows: rowsLang },
+        { ar: "حجم خط الواجهة", en: "Interface text size", rows: rowsFont },
+        { ar: "الصوت والتنبيهات", en: "Sound and alerts", rows: rowsSound },
+        { ar: "المظهر", en: "Appearance", rows: rowsLook }
+    ];
+
+    /* ---------- drawing ---------- */
+    var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
+
+    function switchEl(on, set) {
+        var s = el("span", "abset__sw" + (on ? " is-on" : ""));
+        s.appendChild(el("i", ""));
+        s.setAttribute("role", "switch");
+        s.setAttribute("aria-checked", on ? "true" : "false");
+        return s;
+    }
+
+    function buildList() {
+        listEl.innerHTML = "";
+        SECTIONS.forEach(function (sec, i) {
+            var row = el("div", "abset__sec" + (i === secIdx ? " is-sel" : ""));
+            row.appendChild(el("span", "abset__secn", L(sec.ar, sec.en)));
+            row.appendChild(el("span", "abset__chev", CHEV));
+            var run = function () { secIdx = i; focusIndex = i; render(i); };
+            row.addEventListener("click", run);
+            reg(row, run);
+            listEl.appendChild(row);
+        });
+    }
+
+    function buildPanel() {
+        panelEl.innerHTML = "";
+        var rows = SECTIONS[secIdx].rows();
+        rows.forEach(function (r) {
+            var row = el("div", "abset__row");
+            row.appendChild(el("span", "abset__lbl", r.label));
+            row.appendChild(el("span", "abset__val", String(r.value())));
+            var act = el("span", "abset__act");
+            if (r.sw) {
+                var on = !!r.sw.on();
+                var sw = switchEl(on, r.sw.set);
+                act.appendChild(sw);
+                var run = function () {
+                    var now = !r.sw.on();
+                    r.sw.set(now);
+                    render(null, focusIndex);
+                };
+                sw.addEventListener("click", run);
+                reg(row, run);
+            } else if (r.action) {
+                act.appendChild(el("span", "abset__btn", r.action));
+                var run2 = function () { r.run(); render(null, focusIndex); };
+                act.appendChild(el("span", ""));
+                row.addEventListener("click", run2);
+                reg(row, run2);
+            }
+            row.appendChild(act);
+            panelEl.appendChild(row);
+        });
+
+        var foot = el("div", "abset__foot");
+        foot.appendChild(el("div", "abset__f1", stamp()));
+        foot.appendChild(el("div", "abset__f2", L("أبرار · إصدار ", "Abrar · version ") + version()));
+        panelEl.appendChild(foot);
+    }
+
+    var NAV = null;
+    function navItems() {
+        if (NAV) return NAV;
+        NAV = [
+            { ar: "الرئيسية", en: "Home", run: function () { close(); } },
+            { ar: "الصلاة", en: "Prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
+            { ar: "المصحف", en: "Mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
+            { ar: "الحديث", en: "Hadith", run: function () { if (APL.hadithPage && APL.hadithPage.open) APL.hadithPage.open(); } },
+            { ar: "الأذكار", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
+            { ar: "السبحة", en: "Tasbih", run: function () { if (APL.tasbih) APL.tasbih.open(); } },
+            { ar: "الراديو", en: "Radio", run: function () { if (APL.prayerPage) APL.prayerPage.openStations(); } },
+            { ar: "الحسابات", en: "Calculators", run: function () { if (APL.calculators && APL.calculators.open) APL.calculators.open(); } },
+            { ar: "الإعدادات", en: "Settings", run: function () {} }
+        ];
+        return NAV;
+    }
+    function buildNavBar() {
+        var bar = el("div", "ah-nav abset__nav");
+        navItems().forEach(function (it, i) {
+            var item = el("div", "ah-nav__item" + (i === 8 ? " is-current" : ""));
+            item.appendChild(el("span", "abset__navt", L(it.ar, it.en)));
+            item.setAttribute("role", "button");
+            item.addEventListener("click", it.run);
+            reg(item, it.run);
+            bar.appendChild(item);
+        });
+        inner.appendChild(bar);
+    }
+
+    function build() {
+        root = el("section", "ab-screen abset");
+        root.setAttribute("role", "main");
+        inner = el("div", "ab-screen__inner abset__inner");
+
+        var head = el("div", "abset__head");
+        head.appendChild(el("h1", "abset__title", L("الإعدادات", "Settings")));
+        head.appendChild(el("span", "abset__chip", L("محفوظ تلقائيًا", "Saved automatically")));
+        inner.appendChild(head);
+
+        listEl = el("div", "abset__list");
+        panelEl = el("div", "abset__panel");
+        inner.appendChild(listEl);
+        inner.appendChild(panelEl);
+        buildNavBar();
+
+        root.appendChild(inner);
+        document.body.appendChild(root);
+
+        nav = new APL.Nav({
+            rows: true,
+            onFocus: function (i) {
+                focusIndex = i;
+                if (i < SEC_COUNT && i !== secIdx) { secIdx = i; render(i); }
+            },
+            onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
+            onBack: function () { close(); }
+        });
+        global.addEventListener("resize", fit);
+    }
+
+    function fit() {
+        if (!root) return;
+        var w = global.innerWidth || 1920;
+        root.style.setProperty("--ab-s", String(Math.round((w / 1920) * 10000) / 10000));
+    }
+
+    function render(keepIdx, forceIdx) {
+        if (!inner) return;
+        var keep = (forceIdx !== undefined && forceIdx !== null) ? forceIdx : ((nav && nav.index >= 0) ? nav.index : focusIndex);
+        if (keepIdx !== undefined && keepIdx !== null) keep = keepIdx;
+        tiles = [];
+        buildList();
+        buildPanel();
+        /* the nav bar is rebuilt with the tiles: it is not part of the section list */
+        var bar = inner.querySelector(".abset__nav");
+        if (bar) bar.parentNode.removeChild(bar);
+        buildNavBar();
+        nav.setTiles(tiles.map(function (t) { return t.el; }), true);
+        nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
+    }
+
+    function open(sec) {
+        if (!root) build();
+        openFlag = true;
+        secIdx = (typeof sec === "number" && sec >= 0 && sec < SEC_COUNT) ? sec : 0;
+        focusIndex = secIdx;
+        render(secIdx, secIdx);
+        fit();
+        root.classList.add("is-open");
+        document.body.classList.add("has-abrar-home");
+        APL.pushNav(nav);
+    }
+
+    function close() {
+        if (!openFlag) return;
+        openFlag = false;
+        root.classList.remove("is-open");
+        document.body.classList.remove("has-abrar-home");
+        APL.popNav(nav);
+    }
+
+    APL.abrarSettings = {
+        open: open,
+        close: close,
+        isOpen: function () { return openFlag; }
+    };
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-settings.js"]=1;
 /* bundle end: boot.js checks this ran (cgn-18) */
 window.APL_BUNDLE_END = true;

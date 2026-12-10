@@ -1,0 +1,119 @@
+/* ============================================================
+   abrar-settings.css — «الإعدادات» on the v1.20 grid.
+
+   title    40px at y=60 (no descriptive line under it)
+   sections 640x624 at the right, six rows of 76px with 14px between them
+   details  1080x624 on the left, rows of 96px: label / 300px value / 156px action
+   footer   two 22px lines inside the details panel
+   nav      the same 1760x96 bar as Home, at y=924
+   ============================================================ */
+
+.abset__inner { direction: rtl; }
+
+.abset__head {
+    position: absolute; top: 56px; right: 80px; width: 1760px; height: 88px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-sizing: border-box;
+}
+.abset__title {
+    margin: 0; font-size: 40px; font-weight: 700; line-height: 1.1; color: #FFFFFF;
+    font-family: "Plex Arabic", "APL Tajawal", sans-serif;
+}
+.abset__chip {
+    font-size: 22px; font-weight: 600; color: #9BEFC0;
+    background: rgba(61, 220, 132, .14);
+    border: 1.5px solid rgba(61, 220, 132, .45);
+    border-radius: 999px; padding: 8px 20px;
+}
+
+/* ---------- the section list ---------- */
+.abset__list {
+    position: absolute; top: 168px; right: 80px; width: 640px; height: 624px;
+    display: flex; flex-direction: column; gap: 14px; box-sizing: border-box;
+}
+.abset__sec {
+    height: 76px; flex: none; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 26px; border-radius: 18px;
+    background: rgba(255, 255, 255, .055);
+    border: 1.5px solid rgba(255, 255, 255, .12);
+}
+.abset__secn { font-size: 28px; font-weight: 600; color: #FFFFFF; }
+.abset__chev { width: 30px; height: 30px; color: #C7CDD8; display: flex; }
+.abset__chev svg { width: 30px; height: 30px; }
+.abset__sec.is-sel {
+    background: rgba(212, 175, 55, .16);
+    border: 2px solid rgba(212, 175, 55, .55);
+}
+.abset__sec.is-sel .abset__secn { color: #F2D67C; }
+.abset__sec.is-sel .abset__chev { color: #F2D67C; }
+.abset__sec.is-focused, .abset__sec:focus {
+    outline: 4px solid #FFD95E; outline-offset: 4px;
+}
+
+/* ---------- the details panel ---------- */
+.abset__panel {
+    position: absolute; top: 168px; right: 760px; width: 1080px; height: 624px;
+    box-sizing: border-box; padding: 6px 30px 10px;
+    display: flex; flex-direction: column;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, .055);
+    border: 2px solid rgba(255, 255, 255, .14);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+}
+.abset__row {
+    height: 96px; flex: none; box-sizing: border-box;
+    display: flex; align-items: center; gap: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+.abset__row:last-of-type { border-bottom: 0; }
+.abset__row.is-focused, .abset__row:focus {
+    outline: 4px solid #FFD95E; outline-offset: -4px; border-radius: 14px;
+}
+.abset__lbl { flex: 1 1 auto; min-width: 0; font-size: 28px; font-weight: 600; color: #FFFFFF; }
+.abset__val {
+    flex: none; width: 300px; text-align: left;
+    font-size: 28px; font-weight: 500; color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+}
+.abset__act {
+    flex: none; width: 156px;
+    display: flex; align-items: center; justify-content: flex-end;
+}
+.abset__btn {
+    font-size: 24px; font-weight: 600; color: #F2D67C;
+    border: 1.5px solid rgba(212, 175, 55, .60);
+    border-radius: 12px; padding: 10px 22px;
+    background: rgba(212, 175, 55, .10);
+    white-space: nowrap;
+}
+
+/* ---------- the switch ---------- */
+.abset__sw {
+    position: relative; display: block; width: 96px; height: 48px; box-sizing: border-box;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, .10);
+    border: 1.5px solid rgba(255, 255, 255, .22);
+}
+.abset__sw i {
+    position: absolute; top: 5px; right: 5px;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: #9AA3B2;
+    transition: right 160ms ease, background 160ms ease;
+}
+.abset__sw.is-on {
+    background: #D4AF37;
+    border-color: #D4AF37;
+}
+.abset__sw.is-on i { right: auto; left: 5px; background: #FFFFFF; }
+
+/* ---------- the footer ---------- */
+.abset__foot {
+    margin-top: auto; padding: 14px 2px 6px;
+}
+.abset__f1, .abset__f2 { font-size: 22px; font-weight: 500; line-height: 1.5; color: #C7CDD8; }
+
+/* ---------- the nav bar ---------- */
+.abset__nav { top: 924px; }
+.abset__navt { font-size: 24px; font-weight: 600; color: #FFFFFF; }
+.abset__nav .ah-nav__item.is-current .abset__navt { color: #1A1405; }
