@@ -94,3 +94,7 @@
 .pp2-row__name { width: 150px; font-size: 30px; font-weight: 600; color: #FFFFFF; }
 .pp2-row__time { flex: 1; font-size: 38px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; }
 .pp2-occ { font-size: 24px; color: #C7CDD8; padding: 0 4px; }
+.pp2__links { display: flex; gap: 20px; }
+.pp2-link { flex: 1 1 0; box-sizing: border-box; height: 96px; padding: 0 28px; display: flex; align-items: center;
+            justify-content: space-between; font-size: 28px; font-weight: 600; color: #FFFFFF; }
+.pp2-link__arrow { color: #F2D67C; font-size: 34px; line-height: 1; }

@@ -3799,6 +3799,5 @@ window.APL_LANG_FR = {
  "Adhan alert on": "Alerte de l'adhan activée",
  "Adhan alert off": "Alerte de l'adhan désactivée",
  "Iqama alert": "Alerte de l'iqama",
- "OK on the next prayer: times and iqama": "OK sur la prochaine prière : horaires et iqama",
  "Prayer and listening tools": "Outils de prière et d'écoute",
 };

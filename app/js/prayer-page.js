@@ -1815,7 +1815,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         card.appendChild(mid);
         var foot = el("div", "pp2-next__foot");
         foot.appendChild(el("div", "pp2-next__cap", L("متبقي على الأذان", "Time to the adhan")));
-        foot.appendChild(el("div", "pp2-next__count", n ? p().left(n.ms) : ""));
+        foot.appendChild(el("div", "pp2-next__count ab-num", n ? pp2Clock(n.ms) : ""));
         card.appendChild(foot);
         var run = function () { mainReturn = focusIndex; openAdjust(); };
         card.addEventListener("click", run);
@@ -1830,6 +1830,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return b;
     }
 
+    function pp2Clock(ms) {
+        var t = Math.max(0, Math.floor(ms / 1000));
+        function two(v) { return (v < 10 ? "0" : "") + v; }
+        return two(Math.floor(t / 3600)) + ":" + two(Math.floor((t % 3600) / 60)) + ":" + two(t % 60);
+    }
+    /* every number on this page is Latin, the Hijri date too */
+    function pp2Latin(x) {
+        return String(x == null ? "" : x).replace(/[\u0660-\u0669]/g, function (ch) { return String(ch.charCodeAt(0) - 0x0660); });
+    }
     function pp2Hhmm(t) {
         var m = /^(\d{1,2}):(\d{2})/.exec(String(t || ""));
         return m ? (Number(m[1]) < 10 ? "0" : "") + Number(m[1]) + ":" + m[2] : (t || "--:--");
@@ -1850,10 +1859,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         head.appendChild(el("span", "pp2-times__city", p().cityName() || ""));
         card.appendChild(head);
         var d = pp2Day(), nx = d.nx, list = [];
-        try {
-            var dt = d.day ? (p().dayTimes(d.day) || {}) : {};
-            d.up.forEach(function (u) { if (!d.day || u.dayIso === d.day) list.push({ key: u.key, name: p().nameOf(u.key), time: dt[u.key] || "", at: u.at }); });
-        } catch (e) { list = p().list(); }
+        try { list = p().list(d.day); } catch (e) { list = p().list(); }
         list.forEach(function (t) {
             var isNext = !!(nx && nx.at && t.at && nx.at.getTime() === t.at.getTime());
             var row = el("div", "pp2-row" + (isNext ? " is-next" : ""));
@@ -1874,7 +1880,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function buildMain() {
         bodyEl.innerHTML = ""; tiles = [];
         titleEl.textContent = L("الصلاة", "Prayer");
-        subEl.textContent = (p().hijri() ? p().hijri() + " \u00b7 " : "") + p().cityName();
+        subEl.textContent = pp2Latin((p().hijri() ? p().hijri() + " \u00b7 " : "") + p().cityName());
         var grid = el("div", "pp2");
         var right = el("div", "pp2__right");
         right.appendChild(pp2Next());
@@ -1889,6 +1895,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         right.appendChild(btns);
         var nl = nightText();
         if (nl) right.appendChild(el("div", "pp2-note" + (nl.on ? " is-on" : ""), nl.text));
+        var links = el("div", "pp2__links");
+        var toolsCard = el("div", "ab-card pp2-link", '<span>' + L("\u0623\u062f\u0648\u0627\u062a \u0627\u0644\u0635\u0644\u0627\u0629 \u0648\u0627\u0644\u0627\u0633\u062a\u0645\u0627\u0639", "Prayer and listening tools") + '</span><span class="pp2-link__arrow">\u2039</span>');
+        var toolsRun = function () { mainReturn = focusIndex; mode = "tools"; focusIndex = 0; render(); };
+        toolsCard.addEventListener("click", toolsRun);
+        tiles.push({ el: toolsCard, run: toolsRun });
+        links.appendChild(toolsCard);
+        var setCard = el("div", "ab-card pp2-link", '<span>' + L("\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a", "Settings") + '</span><span class="pp2-link__arrow">\u2039</span>');
+        var setRun = function () { if (APL.settings) APL.settings.open(); };
+        setCard.addEventListener("click", setRun);
+        tiles.push({ el: setCard, run: setRun });
+        links.appendChild(setCard);
+        right.appendChild(links);
         try {
             var occ = APL.islamic && APL.islamic.occasions ? APL.islamic.occasions() : null;
             if (occ && occ.length) {
@@ -1900,8 +1918,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         left.appendChild(pp2Times());
         grid.appendChild(right); grid.appendChild(left);
         bodyEl.appendChild(grid);
-        mainHint = L("OK على الصلاة القادمة: تعديل المواعيد والإقامة", "OK on the next prayer: times and iqama");
-        hintEl.textContent = mainHint;
+        mainHint = "";
+        hintEl.textContent = "";
     }
 
     function buildTools() {
@@ -2907,7 +2925,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         else if (mode === "hekam-random") buildHekamRandom();
         else { nightRow = null; buildMain(); }
         if (netEl) {
-            var nl = (mode === "main" && APL.dataUsage && APL.dataUsage.weekLine) ? APL.dataUsage.weekLine() : "";
+            var nl = (mode === "tools" && APL.dataUsage && APL.dataUsage.weekLine) ? APL.dataUsage.weekLine() : "";
             var nr = (mode === "main" && nightRow) ? nightRow.text : "";
             netL.textContent = nl; netR.textContent = nr;
             netR.className = "aplpage__netr" + (nightRow && nightRow.on ? " is-on" : "");
