@@ -42699,11 +42699,36 @@ window.APL_DEVICES = [
         return out;
     }
 
+    /* The size ladder: 28px alone is not a guarantee of reading from three metres. The only
+       honest test is the owner sitting where he sits and saying which line he can still read,
+       so the screen shows the same sentence at five sizes and numbers them. */
+    function ladder() {
+        var d = global.document, box2 = d.createElement("div");
+        box2.style.cssText = "margin-top:18px;border-top:1px solid rgba(255,255,255,.18);padding-top:14px";
+        var sizes = [28, 32, 36, 40, 44], i, line, num, txt;
+        var sample = "أذان الفجر 5:27 ص · مضى 75% من الوقت · سورة إبراهيم: 7";
+        for (i = 0; i < sizes.length; i++) {
+            line = d.createElement("div");
+            line.style.cssText = "display:flex;align-items:baseline;gap:22px;padding:3px 0";
+            num = d.createElement("span");
+            num.textContent = sizes[i] + "px";
+            num.style.cssText = "color:#9AA3B2;font-size:22px;font-family:monospace;width:70px;flex:none";
+            txt = d.createElement("span");
+            txt.textContent = sample;
+            txt.style.cssText = "color:#FFFFFF;font-size:" + sizes[i] + "px;direction:rtl;font-family:'Plex Arabic',Tahoma,sans-serif";
+            line.appendChild(num);
+            line.appendChild(txt);
+            box2.appendChild(line);
+        }
+        return box2;
+    }
+
     function refresh() {
         if (!body) return;
         while (body.firstChild) body.removeChild(body.firstChild);
         var rows = read(), i;
         for (i = 0; i < rows.length; i++) body.appendChild(row(rows[i][0], rows[i][1], rows[i][2]));
+        body.appendChild(ladder());
     }
 
     function show() {

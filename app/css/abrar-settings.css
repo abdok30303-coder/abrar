@@ -41,12 +41,20 @@
 .abset__secn { font-size: 28px; font-weight: 600; color: #FFFFFF; }
 .abset__chev { width: 30px; height: 30px; color: #C7CDD8; display: flex; }
 .abset__chev svg { width: 30px; height: 30px; }
+/* the section that is open is a state: white surface, white edge. It turns gold only while
+   the cursor is on it, so one element never shows two golds and the cursor stays unique. */
 .abset__sec.is-sel {
-    background: rgba(212, 175, 55, .16);
-    border: 2px solid rgba(212, 175, 55, .55);
+    background: rgba(255, 255, 255, .12);
+    border: 2px solid rgba(255, 255, 255, .18);
 }
 .abset__sec.is-sel .abset__secn { color: #FFFFFF; }
-.abset__sec.is-sel .abset__chev { color: #F2D67C; }
+.abset__sec.is-sel .abset__chev { color: #FFFFFF; }
+.abset__sec.is-sel.is-focused, .abset__sec.is-sel:focus {
+    background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%);
+    border-color: transparent;
+}
+.abset__sec.is-sel.is-focused .abset__secn, .abset__sec.is-sel:focus .abset__secn,
+.abset__sec.is-sel.is-focused .abset__chev, .abset__sec.is-sel:focus .abset__chev { color: #1A1405; }
 .abset__sec.is-focused, .abset__sec:focus {
     outline: 4px solid #F5C842; outline-offset: 3px;
 }

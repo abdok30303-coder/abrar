@@ -75,7 +75,8 @@
 .pp2-next { box-sizing: border-box; padding: 30px 36px 26px; height: 620px; display: flex; flex-direction: column; gap: 12px; }
 .pp2-next__mid { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
 .pp2-next__name { font-size: 48px; font-weight: 700; color: #FFFFFF; }
-.pp2-next__time { display: flex; align-items: baseline; gap: 10px; color: #F5C842; font-variant-numeric: tabular-nums; }
+/* gold is a cursor, a nav pill, one primary action or an ayah mark - never a functional time */
+.pp2-next__time { display: flex; align-items: baseline; gap: 10px; color: #FFFFFF; font-variant-numeric: tabular-nums; }
 .pp2-next__num { font-size: 160px; font-weight: 700; line-height: 1; }
 .pp2-next__suf { font-size: 56px; font-weight: 600; line-height: 1; color: #C7CDD8; }
 .pp2-next__sub { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 28px; order: -1; }
@@ -270,3 +271,13 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 
 /* the launcher pages' own subtitle line (date · city) — 19px in custom.css, 28px here */
 .aplpage__sub { font-size: 28px !important; line-height: 1.35 !important; }
+
+/* ---------- the launcher's lime green is not Abrar's ----------
+   The mushaf's own menu buttons and emblem were still painted with --mq-green (#A6E22E), the
+   launcher's colour, and it read as a second identity next to the gold. The cream paper keeps
+   its warm text colours; everything drawn on Abrar's glass is white. */
+.mq__emblem, .mq__emblem svg, .mq__emblem path { color: #FFFFFF !important; fill: #FFFFFF !important; }
+.mq .mq__focus.mq__button, .mq .mq__menu, .mq .mq__menus .mq__focus {
+    color: #FFFFFF !important; border-color: rgba(255, 255, 255, .16) !important;
+}
+.mq .mq__focus.mq__button svg, .mq .mq__menu svg { color: #FFFFFF !important; fill: currentColor !important; }
