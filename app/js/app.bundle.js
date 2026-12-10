@@ -15225,6 +15225,170 @@ window.APL_CATALOG = [
 })(typeof window !== "undefined" ? window : this);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/prayer-state.js"]=1;
+/* === js/city-clock.js === */
+/* ============================================================
+   city-clock.js — the wall clock of the chosen city, not of the TV.
+
+   The prayer times belong to the city (Africa/Cairo, Asia/Riyadh, ...). A TV
+   set to another zone used to show its own clock next to the city's times, so
+   "00:39" sat beside a Fajr at "05:09" and the countdown looked an hour off.
+   This module answers one question: what does the clock in the city read right
+   now, and at any given instant.
+
+   It reads the zone offset with Intl (Chromium 85 has it, Node has it), and
+   falls back to the device offset when Intl cannot answer, so nothing breaks
+   on a TV without the time-zone table.
+   ============================================================ */
+(function (global) {
+    "use strict";
+    var APL = global.APL = global.APL || {};
+
+    var AR_DIGITS = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669";
+
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+    /* 05:09 -> ٠٥:٠٩ ; the clock itself stays Latin, dates and counters can use this */
+    function arabicDigits(s) {
+        return String(s).replace(/[0-9]/g, function (d) { return AR_DIGITS.charAt(+d); });
+    }
+
+    /* the zone's offset from UTC at that instant, in ms (Cairo in December = +2h) */
+    function offset(zone, when) {
+        var d = (when instanceof global.Date) ? when : new global.Date(when === undefined ? Date.now() : when);
+        try {
+            if (global.Intl && global.Intl.DateTimeFormat) {
+                var fmt = new global.Intl.DateTimeFormat("en-US", {
+                    timeZone: zone || "UTC", hour12: false,
+                    year: "numeric", month: "2-digit", day: "2-digit",
+                    hour: "2-digit", minute: "2-digit", second: "2-digit"
+                });
+                var parts = fmt.formatToParts ? fmt.formatToParts(d) : null, o = {}, i;
+                if (parts) {
+                    for (i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
+                } else {
+                    var m = /(\d+)\/(\d+)\/(\d+),?\s+(\d+):(\d+):(\d+)/.exec(fmt.format(d));
+                    if (!m) return -d.getTimezoneOffset() * 60000;
+                    o = { month: m[1], day: m[2], year: m[3], hour: m[4], minute: m[5], second: m[6] };
+                }
+                var asUTC = global.Date.UTC(+o.year, +o.month - 1, +o.day, (+o.hour) % 24, +o.minute, +o.second);
+                if (isNaN(asUTC)) return -d.getTimezoneOffset() * 60000;
+                return asUTC - d.getTime();
+            }
+        } catch (e) { /* no zone table: use the device */ }
+        return -d.getTimezoneOffset() * 60000;
+    }
+
+    /* the fields of the city's clock at that instant */
+    function parts(zone, when) {
+        var d = (when instanceof global.Date) ? when : new global.Date(when === undefined ? Date.now() : when);
+        var wall = new global.Date(d.getTime() + offset(zone, d));
+        return {
+            y: wall.getUTCFullYear(), mo: wall.getUTCMonth() + 1, d: wall.getUTCDate(),
+            h: wall.getUTCHours(), mi: wall.getUTCMinutes(), s: wall.getUTCSeconds(),
+            dow: wall.getUTCDay()
+        };
+    }
+
+    function hhmm(zone, when) { var p = parts(zone, when); return pad(p.h) + ":" + pad(p.mi); }
+
+    /* the instant at which the city's clock reads y-mo-d h:mi (used by the tests, and by any
+       caller that has a city wall-clock time and needs the real moment) */
+    function instant(zone, y, mo, d, h, mi) {
+        var probe = global.Date.UTC(y, mo - 1, d, h || 0, mi || 0, 0);
+        var off = offset(zone, new global.Date(probe));
+        var at = probe - off;
+        var off2 = offset(zone, new global.Date(at));
+        if (off2 !== off) at = probe - off2;   /* one more step across a DST edge */
+        return at;
+    }
+
+    APL.cityClock = {
+        offset: offset, parts: parts, hhmm: hhmm, instant: instant,
+        arabicDigits: arabicDigits, pad: pad
+    };
+})(typeof window !== "undefined" ? window : globalThis);
+if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typeof window !== "undefined" ? window : globalThis).APL; }
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/city-clock.js"]=1;
+/* === js/daily-ayah.js === */
+/* ============================================================
+   daily-ayah.js — «آية اليوم» for the Home screen.
+
+   The Home screen carries one verse with its reference, and the text comes
+   from the same Quran data the Mushaf draws (app/data/ayah-daily.json, made by
+   tools/make-daily-ayah.py from app/data/quran). No free-form wisdom text and
+   no unverified quote reaches the screen: the only content here is a verse and
+   "سورة <name>: <ayah>".
+
+   The pick is the day number, so every TV shows the same verse on the same day
+   and it changes at midnight without a timer of its own.
+   ============================================================ */
+(function (global) {
+    "use strict";
+    var APL = global.APL = global.APL || {};
+
+    var list = null, loading = false, waiting = [];
+
+    function path() {
+        try { return global.APL_ASSET ? global.APL_ASSET("data/ayah-daily.json") : "data/ayah-daily.json"; }
+        catch (e) { return "data/ayah-daily.json"; }
+    }
+
+    function fire() {
+        var cbs = waiting;
+        waiting = [];
+        cbs.forEach(function (f) { try { f(list); } catch (e) {} });
+    }
+
+    function load(cb) {
+        if (list && list.length) { if (cb) { try { cb(list); } catch (e) {} } return; }
+        if (cb) waiting.push(cb);
+        if (loading) return;
+        loading = true;
+        try {
+            var x = new global.XMLHttpRequest();
+            x.open("GET", path(), true);
+            x.onreadystatechange = function () {
+                if (x.readyState !== 4) return;
+                loading = false;
+                try {
+                    var d = JSON.parse(x.responseText || "[]");
+                    if (d && d.length) list = d;
+                } catch (e) { list = null; }
+                fire();
+            };
+            x.onerror = function () { loading = false; fire(); };
+            x.send();
+        } catch (e) { loading = false; fire(); }
+    }
+
+    function dayIndex(when) {
+        var t = (when === undefined) ? Date.now() : ((when instanceof global.Date) ? when.getTime() : Number(when));
+        return Math.floor(t / 86400000);
+    }
+
+    function forDay(n) {
+        if (!list || !list.length) return null;
+        var i = Math.abs(Math.floor(Number(n) || 0)) % list.length;
+        return list[i];
+    }
+
+    APL.dailyAyah = {
+        load: load,
+        list: function () { return list; },
+        dayIndex: dayIndex,
+        forDay: forDay,
+        today: function (when) { return forDay(dayIndex(when)); },
+        markup: function (v) {
+            if (!v) return "";
+            return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + v.text +
+                '</div><div class="sx-ayah__s">' + v.ref + '</div></div>';
+        }
+    };
+})(typeof window !== "undefined" ? window : globalThis);
+if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typeof window !== "undefined" ? window : globalThis).APL; }
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/daily-ayah.js"]=1;
 /* === js/qibla.js === */
 /* ============================================================
    qibla.js — the qibla direction for a TV, with no sensor.
@@ -40004,6 +40168,18 @@ window.APL_DEVICES = [
         return e;
     }
     function pad(n) { return (n < 10 ? "0" : "") + n; }
+    /* P0 (review): the clock, the date and the countdown all read in the city's zone, never the TV's,
+       so a TV set to Riyadh shows Cairo's clock beside Cairo's times. */
+    function zone() {
+        try { if (p() && p().tz) return p().tz() || "Africa/Cairo"; } catch (e) {}
+        return "Africa/Cairo";
+    }
+    function cityName() {
+        try { if (p() && p().cityName) return p().cityName() || ""; } catch (e) {}
+        return "";
+    }
+    function cc() { return APL.cityClock; }
+    function arNum(s) { return (cc() && cc().arabicDigits) ? cc().arabicDigits(s) : String(s); }
     function p() { return APL.prayer; }
     function L(ar, en) { return APL.lang === "ar" ? ar : en; }
 
@@ -40063,20 +40239,35 @@ window.APL_DEVICES = [
         return m ? pad(Number(m[1])) + ":" + m[2] : (t || "--:--");
     }
     function clockText() {
+        var c = cc();
+        if (c && c.hhmm) { try { return c.hhmm(zone(), new global.Date()); } catch (e) {} }
         var d = new global.Date();
         return pad(d.getHours()) + ":" + pad(d.getMinutes());
     }
     var MON_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
     var MON_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     function dateText() {
-        var d = new global.Date();
-        return APL.lang === "ar"
-            ? d.getDate() + " " + MON_AR[d.getMonth()] + " " + d.getFullYear()
-            : d.getDate() + " " + MON_EN[d.getMonth()] + " " + d.getFullYear();
+        var c = cc(), day, mon, year;
+        if (c && c.parts) {
+            try {
+                var q = c.parts(zone(), new global.Date());
+                day = q.d; mon = q.mo; year = q.y;
+            } catch (e) {}
+        }
+        if (day === undefined) {
+            var d = new global.Date();
+            day = d.getDate(); mon = d.getMonth() + 1; year = d.getFullYear();
+        }
+        var t = APL.lang === "ar"
+            ? day + " " + MON_AR[mon - 1] + " " + year
+            : day + " " + MON_EN[mon - 1] + " " + year;
+        return APL.lang === "ar" ? arNum(t) : t;   /* review P1: Arabic-Indic digits, like the mock */
     }
     function hijriText() {
-        try { if (p() && p().hijri) return p().hijri() || ""; } catch (e) {}
-        return "";
+        var s = "";
+        try { if (p() && p().hijri) s = p().hijri() || ""; } catch (e) { s = ""; }
+        if (!s || APL.lang !== "ar") return s;
+        return arNum(s).replace(/\s*هـ\s*$/, "\u0647\u0640").replace(/\s*AH\s*$/i, "") + "\u0647\u0640";
     }
     function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
 
@@ -40146,9 +40337,12 @@ window.APL_DEVICES = [
         left.appendChild(menu); left.appendChild(search);
 
         var center = el("div", "ah-top__center");
+        refs.city = el("span", "ah-top__city", cityName());
         refs.clock = el("span", "ah-top__clock", clockText());
         refs.date = el("span", "ah-top__date", dateText());
         refs.hijri = el("span", "ah-top__date", hijriText());
+        center.appendChild(refs.city);
+        center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.date);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.clock);
@@ -40232,7 +40426,7 @@ window.APL_DEVICES = [
        hides itself if that markup arrives without a source. */
     function buildWisdom() {
         var card = el("div", "ab-card ah-wis");
-        var lab = el("div", "ah-wis__lab", L("حكمة اليوم", "Today's wisdom"));
+        var lab = el("div", "ah-wis__lab", L("آية اليوم", "Verse of the day"));
         var box = el("div", "ah-wis__in");
         refs.hk = box;
         fillWisdom(box, card);
@@ -40245,9 +40439,13 @@ window.APL_DEVICES = [
     }
     function fillWisdom(box, card) {
         var html = "";
+        /* the only text this card shows is a verse from the shipped Quran data, with its reference */
         try {
-            if (APL.homeStatus && APL.homeStatus.sourcedHtml) html = APL.homeStatus.sourcedHtml() || "";
-            else if (APL.homeStatus && APL.homeStatus.hekamHtml) html = APL.homeStatus.hekamHtml() || "";
+            if (APL.dailyAyah) {
+                var v = APL.dailyAyah.today();
+                if (!v) { APL.dailyAyah.load(function () { if (refs.hk) { fillWisdom(refs.hk, refs.hk.parentNode); if (refs.hk.parentNode) refs.hk.parentNode.classList.remove("is-empty"); } }); }
+                else html = APL.dailyAyah.markup(v) || "";
+            }
         } catch (e) { html = ""; }
         if (!html || html.indexOf("sx-ayah__s") < 0) {
             box.innerHTML = "";
@@ -40327,6 +40525,7 @@ window.APL_DEVICES = [
 
     function update() {
         if (refs.clock) refs.clock.textContent = clockText();
+        if (refs.city) refs.city.textContent = cityName();
         if (refs.date) refs.date.textContent = dateText();
         if (refs.hijri) refs.hijri.textContent = hijriText();
         if (refs.count && model && model.next) {
@@ -40336,7 +40535,7 @@ window.APL_DEVICES = [
         }
         if (refs.fill && model) refs.fill.style.width = Math.round(model.pct) + "%";
         /* the wisdom library loads a section at a time: keep trying while the card is empty */
-        if (refs.hk && !refs.hk.innerHTML && APL.homeStatus && APL.homeStatus.sourcedHtml) {
+        if (refs.hk && !refs.hk.innerHTML && APL.dailyAyah) {
             var card = refs.hk.parentNode;
             fillWisdom(refs.hk, card);
             if (refs.hk.innerHTML && card) card.classList.remove("is-empty");

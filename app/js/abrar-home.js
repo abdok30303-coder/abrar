@@ -47,6 +47,18 @@
         return e;
     }
     function pad(n) { return (n < 10 ? "0" : "") + n; }
+    /* P0 (review): the clock, the date and the countdown all read in the city's zone, never the TV's,
+       so a TV set to Riyadh shows Cairo's clock beside Cairo's times. */
+    function zone() {
+        try { if (p() && p().tz) return p().tz() || "Africa/Cairo"; } catch (e) {}
+        return "Africa/Cairo";
+    }
+    function cityName() {
+        try { if (p() && p().cityName) return p().cityName() || ""; } catch (e) {}
+        return "";
+    }
+    function cc() { return APL.cityClock; }
+    function arNum(s) { return (cc() && cc().arabicDigits) ? cc().arabicDigits(s) : String(s); }
     function p() { return APL.prayer; }
     function L(ar, en) { return APL.lang === "ar" ? ar : en; }
 
@@ -106,20 +118,35 @@
         return m ? pad(Number(m[1])) + ":" + m[2] : (t || "--:--");
     }
     function clockText() {
+        var c = cc();
+        if (c && c.hhmm) { try { return c.hhmm(zone(), new global.Date()); } catch (e) {} }
         var d = new global.Date();
         return pad(d.getHours()) + ":" + pad(d.getMinutes());
     }
     var MON_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
     var MON_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     function dateText() {
-        var d = new global.Date();
-        return APL.lang === "ar"
-            ? d.getDate() + " " + MON_AR[d.getMonth()] + " " + d.getFullYear()
-            : d.getDate() + " " + MON_EN[d.getMonth()] + " " + d.getFullYear();
+        var c = cc(), day, mon, year;
+        if (c && c.parts) {
+            try {
+                var q = c.parts(zone(), new global.Date());
+                day = q.d; mon = q.mo; year = q.y;
+            } catch (e) {}
+        }
+        if (day === undefined) {
+            var d = new global.Date();
+            day = d.getDate(); mon = d.getMonth() + 1; year = d.getFullYear();
+        }
+        var t = APL.lang === "ar"
+            ? day + " " + MON_AR[mon - 1] + " " + year
+            : day + " " + MON_EN[mon - 1] + " " + year;
+        return APL.lang === "ar" ? arNum(t) : t;   /* review P1: Arabic-Indic digits, like the mock */
     }
     function hijriText() {
-        try { if (p() && p().hijri) return p().hijri() || ""; } catch (e) {}
-        return "";
+        var s = "";
+        try { if (p() && p().hijri) s = p().hijri() || ""; } catch (e) { s = ""; }
+        if (!s || APL.lang !== "ar") return s;
+        return arNum(s).replace(/\s*هـ\s*$/, "\u0647\u0640").replace(/\s*AH\s*$/i, "") + "\u0647\u0640";
     }
     function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
 
@@ -189,9 +216,12 @@
         left.appendChild(menu); left.appendChild(search);
 
         var center = el("div", "ah-top__center");
+        refs.city = el("span", "ah-top__city", cityName());
         refs.clock = el("span", "ah-top__clock", clockText());
         refs.date = el("span", "ah-top__date", dateText());
         refs.hijri = el("span", "ah-top__date", hijriText());
+        center.appendChild(refs.city);
+        center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.date);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.clock);
@@ -275,7 +305,7 @@
        hides itself if that markup arrives without a source. */
     function buildWisdom() {
         var card = el("div", "ab-card ah-wis");
-        var lab = el("div", "ah-wis__lab", L("حكمة اليوم", "Today's wisdom"));
+        var lab = el("div", "ah-wis__lab", L("آية اليوم", "Verse of the day"));
         var box = el("div", "ah-wis__in");
         refs.hk = box;
         fillWisdom(box, card);
@@ -288,9 +318,13 @@
     }
     function fillWisdom(box, card) {
         var html = "";
+        /* the only text this card shows is a verse from the shipped Quran data, with its reference */
         try {
-            if (APL.homeStatus && APL.homeStatus.sourcedHtml) html = APL.homeStatus.sourcedHtml() || "";
-            else if (APL.homeStatus && APL.homeStatus.hekamHtml) html = APL.homeStatus.hekamHtml() || "";
+            if (APL.dailyAyah) {
+                var v = APL.dailyAyah.today();
+                if (!v) { APL.dailyAyah.load(function () { if (refs.hk) { fillWisdom(refs.hk, refs.hk.parentNode); if (refs.hk.parentNode) refs.hk.parentNode.classList.remove("is-empty"); } }); }
+                else html = APL.dailyAyah.markup(v) || "";
+            }
         } catch (e) { html = ""; }
         if (!html || html.indexOf("sx-ayah__s") < 0) {
             box.innerHTML = "";
@@ -370,6 +404,7 @@
 
     function update() {
         if (refs.clock) refs.clock.textContent = clockText();
+        if (refs.city) refs.city.textContent = cityName();
         if (refs.date) refs.date.textContent = dateText();
         if (refs.hijri) refs.hijri.textContent = hijriText();
         if (refs.count && model && model.next) {
@@ -379,7 +414,7 @@
         }
         if (refs.fill && model) refs.fill.style.width = Math.round(model.pct) + "%";
         /* the wisdom library loads a section at a time: keep trying while the card is empty */
-        if (refs.hk && !refs.hk.innerHTML && APL.homeStatus && APL.homeStatus.sourcedHtml) {
+        if (refs.hk && !refs.hk.innerHTML && APL.dailyAyah) {
             var card = refs.hk.parentNode;
             fillWisdom(refs.hk, card);
             if (refs.hk.innerHTML && card) card.classList.remove("is-empty");

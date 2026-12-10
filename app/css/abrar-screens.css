@@ -59,6 +59,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 /* review 7: the clock is 54px and the date 30px */
 .ah-top__clock { font-size: 54px; font-weight: 700; line-height: 1; color: #FFFFFF; font-variant-numeric: tabular-nums; letter-spacing: .5px; }
 .ah-top__date { font-size: 30px; font-weight: 500; color: #C7CDD8; }
+.ah-top__city { font-size: 28px; font-weight: 600; color: #F2D67C; }
 .ah-top__dot { color: #C7CDD8; }
 .ah-brand { display: flex; align-items: center; gap: 14px; font-size: 32px; font-weight: 700; color: #FFFFFF; }
 .ah-brand__star { width: 34px; height: 34px; color: #D4AF37; }
@@ -66,8 +67,8 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-ico {
     width: 72px; height: 72px; border-radius: 18px;
     display: flex; align-items: center; justify-content: center;
-    background: rgba(255, 255, 255, .06);
-    border: 1.5px solid rgba(212, 175, 55, .22);
+    background: rgba(255, 255, 255, .05);
+    border: 0;
     color: #FFFFFF;
 }
 .ah-ico svg { width: 34px; height: 34px; }

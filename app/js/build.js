@@ -31,6 +31,8 @@ window.APL_BUILD = {
     "js/dst-rules.js",
     "js/prayer.js",
     "js/prayer-state.js",
+    "js/city-clock.js",
+    "js/daily-ayah.js",
     "js/qibla.js",
     "js/prayer-alert.js",
     "js/adhan-screen.js",
