@@ -388,7 +388,7 @@
         fitAdhkarTiles();
         /* the bundled UI font can land after the first layout; measure again once it is in */
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
-        hintEl.textContent = ar ? "موافق: فتح القسم في السبحة · رجوع" : TX("OK: open the section in the tasbih · Back");
+        hintEl.textContent = ar ? "موافق: فتح القسم · رجوع" : TX("OK: open the section · Back");
     }
     function openSibhaFor(tab) {
         var go = function () { if (APL.tasbih) APL.tasbih.open(null, { tab: tab }); };

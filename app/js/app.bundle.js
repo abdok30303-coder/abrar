@@ -6387,7 +6387,7 @@ window.APL_LANG_FR = {
  "Playing · LIVE": "Lecture · EN DIRECT",
  "Playing continuously in background across apps & inputs": "Lecture continue en arrière-plan entre les applications et les entrées",
  "Cairo Quran Radio — Continuous background playback": "Radio du Coran du Caire — Lecture continue en arrière-plan",
- "OK: open the section in the tasbih · Back": "OK: ouvrir la section dans le tasbih · Retour",
+ "OK: open the section · Back": "OK: ouvrir la section · Retour",
  "All adhkar completed": "Tous les adhkâr sont terminés",
  "Round ": "Tour ",
  "Remaining ": "Restant ",
@@ -21522,7 +21522,7 @@ window.APL_KEYS = {
         fitAdhkarTiles();
         /* the bundled UI font can land after the first layout; measure again once it is in */
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
-        hintEl.textContent = ar ? "موافق: فتح القسم في السبحة · رجوع" : TX("OK: open the section in the tasbih · Back");
+        hintEl.textContent = ar ? "موافق: فتح القسم · رجوع" : TX("OK: open the section · Back");
     }
     function openSibhaFor(tab) {
         var go = function () { if (APL.tasbih) APL.tasbih.open(null, { tab: tab }); };
@@ -42371,8 +42371,11 @@ window.APL_DEVICES = [
         if (lts.length) {
             var col = el("div", "ard__lcol");
             var allBtn = el("div", "ard__lt" + (letter ? "" : " is-on"), "\u2261");
+            /* The bare alef (ا) renders as a vertical bar and reads as the digit 1 on a TV at 3 m,
+               so it is shown with its hamza. Group keys stay the real first letter. */
+            var LT_DISP = { "\u0627": "\u0623" };
             var mk = function (ch) {
-                var it = el("div", "ard__lt" + (letter === ch ? " is-on" : ""), ch);
+                var it = el("div", "ard__lt" + (letter === ch ? " is-on" : ""), LT_DISP[ch] || ch);
                 var run = function () { letter = ch; render(0); };
                 it.addEventListener("click", run);
                 reg(it, run);

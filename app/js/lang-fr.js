@@ -3570,7 +3570,7 @@ window.APL_LANG_FR = {
  "Playing · LIVE": "Lecture · EN DIRECT",
  "Playing continuously in background across apps & inputs": "Lecture continue en arrière-plan entre les applications et les entrées",
  "Cairo Quran Radio — Continuous background playback": "Radio du Coran du Caire — Lecture continue en arrière-plan",
- "OK: open the section in the tasbih · Back": "OK: ouvrir la section dans le tasbih · Retour",
+ "OK: open the section · Back": "OK: ouvrir la section · Retour",
  "All adhkar completed": "Tous les adhkâr sont terminés",
  "Round ": "Tour ",
  "Remaining ": "Restant ",

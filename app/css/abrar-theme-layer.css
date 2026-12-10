@@ -189,3 +189,7 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 .tb-foot, .tb-foot * { font-size: 22px !important; color: #C7CDD8 !important; }
 .tb-count, .tb-box .tb-num { color: #FFFFFF !important; }
 .tb-box * { font-family: "Plex Arabic", "APL Arabic", "Plex Sans", sans-serif; }
+
+/* The launcher Mushaf reader window sits below the Abrar screens (45) in custom.css,
+   so it opened behind the Home screen. Lift the launcher windows above them. */
+.mq, .khr { z-index: 70 !important; }
