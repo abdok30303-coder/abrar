@@ -2,7 +2,7 @@
 <widget xmlns="http://www.w3.org/ns/widgets"
         xmlns:tizen="http://tizen.org/ns/widgets"
         id="http://abrar.app/Abrar"
-        version="0.1.0"
+        version="0.2.0"
         viewmodes="maximized">
 
     <tizen:application id="com.abrar.salah.Abrar"

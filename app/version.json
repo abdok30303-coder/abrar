@@ -1,8 +1,8 @@
 {
- "version": "0.1.0",
+ "version": "0.2.0",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.1.0: Abrar — the first standalone build. Same Islamic features as Salah Launcher, as an ordinary app: no home-screen role, no root, no Vetro, no HDMI cover layer, no self-update, no app launching. Home screen is Abrar's own pages.",
+ "notes": "v0.2.0: Abrar — the first standalone build. Same Islamic features as Salah Launcher, as an ordinary app: no home-screen role, no root, no Vetro, no HDMI cover layer, no self-update, no app launching. Home screen is Abrar's own pages.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

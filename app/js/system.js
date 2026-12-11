@@ -166,7 +166,7 @@
         showEmptyTaskHint: true,    // show compact Tasks status line when no upcoming task is scheduled
         taskAlerts: true,           // play background/foreground alert when a scheduled task is due
         pictureKept: false,         // v8.9.121: put the picture mode back once after a power cut (off by default)
-        pictureWanted: 0,           // the picture mode the viewer last had (see restorePicture)
+        pictureWanted: 0,           // kept for rememberPicture; the screen's picture mode is not reachable without root
         vetroNotices: true          // v1.2.85: short on-screen notice when Vetro stops answering / is back (vetro-watch.js)
     };
     /* OLED panels, told by the model the screen reports: the S8x / S9x TVs from 2022 on, whatever the
@@ -1274,14 +1274,6 @@
         } catch (e) {}
         return false;
     }
-    function sanitizeAudioState() {
-        if (PREVIEW) return;
-        setTimeout(function () {
-            if (radioShouldKeepRunning()) return;
-            tvExec("pkill -9 -f 'gst-launch.*(radio|quran|station)' 2>/dev/null; pkill -9 -f 'pacat.*APL' 2>/dev/null; rm -f /run/apl-bg/radio.* /tmp/apl-bg/radio.* /opt/usr/home/owner/APL/bg/radio.* 2>/dev/null; true").catch(function () {});
-        }, 2000);
-    }
-    sanitizeAudioState();
 
     /* ---------- picture and Game Mode: the screen's AV service (D-Bus) ----------
        Answers look like "ii <value> <code>", with code 0 when all is well. */
@@ -1375,21 +1367,7 @@
         try { if (typeof v === "number" && v > 0 && v !== GAME_PICTURE) { prefs.pictureWanted = v; save("apl.prefs", prefs); } } catch (e) {}
     }
     var pictureTried = false;
-    function restorePicture() {
-        if (pictureTried) return;
-        pictureTried = true;
-        if (PREVIEW || !tz || noVetro || pref("pictureKept") !== true) return;
-        var want = prefs.pictureWanted, gap = (typeof global.APL_START_GAP === "number") ? global.APL_START_GAP : -1;
-        if (typeof want !== "number" || !want || want === GAME_PICTURE) return;
-        if (gap < 300) return;                      /* a reload, an update or a short trip to an app: not a power cut */
-        tvSettings(true).then(function (list) {
-            var cur = null;
-            list.forEach(function (it) { if (it.id === "pictureMode") cur = it.value; });
-            if (cur === null || cur === want || cur === GAME_PICTURE) return;
-            return setPictureMode(want);
-        }).catch(function () {});
-    }
-    if (!PREVIEW && global.document) setTimeout(restorePicture, 40000);   /* v8.9.121: after the boot clean-up burst, not on top of it */
+   /* v8.9.121: after the boot clean-up burst, not on top of it */
 
     /* Game Mode: the screen accepts it once an input (HDMI, USB-C) has been shown since
        power-on. Before that, the request is held (gameWanted) and sent when switching to an input. */
@@ -1467,39 +1445,7 @@
     };
     var HOME_KEY = "db/appfw/home_appid", AUTOSTART_KEY = "db/menu/smart_hub/ontvsetting/auto_start";
     var MOCK_NATIVE = {};
-    function nativeGet(id) {
-        var d = NATIVE[id];
-        if (PREVIEW) return Promise.resolve(MOCK_NATIVE[id] || (d.min !== undefined ? Math.round((d.min + d.max) / 2) : 0));
-        if (d.home) {
-            // On only if both took: with Autorun off the screen still starts on the TV input
-            return withTimeout(homeAppRead(), 15000).then(function (s) { return s.home === "Abrar.Home" && s.autostart === 1 ? 1 : 0; });
-        }
-        if (d.vconf) {
-            return tvExec("vconftool get " + d.vconf + " 2>&1").then(function (r) {
-                var m = /value = (-?[0-9]+)/.exec(String(r.output || ""));
-                if (!m) throw new Error(APL.t("Unavailable"));
-                return parseInt(m[1], 10);
-            });
-        }
-        return tvExec(AVOC + d.get + " 2>&1").then(function (r) {
-            var w = String(r.output || "").trim().split(/\s+/);
-            if (w.length < 3 || w[w.length - 1] !== "0") throw new Error(APL.t("Unavailable"));
-            return parseInt(w[1], 10);
-        });
-    }
     /* Writes then reads back: the value read back is what counts. */
-    function nativeSet(id, value) {
-        var d = NATIVE[id];
-        if (PREVIEW) { MOCK_NATIVE[id] = value; return Promise.resolve(value); }
-        // Start on Abrar first: it has no D-Bus method, and reading d.set below threw before anything was
-        // written, so OK only showed "…" on every screen (an S90F). The timeout covers the read back too.
-        if (d.home) return withTimeout(homeAppSet(value).then(function (r) { return homeAppCheck(value, r); }), 20000);
-        var write = d.vconf ? "vconftool set -f -t int " + d.vconf + " " + value + " 2>&1" : AVOC + d.set.replace("V", value) + " 2>&1";
-        return tvExec(write).then(function () { return nativeGet(id); }).then(function (back) {
-            if (back !== value) throw new Error(APL.t("The screen refused this setting for now"));
-            return back;
-        });
-    }
     function withTimeout(p, ms) {
         return new Promise(function (resolve, reject) {
             var t = setTimeout(function () {
@@ -1549,8 +1495,6 @@
             });
         });
     }
-    function nativeReset(method) { return PREVIEW ? Promise.resolve() : tvExec(AVOC + method + " 2>&1"); }
-
     function tvItem(id) {
         return tvSettings().then(function (items) {
             for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
@@ -2346,10 +2290,14 @@
         disableAirPlay: disableAirPlay, disableHbbTV: disableHbbTV, disableVoiceAll: disableVoiceAll, applyDnsAdblock: applyDnsAdblock,
         clearLeftovers: clearLeftovers, getTelemetryMonitor: getTelemetryMonitor,
         bridge: bridgeRequest, DEFAULTS: DEFAULTS,
-        native: { get: nativeGet, set: nativeSet, reset: nativeReset, info: function (id) { return NATIVE[id]; } },
+        native: {   /* Abrar has no root: the screen's own picture and sound settings are not reachable, so these answer "Unavailable" instead of trying a shell command */
+            get: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
+            set: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
+            reset: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
+            info: function (id) { return NATIVE[id]; } },
         isOled: function () { return OLED; },
         PICTURE_MODES: PICTURE_MODES, pictureModeName: pictureModeName, setPictureMode: setPictureMode,
-        restorePicture: restorePicture, rememberPicture: rememberPicture,
+        rememberPicture: rememberPicture,
         rootDown: rootDown,
         tvSettings: tvSettings, tvItem: tvItem, tvAdjust: tvAdjust, tvValue: tvValue,
         version: (global.APL_UPDATE && global.APL_UPDATE.running) || "1.0.0"

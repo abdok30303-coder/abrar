@@ -51,7 +51,7 @@ def _deflate(raw, name):
 # Dev-only files kept in the repo but not shipped to a TV: the test checklist, the C# source, project and compiled
 # helper of the native source hand-off (v8.9.133: nothing in js/system.js runs it any more, the input request is the
 # original launcher's again), and apl-diag.sh (a dev tool too: ux-extras.js rootDiag() has a built-in fallback).
-EXCLUDE_NAMES = {"TV-TEST.md", "apl-diag.sh", "APLSourceHandoff.dll", "APLSourceHandoff.runtimeconfig.json",
+EXCLUDE_NAMES = {"TV-TEST.md", "CHANGELOG.md", "apl-diag.sh", "APLSourceHandoff.dll", "APLSourceHandoff.runtimeconfig.json",
                  # Abrar is not a launcher: the launcher's own settings tree, its API-key template and four
                  # raw scripts nothing loads are kept in the repo but never shipped.
                  "settings-tree.js", "keys.local.js",
