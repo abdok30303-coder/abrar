@@ -1706,6 +1706,10 @@
         var list = reqs.slice(); reqs = []; juzReq = {}; juzHave = {}; allPending = null;
         for (var i = 0; i < list.length; i++) { try { list[i].abort(); } catch (e) {} }
         tfBody = null; tfPick = false; tfCache = {}; tfCacheOrder = []; root = main = nav = title = sub = footer = readBody = field = resultList = resultCount = pager = brandTitle = brandSub = brandWird = toolsEl = null; side = false; fitSize = 0;
+        /* v0.2.1 (stability round 7): a verse asked for by a card that never got to open (the text did
+           not load, then the reader pressed Back) is a destination for that attempt only. Left set, the
+           next plain open of the mushaf would jump to it instead of where the reader stopped. */
+        pendingAyah = null;
         data = pending = index = null; matches = []; previousQuery = ""; resultPage = 0;
         sbIndexTafsir = null; sbMatches = [];
         sbLoading = false; sbBuildId++; sbOnReady = null; sbOnProgress = null;   /* v8.9.100: a build from this session is dead now */
