@@ -7036,22 +7036,34 @@ APL.countParts = function (ms) {
     return [Math.floor(t / 3600), Math.floor((t % 3600) / 60), t % 60];
 };
 APL.countBlocks = function (ms, cls) {
-    var box = document.createElement("div"), p = APL.countParts(ms), i, b, d, u, dot;
+    var box = document.createElement("div"), i, b, d, u, sep;
     var units = [APL.t("hour"), APL.t("minute"), APL.t("second")];
     box.className = "ab-count" + (cls ? " " + cls : "");
     box.setAttribute("dir", APL.lang === "ar" ? "rtl" : "ltr");
-    box._d = [];
+    box._b = []; box._d = [];
     for (i = 0; i < 3; i++) {
-        if (i) { dot = document.createElement("i"); dot.className = "ab-count__sep"; box.appendChild(dot); }
+        sep = document.createElement("i"); sep.className = "ab-count__sep";
         b = document.createElement("div"); b.className = "ab-count__b";
-        d = document.createElement("b"); d.className = "ab-count__d"; d.textContent = (p[i] < 10 ? "0" : "") + p[i];
+        d = document.createElement("b"); d.className = "ab-count__d";
         u = document.createElement("span"); u.className = "ab-count__u"; u.textContent = units[i];
-        b.appendChild(d); b.appendChild(u); box.appendChild(b); box._d.push(d);
+        b.appendChild(d); b.appendChild(u);
+        box.appendChild(sep); box.appendChild(b);
+        box._b.push(b); box._d.push(d); box._sep = box._sep || []; box._sep.push(sep);
     }
+    /* a block that reads zero is not information: «00 ساعة» takes a third of the card and says nothing.
+       The leading zero blocks drop out, so 51 minutes 11 seconds reads as exactly that. */
     box._set = function (v) {
-        var q = APL.countParts(v), k;
-        for (k = 0; k < 3; k++) box._d[k].textContent = (q[k] < 10 ? "0" : "") + q[k];
+        var p = APL.countParts(v), k, first = true, lead = true;
+        for (k = 0; k < 3; k++) {
+            if (p[k] > 0) lead = false;
+            var show = !(lead && k < 2);
+            box._d[k].textContent = (p[k] < 10 ? "0" : "") + p[k];
+            box._b[k].style.display = show ? "" : "none";
+            box._sep[k].style.display = (show && !first) ? "" : "none";
+            if (show) first = false;
+        }
     };
+    box._set(ms);
     return box;
 };
 
@@ -21555,7 +21567,7 @@ window.APL_KEYS = {
         var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total)
             : (APL.countText ? APL.countText(total, "ذكر", "adhkar") : dg(total));
         var t = el("div", "adh-card" + (total && pr.done >= total ? " is-done" : ""),
-            '<div class="adh-card__ico">' + APL.icon(icon, 34, 1.6) + '</div>' +
+            '<div class="adh-card__ico">' + APL.icon(icon, 40, 1.6) + '</div>' +
             '<div class="adh-card__w"><div class="adh-card__n">' + name + '</div>' +
             '<div class="adh-card__c">' + label + '</div></div>');
         var run = function () { openSibhaFor(tab); };
@@ -24240,7 +24252,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (openFlag) bars(mode === "riyad-home" ? "hadith" : (mode.indexOf("adhkar") === 0 ? "adhkar" : "prayer"));
         /* v1.40: the adhkar page fits 27 sections on one screen, so it takes a tighter top and bottom rhythm
            than the prayer page (the header line is one line and there is no sub-title to clear). */
-        if (root) root.classList.toggle("pw-adhkar", mode === "adhkar-home");
+        if (root) { root.classList.toggle("pw-adhkar", mode === "adhkar-home"); root.classList.toggle("pw-main", mode === "main"); }
         var keep = Math.min(focusIndex, 999);
         if (hintEl) hintEl.style.cssText = "";   /* the wisdom page enlarges its own hint line */
         /* v8.9.98: a background load can grow the adhkar list under the reader, so remember the dhikr

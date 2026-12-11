@@ -56,6 +56,7 @@
         ".tb-countwrap.tb-en .tb-num{font-family:'TbNumerals','TbCormorant',serif}" +
         ".tb-of{font-family:'TbCormorant','TbAmiri',serif;font-feature-settings:'lnum' 1}" +  /* lining figures like the reference "OF 33" (audit r4) */
         ".tb-of{font-size:26px;letter-spacing:4px;opacity:.8;margin-top:2px}" +
+        ".tb-src{font-size:28px;font-weight:600;font-family:'Plex Arabic',sans-serif;color:#C7CDD8;margin-top:10px;direction:rtl}" +
         ".tb-dhikr-long{font-size:44px;font-family:'TbAmiri',serif;color:var(--tb-tint,#f5ead6);line-height:1.65;text-align:center}" +
         ".tb-setlbl{font-size:28px;opacity:.7;margin-top:6px}" +
         ".tb-longen{font-size:0.5em;font-family:sans-serif;line-height:1.4;opacity:.8;margin-top:10px;text-align:center;letter-spacing:0}" +
@@ -291,7 +292,14 @@
         var src = (APL.adhkar && APL.adhkar[tab]) || [];
         var pfx = tab === "morning" ? "am" : (tab === "evening" ? "ae" : (tab === "afterprayer" ? "ap" : "a_" + tab + "_"));
         var items = [], i;
-        for (i = 0; i < src.length; i++) items.push({ id: pfx + i, ar: stripRef(src[i].text), en: src[i].e || adhkarEn(tab, i), target: src[i].count || 1, long: true, idx: i });
+        for (i = 0; i < src.length; i++) {
+            /* v1.41: a verse keeps its address on screen. Ayat al-Kursi read without «البقرة 255» is a text with
+               no source, and a religious text without its source is the worst thing on this screen. Only a
+               surah:ayah reference is lifted out; narrator tails stay in the long-press virtue view. */
+            var raw = src[i].text || "", ref = "", mm = raw.match(/\(([^()]*:\s*\d+(?:\s*[-–]\s*\d+)?)\)/);
+            if (mm) ref = mm[1].replace(/\s*:\s*/, " ").replace(/[0-9]/g, function (ch) { return "٠١٢٣٤٥٦٧٨٩".charAt(+ch); });
+            items.push({ id: pfx + i, ar: stripRef(raw), en: src[i].e || adhkarEn(tab, i), target: src[i].count || 1, long: true, idx: i, src: ref });
+        }
         /* v8.9.110: a section picked on the Du'as & Adhkar page shows ONLY that section's items. The general short dhikr
            (la ilaha illa Allah ...) used to be appended after them, so next/prev, Back-and-reopen and the resume rule all
            slid into them. They stay only for the plain tasbih (no section) and as a fallback for an empty section. */
@@ -345,6 +353,7 @@
             }
             txt.appendChild(longFit);
             txt.appendChild(el("div", "tb-setlbl", esc(setName(st.tab) + " · " + dg(d.idx + 1) + " / " + dg(st.adhkarN))));
+            if (d.src) txt.appendChild(el("div", "tb-src", esc(d.src)));
         } else {
             txt.appendChild(el("div", "tb-dhikr", esc(d.ar)));
             var tr = el("div", "tb-translit", esc(d.en) + '<svg width="18" height="12" viewBox="0 0 18 12" style="margin-left:10px" aria-hidden="true"><path d="M2 2l7 7 7-7" fill="none" stroke="#e9dfce" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></svg>');

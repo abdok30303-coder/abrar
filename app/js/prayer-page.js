@@ -377,7 +377,7 @@
         var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total)
             : (APL.countText ? APL.countText(total, "ذكر", "adhkar") : dg(total));
         var t = el("div", "adh-card" + (total && pr.done >= total ? " is-done" : ""),
-            '<div class="adh-card__ico">' + APL.icon(icon, 34, 1.6) + '</div>' +
+            '<div class="adh-card__ico">' + APL.icon(icon, 40, 1.6) + '</div>' +
             '<div class="adh-card__w"><div class="adh-card__n">' + name + '</div>' +
             '<div class="adh-card__c">' + label + '</div></div>');
         var run = function () { openSibhaFor(tab); };
@@ -3062,7 +3062,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (openFlag) bars(mode === "riyad-home" ? "hadith" : (mode.indexOf("adhkar") === 0 ? "adhkar" : "prayer"));
         /* v1.40: the adhkar page fits 27 sections on one screen, so it takes a tighter top and bottom rhythm
            than the prayer page (the header line is one line and there is no sub-title to clear). */
-        if (root) root.classList.toggle("pw-adhkar", mode === "adhkar-home");
+        if (root) { root.classList.toggle("pw-adhkar", mode === "adhkar-home"); root.classList.toggle("pw-main", mode === "main"); }
         var keep = Math.min(focusIndex, 999);
         if (hintEl) hintEl.style.cssText = "";   /* the wisdom page enlarges its own hint line */
         /* v8.9.98: a background load can grow the adhkar list under the reader, so remember the dhikr

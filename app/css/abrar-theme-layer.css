@@ -72,7 +72,7 @@
 
 /* committee 12:41: one title on the card (name + adhan time), the counter under it,
    nothing floating in the middle of the card */
-.pp2-next { box-sizing: border-box; padding: 30px 36px 26px; height: 620px; display: flex; flex-direction: column; gap: 12px; }
+.pp2-next { box-sizing: border-box; padding: 22px 36px 18px; height: 620px; display: flex; flex-direction: column; gap: 8px; }
 .pp2-next__mid { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
 .pp2-next__name { font-size: 48px; font-weight: 700; color: #FFFFFF; }
 /* gold is a cursor, a nav pill, one primary action or an ayah mark - never a functional time */
@@ -177,6 +177,13 @@
 /* the page ends 11px above the nav bar (924) instead of keeping the launcher's deeper bottom margin:
    the adhkar page needs that height for 27 sections, and the hint still clears the bar. */
 .aplpage.has-abrar-bars.pw-adhkar { padding-bottom: 126px !important; }
+/* the prayer page keeps the launcher's deeper bottom margin for nothing: the last row of doors sat under
+   the nav bar. 126px clears the bar (924) with room to spare, same as the adhkar page. */
+.aplpage.has-abrar-bars.ab-prayer:not(.pw-adhkar) { padding-bottom: 40px !important; }
+/* the prayer page's own header line is empty on the times screen, and its 41px were exactly what pushed the
+   last row of doors («أدوات الصلاة والاستماع» · «الإعدادات») under the nav bar. */
+.aplpage.pw-main .aplpage__head { display: none !important; }
+.aplpage.ab-prayer .pp2__links { flex: none; }
 
 /* ---------- the two bars around a launcher page (§16.8) ---------- */
 .ab-bar { position: fixed !important; z-index: 71; }
