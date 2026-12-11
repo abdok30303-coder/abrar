@@ -6649,8 +6649,8 @@ window.APL_LANG_FR = {
 
     /* Numbers in Arabic (v1.2.97): ONE setting, Settings > General & Privacy > Digits ("digitStyle"),
        for the prayer widget, the clock card, the second clock, the screen saver clock and the weather:
-       "west" (1 2 3, the default: the digits of the remote and of the screen's own menus) or "arabic"
-       (١ ٢ ٣). Only in Arabic; English and French never change. */
+       "arabic" (١ ٢ ٣, the default of this build: system.js DEFAULTS.digitStyle) or "west" (1 2 3).
+       Only in Arabic; English and French never change. */
     function digits(s) {
         s = String(s);
         try {
@@ -7856,75 +7856,16 @@ APL.countBlocks = function (ms, cls) {
             o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.03);
         } catch (e) {}
     }
-    /* Interface sounds: the files launcher/sounds/navigate.wav, click.wav and
-       back.wav if they are there (your real sounds), decoded once into memory and played
-       through WebAudio (almost no latency). Otherwise, small synthesized clicks. */
-    var buffers = {}, players = {}, FILES = { navigate: "sounds/navigate.wav", click: "sounds/click.wav", back: "sounds/back.wav" };
-    // Fallback if the file cannot be read into memory (e.g. page opened from disk)
-    function loadPlayer(k) {
-        try {
-            var a = new global.Audio(FILES[k]);
-            a.preload = "auto";
-            a.addEventListener("canplaythrough", function () { if (!buffers[k]) players[k] = a; });
-        } catch (e) {}
-    }
-    function loadSounds() {
-        var AC = global.AudioContext || global.webkitAudioContext;
-        Object.keys(FILES).forEach(function (k) {
-            if (!AC || !global.XMLHttpRequest) { loadPlayer(k); return; }
-            try {
-                var x = new XMLHttpRequest();
-                x.open("GET", FILES[k], true);
-                x.responseType = "arraybuffer";
-                x.onload = function () {
-                    if (!x.response || (x.status && x.status !== 200 && x.status !== 0)) return;
-                    try {
-                        if (!actx) actx = new AC();
-                        var done = function (buf) { buffers[k] = buf; };
-                        var pr = actx.decodeAudioData(x.response, done, function () {});
-                        if (pr && pr.then) pr.then(done, function () {});
-                    } catch (e) {}
-                };
-                x.onerror = function () { loadPlayer(k); };
-                x.send();
-            } catch (e) { loadPlayer(k); }
-        });
-    }
-    function play(k, rate, vol) {
-        if (!pref("uiSounds")) return !!(buffers[k] || players[k]);
-        var buf = buffers[k];
-        if (!buf && players[k]) {
-            try {
-                var a = players[k];
-                a.volume = vol || 1;
-                a.playbackRate = rate || 1;
-                a.currentTime = 0;
-                var pr = a.play();
-                if (pr && pr.catch) pr.catch(function () {});
-            } catch (e) {}
-            return true;
-        }
-        if (!buf) return false;
-        try {
-            if (actx.state === "suspended" && actx.resume) actx.resume();
-            var src = actx.createBufferSource(), g = actx.createGain();
-            src.buffer = buf;
-            if (rate) src.playbackRate.value = rate;
-            g.gain.value = vol || 1;
-            src.connect(g); g.connect(actx.destination);
-            src.start(0);
-        } catch (e) {}
-        return true;
-    }
+    /* Interface sounds: the three wav files (launcher/sounds/navigate.wav, click.wav, back.wav)
+       were never in this package, so every start-up asked for them and got three 404s. The
+       synthesized clicks below are the sound: no file, nothing to fetch, nothing to miss. */
     var sound = {
-        tick: function () { if (!play("navigate")) blip(2100, 0.022, 0.045); },
-        select: function () { if (!play("click")) blip(1250, 0.06, 0.07); },
-        back: function () { if (!play("back")) blip(900, 0.05, 0.06); },
+        tick: function () { blip(2100, 0.022, 0.045); },
+        select: function () { blip(1250, 0.06, 0.07); },
+        back: function () { blip(900, 0.05, 0.06); },
         // Edge of the grid: the navigation sound, lower and softer
-        edge: function () { if (!play("navigate", 0.72, 0.6)) blip(420, 0.05, 0.05); }
+        edge: function () { blip(420, 0.05, 0.05); }
     };
-    if (global.document && document.readyState !== "loading") setTimeout(loadSounds, 300);
-    else if (global.document) document.addEventListener("DOMContentLoaded", function () { setTimeout(loadSounds, 300); });
     if (global.document) {
         document.addEventListener("visibilitychange", function () {
             // Release WebAudio session immediately when another app or HDMI comes in front
@@ -7993,6 +7934,39 @@ APL.countBlocks = function (ms, cls) {
        several minutes of silence, here on demand. The service id is looked up among the installed apps. */
         /* Read-only: what Vetro's app inventory says (counts only). */
     
+
+    /* The one thing a person sees when a screen cannot build itself: the reason in plain words,
+       the version, and what to do. Used by the home screen and by anything else that fails late. */
+    global.APL.fatalScreen = function (titleAr, detail, titleEn) {
+        try {
+            var old = document.getElementById("abrar-fatal");
+            if (old) old.parentNode.removeChild(old);
+            var d = document.createElement("div");
+            d.id = "abrar-fatal";
+            d.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0f1216;" +
+                "color:#f4f1ea;display:flex;flex-direction:column;align-items:center;justify-content:center;" +
+                "text-align:center;padding:80px;font-family:inherit;direction:rtl";
+            var h = document.createElement("div");
+            h.style.cssText = "font-size:46px;margin-bottom:28px";
+            h.textContent = titleAr || "تعذر فتح الشاشة";
+            var e = document.createElement("div");
+            e.style.cssText = "font-size:26px;opacity:.7;direction:ltr";
+            e.textContent = titleEn || "Abrar could not open this screen";
+            d.appendChild(h); d.appendChild(e);
+            if (detail) {
+                var p = document.createElement("div");
+                p.style.cssText = "margin-top:26px;font-size:22px;opacity:.6;max-width:1200px;direction:ltr";
+                p.textContent = String(detail).slice(0, 300);
+                d.appendChild(p);
+            }
+            var v = document.createElement("div");
+            v.style.cssText = "margin-top:34px;font-size:20px;opacity:.45;direction:ltr";
+            v.textContent = "Abrar " + ((global.APL_UPDATE && global.APL_UPDATE.installed) || "");
+            d.appendChild(v);
+            document.body.appendChild(d);
+        } catch (eF) {}
+    };
+
     global.APL = global.APL || {};
     global.APL.sound = sound;
     global.APL.sys = {
@@ -35064,11 +35038,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { ar: "الرئيسية", icon: "home", en: "Home", go: function () { if (APL.abrarHome) APL.abrarHome.open(); } },
         { ar: "الصلاة", icon: "prayer", en: "Prayer", go: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
         { ar: "المصحف", icon: "mushaf", en: "Mushaf", go: function () { if (APL.quran) APL.quran.open(); } },
-        { ar: "الحديث", icon: "hadith", en: "Hadith", go: function () { if (APL.hadithPage && APL.hadithPage.open) APL.hadithPage.open(); else if (APL.prayerPage) APL.prayerPage.openRiyad(); } },
+        { ar: "الحديث", icon: "hadith", en: "Hadith", go: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
         { ar: "الأذكار", icon: "adhkar", en: "Adhkar", go: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
         { ar: "السبحة", icon: "beads", en: "Tasbih", go: function () { if (APL.tasbih) APL.tasbih.open(); } },
         { ar: "الراديو", icon: "radio", en: "Radio", go: function () { if (APL.abrarRadio) APL.abrarRadio.open(); } },
-        { ar: "الحسابات", icon: "calc", en: "Calculators", go: function () { if (APL.calculators && APL.calculators.open) APL.calculators.open(); } },
+        { ar: "الحسابات", icon: "calc", en: "Calculators", go: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },
         { ar: "الإعدادات", icon: "settings", en: "Settings", go: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
     ];
     var L = function (ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); };
@@ -35242,11 +35216,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { key: "tasbih", ar: "السبحة", en: "Tasbih", icon: "beads", run: function () { openTasbih(); } },
         { key: "radio", ar: "الراديو", en: "Radio", icon: "radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
         { key: "calc", ar: "الحسابات", en: "Calculators", icon: "calc", run: function () { if (APL.abrarCalc) APL.abrarCalc.open(); else openCalculators(); } },
-        { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); else if (APL.settings) APL.abrarSettings.open(); } }
+        { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
     ];
 
     function openHadith() {
-        if (APL.hadithPage && APL.hadithPage.open) { APL.hadithPage.open(); return; }
         if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad();
     }
     function openTasbih() {
@@ -35258,7 +35231,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
     }
     function openCalculators() {
-        if (APL.calculators && APL.calculators.open) { APL.calculators.open(); return; }
+        if (APL.abrarCalc && APL.abrarCalc.open) { APL.abrarCalc.open(); return; }
         if (APL.prayerPage && APL.prayerPage.openOther) APL.prayerPage.openOther();
     }
 
@@ -35752,7 +35725,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        about a second, so this waits for it instead of racing it. */
     function autoOpen() {
         if (openFlag) return;
-        try { open(); } catch (e) {}
+        var said = false;
+        try { open(); } catch (e) {
+            /* The home screen is the app. If it cannot build itself, say so on the screen
+               instead of leaving a black TV: no launcher home, no other app. */
+            said = true;
+            try { console.error("abrarHome: " + (e && e.message)); } catch (eL) {}
+            if (global.APL && APL.fatalScreen) APL.fatalScreen("تعذر فتح الشاشة الرئيسية", e && e.message, "Abrar could not open its home screen");
+        }
+        if (!openFlag && !said) {
+            /* open() returned without opening anything (a missing dependency, not a throw) */
+            try { console.error("abrarHome: did not open"); } catch (eL) {}
+            if (global.APL && APL.fatalScreen) APL.fatalScreen("تعذر فتح الشاشة الرئيسية", "home did not open", "Abrar could not open its home screen");
+        }
     }
     if (document.readyState === "complete") global.setTimeout(autoOpen, 1200);
     else global.addEventListener("load", function () { global.setTimeout(autoOpen, 1200); });
@@ -36097,11 +36082,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             { ar: "الرئيسية", icon: "home", en: "Home", run: function () { close(); } },
             { ar: "الصلاة", icon: "prayer", en: "Prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
             { ar: "المصحف", icon: "mushaf", en: "Mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
-            { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.hadithPage && APL.hadithPage.open) APL.hadithPage.open(); } },
+            { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
             { ar: "الأذكار", icon: "adhkar", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
             { ar: "السبحة", icon: "beads", en: "Tasbih", run: function () { if (APL.tasbih) APL.tasbih.open(); } },
             { ar: "الراديو", icon: "radio", en: "Radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
-            { ar: "الحسابات", icon: "calc", en: "Calculators", run: function () { if (APL.calculators && APL.calculators.open) APL.calculators.open(); } },
+            { ar: "الحسابات", icon: "calc", en: "Calculators", run: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },
             { ar: "الإعدادات", icon: "settings", en: "Settings", run: function () {} }
         ];
         return NAV;
@@ -36371,11 +36356,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             { ar: "الرئيسية", icon: "home", en: "Home", run: function () { close(); } },
             { ar: "الصلاة", icon: "prayer", en: "Prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
             { ar: "المصحف", icon: "mushaf", en: "Mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
-            { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.hadithPage && APL.hadithPage.open) APL.hadithPage.open(); } },
+            { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
             { ar: "الأذكار", icon: "adhkar", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
             { ar: "السبحة", icon: "beads", en: "Tasbih", run: function () { if (APL.tasbih) APL.tasbih.open(); } },
             { ar: "الراديو", icon: "radio", en: "Radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
-            { ar: "الحسابات", icon: "calc", en: "Calculators", run: function () { if (APL.calculators && APL.calculators.open) APL.calculators.open(); } },
+            { ar: "الحسابات", icon: "calc", en: "Calculators", run: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },
             { ar: "الإعدادات", icon: "settings", en: "Settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
         ];
         return NAV;
@@ -36539,7 +36524,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             { ar: "الرئيسية", icon: "home", en: "Home", run: function () { close(); } },
             { ar: "الصلاة", icon: "prayer", en: "Prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
             { ar: "المصحف", icon: "mushaf", en: "Mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
-            { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.hadithPage && APL.hadithPage.open) APL.hadithPage.open(); } },
+            { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
             { ar: "الأذكار", icon: "adhkar", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
             { ar: "السبحة", icon: "beads", en: "Tasbih", run: function () { if (APL.tasbih) APL.tasbih.open(); } },
             { ar: "الراديو", icon: "radio", en: "Radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
@@ -36999,11 +36984,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             { ar: "الرئيسية", icon: "home", en: "Home", run: function () { close(); } },
             { ar: "الصلاة", icon: "prayer", en: "Prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
             { ar: "المصحف", icon: "mushaf", en: "Mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
-            { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.hadithPage && APL.hadithPage.open) APL.hadithPage.open(); } },
+            { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
             { ar: "الأذكار", icon: "adhkar", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
             { ar: "السبحة", icon: "beads", en: "Tasbih", run: function () { if (APL.tasbih) APL.tasbih.open(); } },
             { ar: "الراديو", icon: "radio", en: "Radio", run: function () { } },
-            { ar: "الحسابات", icon: "calc", en: "Calculators", run: function () { if (APL.calculators && APL.calculators.open) APL.calculators.open(); } },
+            { ar: "الحسابات", icon: "calc", en: "Calculators", run: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },
             { ar: "الإعدادات", icon: "settings", en: "Settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
         ];
     }

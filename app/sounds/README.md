@@ -1,9 +1,12 @@
-# Interface sounds
+# Sounds
 
-Put your own sounds here (WAV), with exactly these names:
+The interface sounds (moving between tiles, OK, Back) are **synthesized** in `js/system.js`
+(`APL.sound`): a few milliseconds of a soft tone, no file to load, nothing to miss. An earlier
+build also asked for `navigate.wav`, `click.wav` and `back.wav` here; those files were never in
+the package, so every start-up logged three 404s. That request is gone.
 
-- `navigate.wav` — moving from one tile to another
-- `click.wav` — OK (open, confirm)
-- `back.wav` — Back
+What lives in this folder:
 
-They are used automatically after the next installation (APL Launcher Setup). Without them, the launcher plays short synthesized clicks.
+- `prayer/` — the adhan and the prayer alerts
+- `task-alert.wav` — a reminder that came due
+- `ramadan-cannon.wav` — the cannon at iftar in Ramadan

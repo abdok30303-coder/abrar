@@ -50,9 +50,9 @@ fs.readdirSync(path.join(ROOT, "app", "js")).forEach(function (f) {
    (hadithPage, calculators, the tracker, the drip/retire engines) and optional hooks the app asks for
    only if they are there (onAnyKey, onLightMode, lazyLoadTimeoutMs). Each one is a dead reference to be
    cleaned up or a hook that is optional by design; the list only shrinks, and a new name fails the test. */
-var KNOWN_OPTIONAL = { hadithPage: 1, calculators: 1, dripEngine: 1, dripFetch: 1, trackStore: 1,
+var KNOWN_OPTIONAL = { dripEngine: 1, dripFetch: 1, trackStore: 1,
                        trackViewer: 1, retireEngine: 1, onAnyKey: 1, onLightMode: 1, hotkeys: 1,
-                       lazyLoadTimeoutMs: 1, settings: 1 };
+                       lazyLoadTimeoutMs: 1 };
 var names = Object.keys(refs).filter(function (k) {
     if (k === "t" || k === "tx" || KNOWN_OPTIONAL[k]) return false;
     if (!defined[k]) return true;
@@ -84,5 +84,7 @@ setTimeout(function () {
     var m = /<title>([^<]*)<\/title>/.exec(dom);
     var title = m ? m[1] : "";
     if (title.indexOf("BOOT-OK") !== 0) finish(1, "FAIL boot: " + (title || "no title from the boot probe (the app never finished starting)"));
-    finish(0, "ok   boot: APL.sys and APL.prayer are objects and the five prayer times are computed");
+    var nav = /nav=(\d+)\/(\d+)/.exec(title);
+    if (!nav || nav[1] !== nav[2] || +nav[2] < 9) finish(1, "FAIL boot: a bottom-bar entry opens nothing: " + title);
+    finish(0, "ok   boot: APL.sys and APL.prayer are objects, five prayer times, and all " + nav[2] + " bottom-bar entries open a screen");
 }, 1200);

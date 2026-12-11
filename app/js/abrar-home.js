@@ -88,11 +88,10 @@
         { key: "tasbih", ar: "السبحة", en: "Tasbih", icon: "beads", run: function () { openTasbih(); } },
         { key: "radio", ar: "الراديو", en: "Radio", icon: "radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
         { key: "calc", ar: "الحسابات", en: "Calculators", icon: "calc", run: function () { if (APL.abrarCalc) APL.abrarCalc.open(); else openCalculators(); } },
-        { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); else if (APL.settings) APL.abrarSettings.open(); } }
+        { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
     ];
 
     function openHadith() {
-        if (APL.hadithPage && APL.hadithPage.open) { APL.hadithPage.open(); return; }
         if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad();
     }
     function openTasbih() {
@@ -104,7 +103,7 @@
         });
     }
     function openCalculators() {
-        if (APL.calculators && APL.calculators.open) { APL.calculators.open(); return; }
+        if (APL.abrarCalc && APL.abrarCalc.open) { APL.abrarCalc.open(); return; }
         if (APL.prayerPage && APL.prayerPage.openOther) APL.prayerPage.openOther();
     }
 
@@ -598,7 +597,19 @@
        about a second, so this waits for it instead of racing it. */
     function autoOpen() {
         if (openFlag) return;
-        try { open(); } catch (e) {}
+        var said = false;
+        try { open(); } catch (e) {
+            /* The home screen is the app. If it cannot build itself, say so on the screen
+               instead of leaving a black TV: no launcher home, no other app. */
+            said = true;
+            try { console.error("abrarHome: " + (e && e.message)); } catch (eL) {}
+            if (global.APL && APL.fatalScreen) APL.fatalScreen("تعذر فتح الشاشة الرئيسية", e && e.message, "Abrar could not open its home screen");
+        }
+        if (!openFlag && !said) {
+            /* open() returned without opening anything (a missing dependency, not a throw) */
+            try { console.error("abrarHome: did not open"); } catch (eL) {}
+            if (global.APL && APL.fatalScreen) APL.fatalScreen("تعذر فتح الشاشة الرئيسية", "home did not open", "Abrar could not open its home screen");
+        }
     }
     if (document.readyState === "complete") global.setTimeout(autoOpen, 1200);
     else global.addEventListener("load", function () { global.setTimeout(autoOpen, 1200); });

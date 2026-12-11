@@ -83,8 +83,8 @@
 
     /* Numbers in Arabic (v1.2.97): ONE setting, Settings > General & Privacy > Digits ("digitStyle"),
        for the prayer widget, the clock card, the second clock, the screen saver clock and the weather:
-       "west" (1 2 3, the default: the digits of the remote and of the screen's own menus) or "arabic"
-       (١ ٢ ٣). Only in Arabic; English and French never change. */
+       "arabic" (١ ٢ ٣, the default of this build: system.js DEFAULTS.digitStyle) or "west" (1 2 3).
+       Only in Arabic; English and French never change. */
     function digits(s) {
         s = String(s);
         try {
