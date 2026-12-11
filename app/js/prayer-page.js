@@ -1983,7 +1983,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (ppDayOff) head.replaceChild(el("span", "pp2-times__city", pp2DayName(dayIso)), head.lastChild);
         try { list = p().list(dayIso); } catch (e) { list = p().list(); }
         var nowMs0 = new Date().getTime();
-        list.forEach(function (t) {
+        /* v1.41: «الآن» belongs to ONE row — the last prayer that has come in. Before this every prayer
+           already past carried «الآن» at once (18:15 showed it on Fajr, Dhuhr, Asr and Maghrib together). */
+        var nowIdx = -1;
+        if (!ppDayOff) {
+            list.forEach(function (t, k) {
+                if (t.key !== "sunrise" && t.at && t.at.getTime() <= nowMs0) nowIdx = k;
+            });
+        }
+        list.forEach(function (t, rowIdx) {
             var isNext = !ppDayOff && !!(nx && nx.at && t.at && nx.at.getTime() === t.at.getTime());
             var row = el("div", "pp2-row" + (isNext ? " is-next" : ""));
             var nameEl = el("div", "pp2-row__name", t.name);
@@ -1992,7 +2000,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             row.appendChild(el("div", "pp2-row__time ab-num", pp2Hhmm(t.time)));
             var nowMs = new Date().getTime();
             var isPast = !!ppDayOff || (!!(t.at && t.at.getTime() < nowMs) && !isNext);
-            var isNow = !ppDayOff && !!(t.at && t.at.getTime() <= nowMs0 && t.key !== "sunrise");
+            var isNow = !ppDayOff && rowIdx === nowIdx;
             if (isNow) row.classList.add("is-now");                       /* v8.9.122: the prayer that is on now gets its own surface + a white badge */
             var chip = null;
             if (isNext && nx) {
