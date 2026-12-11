@@ -1734,6 +1734,11 @@
         /* v0.2.1: the saved position, and one verse by surah and ayah - the caller does not need to know
            the whole-Quran index, which is what «آية اليوم» carries (surah 2, ayah 152). */
         resume: function () { openAt(prefs.ayah); },
+        /* v0.2.1 (AI round 9, lightness): the mushaf is the app's biggest screen and its first press
+           used to pay for meta.json and the page table. Nothing else is loaded here - just the index -
+           and the caller runs it while the TV sits on the Home Screen, so the first press has nothing
+           to wait for. */
+        prewarm: function () { try { if (!opened && !data) load(); } catch (e) {} },
         atVerse: function (surah, ayah) {
             var su = parseInt(surah, 10), ay = parseInt(ayah, 10);
             if (!(su >= 1 && su <= 114) || !(ay >= 1)) { open(); return; }

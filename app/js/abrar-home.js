@@ -583,6 +583,9 @@
                     /* v0.2.1 (AI round 5): the shelf the boot held back is drawn now that the Home Screen
                        is on screen. It is a fallback and a settings surface, not the first thing shown. */
                     if (global.APL_DRAW_SHELF) { var draw = global.APL_DRAW_SHELF; global.APL_DRAW_SHELF = null; global.setTimeout(draw, 0); }
+                    /* v0.2.1 (AI round 9): the mushaf's index is fetched while the TV sits on the Home
+                       Screen, so the first press on «المصحف» does not wait for it. */
+                    global.setTimeout(function () { try { if (APL.quran && APL.quran.prewarm) APL.quran.prewarm(); } catch (eP) {} }, 1500);
                 });
             });
         }
