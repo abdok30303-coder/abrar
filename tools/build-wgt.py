@@ -62,9 +62,25 @@ EXCLUDE_PATHS = set()          # nothing under a subdirectory is excluded today
 EXCLUDE_PREFIX = ("js/_p_",)   # local scratch files, never tracked
 
 
+def _bundle_members():
+    """The modules that live inside js/app.bundle.js (the "scripts" list in js/build.js).
+
+    v0.2.0: each of them was in the package twice - once inside the bundle, once as its own raw file that
+    nothing loads (boot.js only had a fallback loader, and that fallback is gone). The package now ships
+    the bundle only. The sources stay in the repo so tools/make-bundle.py can still rebuild the bundle and
+    tests/bundle-sync.test.js can still compare the two."""
+    src = open(os.path.join(APP, "js", "build.js"), encoding="utf-8").read()
+    m = re.search(r'"scripts"\s*:\s*\[(.*?)\]', src, re.S)
+    return set(re.findall(r'"([^"]+)"', m.group(1))) if m else set()
+
+
+BUNDLE_MEMBERS = _bundle_members()
+
+
 def _skip(rel):
     base = os.path.basename(rel)
     return (rel in EXCLUDE_NAMES or base in EXCLUDE_NAMES or rel in EXCLUDE_PATHS
+            or rel in BUNDLE_MEMBERS
             or os.path.splitext(base)[1].lower() in EXCLUDE_EXT
             or any(rel.startswith(pf) for pf in EXCLUDE_PREFIX))
 

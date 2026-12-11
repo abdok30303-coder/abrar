@@ -11,8 +11,8 @@
      APL_ASSET(path)  → the path as it is (no rewriting to a web URL)
      APL_UPDATE       → the object js/system.js and js/diag.js read,
                         reporting the installed version only
-   Scripts are still loaded in the order written by tools/make-build.py
-   (js/build.js), so a missing file is reported by tools/verify.py.
+   The modules are loaded from ONE file, js/app.bundle.js, whose order comes
+   from js/build.js (tools/make-bundle.py).
    ============================================================ */
 (function (global) {
     "use strict";
@@ -35,14 +35,12 @@
         custom: true
     };
 
-    /* v1.1.2: all scripts come in ONE file (js/app.bundle.js, made by tools/make-bundle.py):
-       one request instead of ~50 one after the other. If the bundle cannot be loaded for any
-       reason, the separate files are loaded one by one, in the same order, as before. */
-    var list = BUILD.scripts || [], i = 0;
-    var TIMEOUT_MS = 6000;
-    /* Files the launcher cannot run without. If one of these fails or hangs, loading stops and a
-       plain error screen says which file, instead of a black screen or a half-started launcher. */
-    var CRITICAL = { "js/safe-store.js": 1, "js/i18n.js": 1, "js/system.js": 1, "js/navigation.js": 1, "js/apps.js": 1, "js/shell-widgets.js": 1 };
+    /* v0.2.0: one file, one path. js/app.bundle.js holds every module of js/build.js, in that order
+       (tools/make-bundle.py). The separate copies of those modules are no longer inside the package:
+       the package ships the bundle only, so there is nothing left to fall back to. If the bundle does
+       not load, or loads but throws before its end marker, a plain error screen says which file failed
+       instead of leaving a black screen. */
+    var TIMEOUT_MS = 20000;
     function fail(src, why) {
         try { (global.APL_BOOT_FAILED = global.APL_BOOT_FAILED || []).push(src); } catch (eF) {}
         try { if (global.console && console.error) console.error("boot: " + why + " " + src); } catch (eC) {}
@@ -56,44 +54,27 @@
             document.body.appendChild(d);
         } catch (eB) {}
     }
-    function separate() {
-        if (separate.started) return; separate.started = true;   /* never twice */
-        var done = global.APL_BUNDLE_DONE || {};
-        (function next() {
-            while (i < list.length && done[list[i]]) i++;   /* already ran inside the half-loaded bundle: do not run again */
-            if (i >= list.length) return;
-            var s = document.createElement("script"), src = list[i++], once = false, timer = 0;
-            function step(ok, why) {
-                if (once) return; once = true;
-                if (timer) clearTimeout(timer);
-                if (ok) { next(); return; }
-                fail(src, why);   /* cgn-18: a missing file used to pass in silence */
-                if (CRITICAL[src]) { bootError(src, why); return; }
-                next();
-            }
-            s.src = src;
-            s.onload = function () { step(true); };
-            s.onerror = function () { step(false, "failed to load"); };
-            timer = setTimeout(function () { step(false, "timed out"); }, TIMEOUT_MS);
-            document.body.appendChild(s);
-        })();
-    }
     if (BUILD.bundle) {
-        var b = document.createElement("script");
+        var b = document.createElement("script"), settled = false, timer = 0;
+        function bad(why) {
+            if (settled) return; settled = true;
+            if (timer) clearTimeout(timer);
+            fail(BUILD.bundle, why);
+            bootError(BUILD.bundle, why);
+        }
         b.src = BUILD.bundle;
-        b.onerror = separate;
-        /* v1.2.101: time from the start of the page to the end of the bundle (shown in Settings > Performance > Error Report) */
+        b.onerror = function () { bad("failed to load"); };
         b.onload = function () {
+            if (timer) clearTimeout(timer);
             try { global.APL_BOOT_MS = Math.round(global.performance.now()); } catch (e) {}
-            /* cgn-18: a bundle that loads but throws before its end marker leaves a half-started
-               launcher with no recovery - onload fires either way, so check the marker. */
-            if (!global.APL_BUNDLE_END) {
-                try { if (global.console && console.error) console.error("boot: app.bundle.js did not run to its end; loading the separate files"); } catch (eC) {}
-                separate();
-            }
+            /* a bundle that loads but throws before its end marker leaves a half-started launcher:
+               onload fires either way, so check the marker the bundle writes at its last line. */
+            if (!global.APL_BUNDLE_END) { bad("did not run to its end"); return; }
+            settled = true;
         };
+        timer = setTimeout(function () { bad("timed out"); }, TIMEOUT_MS);
         document.body.appendChild(b);
     } else {
-        separate();
+        bootError("js/build.js", "no bundle named in the build manifest");
     }
 })(window);
