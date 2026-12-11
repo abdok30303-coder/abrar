@@ -36095,6 +36095,10 @@ window.APL_DEVICES = [
 
     function renderReader() {
         buildSideTools("read");
+        /* v1.41: the reader opens over the page that attached the two bars, and that page's own refresh put the
+           cursor back on its own item (or on none), so the visible bar showed no current item on the Mushaf
+           screen. Every render of the reader claims the cursor for its own item. */
+        try { if (APL.abrarChrome && APL.abrarChrome.setBarCurrent) APL.abrarChrome.setBarCurrent("mushaf"); } catch (eCur) {}
         var page = APL.khatma.state().page, from = data.pages[page - 1], end = data.pages[page], m = meta(from);
         header(Q("سورة ", "Surah ") + SN(m.name), Q("صفحة ", "Page ") + dg(page) + Q(" من ", " of ") + dg(604) + Q(" · الجزء ", " · Juz ") + dg(m.juz) + Q(" · حفص عن عاصم", " · Hafs"), "");
         if (brandTitle) {
