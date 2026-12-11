@@ -31050,6 +31050,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         tafModal = modal;
 
         var head = el("div", "mq__tf-head");
+        /* v0.2.0: the window starts under the app header, so the title block can follow the reading language
+           instead of hugging the top-right corner where the Options button lives. */
+        head.setAttribute("dir", APL.lang === "ar" ? "rtl" : "ltr");
         var titleWrap = el("div");
         var enTitle = el("div", "mq__tf-title", T("تفسير السعدي (تيسير الكريم الرحمن)"));
         titleWrap.appendChild(enTitle);
@@ -31091,7 +31094,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             else { var b = el("bdi", "", p[0]); b.setAttribute("dir", "ltr"); hintEl.appendChild(b); }
         });
         foot.appendChild(hintEl);
-        modal.appendChild(foot);
+        /* v0.2.0: the footer used to hang below the card, on top of the bottom navigation bar, so the
+           English credit was drawn over the dock. It now sits inside the card, under the scrolling text. */
+        body.appendChild(foot);
 
         modal.onclick = function (e) {
             if (e.target === modal) closeAyahTafsir();
@@ -31130,6 +31135,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (!paras) { showSaadi(); return; }
                 contentBox.textContent = "";
                 for (var pi = 0; pi < paras.length; pi++) { var pe = el("p", "mq__tafsir-para", paras[pi]); pe.setAttribute("dir", "ltr"); pe.style.textAlign = "left"; contentBox.appendChild(pe); }
+                /* v0.2.0: a two-line translation in a full-height card looked like it was still loading.
+                   Auto margins centre it when there is room and collapse to 0 when it overflows, so a long
+                   passage still scrolls from its first line instead of being clipped at the top. */
+                if (contentBox.firstChild && contentBox.lastChild) {
+                    contentBox.style.display = "flex";
+                    contentBox.style.flexDirection = "column";
+                    contentBox.firstChild.style.marginTop = "auto";
+                    contentBox.lastChild.style.marginBottom = "auto";
+                }
                 creditEl.textContent = EN_CREDIT;
                 contentBox.scrollTop = 0;
             });
@@ -32085,7 +32099,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* DOM elements */
     var rootEl = null;
     var btnSurah = null, btnReciter = null, btnSearch = null, btnRadio = null;
-    var verseTextEl = null, tafsirTextEl = null, verseWrapEl = null;
+    var verseTextEl = null, tafsirTextEl = null, verseWrapEl = null, enCreditEl = null;
     var btnTah = null, btnRep = null, btnMode = null, btnPrev = null, btnPlay = null, btnNext = null, btnMore = null, btnBg = null, btnVolDn = null, btnVolUp = null;
     var modalOverlay = null, modalContent = null;
     var focusArea = "player"; // "top" | "verse" | "player" | "modal"
@@ -32545,16 +32559,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (vText) lruSet(verseCache, verseOrder, key, vText, 50);
             if (tText) lruSet(tafsirCache, tafsirAyahOrder, key, tText, 50);
 
-            // Only attempt online fetch if offline tafsir or verse was completely missing
-            if (!tText || !vText) {
-                tryFetchMuyassarTafsir(surah, ayah, function (onlineMuyassar, onlineUthmani) {
-                    if (onlineUthmani && !verseCache[key]) lruSet(verseCache, verseOrder, key, onlineUthmani, 50);
-                    if (onlineMuyassar && !tafsirCache[key]) lruSet(tafsirCache, tafsirAyahOrder, key, onlineMuyassar, 50);
-                    if (isOpen && curSurah === surah && curAyah === ayah) {
-                        renderVerseArea();
-                    }
-                });
-            }
+            /* v0.2.0: the online Muyassar fallback (quranenc.com) was removed. Abrar is an offline app and the
+               Muyassar text ships in data/tafsir-muyassar/, so a network round trip on a missing verse bought
+               nothing and contradicted the offline promise. */
 
             if (cb) cb(verseCache[key] || "", tafsirCache[key] || "");
         });
@@ -32652,30 +32659,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             xhrJ.onerror = function () { cb(""); };
             xhrJ.send();
         } catch (e) { cb(""); }
-    }
-
-    function tryFetchMuyassarTafsir(surah, ayah, cb, tries) {
-        tries = tries || 0;
-        var url = "https://quranenc.com/api/v1/translation/aya/arabic_moyassar/" + surah + "/" + ayah + "/";
-        var xhr = new XMLHttpRequest(), done = false;
-        function retry() {
-            if (done) return;
-            done = true;
-            if (tries < 1) window.setTimeout(function () { tryFetchMuyassarTafsir(surah, ayah, cb, tries + 1); }, 1500);
-        }
-        xhr.open("GET", url, true);
-        xhr.timeout = 6000;
-        xhr.responseType = "json";
-        xhr.onload = function () {
-            if (xhr.status === 200 && xhr.response && xhr.response.result) {
-                var res = xhr.response.result;
-                done = true;
-                cb(res.translation || "", res.arabic_text || "");
-            } else { retry(); }
-        };
-        xhr.onerror = retry;
-        xhr.ontimeout = retry;
-        try { xhr.send(); } catch (e) {}
     }
 
     /* Playback Operations */
@@ -33150,6 +33133,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         verseWrapEl = verseWrap;
         rootEl.appendChild(verseWrap);
 
+        /* v0.2.0: the licence asks for the credit to be shown, so it sits on this screen, right under the
+           translation it belongs to - not only on the options screen behind it. */
+        enCreditEl = document.createElement("div");
+        enCreditEl.className = "qa-en-credit";
+        enCreditEl.textContent = "";
+        enCreditEl.style.display = "none";
+        rootEl.appendChild(enCreditEl);
+
         /* --- Bottom Player Controls Bar (clean 5 icons matching image-1.png) --- */
         var ctrlBar = document.createElement("div");
         ctrlBar.className = "qa-bottom-bar";
@@ -33314,6 +33305,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var ayahSign = " ﴿" + toEastern(curAyah) + "﴾";
         verseTextEl.innerHTML = esc(vText) + '<span class="qa-ayah-sign">' + ayahSign + '</span>';
 
+        if (enCreditEl) {
+            if (enMode && showTafsir && tText) { enCreditEl.textContent = "Translation by Talal Itani, ClearQuran.com"; enCreditEl.style.display = "block"; }
+            else { enCreditEl.style.display = "none"; enCreditEl.textContent = ""; }
+        }
         if (showTafsir && tText) {
             tafsirTextEl.style.display = "block";
             tafsirTextEl.textContent = tText;

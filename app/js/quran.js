@@ -1281,6 +1281,9 @@
         tafModal = modal;
 
         var head = el("div", "mq__tf-head");
+        /* v0.2.0: the window starts under the app header, so the title block can follow the reading language
+           instead of hugging the top-right corner where the Options button lives. */
+        head.setAttribute("dir", APL.lang === "ar" ? "rtl" : "ltr");
         var titleWrap = el("div");
         var enTitle = el("div", "mq__tf-title", T("تفسير السعدي (تيسير الكريم الرحمن)"));
         titleWrap.appendChild(enTitle);
@@ -1322,7 +1325,9 @@
             else { var b = el("bdi", "", p[0]); b.setAttribute("dir", "ltr"); hintEl.appendChild(b); }
         });
         foot.appendChild(hintEl);
-        modal.appendChild(foot);
+        /* v0.2.0: the footer used to hang below the card, on top of the bottom navigation bar, so the
+           English credit was drawn over the dock. It now sits inside the card, under the scrolling text. */
+        body.appendChild(foot);
 
         modal.onclick = function (e) {
             if (e.target === modal) closeAyahTafsir();
@@ -1361,6 +1366,15 @@
                 if (!paras) { showSaadi(); return; }
                 contentBox.textContent = "";
                 for (var pi = 0; pi < paras.length; pi++) { var pe = el("p", "mq__tafsir-para", paras[pi]); pe.setAttribute("dir", "ltr"); pe.style.textAlign = "left"; contentBox.appendChild(pe); }
+                /* v0.2.0: a two-line translation in a full-height card looked like it was still loading.
+                   Auto margins centre it when there is room and collapse to 0 when it overflows, so a long
+                   passage still scrolls from its first line instead of being clipped at the top. */
+                if (contentBox.firstChild && contentBox.lastChild) {
+                    contentBox.style.display = "flex";
+                    contentBox.style.flexDirection = "column";
+                    contentBox.firstChild.style.marginTop = "auto";
+                    contentBox.lastChild.style.marginBottom = "auto";
+                }
                 creditEl.textContent = EN_CREDIT;
                 contentBox.scrollTop = 0;
             });

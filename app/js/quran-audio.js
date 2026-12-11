@@ -289,7 +289,7 @@
     /* DOM elements */
     var rootEl = null;
     var btnSurah = null, btnReciter = null, btnSearch = null, btnRadio = null;
-    var verseTextEl = null, tafsirTextEl = null, verseWrapEl = null;
+    var verseTextEl = null, tafsirTextEl = null, verseWrapEl = null, enCreditEl = null;
     var btnTah = null, btnRep = null, btnMode = null, btnPrev = null, btnPlay = null, btnNext = null, btnMore = null, btnBg = null, btnVolDn = null, btnVolUp = null;
     var modalOverlay = null, modalContent = null;
     var focusArea = "player"; // "top" | "verse" | "player" | "modal"
@@ -749,16 +749,9 @@
             if (vText) lruSet(verseCache, verseOrder, key, vText, 50);
             if (tText) lruSet(tafsirCache, tafsirAyahOrder, key, tText, 50);
 
-            // Only attempt online fetch if offline tafsir or verse was completely missing
-            if (!tText || !vText) {
-                tryFetchMuyassarTafsir(surah, ayah, function (onlineMuyassar, onlineUthmani) {
-                    if (onlineUthmani && !verseCache[key]) lruSet(verseCache, verseOrder, key, onlineUthmani, 50);
-                    if (onlineMuyassar && !tafsirCache[key]) lruSet(tafsirCache, tafsirAyahOrder, key, onlineMuyassar, 50);
-                    if (isOpen && curSurah === surah && curAyah === ayah) {
-                        renderVerseArea();
-                    }
-                });
-            }
+            /* v0.2.0: the online Muyassar fallback (quranenc.com) was removed. Abrar is an offline app and the
+               Muyassar text ships in data/tafsir-muyassar/, so a network round trip on a missing verse bought
+               nothing and contradicted the offline promise. */
 
             if (cb) cb(verseCache[key] || "", tafsirCache[key] || "");
         });
@@ -856,30 +849,6 @@
             xhrJ.onerror = function () { cb(""); };
             xhrJ.send();
         } catch (e) { cb(""); }
-    }
-
-    function tryFetchMuyassarTafsir(surah, ayah, cb, tries) {
-        tries = tries || 0;
-        var url = "https://quranenc.com/api/v1/translation/aya/arabic_moyassar/" + surah + "/" + ayah + "/";
-        var xhr = new XMLHttpRequest(), done = false;
-        function retry() {
-            if (done) return;
-            done = true;
-            if (tries < 1) window.setTimeout(function () { tryFetchMuyassarTafsir(surah, ayah, cb, tries + 1); }, 1500);
-        }
-        xhr.open("GET", url, true);
-        xhr.timeout = 6000;
-        xhr.responseType = "json";
-        xhr.onload = function () {
-            if (xhr.status === 200 && xhr.response && xhr.response.result) {
-                var res = xhr.response.result;
-                done = true;
-                cb(res.translation || "", res.arabic_text || "");
-            } else { retry(); }
-        };
-        xhr.onerror = retry;
-        xhr.ontimeout = retry;
-        try { xhr.send(); } catch (e) {}
     }
 
     /* Playback Operations */
@@ -1354,6 +1323,14 @@
         verseWrapEl = verseWrap;
         rootEl.appendChild(verseWrap);
 
+        /* v0.2.0: the licence asks for the credit to be shown, so it sits on this screen, right under the
+           translation it belongs to - not only on the options screen behind it. */
+        enCreditEl = document.createElement("div");
+        enCreditEl.className = "qa-en-credit";
+        enCreditEl.textContent = "";
+        enCreditEl.style.display = "none";
+        rootEl.appendChild(enCreditEl);
+
         /* --- Bottom Player Controls Bar (clean 5 icons matching image-1.png) --- */
         var ctrlBar = document.createElement("div");
         ctrlBar.className = "qa-bottom-bar";
@@ -1518,6 +1495,10 @@
         var ayahSign = " ﴿" + toEastern(curAyah) + "﴾";
         verseTextEl.innerHTML = esc(vText) + '<span class="qa-ayah-sign">' + ayahSign + '</span>';
 
+        if (enCreditEl) {
+            if (enMode && showTafsir && tText) { enCreditEl.textContent = "Translation by Talal Itani, ClearQuran.com"; enCreditEl.style.display = "block"; }
+            else { enCreditEl.style.display = "none"; enCreditEl.textContent = ""; }
+        }
         if (showTafsir && tText) {
             tafsirTextEl.style.display = "block";
             tafsirTextEl.textContent = tText;

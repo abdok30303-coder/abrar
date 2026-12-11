@@ -5840,6 +5840,11 @@ html.lang-fr .svc-mini__name { font-size: 15px; }
 .mq__tf-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 26px 40px; font-size: 34px; line-height: 2.05; color: #fbf3e2; border: 1px solid rgba(232, 182, 76, .4); border-radius: 22px;
     background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02)); box-shadow: inset 0 0 70px rgba(0, 0, 0, .35); outline: none; scroll-behavior: smooth; }
 .mq__tf-content .mq__tafsir-para { margin: 0 0 .7em; }
+/* v0.2.0: the footer (English credit + key hints) lives inside the card now, so the card itself must not
+   scroll - the text box inside it is the only scroller - and the header block moves off the top-right corner,
+   where the app's own Options button sits and the two used to be drawn on top of each other. */
+.mq__tf-body { overflow: hidden; }
+.mq__tf-head { justify-content: flex-start; }
 .mq__tf-foot { border-top: 0; position: relative; padding-top: 16px; }
 .mq__tf-foot:before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(232, 182, 76, .6), transparent); }
 .mq__tafsir-btn { border: 2px solid rgba(232, 182, 76, .7); background: linear-gradient(180deg, rgba(232, 182, 76, .22), rgba(232, 182, 76, .08)); color: #fbeec8; font-size: 26px; border-radius: 16px; }
@@ -5923,7 +5928,12 @@ body.perf .mq__tf-content { scroll-behavior: auto; }
 .mq__tf-s1 .mq__tf-foot .mq__stat-hint { color: #2c1c06; opacity: 1; font-weight: 600; }
 
 /* v8.9.110: no button bar in the tafsir window; the card takes the freed height, the hint line sits at the very bottom */
-.mq__tafsir-modal { padding-bottom: 14px; }
+/* v0.2.0: "the very bottom" was the bottom of the screen, which is behind the app's dock (225px tall, top edge at
+   y=813). The card ran under it and the English credit was drawn on top of the dock labels. 275px keeps the card
+   and its footer above the dock with 8px to spare. */
+.mq__tafsir-modal { padding: 160px 64px 275px; }   /* v0.2.0: the app's own header (brand, date, Options) sits at
+   the top of the screen and the glass window is translucent, so the window's title used to be drawn over it. The
+   window now starts under that header (its bottom edge is y=150) and ends above the dock (top edge y=813). */
 .mq__tf-content { font-size: 40px; line-height: 2.0; padding-bottom: 56px; }
 .mq__tafsir-modal .mq__tf-content.is-focused { box-shadow: inset 0 0 70px rgba(0, 0, 0, .35); outline: none; }
 .mq__tf-foot { margin-top: 4px; padding-top: 10px; }
@@ -6314,3 +6324,6 @@ body.mq-glass .mq__tf-content {
 .aplpage.pw-adhkar .adh-zone, .aplpage.pw-adhkar-home .adh-zone {
     -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 26px), rgba(0,0,0,0.15));
     mask-image: linear-gradient(180deg, #000 calc(100% - 26px), rgba(0,0,0,0.15)); }
+
+/* v0.2.0: the English translation's credit, under the ayah it belongs to (licence: CC BY-ND 4.0) */
+.qa-en-credit { font-size: 18px; line-height: 1.3; color: #e8d8b4; opacity: .85; text-align: center; direction: ltr; margin-top: 2px; }
