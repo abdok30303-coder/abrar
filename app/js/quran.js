@@ -737,7 +737,15 @@
         /* v1.40: whoever sits down must know where he is and how to reach the options without hunting in the
            side menu. The page name, then the surah list and the reading options, on the line above the paper. */
         var readHead = el("div", "mq-read-head");
-        readHead.appendChild(el("div", "mq__eyebrow", Q("المصحف", "The Mushaf")));
+        /* v1.43 (D20): the screen had an eyebrow at 28px and nothing said where the reader was. The name
+           is the screen title at 40px now, and a 28px line under it says the page and the juz. */
+        var headText = el("div", "mq-read-head__text");
+        headText.appendChild(el("div", "mq__eyebrow", Q("المصحف", "The Mushaf")));
+        var pgNow = (APL.khatma && APL.khatma.state) ? APL.khatma.state().page : page;
+        var jzNow = (APL.khatma && APL.khatma.juzOf) ? APL.khatma.juzOf(pgNow) : 1;
+        headText.appendChild(el("div", "mq-read-head__pos",
+            Q("صفحة ", "Page ") + APL.digits(pgNow) + " · " + Q("الجزء ", "Juz ") + APL.digits(jzNow)));
+        readHead.appendChild(headText);
         var rActs = el("div", "mq-read-head__acts");
         rActs.appendChild(button(Q("قائمة السور", "Surah list"), "head-surahs", function () { setSide(false); tfPick = false; returnTo = null; show("surahs"); }, "mq__button--ghost"));
         rActs.appendChild(button(Q("خيارات القراءة", "Reading options"), "head-options", function () { setSide(true); focusID("font-larger"); }, "mq__button--ghost"));
