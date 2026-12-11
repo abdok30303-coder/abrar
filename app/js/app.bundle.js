@@ -11906,7 +11906,12 @@ APL.countBlocks = function (ms, cls) {
     }
 
     function todayKey() { return iso(cairoParts()); }
-    function today() { return view(todayKey()) || null; }
+    var todayMarked = false;
+    function today() {
+        var v = view(todayKey()) || null;
+        if (!todayMarked && global.APL_MARK) { todayMarked = true; global.APL_MARK("prayer:times"); }
+        return v;
+    }
     function tomorrowKey() { return dayPlus(cairoParts(), 1); }
 
     function listFor(dayIso) {
@@ -25903,6 +25908,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        its Top Shelf straight back, without a restart. */
 
     function boot() {
+        if (global.APL_MARK) global.APL_MARK("shell:boot");
         cacheDom();
         dom.hint.querySelector(".hint__text").textContent = APL.t("Press ▲ for full screen");   // index.html only has the English text
         startClock();
@@ -25931,11 +25937,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var fromCache = !!(cachedList && cachedList.length);
         var realList = APL.loadApps();
         (fromCache ? Promise.resolve(cachedList) : realList).then(function (list) {
+            if (global.APL_MARK) global.APL_MARK("shell:apps");
             buildList(list);
             setTimeout(preloadDock, 400);
             // Then a background search for missing artwork (new apps included)
             showCcHint();
             render();
+            if (global.APL_MARK) global.APL_MARK("shell:render");
             global.APL_BOOT_OK = true;          // the version (installed or updated) starts fine
             try { global.APL_READY_MS = Math.round(global.performance.now()); } catch (e) {}   // v1.2.101: for the Error Report
             /* v8.7.16: the last 5 start-up times (load = the code is in, ready = the Home Screen is up), shown in Settings > Performance */
@@ -35695,13 +35703,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function open() {
+        if (global.APL_MARK) global.APL_MARK("home:open");
         if (!root) build();
         var first = !openFlag;   /* v1.30: the screen opens on its own content, never on the top bar */
         openFlag = true;
         render();
+        if (global.APL_MARK) global.APL_MARK("home:render");
         if (first && nav) nav.focus(primaryIdx);
         fit();
         root.classList.add("is-open");
+        /* two frames after the class goes on is the first frame the user can actually see */
+        if (global.APL_MARK && global.requestAnimationFrame) {
+            global.requestAnimationFrame(function () { global.requestAnimationFrame(function () { global.APL_MARK("home:painted"); }); });
+        }
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
         if (p() && p().refresh) {
@@ -35755,8 +35769,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (global.APL && APL.fatalScreen) APL.fatalScreen("تعذر فتح الشاشة الرئيسية", "home did not open", "Abrar could not open its home screen");
         }
     }
-    if (document.readyState === "complete") global.setTimeout(autoOpen, 1200);
-    else global.addEventListener("load", function () { global.setTimeout(autoOpen, 1200); });
+    /* v0.2.1: it used to wait a flat 1200 ms "for the boot splash". Measured, that was the whole gap:
+       the shell finished at 451 ms, the splash came off at 571 ms, and this timer did not open the Home
+       Screen until 1700 ms - so the launcher shelf the shell had just drawn sat on the TV for over a
+       second before Abrar's own screen replaced it. The splash is a plain layer: the Home Screen can be
+       built underneath it and be the first thing under the splash when it lifts. */
+    if (document.readyState === "complete") global.setTimeout(autoOpen, 0);
+    else global.addEventListener("load", function () { global.setTimeout(autoOpen, 0); });
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-home.js"]=1;

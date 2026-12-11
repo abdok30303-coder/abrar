@@ -524,7 +524,12 @@
     }
 
     function todayKey() { return iso(cairoParts()); }
-    function today() { return view(todayKey()) || null; }
+    var todayMarked = false;
+    function today() {
+        var v = view(todayKey()) || null;
+        if (!todayMarked && global.APL_MARK) { todayMarked = true; global.APL_MARK("prayer:times"); }
+        return v;
+    }
     function tomorrowKey() { return dayPlus(cairoParts(), 1); }
 
     function listFor(dayIso) {

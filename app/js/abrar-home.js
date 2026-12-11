@@ -552,13 +552,19 @@
     }
 
     function open() {
+        if (global.APL_MARK) global.APL_MARK("home:open");
         if (!root) build();
         var first = !openFlag;   /* v1.30: the screen opens on its own content, never on the top bar */
         openFlag = true;
         render();
+        if (global.APL_MARK) global.APL_MARK("home:render");
         if (first && nav) nav.focus(primaryIdx);
         fit();
         root.classList.add("is-open");
+        /* two frames after the class goes on is the first frame the user can actually see */
+        if (global.APL_MARK && global.requestAnimationFrame) {
+            global.requestAnimationFrame(function () { global.requestAnimationFrame(function () { global.APL_MARK("home:painted"); }); });
+        }
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
         if (p() && p().refresh) {
@@ -612,6 +618,11 @@
             if (global.APL && APL.fatalScreen) APL.fatalScreen("تعذر فتح الشاشة الرئيسية", "home did not open", "Abrar could not open its home screen");
         }
     }
-    if (document.readyState === "complete") global.setTimeout(autoOpen, 1200);
-    else global.addEventListener("load", function () { global.setTimeout(autoOpen, 1200); });
+    /* v0.2.1: it used to wait a flat 1200 ms "for the boot splash". Measured, that was the whole gap:
+       the shell finished at 451 ms, the splash came off at 571 ms, and this timer did not open the Home
+       Screen until 1700 ms - so the launcher shelf the shell had just drawn sat on the TV for over a
+       second before Abrar's own screen replaced it. The splash is a plain layer: the Home Screen can be
+       built underneath it and be the first thing under the splash when it lifts. */
+    if (document.readyState === "complete") global.setTimeout(autoOpen, 0);
+    else global.addEventListener("load", function () { global.setTimeout(autoOpen, 0); });
 })(window);

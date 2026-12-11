@@ -1284,6 +1284,7 @@
        its Top Shelf straight back, without a restart. */
 
     function boot() {
+        if (global.APL_MARK) global.APL_MARK("shell:boot");
         cacheDom();
         dom.hint.querySelector(".hint__text").textContent = APL.t("Press ▲ for full screen");   // index.html only has the English text
         startClock();
@@ -1312,11 +1313,13 @@
         var fromCache = !!(cachedList && cachedList.length);
         var realList = APL.loadApps();
         (fromCache ? Promise.resolve(cachedList) : realList).then(function (list) {
+            if (global.APL_MARK) global.APL_MARK("shell:apps");
             buildList(list);
             setTimeout(preloadDock, 400);
             // Then a background search for missing artwork (new apps included)
             showCcHint();
             render();
+            if (global.APL_MARK) global.APL_MARK("shell:render");
             global.APL_BOOT_OK = true;          // the version (installed or updated) starts fine
             try { global.APL_READY_MS = Math.round(global.performance.now()); } catch (e) {}   // v1.2.101: for the Error Report
             /* v8.7.16: the last 5 start-up times (load = the code is in, ready = the Home Screen is up), shown in Settings > Performance */

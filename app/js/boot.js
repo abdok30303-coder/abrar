@@ -17,6 +17,20 @@
 (function (global) {
     "use strict";
 
+    /* v0.2.1: one place to time the start-up. A TV is slow and the only honest way to make Abrar
+       start faster is to know which part of the start costs the time, so every stage drops a mark
+       here (name, milliseconds since navigation start). tools/boot-timing.js reads them; Settings >
+       Performance keeps its own APL_BOOT_MS/APL_READY_MS pair as before. The array is capped so a
+       long session cannot grow it, and nothing else reads it. */
+    var MARKS = global.__APL_MARKS = global.__APL_MARKS || [];
+    global.APL_MARK = function (name) {
+        try {
+            if (MARKS.length > 80) return;
+            MARKS.push([String(name), Math.round(global.performance.now())]);
+        } catch (e) {}
+    };
+    global.APL_MARK("boot:script");
+
     var LOADER = 1;
     var BUILD = global.APL_BUILD || { version: "0", scripts: [], images: [] };
 
