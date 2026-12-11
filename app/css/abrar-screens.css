@@ -19,8 +19,11 @@
     opacity: 0; visibility: hidden; pointer-events: none;
     background: linear-gradient(180deg, #0A1020 0%, #070B12 45%, #05070C 100%);
     transition: opacity 280ms cubic-bezier(.2, 0, .2, 1);
-    direction: rtl;
+    /* v1.41: Arabic only. With it unconditional, English and French inherited a right-to-left layout:
+       the header read «AM 5:25», the date «2026 December 11», and every sentence built from two pieces
+       came out reversed. The document's dir is set by i18n, so this is the one switch. */
 }
+html[dir="rtl"] .ab-screen { direction: rtl; }
 .ab-screen::before {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background:
@@ -31,7 +34,10 @@
 .ab-screen__inner {
     position: absolute; top: 0; right: 0; width: 1920px; height: 1080px;
     transform: scale(var(--ab-s, 1)); transform-origin: top right;
-    direction: rtl; font-family: "Plex Arabic", "APL Arabic", sans-serif;
+    font-family: "Plex Arabic", "APL Arabic", sans-serif;
+}
+html[dir="rtl"] .ab-screen__inner { direction: rtl; }
+html[dir="ltr"] .ab-screen__inner { transform-origin: top left; }
 }
 /* The old shelf stays in the DOM (the menu button brings it back), but it must not
    show through or keep drawing artwork behind the new screen. */

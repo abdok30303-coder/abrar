@@ -6,7 +6,8 @@
    and the same nav bar at y=924.
    ============================================================ */
 
-.abc__inner { direction: rtl; }
+.abc__inner { direction: inherit; }
+html[dir="rtl"] .abc__inner { direction: rtl; }
 
 .abc__title {
     position: absolute; top: 176px; right: 80px; margin: 0;

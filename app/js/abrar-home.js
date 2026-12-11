@@ -162,6 +162,13 @@
         /* «1 رجب 1448 هـ» -> «١ رجب ١٤٤٨هـ»: the suffix is normalised once, never doubled */
         return arNum(String(s).replace(/\s*(هـ|AH)\s*$/i, "").replace(/\s+$/, "")) + "\u0647\u0640";
     }
+    /* «مضى 75% من الوقت» / «Elapsed 75% of the time» / «75 % du temps écoulé»: French puts the share first
+       and needs the thin space before the sign, so the line is built per language instead of glued from two
+       fragments. */
+    function elapsedLine(pct) {
+        if (APL.lang === "fr") return pct + " " + L("من الوقت", "du temps écoulé");
+        return L("مضى ", "Elapsed ") + pct + L(" من الوقت", " of the time");
+    }
     function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
 
     /* ---------- the day model: the previous prayer and the next one ----------
@@ -295,7 +302,7 @@
         refs.heroFill.style.width = Math.round(m.pct) + "%";
         track.appendChild(refs.heroFill);
         side.appendChild(track);
-        refs.heroPct = el("div", "ah-hero__pct", L("مضى ", "Elapsed ") + pctText(m.pct) + L(" من الوقت", " of the time"));
+        refs.heroPct = el("div", "ah-hero__pct", elapsedLine(pctText(m.pct)));
         side.appendChild(refs.heroPct);
 
         card.appendChild(main);
@@ -505,7 +512,7 @@
         }
         if (refs.hijri) refs.hijri.textContent = hijriText();
         if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
-        if (refs.heroPct && model) refs.heroPct.textContent = L("مضى ", "Elapsed ") + pctText(model.pct) + L(" من الوقت", " of the time");
+        if (refs.heroPct && model) refs.heroPct.textContent = elapsedLine(pctText(model.pct));
         if (refs.count && model && model.next) {
             var left = model.next.at - new global.Date().getTime();
             if (refs.count._set) refs.count._set(left > 0 ? left : 0);

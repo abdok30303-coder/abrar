@@ -8,7 +8,8 @@
    nav      the same 1760x96 bar as Home, at y=924
    ============================================================ */
 
-.abset__inner { direction: rtl; }
+.abset__inner { direction: inherit; }
+html[dir="rtl"] .abset__inner { direction: rtl; }
 
 .abset__head {
     position: absolute; top: 56px; right: 80px; width: 1760px; height: 88px;

@@ -3877,8 +3877,8 @@ window.APL_LANG_FR = {
     "Times calculated on this TV": "Horaires calcul\u00e9s sur ce t\u00e9l\u00e9viseur",
     "Elapsed ": "\u00c9coul\u00e9 ",
     " of the time": " du temps",
-    "From ": "De ",
-    " to ": " \u00e0 ",
+    "From ": "Entre ",
+    " to ": " et ",
     "Passed": "\u00c9coul\u00e9",
     "Upcoming": "\u00c0 venir",
     "of ": "sur ",
@@ -3919,4 +3919,17 @@ window.APL_LANG_FR = {
     "Today's share": "Part du jour",
     "Read today": "Lu aujourd'hui",
     "Expected completion": "Fin pr\u00e9vue",
+    /* v1.41: the six Settings section titles are built from { ar, en } objects, not L(ar, en) calls, so the
+       first sweep missed three of them; «Home» was never translated at all (the nav read «Home» in French);
+       and the countdown needs the plural of its unit. */
+    "City and location": "Ville et position",
+    "Prayer time method": "M\u00e9thode des horaires",
+    "Sound and alerts": "Son et alertes",
+    "Expiation": "Expiation",
+    "Missed prayers": "Pri\u00e8res manqu\u00e9es",
+    "Home": "Accueil",
+    "hours": "heures",
+    "minutes": "minutes",
+    "seconds": "secondes",
+    "du temps \u00e9coul\u00e9": "du temps \u00e9coul\u00e9",
 };

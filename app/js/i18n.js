@@ -391,6 +391,9 @@ APL.countParts = function (ms) {
 APL.countBlocks = function (ms, cls) {
     var box = document.createElement("div"), i, b, d, u, sep;
     var units = [APL.t("hour"), APL.t("minute"), APL.t("second")];
+    /* v1.41: French (and English) inflect the unit, so «01 minute · 26 seconde» became «26 secondes».
+       Arabic keeps its single form: the tamyiz rules live in countText, not here. */
+    var unitsP = [APL.t("hours"), APL.t("minutes"), APL.t("seconds")];
     box.className = "ab-count" + (cls ? " " + cls : "");
     box.setAttribute("dir", APL.lang === "ar" ? "rtl" : "ltr");
     box._b = []; box._d = [];
@@ -401,7 +404,8 @@ APL.countBlocks = function (ms, cls) {
         u = document.createElement("span"); u.className = "ab-count__u"; u.textContent = units[i];
         b.appendChild(d); b.appendChild(u);
         box.appendChild(sep); box.appendChild(b);
-        box._b.push(b); box._d.push(d); box._sep = box._sep || []; box._sep.push(sep);
+        box._b.push(b); box._d.push(d); box._u = box._u || []; box._u.push(u);
+        box._sep = box._sep || []; box._sep.push(sep);
     }
     /* a block that reads zero is not information: «00 ساعة» takes a third of the card and says nothing.
        The leading zero blocks drop out, so 51 minutes 11 seconds reads as exactly that. */
@@ -411,6 +415,7 @@ APL.countBlocks = function (ms, cls) {
             if (p[k] > 0) lead = false;
             var show = !(lead && k < 2);
             box._d[k].textContent = (p[k] < 10 ? "0" : "") + p[k];
+            if (box._u && box._u[k]) box._u[k].textContent = (APL.lang === "ar" || p[k] === 1) ? units[k] : unitsP[k];
             box._b[k].style.display = show ? "" : "none";
             box._sep[k].style.display = (show && !first) ? "" : "none";
             if (show) first = false;

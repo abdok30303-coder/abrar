@@ -6,7 +6,8 @@
    bar      24px thick, filled from the right
    ============================================================ */
 
-.abk__inner { direction: rtl; }
+.abk__inner { direction: inherit; }
+html[dir="rtl"] .abk__inner { direction: rtl; }
 
 .abk__top {
     position: absolute; top: 176px; right: 80px; width: 1760px; height: 88px;

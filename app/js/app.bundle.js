@@ -1502,6 +1502,9 @@ window.APL_LANG_AR = {
     "Reset": "تصفير",
     "Apply": "تطبيق",
     "hour": "ساعة",
+    "hours": "ساعة",
+    "minutes": "دقيقة",
+    "seconds": "ثانية",
     "minute": "دقيقة",
     "second": "ثانية",
     "{n} hours left": "باقٍ {n} ساعة",
@@ -6695,8 +6698,8 @@ window.APL_LANG_FR = {
     "Times calculated on this TV": "Horaires calcul\u00e9s sur ce t\u00e9l\u00e9viseur",
     "Elapsed ": "\u00c9coul\u00e9 ",
     " of the time": " du temps",
-    "From ": "De ",
-    " to ": " \u00e0 ",
+    "From ": "Entre ",
+    " to ": " et ",
     "Passed": "\u00c9coul\u00e9",
     "Upcoming": "\u00c0 venir",
     "of ": "sur ",
@@ -6737,6 +6740,19 @@ window.APL_LANG_FR = {
     "Today's share": "Part du jour",
     "Read today": "Lu aujourd'hui",
     "Expected completion": "Fin pr\u00e9vue",
+    /* v1.41: the six Settings section titles are built from { ar, en } objects, not L(ar, en) calls, so the
+       first sweep missed three of them; «Home» was never translated at all (the nav read «Home» in French);
+       and the countdown needs the plural of its unit. */
+    "City and location": "Ville et position",
+    "Prayer time method": "M\u00e9thode des horaires",
+    "Sound and alerts": "Son et alertes",
+    "Expiation": "Expiation",
+    "Missed prayers": "Pri\u00e8res manqu\u00e9es",
+    "Home": "Accueil",
+    "hours": "heures",
+    "minutes": "minutes",
+    "seconds": "secondes",
+    "du temps \u00e9coul\u00e9": "du temps \u00e9coul\u00e9",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -7134,6 +7150,9 @@ APL.countParts = function (ms) {
 APL.countBlocks = function (ms, cls) {
     var box = document.createElement("div"), i, b, d, u, sep;
     var units = [APL.t("hour"), APL.t("minute"), APL.t("second")];
+    /* v1.41: French (and English) inflect the unit, so «01 minute · 26 seconde» became «26 secondes».
+       Arabic keeps its single form: the tamyiz rules live in countText, not here. */
+    var unitsP = [APL.t("hours"), APL.t("minutes"), APL.t("seconds")];
     box.className = "ab-count" + (cls ? " " + cls : "");
     box.setAttribute("dir", APL.lang === "ar" ? "rtl" : "ltr");
     box._b = []; box._d = [];
@@ -7144,7 +7163,8 @@ APL.countBlocks = function (ms, cls) {
         u = document.createElement("span"); u.className = "ab-count__u"; u.textContent = units[i];
         b.appendChild(d); b.appendChild(u);
         box.appendChild(sep); box.appendChild(b);
-        box._b.push(b); box._d.push(d); box._sep = box._sep || []; box._sep.push(sep);
+        box._b.push(b); box._d.push(d); box._u = box._u || []; box._u.push(u);
+        box._sep = box._sep || []; box._sep.push(sep);
     }
     /* a block that reads zero is not information: «00 ساعة» takes a third of the card and says nothing.
        The leading zero blocks drop out, so 51 minutes 11 seconds reads as exactly that. */
@@ -7154,6 +7174,7 @@ APL.countBlocks = function (ms, cls) {
             if (p[k] > 0) lead = false;
             var show = !(lead && k < 2);
             box._d[k].textContent = (p[k] < 10 ? "0" : "") + p[k];
+            if (box._u && box._u[k]) box._u[k].textContent = (APL.lang === "ar" || p[k] === 1) ? units[k] : unitsP[k];
             box._b[k].style.display = show ? "" : "none";
             box._sep[k].style.display = (show && !first) ? "" : "none";
             if (show) first = false;
@@ -41184,6 +41205,13 @@ window.APL_DEVICES = [
         /* «1 رجب 1448 هـ» -> «١ رجب ١٤٤٨هـ»: the suffix is normalised once, never doubled */
         return arNum(String(s).replace(/\s*(هـ|AH)\s*$/i, "").replace(/\s+$/, "")) + "\u0647\u0640";
     }
+    /* «مضى 75% من الوقت» / «Elapsed 75% of the time» / «75 % du temps écoulé»: French puts the share first
+       and needs the thin space before the sign, so the line is built per language instead of glued from two
+       fragments. */
+    function elapsedLine(pct) {
+        if (APL.lang === "fr") return pct + " " + L("من الوقت", "du temps écoulé");
+        return L("مضى ", "Elapsed ") + pct + L(" من الوقت", " of the time");
+    }
     function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
 
     /* ---------- the day model: the previous prayer and the next one ----------
@@ -41317,7 +41345,7 @@ window.APL_DEVICES = [
         refs.heroFill.style.width = Math.round(m.pct) + "%";
         track.appendChild(refs.heroFill);
         side.appendChild(track);
-        refs.heroPct = el("div", "ah-hero__pct", L("مضى ", "Elapsed ") + pctText(m.pct) + L(" من الوقت", " of the time"));
+        refs.heroPct = el("div", "ah-hero__pct", elapsedLine(pctText(m.pct)));
         side.appendChild(refs.heroPct);
 
         card.appendChild(main);
@@ -41527,7 +41555,7 @@ window.APL_DEVICES = [
         }
         if (refs.hijri) refs.hijri.textContent = hijriText();
         if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
-        if (refs.heroPct && model) refs.heroPct.textContent = L("مضى ", "Elapsed ") + pctText(model.pct) + L(" من الوقت", " of the time");
+        if (refs.heroPct && model) refs.heroPct.textContent = elapsedLine(pctText(model.pct));
         if (refs.count && model && model.next) {
             var left = model.next.at - new global.Date().getTime();
             if (refs.count._set) refs.count._set(left > 0 ? left : 0);

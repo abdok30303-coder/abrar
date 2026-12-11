@@ -7,7 +7,8 @@
    gold   the active category only; the focus ring is the other gold
    ============================================================ */
 
-.ard__inner { direction: rtl; }
+.ard__inner { direction: inherit; }
+html[dir="rtl"] .ard__inner { direction: rtl; }
 
 .ard__wrap {
     position: absolute; top: 180px; right: 80px; width: 1760px; height: 720px;
@@ -66,7 +67,8 @@
     font-variant-numeric: tabular-nums;
 }
 /* number+unit stick together (8px), blocks stand apart (20+20 = 40px) around the dot */
-.ard__hm { display: inline-flex; align-items: baseline; direction: rtl; }
+.ard__hm { display: inline-flex; align-items: baseline; }
+html[dir="rtl"] .ard__hm { direction: rtl; }
 .ard__hmn { font-weight: 600; color: #FFFFFF; }
 .ard__hmu { margin-right: 8px; }
 .ard__hmsep { display: inline-block; margin: 0 20px; color: #8A93A3; }
