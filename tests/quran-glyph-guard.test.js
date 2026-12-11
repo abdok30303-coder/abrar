@@ -1,0 +1,53 @@
+/* tests/quran-glyph-guard.test.js — the ayah marker must be U+FD3E … U+FD3F.
+   The review found every ayah number wrapped in U+FDFC (the Saudi riyal sign) and
+   U+FDFD (the basmala ligature). Amiri Quran has no U+FDFC, so the browser fell back
+   to a system font and painted the WORD «ريال» beside every number, and U+FDFD drew a
+   second basmala. tools/check-religious.py cannot catch it: «ريال» is not religious
+   content. This guard has to stay green before any publish. */
+"use strict";
+var fs = require("fs"), path = require("path"), assert = require("assert");
+
+function decode(lit) { return JSON.parse('"' + lit + '"'); }
+
+/* the exact string written into .mq__ayah-number, taken from the source that builds it */
+function marker(file) {
+    var src = fs.readFileSync(file, "utf8");
+    var re = /"mq__ayah-number",\s*"((?:[^"\\]|\\.)*)"\s*\+\s*ayaNum\(([^)]*)\)\s*\+\s*"((?:[^"\\]|\\.)*)"/;
+    var m = re.exec(src);
+    assert.ok(m, "ayah marker appendChild not found in " + file);
+    return { head: decode(m[1]), tail: decode(m[3]), whole: decode(m[1]) + "\u0667" + decode(m[3]) };
+}
+
+["app/js/quran.js", "app/js/app.bundle.js"].forEach(function (f) {
+    var mk = marker(f);
+    assert.ok(mk.head.indexOf("\uFD3E") > -1, f + ": the ayah marker must open with U+FD3E ﴾");
+    assert.ok(mk.tail.indexOf("\uFD3F") > -1, f + ": the ayah marker must close with U+FD3F ﴿");
+    assert.equal(mk.whole.indexOf("\uFDFC"), -1, f + ": U+FDFC (riyal sign) in the ayah marker");
+    assert.equal(mk.whole.indexOf("\uFDFD"), -1, f + ": U+FDFD (basmala ligature) in the ayah marker");
+    assert.equal(mk.whole.indexOf("\u0631\u064a\u0627\u0644"), -1, f + ": the ayah marker must never render the word ريال");
+    assert.ok(/[\u0660-\u0669]/.test(mk.whole), f + ": the ayah number must stay Arabic-Indic (16.66)");
+    var src = fs.readFileSync(f, "utf8");
+    assert.equal(src.indexOf("\\uFDFC"), -1, f + ": U+FDFC escape left in the source");
+    assert.equal(src.indexOf("\\uFDFD"), -1, f + ": U+FDFD escape left in the source");
+});
+console.log("ok   ayah marker is U+FD3E/U+FD3F in quran.js and in the shipped bundle");
+
+/* no Quran text the reader can show may carry the two forbidden signs */
+(function () {
+    var files = [];
+    (function walk(dir) {
+        fs.readdirSync(dir).forEach(function (n) {
+            var p = path.join(dir, n), st = fs.statSync(p);
+            if (st.isDirectory()) walk(p);
+            else if (/\.json$/.test(n)) files.push(p);
+        });
+    }("app/data"));
+    assert.ok(files.length > 30, "expected the Quran data files, found " + files.length);
+    var hits = [];
+    files.forEach(function (f) {
+        var s = fs.readFileSync(f, "utf8");
+        if (s.indexOf("\uFDFC") > -1 || s.indexOf("\uFDFD") > -1) hits.push(f);
+    });
+    assert.deepEqual(hits, [], "U+FDFC/U+FDFD inside Quran data: " + hits.join(", "));
+}());
+console.log("ok   no U+FDFC/U+FDFD in any file under app/data");

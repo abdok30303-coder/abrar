@@ -2440,7 +2440,7 @@ body.mihrab-active .hekam-widget {
    ============================================================ */
 @font-face {
     font-family: "UthmanicHafs";
-    src: url("../fonts/UthmanicHafs.woff2") format("woff2");
+    src: url("../fonts/UthmanicHafs.ttf") format("truetype");   /* v8.9.120: the original signed KFGQPC file, shipped byte-for-byte (the EULA forbids modified copies; a woff2 re-container drops the DSIG and rewrites the name table) */
     font-weight: normal;
     font-style: normal;
     font-display: swap;
