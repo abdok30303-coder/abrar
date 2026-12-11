@@ -8727,66 +8727,20 @@ APL.countBlocks = function (ms, cls) {
     /* ---------- sleep timer ----------
        The screen does the counting (background command): the launcher stops as soon as an app
        is in front, which is exactly when the timer is needed. The file is shared with overlay/. */
-    var SLEEP_FILE = "/tmp/apl-sleep-at", SLEEP_LOG = "/tmp/apl-sleep.log";
     /* v8.7.66: the counting shell is fully detached (setsid when the screen has it, stdin closed), so it is not taken down
        with the command that started it, and it writes a line to /tmp/apl-sleep.log when it arms and when it fires. The file
        holds the wanted time: a later timer, or a cancel, makes an older shell do nothing. */
-    function sleepShell(secs, minutes) {
-        return "echo " + secs + " > " + SLEEP_FILE + "; echo \"armed $(date) wait=" + (minutes * 60) + "s\" >> " + SLEEP_LOG + "; " +
-               "S=; command -v setsid >/dev/null 2>&1 && S=setsid; " +
-               "$S sh -c 'sleep \"$1\"; if [ \"$(cat " + SLEEP_FILE + " 2>/dev/null)\" = \"$2\" ]; then rm -f " + SLEEP_FILE +
-               "; echo \"fired $(date)\" >> " + SLEEP_LOG + "; /usr/bin/input_keyevent XF86PowerOff; fi' x " + (minutes * 60) + " " + secs +
-               " </dev/null >/dev/null 2>&1 &";
-    }
-    function armSleepTimer(minutes) {
-        var at = minutes ? Date.now() + minutes * 60000 : 0;
-        setPref("sleepTimer", minutes);
-        setPref("sleepAt", at);
-        sleepFallbackDone = false;
-        if (PREVIEW) return;
-        var secs = Math.round(at / 1000);
-        tvExec(minutes ? sleepShell(secs, minutes) : "rm -f " + SLEEP_FILE).catch(function () {});
-    }
     /* v8.7.66: second line of defence, in the launcher itself (it also stops what the launcher plays). When the time is up
        the radio, the recitation and the recordings stop at once. If the screen's own shell has not turned the screen off
        25 seconds later (its file is still there), the launcher does it. The file is the lock: whoever removes it sends
        the power key, so it is never sent twice. */
-    var sleepFallbackDone = false;
     function stopAllAudio() {
         try { if (APL.radio && APL.radio.stop) APL.radio.stop(); } catch (e) {}
         try { if (APL.quranAudio && APL.quranAudio.pause) APL.quranAudio.pause(); } catch (e1) {}
         try { if (APL.audioPack && APL.audioPack.stop) APL.audioPack.stop(); } catch (e2) {}
     }
-    function sleepWatchTick() {
-        var at = pref("sleepAt") || 0, now = Date.now();
-        if (!at || now < at || sleepFallbackDone) return;
-        sleepFallbackDone = true;
-        stopAllAudio();
-        if (now > at + 10 * 60000) { setPref("sleepAt", 0); setPref("sleepTimer", 0); return; }     // a stale time (the launcher was asleep): do nothing more
-        setTimeout(function () {
-            setPref("sleepAt", 0);
-            setPref("sleepTimer", 0);
-            if (PREVIEW) return;
-            tvExec("if [ -f " + SLEEP_FILE + " ]; then rm -f " + SLEEP_FILE + "; echo \"launcher fallback $(date)\" >> " + SLEEP_LOG +
-                   "; /usr/bin/input_keyevent XF86PowerOff; fi").catch(function (e) {
-                if (APL.toast) APL.toast(APL.t("Auto Off could not turn the screen off: {why}", { why: String((e && e.message) || e).slice(0, 80) }));
-            });
-        }, 25000);
-    }
-    setInterval(sleepWatchTick, 5000);
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) sleepWatchTick(); });
     try { watchScreenBack(); } catch (e0) {}   /* v8.9.138: remember the input the screen is left on */
     /* Timer set from the native Control Center: the launcher picks it up. */
-    function readSleepTimer() {
-        if (PREVIEW) return Promise.resolve();
-        return tvExec("cat " + SLEEP_FILE + " 2>/dev/null").then(function (r) {
-            var secs = parseInt(String(r.output || "").trim(), 10), at = secs ? secs * 1000 : 0;
-            if (at < Date.now()) at = 0;
-            setPref("sleepAt", at);
-            if (!at) setPref("sleepTimer", 0);
-        }, function () {});
-    }
-
     /* ---------- Vetro (root service already installed on the screen) ----------
        Used for the REAL picture settings (backlight, contrast, sharpness,
        color…) and to close the Samsung home. Body sent as text/plain: no
@@ -10176,7 +10130,7 @@ APL.countBlocks = function (ms, cls) {
         vetroAlive: vetroAlive, vetroLink: vetroLink,
         vetroUrl: vetroUrl, vetroPort: function () { return vetroPortNum; },
         noVetro: function () { return noVetro; },
-        registerKeys: registerKeys, armSleepTimer: armSleepTimer, readSleepTimer: readSleepTimer,
+        registerKeys: registerKeys,
         vetroReconnect: vetroReconnect, restartVetroService: restartVetroService, vetroOverview: vetroOverview, rootTest: rootTest,
         vetroGet: vetroGet, vetroPost: vetroPost, exec: tvExec, game: game, runningApps: runningApps,
         rebootTV: rebootTV, restartSystemUI: restartSystemUI, clearSystemCache: clearSystemCache,
@@ -22136,43 +22090,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         tiles.push({ el: b, run: run, hold: hold || null, hint: hint || "" });
         return b;
     }
-    /* auto screen off: 30 min, then every 10 min up to 3 hours (the Sleep Timer of the Control Center) */
-    var SLEEP_STEPS = (function () { var a = [0], m; for (m = 30; m <= 180; m += 10) a.push(m); return a; })();
-    function sleepOn() { return (sys.pref("sleepAt") || 0) > Date.now() && sys.pref("sleepTimer") > 0; }
     function minText(n) {
         var h = Math.floor(n / 60), m = n % 60;
         if (!n) return APL.t("Off");
         if (h && m) return APL.t("{h} h {m} min", { h: dg(h), m: dg(m) });
         if (h) return APL.t("{h} h", { h: dg(h) });
         return dg(n) + " " + APL.t("min");
-    }
-    function openSleep() {
-        mainReturn = focusIndex;
-        var cur = sleepOn() ? sys.pref("sleepTimer") : 0, i = SLEEP_STEPS.indexOf(cur);
-        focusIndex = i < 0 ? 0 : i;
-        mode = "sleep"; render();
-    }
-    function buildSleep() {
-        bodyEl.innerHTML = "";
-        tiles = [];
-        titleEl.textContent = APL.t("Auto Screen Off");
-        subEl.textContent = APL.t("Choose when the screen goes to sleep by itself. It is the same timer as the Sleep Timer of the Control Center.");
-        var list = el("div", "aplx-list"), cur = sleepOn() ? sys.pref("sleepTimer") : 0;
-        SLEEP_STEPS.forEach(function (n) {
-            var row = el("div", "aplx-row",
-                '<div class="aplx-row__main"><span class="aplx-row__label num">' + (n ? dg(n) + " " + APL.t("min") + (n >= 60 ? " · " + minText(n) : "") : APL.t("Off")) + "</span></div>" +
-                (n === cur ? '<span class="aplx-badge aplx-badge--on">✓</span>' : ""));
-            var run = function () {
-                sys.armSleepTimer(n);
-                mode = "main"; focusIndex = mainReturn; render();
-                if (APL.toast) APL.toast(n ? APL.t("Going to sleep in {n} min", { n: n }) : APL.t("Sleep Timer off"), true);
-            };
-            row.addEventListener("click", run);
-            tiles.push({ el: row, run: run });
-            list.appendChild(row);
-        });
-        bodyEl.appendChild(list);
-        hintEl.textContent = APL.t("OK to choose · Back to cancel");
     }
     function pwBtn(label, ico, on, round, run) {
         var b = el("div", "pw-btn" + (on ? " is-on" : "") + (round ? " pw-btn--round" : ""),
@@ -22475,7 +22398,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function audioIcons() {
         var icons = el("div", "pw-ics");
-        var rs = radioState(), alertsOn = p().alertsOn(), pauseOn = sys.pref("radioDuringAlert") !== false, sl = sleepOn();
+        var rs = radioState(), alertsOn = p().alertsOn(), pauseOn = sys.pref("radioDuringAlert") !== false;
         icons.appendChild(actBtn("radio", APL.t("Radio") + (rs.playing ? " · LIVE" : (rs.starting ? " …" : "")), rs.playing || rs.starting, function () { openStations(); }, function () { toggleRadio(); }, function () {
             /* v8.7.70: OK opens the radio options; hold OK plays the radio (the last chosen station); hold OK again stops it */
             var h = APL.lang === "ar" ? "موافق: خيارات الإذاعة · موافق مطوّلاً: تشغيل الإذاعة · مطوّلاً مرة أخرى: إيقافها" : TX("OK: radio options \u00B7 Hold OK: play the radio \u00B7 Hold OK again: stop it");
@@ -22486,7 +22409,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         icons.appendChild(actBtn("power", APL.t("Black Screen"), false, function () { enterBlackout(); }));
         icons.appendChild(audioBtn("kahf", "kahf", APL.t("Al-Kahf")));
         var kmini = kahfMini(); if (kmini) icons.appendChild(kmini);      /* v7.2.0: Resume / Restart, two small buttons stacked beside the Al-Kahf tile */
-        icons.appendChild(actBtn("sleep", sl ? minText(sys.pref("sleepTimer")) : APL.t("Auto Off"), sl, openSleep));  /* swapped with the Alerts button (user request, ui/swap-alerts-autooff) */
         icons.appendChild(actBtn("pause", APL.t("Pause on alert"), pauseOn, function () { sys.setPref("radioDuringAlert", sys.pref("radioDuringAlert") === false); render(); }));
         icons.appendChild(actBtn("test", APL.t("Test Alert"), false, function () { if (APL.prayerAlert) APL.prayerAlert.test(); }));
         icons.appendChild(actBtn(alertsOn ? "bell" : "bellOff", APL.t("Alerts"), alertsOn, function () { p().setAlerts(!p().alertsOn()); render(); }));
@@ -23235,7 +23157,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (!nav || !nav.tiles || !nav.tiles.length || (code !== APL.KEY.UP && code !== APL.KEY.DOWN)) return false;
         var delta = code === APL.KEY.UP ? -1 : 1;
         /* City, occasions, weather and hekam use true vertical lists. */
-        if (mode === "city" || mode === "events" || mode === "weather" || mode === "wxday" || mode === "adjust" || mode === "sleep" || mode === "stations" || mode === "hekam" || mode === "hekam-items" || mode === "hekam-random") {
+        if (mode === "city" || mode === "events" || mode === "weather" || mode === "wxday" || mode === "adjust" || mode === "stations" || mode === "hekam" || mode === "hekam-items" || mode === "hekam-random") {
             var next = nav.index + delta;
             if (next >= 0 && next < nav.tiles.length) {
                 nav.focus(next);
@@ -23742,7 +23664,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (mode === "riyad-home") { focusIndex = mainReturn; mode = "main"; render(); return; }
                 if (mode === "hekam") { mode = "hikam-home"; focusIndex = HK_BAR_AT; render(); return; }
                 if (mode === "city" && cityCC) { cityCC = null; focusIndex = 0; render(); return; }      // v8.7.28: back from a country's cities to the countries
-                if (mode === "city" || mode === "events" || mode === "weather" || mode === "adjust" || mode === "sleep" || mode === "adhkar" || mode === "adhkar-home" || mode === "tasbih") {
+                if (mode === "city" || mode === "events" || mode === "weather" || mode === "adjust" || mode === "adhkar" || mode === "adhkar-home" || mode === "tasbih") {
                     focusIndex = mainReturn;
                     mode = "main";
                     render();
@@ -23769,7 +23691,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         if (mode !== "stations") { if (subEl) subEl.style.fontSize = ""; if (hintEl) { hintEl.style.fontSize = ""; hintEl.style.color = ""; hintEl.style.fontWeight = ""; } }
         if (mode === "city") buildCity();
-        else if (mode === "sleep") buildSleep();
         else if (mode === "stations") buildStations();
         else if (mode === "tools") buildTools();
         else if (mode === "events") buildEvents();
@@ -26166,13 +26087,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function openSettings(section) { return function () { close(); APL.settings.open(section); }; }
 
-    function remaining() {
-        var at = sys.pref("sleepAt");
-        if (!at) return APL.t("Not set");
-        if (at <= Date.now()) return APL.t("Not set");        // expired: no "1 min" left on the label
-        return Math.max(1, Math.round((at - Date.now()) / 60000)) + " min";
-    }
-
     /* ---------- Bluetooth (AirPods, headphones, speakers) ----------
        The screen has no BlueZ on D-Bus: the list, the search and pairing go through
        the Tizen API (tizen.bluetooth), the sound connection through Samsung's Bluetooth
@@ -26488,14 +26402,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
               sub: function () { return sys.pref("dnd") ? APL.t("On") : APL.t("Off"); },
               on: function () { return sys.pref("dnd"); }, select: function () { sys.setPref("dnd", !sys.pref("dnd")); } },
             { cls: "pill", icon: "airplayAudio", title: "Audio", sub: outputName, select: function () { show("audio"); } },
-            { cls: "pill", icon: "timer", title: APL.t("Sleep Timer"), tint: "#ff9f0a", sub: remaining,
-              on: function () { return !!sys.pref("sleepAt"); },
-              select: function () {
-                  var i = TIMERS.indexOf(sys.pref("sleepTimer"));
-                  var next = TIMERS[(i + 1) % TIMERS.length];
-                  sys.armSleepTimer(next);
-                  APL.toast(next ? APL.t("Going to sleep in {n} min", { n: next }) : APL.t("Sleep Timer off"), true);
-              } },
+            
             { cls: "round", icon: "gamepad", title: APL.t("Game Mode"), tint: "#30d158",
               sub: function () { return gameState.pending ? APL.t("When you switch to HDMI or USB-C") : gameState.on ? APL.t("On") : APL.t("Off"); },
               on: function () { return gameState.on; }, select: gameToggle },
@@ -26848,7 +26755,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         isOpen = true;
         btRefresh(false).then(function () { if (isOpen && view === "main") refresh(); });
         gameRefresh();
-        sys.readSleepTimer().then(function () { if (isOpen && view === "main") refresh(); });
     }
 
     function close() {
@@ -32024,6 +31930,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.0:  أبرار مبقى بيفتح تطبيقات ولا بيستخدم روت ولا أوامر شل. اتشال منه كل مسار لانشر: مفيش زرار بيفتح تطبيق تانى، ومفيش مبدّل تطبيقات، ومفيش إعدادات لانشر. واتشالت حاجات كانت بتوعد بحاجة ومش بتعملها. الحزمة بقت أخف.",
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
                 "✔ 8.9.140:  كارت «الموعد التالي» في الشاشة الرئيسية بقى بيقول أقرب موعد جاي فعلاً — كان بياخد أول مهمة لسه جاية في القائمة، والمهمة اليومية اللي عدّى وقتها النهارده بتبقى «فات» فكان بيتخطاها ويسيب مهمة تانية بعيدة (مثال المالك: 9:00 بتذكير الكهف بعد 10 ساعات، والمهمة 12:50 ص كانت على بعد ساعتين). دلوقتي بيختار الأقرب من كل المهام، والعدّاد بيتحدّث كل 15 ثانية، ووقت بعد منتصف الليل بيتكتب «ص» صح. مفيش تغيير في الديمون ولا التحديث.",
                 "✔ 8.9.139:  المهام اللي عدّى وقتها مابقتش تختفي — بقت تفضل في القائمة بشارة «فات» تحت المهام الجاية، فتقدر تعلّمها بدل ما تضيع، والترتيب زي ما هو: الجاي بالأقرب وبعده اللي فات. وصفحة المهام بقت تقول «القائمة فاضية» لما مفيش حاجة بتتعرض فعلاً. وفي الأذان: سجل الرجوع بقى منفصل عن «سجل تبديل HDMI» فمابيمسحوش، ومهلة قراءة مدخل الشاشة بقت 3 ثواني، وحراسة الـ12 ثانية بتتقفل في كل المسارات فمش هتتنادى تاني بعد رجوعك. مفيش تغيير في الديمون ولا التحديث.",
@@ -32147,6 +32054,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         "\u26a0 Untested on the TV \u2014 \u0645\u062d\u062a\u0627\u062c \u062a\u062c\u0631\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629"
     ];
     var NEWS_EN = [
+                "✔ 0.2.0:  Abrar no longer opens other apps, uses no root and runs no shell commands. Every launcher path is gone: no key opens another app, no App Switcher, no launcher settings. Two features that promised something and never did it are gone too. The package is lighter.",
                 "✔ 0.1.0:  Abrar, the first standalone build - the same Islamic features as Abrar, as an ordinary app: no root, no launcher, no HDMI layer, no self-update. Prayer times and the adhan, the Hijri calendar, Ramadan and the two Eids, the Mushaf with recitation and tafsir, memorisation, radio and nasheeds, adhkar, tasbih, wallpapers and widgets, and the inheritance, zakat and qada/kaffara calculators. The Home Screen is Abrar's own pages.",
                 "✔ 8.9.140: the Home Screen next-task card now names the nearest appointment ahead - it used to take the first upcoming row, so a daily task whose own time had already gone by today (a miss row) was skipped and a task hours away was named (the manager's case: 9:00 Al-Kahf with 10 h 21 min left while a 00:50 task was two hours away). It now picks the nearest across every task, the countdown refreshes every 15 s, and a time after midnight reads as the morning half. No daemon or updater change.",
                 "✔ 8.9.139: a task whose time went by no longer disappears - it stays in the list with a short Missed badge below the upcoming ones, so you can still tick it, and the order is unchanged: nearest upcoming first, passed rows below. The Tasks page also says the list is empty only when nothing was actually shown. In the adhan: the way back keeps a record of its own, separate from the HDMI Switch Record, the screen's input read gets 3 s, and the 12 s guard is disarmed on every path so it cannot fire again after you are back. No daemon or updater change.",

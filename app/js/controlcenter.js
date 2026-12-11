@@ -44,13 +44,6 @@
     }
     function openSettings(section) { return function () { close(); APL.settings.open(section); }; }
 
-    function remaining() {
-        var at = sys.pref("sleepAt");
-        if (!at) return APL.t("Not set");
-        if (at <= Date.now()) return APL.t("Not set");        // expired: no "1 min" left on the label
-        return Math.max(1, Math.round((at - Date.now()) / 60000)) + " min";
-    }
-
     /* ---------- Bluetooth (AirPods, headphones, speakers) ----------
        The screen has no BlueZ on D-Bus: the list, the search and pairing go through
        the Tizen API (tizen.bluetooth), the sound connection through Samsung's Bluetooth
@@ -366,14 +359,7 @@
               sub: function () { return sys.pref("dnd") ? APL.t("On") : APL.t("Off"); },
               on: function () { return sys.pref("dnd"); }, select: function () { sys.setPref("dnd", !sys.pref("dnd")); } },
             { cls: "pill", icon: "airplayAudio", title: "Audio", sub: outputName, select: function () { show("audio"); } },
-            { cls: "pill", icon: "timer", title: APL.t("Sleep Timer"), tint: "#ff9f0a", sub: remaining,
-              on: function () { return !!sys.pref("sleepAt"); },
-              select: function () {
-                  var i = TIMERS.indexOf(sys.pref("sleepTimer"));
-                  var next = TIMERS[(i + 1) % TIMERS.length];
-                  sys.armSleepTimer(next);
-                  APL.toast(next ? APL.t("Going to sleep in {n} min", { n: next }) : APL.t("Sleep Timer off"), true);
-              } },
+            
             { cls: "round", icon: "gamepad", title: APL.t("Game Mode"), tint: "#30d158",
               sub: function () { return gameState.pending ? APL.t("When you switch to HDMI or USB-C") : gameState.on ? APL.t("On") : APL.t("Off"); },
               on: function () { return gameState.on; }, select: gameToggle },
@@ -726,7 +712,6 @@
         isOpen = true;
         btRefresh(false).then(function () { if (isOpen && view === "main") refresh(); });
         gameRefresh();
-        sys.readSleepTimer().then(function () { if (isOpen && view === "main") refresh(); });
     }
 
     function close() {

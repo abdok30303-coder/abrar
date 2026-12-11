@@ -1461,43 +1461,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         tiles.push({ el: b, run: run, hold: hold || null, hint: hint || "" });
         return b;
     }
-    /* auto screen off: 30 min, then every 10 min up to 3 hours (the Sleep Timer of the Control Center) */
-    var SLEEP_STEPS = (function () { var a = [0], m; for (m = 30; m <= 180; m += 10) a.push(m); return a; })();
-    function sleepOn() { return (sys.pref("sleepAt") || 0) > Date.now() && sys.pref("sleepTimer") > 0; }
     function minText(n) {
         var h = Math.floor(n / 60), m = n % 60;
         if (!n) return APL.t("Off");
         if (h && m) return APL.t("{h} h {m} min", { h: dg(h), m: dg(m) });
         if (h) return APL.t("{h} h", { h: dg(h) });
         return dg(n) + " " + APL.t("min");
-    }
-    function openSleep() {
-        mainReturn = focusIndex;
-        var cur = sleepOn() ? sys.pref("sleepTimer") : 0, i = SLEEP_STEPS.indexOf(cur);
-        focusIndex = i < 0 ? 0 : i;
-        mode = "sleep"; render();
-    }
-    function buildSleep() {
-        bodyEl.innerHTML = "";
-        tiles = [];
-        titleEl.textContent = APL.t("Auto Screen Off");
-        subEl.textContent = APL.t("Choose when the screen goes to sleep by itself. It is the same timer as the Sleep Timer of the Control Center.");
-        var list = el("div", "aplx-list"), cur = sleepOn() ? sys.pref("sleepTimer") : 0;
-        SLEEP_STEPS.forEach(function (n) {
-            var row = el("div", "aplx-row",
-                '<div class="aplx-row__main"><span class="aplx-row__label num">' + (n ? dg(n) + " " + APL.t("min") + (n >= 60 ? " · " + minText(n) : "") : APL.t("Off")) + "</span></div>" +
-                (n === cur ? '<span class="aplx-badge aplx-badge--on">✓</span>' : ""));
-            var run = function () {
-                sys.armSleepTimer(n);
-                mode = "main"; focusIndex = mainReturn; render();
-                if (APL.toast) APL.toast(n ? APL.t("Going to sleep in {n} min", { n: n }) : APL.t("Sleep Timer off"), true);
-            };
-            row.addEventListener("click", run);
-            tiles.push({ el: row, run: run });
-            list.appendChild(row);
-        });
-        bodyEl.appendChild(list);
-        hintEl.textContent = APL.t("OK to choose · Back to cancel");
     }
     function pwBtn(label, ico, on, round, run) {
         var b = el("div", "pw-btn" + (on ? " is-on" : "") + (round ? " pw-btn--round" : ""),
@@ -1800,7 +1769,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function audioIcons() {
         var icons = el("div", "pw-ics");
-        var rs = radioState(), alertsOn = p().alertsOn(), pauseOn = sys.pref("radioDuringAlert") !== false, sl = sleepOn();
+        var rs = radioState(), alertsOn = p().alertsOn(), pauseOn = sys.pref("radioDuringAlert") !== false;
         icons.appendChild(actBtn("radio", APL.t("Radio") + (rs.playing ? " · LIVE" : (rs.starting ? " …" : "")), rs.playing || rs.starting, function () { openStations(); }, function () { toggleRadio(); }, function () {
             /* v8.7.70: OK opens the radio options; hold OK plays the radio (the last chosen station); hold OK again stops it */
             var h = APL.lang === "ar" ? "موافق: خيارات الإذاعة · موافق مطوّلاً: تشغيل الإذاعة · مطوّلاً مرة أخرى: إيقافها" : TX("OK: radio options \u00B7 Hold OK: play the radio \u00B7 Hold OK again: stop it");
@@ -1811,7 +1780,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         icons.appendChild(actBtn("power", APL.t("Black Screen"), false, function () { enterBlackout(); }));
         icons.appendChild(audioBtn("kahf", "kahf", APL.t("Al-Kahf")));
         var kmini = kahfMini(); if (kmini) icons.appendChild(kmini);      /* v7.2.0: Resume / Restart, two small buttons stacked beside the Al-Kahf tile */
-        icons.appendChild(actBtn("sleep", sl ? minText(sys.pref("sleepTimer")) : APL.t("Auto Off"), sl, openSleep));  /* swapped with the Alerts button (user request, ui/swap-alerts-autooff) */
         icons.appendChild(actBtn("pause", APL.t("Pause on alert"), pauseOn, function () { sys.setPref("radioDuringAlert", sys.pref("radioDuringAlert") === false); render(); }));
         icons.appendChild(actBtn("test", APL.t("Test Alert"), false, function () { if (APL.prayerAlert) APL.prayerAlert.test(); }));
         icons.appendChild(actBtn(alertsOn ? "bell" : "bellOff", APL.t("Alerts"), alertsOn, function () { p().setAlerts(!p().alertsOn()); render(); }));
@@ -2560,7 +2528,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (!nav || !nav.tiles || !nav.tiles.length || (code !== APL.KEY.UP && code !== APL.KEY.DOWN)) return false;
         var delta = code === APL.KEY.UP ? -1 : 1;
         /* City, occasions, weather and hekam use true vertical lists. */
-        if (mode === "city" || mode === "events" || mode === "weather" || mode === "wxday" || mode === "adjust" || mode === "sleep" || mode === "stations" || mode === "hekam" || mode === "hekam-items" || mode === "hekam-random") {
+        if (mode === "city" || mode === "events" || mode === "weather" || mode === "wxday" || mode === "adjust" || mode === "stations" || mode === "hekam" || mode === "hekam-items" || mode === "hekam-random") {
             var next = nav.index + delta;
             if (next >= 0 && next < nav.tiles.length) {
                 nav.focus(next);
@@ -3067,7 +3035,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (mode === "riyad-home") { focusIndex = mainReturn; mode = "main"; render(); return; }
                 if (mode === "hekam") { mode = "hikam-home"; focusIndex = HK_BAR_AT; render(); return; }
                 if (mode === "city" && cityCC) { cityCC = null; focusIndex = 0; render(); return; }      // v8.7.28: back from a country's cities to the countries
-                if (mode === "city" || mode === "events" || mode === "weather" || mode === "adjust" || mode === "sleep" || mode === "adhkar" || mode === "adhkar-home" || mode === "tasbih") {
+                if (mode === "city" || mode === "events" || mode === "weather" || mode === "adjust" || mode === "adhkar" || mode === "adhkar-home" || mode === "tasbih") {
                     focusIndex = mainReturn;
                     mode = "main";
                     render();
@@ -3094,7 +3062,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         if (mode !== "stations") { if (subEl) subEl.style.fontSize = ""; if (hintEl) { hintEl.style.fontSize = ""; hintEl.style.color = ""; hintEl.style.fontWeight = ""; } }
         if (mode === "city") buildCity();
-        else if (mode === "sleep") buildSleep();
         else if (mode === "stations") buildStations();
         else if (mode === "tools") buildTools();
         else if (mode === "events") buildEvents();

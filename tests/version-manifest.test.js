@@ -8,8 +8,10 @@ var m = /"scripts"\s*:\s*\[(.*?)\]/s.exec(build);
 assert.ok(m, "no scripts array in js/build.js");
 var want = (m[1].match(/"[^"]+"/g) || []).map(function (s) { return s.slice(1, -1); });
 assert.ok(want.length > 50, "build.js lists " + want.length + " scripts");
+var cfg = fs.readFileSync(path.join(app, "config.xml"), "utf8");
+var cfgVer = /id="[^"]+"\s+version="([^"]+)"/.exec(cfg)[1];   /* the widget's own version, not the XML declaration */
 var vj = JSON.parse(fs.readFileSync(path.join(app, "version.json"), "utf8"));
-assert.strictEqual(vj.version, "0.1.0", "version.json version");
+assert.strictEqual(vj.version, cfgVer, "version.json version must match config.xml");
 assert.deepStrictEqual(vj.scripts, want, "version.json scripts must equal js/build.js");
 /* every listed script must exist, and the bundle must hold it */
 var bundle = fs.readFileSync(path.join(app, "js", "app.bundle.js"), "utf8");
