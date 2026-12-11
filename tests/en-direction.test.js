@@ -57,4 +57,15 @@ ok(list[16] === "Al-Isra", "surah 17 is " + list[16] + ", not Al-Isra");
 ok(list[1] === "Al-Baqarah", "surah 2 is " + list[1] + ", not Al-Baqarah");
 ok(names === 114, "English surah-name list has " + names + " names, not 114");
 
-console.log("PASS: English is left-to-right all the way through: counts, day row, chevrons, verse reference");
+
+/* ---- 5. the three translated screens whose shell was pinned to rtl ---- */
+[["bank.js", /root\.setAttribute\("dir", ar\(\) \? "rtl" : "ltr"\)/],
+ ["chess.js", /box\.setAttribute\("dir", ar\(\) \? "rtl" : "ltr"\)/],
+ ["personal.js", /root\.setAttribute\("dir", APL\.lang === "ar" \? "rtl" : "ltr"\)/]].forEach(function (p) {
+    var s = src(p[0]);
+    ok(p[1].test(s), p[0] + ": the screen shell still ignores the interface language");
+    ok(!/setAttribute\("dir", "rtl"\)/.test(s), p[0] + ": a shell is still pinned to rtl");
+});
+ok(/inp\.dir = APL\.lang === "ar" \? "rtl" : "ltr"/.test(src("personal.js")), "the occasion name field is still pinned to rtl");
+
+console.log("PASS: English is left-to-right all the way through: counts, day row, chevrons, verse reference, translated screens");

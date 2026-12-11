@@ -31299,7 +31299,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var sug = NAMES[draft.type] || NAMES.other;
         chips("الاسم (اختار من المقترحات)", sug.map(function (n) { return [n, n]; }), draft.name, function (v) { draft.name = v; paint("name-" + sug.indexOf(v)); }, "name-");
         var inp = el("input", "pe__f pe__input"); inp.type = "text"; inp.maxLength = 30; inp.placeholder = APL.enx("أو اكتب اسم آخر…"); inp.value = sug.indexOf(draft.name) < 0 ? draft.name : ""; inp._id = "custom";
-        inp.dir = "rtl"; inp._run = function () { inp.focus(); };
+        inp.dir = APL.lang === "ar" ? "rtl" : "ltr"; inp._run = function () { inp.focus(); };
         inp.addEventListener("input", function () { draft.name = inp.value; });
         inp.addEventListener("keydown", function (e) { if (e.keyCode === K.ENTER || e.keyCode === K.UP || e.keyCode === K.DOWN || e.keyCode === K.ESC || e.keyCode === K.RETURN) { e.stopPropagation(); inp.blur(); } });
         body.appendChild(inp);
@@ -31329,7 +31329,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function open() {
         if (opened) return; opened = true; items = load(); mode = "list";
-        root = el("section", "pe"); root.setAttribute("dir", "rtl"); body = el("div", "pe__body"); root.appendChild(body); document.body.appendChild(root);
+        /* v1.44 (D42): the screen is translated; the shell follows the language. Pinned to rtl, English
+           put the full stop of «…with the remote.» at the start of the line. */
+        root = el("section", "pe"); root.setAttribute("dir", APL.lang === "ar" ? "rtl" : "ltr"); body = el("div", "pe__body"); root.appendChild(body); document.body.appendChild(root);
         nav = new APL.Nav({ rawArrowKeys: true, onSelect: function (i, n) { if (n && n._run) n._run(); }, onKey: onKey,
             onBack: function () { if (mode === "form") { mode = "list"; paint("add"); } else close(); } });
         APL.pushNav(nav); paint("add");

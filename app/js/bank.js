@@ -288,7 +288,9 @@
     /* ---------------- بناء الشاشات ---------------- */
     function buildRoot() {
         root = el("div", "bank-root");
-        root.setAttribute("dir", "rtl");
+        /* v1.44 (D42): the screen is translated, so its shell follows the interface language. Pinned to
+           rtl, English drew «Player 2» on the left and «Player 1» on the right. */
+        root.setAttribute("dir", ar() ? "rtl" : "ltr");
         barEl = el("div", "bank-bar");
         boardEl = el("div", "bank-board");
         startEl = el("div", "bank-start-wrap");

@@ -142,7 +142,8 @@
     /* ---------- الشاشة ---------- */
     function build() {
         box = el("div", "ch-box");
-        box.setAttribute("dir", "rtl");
+        /* v1.44 (D42): the screen is translated; the shell follows the language. */
+        box.setAttribute("dir", ar() ? "rtl" : "ltr");
         boardEl = el("div", "ch-board");
         var r, c, i;
         for (r = 0; r < 8; r++) {
