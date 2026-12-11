@@ -89,5 +89,21 @@ var fr = fs.readFileSync(path.join(root, "lang-fr.js"), "utf8");
 ok(ar.indexOf('"Qibla direction"') !== -1, "عربى: المفتاح موجود");
 ok(fr.indexOf('"Qibla direction"') !== -1, "فرنساوى: المفتاح موجود");
 
-console.log(fails ? (fails + " failed") : "ok   qibla screen: dial, door, back key, menu entry, both tables");
+/* (٦) حروف البوصلة بتتبع اللغة — ده الفحص اللى يمنع رجوع حرف عربى فى واجهة إنجليزية */
+function dialFor(lang) {
+    win.APL.lang = lang;
+    return Q.dial(400, 136);
+}
+var dEn = dialFor("en"), dFr = dialFor("fr"), dAr = dialFor("ar");
+ok(/[\u0600-\u06FF]/.test(dEn) === false, "الإنجليزية: صفر حروف عربية على القرص");
+ok(dEn.indexOf(">N<") !== -1 && dEn.indexOf(">E<") !== -1 && dEn.indexOf(">S<") !== -1 && dEn.indexOf(">W<") !== -1,
+   "الإنجليزية: N/E/S/W");
+ok(/[\u0600-\u06FF]/.test(dFr) === false, "الفرنساوى: صفر حروف عربية على القرص");
+ok(dFr.indexOf(">O<") !== -1 && dFr.indexOf(">N<") !== -1, "الفرنساوى: N/E/S/O (ouest)");
+ok(dAr.indexOf(">\u0634<") !== -1 && dAr.indexOf(">\u063a<") !== -1, "العربى: ش/ق/ج/غ");
+/* التباين: اللون بقى #C7CDD8 (7.66:1 على كحلى القرص) بعد ما كان #8E96A3 (4.10:1) */
+ok(dAr.indexOf('#C7CDD8') !== -1 && dAr.indexOf('#8E96A3') === -1, "لون الحروف فوق حد 4.5:1");
+win.APL.lang = "ar";
+
+console.log(fails ? (fails + " failed") : "ok   qibla screen: dial, door, back key, menu entry, both tables, cardinal letters per language");
 process.exit(fails ? 1 : 0);

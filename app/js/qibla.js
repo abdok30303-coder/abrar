@@ -64,13 +64,17 @@
             return '<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) +
                    '" stroke="' + dim + '" stroke-width="2"/>' +
                    '<text x="' + (c + Math.cos(a) * (r - 34)).toFixed(1) + '" y="' + (c + Math.sin(a) * (r - 34) + 7).toFixed(1) +
-                   '" text-anchor="middle" fill="#8E96A3" font-size="' + Math.round(size * 0.085) + '" font-weight="600">' + label + '</text>';
+                   '" text-anchor="middle" fill="#C7CDD8" font-size="' + Math.round(size * 0.085) + '" font-weight="600">' + label + '</text>';
         }
+        /* the cardinal letters follow the interface: Arabic shin/qaf/jim/ghayn, English N/E/S/W, French N/E/S/O (ouest).
+           The colour was #8E96A3 = 4.10:1 on the dial's navy, under the 4.5:1 floor; #C7CDD8 (the app's own secondary
+           text colour) reads 7.66:1 from three metres. */
+        var CARD = APL.lang === "ar" ? ["\u0634", "\u0642", "\u062c", "\u063a"]
+                 : (APL.lang === "fr" ? ["N", "E", "S", "O"] : ["N", "E", "S", "W"]);
         return '<svg class="ab-qibla" viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size + '" aria-hidden="true">' +
             '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.14)" stroke-width="1.5"/>' +
             '<circle cx="' + c + '" cy="' + c + '" r="' + (r * 0.62).toFixed(1) + '" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1"/>' +
-            mark(0, APL.lang === "ar" ? "\u0634" : "N") + mark(90, APL.lang === "ar" ? "\u0642" : "E") +
-            mark(180, APL.lang === "ar" ? "\u062c" : "S") + mark(270, APL.lang === "ar" ? "\u063a" : "W") +
+            mark(0, CARD[0]) + mark(90, CARD[1]) + mark(180, CARD[2]) + mark(270, CARD[3]) +
             '<g transform="rotate(' + b + ' ' + c + ' ' + c + ')">' +
                 '<path d="M' + c + ' ' + (c - r * 0.58) + ' L' + (c + r * 0.13) + ' ' + (c + r * 0.30) + ' L' + c + ' ' + (c + r * 0.18) +
                 ' L' + (c - r * 0.13) + ' ' + (c + r * 0.30) + ' Z" fill="' + gold + '" stroke="' + light + '" stroke-width="1.5" stroke-linejoin="round"/>' +
