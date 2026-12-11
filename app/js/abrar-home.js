@@ -548,6 +548,7 @@
         APL.popNav(nav);
     }
 
+    APL.navIcons = SVG;          /* v8.9.122: every screen's bar reads the icons from here */
     APL.abrarHome = {
         navIcons: SVG,          /* v8.9.122: the nine bar icons live in one place; every screen's bar draws them */
         open: open,

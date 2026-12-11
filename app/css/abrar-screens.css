@@ -180,7 +180,7 @@ body.has-abrar-home #skyB { opacity: 0; }
     display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 8px; box-sizing: border-box;
     font-size: 24px; white-space: nowrap; flex: 1 1 0; min-width: 0; font-weight: 600; color: #FFFFFF;
 }
-.ah-nav__item svg { width: 32px; height: 32px; flex: none; }
+.ah-nav__item svg { width: 40px; height: 40px; flex: none; }   /* v8.9.122: the file asks for a 40px icon with the 28px label */
 .ah-nav__item span { flex: none; letter-spacing: 0; font-size: 28px; }
 /* review 2: the gold fill belongs to the active element only */
 .ah-nav__item.is-current { color: #1A1405; background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%); }
