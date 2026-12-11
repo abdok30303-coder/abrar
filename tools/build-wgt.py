@@ -55,7 +55,9 @@ EXCLUDE_NAMES = {"TV-TEST.md", "CHANGELOG.md", "apl-diag.sh", "APLSourceHandoff.
                  # Abrar is not a launcher: the launcher's own settings tree, its API-key template and four
                  # raw scripts nothing loads are kept in the repo but never shipped.
                  "settings-tree.js", "keys.local.js",
-                 "retire-engine.js", "track-poster.js", "track-store.js", "track-viewer.js"}
+                 /* retire-engine.js and track-store.js are NOT here: kids.js:438 and qada.js:769,777
+                    load them at runtime, so leaving them out shipped a package with two dead features. */
+                 "track-poster.js", "track-viewer.js"}
 EXCLUDE_EXT = {".cs", ".csproj"}
 # The launcher's root daemon and its cannon script: Abrar has no daemon and no shell, so they never ship.
 EXCLUDE_PATHS = {"background/daemon.sh", "background/ramadan-cannon.sh"}
