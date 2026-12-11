@@ -1974,7 +1974,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         list.forEach(function (t) {
             var isNext = !ppDayOff && !!(nx && nx.at && t.at && nx.at.getTime() === t.at.getTime());
             var row = el("div", "pp2-row" + (isNext ? " is-next" : ""));
-            row.appendChild(el("div", "pp2-row__name", t.name));
+            var nameEl = el("div", "pp2-row__name", t.name);
+            if (t.key === "dhuhr" && new Date(dayIso + "T12:00:00").getDay() === 5) nameEl.appendChild(el("span", "pp2-row__jumu", L("جمعة", "Jumu'ah")));
+            row.appendChild(nameEl);
             row.appendChild(el("div", "pp2-row__time ab-num", pp2Hhmm(t.time)));
             var nowMs = new Date().getTime();
             var isPast = !!ppDayOff || (!!(t.at && t.at.getTime() < nowMs) && !isNext);

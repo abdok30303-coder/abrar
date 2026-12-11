@@ -86,10 +86,10 @@
         return new global.Date().getDay() === 5;
     }
     function nameOf(key) {
-        /* v8.9.9: on Friday Dhuhr is shown as الجمعة / Jumu'ah (label only; the time never changes) */
-        /* v1.32 §16.29: on Friday the Dhuhr slot reads «الجمعة» on every screen, same time. The day is
-           the city's own day, not the TV's: a set in another time zone must not flip it at the wrong hour. */
-        if (!wLegacy && key === "dhuhr" && isFriday()) return APL.lang === "ar" ? "الجمعة" : APL.t("Jumu'ah");
+        /* owner review 11 Dec 2026: the slot is «الظهر» every day of the week, Friday included, and Friday
+           is a small «جمعة» badge beside it. A name that changes with the weekday made people think the
+           prayer itself had changed, and the badge keeps the fact without renaming the slot.
+           The day is the city's own day, not the TV's, so a set in another time zone cannot flip it early. */
         for (var i = 0; i < NAMES.length; i++) if (NAMES[i][0] === key) return APL.lang === "ar" ? NAMES[i][2] : APL.t(NAMES[i][1]);
         return key;
     }

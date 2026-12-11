@@ -98,7 +98,9 @@
 .pp2-row { display: flex; align-items: center; gap: 20px; height: 94px; padding: 0 24px; margin-bottom: 12px; box-sizing: border-box;
            background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .10); border-radius: 18px; }
 .pp2-row.is-next { background: rgba(255, 255, 255, .10); border: 1.5px solid rgba(255, 255, 255, .40); }   /* v8.9.122: the surface, not gold, marks the row */
-.pp2-row__name { width: 140px; font-size: 32px; font-weight: 600; color: #FFFFFF; }
+.pp2-row__name { min-width: 140px; flex: none; white-space: nowrap; font-size: 32px; font-weight: 600; color: #FFFFFF; display: flex; align-items: center; gap: 10px; }
+.pp2-row__jumu { font-size: 28px; font-weight: 700; color: #FFFFFF; background: rgba(255, 255, 255, .16);
+                 border: 1px solid rgba(255, 255, 255, .40); border-radius: 999px; padding: 2px 12px; }
 .pp2-row__time { flex: 1; font-size: 38px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; }
 .pp2-occ { font-size: 28px; color: #C7CDD8; padding: 0 4px; }
 .pp2__links { display: flex; gap: 20px; }
