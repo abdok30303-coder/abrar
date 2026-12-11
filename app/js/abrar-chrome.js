@@ -78,7 +78,16 @@
         if (p.city && p.dow) mid.appendChild(el("span", "ah-top__dot", "·"));
         if (p.dow) mid.appendChild(el("span", "ah-top__date", p.dow));
         if (p.dow && p.date) mid.appendChild(el("span", "ah-top__dot", "·"));
-        if (p.date) mid.appendChild(el("span", "ah-top__date", p.date));
+        /* v1.41: the date is three spans, not one string. With Arabic-Indic digits the space between «11»
+           and «ديسمبر» collapsed in the bar and the date read as one word; separate boxes with a real gap
+           cannot collapse, and the order stays right-to-left inside the flex row. */
+        if (p.date) {
+            var dwrap = el("span", "ah-top__date ah-top__date--parts");
+            String(p.date).split(/[\s\u00A0]+/).forEach(function (w) {
+                if (w) dwrap.appendChild(el("span", "ah-top__dateword", w));
+            });
+            mid.appendChild(dwrap);
+        }
         if (p.date) mid.appendChild(el("span", "ah-top__dot", "·"));
         if (p.hijri) { mid.appendChild(el("span", "ah-top__date", p.hijri)); mid.appendChild(el("span", "ah-top__dot", "·")); }
         /* The clock is number then period, and in RTL that pair flips on its own: the weak number is laid

@@ -2003,12 +2003,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (chip) row.appendChild(chip);
             card.appendChild(row);
         });
-        var foot = el("div", "pp2-days");
+        /* v1.41: the day buttons follow the reading direction: «امبارح» on the right with its arrow pointing
+           right (back), «بكرة» on the left with its arrow pointing left (forward). */
+        var foot = el("div", "pp2-days"); foot.dir = "rtl";
         /* v1.41: «امبارح» and «بكرة», the words people use, and the arrow is its own span with dir=ltr -
            U+2039 is a bidi-mirrored character, so inside the Arabic paragraph it was rendering as \u203a
            (pointing the wrong way) however it was typed. */
         var prev = el("div", "pp2-daybtn");
-        var pa = el("span", "pp2-arrow", "\u2039"); pa.dir = "ltr";
+        var pa = el("span", "pp2-arrow", "\u203a"); pa.dir = "ltr";
         prev.appendChild(pa); prev.appendChild(el("span", "", L("امبارح", "Yesterday")));
         prev.addEventListener("click", function () { pp2SetDay(ppDayOff - 1); });
         tiles.push({ el: prev, run: function () { pp2SetDay(ppDayOff - 1); } });

@@ -23307,12 +23307,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (chip) row.appendChild(chip);
             card.appendChild(row);
         });
-        var foot = el("div", "pp2-days");
+        /* v1.41: the day buttons follow the reading direction: «امبارح» on the right with its arrow pointing
+           right (back), «بكرة» on the left with its arrow pointing left (forward). */
+        var foot = el("div", "pp2-days"); foot.dir = "rtl";
         /* v1.41: «امبارح» and «بكرة», the words people use, and the arrow is its own span with dir=ltr -
            U+2039 is a bidi-mirrored character, so inside the Arabic paragraph it was rendering as \u203a
            (pointing the wrong way) however it was typed. */
         var prev = el("div", "pp2-daybtn");
-        var pa = el("span", "pp2-arrow", "\u2039"); pa.dir = "ltr";
+        var pa = el("span", "pp2-arrow", "\u203a"); pa.dir = "ltr";
         prev.appendChild(pa); prev.appendChild(el("span", "", L("امبارح", "Yesterday")));
         prev.addEventListener("click", function () { pp2SetDay(ppDayOff - 1); });
         tiles.push({ el: prev, run: function () { pp2SetDay(ppDayOff - 1); } });
@@ -40763,7 +40765,16 @@ window.APL_DEVICES = [
         if (p.city && p.dow) mid.appendChild(el("span", "ah-top__dot", "·"));
         if (p.dow) mid.appendChild(el("span", "ah-top__date", p.dow));
         if (p.dow && p.date) mid.appendChild(el("span", "ah-top__dot", "·"));
-        if (p.date) mid.appendChild(el("span", "ah-top__date", p.date));
+        /* v1.41: the date is three spans, not one string. With Arabic-Indic digits the space between «11»
+           and «ديسمبر» collapsed in the bar and the date read as one word; separate boxes with a real gap
+           cannot collapse, and the order stays right-to-left inside the flex row. */
+        if (p.date) {
+            var dwrap = el("span", "ah-top__date ah-top__date--parts");
+            String(p.date).split(/[\s\u00A0]+/).forEach(function (w) {
+                if (w) dwrap.appendChild(el("span", "ah-top__dateword", w));
+            });
+            mid.appendChild(dwrap);
+        }
         if (p.date) mid.appendChild(el("span", "ah-top__dot", "·"));
         if (p.hijri) { mid.appendChild(el("span", "ah-top__date", p.hijri)); mid.appendChild(el("span", "ah-top__dot", "·")); }
         /* The clock is number then period, and in RTL that pair flips on its own: the weak number is laid
