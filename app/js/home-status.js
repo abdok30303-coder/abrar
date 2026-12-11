@@ -144,8 +144,29 @@
             lastSig = null; paint();
         });
     }
+    /* owner rule (11 Dec 2026): the widget follows the interface language - the Arabic UI gets the al-Saadi
+       excerpt, any other UI gets the bundled English translation (Talal Itani, ClearQuran.com). Never the
+       other way round, and both files stay in the package. */
+    var enTfxCache = null, enTfxLoading = false;
+    function loadEnTfx() {
+        var a = ayahCache; if (enTfxLoading || !a || !a.s) return;
+        if (enTfxCache && enTfxCache.day === a.day) return;
+        enTfxLoading = true;
+        getJ("data/tafsir-en/" + a.s + ".json", function (e2, t) {
+            enTfxLoading = false;
+            var tx = !e2 && t && t.ayahs && t.ayahs[String(a.n)] ? String(t.ayahs[String(a.n)]) : "";
+            if (tx.length > 280) tx = tx.slice(0, 275) + "…";
+            enTfxCache = { day: a.day, text: tx };
+            lastSig = null; paint();
+        });
+    }
     function tafHtml() {
         var h = ayahHtml(), a = ayahCache; if (!a) return h;
+        if (APL.lang !== "ar") {
+            if (!enTfxCache || enTfxCache.day !== a.day) { loadEnTfx(); return h; }
+            if (!enTfxCache.text) return h;
+            return h + '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + esc(enTfxCache.text) + '</div><div class="sx-ayah__s">Translation by Talal Itani, ClearQuran.com</div></div>';
+        }
         if (!tfxCache || tfxCache.day !== a.day) { loadTfx(); return h; }
         if (!tfxCache.text) return h;   /* v8.9.97: no short tafsir for this ayah: show the ayah alone, never a label under the scholar's name */
         return h + '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + tfxCache.text + '</div><div class="sx-ayah__s">تيسير الكريم الرحمن في تفسير كلام المنان · الشيخ السعدي</div></div>';

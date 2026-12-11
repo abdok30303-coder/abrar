@@ -156,6 +156,13 @@
         ["juz", T("فهرس الأجزاء"), "parts"],
         ["tracker", T("الختمة والورد"), "check"],
     ];
+    /* owner rule (11 Dec 2026): "leave Arabic to the Arabic interface and English to the English one".
+       Arabic UI gets the Arabic tafsir (al-Saadi / al-Muyassar) and nothing English; another UI gets the
+       English translation (Talal Itani) and nothing Arabic. The al-Saadi reader and its search exist in the
+       Arabic UI only, so in any other language their menu entries are not built at all - not hidden by CSS.
+       The data files stay in the package in both cases; this is a display split only. */
+    var AR_UI = APL.lang === "ar";
+    if (!AR_UI) MENU = MENU.filter(function (m) { return m[0] !== "tafsir" && m[0] !== "search-book"; });
     var ICON = {
         book: '<path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2z"/>',
         list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/>',
@@ -511,6 +518,8 @@
     }
     function show(name, focus) {
         if (!data || !opened) return;
+        /* the Arabic tafsir screens are unreachable from a non-Arabic interface (owner rule, 11 Dec 2026) */
+        if (!AR_UI && (name === "tafsir" || name === "search-book")) name = "read";
         if (name === "read") {
             var pg = APL.khatma.state().page;
             if (!rangeReady(data.pages[pg - 1], data.pages[pg])) {
@@ -1367,7 +1376,13 @@
         if (useEn) {
             getEnTafsir(tfModalSurah, tfModalAyah, function (paras) {
                 if (!tafModal || tafModal !== modal) return;
-                if (!paras) { showSaadi(); return; }
+                if (!paras) {
+                    /* owner rule: never drop back to the Arabic tafsir in a non-Arabic interface */
+                    contentBox.textContent = "";
+                    contentBox.appendChild(el("div", "mq__empty", "No English translation for this verse."));
+                    creditEl.textContent = "";
+                    return;
+                }
                 contentBox.textContent = "";
                 for (var pi = 0; pi < paras.length; pi++) { var pe = el("p", "mq__tafsir-para", paras[pi]); pe.setAttribute("dir", "ltr"); pe.style.textAlign = "left"; contentBox.appendChild(pe); }
                 /* v0.2.0: a two-line translation in a full-height card looked like it was still loading.

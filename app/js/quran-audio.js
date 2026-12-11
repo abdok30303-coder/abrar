@@ -2178,7 +2178,7 @@
         if (APL.lang !== "ar") {
             var crNote = document.createElement("div");
             crNote.className = "qa-more-credit";
-            crNote.textContent = "English translation: The Qur'an in English, Translation by Talal Itani, ClearQuran.com (Allah Edition), licensed CC BY-ND 4.0. The wording is unchanged and the text is stored in the app, so it works offline. The verse tafsir window shows the same translation; Tafsir al-Saadi (Arabic) is also on the device.";
+            crNote.textContent = "English translation: The Qur'an in English, Translation by Talal Itani, ClearQuran.com (Allah Edition), licensed CC BY-ND 4.0. The wording is unchanged and the text is stored in the app, so it works offline. The verse tafsir window shows the same translation.";
             opts.appendChild(crNote);
         }
 

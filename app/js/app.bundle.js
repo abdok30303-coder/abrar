@@ -8445,8 +8445,29 @@ APL.countBlocks = function (ms, cls) {
             lastSig = null; paint();
         });
     }
+    /* owner rule (11 Dec 2026): the widget follows the interface language - the Arabic UI gets the al-Saadi
+       excerpt, any other UI gets the bundled English translation (Talal Itani, ClearQuran.com). Never the
+       other way round, and both files stay in the package. */
+    var enTfxCache = null, enTfxLoading = false;
+    function loadEnTfx() {
+        var a = ayahCache; if (enTfxLoading || !a || !a.s) return;
+        if (enTfxCache && enTfxCache.day === a.day) return;
+        enTfxLoading = true;
+        getJ("data/tafsir-en/" + a.s + ".json", function (e2, t) {
+            enTfxLoading = false;
+            var tx = !e2 && t && t.ayahs && t.ayahs[String(a.n)] ? String(t.ayahs[String(a.n)]) : "";
+            if (tx.length > 280) tx = tx.slice(0, 275) + "…";
+            enTfxCache = { day: a.day, text: tx };
+            lastSig = null; paint();
+        });
+    }
     function tafHtml() {
         var h = ayahHtml(), a = ayahCache; if (!a) return h;
+        if (APL.lang !== "ar") {
+            if (!enTfxCache || enTfxCache.day !== a.day) { loadEnTfx(); return h; }
+            if (!enTfxCache.text) return h;
+            return h + '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + esc(enTfxCache.text) + '</div><div class="sx-ayah__s">Translation by Talal Itani, ClearQuran.com</div></div>';
+        }
         if (!tfxCache || tfxCache.day !== a.day) { loadTfx(); return h; }
         if (!tfxCache.text) return h;   /* v8.9.97: no short tafsir for this ayah: show the ayah alone, never a label under the scholar's name */
         return h + '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + tfxCache.text + '</div><div class="sx-ayah__s">تيسير الكريم الرحمن في تفسير كلام المنان · الشيخ السعدي</div></div>';
@@ -29925,6 +29946,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         ["juz", T("فهرس الأجزاء"), "parts"],
         ["tracker", T("الختمة والورد"), "check"],
     ];
+    /* owner rule (11 Dec 2026): "leave Arabic to the Arabic interface and English to the English one".
+       Arabic UI gets the Arabic tafsir (al-Saadi / al-Muyassar) and nothing English; another UI gets the
+       English translation (Talal Itani) and nothing Arabic. The al-Saadi reader and its search exist in the
+       Arabic UI only, so in any other language their menu entries are not built at all - not hidden by CSS.
+       The data files stay in the package in both cases; this is a display split only. */
+    var AR_UI = APL.lang === "ar";
+    if (!AR_UI) MENU = MENU.filter(function (m) { return m[0] !== "tafsir" && m[0] !== "search-book"; });
     var ICON = {
         book: '<path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2z"/>',
         list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/>',
@@ -30280,6 +30308,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function show(name, focus) {
         if (!data || !opened) return;
+        /* the Arabic tafsir screens are unreachable from a non-Arabic interface (owner rule, 11 Dec 2026) */
+        if (!AR_UI && (name === "tafsir" || name === "search-book")) name = "read";
         if (name === "read") {
             var pg = APL.khatma.state().page;
             if (!rangeReady(data.pages[pg - 1], data.pages[pg])) {
@@ -31136,7 +31166,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (useEn) {
             getEnTafsir(tfModalSurah, tfModalAyah, function (paras) {
                 if (!tafModal || tafModal !== modal) return;
-                if (!paras) { showSaadi(); return; }
+                if (!paras) {
+                    /* owner rule: never drop back to the Arabic tafsir in a non-Arabic interface */
+                    contentBox.textContent = "";
+                    contentBox.appendChild(el("div", "mq__empty", "No English translation for this verse."));
+                    creditEl.textContent = "";
+                    return;
+                }
                 contentBox.textContent = "";
                 for (var pi = 0; pi < paras.length; pi++) { var pe = el("p", "mq__tafsir-para", paras[pi]); pe.setAttribute("dir", "ltr"); pe.style.textAlign = "left"; contentBox.appendChild(pe); }
                 /* v0.2.0: a two-line translation in a full-height card looked like it was still loading.
@@ -33992,7 +34028,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (APL.lang !== "ar") {
             var crNote = document.createElement("div");
             crNote.className = "qa-more-credit";
-            crNote.textContent = "English translation: The Qur'an in English, Translation by Talal Itani, ClearQuran.com (Allah Edition), licensed CC BY-ND 4.0. The wording is unchanged and the text is stored in the app, so it works offline. The verse tafsir window shows the same translation; Tafsir al-Saadi (Arabic) is also on the device.";
+            crNote.textContent = "English translation: The Qur'an in English, Translation by Talal Itani, ClearQuran.com (Allah Edition), licensed CC BY-ND 4.0. The wording is unchanged and the text is stored in the app, so it works offline. The verse tafsir window shows the same translation.";
             opts.appendChild(crNote);
         }
 
@@ -36016,20 +36052,25 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { global.open(PRIVACY_URL, "_blank"); } catch (e3) { say(L("تعذر فتح المتصفح", "Could not open the browser")); }
     }
     function rowsAbout() {
-        return [
+        var rows = [
             {
                 label: L("سياسة الخصوصية", "Privacy policy"),
                 value: function () { return L("تُفتح في متصفح التلفاز", "Opens in the TV browser"); },
                 action: L("فتح", "Open"),
                 run: openPrivacy
-            },
-            /* v0.2.0: the English Quran translation ships inside the app and its licence asks for the credit
-               to be shown. The full text of the licence is in app/LICENSES.md inside the package. */
-            {
-                label: L("ترجمة القرآن الإنجليزية", "English Quran translation"),
-                value: function () { return "Talal Itani · ClearQuran.com · CC BY-ND 4.0"; }
             }
         ];
+        /* v0.2.0: the English Quran translation ships inside the app and its licence asks for the credit
+           to be shown. The full text of the licence is in app/LICENSES.md inside the package.
+           Owner rule (11 Dec 2026): this credit belongs to the non-Arabic interface only - the Arabic UI
+           shows no English tafsir and no Itani credit. */
+        if (APL.lang !== "ar") {
+            rows.push({
+                label: L("ترجمة القرآن الإنجليزية", "English Quran translation"),
+                value: function () { return "Talal Itani · ClearQuran.com · CC BY-ND 4.0"; }
+            });
+        }
+        return rows;
     }
     function rowsLook() {
         return [

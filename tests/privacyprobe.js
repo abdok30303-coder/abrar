@@ -42,8 +42,10 @@ window.addEventListener("load", function () {
 
         await key(ENTER);
         var rows = document.querySelectorAll(".abset .abset__row");
-        /* 2 rows since v0.2.0: the privacy row and the English translation credit line */
-        if (rows.length !== 2) why.push("rows=" + rows.length);
+        /* owner rule (11 Dec 2026): in the Arabic interface the About section holds the privacy row only.
+           The Itani credit line is built for a non-Arabic interface, so it must not exist here at all. */
+        if (rows.length !== 1) why.push("rows=" + rows.length);
+        if (/Itani|ClearQuran/.test(txt(document.querySelector(".abset")))) why.push("en-credit-visible");
         var row = document.querySelector(".abset .abset__row.is-focused");
         if (!row) { document.title = "PRIV-FAIL no-row-focus"; return; }
         var label = txt(row.querySelector(".abset__lbl"));

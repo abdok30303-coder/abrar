@@ -267,20 +267,25 @@
         try { global.open(PRIVACY_URL, "_blank"); } catch (e3) { say(L("تعذر فتح المتصفح", "Could not open the browser")); }
     }
     function rowsAbout() {
-        return [
+        var rows = [
             {
                 label: L("سياسة الخصوصية", "Privacy policy"),
                 value: function () { return L("تُفتح في متصفح التلفاز", "Opens in the TV browser"); },
                 action: L("فتح", "Open"),
                 run: openPrivacy
-            },
-            /* v0.2.0: the English Quran translation ships inside the app and its licence asks for the credit
-               to be shown. The full text of the licence is in app/LICENSES.md inside the package. */
-            {
-                label: L("ترجمة القرآن الإنجليزية", "English Quran translation"),
-                value: function () { return "Talal Itani · ClearQuran.com · CC BY-ND 4.0"; }
             }
         ];
+        /* v0.2.0: the English Quran translation ships inside the app and its licence asks for the credit
+           to be shown. The full text of the licence is in app/LICENSES.md inside the package.
+           Owner rule (11 Dec 2026): this credit belongs to the non-Arabic interface only - the Arabic UI
+           shows no English tafsir and no Itani credit. */
+        if (APL.lang !== "ar") {
+            rows.push({
+                label: L("ترجمة القرآن الإنجليزية", "English Quran translation"),
+                value: function () { return "Talal Itani · ClearQuran.com · CC BY-ND 4.0"; }
+            });
+        }
+        return rows;
     }
     function rowsLook() {
         return [

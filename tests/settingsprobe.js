@@ -107,8 +107,9 @@ window.addEventListener("load", function () {
         }
 
         var total = counts.reduce(function (a, b) { return a + b; }, 0);
-        /* 17 rows: the About section gained the English translation credit line in v0.2.0 (was 16) */
-        if (total !== 17) why.push("rows=" + total);
+        /* 16 rows in the Arabic interface: the About section's English credit line is built for a
+           non-Arabic interface only (owner rule, 11 Dec 2026) */
+        if (total !== 16) why.push("rows=" + total);
         document.title = (why.length ? "SET-FAIL " : "SET-OK ") +
             "sections=" + names.length + " rows=" + counts.join("/") +
             " ring=" + ring + " changed=" + changed + "/5" +
