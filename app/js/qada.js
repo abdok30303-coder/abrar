@@ -137,7 +137,21 @@
     }
     function foot0(t) { foot.textContent = t; }
     function row(html, attrs) { var r = el("div", "qd-row", html); if (attrs) for (var k in attrs) r.setAttribute(k, attrs[k]); st.items.push(r); return r; }
-    function buttons(list, small) { var bar = el("div", "qd-btns"); list.forEach(function (t, i) { var b = el("div", "qd-btn", esc(t)); if (small && i === list.length - 1) b.style.cssText = "flex:0 0 auto;font-size:24px;padding:10px 22px;align-self:center"; st.items.push(b); bar.appendChild(b); }); body.appendChild(bar); }
+    /* v0.2.0: a row of two has no primary action to stretch. Stretched, the first button swallowed the
+       whole width and the second sat at the far end as a small pill - a 1404px "Back" beside a 152px "About"
+       reads as a button that fell off the screen. Two buttons now keep their natural width and the pair is
+       centred, so the row looks the same in any language and on any screen that has two actions. */
+    function buttons(list, small) {
+        var bar = el("div", "qd-btns"), pair = list.length === 2;
+        if (pair) bar.style.justifyContent = "center";
+        list.forEach(function (t, i) {
+            var b = el("div", "qd-btn", esc(t));
+            if (small && i === list.length - 1) b.style.cssText = "flex:0 0 auto;font-size:24px;padding:10px 22px;align-self:center";
+            else if (pair) b.style.cssText = "flex:0 0 auto;min-width:150px;padding:10px 30px";
+            st.items.push(b); bar.appendChild(b);
+        });
+        body.appendChild(bar);
+    }
     function ABT() { return mode === "track" ? T("عن المتابعة", "About") : T("عن القضاء", "About"); }
 
     /* ---------- state ---------- */
