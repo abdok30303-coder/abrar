@@ -1331,8 +1331,14 @@
         var foot = el("div", "mq__tf-foot");
         var creditEl = el("div", "mq__stat-hint", "");
         foot.appendChild(creditEl);
-        var hintEl = el("div", "mq__stat-hint"); hintEl.setAttribute("dir", "rtl");
-        [["▲▼ للتمرير", 0], [" · ", 1], ["◄ التالية", 0], [" · ", 1], ["السابقة ►", 0], [" · ", 1], ["زر القناة: تغيير الشكل", 1], [" · ", 1], ["OK أو رجوع للإغلاق", 1]].forEach(function (p) {
+        /* v0.2.0 owner rule (11 Dec 2026): the whole hint line follows the interface language. It used to be an
+           Arabic line whose arrow tokens happened to be in the translation table, so the English interface showed
+           "▲▼ للتمرير · ◄ Next · Previous ► · زر القناة: تغيير الشكل · OK أو رجوع للإغلاق" - half of each. */
+        var hintEl = el("div", "mq__stat-hint");
+        var hintDir = AR_UI ? "rtl" : "ltr";
+        hintEl.setAttribute("dir", hintDir);
+        (AR_UI ? [["▲▼ للتمرير", 0], [" · ", 1], ["◄ التالية", 0], [" · ", 1], ["السابقة ►", 0], [" · ", 1], ["زر القناة: تغيير الشكل", 1], [" · ", 1], ["OK أو رجوع للإغلاق", 1]]
+               : [["▲▼ scroll", 1], [" · ", 1], ["◄ Next", 0], [" · ", 1], ["Previous ►", 0], [" · ", 1], ["CH: change the look", 1], [" · ", 1], ["OK or Back to close", 1]]).forEach(function (p) {
             if (p[1]) hintEl.appendChild(document.createTextNode(p[0]));
             else { var b = el("bdi", "", p[0]); b.setAttribute("dir", "ltr"); hintEl.appendChild(b); }
         });
