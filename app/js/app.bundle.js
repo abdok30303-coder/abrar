@@ -6344,7 +6344,8 @@ window.APL_LANG_FR = {
  "Last 7 days": "7 derniers jours",
  "Last 30 days": "30 derniers jours",
  "It is time for the adhan": "C'est l'heure de l'adhan",
- "Adhan": "Adhan",
+ "Wudu": "Wud\u00fb",
+ "Adhan": "Adh\u00e2n",
  "The TV clock is about ": "L'horloge de la TV est décalée d'environ ",
  "Add missed prayers to qada automatically: ": "Ajouter automatiquement les prières manquées au qadâ': ",
  "Each prayer you did not tick on a past day is added to your qada counter. OK to turn off.": "Chaque prière non cochée un jour passé est ajoutée à votre compteur de qadâ'. OK pour désactiver.",
@@ -21901,7 +21902,7 @@ window.APL_KEYS = {
         var lib = [];
         (APL.adhkarLib || []).forEach(function (c, k) { if (k !== 0 && k !== 10) lib.push(k); });
         titleEl.textContent = ar ? ("الأذكار · " + dg(ADH_TABS.length + lib.length) + " قسمًا")
-            : ("Adhkar · " + dg(ADH_TABS.length + lib.length) + " " + TX("sections"));
+            : (TX("Adhkar") + " · " + dg(ADH_TABS.length + lib.length) + " " + TX("sections"));
         subEl.textContent = ar ? "اختار القسم" : TX("Pick a section");
         var zone = el("div", "adh-zone");
         /* v1.41: the seven-day strip is gone. It re-read the tasbih counters into a row that looked like a

@@ -378,7 +378,7 @@
         var lib = [];
         (APL.adhkarLib || []).forEach(function (c, k) { if (k !== 0 && k !== 10) lib.push(k); });
         titleEl.textContent = ar ? ("الأذكار · " + dg(ADH_TABS.length + lib.length) + " قسمًا")
-            : ("Adhkar · " + dg(ADH_TABS.length + lib.length) + " " + TX("sections"));
+            : (TX("Adhkar") + " · " + dg(ADH_TABS.length + lib.length) + " " + TX("sections"));
         subEl.textContent = ar ? "اختار القسم" : TX("Pick a section");
         var zone = el("div", "adh-zone");
         /* v1.41: the seven-day strip is gone. It re-read the tasbih counters into a row that looked like a
