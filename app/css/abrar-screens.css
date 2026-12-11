@@ -195,7 +195,9 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-nav__item svg { width: 40px; height: 40px; flex: none; }   /* v8.9.122: the file asks for a 40px icon with the 28px label */
 .ah-nav__item span { flex: none; letter-spacing: 0; font-size: 28px; }
 /* review 2: the gold fill belongs to the active element only */
-.ah-nav__item.is-current { color: #1A1405; background: #F5C842; }
+/* v1.41: the current item is white, not gold. Gold in this app is one thing - an indicator - and a
+   gold capsule beside a gold focus ring spends it twice on the same screen. */
+.ah-nav__item.is-current { color: #0A0F1A; background: #FFFFFF; }
 
 /* ---------- focus: one 4px gold ring, no white frame anywhere ---------- */
 .ah-hero.is-focused, .ah-times.is-focused, .ah-wis.is-focused, .ah-go.is-focused,
