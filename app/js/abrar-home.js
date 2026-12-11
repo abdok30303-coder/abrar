@@ -135,6 +135,7 @@
     }
     var MON_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
     var MON_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    var MON_FR = ["janvier", "f\u00e9vrier", "mars", "avril", "mai", "juin", "juillet", "ao\u00fbt", "septembre", "octobre", "novembre", "d\u00e9cembre"];
     function dateText() {
         var c = cc(), day, mon, year;
         if (c && c.parts) {
@@ -152,7 +153,7 @@
         var sp = APL.lang === "ar" ? "\u00A0" : " ";
         var t = APL.lang === "ar"
             ? day + sp + MON_AR[mon - 1] + sp + year
-            : day + " " + MON_EN[mon - 1] + " " + year;
+            : day + " " + (APL.lang === "fr" ? MON_FR[mon - 1] : MON_EN[mon - 1]) + " " + year;
         return APL.lang === "ar" ? arNum(t) : t;   /* review P1: Arabic-Indic digits, like the mock */
     }
     function hijriText() {

@@ -6672,6 +6672,25 @@ window.APL_LANG_FR = {
     "The manners of travel, Hajj, spiritual retreat and striving in the way of Allah": "Convenances du voyage, du Hajj, de la retraite spirituelle et de l'effort dans la voie d'Allah",
     "Virtues, remembrances, supplication, blessings upon the Prophet and praising Allah": "Vertus, invocations, demande, bénédictions sur le Prophète et louange d'Allah",
     "Matters that are forbidden": "Choses interdites",
+    "Trustworthiness, justice, the prohibition of wrongdoing and the rights of those in authority": "Probité, justice, interdiction de l'injustice et droits des détenteurs de l'autorité",
+    "Entering and leaving the toilet": "Entrer et sortir des toilettes",
+    "Clothing": "Le vêtement",
+    "Entering and leaving home": "Entrer et sortir de chez soi",
+    "Eid takbir": "Takbîr de l'Aïd",
+    "Night recitation": "Récitation de la nuit",
+    "Everyday needs and hardship": "Besoins du quotidien et épreuves",
+    "Illness": "La maladie",
+    "Death and dying": "La mort et l'agonie",
+    "Fasting": "Le jeûne",
+    "Hajj, Umrah and visiting Madinah": "Hajj, 'Umra et visite de Médine",
+    "Travel": "Le voyage",
+    "Jihad and battle": "Jihâd et combat",
+    "Eating and drinking": "Manger et boire",
+    "Sneezing": "L'éternuement",
+    "Marriage": "Le mariage",
+    "Weather and sky": "Le temps et le ciel",
+    "Other adhkar": "Autres adhkar",
+    "General duas": "Invocations générales",
     "of": "sur",
     "tasks": "tâches",
     "of today's tasks": "des tâches du jour",
@@ -41276,6 +41295,7 @@ window.APL_DEVICES = [
     }
     var MON_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
     var MON_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    var MON_FR = ["janvier", "f\u00e9vrier", "mars", "avril", "mai", "juin", "juillet", "ao\u00fbt", "septembre", "octobre", "novembre", "d\u00e9cembre"];
     function dateText() {
         var c = cc(), day, mon, year;
         if (c && c.parts) {
@@ -41293,7 +41313,7 @@ window.APL_DEVICES = [
         var sp = APL.lang === "ar" ? "\u00A0" : " ";
         var t = APL.lang === "ar"
             ? day + sp + MON_AR[mon - 1] + sp + year
-            : day + " " + MON_EN[mon - 1] + " " + year;
+            : day + " " + (APL.lang === "fr" ? MON_FR[mon - 1] : MON_EN[mon - 1]) + " " + year;
         return APL.lang === "ar" ? arNum(t) : t;   /* review P1: Arabic-Indic digits, like the mock */
     }
     function hijriText() {

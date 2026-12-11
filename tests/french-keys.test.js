@@ -33,7 +33,13 @@ var DATA_KEYS = [
     "Greeting, seeking permission, visiting the sick and funerals",
     "The manners of travel, Hajj, spiritual retreat and striving in the way of Allah",
     "Virtues, remembrances, supplication, blessings upon the Prophet and praising Allah",
-    "Matters that are forbidden"
+    "Trustworthiness, justice, the prohibition of wrongdoing and the rights of those in authority",
+    "Matters that are forbidden",
+    /* the twenty-seven adhkar sections, also from a data pack */
+    "Entering and leaving the toilet", "Clothing", "Entering and leaving home", "Eid takbir",
+    "Night recitation", "Everyday needs and hardship", "Illness", "Death and dying", "Fasting",
+    "Hajj, Umrah and visiting Madinah", "Travel", "Jihad and battle", "Eating and drinking",
+    "Sneezing", "Marriage", "Weather and sky", "Other adhkar", "General duas"
 ];
 function inSource(k) { return SRC.indexOf(JSON.stringify(k).slice(1, -1)) >= 0; }   /* inline Arabic/English pairs: the English side is the key */
 var problems = [];
