@@ -1298,8 +1298,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             { label: APL.t("Hijri calendar"), icon: "info", run: function () { openLazyWin("hijrical", "js/hijrical.js"); } },
             { label: APL.t("Hijri date converter"), icon: "info", run: function () { openLazyWin("hijriConvert", "js/hijri-convert.js"); } },
             { label: APL.t("Digital tasbih"), icon: "info", run: openSibhaWin },
-            /* the qibla dial already existed in js/qibla.js with no door; this is the door (feat/parity) */
-            { label: APL.t("Qibla direction"), icon: "info", run: function () { if (APL.qibla && APL.qibla.open) APL.qibla.open(); } },
             /* the memorisation screen (js/hifz.js): range, cover, reveal, progress on the device */
             { label: APL.t("Memorisation"), icon: "info", run: function () { if (APL.hifz && APL.hifz.open) APL.hifz.open(); } },
             /* v1.0: the two games the user asked for, offline and in the launcher's own spirit (js/bank.js, js/chess.js) */
