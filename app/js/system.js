@@ -202,7 +202,16 @@
             return fallback;
         }
     }
-    function save(k, v) { try { global.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    /* v1.41: a save that fails used to vanish. The settings were then lost at the next start with nothing
+       said anywhere. The error log keeps it, and one flag tells Settings that storage is full. */
+    var storageFull = false;
+    function save(k, v) {
+        try { global.localStorage.setItem(k, JSON.stringify(v)); }
+        catch (e) {
+            storageFull = true;
+            try { if (global.APL_ERRLOG && global.APL_ERRLOG.push) global.APL_ERRLOG.push("storage", "save failed: " + k, ""); } catch (e2) {}
+        }
+    }
 
     var prefs = load("apl.prefs", {});
     /* v8.9.89: one time, the Home Screen prayer widget goes to 175% on this device (prayerWidgetScale 75). The flag lives in the prefs themselves, so it is applied once; after that every size stays his to choose and nothing forces it again. */
@@ -2383,7 +2392,7 @@
     global.APL.handleRemapKey = handleRemapKey;
     global.APL.sys = {
         PREVIEW: PREVIEW,
-        pref: pref, setPref: setPref, onPref: onPref, profiles: profiles,
+        pref: pref, setPref: setPref, onPref: onPref, profiles: profiles, storageFull: function () { return storageFull; },
         /* v8.9.108 (audit B29): which settings files could not be read at start-up (empty on a healthy device). */
         loadFailures: function () { return loadFailures.slice(); },
         audio: audio, network: network, product: product, display: display, storage: storage, hdr: hdr,

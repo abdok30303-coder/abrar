@@ -8802,7 +8802,16 @@ window.APL_CATALOG = [
             return fallback;
         }
     }
-    function save(k, v) { try { global.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    /* v1.41: a save that fails used to vanish. The settings were then lost at the next start with nothing
+       said anywhere. The error log keeps it, and one flag tells Settings that storage is full. */
+    var storageFull = false;
+    function save(k, v) {
+        try { global.localStorage.setItem(k, JSON.stringify(v)); }
+        catch (e) {
+            storageFull = true;
+            try { if (global.APL_ERRLOG && global.APL_ERRLOG.push) global.APL_ERRLOG.push("storage", "save failed: " + k, ""); } catch (e2) {}
+        }
+    }
 
     var prefs = load("apl.prefs", {});
     /* v8.9.89: one time, the Home Screen prayer widget goes to 175% on this device (prayerWidgetScale 75). The flag lives in the prefs themselves, so it is applied once; after that every size stays his to choose and nothing forces it again. */
@@ -10983,7 +10992,7 @@ window.APL_CATALOG = [
     global.APL.handleRemapKey = handleRemapKey;
     global.APL.sys = {
         PREVIEW: PREVIEW,
-        pref: pref, setPref: setPref, onPref: onPref, profiles: profiles,
+        pref: pref, setPref: setPref, onPref: onPref, profiles: profiles, storageFull: function () { return storageFull; },
         /* v8.9.108 (audit B29): which settings files could not be read at start-up (empty on a healthy device). */
         loadFailures: function () { return loadFailures.slice(); },
         audio: audio, network: network, product: product, display: display, storage: storage, hdr: hdr,
@@ -41452,6 +41461,11 @@ window.APL_DEVICES = [
         refs.count = APL.countBlocks(m.next ? m.left : 0, "ah-hero__count");
         if (!m.next) { for (var ci = 0; ci < 3; ci++) refs.count._d[ci].textContent = "--"; }
         main.appendChild(refs.count);
+        /* v1.41: «--:--» with nothing beside it left the reader guessing. Say the reason in one line. */
+        if (!m.next) {
+            main.appendChild(el("div", "ah-hero__calc", L("لا توجد مواقيت محفوظة — تحقق من الاتصال",
+                "No saved times — check the connection")));
+        }
         /* v1.30: when no month is saved and there is no network the times are worked out on the TV.
            Say so, so a minute's difference from the online day reads as a source, not as an error. */
         if (APL.prayer && APL.prayer.isCalc && APL.prayer.isCalc()) {

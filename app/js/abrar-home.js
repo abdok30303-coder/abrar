@@ -287,6 +287,11 @@
         refs.count = APL.countBlocks(m.next ? m.left : 0, "ah-hero__count");
         if (!m.next) { for (var ci = 0; ci < 3; ci++) refs.count._d[ci].textContent = "--"; }
         main.appendChild(refs.count);
+        /* v1.41: «--:--» with nothing beside it left the reader guessing. Say the reason in one line. */
+        if (!m.next) {
+            main.appendChild(el("div", "ah-hero__calc", L("لا توجد مواقيت محفوظة — تحقق من الاتصال",
+                "No saved times — check the connection")));
+        }
         /* v1.30: when no month is saved and there is no network the times are worked out on the TV.
            Say so, so a minute's difference from the online day reads as a source, not as an error. */
         if (APL.prayer && APL.prayer.isCalc && APL.prayer.isCalc()) {
