@@ -2803,7 +2803,7 @@ window.APL_LANG_FR = {
  "Back: exit · source and license details are inside the package": "Retour : quitter · les détails de la source et de la licence sont dans le paquet",
  "Instant search from the first letter across the whole Tafsir al-Saadi, all 114 surahs": "Recherche instantanée dès la première lettre dans tout le Tafsir as-Sa'di, les 114 sourates",
  "Letter pad with the remote or a keyboard · OK on a result opens the verse and its tafsir · Back for the menu": "Pavé de lettres avec la télécommande ou un clavier · OK sur un résultat ouvre le verset et son tafsir · Retour pour le menu",
- "Taysir al-Karim al-Rahman fi Tafsir Kalam al-Mannan · verified text": "Taysir al-Karim ar-Rahman fi Tafsir Kalam al-Mannan · texte vérifié",
+ "Taysir al-Karim al-Rahman fi Tafsir Kalam al-Mannan": "Taysir al-Karim ar-Rahman fi Tafsir Kalam al-Mannan",
  "▲▼ scroll · ◄ Next · Previous ► · ► tools and menu · Back to exit": "▲▼ défiler · ◄ Suivant · Précédent ► · ► outils et menu · Retour pour quitter",
  "▲▼ scroll · ◄ Next · Previous ► · ► tools": "▲▼ défiler · ◄ Suivant · Précédent ► · ► outils",
  "Opening the local text…": "Ouverture du texte local…",

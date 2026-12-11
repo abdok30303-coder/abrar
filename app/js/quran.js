@@ -79,7 +79,7 @@
         "بحث في تفسير السعدي": "Search Tafsir al-Saadi",
         "بحث فوري من أول حرف في تفسير السعدي كاملاً لجميع السور الـ ١١٤": "Instant search from the first letter across the whole Tafsir al-Saadi, all 114 surahs",
         "لوحة الحروف بالريموت أو كيبورد · OK على النتيجة تفتح الآية وتفسيرها مباشرة · رجوع للقائمة": "Letter pad with the remote or a keyboard · OK on a result opens the verse and its tafsir · Back for the menu",
-        "تيسير الكريم الرحمن في تفسير كلام المنان · نص مدقّق وموثّق": "Taysir al-Karim al-Rahman fi Tafsir Kalam al-Mannan · verified text",
+        "تيسير الكريم الرحمن في تفسير كلام المنان": "Taysir al-Karim al-Rahman fi Tafsir Kalam al-Mannan",
         "▲▼ للتمرير · ◄ التالية · السابقة ► · ► الأدوات والقائمة · رجوع للخروج": "▲▼ scroll · ◄ Next · Previous ► · ► tools and menu · Back to exit",
         "▲▼ للتمرير · ◄ التالية · السابقة ► · ► الأدوات": "▲▼ scroll · ◄ Next · Previous ► · ► tools",
         "بنفتح النص المحلي…": "Opening the local text…",
@@ -1183,7 +1183,7 @@
         buildSideTools("tafsir");
         if (!tfSurah) tfSurah = tfSurahOfPage();
         var name = (data && data.surahs && data.surahs[tfSurah - 1]) ? data.surahs[tfSurah - 1][0] : (Q("سورة ", "Surah ") + dg(tfSurah));
-        header(Q("تفسير السعدي · سورة ", "Tafsir al-Saadi · Surah ") + SN(name), T("تيسير الكريم الرحمن في تفسير كلام المنان · نص مدقّق وموثّق"),
+        header(Q("تفسير السعدي · سورة ", "Tafsir al-Saadi · Surah ") + SN(name), T("تيسير الكريم الرحمن في تفسير كلام المنان"),
             T("▲▼ للتمرير · ◄ التالية · السابقة ► · ► الأدوات والقائمة · رجوع للخروج"));
         if (brandTitle) {
             brandTitle.textContent = Q("سورة ", "Surah ") + SN(name);
@@ -1218,9 +1218,12 @@
             var prevText = "";
             for (var a = 1; a <= vCount; a++) {
                 var aKey = String(a);
-                var txt = d.ayahs[aKey];
-                if (!txt || txt === prevText) continue;
-                prevText = txt;
+                var rawTxt = d.ayahs[aKey];
+                if (!rawTxt || rawTxt === prevText) continue;
+                /* v0.2.0: the block already carries the ayah number in its badge; the copy of it at the start of
+                   the text is stripped, so a passage filed under a neighbouring ayah cannot print two numbers. */
+                var txt = String(rawTxt).replace(/^\s*\{[0-9]+\}\s*/, "");
+                prevText = rawTxt;
 
                 var blockWrap = el("div", "mq__tafsir-block");
                 var badge = el("div", "mq__surah-note", "الآية ﴿" + dg(a) + "﴾");
@@ -1344,7 +1347,8 @@
         loadSurahTafsir(tfModalSurah, function (d) {
             if (!tafModal || tafModal !== modal) return;
             contentBox.textContent = "";
-            var text = (d && d.ayahs && d.ayahs[String(tfModalAyah)]) || "";
+            /* v0.2.0: the ayah number is in the badge above the text; the copy at the start of the text is stripped */
+            var text = ((d && d.ayahs && d.ayahs[String(tfModalAyah)]) || "").replace(/^\s*\{[0-9]+\}\s*/, "");
             if (!text) {
                 contentBox.appendChild(el("div", "mq__empty", T("تفسير هذه الآية غير متوفر")));
                 return;
