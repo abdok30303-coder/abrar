@@ -87,17 +87,17 @@
 .pp2-next__count { font-size: 96px; font-weight: 700; color: #FFFFFF; line-height: 1; }
 
 .pp2-note { font-size: 28px; color: #C7CDD8; padding: 0 4px; }
-.pp2-note.is-on { color: #F2D67C; }
+.pp2-note.is-on { color: #FFFFFF; }   /* v8.9.122: gold is for focus and four functions, not for a fact */
 
 .pp2-times { box-sizing: border-box; padding: 26px 30px; }
 .pp2-times__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
 .pp2-times__title { font-size: 32px; font-weight: 600; color: #FFFFFF; margin: 0; }
 .pp2-times__city { font-size: 28px; color: #C7CDD8; }
 .pp2-row .ab-chip { font-size: 28px; }
-.ab-chip--next { background: rgba(255, 255, 255, .10); color: #E8ECF3; border: 1px solid rgba(255, 255, 255, .18); }
+.ab-chip--next { background: #FFFFFF; color: #14181F; border: 1px solid #FFFFFF; font-weight: 700; }
 .pp2-row { display: flex; align-items: center; gap: 20px; height: 94px; padding: 0 24px; margin-bottom: 12px; box-sizing: border-box;
            background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .10); border-radius: 18px; }
-.pp2-row.is-next { background: linear-gradient(180deg, rgba(212, 175, 55, .13), rgba(212, 175, 55, .02)); border: 1.5px solid rgba(255, 255, 255, .22); }
+.pp2-row.is-next { background: rgba(255, 255, 255, .10); border: 1.5px solid rgba(255, 255, 255, .40); }   /* v8.9.122: the surface, not gold, marks the row */
 .pp2-row__name { width: 140px; font-size: 32px; font-weight: 600; color: #FFFFFF; }
 .pp2-row__time { flex: 1; font-size: 38px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; }
 .pp2-occ { font-size: 28px; color: #C7CDD8; padding: 0 4px; }
@@ -127,9 +127,10 @@
 
 /* review: the times are 36px, not 38 */
 .pp2-row__time { font-size: 44px; font-weight: 700; }
-.pp2-row.is-next-wait { background: linear-gradient(180deg, rgba(212, 175, 55, .13), rgba(212, 175, 55, .02)); border: 1.5px solid rgba(255, 255, 255, .22); }
+.pp2-row.is-next-wait { background: rgba(255, 255, 255, .10); border: 1.5px solid rgba(255, 255, 255, .40); }
+.pp2-row.is-now { background: rgba(255, 255, 255, .16); border: 2px solid rgba(255, 255, 255, .90); }
 .pp2-row__wait { font-size: 32px; font-weight: 600; color: #FFFFFF; }
-.ab-chip--now { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .18); }
+.ab-chip--now { background: #FFFFFF; color: #14181F; border: 1px solid #FFFFFF; font-weight: 700; }
 
 /* ---------- the adhkar grid: the identity layer on the launcher's own tiles ----------
    Same tiles, same grid, same remote order. Colour, type and glass only:
@@ -235,7 +236,7 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 
 /* the footer is read at 3 metres like everything else: 28px minimum, and if a line does not fit, cut commands
    rather than shrink the type (owner rule 11 Dec 2026) */
-.mq__stat-hint, .tb-foot { font-size: 28px !important; }
+.mq__stat-hint, .tb-foot { font-size: 32px !important; }   /* the remote guide: if it is small nobody learns the controls */
 
 /* ROOT CAUSE of the lime line inside the gold ring: custom.css:3953/3972 paint the focused mushaf element
    with `box-shadow: inset 0 0 0 1px var(--mq-green, #a6e22e) !important` - a lime inset ring at higher

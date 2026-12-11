@@ -1979,10 +1979,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var nowMs = new Date().getTime();
             var isPast = !!ppDayOff || (!!(t.at && t.at.getTime() < nowMs) && !isNext);
             var isNow = !ppDayOff && !!(t.at && t.at.getTime() <= nowMs0 && t.key !== "sunrise");
+            if (isNow) row.classList.add("is-now");                       /* v8.9.122: the prayer that is on now gets its own surface + a white badge */
             var chip = null;
             if (isNext && nx) {
                 /* the coming prayer is the one highlight: its own countdown as plain 28px text */
                 row.classList.add("is-next-wait");
+                chip = el("span", "ab-chip ab-chip--next", L("قادمة", "Next"));
+                row.appendChild(chip);
                 chip = el("span", "pp2-row__wait", L("بعد ", "in ") + pp2Hm(nx.ms));
             } else if (t.key === "sunrise") chip = null;                            /* the sun rising is not a prayer */
             else if (isNow) chip = el("span", "ab-chip ab-chip--now", L("الآن", "Now"));
@@ -2019,7 +2022,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function buildMain() {
         bodyEl.innerHTML = ""; tiles = [];
         titleEl.textContent = L("الصلاة", "Prayer");
-        subEl.textContent = pp2Latin((p().hijri() ? p().hijri() + " \u00b7 " : "") + p().cityName());
+        /* v8.9.122: the top bar already says the date and the city; printing them again 20px below was a duplicate line */
+        subEl.textContent = (APL.abrarChrome && APL.abrarChrome.topBar) ? "" : pp2Latin((p().hijri() ? p().hijri() + " \u00b7 " : "") + p().cityName());
         var grid = el("div", "pp2");
         var right = el("div", "pp2__right");
         right.appendChild(pp2Next());
