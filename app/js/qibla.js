@@ -89,6 +89,89 @@
             var q = current();
             if (!q) return { bearing: null, text: "", point: "" };
             return { bearing: q.bearing, text: Math.round(q.bearing) + "\u00b0", point: pointName(q.bearing, en) };
-        }
+        },
+        open: open,
+        close: close,
+        isOpen: function () { return !!root; }
     };
+
+    /* ============================================================
+       The screen. The dial above had no door of its own: it was drawn for
+       the launcher's card and nothing in Abrar ever called it. This is that
+       door — one static dial, the bearing, the direction in words, and the
+       city it was measured from. No sensor, no animation, no network.
+       ============================================================ */
+    var root = null, styled = false;
+
+    function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+    }
+    function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
+
+    /* The house style: navy glass, one gold object, nothing under 28px, nothing that needs a cursor. */
+    var CSS = "" +
+        ".qb{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9100;display:flex;align-items:center;justify-content:center;" +
+        "background:radial-gradient(ellipse at 50% 40%,rgba(24,34,58,.97),rgba(6,9,16,.985));color:#F7F1E3}" +
+        ".qb__card{display:flex;flex-direction:column;align-items:center;gap:18px;padding:44px 64px 38px;border-radius:36px;" +
+        "background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.04));border:2px solid rgba(232,200,106,.5);" +
+        "box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}" +
+        ".qb__t{font-size:40px;font-weight:800;color:#F2D492}" +
+        ".qb__dial{width:620px;height:620px;display:flex;align-items:center;justify-content:center}" +
+        ".qb__dial svg{width:620px;height:620px;display:block}" +
+        ".qb__deg{font-size:76px;font-weight:800;color:#F5C842;line-height:1;font-variant-numeric:tabular-nums}" +
+        ".qb__pt{font-size:34px;font-weight:700;color:#FFFFFF}" +
+        ".qb__city{font-size:28px;color:#C7CDD8}" +
+        ".qb__hint{font-size:28px;color:#8A93A3;margin-top:6px}";
+
+    function inject() {
+        if (styled || !global.document) return;
+        styled = true;
+        try {
+            var s = global.document.createElement("style");
+            s.id = "apl-qibla-css";
+            s.textContent = CSS;
+            (global.document.head || global.document.body).appendChild(s);
+        } catch (e) {}
+    }
+
+    function onKey(e) {
+        if (!root) return;
+        var K = APL.KEY || {};
+        var code = e && (e.keyCode || e.which);
+        if (code === (K.RETURN || 10009) || code === (K.ESC || 27) || code === (K.ENTER || 13)) {
+            try { e.preventDefault(); e.stopPropagation(); } catch (e2) {}
+            close();
+        }
+    }
+
+    function open() {
+        if (root || !global.document) return;
+        inject();
+        var q = current(), lab = APL.qibla.label(APL.lang !== "ar");
+        root = global.document.createElement("div");
+        root.className = "qb";
+        root.innerHTML =
+            '<div class="qb__card">' +
+            '<div class="qb__t">' + esc(L("\u0627\u062a\u062c\u0627\u0647 \u0627\u0644\u0642\u0628\u0644\u0629", "Qibla direction")) + '</div>' +
+            '<div class="qb__dial">' + dial(620, q ? q.bearing : 0) + '</div>' +
+            (q
+                ? '<div class="qb__deg">' + esc(lab.text) + '</div>' +
+                  '<div class="qb__pt">' + esc(lab.point) + '</div>' +
+                  '<div class="qb__city">' + esc(q.city) + '</div>'
+                : '<div class="qb__city">' + esc(L("\u0627\u062e\u062a\u0631 \u0645\u062f\u064a\u0646\u0629 \u0623\u0648\u0644\u064b\u0627", "Choose a city first")) + '</div>') +
+            '<div class="qb__hint">' + esc(L("\u0631\u062c\u0648\u0639 \u0644\u0644\u062e\u0631\u0648\u062c", "Back to close")) + '</div>' +
+            '</div>';
+        global.document.body.appendChild(root);
+        root.addEventListener("keydown", onKey, true);
+    }
+
+    function close() {
+        if (!root) return;
+        var node = root;
+        root = null;
+        try { node.removeEventListener("keydown", onKey, true); } catch (e) {}
+        try { if (node.parentNode) node.parentNode.removeChild(node); } catch (e2) {}
+    }
 })(window);

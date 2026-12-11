@@ -100,6 +100,7 @@ window.APL_LANG_FR = {
  "Hijri calendar": "Calendrier hégirien",
  "Hijri date converter": "Convertisseur de date hégirienne",
  "Digital tasbih": "Tasbih numérique",
+ "Qibla direction": "Direction de la Qibla",
  "Bank el-Haz (board game)": "Bank el-Haz (jeu de société)",
  "Dani Kids: educational games (opens the TV browser)": "Dani Kids : jeux éducatifs (ouvre le navigateur du téléviseur)",
  "Dani Kids: practice (opens the TV browser)": "Dani Kids : exercices (ouvre le navigateur du téléviseur)",
