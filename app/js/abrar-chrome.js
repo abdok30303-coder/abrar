@@ -136,7 +136,20 @@
         return { num: t.slice(0, i).trim(), period: t.slice(i + 1).trim() };
     }
 
-    APL.abrarChrome = { topBar: topBar, clockParts: clockParts };
+    /* D15: the tasbih screen is not in the bundle - it is loaded on demand (js/tasbih.js, with its engine),
+       the way the Home tile does it. Every bottom-bar entry called APL.tasbih.open() directly, so on a
+       fresh start the module was not there yet and the entry did nothing at all: a dead tab. One opener,
+       used by every entry, loads it first and then opens it. */
+    function openTasbih() {
+        if (APL.tasbih) { APL.tasbih.open(); return true; }
+        if (!APL.lazyLoad) return false;
+        APL.lazyLoad("js/tasbih-engine.js", function () {
+            APL.lazyLoad("js/tasbih.js", function (ok) { if (ok && APL.tasbih) APL.tasbih.open(); });
+        });
+        return true;
+    }
+    APL.openTasbih = openTasbih;
+    APL.abrarChrome = { topBar: topBar, clockParts: clockParts, openTasbih: openTasbih };
 })(window);
 
 /* ============================================================
@@ -160,7 +173,7 @@
         { ar: "المصحف", icon: "mushaf", en: "Mushaf", go: function () { if (APL.quran) APL.quran.open(); } },
         { ar: "الحديث", icon: "hadith", en: "Hadith", go: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
         { ar: "الأذكار", icon: "adhkar", en: "Adhkar", go: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
-        { ar: "السبحة", icon: "beads", en: "Tasbih", go: function () { if (APL.tasbih) APL.tasbih.open(); } },
+        { ar: "السبحة", icon: "beads", en: "Tasbih", go: openTasbih },
         { ar: "الراديو", icon: "radio", en: "Radio", go: function () { if (APL.abrarRadio) APL.abrarRadio.open(); } },
         { ar: "الحسابات", icon: "calc", en: "Calculators", go: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },
         { ar: "الإعدادات", icon: "settings", en: "Settings", go: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }

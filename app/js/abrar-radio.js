@@ -347,7 +347,7 @@
             { ar: "المصحف", icon: "mushaf", en: "Mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
             { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
             { ar: "الأذكار", icon: "adhkar", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
-            { ar: "السبحة", icon: "beads", en: "Tasbih", run: function () { if (APL.tasbih) APL.tasbih.open(); } },
+            { ar: "السبحة", icon: "beads", en: "Tasbih", run: function () { if (APL.openTasbih) APL.openTasbih(); } },
             { ar: "الراديو", icon: "radio", en: "Radio", run: function () { } },
             { ar: "الحسابات", icon: "calc", en: "Calculators", run: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },
             { ar: "الإعدادات", icon: "settings", en: "Settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
