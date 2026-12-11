@@ -9306,45 +9306,10 @@ APL.countBlocks = function (ms, cls) {
     }
     /* Start on Abrar read back. When the screen doesn't keep it, the message says what it kept
        (and what vconftool answered, when it said anything): "refused" alone told nobody why. */
-    function homeAppCheck(value, written) {
-        return homeAppRead().then(function (s) {
-            var back = s.home === "Abrar.Home" && s.autostart === 1 ? 1 : 0;
-            if (back === value) return back;
-            var said = String((written && written.output) || "").replace(/\s+/g, " ").trim().slice(0, 90);
-            throw new Error(APL.t("The screen kept {app} as its home app, Autorun Smart Hub {state}.",
-                                  { app: s.home, state: s.autostart === 1 ? APL.t("on") : APL.t("off") }) + (said ? " " + said : ""));
-        });
-    }
-    function homeAppRead() {
-        return tvExec("vconftool get " + HOME_KEY + " 2>&1; vconftool get " + AUTOSTART_KEY + " 2>&1").then(function (r) {
-            var out = String(r.output || ""), h = /home_appid, value = (\S+)/.exec(out), a = /auto_start, value = (-?[0-9]+)/.exec(out);
-            if (!h || !a) throw new Error(APL.t("Unavailable"));
-            return { home: h[1], autostart: parseInt(a[1], 10) };
-        });
-    }
     /* On: saves the screen's home app and Autorun as they are, then makes the launcher the home app and
        turns Autorun on. Off: puts back exactly what was saved; without a saved value, the home app the
        firmware records in db/first_screen/type, then Samsung's home, and Autorun off. */
     var APP_ID_RE = /^[A-Za-z0-9._-]{1,120}$/;
-    function homeAppSet(value) {
-        return homeAppRead().then(function (cur) {
-            if (value === 1) {
-                if (cur.home !== "Abrar.Home") setPref("homeAppSaved", { home: cur.home, autostart: cur.autostart });
-                return tvExec("vconftool set -f -t string " + HOME_KEY + " Abrar.Home 2>&1; vconftool set -f -t int " + AUTOSTART_KEY + " 1 2>&1");
-            }
-            var saved = pref("homeAppSaved") || {};
-            var home = saved.home && saved.home !== "Abrar.Home" && APP_ID_RE.test(saved.home) ? saved.home : null;
-            var autostart = saved.autostart === 1 ? 1 : 0;
-            var setHome = home ? "vconftool set -f -t string " + HOME_KEY + " " + home + " 2>&1"
-                : "h=$(vconftool get db/first_screen/type 2>/dev/null | awk '{print $4}'); " +
-                  "if [ -z \"$h\" ] || [ \"$h\" = Abrar.Home ]; then h=com.samsung.tv.csfs; fi; " +
-                  "vconftool set -f -t string " + HOME_KEY + " \"$h\" 2>&1";
-            return tvExec(setHome + "; vconftool set -f -t int " + AUTOSTART_KEY + " " + autostart + " 2>&1").then(function (r) {
-                setPref("homeAppSaved", null);
-                return r;
-            });
-        });
-    }
     function tvItem(id) {
         return tvSettings().then(function (items) {
             for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
@@ -9520,33 +9485,7 @@ APL.countBlocks = function (ms, cls) {
         return tvExec(cmd);
     }
 
-    function restoreHomeSmartHub() {
-        if (PREVIEW) return Promise.resolve("OK");
-        return tvExec("vconftool set -t int db/vetro/custom_home 0; vconftool set -t string db/vetro/home_app_id ''; true");
-    }
-
     /* ---------- Vetro Remapper & Physical Key Bindings ---------- */
-    function getRemapRules() {
-        if (PREVIEW) return Promise.resolve(pref("mockRemapRules") || []);
-        return vetroGet("/remap").then(function (d) {
-            var rules = (d && Array.isArray(d.rules)) ? d.rules : [];
-            /* v8.7.37: every live non-empty list refreshes the saved copy, so buttons bound in Vetro's own
-               Remapper are backed up too and can be put back when Vetro loses the whole list (recoverRemapHold). */
-            if (rules.length) setPref("vetroRemapRules", rules);
-            return rules;
-        }).catch(function () {
-            return pref("vetroRemapRules") || [];
-        });
-    }
-
-    var OTT_PKG_MAP = {
-        "Shahid": ["3201512006785", "com.mbc.shahid"],
-        "Netflix": ["3201907018807", "org.tizen.netflix-app"],
-        "Prime Video": ["3201512006463", "org.tizen.primevideo"],
-        "Disney+": ["3201901017640", "MCmYXNxgcu.DisneyPlus"],
-        "TV Plus": ["com.samsung.tv.tvplus", "HEPsqFNie0.tvplusstandalone"],
-        "Samsung TV Plus": ["com.samsung.tv.tvplus", "HEPsqFNie0.tvplusstandalone"]
-    };
 
     var CODE_TO_OTT = {
         "231": "Shahid", "578": "Shahid", "648": "Shahid", "447": "Shahid", "582": "Shahid",
@@ -9573,25 +9512,6 @@ APL.countBlocks = function (ms, cls) {
         "Blue": ["401", "406"]
     };
 
-    function resolveOttName(code, label) {
-        var strCode = String(code);
-        if (CODE_TO_OTT[strCode]) return CODE_TO_OTT[strCode];
-        if (!label) return null;
-        var low = String(label).toLowerCase();
-        if (low.indexOf("shahid") !== -1) return "Shahid";
-        if (low.indexOf("netflix") !== -1) return "Netflix";
-        if (low.indexOf("prime") !== -1) return "Prime Video";
-        if (low.indexOf("disney") !== -1) return "Disney+";
-        if (low.indexOf("tvplus") !== -1 || low.indexOf("tv plus") !== -1) return "TV Plus";
-        if (low.indexOf("red") !== -1) return "Red";
-        if (low.indexOf("green") !== -1) return "Green";
-        if (low.indexOf("yellow") !== -1) return "Yellow";
-        if (low.indexOf("blue") !== -1) return "Blue";
-        return null;
-    }
-
-    var isCapturingKey = false;
-    var lastRemapTrigger = 0;
 
     /* v1.2.92 — binding a button that is already bound.
        Pressing it while the launcher listened made the screen run the OLD binding: Vetro's own rule, the root
@@ -9602,79 +9522,16 @@ APL.countBlocks = function (ms, cls) {
          - remap-table.tsv is set aside (remap-table.tsv.paused) so the supervisor has nothing to intercept,
          - handleRemapKey does nothing.
        Then everything is put back (setRemapRule builds on the kept list, so no other binding is lost). */
-    var remapHold = null;
     var RT = "/opt/usr/home/owner/APL/bg/remap-table.tsv";
     var REMAP_RESUME_SH = "if [ -f " + RT + ".paused ]; then touch " + RT + "; cat " + RT + ".paused >> " + RT + "; rm -f " + RT + ".paused; fi; ";
     var REMAP_ENSURE_SH = "for p in /opt/usr/home/owner/APL/bg-daemon.sh /run/apl-bg/bg-daemon.sh; do if [ -r \"$p\" ] && [ -O \"$p\" ] && [ -z \"$(ls -l \"$p\" 2>/dev/null | cut -c5-10 | grep w)\" ] && [ ! -L \"$p\" ] && [ -f \"$p\" ]; then cat \"$p\" | sh -s -- remap-ensure; break; fi; done; true";
 
-    function holdRemap() {
-        if (remapHold) { clearTimeout(remapHold.timer); }
-        else {
-            var h = remapHold = { rules: [], timer: null, ready: null };
-            if (!PREVIEW) tvExec(REMAP_RESUME_SH + "[ -s " + RT + " ] && mv -f " + RT + " " + RT + ".paused; true").catch(function () {});
-            /* Vetro's real list is read first (rules made elsewhere are kept too), then emptied. */
-            h.ready = getRemapRules().then(function (r) { h.rules = Array.isArray(r) ? r.slice() : []; }, function () {
-                var p = pref("vetroRemapRules") || [];
-                h.rules = Array.isArray(p) ? p.slice() : [];
-            }).then(function () {
-                if (PREVIEW) return;
-                /* v8.7.36: the list is written to disk BEFORE Vetro is emptied. If the launcher is left (or closed) while a
-                   button is being bound, its 90 s timer never runs on the TV; the saved list is put back when it returns. */
-                if (h.rules.length) setPref("remapHeld", h.rules);
-                return vetroPost("/remap", { rules: [] }).catch(function () {});
-            });
-        }
-        remapHold.timer = setTimeout(function () { resumeRemap(); }, 90000);
-    }
-
     /* Put everything back as it was (a cancelled or timed-out binding). */
-    function resumeRemap() {
-        var h = remapHold;
-        if (!h) return Promise.resolve();
-        clearTimeout(h.timer);
-        remapHold = null;
-        if (PREVIEW) return Promise.resolve();
-        tvExec(REMAP_RESUME_SH + REMAP_ENSURE_SH).catch(function () {});
-        return h.ready.then(function () {
-            return vetroPost("/remap", { rules: h.rules });
-        }).then(function () {
-            setPref("remapHeld", null);
-            return vetroPost("/input", { mode: h.rules.length ? "filter" : "off", device: "auto" }).catch(function () {});
-        }).catch(function () {});
-    }
-
     /* v8.7.36: a binding that was interrupted (launcher closed or left while "press the button" was open) left Vetro with an
        empty list. When the launcher is back and no binding is in progress, the saved list is restored, but only if Vetro's
        list is still empty, so nothing changed meanwhile in Vetro is overwritten. */
-    function recoverRemapHold() {
-        if (PREVIEW || remapHold || isCapturingKey) return Promise.resolve(false);
-        var kept = pref("remapHeld");
-        if (!Array.isArray(kept) || !kept.length) {
-            /* v8.7.37: no interrupted binding to put back - use the launcher's saved copy of the button list.
-               Vetro losing EVERY binding (its service restarted, or its stored list was lost) looked exactly like
-               an interrupted binding from here: Vetro answers with an empty list. The saved copy is put back the
-               same way, and still only when Vetro's own list is empty, so a list changed meanwhile in Vetro is
-               never overwritten. Clearing every button from the launcher empties the copy too, so a deliberate
-               clear is not undone; clearing them inside Vetro's own Remapper is (the copy is the launcher's). */
-            kept = pref("vetroRemapRules");
-        }
-        if (!Array.isArray(kept) || !kept.length) return Promise.resolve(false);
-        return vetroGet("/remap").then(function (d) {
-            var now = (d && Array.isArray(d.rules)) ? d.rules : null;
-            if (now === null) return false;                       // Vetro did not answer: try again next time
-            if (now.length) { setPref("remapHeld", null); setPref("vetroRemapRules", now); return false; }
-            return vetroPost("/remap", { rules: kept }).then(function () {
-                setPref("remapHeld", null);
-                setPref("vetroRemapRules", kept);
-                tvExec(REMAP_RESUME_SH + REMAP_ENSURE_SH).catch(function () {});
-                return vetroPost("/input", { mode: "filter", device: "auto" }).catch(function () {});
-            }).then(function () { return true; });
-        }).catch(function () { return false; });
-    }
-    setTimeout(recoverRemapHold, 3500);
     try {
         global.document.addEventListener("visibilitychange", function () {
-            if (!global.document.hidden) setTimeout(recoverRemapHold, 1500);
         });
     } catch (eVis) {}
 
@@ -9682,284 +9539,6 @@ APL.countBlocks = function (ms, cls) {
        here, by the launcher, when it has the key: it opens the input the same way the Sources screen does (sources.js openHdmi).
        It is not sent to Vetro and not written to the root remap table, so nothing else about the buttons changes; while another
        app is in front the button keeps its normal action. */
-    function hdmiNumberOf(appId) {
-        var m = /^apl\.hdmi:(\d)$/.exec(String(appId || ""));
-        return m ? parseInt(m[1], 10) : 0;
-    }
-    function setHdmiBinding(codes, n) {
-        var map = pref("hdmiRemap"), next = {}, k;
-        if (map && typeof map === "object" && !Array.isArray(map)) { for (k in map) if (Object.prototype.hasOwnProperty.call(map, k)) next[k] = map[k]; }
-        codes.forEach(function (c) { if (n) next[String(c)] = n; else delete next[String(c)]; });
-        setPref("hdmiRemap", next);
-    }
-    function handleHdmiKey(strCode) {
-        var map = pref("hdmiRemap"), n = map && typeof map === "object" ? Number(map[strCode]) : 0;
-        if (!n) return false;
-        var now = Date.now();
-        if (now - lastRemapTrigger < 800) return true;
-        lastRemapTrigger = now;
-        if (sound && sound.select) sound.select();
-        if (global.APL && global.APL.sources && global.APL.sources.openHdmi) global.APL.sources.openHdmi(n);
-        return true;
-    }
-
-    function syncRemapTable() {
-        var rules = pref("vetroRemapRules") || [];
-        if (!Array.isArray(rules) || rules.length === 0) return;
-        var sh = "mkdir -p /opt/usr/home/owner/APL/bg; touch /opt/usr/home/owner/APL/bg/remap-table.tsv; ";
-        var hasOtt = false;
-        rules.forEach(function (r) {
-            if (!r || !r.trigger || r.trigger.type !== "physical") return;
-            var act = r.actions && r.actions[0];
-            var appId = act && act.appId;
-            if (!appId || appId === "none" || appId === "default") return;
-            var ott = resolveOttName(r.trigger.value, r.label);
-            if (ott && OTT_PKG_MAP[ott]) {
-                hasOtt = true;
-                OTT_PKG_MAP[ott].forEach(function (pkg) {
-                    sh += "sed -i '/^" + pkg + "\\t/d' /opt/usr/home/owner/APL/bg/remap-table.tsv 2>/dev/null; ";
-                    sh += "printf '%s\\t%s\\n' '" + pkg + "' '" + appId + "' >> /opt/usr/home/owner/APL/bg/remap-table.tsv; ";
-                });
-            }
-        });
-        if (hasOtt) {
-            sh += "for p in /opt/usr/home/owner/APL/bg-daemon.sh /run/apl-bg/bg-daemon.sh; do if [ -r \"$p\" ] && [ -O \"$p\" ] && [ -z \"$(ls -l \"$p\" 2>/dev/null | cut -c5-10 | grep w)\" ] && [ ! -L \"$p\" ] && [ -f \"$p\" ]; then cat \"$p\" | sh -s -- remap-ensure; break; fi; done; ";
-            tvExec(sh).catch(function () {});
-        }
-    }
-    setTimeout(syncRemapTable, 2500);
-
-    function setRemapRule(code, appId, label) {
-        var held = remapHold;                 // v1.2.92: a binding in progress: build on the kept list, bring the table back
-        if (held) { clearTimeout(held.timer); remapHold = null; }
-        var strCode = String(code);
-        var ott = resolveOttName(strCode, label);
-        if (ott) label = ott;
-
-        // If it's an OTT app, collect all alias codes
-        var allCodes = [strCode];
-        if (ott && OTT_CODE_ALIASES[ott]) {
-            OTT_CODE_ALIASES[ott].forEach(function (c) {
-                if (allCodes.indexOf(c) === -1) allCodes.push(c);
-            });
-        }
-
-        // v1.2.103: a button bound to an HDMI input is kept in hdmiRemap (see handleHdmiKey). Any app binding the same button
-        // had is cleared by the rest of this function, which then runs as for "Default".
-        var hdmiN = hdmiNumberOf(appId);
-        setHdmiBinding(allCodes, hdmiN);
-        if (hdmiN) appId = "default";
-
-        // Write root remap-table for supervisor daemon
-        if (ott && OTT_PKG_MAP[ott]) {
-            var pkgs = OTT_PKG_MAP[ott];
-            var sh = REMAP_RESUME_SH + "mkdir -p /opt/usr/home/owner/APL/bg; touch /opt/usr/home/owner/APL/bg/remap-table.tsv; ";
-            pkgs.forEach(function (pkg) {
-                sh += "sed -i '/^" + pkg + "\\t/d' /opt/usr/home/owner/APL/bg/remap-table.tsv 2>/dev/null; ";
-                if (appId && appId !== "default" && appId !== "none") {
-                    sh += "printf '%s\\t%s\\n' '" + pkg + "' '" + appId + "' >> /opt/usr/home/owner/APL/bg/remap-table.tsv; ";
-                }
-            });
-            sh += "for p in /opt/usr/home/owner/APL/bg-daemon.sh /run/apl-bg/bg-daemon.sh; do if [ -r \"$p\" ] && [ -O \"$p\" ] && [ -z \"$(ls -l \"$p\" 2>/dev/null | cut -c5-10 | grep w)\" ] && [ ! -L \"$p\" ] && [ -f \"$p\" ]; then cat \"$p\" | sh -s -- remap-ensure; break; fi; done; ";
-            tvExec(sh).catch(function () {});
-        } else if (held && !PREVIEW) {
-            tvExec(REMAP_RESUME_SH + REMAP_ENSURE_SH).catch(function () {});
-        }
-
-        if (global.APL && global.APL.bgAudio && global.APL.bgAudio.install) {
-            global.APL.bgAudio.install().catch(function () {});
-        }
-
-        return (held ? held.ready.then(function () { return held.rules; }) : getRemapRules()).then(function (rules) {
-            var next = rules.filter(function (r) {
-                if (!r || !r.trigger || r.trigger.type !== "physical") return true;
-                var val = String(r.trigger.value);
-                return allCodes.indexOf(val) === -1 && allCodes.indexOf(String(r.id).replace("physical_", "")) === -1;
-            });
-
-            if (appId && appId !== "default" && appId !== "none") {
-                allCodes.forEach(function (c) {
-                    next.push({
-                        id: "physical_" + c,
-                        enabled: true,
-                        label: label || ("Key " + c),
-                        trigger: { type: "physical", value: c },
-                        actions: [{ type: "launch", appId: appId }]
-                    });
-                });
-            }
-
-            setPref("vetroRemapRules", next);
-            if (PREVIEW) {
-                setPref("mockRemapRules", next);
-                return Promise.resolve({ ok: true, rules: next });
-            }
-
-            return vetroPost("/remap", { rules: next }).then(function (rr) {
-                setPref("remapHeld", null);   // v8.7.36: the held list is replaced by the new one, nothing to restore
-                return vetroGet("/input").then(function (inp) {
-                    var list = (inp && inp.devices) || [];
-                    if (next.length > 0) {
-                        list.forEach(function (d) {
-                            if (d && d.node) vetroPost("/input", { mode: "filter", device: d.node }).catch(function () {});
-                        });
-                        return vetroPost("/input", { mode: "filter", device: "auto" }).catch(function () {});
-                    } else {
-                        return vetroPost("/input", { mode: "off" }).catch(function () {});
-                    }
-                }).catch(function () {});
-            }).catch(function () {
-                return { ok: true, rules: next };
-            });
-        });
-    }
-
-    function clearAllRemapRules() {
-        setPref("hdmiRemap", {});                       // v1.2.103: the HDMI bindings go too
-        tvExec("rm -f /opt/usr/home/owner/APL/bg/remap-table.tsv; for p in /opt/usr/home/owner/APL/bg-daemon.sh /run/apl-bg/bg-daemon.sh; do if [ -r \"$p\" ] && [ -O \"$p\" ] && [ -z \"$(ls -l \"$p\" 2>/dev/null | cut -c5-10 | grep w)\" ] && [ ! -L \"$p\" ] && [ -f \"$p\" ]; then cat \"$p\" | sh -s -- remap-stop; break; fi; done").catch(function () {});
-        if (PREVIEW) {
-            setPref("mockRemapRules", []);
-            return Promise.resolve({ ok: true });
-        }
-        setPref("vetroRemapRules", []);
-        setPref("remapHeld", null);
-        return vetroPost("/remap", { rules: [] }).then(function () {
-            return vetroPost("/input", { mode: "off" }).catch(function () {});
-        });
-    }
-
-    function captureRemoteKey(timeoutMs) {
-        if (PREVIEW) {
-            return new Promise(function (resolve) {
-                setTimeout(function () { resolve({ code: "226", device: "Remote Control" }); }, 1800);
-            });
-        }
-        timeoutMs = timeoutMs || 10000;
-        isCapturingKey = true;
-        holdRemap();                         // v1.2.92: the old binding of the pressed button must not run
-
-        // Register all supported keys with Tizen TV input device so Tizen doesn't trigger system handlers
-        registerKeys();
-
-        return new Promise(function (resolve, reject) {
-            var start = Date.now(), done = false;
-
-            // Start rapid background app catcher to catch and suppress any app launch during capture
-            var watchCmd = "rm -f /tmp/apl-captured-app; (start=$(date +%s); " +
-                "while [ $(($(date +%s) - start)) -lt 12 ]; do " +
-                "for k in memory/appfw/current_fullscreen_appid memory/appfw/current_appid; do " +
-                "app=$(vconftool get $k 2>/dev/null); " +
-                "case \"$app\" in ''|*Error*|*error*|*Abrar*) ;; *) " +
-                "printf '%s\\n' \"$app\" > /tmp/apl-captured-app; " +
-                "/usr/bin/app_launcher -k \"$app\" >/dev/null 2>&1; " +
-                "/usr/bin/app_launcher -s Abrar.Home >/dev/null 2>&1; " +
-                "exit 0 ;; esac; done; " +
-                "usleep 80000 2>/dev/null || sleep 0.1 2>/dev/null || sleep 1; " +
-                "done) >/dev/null 2>&1 &";
-            tvExec(watchCmd).catch(function () {});
-
-            // Enable Vetro input filter on all devices so Vetro grabs input
-            vetroGet("/input").then(function (inp) {
-                var list = (inp && inp.devices) || [];
-                list.forEach(function (d) {
-                    if (d && d.node) {
-                        vetroPost("/input", { mode: "filter", device: d.node }).catch(function () {});
-                    }
-                });
-                vetroPost("/input", { mode: "filter", device: "auto" }).catch(function () {});
-            }).catch(function () {});
-
-            function finish(result) {
-                if (done) return;
-                done = true;
-                isCapturingKey = false;
-                clearInterval(timer);
-                window.removeEventListener("keydown", onKeyDown, true);
-                window.removeEventListener("keyup", onKeyUp, true);
-                tvExec("rm -f /tmp/apl-captured-app").catch(function () {});
-                resolve(result);
-            }
-
-            function onKeyDown(e) {
-                var code = e.keyCode;
-                if (code === 10009 || code === 27) { // back/return - cancel
-                    resumeRemap();
-                    finish(null);            // cancel the capture at once: no 10 s hang, and the next key pressed is NOT captured
-                    return;
-                }
-                e.preventDefault();
-                e.stopPropagation();
-                finish({ code: String(code), device: "Remote Key (" + code + ")" });
-            }
-
-            function onKeyUp(e) {
-                if (e.keyCode !== 10009 && e.keyCode !== 27) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                }
-            }
-
-            window.addEventListener("keydown", onKeyDown, true);
-            window.addEventListener("keyup", onKeyUp, true);
-
-            var pollBusy = false;      // v1.2.85: never stack polls (each one is a root command + a Vetro request)
-            var timer = setInterval(function () {
-                if (Date.now() - start > timeoutMs) {
-                    if (!done) {
-                        done = true;
-                        isCapturingKey = false;
-                        clearInterval(timer);
-                        window.removeEventListener("keydown", onKeyDown, true);
-                        window.removeEventListener("keyup", onKeyUp, true);
-                        tvExec("rm -f /tmp/apl-captured-app").catch(function () {});
-                        resumeRemap();
-                        reject(new Error(APL.t("No button press detected within timeout")));
-                    }
-                    return;
-                }
-
-                if (pollBusy) return;
-                pollBusy = true;
-                var pollLeft = 2;
-                function pollDone() { if (--pollLeft <= 0) pollBusy = false; }
-
-                // 1. Check if an app was caught attempting to launch
-                tvExec("cat /tmp/apl-captured-app 2>/dev/null").then(function (res) {
-                    if (done) return;
-                    var app = (res && res.output && res.output.trim()) || "";
-                    if (app && app.indexOf("Error") === -1 && app.indexOf("Abrar") === -1 && app.indexOf("APLauncher") === -1) {
-                        var code = "226";
-                        var name = "OTT Button";
-                        if (app.indexOf("3201512006785") !== -1 || app.indexOf("shahid") !== -1) {
-                            code = "231"; name = "Shahid";
-                        } else if (app.indexOf("3201907018807") !== -1 || app.indexOf("netflix") !== -1) {
-                            code = "226"; name = "Netflix";
-                        } else if (app.indexOf("3201512006463") !== -1 || app.indexOf("prime") !== -1) {
-                            code = "228"; name = "Prime Video";
-                        } else if (app.indexOf("3201901017640") !== -1 || app.indexOf("disney") !== -1) {
-                            code = "229"; name = "Disney+";
-                        } else if (app.indexOf("tvplus") !== -1) {
-                            code = "230"; name = "Samsung TV Plus";
-                        }
-                        finish({ code: code, device: name, app: app });
-                    }
-                }).catch(function () {}).then(pollDone);
-
-                // 2. Check Vetro input events
-                vetroGet("/input").then(function (data) {
-                    if (done) return;
-                    var events = (data && data.status && data.status.events) || [];
-                    var recent = events.filter(function (e) {
-                        return e.action === "down" && (e.time_seconds * 1000 >= start - 1500);
-                    });
-                    if (recent.length > 0) {
-                        var ev = recent[recent.length - 1];
-                        finish({ code: String(ev.code), device: ev.device || "Remote" });
-                    }
-                }).catch(function () {}).then(pollDone);
-            }, 400);
-        });
-    }
 
     /* ---------- Extended Vetro TV Features ---------- */
     function blockFirmwareUpdates(enable) {
@@ -10134,8 +9713,7 @@ APL.countBlocks = function (ms, cls) {
         vetroReconnect: vetroReconnect, restartVetroService: restartVetroService, vetroOverview: vetroOverview, rootTest: rootTest,
         vetroGet: vetroGet, vetroPost: vetroPost, exec: tvExec, game: game, runningApps: runningApps,
         rebootTV: rebootTV, restartSystemUI: restartSystemUI, clearSystemCache: clearSystemCache,
-        restartAlertDaemon: restartAlertDaemon, syncAlertSounds: syncAlertSounds, restoreHomeSmartHub: restoreHomeSmartHub,
-        getRemapRules: getRemapRules, setRemapRule: setRemapRule, resumeRemap: resumeRemap, recoverRemapHold: recoverRemapHold, clearAllRemapRules: clearAllRemapRules, captureRemoteKey: captureRemoteKey,
+        restartAlertDaemon: restartAlertDaemon, syncAlertSounds: syncAlertSounds,
         blockFirmwareUpdates: blockFirmwareUpdates, setKeepRemovedApps: setKeepRemovedApps, disableAmbientMode: disableAmbientMode,
         disableAirPlay: disableAirPlay, disableHbbTV: disableHbbTV, disableVoiceAll: disableVoiceAll, applyDnsAdblock: applyDnsAdblock,
         clearLeftovers: clearLeftovers, getTelemetryMonitor: getTelemetryMonitor,
