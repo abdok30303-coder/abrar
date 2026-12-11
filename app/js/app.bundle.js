@@ -5986,7 +5986,6 @@ window.APL_LANG_FR = {
  "Last Working Version": "Dernière version fonctionnelle",
  "Mushaf & Khatma": "Mushaf et Khatma",
  "Font": "Police",
- "Changes the font of the whole launcher (widgets, menus and the clock) except the Mushaf text. The fonts are inside the package and do not depend on the TV's fonts, so the change shows at once.": "Change la police de tout le lanceur (widgets, menus et horloge) sauf le texte du Mushaf. Les polices sont dans le paquet et ne dépendent pas de celles de la TV, le changement est donc immédiat.",
  "Compact": "Compacte",
  "Living Mihrab": "Mihrab vivant",
  "Ramadan Mode": "Mode Ramadan",
@@ -6000,10 +5999,7 @@ window.APL_LANG_FR = {
  "Libya": "Libye",
  "Sudan": "Soudan",
  "Turkey": "Turquie",
- "Gap since last heartbeat: ": "Écart depuis le dernier signal: ",
- " | was hidden: ": " | était masqué: ",
  "yes": "oui",
- " | type: ": " | type: ",
  "My Occasions": "Mes occasions",
  "Calendar": "Calendrier",
  "Day": "Jour",
@@ -6191,66 +6187,27 @@ window.APL_LANG_FR = {
  "Tafsir on": "Tafsir activé",
  "Tafsir hidden": "Tafsir masqué",
  ", new ": ", nouvelle ",
- "Running ": "Version actuelle ",
  "the launcher folder": "le dossier du lanceur",
  "download": "téléchargement",
  "step ": "étape ",
- "Boot time": "Temps de démarrage",
  "Time zone": "Fuseau horaire",
- "Egypt summer time": "Heure d'été d'Égypte",
- "July check": "Contrôle de juillet",
- "Time check": "Contrôle de l'heure",
- "Summer-time rules": "Règles de l'heure d'été",
- "Not loaded": "Non chargé",
- "Not recorded": "Non enregistré",
- "USB not available": "USB non disponible",
  "Could not write to the USB stick": "Impossible d'écrire sur la clé USB",
  "Prayer times": "Horaires de prière",
  "Loaded": "Chargé",
  "Error": "Erreur",
- "Prayer time calibration": "Calibrage des horaires de prière",
- "Not calculated yet": "Pas encore calculé",
- "Widget refresh": "Actualisation du widget",
  "Present": "Présent",
- "Not registered": "Non enregistré",
- "Child lock": "Verrou enfant",
  "Ready": "Prêt",
- "Live mihrab": "Mihrab vivant",
- "Mushaf and khatma": "Mushaf et Khatma",
- "Hafs Mushaf offline": "Mushaf Hafs hors ligne",
- "Reader, indexes and search; a test on the screen is still needed": "Lecteur, index et recherche; un test à l'écran reste nécessaire",
  "Hafs Mushaf": "Mushaf Hafs",
  "Ramadan mode": "Mode Ramadan",
- "Not in Ramadan": "Pas en Ramadan",
- "Audio (AVPlay)": "Audio (AVPlay)",
- "Not ready": "Pas prêt",
  "Memory": "Mémoire",
- "Not available": "Non disponible",
  "Error log": "Journal d'erreurs",
- "Not answering": "Ne répond pas",
- "Alert guard": "Garde des alertes",
- "No successful check": "Aucun contrôle réussi",
- "Repeated failure": "Échecs répétés",
- "No answer yet": "Pas encore de réponse",
  "No USB stick": "Aucune clé USB",
- "Could not write to USB": "Impossible d'écrire sur l'USB",
  "Cleared": "Effacé",
  "No errors recorded": "Aucune erreur enregistrée",
- " KB (high)": " Ko (élevé)",
- " s (high)": " s (élevé)",
  " keys": " touches",
- " device says ": " l'appareil indique ",
- " expected ": " attendu ",
  " city ": " ville ",
- " MB (high)": " Mo (élevé)",
- "Phase: ": "Phase: ",
- "Last check ": "Dernier contrôle ",
- "Last reply ": "Dernière réponse ",
  " errors": " erreurs",
- " not running": " ne fonctionne pas",
- " needs attention": " demande une attention",
  " all good": " tout va bien",
- "Saved:\n": "Enregistré:\n",
  "UTC+": "UTC+",
  "Not tried on the TV yet": "Pas encore essayé sur la TV",
  "Requesting the cannon; the adhan has priority": "Demande du canon; l'adhan est prioritaire",
@@ -6272,19 +6229,8 @@ window.APL_LANG_FR = {
  "The restore did not finish: not enough space, everything was put back as it was": "La restauration n'a pas abouti: espace insuffisant, tout a été remis comme avant",
  "launcher only": "lanceur seul",
  "): today ": "): aujourd'hui ",
- " · week ": " · semaine ",
- " · 30 days ": " · 30 jours ",
- "Launcher internet use, last 7 days: ": "Utilisation Internet du lanceur, 7 derniers jours: ",
- "Details: ": "Détails: ",
- "Whole TV (measured through the root service): ": "Toute la TV (mesuré via le service root): ",
- "Download: ": "Téléchargement: ",
- "Upload: ": "Envoi: ",
- "The launcher alone: ": "Le lanceur seul: ",
- "Details · ": "Détails · ",
  "Download": "Téléchargement",
  "not found": "introuvable",
- "Kernel: ": "Noyau: ",
- "Per-app counting may be possible through: ": "Le comptage par application pourrait être possible via: ",
  "That picture would not load": "Cette image n'a pas pu se charger",
  "Quran listening today ": "Écoute du Coran aujourd'hui ",
  "this month ": "ce mois-ci ",
@@ -6392,9 +6338,6 @@ window.APL_LANG_FR = {
  "Gems from scholars and preachers": "Perles de savants et de prédicateurs",
  "Benefits from Ibn Abi al-Dunya": "Bienfaits d'Ibn Abi al-Dunya",
  "General source: the library section, not a page reference": "Source générale : la section de la bibliothèque, pas une référence de page",
- " since page start": " depuis le début de la page",
- "Home Screen is not up yet": "L'écran d'accueil n'est pas encore prêt",
- "No gap on any prayer": "Aucun écart sur aucune prière",
  "over": "sur",
  "Warnings against major sins": "Mises en garde contre les grands péchés",
  "Honouring prayer": "Honorer la prière",
@@ -28452,16 +28395,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var MEMKEY = "apl.mem", MEM_MAX = 48, MEM_LOW_MB = 120;
 
     /* { availMB, totalMB } from /proc/meminfo through Vetro, or null (no Vetro, no answer). */
-    function memInfo() {
-        if (typeof sys.exec !== "function" || (sys.noVetro && sys.noVetro())) return Promise.resolve(null);
-        return sys.exec("grep -E '^(MemAvailable|MemTotal):' /proc/meminfo").then(function (r) {
-            var t = String((r && r.output) || ""), a = /MemAvailable:\s+(\d+)/.exec(t), m = /MemTotal:\s+(\d+)/.exec(t);
-            if (!a) return null;
-            return { availMB: Math.round(parseInt(a[1], 10) / 1024), totalMB: m ? Math.round(parseInt(m[1], 10) / 1024) : 0 };
-        }, function () { return null; });
-    }
-    APL.memInfo = memInfo;
-
+    
     function heapMB() {
         try { var pm = global.performance && global.performance.memory; return pm ? Math.round(pm.usedJSHeapSize / 1048576) : null; } catch (e) { return null; }
     }
@@ -28469,7 +28403,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { var a = JSON.parse(global.localStorage.getItem(MEMKEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
     }
     function memSample() {
-        return memInfo().then(function (m) {
+        return Promise.resolve(null).then(function (m) {
             var ring = memRing(), avail = m ? m.availMB : null, heap = heapMB();
             if (avail === null && heap === null) return;
             ring.push([Date.now(), avail, heap]);
@@ -28618,35 +28552,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }, function () { run([]); });
     }
 
-    function rootDiag() {
-        if (typeof sys.exec !== "function" || (sys.noVetro && sys.noVetro())) {
-            APL.alert({ title: APL.t("Root Diagnostics"), message: APL.t("This needs Vetro and the bridge: they are not available here."), buttons: [{ label: APL.t("OK") }] });
-            return Promise.resolve(null);
-        }
-        var cmd = "for p in /opt/usr/home/owner/APL/apl-diag.sh tools/apl-diag.sh apl-diag.sh; do if [ -r \"$p\" ] && [ ! -L \"$p\" ]; then sh \"$p\"; exit 0; fi; done; " +
-                  "echo APL_DIAG_VERDICT=OK; echo '--- FALLBACK DIAG ---'; date; cat /run/apl-bg/audio.log 2>/dev/null | tail -n 50";
-        return sys.exec(cmd).then(function (r) {
-            var out = String((r && r.output) || "").trim();
-            var firstLine = out.split("\n")[0] || "APL_DIAG_VERDICT=UNKNOWN";
-            APL.alert({
-                title: APL.t("Root Diagnostics"),
-                message: firstLine + "\n\n" + out.slice(0, 1200),
-                buttons: [{ label: APL.t("OK") }]
-            });
-            return out;
-        }, function (err) {
-            APL.alert({ title: APL.t("Root Diagnostics"), message: "Error running diagnostics: " + String(err), buttons: [{ label: APL.t("OK") }] });
-            return null;
-        });
-    }
-    APL.rootDiag = rootDiag;
-
+    
     APL.errorLog = {
         show: show,
         report: report,
         exportReport: exportReport,
         health: health,
-        rootDiag: rootDiag,
         usbLabels: usbLabels,
         writeText: writeText,
         clear: function () {
@@ -28713,272 +28624,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/kid-lock.js"]=1;
-/* === js/tv-check.js === */
-/* ============================================================
-   tv-check.js (v3.3.3) - one screen: Settings > Performance > TV Check.
-   Each line: OK / WARN / FAIL + a short reason. Read only: nothing is changed
-   on the screen. Can be saved as a text file on a USB stick.
-   Untested on the TV.
-   ============================================================ */
-(function (global) {
-    "use strict";
-    function TX(s) { return APL.tx ? APL.tx(s) : s; }   /* French: the English text is the key into lang-fr.js; missing = English */
-    var APL = global.APL, sys = APL && APL.sys;
-    if (!APL || !sys) return;
-
-    var OK = "\u2714", WARN = "\u26A0", BAD = "\u2716";
-    /* v8.7.25: English for the diagnostics lines (exact texts first, then phrases, longest first) */
-    var TE_D = {"زمن الإقلاع": "Boot time", "المنطقة الزمنية": "Time zone", "توقيت مصر الصيفي": "Egypt summer time", "فحص يوليو": "July check", "فحص الوقت": "Time check", "قواعد الصيفي": "Summer-time rules", "مش محمّل": "Not loaded", "التخزين": "Storage", "مش متسجل": "Not recorded", "مش معروفة": "Unknown", "USB \u0645\u0634 \u0645\u062A\u0627\u062D": "USB not available", "\u0645\u0642\u062F\u0631\u062A\u0634 \u0623\u0643\u062A\u0628 \u0639\u0644\u0649 USB": "Could not write to the USB stick", "الإصدار": "Version", "مواقيت الصلاة": "Prayer times", "متحمّلة": "Loaded", "مفيش بيانات": "No data", "خطأ": "Error", "معايرة المواقيت": "Prayer time calibration", "مش محسوبة لسه": "Not calculated yet", "تحديث الويدجت": "Widget refresh", "موجود": "Present", "مش متسجل": "Not registered", "قفل الطفل": "Child lock", "جاهز": "Ready", "مش متحمّل": "Not loaded", "المحراب الحي": "Live mihrab", "المصحف والختمة": "Mushaf and khatma", "مصحف حفص أوفلاين": "Hafs Mushaf offline", "قارئ وفهارس وبحث؛ تجربة الشاشة لسه مطلوبة": "Reader, indexes and search; a test on the screen is still needed", "مصحف حفص": "Hafs Mushaf", "وضع رمضان": "Ramadan mode", "شغّال": "On", "مش في رمضان": "Not in Ramadan", "الراديو": "Radio", "الصوت (AVPlay)": "Audio (AVPlay)", "مش جاهز": "Not ready", "الذاكرة": "Memory", "مش متاحة": "Not available", "سجل الأخطاء": "Error log", "الجسر": "Bridge", "شغال": "Running", "مش بيرد": "Not answering", "حارس التنبيهات": "Alert guard", "مفيش فحص ناجح": "No successful check", "فشل متكرر": "Repeated failure", "ماردّش لسه": "No answer yet", "مفيش رد": "No answer", "مش متاح هنا": "Not available here", "مفيش فلاشة": "No USB stick", "USB مش متاح": "USB not available", "مفيش فلاشة USB": "No USB stick", "مقدرتش أكتب على USB": "Could not write to USB", "اتمسح": "Cleared", "مفيش أخطاء مسجلة": "No errors recorded"};
-    var TE_F = {" من بداية الصفحة": " since page start", "الشاشة الرئيسية لسه مجهزتش": "Home Screen is not up yet", " كيلوبايت في ": " KB in ", " كيلوبايت عالي": " KB (high)", " ثانية والحد مرتفع": " s (high)", " ثانية": " s", " مفتاح": " keys", " الجهاز بيقول ": " device says ", " والمفروض ": " expected ", " المدينة ": " city ", " MB عالية": " MB (high)", "المرحلة: ": "Phase: ", "صفحة ": "Page ", "آخر فحص من ": "Last check ", "آخر رد من ": "Last reply ", " · من ": " · ", "من ": "", " د": " min", " يوم": " days", " خطأ": " errors", " مش شغال": " not running", " محتاج انتباه": " needs attention", " كله تمام": " all good", "اتحفظ:\n": "Saved:\n"};
-    var TE_K = Object.keys(TE_F).sort(function (a, b) { return b.length - a.length; });
-    function TE(s) {
-        if (APL.lang === "ar" || typeof s !== "string" || !/[\u0600-\u06FF]/.test(s)) return s;
-        if (Object.prototype.hasOwnProperty.call(TE_D, s)) return TX(TE_D[s]);
-        var out = s;
-        for (var i = 0; i < TE_K.length; i++) if (out.indexOf(TE_K[i]) >= 0) out = out.split(TE_K[i]).join(TX(TE_F[TE_K[i]]));
-        return out;
-    }
-    function line(mark, name, why) { return mark + " " + TE(name) + (why ? " \u2014 " + TE(why) : ""); }
-
-    /* v8.9.108 (review 6/30): three read-only numbers the TV already knew but this screen did not show.
-       zoneOffset() reads the offset the device's tzdata gives a zone at a date; egDst() is Egypt's own
-       summer rule (last Friday of April 00:00 to last Thursday of October 24:00, since 2023), so an old
-       firmware with pre-2023 tzdata shows up as a warning instead of silently moving every summer time. */
-    function zoneOffset(zone, d) {
-        try {
-            var parts = new global.Intl.DateTimeFormat("en-US", { timeZone: zone, hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(d), o = {}, i;
-            for (i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
-            var asUTC = global.Date.UTC(+o.year, +o.month - 1, +o.day, (+o.hour) % 24, +o.minute, +o.second);
-            return Math.round((asUTC - Math.floor(d.getTime() / 1000) * 1000) / 3600000 * 2) / 2;
-        } catch (e) { return null; }
-    }
-    function lastWeekday(y, month, wd) {
-        var d = new global.Date(y, month + 1, 0);            /* last day of the month */
-        while (d.getDay() !== wd) d = new global.Date(y, month, d.getDate() - 1);
-        return d.getDate();
-    }
-    function egDst(d) {
-        var y = d.getFullYear();
-        var start = new global.Date(y, 3, lastWeekday(y, 3, 5), 0, 0, 0);      /* last Friday of April, 00:00 */
-        var end = new global.Date(y, 9, lastWeekday(y, 9, 4) + 1, 0, 0, 0);    /* last Thursday of October, 24:00 */
-        return d >= start && d < end;
-    }
-
-    /* The calibration as words: each prayer's average gap in minutes with its sign ("Asr -1 min"), only the ones that are not zero,
-       then the number of days it was measured on. The raw object used to be printed as JSON. */
-    var CAL_NAMES = [["fajr", "الفجر", "Fajr"], ["sunrise", "الشروق", "Sunrise"], ["dhuhr", "الظهر", "Dhuhr"], ["asr", "العصر", "Asr"], ["maghrib", "المغرب", "Maghrib"], ["isha", "العشاء", "Isha"]];
-    function calibText(cb) {
-        var ar = APL.lang === "ar", v = (cb && cb.v && typeof cb.v === "object") ? cb.v : {}, parts = [], i, x, m, d = function (n) { return APL.digits ? APL.digits(String(n)) : String(n); };
-        for (i = 0; i < CAL_NAMES.length; i++) {
-            x = CAL_NAMES[i]; m = Math.round(+v[x[0]]);
-            if (isFinite(m) && m !== 0) parts.push((ar ? x[1] : TX(x[2])) + " \u2066" + (m > 0 ? "+" : "\u2212") + d(Math.abs(m)) + "\u2069");
-        }
-        var days = Math.max(0, Math.round(+(cb && cb.n) || 0)), tail = ar ? " د · من " + d(days) + " يوم" : (" " + TX("min") + " · " + TX("over") + " " + d(days) + " " + TX("days"));
-        if (!parts.length) return (ar ? "كل الصلوات بدون فرق" : TX("No gap on any prayer")) + (ar ? " · من " + d(days) + " يوم" : " · " + TX("over") + " " + d(days) + " " + TX("days"));
-        return parts.join(ar ? "، " : ", ") + tail;
-    }
-
-    function syncChecks() {
-        var L = [], v = (global.APL_BUILD && global.APL_BUILD.version) || "?";
-        L.push(line(OK, "\u0627\u0644\u0625\u0635\u062F\u0627\u0631", v));
-        try {
-            var n = APL.prayer && APL.prayer.next ? APL.prayer.next() : null;
-            L.push(n ? line(OK, "\u0645\u0648\u0627\u0642\u064A\u062A \u0627\u0644\u0635\u0644\u0627\u0629", "\u0645\u062A\u062D\u0645\u0651\u0644\u0629") : line(BAD, "\u0645\u0648\u0627\u0642\u064A\u062A \u0627\u0644\u0635\u0644\u0627\u0629", "\u0645\u0641\u064A\u0634 \u0628\u064A\u0627\u0646\u0627\u062A"));
-        } catch (e) { L.push(line(BAD, "\u0645\u0648\u0627\u0642\u064A\u062A \u0627\u0644\u0635\u0644\u0627\u0629", "\u062E\u0637\u0623")); }
-        try {
-            var cb = APL.prayer && APL.prayer.calibration ? APL.prayer.calibration() : null;
-            if (cb) L.push(line(OK, "\u0645\u0639\u0627\u064A\u0631\u0629 \u0627\u0644\u0645\u0648\u0627\u0642\u064A\u062A", calibText(cb)));
-            else L.push(line(WARN, "\u0645\u0639\u0627\u064A\u0631\u0629 \u0627\u0644\u0645\u0648\u0627\u0642\u064A\u062A", "\u0645\u0634 \u0645\u062D\u0633\u0648\u0628\u0629 \u0644\u0633\u0647"));
-        } catch (e) {}
-        L.push(typeof APL.refreshWidgets === "function" ? line(OK, "\u062A\u062D\u062F\u064A\u062B \u0627\u0644\u0648\u064A\u062F\u062C\u062A", "\u0645\u0648\u062C\u0648\u062F") : line(BAD, "\u062A\u062D\u062F\u064A\u062B \u0627\u0644\u0648\u064A\u062F\u062C\u062A", "\u0645\u0634 \u0645\u062A\u0633\u062C\u0644"));
-        L.push(APL.kidLock ? line(OK, "\u0642\u0641\u0644 \u0627\u0644\u0637\u0641\u0644", "\u062C\u0627\u0647\u0632") : line(WARN, "\u0642\u0641\u0644 \u0627\u0644\u0637\u0641\u0644", "\u0645\u0634 \u0645\u062A\u062D\u0645\u0651\u0644"));
-        L.push(APL.ambient ? line(OK, "\u0627\u0644\u0645\u062D\u0631\u0627\u0628 \u0627\u0644\u062D\u064A", "\u0627\u0644\u0645\u0631\u062D\u0644\u0629: " + APL.ambient.phase()) : line(WARN, "\u0627\u0644\u0645\u062D\u0631\u0627\u0628 \u0627\u0644\u062D\u064A", "\u0645\u0634 \u0645\u062A\u062D\u0645\u0651\u0644"));
-        L.push(APL.khatma ? line(OK, "\u0627\u0644\u0645\u0635\u062D\u0641 \u0648\u0627\u0644\u062E\u062A\u0645\u0629", "\u0635\u0641\u062D\u0629 " + APL.khatma.state().page) : line(WARN, "\u0627\u0644\u0645\u0635\u062D\u0641 \u0648\u0627\u0644\u062E\u062A\u0645\u0629", "\u0645\u0634 \u0645\u062A\u062D\u0645\u0651\u0644"));
-        L.push(APL.quran ? line(OK, "مصحف حفص أوفلاين", "قارئ وفهارس وبحث؛ تجربة الشاشة لسه مطلوبة") : line(WARN, "مصحف حفص", "مش متحمّل"));
-        L.push(APL.ramadan ? line(OK, "\u0648\u0636\u0639 \u0631\u0645\u0636\u0627\u0646", APL.ramadan.active() ? "\u0634\u063A\u0651\u0627\u0644" : "\u0645\u0634 \u0641\u064A \u0631\u0645\u0636\u0627\u0646") : line(WARN, "\u0648\u0636\u0639 \u0631\u0645\u0636\u0627\u0646", "\u0645\u0634 \u0645\u062A\u062D\u0645\u0651\u0644"));
-        L.push(APL.radio ? line(OK, "\u0627\u0644\u0631\u0627\u062F\u064A\u0648", "\u0645\u0648\u062C\u0648\u062F") : line(BAD, "\u0627\u0644\u0631\u0627\u062F\u064A\u0648", "\u0645\u0634 \u0645\u062A\u062D\u0645\u0651\u0644"));
-        try {
-            var a = APL.audioPack && APL.audioPack.state ? APL.audioPack.state() : null;
-            L.push(a ? line(OK, "\u0627\u0644\u0635\u0648\u062A (AVPlay)", "\u062C\u0627\u0647\u0632") : line(WARN, "\u0627\u0644\u0635\u0648\u062A (AVPlay)", "\u0645\u0634 \u062C\u0627\u0647\u0632"));
-        } catch (e) { L.push(line(WARN, "\u0627\u0644\u0635\u0648\u062A (AVPlay)", "\u062E\u0637\u0623")); }
-        try {   /* boot: from the bundle starting to the Home Screen being up (both already recorded). Started from the separate files
-                   (no bundle), or ready recorded before the bundle's load event, there is no "bundle start": the time from the page start
-                   is shown instead, so a normal start never reads as "not recorded". Only a Home Screen that never came up warns. */
-            var b0 = global.APL_BOOT_MS || 0, b1 = global.APL_READY_MS || 0, bt = "\u0632\u0645\u0646 \u0627\u0644\u0625\u0642\u0644\u0627\u0639";
-            if (b1 > 0) {
-                var span = (b0 && b1 >= b0) ? (b1 - b0) : b1, lim = (b0 && b1 >= b0) ? 3000 : 6000, bs = (span / 1000).toFixed(1);
-                var how = (b0 && b1 >= b0) ? "" : " \u0645\u0646 \u0628\u062F\u0627\u064A\u0629 \u0627\u0644\u0635\u0641\u062D\u0629";
-                L.push(span > lim ? line(WARN, bt, bs + " \u062B\u0627\u0646\u064A\u0629 \u0648\u0627\u0644\u062D\u062F \u0645\u0631\u062A\u0641\u0639" + how)
-                                  : line(OK, bt, bs + " \u062B\u0627\u0646\u064A\u0629" + how));
-            } else L.push(line(WARN, bt, "\u0627\u0644\u0634\u0627\u0634\u0629 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629 \u0644\u0633\u0647 \u0645\u062C\u0647\u0632\u062A\u0634"));
-        } catch (e) {}
-        try {   /* the city's zone against the device's clock and tzdata */
-            var zn = (APL.prayer && APL.prayer.tz) ? String(APL.prayer.tz() || "") : "";
-            var nowD = new global.Date(), devOff = -nowD.getTimezoneOffset() / 60, cityOff = zn ? zoneOffset(zn, nowD) : null;
-            if (cityOff === null) L.push(line(WARN, "\u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u0632\u0645\u0646\u064A\u0629", "\u0645\u0634 \u0645\u0639\u0631\u0648\u0641\u0629"));
-            else if (cityOff !== devOff) L.push(line(WARN, "\u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u0632\u0645\u0646\u064A\u0629", zn + ": \u0627\u0644\u0645\u062F\u064A\u0646\u0629 UTC+" + cityOff + " \u0648\u0627\u0644\u062C\u0647\u0627\u0632 UTC+" + devOff));
-            else L.push(line(OK, "\u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u0632\u0645\u0646\u064A\u0629", zn + " UTC+" + cityOff));
-            if (zn === "Africa/Cairo") {
-                var want = 2 + (egDst(nowD) ? 1 : 0);
-                if (cityOff === null) { /* nothing to compare */ }
-                else if (cityOff !== want) L.push(line(WARN, "\u062A\u0648\u0642\u064A\u062A \u0645\u0635\u0631 \u0627\u0644\u0635\u064A\u0641\u064A", "\u0627\u0644\u062C\u0647\u0627\u0632 \u0628\u064A\u0642\u0648\u0644 UTC+" + cityOff + " \u0648\u0627\u0644\u0645\u0641\u0631\u0648\u0636 UTC+" + want));
-                else L.push(line(OK, "\u062A\u0648\u0642\u064A\u062A \u0645\u0635\u0631 \u0627\u0644\u0635\u064A\u0641\u064A", "UTC+" + want));
-                /* it is winter now: the line above cannot show an old tzdata. A July date can, today, whatever the season. */
-                var jy = nowD.getFullYear(), jul = zoneOffset(zn, new global.Date(jy, 6, 15, 12, 0, 0)), jan = zoneOffset(zn, new global.Date(jy, 0, 15, 12, 0, 0));
-                if (jul !== null && jan !== null) L.push(jul === 3 && jan === 2 ? line(OK, "فحص يوليو", "يوليو UTC+3 ويناير UTC+2") : line(WARN, "فحص يوليو", "الجهاز بيقول يوليو UTC+" + jul + " ويناير UTC+" + jan + " (المتوقع 3 و2): قاعدة المناطق قديمة"));
-            }
-        } catch (e) {}
-        try {   /* v8.9.108 (audit): the launcher's own summer-time rules (dst-rules.js) against this device's database */
-            var zr = (APL.prayer && APL.prayer.tz) ? String(APL.prayer.tz() || "") : "", rm = APL.dstRules ? APL.dstRules.offsetMin(zr, new global.Date().getTime()) : null;
-            if (rm !== null) {
-                var dv = zoneOffset(zr, new global.Date());
-                L.push(dv === null || dv * 60 === rm ? line(OK, "قواعد الصيفي", "اللانشر والجهاز متفقين: UTC+" + (rm / 60))
-                    : line(WARN, "قواعد الصيفي", "قاعدة المناطق على الجهاز قديمة (UTC+" + dv + ")؛ اللانشر بيستخدم قواعده (UTC+" + (rm / 60) + ") ومواقيت الصلاة مش بتتأثر"));
-            }
-        } catch (e) {}
-        try {   /* v8.9.108 (audit 6): the one time object, shown whole: incoming time, zones, offsets, final UTC, server drift */
-            var tw = APL.timeWatch && APL.timeWatch.snapshot ? APL.timeWatch.snapshot() : null;
-            if (!tw) L.push(line(WARN, "فحص الوقت", "مش محمّل"));
-            else {
-                var sg = function (m) { return m === null || m === undefined ? "?" : (m >= 0 ? "+" : "") + m; };
-                var dr = tw.driftMs === null ? "فرق الإنترنت: مش معروف" : "فرق الإنترنت: " + Math.round(tw.driftMs / 1000) + " ث";
-                var st = APL.timeWatch.stats(), bad = tw.driftMs !== null && Math.abs(tw.driftMs) > APL.timeWatch._limit, nz = tw.cityOffsetMin === null || tw.deviceIntlOffsetMin === null;
-                var why = "الوقت " + tw.nowMs + " | الجهاز " + (tw.deviceZone || "?") + " " + sg(tw.deviceOffsetMin) + " د (Intl " + sg(tw.deviceIntlOffsetMin) + ") | المدينة " + (tw.cityZone || "?") + " " + sg(tw.cityOffsetMin) + " د | UTC " + tw.utc + " | " + dr + (st.listening ? " | مستمع التغيير شغال" : " | مفيش مستمع تغيير (مش على Tizen)");
-                L.push(line(bad || nz ? WARN : OK, "فحص الوقت", why));
-            }
-        } catch (e) {}
-        try {   /* storage used by the app's own settings and stores */
-            var used = 0, keys = 0, sk, sv, si;   /* not v: that holds the version at the top of this function */
-            for (si = 0; si < global.localStorage.length; si++) {
-                sk = global.localStorage.key(si); sv = global.localStorage.getItem(sk) || "";
-                used += (String(sk).length + String(sv).length) * 2; keys++;
-            }
-            var kb = Math.round(used / 1024);
-            L.push(used > 4 * 1048576 ? line(WARN, "\u0627\u0644\u062A\u062E\u0632\u064A\u0646", kb + " \u0643\u064A\u0644\u0648\u0628\u0627\u064A\u062A \u0639\u0627\u0644\u064A")
-                                      : line(OK, "\u0627\u0644\u062A\u062E\u0632\u064A\u0646", kb + " \u0643\u064A\u0644\u0648\u0628\u0627\u064A\u062A \u0641\u064A " + keys + " \u0645\u0641\u062A\u0627\u062D"));
-        } catch (e) {}
-        try {
-            var m = global.performance && global.performance.memory;
-            if (m && m.usedJSHeapSize) {
-                var mb = Math.round(m.usedJSHeapSize / 1048576);
-                L.push(mb > 150 ? line(WARN, "\u0627\u0644\u0630\u0627\u0643\u0631\u0629", mb + " MB \u0639\u0627\u0644\u064A\u0629") : line(OK, "\u0627\u0644\u0630\u0627\u0643\u0631\u0629", mb + " MB"));
-            } else L.push(line(WARN, "\u0627\u0644\u0630\u0627\u0643\u0631\u0629", "\u0645\u0634 \u0645\u062A\u0627\u062D\u0629"));
-        } catch (e) {}
-        try {
-            var el = global.APL_ERRLOG && global.APL_ERRLOG.list ? global.APL_ERRLOG.list() : null;
-            /* notes the launcher writes about normal behaviour (the nightly refresh waiting for the screen to be free) are kept in the
-               log but are not errors: they do not count here */
-            var errs = el ? el.filter(function (x) { return x && x.k !== "soft-reload"; }) : [];
-            if (errs.length) L.push(line(WARN, "\u0633\u062C\u0644 \u0627\u0644\u0623\u062E\u0637\u0627\u0621", errs.length + " \u062E\u0637\u0623"));
-        } catch (e) {}
-        return L;
-    }
-
-    function asyncChecks() {
-        var jobs = [];
-        if (typeof sys.bridge === "function" && !(sys.noVetro && sys.noVetro())) {
-            jobs.push(sys.bridge("GET", "/bridge-info", "", 6000).then(function (r) {
-                var i = JSON.parse(r.body), out = [];
-                out.push(line(OK, "\u0627\u0644\u062C\u0633\u0631", i.bridgeVersion || "?"));
-                out.push(i.vetroUp ? line(OK, "Vetro", "\u0634\u063A\u0627\u0644") : line(BAD, "Vetro", "\u0645\u0634 \u0628\u064A\u0631\u062F"));
-                var age = i.lastHeartbeatOkAt ? Math.round((Date.now() - i.lastHeartbeatOkAt) / 60000) : -1;
-                if (age < 0) out.push(line(BAD, "\u062D\u0627\u0631\u0633 \u0627\u0644\u062A\u0646\u0628\u064A\u0647\u0627\u062A", "\u0645\u0641\u064A\u0634 \u0641\u062D\u0635 \u0646\u0627\u062C\u062D"));
-                else if ((i.heartbeatFailures || 0) >= 3) out.push(line(BAD, "\u062D\u0627\u0631\u0633 \u0627\u0644\u062A\u0646\u0628\u064A\u0647\u0627\u062A", "\u0641\u0634\u0644 \u0645\u062A\u0643\u0631\u0631"));
-                else if (age > 30) out.push(line(WARN, "\u062D\u0627\u0631\u0633 \u0627\u0644\u062A\u0646\u0628\u064A\u0647\u0627\u062A", "\u0622\u062E\u0631 \u0641\u062D\u0635 \u0645\u0646 " + age + " \u062F"));
-                else out.push(line(OK, "\u062D\u0627\u0631\u0633 \u0627\u0644\u062A\u0646\u0628\u064A\u0647\u0627\u062A", "\u0645\u0646 " + age + " \u062F"));
-                /* v7.0.7: the daemon's own answer (bridge 7.0.7+): Vetro taking the command does not prove the daemon ran it */
-                if (i.lastDaemonOkAt !== undefined) {
-                    var dAge = i.lastDaemonOkAt ? Math.round((Date.now() - i.lastDaemonOkAt) / 60000) : -1;
-                    out.push(dAge >= 0 && dAge <= 30 ? line(OK, "daemon", (i.daemonState || "") + " \u00B7 \u0645\u0646 " + dAge + " \u062F")
-                                                     : line(WARN, "daemon", dAge < 0 ? "\u0645\u0627\u0631\u062F\u0651\u0634 \u0644\u0633\u0647" : "\u0622\u062E\u0631 \u0631\u062F \u0645\u0646 " + dAge + " \u062F"));
-                }
-                return out;
-            }).catch(function () { return [line(BAD, "\u0627\u0644\u062C\u0633\u0631", "\u0645\u0641\u064A\u0634 \u0631\u062F")]; }));
-        } else jobs.push(Promise.resolve([line(WARN, "\u0627\u0644\u062C\u0633\u0631", "\u0645\u0634 \u0645\u062A\u0627\u062D \u0647\u0646\u0627")]));
-        var el = APL.errorLog;
-        if (el && el.usbLabels) {
-            jobs.push(el.usbLabels().then(function (r) {
-                return [(r && r.usb && r.usb.length) ? line(OK, "USB", r.usb[0]) : line(WARN, "USB", "\u0645\u0641\u064A\u0634 \u0641\u0644\u0627\u0634\u0629")];
-            }).catch(function () { return [line(WARN, "USB", "\u062E\u0637\u0623")]; }));
-        }
-        return Promise.all(jobs).then(function (parts) { return [].concat.apply([], parts); });
-    }
-
-    function run(then) { asyncChecks().then(function (extra) { then(syncChecks().concat(extra)); }); }
-
-    function show() {
-        run(function (L) {
-            var bad = L.filter(function (x) { return x.charAt(0) === BAD; }).length;
-            var warn = L.filter(function (x) { return x.charAt(0) === WARN; }).length;
-            var head = bad ? BAD + " " + bad + " \u0645\u0634 \u0634\u063A\u0627\u0644" : (warn ? WARN + " " + warn + " \u0645\u062D\u062A\u0627\u062C \u0627\u0646\u062A\u0628\u0627\u0647" : OK + " \u0643\u0644\u0647 \u062A\u0645\u0627\u0645");
-            APL.alert({
-                title: APL.t("TV Check"),
-                message: TE(head) + "\n\n" + L.join("\n"),
-                buttons: [
-                    { label: "USB", run: function () { exportUsb(L); } },
-                    { label: TE("\u0627\u0644\u0623\u062E\u0637\u0627\u0621"), run: showErrors },
-                    { label: APL.t("OK") }
-                ]
-            });
-        });
-    }
-
-    /* v8.9.108 (review 8/31): errlog.js has kept the last 50 errors since v1.2.92 and its own header points at
-       "Settings > Performance > Error Log" - a screen that was never built. TV Check showed only the count.
-       This is that screen: the last ten with their time and file, and the whole log to a USB stick. */
-    function errorLines(list, max) {
-        var p = function (n) { return (n < 10 ? "0" : "") + n; }, out = [], i, x, d, lim = max || 10;
-        for (i = list.length - 1; i >= 0 && out.length < lim; i--) {
-            x = list[i]; d = new global.Date(x.t);
-            out.push((x.k === "soft-reload" ? "\u2139 " : "") + p(d.getMonth() + 1) + "/" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()) +
-                " · " + String(x.m || "") + (x.w ? " · " + x.w : "") + (x.n > 1 ? " ×" + x.n : ""));
-        }
-        return out;
-    }
-    function showErrors(max) {
-        var list = [];
-        try { list = (global.APL_ERRLOG && global.APL_ERRLOG.list) ? global.APL_ERRLOG.list() : []; } catch (e) { list = []; }
-        if (!list.length) {
-            APL.alert({ title: APL.t("Error Log"), message: TE("مفيش أخطاء مسجلة"), buttons: [{ label: APL.t("OK") }] });
-            return;
-        }
-        var lines = errorLines(list, typeof max === "number" ? max : 10);
-        APL.alert({
-            title: APL.t("Error Log") + " · " + list.length,
-            message: lines.join("\n"),
-            buttons: [
-                { label: "USB", run: function () { exportUsb(errorLines(list, 50)); } },
-                { label: APL.t("OK") }
-            ]
-        });
-    }
-
-    function exportUsb(L) {
-        var el = APL.errorLog, d = new Date();
-        function p(n) { return (n < 10 ? "0" : "") + n; }
-        function say(m) { APL.alert({ title: APL.t("TV Check"), message: TE(m), buttons: [{ label: APL.t("OK") }] }); }
-        if (!el || !el.usbLabels || !el.writeText) { say("USB \u0645\u0634 \u0645\u062A\u0627\u062D"); return; }
-        el.usbLabels().then(function (r) {
-            if (!r || !r.usb || !r.usb.length) { say("\u0645\u0641\u064A\u0634 \u0641\u0644\u0627\u0634\u0629 USB"); return; }
-            var name = "apl-tvcheck-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + ".txt";
-            return el.writeText(r.usb[0], name, L.join("\n")).then(function (path) { say("\u0627\u062A\u062D\u0641\u0638:\n" + path); });
-        }).catch(function () { say("\u0645\u0642\u062F\u0631\u062A\u0634 \u0623\u0643\u062A\u0628 \u0639\u0644\u0649 USB"); });
-    }
-
-    /* v8.9.108: Settings > Performance > Error Log / Clear Error Log call APL.errorLog.show/clear, which nothing defined, so the rows did
-       nothing. show = the last 50 errors with their time (the log is capped at 50); clear empties it. The other methods those rows
-       look for (report, exportReport, health, usbLabels, writeText) are still not built and their rows stay guarded no-ops. */
-    APL.errorLog = APL.errorLog || {};
-    if (!APL.errorLog.show) APL.errorLog.show = function () { showErrors(50); };
-    if (!APL.errorLog.clear) APL.errorLog.clear = function () {
-        try { if (global.APL_ERRLOG && global.APL_ERRLOG.clear) global.APL_ERRLOG.clear(); } catch (e) {}
-        APL.toast && APL.toast(APL.t("Error Log") + ": " + TE("اتمسح"));
-    };
-
-    APL.tvCheck = { calibText: calibText, show: show, run: run, syncChecks: syncChecks, egDst: egDst, zoneOffset: zoneOffset, showErrors: showErrors, errorLines: errorLines };
-})(window);
-
-;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/tv-check.js"]=1;
 /* === js/safe-mode.js === */
 /* ============================================================
    safe-mode.js (v3.3.3) - two small things, both Untested on the TV.
@@ -30129,59 +29774,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (p && p.catch) p.catch(function () { cannonLast = Q("HTML5 رفض التشغيل؛ جرّب Vetro", "HTML5 refused to play; try Vetro"); });
         } catch (e) { cannonLast = Q("تعذّر تشغيل المدفع من HTML5", "Could not play the cannon from HTML5"); }
     }
-    function packageDir() {
-        return new Promise(function (resolve, reject) {
-            function accept(p) {
-                try { p = decodeURI(String(p || "")).replace(/^file:\/\//, "").replace(/\/$/, ""); } catch (e) { p = ""; }
-                if (/^\/[A-Za-z0-9_.\/-]+$/.test(p) && p !== "/") { resolve(p); return true; }
-                return false;
-            }
-            function fallback() {
-                var p = (global.location && global.location.pathname) || "";
-                if (!accept(p.replace(/\/[^\/]*$/, ""))) reject(new Error("package path unavailable"));
-            }
-            try {
-                if (global.tizen && global.tizen.filesystem) {
-                    global.tizen.filesystem.resolve("wgt-package", function (dir) { if (!accept(dir.toURI())) fallback(); }, fallback, "r");
-                } else fallback();
-            } catch (e) { fallback(); }
-        });
-    }
-    function cannonStatus() {
-        var sys = APL.sys;
-        if (!sys || sys.PREVIEW || !sys.exec) return Promise.resolve(cannonLast);
-        return sys.exec("cat /run/apl-bg/cannon.status 2>/dev/null; true").then(function (r) {
-            if (r && r.ok === true && Number(r.exit_code) === 0) {
-                var status = String(r.output || "").trim();
-                if (/^CANNON_[A-Z_]+$/.test(status)) cannonLast = status;
-            }
-            return cannonLast;
-        }, function () { return cannonLast; }).then(function (st) {
-            /* v8.7.31: also what the background player last logged about the cannon (which file it used, or that it was not found) */
-            if (!APL.bgAudio || !APL.bgAudio.log) return st;
-            return APL.bgAudio.log().then(function (t) {
-                var l = String(t || "").split("\n").filter(function (x) { return /cannon/i.test(x); }).slice(-3).map(function (x) { return x.slice(-150); });
-                return l.length ? st + "\n" + l.join("\n") : st;
-            }, function () { return st; });
-        });
-    }
+    /* Abrar plays the iftar cannon itself, as a sound in the app: the launcher's root script is gone. */
+    function cannonStatus() { return Promise.resolve(cannonLast); }
     function cannon(manual) {
         if ((!S.cannon && !manual) || cannonPending) return;
-        var sys = APL.sys;
-        if (!sys || sys.PREVIEW || !sys.exec) { htmlCannon(); return; }
         cannonPending = true;
-        cannonLast = Q("بنطلب تشغيل المدفع؛ الأذان ليه الأولوية", "Requesting the cannon; the adhan has priority");
-        packageDir().then(function (dir) {
-            var cmd = "W='" + dir + "'; [ -r \"$W/background/ramadan-cannon.sh\" ] && [ -r \"$W/sounds/ramadan-cannon.wav\" ] || { echo CANNON_FILE_MISSING; exit 1; }; " +
-                "command -v pactl >/dev/null 2>&1 || { echo CANNON_NO_PACTL; exit 1; }; " +
-                "nohup sh -c 'cat \"$1/background/ramadan-cannon.sh\" | sh -s -- \"$1/sounds/ramadan-cannon.wav\" \"$2\"' apl-cannon \"$W\" '" +
-                (manual ? "test" : "iftar") + "' >/dev/null 2>&1 </dev/null & echo APL_CANNON_QUEUED";
-            return sys.exec(cmd);
-        }).then(function (r) {
-            if (!r || r.ok !== true || Number(r.exit_code) !== 0 || !/APL_CANNON_QUEUED/.test(String(r.output || ""))) throw new Error("native cannon unavailable");
-            cannonLast = Q("CANNON_QUEUED — طلب التشغيل اتبعت؛ ده مش تأكيد سماع الصوت", "CANNON_QUEUED: the play request was sent; this does not confirm the sound was heard");
-            global.setTimeout(function () { cannonStatus(); }, manual ? 10000 : 20000);
-        }).catch(function () { htmlCannon(); }).then(function () { cannonPending = false; });
+        cannonLast = Q("CANNON_PLAYING — الصوت بيتشغّل جوه أبرار", "CANNON_PLAYING: the sound plays inside Abrar");
+        try { htmlCannon(); } catch (e) {}
+        cannonPending = false;
     }
     function once(name, fn) {
         var k = dayKey() + ":" + name;

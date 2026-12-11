@@ -165,16 +165,7 @@
     var MEMKEY = "apl.mem", MEM_MAX = 48, MEM_LOW_MB = 120;
 
     /* { availMB, totalMB } from /proc/meminfo through Vetro, or null (no Vetro, no answer). */
-    function memInfo() {
-        if (typeof sys.exec !== "function" || (sys.noVetro && sys.noVetro())) return Promise.resolve(null);
-        return sys.exec("grep -E '^(MemAvailable|MemTotal):' /proc/meminfo").then(function (r) {
-            var t = String((r && r.output) || ""), a = /MemAvailable:\s+(\d+)/.exec(t), m = /MemTotal:\s+(\d+)/.exec(t);
-            if (!a) return null;
-            return { availMB: Math.round(parseInt(a[1], 10) / 1024), totalMB: m ? Math.round(parseInt(m[1], 10) / 1024) : 0 };
-        }, function () { return null; });
-    }
-    APL.memInfo = memInfo;
-
+    
     function heapMB() {
         try { var pm = global.performance && global.performance.memory; return pm ? Math.round(pm.usedJSHeapSize / 1048576) : null; } catch (e) { return null; }
     }
@@ -182,7 +173,7 @@
         try { var a = JSON.parse(global.localStorage.getItem(MEMKEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
     }
     function memSample() {
-        return memInfo().then(function (m) {
+        return Promise.resolve(null).then(function (m) {
             var ring = memRing(), avail = m ? m.availMB : null, heap = heapMB();
             if (avail === null && heap === null) return;
             ring.push([Date.now(), avail, heap]);
@@ -331,35 +322,12 @@
         }, function () { run([]); });
     }
 
-    function rootDiag() {
-        if (typeof sys.exec !== "function" || (sys.noVetro && sys.noVetro())) {
-            APL.alert({ title: APL.t("Root Diagnostics"), message: APL.t("This needs Vetro and the bridge: they are not available here."), buttons: [{ label: APL.t("OK") }] });
-            return Promise.resolve(null);
-        }
-        var cmd = "for p in /opt/usr/home/owner/APL/apl-diag.sh tools/apl-diag.sh apl-diag.sh; do if [ -r \"$p\" ] && [ ! -L \"$p\" ]; then sh \"$p\"; exit 0; fi; done; " +
-                  "echo APL_DIAG_VERDICT=OK; echo '--- FALLBACK DIAG ---'; date; cat /run/apl-bg/audio.log 2>/dev/null | tail -n 50";
-        return sys.exec(cmd).then(function (r) {
-            var out = String((r && r.output) || "").trim();
-            var firstLine = out.split("\n")[0] || "APL_DIAG_VERDICT=UNKNOWN";
-            APL.alert({
-                title: APL.t("Root Diagnostics"),
-                message: firstLine + "\n\n" + out.slice(0, 1200),
-                buttons: [{ label: APL.t("OK") }]
-            });
-            return out;
-        }, function (err) {
-            APL.alert({ title: APL.t("Root Diagnostics"), message: "Error running diagnostics: " + String(err), buttons: [{ label: APL.t("OK") }] });
-            return null;
-        });
-    }
-    APL.rootDiag = rootDiag;
-
+    
     APL.errorLog = {
         show: show,
         report: report,
         exportReport: exportReport,
         health: health,
-        rootDiag: rootDiag,
         usbLabels: usbLabels,
         writeText: writeText,
         clear: function () {

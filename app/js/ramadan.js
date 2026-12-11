@@ -92,59 +92,14 @@
             if (p && p.catch) p.catch(function () { cannonLast = Q("HTML5 رفض التشغيل؛ جرّب Vetro", "HTML5 refused to play; try Vetro"); });
         } catch (e) { cannonLast = Q("تعذّر تشغيل المدفع من HTML5", "Could not play the cannon from HTML5"); }
     }
-    function packageDir() {
-        return new Promise(function (resolve, reject) {
-            function accept(p) {
-                try { p = decodeURI(String(p || "")).replace(/^file:\/\//, "").replace(/\/$/, ""); } catch (e) { p = ""; }
-                if (/^\/[A-Za-z0-9_.\/-]+$/.test(p) && p !== "/") { resolve(p); return true; }
-                return false;
-            }
-            function fallback() {
-                var p = (global.location && global.location.pathname) || "";
-                if (!accept(p.replace(/\/[^\/]*$/, ""))) reject(new Error("package path unavailable"));
-            }
-            try {
-                if (global.tizen && global.tizen.filesystem) {
-                    global.tizen.filesystem.resolve("wgt-package", function (dir) { if (!accept(dir.toURI())) fallback(); }, fallback, "r");
-                } else fallback();
-            } catch (e) { fallback(); }
-        });
-    }
-    function cannonStatus() {
-        var sys = APL.sys;
-        if (!sys || sys.PREVIEW || !sys.exec) return Promise.resolve(cannonLast);
-        return sys.exec("cat /run/apl-bg/cannon.status 2>/dev/null; true").then(function (r) {
-            if (r && r.ok === true && Number(r.exit_code) === 0) {
-                var status = String(r.output || "").trim();
-                if (/^CANNON_[A-Z_]+$/.test(status)) cannonLast = status;
-            }
-            return cannonLast;
-        }, function () { return cannonLast; }).then(function (st) {
-            /* v8.7.31: also what the background player last logged about the cannon (which file it used, or that it was not found) */
-            if (!APL.bgAudio || !APL.bgAudio.log) return st;
-            return APL.bgAudio.log().then(function (t) {
-                var l = String(t || "").split("\n").filter(function (x) { return /cannon/i.test(x); }).slice(-3).map(function (x) { return x.slice(-150); });
-                return l.length ? st + "\n" + l.join("\n") : st;
-            }, function () { return st; });
-        });
-    }
+    /* Abrar plays the iftar cannon itself, as a sound in the app: the launcher's root script is gone. */
+    function cannonStatus() { return Promise.resolve(cannonLast); }
     function cannon(manual) {
         if ((!S.cannon && !manual) || cannonPending) return;
-        var sys = APL.sys;
-        if (!sys || sys.PREVIEW || !sys.exec) { htmlCannon(); return; }
         cannonPending = true;
-        cannonLast = Q("بنطلب تشغيل المدفع؛ الأذان ليه الأولوية", "Requesting the cannon; the adhan has priority");
-        packageDir().then(function (dir) {
-            var cmd = "W='" + dir + "'; [ -r \"$W/background/ramadan-cannon.sh\" ] && [ -r \"$W/sounds/ramadan-cannon.wav\" ] || { echo CANNON_FILE_MISSING; exit 1; }; " +
-                "command -v pactl >/dev/null 2>&1 || { echo CANNON_NO_PACTL; exit 1; }; " +
-                "nohup sh -c 'cat \"$1/background/ramadan-cannon.sh\" | sh -s -- \"$1/sounds/ramadan-cannon.wav\" \"$2\"' apl-cannon \"$W\" '" +
-                (manual ? "test" : "iftar") + "' >/dev/null 2>&1 </dev/null & echo APL_CANNON_QUEUED";
-            return sys.exec(cmd);
-        }).then(function (r) {
-            if (!r || r.ok !== true || Number(r.exit_code) !== 0 || !/APL_CANNON_QUEUED/.test(String(r.output || ""))) throw new Error("native cannon unavailable");
-            cannonLast = Q("CANNON_QUEUED — طلب التشغيل اتبعت؛ ده مش تأكيد سماع الصوت", "CANNON_QUEUED: the play request was sent; this does not confirm the sound was heard");
-            global.setTimeout(function () { cannonStatus(); }, manual ? 10000 : 20000);
-        }).catch(function () { htmlCannon(); }).then(function () { cannonPending = false; });
+        cannonLast = Q("CANNON_PLAYING — الصوت بيتشغّل جوه أبرار", "CANNON_PLAYING: the sound plays inside Abrar");
+        try { htmlCannon(); } catch (e) {}
+        cannonPending = false;
     }
     function once(name, fn) {
         var k = dayKey() + ":" + name;
