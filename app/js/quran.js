@@ -621,6 +621,23 @@
         } catch (e) { return T("كمّل من آخر آية"); }
     }
 
+    /* v0.2.1 (design round 6, Muse): Home's cards now go somewhere specific - «آية اليوم» to the verse
+       itself, «متابعة» to the saved position - and neither may be lost to a lazily loaded mushaf. The
+       target is parked here and picked up by open()'s load callback, which is where `target` is read. */
+    var pendingAyah = null;
+    function openAt(a) {
+        var n = parseInt(a, 10);
+        if (!(n >= 0 && n < TOTAL)) { open(); return; }
+        if (opened && data) {
+            target = n; savedScroll = 0;
+            APL.khatma.goTo(boundary(data.pages, n) + 1, true);
+            show("read");
+            return;
+        }
+        pendingAyah = n;
+        open(null, "read");
+    }
+
     function resumeNow() {
         if (!data) return;
         var a = prefs.ayah;
@@ -1656,6 +1673,7 @@
             target = -1; returnTo = null;
             if (!page && (!mode || mode === "read") && prefs.ayah >= 0 && prefs.page === APL.khatma.state().page &&
                 prefs.ayah >= data.pages[prefs.page - 1] && prefs.ayah < data.pages[prefs.page]) target = prefs.ayah;
+            if (pendingAyah !== null) { target = pendingAyah; savedScroll = 0; pendingAyah = null; }
             show(mode || "read");
             /* §16.8: the two bars go up when the reader is really on screen, not before the text loads */
             try { if (APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "mushaf", back: function () { close(); }, page: root }); } catch (e0) {}
@@ -1709,6 +1727,15 @@
            launcher-wide "Channel Up/Down opens Settings" hotkey (js/shell-widgets.js) lets them through */
         usesChannelKeys: function () { return !!(opened && (tafModal || view === "read" || view === "bookmarks")); },
         tafsir: function (n) { if (n >= 1 && n <= 114) tfSurah = n; open(null, "tafsir"); },
+        /* v0.2.1: the saved position, and one verse by surah and ayah - the caller does not need to know
+           the whole-Quran index, which is what «آية اليوم» carries (surah 2, ayah 152). */
+        resume: function () { openAt(prefs.ayah); },
+        atVerse: function (surah, ayah) {
+            var su = parseInt(surah, 10), ay = parseInt(ayah, 10);
+            if (!(su >= 1 && su <= 114) || !(ay >= 1)) { open(); return; }
+            if (!data || !data.surahs || !data.surahs[su - 1]) { open(); return; }
+            openAt(data.surahs[su - 1][1] + ay - 1);
+        },
         ayahTafsir: openAyahTafsir,
         searchBook: function (s) { sbQuery = String(s || "").slice(0, 180); open(null, "search-book"); },
         surahs: function () { open(null, "surahs"); }, juz: function () { open(null, "juz"); },

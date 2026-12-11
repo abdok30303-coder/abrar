@@ -435,9 +435,19 @@
         var i = nav.index;
         if (i < 0) return false;
         if (i < ROW0) {
-            /* Enter on a section opens its rows. On the list itself the arrows keep their ordinary behaviour. */
+            /* Enter on a section opens its rows. On the list itself the arrows keep their ordinary behaviour.
+               v0.2.1 (design round 6, Muse): the section also OPENS here and only here. Walking the seven
+               sections with the arrows used to rebuild the panel on every step - six rebuilds of the same
+               content while the cursor crossed the list, and the flicker that came with them. */
+            if (code === down && i === ROW0 - 1) {
+                /* the way out of the list is the page's own entry in the bar below, not its first item */
+                nav.focus(SEC_COUNT + 8);
+                if (APL.sound) APL.sound.tick();
+                return true;
+            }
             if (code !== enter) return false;
             if (!enterSeen(i, e)) {
+                if (i !== secIdx) { secIdx = i; render(i, i); }
                 nav.focus(ROW0);
                 /* a remote that repeats OK must not open the rows and flip the first one in the same breath */
                 lastEnterIdx = ROW0; lastEnterAt = Date.now();
@@ -487,8 +497,8 @@
             rows: true,
             onKey: onKey,
             onFocus: function (i) {
+                /* the cursor moves freely over the list; the panel belongs to the section last opened with OK */
                 focusIndex = i;
-                if (i < SEC_COUNT && i !== secIdx) { secIdx = i; render(i); }
             },
             onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
             onBack: function () { close(); }

@@ -366,7 +366,9 @@
         card.appendChild(row);
         var run = function () { if (APL.prayerPage) APL.prayerPage.open(); };
         card.addEventListener("click", run);
-        reg(card, run);
+        /* v0.2.1 (design round 6, Muse): «مواقيت اليوم» is not a focus station. It goes exactly where
+           «الصلاة القادمة» goes, so a cursor stop on it is a stop that teaches nothing. A mouse or a
+           touch can still use it; the remote skips it. */
         return card;
     }
 
@@ -382,7 +384,16 @@
         fillWisdom(box, card);
         card.appendChild(lab);
         card.appendChild(box);
-        var run = function () { if (APL.prayerPage && APL.prayerPage.openHekam) APL.prayerPage.openHekam(); };
+        /* v0.2.1 (design round 6, Muse): the card shows one verse with its reference, so its press opens
+           that verse in the mushaf - not the wisdom library, which is a different screen entirely. */
+        var run = function () {
+            try {
+                var v = APL.dailyAyah ? APL.dailyAyah.today() : null;
+                if (v && APL.quran && APL.quran.atVerse) { APL.quran.atVerse(v.s, v.a); return; }
+                if (APL.quran) { APL.quran.open(); return; }
+            } catch (e) {}
+            if (APL.prayerPage && APL.prayerPage.openHekam) APL.prayerPage.openHekam();
+        };
         card.addEventListener("click", run);
         reg(card, run);
         return card;
@@ -456,9 +467,12 @@
             L("صفحة ", "Page ") + page + (juz ? L(" · الجزء ", " · Juz ") + juz : "")));
         card.appendChild(el("div", "ah-go__ic", SVG.book));
         card.appendChild(txt);
+        /* v0.2.1 (design round 6, Muse): the card says «متابعة من حيث توقفت» and it used to open the
+           khatma plan. It opens the mushaf on the saved verse now; the khatma plan keeps its own way in
+           from the bar and from the reading screen. */
         var run = function () {
             try {
-                if (APL.abrarKhatma) { APL.abrarKhatma.open(); return; }
+                if (APL.quran && APL.quran.resume) { APL.quran.resume(); return; }
                 if (APL.khatma && APL.khatma.open) { APL.khatma.open(page); return; }
                 if (APL.quran) APL.quran.open(page);
             } catch (e) {}

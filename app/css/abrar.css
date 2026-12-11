@@ -148,6 +148,12 @@ body::after {
 :focus, .focused, [data-focused="true"] {
     outline: 4px solid var(--ab-focus) !important;
     outline-offset: 3px !important;
+    /* v0.2.1 (design round 6, Muse): the dark belt. The ring lands on white cards, on the paper theme
+       and on bright wallpapers, where a gold line on its own has nothing to separate it from the
+       surface behind it. Base rule, not a per-screen style: every focused element carries it, and the
+       soft gold halo sits outside it. The ring's own size (4px, offset 3px, no scale on cards) is the
+       owner's recorded decision and is not touched here. */
+    box-shadow: 0 0 0 3px rgba(4, 7, 12, .92), 0 0 0 12px rgba(245, 200, 66, .18);
     transition: outline-color var(--ab-t-focus) var(--ab-ease), box-shadow var(--ab-t-focus) var(--ab-ease);
 }
 /* small controls may grow a little; large cards and rows never do */
