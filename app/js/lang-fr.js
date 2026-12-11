@@ -2761,6 +2761,8 @@ window.APL_LANG_FR = {
  "Read the Mushaf": "Lire le Mushaf",
  "My Bookmarks": "Mes signets",
  "Continue from last verse": "Reprendre au dernier verset",
+ "Start from the first page": "Commencer à la première page",
+ "Continue from ": "Reprendre à ",
  "Surah index": "Index des sourates",
  "Tafsir al-Saadi": "Tafsir as-Sa'di",
  "Search Tafsir al-Saadi": "Rechercher dans le Tafsir as-Sa'di",

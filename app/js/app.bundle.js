@@ -5581,6 +5581,8 @@ window.APL_LANG_FR = {
  "Read the Mushaf": "Lire le Mushaf",
  "My Bookmarks": "Mes signets",
  "Continue from last verse": "Reprendre au dernier verset",
+ "Start from the first page": "Commencer à la première page",
+ "Continue from ": "Reprendre à ",
  "Surah index": "Index des sourates",
  "Tafsir al-Saadi": "Tafsir as-Sa'di",
  "Search Tafsir al-Saadi": "Rechercher dans le Tafsir as-Sa'di",
@@ -29809,6 +29811,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         "قراءة المصحف": "Read the Mushaf",
         "علاماتي": "My Bookmarks",
         "كمّل من آخر آية": "Continue from last verse",
+        "ابدأ من أول المصحف": "Start from the first page",
+        "كمّل من ": "Continue from ",
         "فهرس السور": "Surah index",
         "تفسير السعدي": "Tafsir al-Saadi",
         "بحث تفسير السعدي": "Search Tafsir al-Saadi",
@@ -30228,7 +30232,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (m[0] === "search-book") { returnTo = null; show("search-book"); return; }
                 returnTo = null; target = -1; show(m[0]);
             }, "mq__menu");
-            b.innerHTML = svg(m[2]); b.appendChild(el("span", "", m[1])); b._view = m[0]; menus.appendChild(b);
+            b.innerHTML = svg(m[2]); b.appendChild(el("span", "", m[0] === "resume" ? resumeLabel() : m[1])); b._view = m[0]; menus.appendChild(b);
         });
         aside.appendChild(menus);
         if (APL.lang !== "ar") aside.setAttribute("dir", "ltr");   /* v8.7.22: English labels read left to right; the Quran text itself stays right to left */
@@ -30381,6 +30385,21 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function togglePaper() { cycleLook(); applyLook(); }
     /* "Continue from the last verse": open the page of the saved verse and mark it. */
+    /* v0.2.1 (AI round 4, Perplexity): «كمّل من آخر آية» is the first row of the menu now, and a
+       first-time reader has no last verse - the row used to promise one and quietly open page 1.
+       The label states what the press will do: the surah and verse when one is saved, the first
+       page when none is. The row never moves and never disappears, so the remote's muscle memory
+       for the first item stays right. */
+    function resumeLabel() {
+        var a = prefs.ayah;
+        if (a === null || a === undefined || a < 0 || a >= TOTAL || !data) return T("ابدأ من أول المصحف");
+        try {
+            var m = meta(a);
+            if (!m) return T("كمّل من آخر آية");
+            return T("كمّل من ") + SN(m.surah) + ": " + dg(m.ayah);
+        } catch (e) { return T("كمّل من آخر آية"); }
+    }
+
     function resumeNow() {
         if (!data) return;
         var a = prefs.ayah;
