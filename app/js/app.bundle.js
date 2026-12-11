@@ -3109,6 +3109,11 @@ window.APL_LANG_FR = {
  "When you switch to HDMI or USB-C": "Quand vous passez en HDMI ou USB-C",
  "Accessibility": "Accessibilité",
  "General & Privacy": "Général et confidentialité",
+ "About Abrar": "À propos d'Abrar",
+ "Privacy policy": "Politique de confidentialité",
+ "Opens in the TV browser": "S'ouvre dans le navigateur du téléviseur",
+ "The privacy policy needs an internet connection": "La politique de confidentialité nécessite une connexion Internet",
+ "Could not open the browser": "Impossible d'ouvrir le navigateur",
  "AirPlay and iPhone": "AirPlay et iPhone",
  "Brightness": "Luminosité",
  "Quran Radio": "Radio du Coran",
@@ -35437,7 +35442,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     var root = null, inner = null, listEl = null, panelEl = null, nav = null;
     var tiles = [], panelRows = [], openFlag = false, secIdx = 0, focusIndex = 0;
-    var SEC_COUNT = 6;
+    var SEC_COUNT = 7;
     /* The six sections are the first six tiles; the rows of the open section come straight after them,
        and the bottom bar last. Enter on a section hands the cursor to the rows. */
     var ROW0 = SEC_COUNT;
@@ -35646,6 +35651,42 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             }
         ];
     }
+    /* The privacy policy has to open from inside the app: Samsung's privacy guide asks for it, and a
+       link that only lives in the store listing is not enough. It opens in the TV's own browser, and with
+       no connection it says so instead of doing nothing. */
+    var PRIVACY_URL = "https://abdok30303-coder.github.io/abrar-site/privacy.html";
+    function online() {
+        try { if (APL.sys && APL.sys.network && typeof APL.sys.network.isConnected === "function") return !!APL.sys.network.isConnected(); } catch (e) {}
+        try { if (typeof navigator !== "undefined" && typeof navigator.onLine === "boolean") return navigator.onLine; } catch (e2) {}
+        return true;
+    }
+    function say(m) {
+        try { if (APL.toast) { APL.toast(m, true); return; } } catch (e) {}
+    }
+    function openPrivacy() {
+        if (!online()) { say(L("سياسة الخصوصية تحتاج اتصالًا بالإنترنت", "The privacy policy needs an internet connection")); return; }
+        var t = global.tizen, launched = false;
+        try {
+            if (t && t.application && t.ApplicationControl && t.application.launchAppControl) {
+                var ctrl = new t.ApplicationControl("http://tizen.org/appcontrol/operation/view", PRIVACY_URL, null, null, null);
+                t.application.launchAppControl(ctrl, null, function () { launched = true; }, function () {
+                    if (!launched) say(L("تعذر فتح المتصفح", "Could not open the browser"));
+                }, function () {});
+                return;
+            }
+        } catch (e) {}
+        try { global.open(PRIVACY_URL, "_blank"); } catch (e3) { say(L("تعذر فتح المتصفح", "Could not open the browser")); }
+    }
+    function rowsAbout() {
+        return [
+            {
+                label: L("سياسة الخصوصية", "Privacy policy"),
+                value: function () { return L("تُفتح في متصفح التلفاز", "Opens in the TV browser"); },
+                action: L("فتح", "Open"),
+                run: openPrivacy
+            }
+        ];
+    }
     function rowsLook() {
         return [
             {
@@ -35672,7 +35713,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { ar: "اللغة", en: "Language", rows: rowsLang },
         { ar: "حجم خط الواجهة", en: "Interface text size", rows: rowsFont },
         { ar: "الصوت والتنبيهات", en: "Sound and alerts", rows: rowsSound },
-        { ar: "المظهر", en: "Appearance", rows: rowsLook }
+        { ar: "المظهر", en: "Appearance", rows: rowsLook },
+        { ar: "عن أبرار", en: "About Abrar", rows: rowsAbout }
     ];
 
     /* ---------- drawing ---------- */

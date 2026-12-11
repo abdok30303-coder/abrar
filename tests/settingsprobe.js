@@ -50,11 +50,11 @@ window.addEventListener("load", function () {
         if (!window.APL || !APL.abrarSettings) { document.title = "SET-FAIL no-settings"; return; }
         try { APL.abrarSettings.open(0); } catch (e) { document.title = "SET-FAIL open:" + ((e && e.message) || e); return; }
         var names = secNames();
-        if (names.length !== 6) why.push("sections=" + names.length);
+        if (names.length !== 7) why.push("sections=" + names.length);
         if (!rows().length) { document.title = "SET-FAIL no-rows"; return; }
 
         /* pass 1: each section, the rows inside it, and the way back out */
-        for (var s = 0; s < 6; s++) {
+        for (var s = 0; s < 7; s++) {
             if (secIdx() !== s) why.push("sec" + s + ":cursor=" + secIdx());
             await key(ENTER);
             var r = rows();
@@ -75,7 +75,7 @@ window.addEventListener("load", function () {
             for (var d2 = 0; d2 < r.length; d2++) await key(DOWN);
             if (rowEl()) why.push("sec" + s + ":end-row=" + rowIdx());
             if (secIdx() !== s) why.push("sec" + s + ":end-sec=" + secIdx());
-            if (s < 5) await key(DOWN);
+            if (s < 6) await key(DOWN);
         }
 
         /* the ring on a row: measured, not read off a picture */
@@ -107,7 +107,7 @@ window.addEventListener("load", function () {
         }
 
         var total = counts.reduce(function (a, b) { return a + b; }, 0);
-        if (total !== 15) why.push("rows=" + total);
+        if (total !== 16) why.push("rows=" + total);
         document.title = (why.length ? "SET-FAIL " : "SET-OK ") +
             "sections=" + names.length + " rows=" + counts.join("/") +
             " ring=" + ring + " changed=" + changed + "/5" +
