@@ -12736,8 +12736,8 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                call). The test is written as «not Arabic and not French» on purpose: this repo forbids
                comparing a language to "en", because that sends every other language into the Arabic
                branch. */
-            if (APL.lang !== "ar" && APL.lang !== "fr" && APL.quran && APL.quran.surahName && v.name) {
-                ref = "Surah " + APL.quran.surahName(v.name) + ": " + v.a;
+            if (APL.lang !== "ar" && APL.lang !== "fr" && APL.quran && APL.quran.surahName && v.s) {
+                ref = "Surah " + APL.quran.surahName(v.s) + ": " + v.a;
             }
             return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + v.text +
                 '</div><div class="sx-ayah__s">' + ref + '</div></div>';
@@ -31158,8 +31158,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         open: open, close: close,
         /* v1.44 (D41): the one place that knows the English surah names. Home's «verse of the day»
            reference and anything else that needs a surah name in English reads it from here, so there
-           is one list and not a second copy. Arabic comes back unchanged. */
-        surahName: SN,
+           is one list and not a second copy. Arabic comes back unchanged. It takes a NUMBER as well as
+           a name: the mushaf's own data loads lazily and home draws its verse before that data exists,
+           so a name lookup would come back untranslated at that moment. */
+        surahName: function (x) {
+            if (APL.lang === "ar") return x;
+            if (typeof x === "number") return SN_EN[x - 1] || x;
+            return (data && data.surahs) ? SN(x) : x;
+        },
         /* v8.9.98 (his 52143170): true while the channel keys mark/remove ayah bookmarks, so the
            launcher-wide "Channel Up/Down opens Settings" hotkey (js/shell-widgets.js) lets them through */
         usesChannelKeys: function () { return !!(opened && (tafModal || view === "read" || view === "bookmarks")); },

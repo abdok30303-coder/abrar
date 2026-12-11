@@ -83,8 +83,8 @@
                call). The test is written as «not Arabic and not French» on purpose: this repo forbids
                comparing a language to "en", because that sends every other language into the Arabic
                branch. */
-            if (APL.lang !== "ar" && APL.lang !== "fr" && APL.quran && APL.quran.surahName && v.name) {
-                ref = "Surah " + APL.quran.surahName(v.name) + ": " + v.a;
+            if (APL.lang !== "ar" && APL.lang !== "fr" && APL.quran && APL.quran.surahName && v.s) {
+                ref = "Surah " + APL.quran.surahName(v.s) + ": " + v.a;
             }
             return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + v.text +
                 '</div><div class="sx-ayah__s">' + ref + '</div></div>';

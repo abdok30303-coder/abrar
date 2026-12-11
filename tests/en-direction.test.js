@@ -44,13 +44,17 @@ ok(/var deeper = APL\.lang === "ar" \? "\\u2039" : "\\u203a"/.test(pp), "the go-
 
 /* ---- 4. the surah-name list is exported, and home uses it ---- */
 var q = src("quran.js");
-ok(/surahName: SN/.test(q), "quran.js does not export its surah-name list");
+ok(/surahName: function/.test(q), "quran.js does not export its surah-name list");
 ok(/var SN_EN = \[/.test(q), "quran.js lost its English surah-name list");
 var da = src("daily-ayah.js");
-ok(/APL\.quran\.surahName\(v\.name\)/.test(da), "home's verse reference does not use the exported surah names");
+ok(/APL\.quran\.surahName\(v\.s\)/.test(da), "home's verse reference does not use the exported surah names");
 ok(/APL\.lang !== "ar" && APL\.lang !== "fr"/.test(da), "home's verse reference is not gated on a non-Arabic, non-French language");
 /* the English list must cover all 114 surahs, or a reference would fall back to Arabic mid-sentence */
 var names = q.match(/var SN_EN = \[([\s\S]*?)\];/)[1].split('", "').length;
+ok(/typeof x === "number"/.test(q), "surahName does not take a surah number, so home gets an Arabic name before the mushaf data loads");
+var list = q.match(/var SN_EN = \[([\s\S]*?)\];/)[1].replace(/^"|"$/g, "").split('", "');
+ok(list[16] === "Al-Isra", "surah 17 is " + list[16] + ", not Al-Isra");
+ok(list[1] === "Al-Baqarah", "surah 2 is " + list[1] + ", not Al-Baqarah");
 ok(names === 114, "English surah-name list has " + names + " names, not 114");
 
 console.log("PASS: English is left-to-right all the way through: counts, day row, chevrons, verse reference");

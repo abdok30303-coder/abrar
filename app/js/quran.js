@@ -1663,8 +1663,14 @@
         open: open, close: close,
         /* v1.44 (D41): the one place that knows the English surah names. Home's «verse of the day»
            reference and anything else that needs a surah name in English reads it from here, so there
-           is one list and not a second copy. Arabic comes back unchanged. */
-        surahName: SN,
+           is one list and not a second copy. Arabic comes back unchanged. It takes a NUMBER as well as
+           a name: the mushaf's own data loads lazily and home draws its verse before that data exists,
+           so a name lookup would come back untranslated at that moment. */
+        surahName: function (x) {
+            if (APL.lang === "ar") return x;
+            if (typeof x === "number") return SN_EN[x - 1] || x;
+            return (data && data.surahs) ? SN(x) : x;
+        },
         /* v8.9.98 (his 52143170): true while the channel keys mark/remove ayah bookmarks, so the
            launcher-wide "Channel Up/Down opens Settings" hotkey (js/shell-widgets.js) lets them through */
         usesChannelKeys: function () { return !!(opened && (tafModal || view === "read" || view === "bookmarks")); },
