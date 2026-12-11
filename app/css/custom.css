@@ -4334,18 +4334,14 @@ body.mihrab-active .hekam-widget--color-violetpink .hekam-w__text {
 }
 /* v8.7.80: gradient palettes for Launcher Text Color. Every gradient rule below reads these variables (g = main, gm = on the Mihrab, gs = small texts, gl = light theme, gmid/gglow = rings and glows) */
 body.txt-mauve { --g1: #8a7dff; --g2: #f06fc0; --gm1: #b4a9ff; --gm2: #ff9ad6; --gs1: #a99dff; --gs2: #ff8fd2; --gl1: #5a49f0; --gl2: #c2288d; --gmid: #c28aff; --gglow: rgba(194,138,255,0.5); --gtint: rgba(194,138,255,0.20); }
-body.txt-g-ocean { --g1: #2fd4e6; --g2: #4a8bff; --gm1: #7cf0ff; --gm2: #8fb8ff; --gs1: #6fe6f5; --gs2: #86aaff; --gl1: #0a7fa8; --gl2: #2a4fd0; --gmid: #5fb4ff; --gglow: rgba(95,180,255,0.5); --gtint: rgba(95,180,255,0.20); }
-body.txt-g-sunset { --g1: #ffb347; --g2: #ff4f8b; --gm1: #ffd07a; --gm2: #ff8fb0; --gs1: #ffc46a; --gs2: #ff7aa6; --gl1: #c46a00; --gl2: #c2185b; --gmid: #ff8a6b; --gglow: rgba(255,138,107,0.5); --gtint: rgba(255,138,107,0.20); }
-body.txt-g-aurora { --g1: #3df5c1; --g2: #8a6bff; --gm1: #8ffbe0; --gm2: #b8a2ff; --gs1: #6ff7d2; --gs2: #a794ff; --gl1: #007a62; --gl2: #5a34d6; --gmid: #8fb4ff; --gglow: rgba(143,180,255,0.5); --gtint: rgba(143,180,255,0.20); }
-body.txt-g-rosegold { --g1: #ffd9a0; --g2: #ff8fa8; --gm1: #ffe6bd; --gm2: #ffb0c0; --gs1: #ffdcaa; --gs2: #ffa0b6; --gl1: #a8641a; --gl2: #b02a4c; --gmid: #ffb3a0; --gglow: rgba(255,179,160,0.5); --gtint: rgba(255,179,160,0.20); }
-body.txt-g-candy { --g1: #ff6ec7; --g2: #5ee1ff; --gm1: #ff9ad6; --gm2: #9aeaff; --gs1: #ff8fd2; --gs2: #86e6ff; --gl1: #c2188d; --gl2: #0a86b8; --gmid: #c9a0ff; --gglow: rgba(201,160,255,0.5); --gtint: rgba(201,160,255,0.20); }
-body.txt-g-fire { --g1: #ffcf4a; --g2: #ff4b3a; --gm1: #ffe08a; --gm2: #ff8a7a; --gs1: #ffd45f; --gs2: #ff6a5a; --gl1: #b87400; --gl2: #c2231a; --gmid: #ff9a40; --gglow: rgba(255,154,64,0.5); --gtint: rgba(255,154,64,0.20); }
-body.txt-g-lavender { --g1: #c9a8ff; --g2: #7fc4ff; --gm1: #ddc7ff; --gm2: #a6d8ff; --gs1: #d2b4ff; --gs2: #92cdff; --gl1: #6a3fd0; --gl2: #1f6fb8; --gmid: #b0b4ff; --gglow: rgba(176,180,255,0.5); --gtint: rgba(176,180,255,0.20); }
-body.txt-g-cosmic { --g1: #ff4fd8; --g2: #6a5cff; --gm1: #ff8fe6; --gm2: #9a90ff; --gs1: #ff6fe0; --gs2: #8a7eff; --gl1: #b0149a; --gl2: #3a2ad0; --gmid: #b45cf0; --gglow: rgba(180,92,240,0.5); --gtint: rgba(180,92,240,0.20); }
-body.txt-g-mint { --g1: #7dffb3; --g2: #4ad0ff; --gm1: #b4ffd2; --gm2: #8fe3ff; --gs1: #9affc4; --gs2: #74dcff; --gl1: #00803f; --gl2: #0a78a8; --gmid: #6af0d8; --gglow: rgba(106,240,216,0.5); --gtint: rgba(106,240,216,0.20); }
-body.txt-g-neon { --g1: #b8ff3a; --g2: #19f27a; --gm1: #d6ff85; --gm2: #8dffb4; --gs1: #c6ff5c; --gs2: #4cf58f; --gl1: #3d8f00; --gl2: #00863a; --gmid: #5cff6a; --gglow: rgba(92,255,106,0.5); --gtint: rgba(92,255,106,0.20); }
-body.txt-g-gold { --g1: #ffe27a; --g2: #e8a33d; --gm1: #fff0b0; --gm2: #ffc873; --gs1: #ffe795; --gs2: #f4b455; --gl1: #8a6200; --gl2: #a85a00; --gmid: #ffd36b; --gglow: rgba(255,211,107,0.5); --gtint: rgba(255,211,107,0.20); }
-body.txt-g-mihrabgold { --g1: #f1d394; --g2: #f1d394; --gm1: #f1d394; --gm2: #f1d394; --gs1: #f1d394; --gs2: #f1d394; --gl1: #8a6a28; --gl2: #8a6a28; --gmid: #f1d394; --gglow: rgba(241,211,148,0.45); --gtint: rgba(241,211,148,0.20); }   /* v8.9.9: the gold of the dome mock-up, sampled from the user image */
+/* design round 18 (Muse 12): four text themes and nothing else. White is the default and needs no
+   gradient class at all; the three below carry the whole variable set the gradient rules read
+   (--g1/--g2 main, --gm1/--gm2 lighter, --gs1/--gs2 for small text, --gl1/--gl2 for the light theme,
+   --gmid/--gglow/--gtint for the ring, glow and tint). A saved value from the old thirteen lands on
+   the nearest of these in js/safe-mode.js. */
+body.txt-g-goldlight { --g1: #FFF0B0; --g2: #FFC873; --gm1: #FFF7CC; --gm2: #FFD79A; --gs1: #FFF2BC; --gs2: #FFD082; --gl1: #8A6A1E; --gl2: #A8792C; --gmid: #FFC873; --gglow: rgba(255,200,115,0.5); --gtint: rgba(255,200,115,0.20); }
+body.txt-g-golddeep { --g1: #F2D67C; --g2: #D4AF37; --gm1: #F7E4A4; --gm2: #E0C159; --gs1: #F4DA8A; --gs2: #D9B544; --gl1: #7A5C00; --gl2: #8A6A10; --gmid: #D4AF37; --gglow: rgba(212,175,55,0.5); --gtint: rgba(212,175,55,0.20); }
+body.txt-g-silver { --g1: #FFFFFF; --g2: #C7CDD8; --gm1: #FFFFFF; --gm2: #DCE1E8; --gs1: #F2F4F7; --gs2: #CDD3DC; --gl1: #4A5058; --gl2: #6A7078; --gmid: #C7CDD8; --gglow: rgba(199,205,216,0.5); --gtint: rgba(199,205,216,0.20); }
 body.txt-mauve .hc__t, body.txt-mauve .hc__s, body.txt-mauve .hc__dow, body.txt-mauve .hc__greg, body.txt-mauve .hc__hijri, body.txt-mauve .hc__greet,
 body.txt-mauve .shelfinfo__title, body.txt-mauve .shelfinfo__meta, body.txt-mauve .saver__time, body.txt-mauve .saver__label {
     background-image: -webkit-linear-gradient(left, var(--g1), var(--g2)); background-image: linear-gradient(to right, var(--g1), var(--g2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; text-shadow: none; -webkit-filter: drop-shadow(0 2px 5px rgba(0,0,0,.85)); filter: drop-shadow(0 2px 5px rgba(0,0,0,.85));
@@ -6362,3 +6358,29 @@ body.mq-glass .mq__tf-content {
     box-shadow: inset 0 0 0 2px rgba(255,217,138,0.95), 0 0 34px rgba(255,200,90,0.35), 0 8px 26px rgba(0,0,0,0.45) !important;
 }
 .saver.is-mihrab .amb__pr.is-next .amb__pi { color: #fff1c8 !important; }
+
+/* ============================================================
+   design round 18 (Muse 12): a surface that is white on purpose does not take the theme.
+   The wisdom capsule is white frosted glass and the Mushaf paper is cream: gold on white, silver on
+   white and the old pale pane were all unreadable, so these two set a fixed dark text instead
+   (#1A1405 on the capsule, #23201A on the paper) and the theme never reaches them.
+   ============================================================ */
+.hekam-widget--color-violetpink .hekam-w__text,
+.theme-light .hekam-widget--color-violetpink .hekam-w__text,
+body.txt-mauve .hekam-widget--color-violetpink .hekam-w__text,
+body.txt-mauve .hekam-widget--color-violetpink .hekam-w__text * {
+    background-image: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    -webkit-text-fill-color: #1A1405 !important;
+    color: #1A1405 !important;
+}
+.mq__paper.is-paper, .mq__paper.is-paper .mq__ayah, .mq__paper.is-paper .mq__basmala,
+body.txt-mauve .mq__paper.is-paper, body.txt-mauve .mq__paper.is-paper .mq__ayah,
+body.txt-mauve .mq__paper.is-paper .mq__basmala {
+    background-image: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    -webkit-text-fill-color: #23201A !important;
+    color: #23201A !important;
+}

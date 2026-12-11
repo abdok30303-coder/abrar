@@ -240,21 +240,14 @@
             try { el.classList.toggle("cg-dark", lw < (legacy ? 0.2 : 0.30)); } catch (eD) {}
             return;
         }
-        var light = !t.dark && body.classList.contains("theme-light");
-        if (!light) {
-            /* Black over the slice: in the screen's sRGB blend the luminance falls as
-               (1 - shade) ^ 2.2. Half the mean, half the brightest cell, so a bright
-               spot under the label counts. */
-            var min = t.shade, y = s ? 0.5 * s.mean + 0.5 * s.hi : 1, a = 0;
-            if (t.dark && body.classList.contains("perf")) min = 0.9;
-            if (y > t.y) a = 1 - Math.pow(t.y / y, 1 / 2.2);
-            layer.style.setProperty("--glass-shade", Math.max(min, Math.min(0.92, a)).toFixed(3));
-        } else {
-            /* A pale veil: it lifts a dark picture to the luminance dark text needs. */
-            var yl = s ? 0.5 * s.mean + 0.5 * s.lo : 0, vt = Math.pow(t.ly, 1 / 2.2), v = Math.pow(yl, 1 / 2.2), w = 0;
-            if (v < vt) w = (vt - v) / (1 - v);
-            layer.style.setProperty("--glass-veil", Math.max(t.veil, Math.min(0.95, w)).toFixed(3));
-        }
+        /* design round 18 (Muse 12): no pale pane, in any theme. Themed text on a lifted pane has no
+           contrast - the gold and the silver vanished on it - so every surface is shaded for light text,
+           and the two surfaces that are white on purpose (the wisdom capsule and the Mushaf paper) set
+           their own fixed dark text in custom.css. */
+        var min = t.shade, y = s ? 0.5 * s.mean + 0.5 * s.hi : 1, a = 0;
+        if (t.dark && body.classList.contains("perf")) min = 0.9;
+        if (y > t.y) a = 1 - Math.pow(t.y / y, 1 / 2.2);
+        layer.style.setProperty("--glass-shade", Math.max(min, Math.min(0.92, a)).toFixed(3));
     }
 
     /* Two canvases, both off the animation path. The second is the only

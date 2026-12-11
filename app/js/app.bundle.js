@@ -7368,8 +7368,8 @@ APL.countBlocks = function (ms, cls) {
         prayerWidgetScale: 75,      // v8.9.89: default 175% (was 0 = 100%). v1.2.105: Home Screen prayer widget, % bigger than its v1.2.104 size: 0 | 25 | 50 | 75 | 100 | 150 | 200
         radioHandoff: true,         // v7.2.0: if the AVPlay radio is cut while another app/HDMI is in front, the background player carries it on
         radioBackground: true,      // v7.0.8: on by default: the AVPlay radio keeps going when another app or an HDMI input is in front (Settings > Accessibility)
-        mushafNightColor: "mauve", // v8.7.79: "default" | "mauve": the Quran text colour in the Mushaf Night look
-        uiTextColor: "gold",     // design round 17 (Muse 11): gold/white is the default look. "auto" (a different gradient at every launch) stays in the list, but it is not what a viewer gets unasked
+        mushafNightColor: "white", // design round 18 (Muse 12): white | goldlight | golddeep | silver - the same four as the text colour
+        uiTextColor: "white",    // design round 18 (Muse 12): white is the default; the themes are white, light gold, deep gold and warm silver, and Auto is gone
         uiFont: "default",          // v7.0.8: "default" | "tahoma" | "naskh" | "kufi" | "serif" | "apl" (css/custom.css, js/safe-mode.js)
         uiAccent: "green",          // v8.9.98 (his 52131433): "green" | "gold" | "blue" launcher accent (css/custom.css vars, js/safe-mode.js)
         radioDuringAlert: true,     // pause the radio while a prayer alert plays, then resume
@@ -7482,7 +7482,8 @@ APL.countBlocks = function (ms, cls) {
         var tpp = p.id === household.current ? pprefs : load("apl.prefs." + p.id, {});
         if (tpp.migTextColorDefault) return;
         tpp.migTextColorDefault = 1;
-        if (tpp.uiTextColor === "auto") tpp.uiTextColor = "gold";
+        if (tpp.uiTextColor === "auto" || tpp.uiTextColor === "gold") tpp.uiTextColor = "white";
+        if (tpp.mushafNightColor === "mauve") tpp.mushafNightColor = "white";
         save("apl.prefs." + p.id, tpp);
     });
 
@@ -26859,21 +26860,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             try { el.classList.toggle("cg-dark", lw < (legacy ? 0.2 : 0.30)); } catch (eD) {}
             return;
         }
-        var light = !t.dark && body.classList.contains("theme-light");
-        if (!light) {
-            /* Black over the slice: in the screen's sRGB blend the luminance falls as
-               (1 - shade) ^ 2.2. Half the mean, half the brightest cell, so a bright
-               spot under the label counts. */
-            var min = t.shade, y = s ? 0.5 * s.mean + 0.5 * s.hi : 1, a = 0;
-            if (t.dark && body.classList.contains("perf")) min = 0.9;
-            if (y > t.y) a = 1 - Math.pow(t.y / y, 1 / 2.2);
-            layer.style.setProperty("--glass-shade", Math.max(min, Math.min(0.92, a)).toFixed(3));
-        } else {
-            /* A pale veil: it lifts a dark picture to the luminance dark text needs. */
-            var yl = s ? 0.5 * s.mean + 0.5 * s.lo : 0, vt = Math.pow(t.ly, 1 / 2.2), v = Math.pow(yl, 1 / 2.2), w = 0;
-            if (v < vt) w = (vt - v) / (1 - v);
-            layer.style.setProperty("--glass-veil", Math.max(t.veil, Math.min(0.95, w)).toFixed(3));
-        }
+        /* design round 18 (Muse 12): no pale pane, in any theme. Themed text on a lifted pane has no
+           contrast - the gold and the silver vanished on it - so every surface is shaded for light text,
+           and the two surfaces that are white on purpose (the wisdom capsule and the Mushaf paper) set
+           their own fixed dark text in custom.css. */
+        var min = t.shade, y = s ? 0.5 * s.mean + 0.5 * s.hi : 1, a = 0;
+        if (t.dark && body.classList.contains("perf")) min = 0.9;
+        if (y > t.y) a = 1 - Math.pow(t.y / y, 1 / 2.2);
+        layer.style.setProperty("--glass-shade", Math.max(min, Math.min(0.92, a)).toFixed(3));
     }
 
     /* Two canvases, both off the animation path. The second is the only
@@ -27961,7 +27955,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
     } catch (eMig) {}
     var autoCur = null, autoAt = 0, wasAway = false;
-    /* v8.7.83: Auto also picks a new gradient on every return to Home (from a page, the grid, the screen saver or another app), never the same twice in a row */
+    /* design round 18 (Muse 12): Auto is gone. It picked a different gradient at every launch, so the
+       launcher's own text colour changed under the viewer for no reason he asked for. Four themes stay,
+       white is the default. */
     var AWAY = ["has-quran", "has-aplpage", "has-settings", "has-cc", "has-search", "has-blackout", "blackout-active", "screensaver-active", "mihrab-active", "mode-grid", "mode-full"];
     function isAway() {
         var b = document.body, i;
@@ -27970,21 +27966,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return !!(document.documentElement && document.documentElement.classList.contains("apl-away"));
     }
     function homeEntered() {
-        try {
-            if (String(sys.pref("uiTextColor") || "") !== "auto") return;
-            var t = Date.now();
-            if (t - autoAt < 1500) return;
-            autoAt = t;
-            autoCur = null; apply();
-            if (APL.hekamRefresh) APL.hekamRefresh();
-        } catch (e) {}
+        /* no Auto any more: nothing to re-roll on the way back to Home */
     }
     function watchHome() {
         var a = isAway();
         if (wasAway && !a) homeEntered();
         wasAway = a;
     }
-        APL.uiAutoGrad = function () { if (String(sys.pref("uiTextColor") || "") !== "auto") return null; if (!autoCur) apply(); return autoCur; };
+        APL.uiAutoGrad = function () { return null; };   /* design round 18: Auto is gone */
     function apply() {
         var b = document.body;
         if (!b) return;
@@ -28005,27 +27994,25 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (["green", "gold", "blue"].indexOf(acc) < 0) acc = "green";
         b.classList.toggle("acc-gold", acc === "gold");
         b.classList.toggle("acc-blue", acc === "blue");
-        b.classList.toggle("mq-night-mauve", String(sys.pref("mushafNightColor") || "mauve") === "mauve");
-        var tc = String(sys.pref("uiTextColor") || "default");
-        var TCS = ["violetpink", "ocean", "sunset", "aurora", "rosegold", "candy", "fire", "lavender", "cosmic", "mint", "neon", "gold", "mihrabgold"];
-        /* v8.7.83: Auto = one gradient per launch (never the same one twice in a row), fixed until the next launch */
-        if (tc === "auto") {
-            if (!autoCur) {
-                var last = String(sys.pref("uiTextAutoLast") || ""), pool = TCS.filter(function (x) { return x !== last; });
-                autoCur = pool[Math.floor(Math.random() * pool.length)] || TCS[0];
-                try { sys.setPref("uiTextAutoLast", autoCur); } catch (e) {}
-            }
-            tc = autoCur;
-        } else { autoCur = null; }
-        if (TCS.indexOf(tc) < 0) tc = "default";
-        b.classList.toggle("txt-mauve", tc !== "default");
-        var wg = String(sys.pref("widgetGlass") || "soft");
-        b.classList.toggle("glass-clear", wg === "clear");
-        ["lite", "airy", "deep", "soft", "mid", "mist", "gold", "emerald", "ice"].forEach(function (m) { b.classList.toggle("glass-" + m, wg === m); });   /* v8.9.89: more Widget Glass choices */
-        b.classList.toggle("no-wblur", sys.pref("windowBlur") === false);   /* v8.9.97 */
-        var qd = String(sys.pref("qaDebug") || "off");   /* v8.9.92: diagnostic switches for the widget under the listening card */
-        ["outline", "nofilter", "plaintext", "noocc", "nobdf", "noradius", "nolayer", "up10", "noscale"].forEach(function (m) { b.classList.toggle("qadbg-" + m, qd === m); });
-        TCS.forEach(function (n) { if (n !== "violetpink") b.classList.toggle("txt-g-" + n, tc === n); });
+        /* design round 18 (Muse 12): the Mushaf night colour follows the same four themes, white by default.
+           A saved "mauve" from an older build reads as white. */
+        var MQ_MAP = { white: "white", default: "white", mauve: "white", auto: "white" };
+        b.classList.toggle("mq-night-mauve", MQ_MAP[String(sys.pref("mushafNightColor") || "white")] === "mauve");
+        /* design round 18 (Muse 12): four text themes - white (the default), light gold, deep gold and warm
+           silver - and no Auto. A value saved by an older build lands on the nearest one instead of dropping
+           back to the default, so nobody's choice is thrown away. */
+        var TC_MAP = {
+            white: "white", default: "white", auto: "white",
+            violetpink: "white", candy: "white", cosmic: "white", lavender: "white",
+            silver: "silver", ocean: "silver", aurora: "silver", mint: "silver", neon: "silver",
+            golddeep: "golddeep", sunset: "golddeep", fire: "golddeep",
+            goldlight: "goldlight", rosegold: "goldlight", gold: "goldlight", mihrabgold: "goldlight"
+        };
+        var tc = TC_MAP[String(sys.pref("uiTextColor") || "white")] || "white";
+        b.classList.toggle("txt-mauve", tc !== "white");
+        b.classList.toggle("txt-g-goldlight", tc === "goldlight");
+        b.classList.toggle("txt-g-golddeep", tc === "golddeep");
+        b.classList.toggle("txt-g-silver", tc === "silver");
     }
     apply();
     ["bigText", "fontScale", "highContrast", "uiFont", "uiAccent", "uiTextColor", "mushafNightColor", "widgetGlass", "windowBlur", "qaDebug"].forEach(function (k) { sys.onPref(k, apply); });
@@ -28046,12 +28033,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.11:  لون نص اللانشر بقى ٤ ثيمات بس — أبيض (الافتراضى)، ذهبى فاتح، ذهبى عميق، فضى دافئ — و«تلقائى» اتشال. والپانة الفاتحة اتشالت من الزجاج، والكبسولة البيضا والورق بياخدوا نص غامق ثابت.",
                 "✔ 0.2.10:  المحراب الحى بقى بلونه الثابت مهما كان لون نص اللانشر (كان بياخد التدرّج البنفسجى)، وأرقام العدّاد أبيض، وسطر التاريخ «السبت • ٣ رجب ١٤٤٨هـ» زي كل الشاشات. ولون النص الافتراضى بقى ذهبى/أبيض بدل Auto.",
                 "✔ 0.2.9:  الحزمة بقت ٢١.٦ ميجا بدل ٢٥.٧ — مجموعة الخلفيات اتنقّت لـ٢٤ صورة بنفس الجودة، مفيش إعادة ضغط. سطر التاريخ بقى واحد على كل الشاشات، وعنوان الصفحة مقاس واحد ٤٠px، والشريط العلوي فيه زر واحد «خيارات» و«رجوع» بدل تلات. التطبيق بيرجع للشاشة اللي كنت فيها بعد ما يتقفل، وفتحه بقى أسرع.",
                 "✔ 0.2.0:  أبرار مبقى بيفتح تطبيقات ولا بيستخدم روت ولا أوامر شل. اتشال منه كل مسار لانشر: مفيش زرار بيفتح تطبيق تانى، ومفيش مبدّل تطبيقات، ومفيش إعدادات لانشر. واتشالت حاجات كانت بتوعد بحاجة ومش بتعملها. الحزمة بقت أخف.",
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.11:  The launcher text colour is four themes only - white (the default), light gold, deep gold and warm silver - and Auto is gone. The pale glass pane is gone too, and the surfaces that are white on purpose keep dark text.",
                 "✔ 0.2.10:  The Living Mihrab keeps its own palette whatever the launcher text colour is (it was taking the purple gradient), its countdown digits are white, and its date line reads «السبت • ٣ رجب ١٤٤٨هـ» like every other screen. The default text colour is gold/white instead of Auto.",
                 "✔ 0.2.9:  The package is 21.6 MB instead of 25.7: the wallpaper set is curated down to 24 pictures at the same quality, nothing recompressed. One date line on every screen, one 40px page title, and one «Options» button in the top bar with «Back» instead of three. The app returns to the screen you were on after it closes, and starts faster.",
                 "✔ 0.2.0:  Abrar no longer opens other apps, uses no root and runs no shell commands. Every launcher path is gone: no key opens another app, no App Switcher, no launcher settings. Two features that promised something and never did it are gone too. The package is lighter.",

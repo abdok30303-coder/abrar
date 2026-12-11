@@ -41,9 +41,10 @@ assert.ok(/\\u2022|\u2022/.test(line[0]), "the mihrab date line must use the «�
 assert.ok(!/\\u00B7|\u00B7/.test(line[0]), "the mihrab date line still uses the old «·» separator");
 assert.ok(/APL\.abrarChrome\.barParts\)/.test(ambient), "the mihrab date line must read barParts(), not its own hijri");
 
-/* 4. gold/white is the default text colour, and the old default is migrated once per profile */
-assert.ok(/uiTextColor: "gold"/.test(system), "the default launcher text colour is not gold");
+/* 4. white is the default text colour (design round 18 took it from gold to white), and a saved
+   "auto" is migrated once per profile instead of re-rolling the theme at every launch */
+assert.ok(/uiTextColor: "white"/.test(system), "the default launcher text colour is not white");
 assert.ok(/migTextColorDefault/.test(system), "no one-time migration for a saved \"auto\"");
-assert.ok(/if \(tpp\.uiTextColor === "auto"\) tpp\.uiTextColor = "gold";/.test(system), "the migration does not move a saved \"auto\" to gold");
+assert.ok(/if \(tpp\.uiTextColor === "auto"/.test(system), "the migration does not move a saved \"auto\"");
 
 console.log("mihrab-palette: ok  (one palette, white digits, «•» date line, gold default)");

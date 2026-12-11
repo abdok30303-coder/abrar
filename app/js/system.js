@@ -150,8 +150,8 @@
         prayerWidgetScale: 75,      // v8.9.89: default 175% (was 0 = 100%). v1.2.105: Home Screen prayer widget, % bigger than its v1.2.104 size: 0 | 25 | 50 | 75 | 100 | 150 | 200
         radioHandoff: true,         // v7.2.0: if the AVPlay radio is cut while another app/HDMI is in front, the background player carries it on
         radioBackground: true,      // v7.0.8: on by default: the AVPlay radio keeps going when another app or an HDMI input is in front (Settings > Accessibility)
-        mushafNightColor: "mauve", // v8.7.79: "default" | "mauve": the Quran text colour in the Mushaf Night look
-        uiTextColor: "gold",     // design round 17 (Muse 11): gold/white is the default look. "auto" (a different gradient at every launch) stays in the list, but it is not what a viewer gets unasked
+        mushafNightColor: "white", // design round 18 (Muse 12): white | goldlight | golddeep | silver - the same four as the text colour
+        uiTextColor: "white",    // design round 18 (Muse 12): white is the default; the themes are white, light gold, deep gold and warm silver, and Auto is gone
         uiFont: "default",          // v7.0.8: "default" | "tahoma" | "naskh" | "kufi" | "serif" | "apl" (css/custom.css, js/safe-mode.js)
         uiAccent: "green",          // v8.9.98 (his 52131433): "green" | "gold" | "blue" launcher accent (css/custom.css vars, js/safe-mode.js)
         radioDuringAlert: true,     // pause the radio while a prayer alert plays, then resume
@@ -264,7 +264,8 @@
         var tpp = p.id === household.current ? pprefs : load("apl.prefs." + p.id, {});
         if (tpp.migTextColorDefault) return;
         tpp.migTextColorDefault = 1;
-        if (tpp.uiTextColor === "auto") tpp.uiTextColor = "gold";
+        if (tpp.uiTextColor === "auto" || tpp.uiTextColor === "gold") tpp.uiTextColor = "white";
+        if (tpp.mushafNightColor === "mauve") tpp.mushafNightColor = "white";
         save("apl.prefs." + p.id, tpp);
     });
 
