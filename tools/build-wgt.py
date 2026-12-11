@@ -51,14 +51,18 @@ def _deflate(raw, name):
 # Dev-only files kept in the repo but not shipped to a TV: the test checklist, the C# source, project and compiled
 # helper of the native source hand-off (v8.9.133: nothing in js/system.js runs it any more, the input request is the
 # original launcher's again), and apl-diag.sh (a dev tool too: ux-extras.js rootDiag() has a built-in fallback).
-EXCLUDE_NAMES = {"TV-TEST.md", "apl-diag.sh", "APLSourceHandoff.dll", "APLSourceHandoff.runtimeconfig.json"}
+EXCLUDE_NAMES = {"TV-TEST.md", "apl-diag.sh", "APLSourceHandoff.dll", "APLSourceHandoff.runtimeconfig.json",
+                 # Abrar is not a launcher: the launcher's own settings tree, its API-key template and four
+                 # raw scripts nothing loads are kept in the repo but never shipped.
+                 "settings-tree.js", "keys.local.js",
+                 "retire-engine.js", "track-poster.js", "track-store.js", "track-viewer.js"}
 EXCLUDE_EXT = {".cs", ".csproj"}
 EXCLUDE_PREFIX = ("js/_p_",)   # local scratch files, never tracked
 
 
 def _skip(rel):
     base = os.path.basename(rel)
-    return (rel in EXCLUDE_NAMES or os.path.splitext(base)[1].lower() in EXCLUDE_EXT
+    return (rel in EXCLUDE_NAMES or base in EXCLUDE_NAMES or os.path.splitext(base)[1].lower() in EXCLUDE_EXT
             or any(rel.startswith(pf) for pf in EXCLUDE_PREFIX))
 
 

@@ -1909,71 +1909,6 @@
         return true;
     }
 
-    function handleRemapKey(code, e) {
-        if (isCapturingKey || remapHold) return false;      // v1.2.92: nothing is launched while a button is being bound
-        var strCode = String(code);
-        if (handleHdmiKey(strCode)) return true;            // v1.2.103: a button bound to an HDMI input
-        var rules = pref("vetroRemapRules") || pref("mockRemapRules") || [];
-        if (!Array.isArray(rules) || rules.length === 0) return false;
-
-        var keyName = (e && e.key) ? String(e.key).toLowerCase() : "";
-        var ottMatch = resolveOttName(strCode, keyName);
-
-        var matchedApp = null;
-        for (var i = 0; i < rules.length; i++) {
-            var r = rules[i];
-            if (!r || r.enabled === false || !r.trigger) continue;
-            var val = String(r.trigger.value || "");
-            var id = String(r.id || "");
-            var rLabel = String(r.label || "").toLowerCase();
-
-            var isHit = (val === strCode || id === "physical_" + strCode);
-            if (!isHit && ottMatch) {
-                if (rLabel.indexOf(ottMatch.toLowerCase()) !== -1) isHit = true;
-            }
-            if (!isHit && keyName) {
-                if (rLabel.indexOf(keyName) !== -1 || id.indexOf(keyName) !== -1) isHit = true;
-            }
-
-            if (isHit) {
-                var act = r.actions && r.actions[0];
-                if (act && act.appId && act.appId !== "none" && act.appId !== "default") {
-                    matchedApp = act.appId;
-                    break;
-                }
-            }
-        }
-
-        if (!matchedApp) return false;
-
-        var now = Date.now();
-        if (now - lastRemapTrigger < 800) return true;
-        lastRemapTrigger = now;
-
-        if (sound && sound.select) sound.select();
-
-        if (matchedApp === "Abrar.Home") {
-            if (global.APL && global.APL.goHome) global.APL.goHome();
-            return true;
-        }
-
-        if (global.APL && typeof global.APL.launchApp === "function") {
-            global.APL.launchApp(matchedApp).catch(function () {
-                tvExec("/usr/bin/app_launcher -s " + matchedApp + " 2>&1").catch(function () {});
-            });
-        } else if (global.APL && typeof global.APL.launchById === "function") {
-            global.APL.launchById(matchedApp);
-        } else if (tz && tz.application && tz.application.launch) {
-            tz.application.launch(matchedApp, function () {}, function () {
-                tvExec("/usr/bin/app_launcher -s " + matchedApp + " 2>&1").catch(function () {});
-            });
-        } else {
-            tvExec("/usr/bin/app_launcher -s " + matchedApp + " 2>&1").catch(function () {});
-        }
-
-        return true;
-    }
-
     function syncRemapTable() {
         var rules = pref("vetroRemapRules") || [];
         if (!Array.isArray(rules) || rules.length === 0) return;
@@ -2389,7 +2324,6 @@
 
     global.APL = global.APL || {};
     global.APL.sound = sound;
-    global.APL.handleRemapKey = handleRemapKey;
     global.APL.sys = {
         PREVIEW: PREVIEW,
         pref: pref, setPref: setPref, onPref: onPref, profiles: profiles, storageFull: function () { return storageFull; },
@@ -2402,7 +2336,6 @@
         vetroAlive: vetroAlive, vetroLink: vetroLink,
         vetroUrl: vetroUrl, vetroPort: function () { return vetroPortNum; },
         noVetro: function () { return noVetro; },
-        handleRemapKey: handleRemapKey,
         registerKeys: registerKeys, armSleepTimer: armSleepTimer, readSleepTimer: readSleepTimer,
         vetroReconnect: vetroReconnect, restartVetroService: restartVetroService, vetroOverview: vetroOverview, rootTest: rootTest,
         vetroGet: vetroGet, vetroPost: vetroPost, exec: tvExec, game: game, runningApps: runningApps,

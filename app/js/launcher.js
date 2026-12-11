@@ -2053,60 +2053,20 @@
        These keys are only seen if Samsung hands them to the app: on many screens the system keeps
        them for its own channel list, and then nothing happens. */
     var CH_UP = 427, CH_DOWN = 428;
-    APL.addHotkey(function (code) {
-        if (code !== CH_UP && code !== CH_DOWN) return false;
-        if (APL.sys.pref("channelKeys") === false) return false;
-        /* v8.9.98 (his 52143170): the Mushaf reader marks ayah bookmarks with the channel keys -
-           it gets them while it is open in the read or bookmarks view, Settings does not open */
-        var _cku = ["quran", "hijrical", "mawareeth", "qada", "drip", "finhealth"];   /* windows that use the Channel keys while open */
-        for (var _cki = 0; _cki < _cku.length; _cki++) {
-            var _ckm = APL[_cku[_cki]];
-            if (_ckm && _ckm.usesChannelKeys && _ckm.usesChannelKeys()) return false;
-        }
-        if (APL.prayerPage && APL.prayerPage.isBlackout && APL.prayerPage.isBlackout()) return false;
-        if (APL.alert && APL.alert.isOpen && APL.alert.isOpen()) return false;       // the box keeps its keys
-        if (APL.settings && APL.settings.isOpen()) return false;
-        if (APL.settings) APL.settings.open();
-        return true;
-    });
+    
 
     /* v1.2.92: Number keys 1-6 select the icons of the first row; the same number again opens the app.
        Only on the Home Screen at rest (no menu, box or page open). Settings > Home Screen > Number Keys. */
-    APL.addHotkey(function (code) {
-        if (code < 49 || code > 54) return false;
-        if (APL.sys.pref("numberKeys") === false) return false;
-        if (mode !== "shelf" || !nav || !apps.length || !homeAtRest()) return false;
-        if (APL.alert && APL.alert.isOpen && APL.alert.isOpen()) return false;
-        if (APL.prayerPage && APL.prayerPage.isBlackout && APL.prayerPage.isBlackout()) return false;
-        var idx = code - 49;
-        if (idx >= Math.min(DOCK_SIZE, apps.length)) return false;
-        if (nav.index === idx) launch(idx); else nav.focus(idx);
-        return true;
-    });
+    
 
     /* Control Center / Samsung Home: Play/Pause or the red key (C on the keyboard in the PC preview). */
     APL.addHotkey(function (code) {
         var K = APL.KEY;
-        if (code === K.MEDIA_PLAY_PAUSE || code === K.RED || (APL.sys.PREVIEW && code === 67)) {
-            var action = APL.sys.pref("pauseKey");
-            if (action === "controlcenter") {
-                if (APL.controlCenter) APL.controlCenter.toggle();
-            } else if (action === "playpause") {
-                return false;
-            }
-            return true;
-        }
-        // Home with the launcher in front: some screens never pass a launch request to the page in
-        // front (The Frame 2025), so the Overlay presses blue for Home and green for the App Switcher
-        // (red, above, for the Control Center).
+        /* Abrar: the Blue key brings you home, inside the app. Nothing here
+           launches another app, opens the App Switcher or the Control Center. */
         if (code === K.BLUE) {
             if (APL.switcher && APL.switcher.isOpen()) APL.switcher.close();
             else APL.goHome();
-            return true;
-        }
-        if (code === K.GREEN) {
-            if (APL.controlCenter && APL.controlCenter.isOpen()) APL.controlCenter.close();
-            if (APL.switcher && !APL.switcher.isOpen()) APL.switcher.open();
             return true;
         }
         return false;

@@ -9805,71 +9805,6 @@ APL.countBlocks = function (ms, cls) {
         return true;
     }
 
-    function handleRemapKey(code, e) {
-        if (isCapturingKey || remapHold) return false;      // v1.2.92: nothing is launched while a button is being bound
-        var strCode = String(code);
-        if (handleHdmiKey(strCode)) return true;            // v1.2.103: a button bound to an HDMI input
-        var rules = pref("vetroRemapRules") || pref("mockRemapRules") || [];
-        if (!Array.isArray(rules) || rules.length === 0) return false;
-
-        var keyName = (e && e.key) ? String(e.key).toLowerCase() : "";
-        var ottMatch = resolveOttName(strCode, keyName);
-
-        var matchedApp = null;
-        for (var i = 0; i < rules.length; i++) {
-            var r = rules[i];
-            if (!r || r.enabled === false || !r.trigger) continue;
-            var val = String(r.trigger.value || "");
-            var id = String(r.id || "");
-            var rLabel = String(r.label || "").toLowerCase();
-
-            var isHit = (val === strCode || id === "physical_" + strCode);
-            if (!isHit && ottMatch) {
-                if (rLabel.indexOf(ottMatch.toLowerCase()) !== -1) isHit = true;
-            }
-            if (!isHit && keyName) {
-                if (rLabel.indexOf(keyName) !== -1 || id.indexOf(keyName) !== -1) isHit = true;
-            }
-
-            if (isHit) {
-                var act = r.actions && r.actions[0];
-                if (act && act.appId && act.appId !== "none" && act.appId !== "default") {
-                    matchedApp = act.appId;
-                    break;
-                }
-            }
-        }
-
-        if (!matchedApp) return false;
-
-        var now = Date.now();
-        if (now - lastRemapTrigger < 800) return true;
-        lastRemapTrigger = now;
-
-        if (sound && sound.select) sound.select();
-
-        if (matchedApp === "Abrar.Home") {
-            if (global.APL && global.APL.goHome) global.APL.goHome();
-            return true;
-        }
-
-        if (global.APL && typeof global.APL.launchApp === "function") {
-            global.APL.launchApp(matchedApp).catch(function () {
-                tvExec("/usr/bin/app_launcher -s " + matchedApp + " 2>&1").catch(function () {});
-            });
-        } else if (global.APL && typeof global.APL.launchById === "function") {
-            global.APL.launchById(matchedApp);
-        } else if (tz && tz.application && tz.application.launch) {
-            tz.application.launch(matchedApp, function () {}, function () {
-                tvExec("/usr/bin/app_launcher -s " + matchedApp + " 2>&1").catch(function () {});
-            });
-        } else {
-            tvExec("/usr/bin/app_launcher -s " + matchedApp + " 2>&1").catch(function () {});
-        }
-
-        return true;
-    }
-
     function syncRemapTable() {
         var rules = pref("vetroRemapRules") || [];
         if (!Array.isArray(rules) || rules.length === 0) return;
@@ -10285,7 +10220,6 @@ APL.countBlocks = function (ms, cls) {
 
     global.APL = global.APL || {};
     global.APL.sound = sound;
-    global.APL.handleRemapKey = handleRemapKey;
     global.APL.sys = {
         PREVIEW: PREVIEW,
         pref: pref, setPref: setPref, onPref: onPref, profiles: profiles, storageFull: function () { return storageFull; },
@@ -10298,7 +10232,6 @@ APL.countBlocks = function (ms, cls) {
         vetroAlive: vetroAlive, vetroLink: vetroLink,
         vetroUrl: vetroUrl, vetroPort: function () { return vetroPortNum; },
         noVetro: function () { return noVetro; },
-        handleRemapKey: handleRemapKey,
         registerKeys: registerKeys, armSleepTimer: armSleepTimer, readSleepTimer: readSleepTimer,
         vetroReconnect: vetroReconnect, restartVetroService: restartVetroService, vetroOverview: vetroOverview, rootTest: rootTest,
         vetroGet: vetroGet, vetroPost: vetroPost, exec: tvExec, game: game, runningApps: runningApps,
@@ -18747,30 +18680,6 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/tasks.js"]=1;
-/* === js/keys.local.js === */
-/* ============================================================
-   keys.example.js — TEMPLATE. APL Launcher Setup creates keys.local.js from
-   your answers. keys.local.js is never uploaded to GitHub (.gitignore):
-   it stays on your PC (copy in %APPDATA%\APL-Launcher) and in the
-   package installed on your screen.
-
-   tmdb     Live Top Shelf: trending films and series per service
-            themoviedb.org › Settings › API › API Key (v3)
-   youtube  Trending videos in TizenTube's Top Shelf (optional)
-            console.cloud.google.com › YouTube Data API v3 › Credentials
-   fanart   Textless HD backgrounds (optional)
-            fanart.tv › your profile › API Key
-   webApps  Websites shown as apps, opened in Samsung Internet
-            e.g. [{ name: "My site", url: "https://example.com/" }]
-   ============================================================ */
-window.APL_KEYS = {
-    tmdb: "",
-    youtube: "",
-    fanart: "",
-    webApps: []
-};
-
-;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/keys.local.js"]=1;
 /* === js/liveshelf.js === */
 /* ============================================================
    liveshelf.js — NEUTRALISED IN THIS CUSTOM BUILD (v1.1.1).
@@ -20747,12 +20656,6 @@ window.APL_KEYS = {
         // Typing in a field (a profile's name): the keys go to the field
         var ae = document.activeElement;
         if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return;
-        // Check remapped physical remote buttons before standard navigation
-        if (global.APL && global.APL.handleRemapKey && global.APL.handleRemapKey(e.keyCode, e)) {
-            e.preventDefault();
-            if (e.stopPropagation) e.stopPropagation();
-            return;
-        }
         // OK keeps its own tracking: the long press. Settings and Prayer
         // have deterministic list/grid handlers; let their physical arrows
         // through even when the TV reports a rapid synthetic key-up/key-down.
@@ -20776,11 +20679,6 @@ window.APL_KEYS = {
     }, false);
 
     global.addEventListener("keyup", function (e) {
-        if (global.APL && global.APL.handleRemapKey && global.APL.handleRemapKey(e.keyCode, e)) {
-            e.preventDefault();
-            if (e.stopPropagation) e.stopPropagation();
-            return;
-        }
         if (e.keyCode === lastKey) releasedAt = e.timeStamp;
         if (e.keyCode !== KEY.ENTER) return;
         seenKeyUp = true;
@@ -26231,14 +26129,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var treeLoading = false;
     function open(sectionLabel) {
         if (!APL.settingsTree) {
-            /* v8.7.98: settings-tree.js is no longer in the eager bundle: load it on first open, then open. */
-            if (treeLoading || !APL.lazyLoad) return;
-            treeLoading = true;
-            APL.lazyLoad("js/settings-tree.js", function (ok) {
-                treeLoading = false;
-                if (ok && APL.settingsTree) open(sectionLabel);
-                else if (APL.toast) { try { APL.toast(APL.t("Could not load settings, try again"), true); } catch (eT) {} }
-            });
+            /* Abrar: settings-tree.js is the launcher's own settings tree and it is not part
+               of this app. Abrar's settings are js/abrar-settings.js. Nothing is loaded here. */
             return;
         }
         if (!root) buildDom();
@@ -30378,60 +30270,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        These keys are only seen if Samsung hands them to the app: on many screens the system keeps
        them for its own channel list, and then nothing happens. */
     var CH_UP = 427, CH_DOWN = 428;
-    APL.addHotkey(function (code) {
-        if (code !== CH_UP && code !== CH_DOWN) return false;
-        if (APL.sys.pref("channelKeys") === false) return false;
-        /* v8.9.98 (his 52143170): the Mushaf reader marks ayah bookmarks with the channel keys -
-           it gets them while it is open in the read or bookmarks view, Settings does not open */
-        var _cku = ["quran", "hijrical", "mawareeth", "qada", "drip", "finhealth"];   /* windows that use the Channel keys while open */
-        for (var _cki = 0; _cki < _cku.length; _cki++) {
-            var _ckm = APL[_cku[_cki]];
-            if (_ckm && _ckm.usesChannelKeys && _ckm.usesChannelKeys()) return false;
-        }
-        if (APL.prayerPage && APL.prayerPage.isBlackout && APL.prayerPage.isBlackout()) return false;
-        if (APL.alert && APL.alert.isOpen && APL.alert.isOpen()) return false;       // the box keeps its keys
-        if (APL.settings && APL.settings.isOpen()) return false;
-        if (APL.settings) APL.settings.open();
-        return true;
-    });
+    
 
     /* v1.2.92: Number keys 1-6 select the icons of the first row; the same number again opens the app.
        Only on the Home Screen at rest (no menu, box or page open). Settings > Home Screen > Number Keys. */
-    APL.addHotkey(function (code) {
-        if (code < 49 || code > 54) return false;
-        if (APL.sys.pref("numberKeys") === false) return false;
-        if (mode !== "shelf" || !nav || !apps.length || !homeAtRest()) return false;
-        if (APL.alert && APL.alert.isOpen && APL.alert.isOpen()) return false;
-        if (APL.prayerPage && APL.prayerPage.isBlackout && APL.prayerPage.isBlackout()) return false;
-        var idx = code - 49;
-        if (idx >= Math.min(DOCK_SIZE, apps.length)) return false;
-        if (nav.index === idx) launch(idx); else nav.focus(idx);
-        return true;
-    });
+    
 
     /* Control Center / Samsung Home: Play/Pause or the red key (C on the keyboard in the PC preview). */
     APL.addHotkey(function (code) {
         var K = APL.KEY;
-        if (code === K.MEDIA_PLAY_PAUSE || code === K.RED || (APL.sys.PREVIEW && code === 67)) {
-            var action = APL.sys.pref("pauseKey");
-            if (action === "controlcenter") {
-                if (APL.controlCenter) APL.controlCenter.toggle();
-            } else if (action === "playpause") {
-                return false;
-            }
-            return true;
-        }
-        // Home with the launcher in front: some screens never pass a launch request to the page in
-        // front (The Frame 2025), so the Overlay presses blue for Home and green for the App Switcher
-        // (red, above, for the Control Center).
+        /* Abrar: the Blue key brings you home, inside the app. Nothing here
+           launches another app, opens the App Switcher or the Control Center. */
         if (code === K.BLUE) {
             if (APL.switcher && APL.switcher.isOpen()) APL.switcher.close();
             else APL.goHome();
-            return true;
-        }
-        if (code === K.GREEN) {
-            if (APL.controlCenter && APL.controlCenter.isOpen()) APL.controlCenter.close();
-            if (APL.switcher && !APL.switcher.isOpen()) APL.switcher.open();
             return true;
         }
         return false;

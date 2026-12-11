@@ -38,7 +38,6 @@ html[dir="rtl"] .ab-screen { direction: rtl; }
 }
 html[dir="rtl"] .ab-screen__inner { direction: rtl; }
 html[dir="ltr"] .ab-screen__inner { transform-origin: top left; }
-}
 /* The old shelf stays in the DOM (the menu button brings it back), but it must not
    show through or keep drawing artwork behind the new screen. */
 body.has-abrar-home #home,

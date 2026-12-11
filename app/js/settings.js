@@ -491,14 +491,8 @@
     var treeLoading = false;
     function open(sectionLabel) {
         if (!APL.settingsTree) {
-            /* v8.7.98: settings-tree.js is no longer in the eager bundle: load it on first open, then open. */
-            if (treeLoading || !APL.lazyLoad) return;
-            treeLoading = true;
-            APL.lazyLoad("js/settings-tree.js", function (ok) {
-                treeLoading = false;
-                if (ok && APL.settingsTree) open(sectionLabel);
-                else if (APL.toast) { try { APL.toast(APL.t("Could not load settings, try again"), true); } catch (eT) {} }
-            });
+            /* Abrar: settings-tree.js is the launcher's own settings tree and it is not part
+               of this app. Abrar's settings are js/abrar-settings.js. Nothing is loaded here. */
             return;
         }
         if (!root) buildDom();

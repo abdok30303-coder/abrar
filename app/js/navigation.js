@@ -413,12 +413,6 @@
         // Typing in a field (a profile's name): the keys go to the field
         var ae = document.activeElement;
         if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return;
-        // Check remapped physical remote buttons before standard navigation
-        if (global.APL && global.APL.handleRemapKey && global.APL.handleRemapKey(e.keyCode, e)) {
-            e.preventDefault();
-            if (e.stopPropagation) e.stopPropagation();
-            return;
-        }
         // OK keeps its own tracking: the long press. Settings and Prayer
         // have deterministic list/grid handlers; let their physical arrows
         // through even when the TV reports a rapid synthetic key-up/key-down.
@@ -442,11 +436,6 @@
     }, false);
 
     global.addEventListener("keyup", function (e) {
-        if (global.APL && global.APL.handleRemapKey && global.APL.handleRemapKey(e.keyCode, e)) {
-            e.preventDefault();
-            if (e.stopPropagation) e.stopPropagation();
-            return;
-        }
         if (e.keyCode === lastKey) releasedAt = e.timeStamp;
         if (e.keyCode !== KEY.ENTER) return;
         seenKeyUp = true;
