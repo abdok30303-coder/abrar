@@ -92,7 +92,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 }
 .ard__volbar i { position: absolute; top: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .78); border-radius: 8px; }
 .ard__volnum {
-    font-size: 44px; font-weight: 700; color: #FFFFFF; flex: none;
+    font-size: 48px; font-weight: 700; color: #FFFFFF; flex: none;
     font-variant-numeric: tabular-nums;
 }
 
