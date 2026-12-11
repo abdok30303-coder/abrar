@@ -49,7 +49,9 @@ assert.ok(READER.indexOf("مقتطف\u060C والباقي في المصدر") !=
    first font (UthmanicHafs) maps U+060C to a dotted-circle glyph */
 var CSS = fs.readFileSync(path.join(__dirname, "..", "app", "css", "custom.css"), "utf8");
 assert.ok(/@font-face \{ font-family: "APL Punct"[^}]*unicode-range: U\+060C/.test(CSS), "the punctuation face (APL Punct) is missing from custom.css");
-assert.ok(/--apl-font-family: "APL Punct", "UthmanicHafs"/.test(CSS), "the app font stack must lead with APL Punct");
+/* v8.9.120: the slot after it used to be UthmanicHafs; that font left the package (it draws the silent
+   letters as filled dots), so only the property this guard owns is pinned: APL Punct leads the stack. */
+assert.ok(/--apl-font-family: "APL Punct", /.test(CSS), "the app font stack must lead with APL Punct");
 assert.ok(/html\.lang-ar body[\s\S]{0,200}"APL Punct", "SamsungOneArabic"/.test(CSS), "the Arabic UI stack must lead with APL Punct too");
 assert.ok(/شرح الحديث/.test(READER), "the panel title must read «شرح الحديث»");
 

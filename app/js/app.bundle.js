@@ -35220,7 +35220,7 @@ window.APL_DEVICES = [
     var opened = false, view = "read", target = -1, returnTo = null, generation = 0;
     var query = "", matches = [], previousQuery = "", resultPage = 0;
     var field = null, resultList = null, resultCount = null, pager = null, readBody = null;
-    var SIZES = [26, 30, 34, 38, 42, 48, 54, 60, 66, 72], LH = [2.0, 2.2, 2.5, 2.8], lastFlip = 0, lastContent = "";   /* v7.0.3: sizes up to 72, 4 line spacings, paper theme */
+    var SIZES = [26, 30, 34, 38, 42, 48, 54, 60, 66, 72], LH = [2.4, 2.6, 2.8, 3.0]   /* v8.9.120: the default was 2.0, below Amiri Quran's own ink height (2.312em), so one line's marks touched the letters below. Measured, not taste: every step is now at or above 2.35 */, lastFlip = 0, lastContent = "";   /* v7.0.3: sizes up to 72, 4 line spacings, paper theme */
     /* v7.1.0: text colour of the page (dark theme / paper theme palettes, same order, 6 each) */
     /* v8.7.22: English text for strings that were written in Arabic only */
     var QEN = {

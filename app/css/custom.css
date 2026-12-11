@@ -1348,7 +1348,7 @@ html[dir="rtl"] .aplpage--glass .occ { padding: 12px 14px 12px 24px; }
 .adhkar-row.is-focused .adhkar__when { color: inherit; opacity: 0.85; }
 .theme-light .adhkar__when { color: #5b5b60; }
 .adhkar__num { unicode-bidi: isolate; }
-.adhkar__quran { font-family: "UthmanicHafs", "APL Hafs", "AmiriQuran", serif; font-size: 1.04em; line-height: 1.9; }
+.adhkar__quran { font-family: "APL Hafs", "AmiriQuran", serif; font-size: 1.04em; line-height: 1.9; }
 .adhkar-row.is-done {
     opacity: 0.68;
 }
@@ -1550,13 +1550,13 @@ body.wall-tint .scrim { background-image: linear-gradient(180deg, var(--wall-tin
 .mq__head { display: flex; align-items: center; justify-content: space-between; padding: 30px 38px 26px; border-bottom: 1px solid var(--mq-stroke); flex: none; }
 .mq__title { margin: 0 0 9px; font-size: 36px; line-height: 1.4; font-weight: 600; }
 .mq__subtitle { font-size: 21px; line-height: 1.6; color: var(--mq-muted); }
-.mq__edition { font-family: "UthmanicHafs","APL Hafs",serif; font-size: 35px; line-height: 1.8; border: 1px solid var(--mq-stroke); border-radius: 22px; padding: 3px 24px; color: var(--mq-green); margin-right: 20px; }
+.mq__edition { font-family: "APL Hafs",serif; font-size: 35px; line-height: 1.7; border: 1px solid var(--mq-stroke); border-radius: 22px; padding: 3px 24px; color: var(--mq-green); margin-right: 20px; }
 .mq__main { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; padding: 24px 30px 12px; }
 .mq__footer { flex: none; padding: 16px 30px 22px; color: var(--mq-muted); font-size: 17px; line-height: 1.7; border-top: 1px solid var(--mq-stroke); }
 .mq__toolbar { display: grid; grid-template-columns: repeat(6, auto) minmax(150px,1fr); grid-column-gap: 8px; margin-bottom: 18px; flex: none; }
 .mq__toolbar .mq__button { text-align: center; padding: 11px 12px; font-size: 20px; white-space: nowrap; }
 .mq__button--green { background: rgba(var(--aplx-acc-rgb),.08); color: var(--mq-green); }
-.mq__paper { flex: 1; min-height: 0; padding: 25px 40px 36px; overflow-y: auto; border-radius: 24px; border: 1px solid var(--mq-stroke); background: rgba(5,15,16,.43); font-family: "UthmanicHafs","APL Hafs",serif; font-size: 42px; font-weight: 400; line-height: 1.9; cursor: default; overscroll-behavior: contain; }
+.mq__paper { flex: 1; min-height: 0; padding: 25px 40px 36px; overflow-y: auto; border-radius: 24px; border: 1px solid var(--mq-stroke); background: rgba(5,15,16,.43); font-family: "APL Hafs",serif; font-size: 42px; font-weight: 400; line-height: 2.2; cursor: default; overscroll-behavior: contain; }
 .mq__paper.is-focused { border-color: rgba(var(--aplx-acc-rgb),.6); box-shadow: inset 0 0 0 1px rgba(var(--aplx-acc-rgb),.18); }
 .mq__surah-title { font-family: "Segoe UI",Tahoma,sans-serif; display: flex; align-items: center; justify-content: space-between; font-size: 28px; line-height: 1.8; background: linear-gradient(90deg,rgba(var(--aplx-acc-rgb),.025),rgba(var(--aplx-acc-rgb),.11)); border: 1px solid rgba(var(--aplx-acc-rgb),.16); border-radius: 15px; color: var(--mq-green); padding: 11px 22px; margin: 12px 0 20px; }
 .mq__surah-note { color: var(--mq-muted); font-size: 28px; margin-right: 20px; }
@@ -1564,8 +1564,7 @@ body.wall-tint .scrim { background-image: linear-gradient(180deg, var(--wall-tin
 .mq__flow { text-align: justify; text-align-last: right; padding-bottom: 22px; }
 .mq__ayah { border-radius: 8px; padding-top: 7px; padding-bottom: 8px; }
 .mq__ayah.is-target { background: rgba(var(--aplx-acc-rgb),.15); box-shadow: 0 2px 0 var(--mq-green); }
-/* UthmanicHafs has no U+FD3E/FD3F, so the ornate ayah brackets stay on Amiri Quran. */
-.mq__ayah-number { font-family: "APL Hafs", serif; color: var(--mq-green); font-size: .7em; white-space: nowrap; }
+.mq__ayah-number { color: var(--mq-green); font-size: .7em; white-space: nowrap; }
 .mq__progress { background: rgba(255,255,255,.07); height: 4px; border-radius: 5px; overflow: hidden; margin: 16px 4px 8px; flex: none; }
 .mq__progress i { display: block; height: 100%; background: var(--mq-green); }
 .mq__reading-stat { color: var(--mq-muted); text-align: center; font-size: 17px; padding-bottom: 6px; }
@@ -1591,7 +1590,7 @@ body.wall-tint .scrim { background-image: linear-gradient(180deg, var(--wall-tin
 .mq__results { flex: 1; min-height: 0; overflow-y: auto; padding: 3px 4px 15px; }
 .mq__result { padding: 17px 23px 13px; margin-bottom: 12px; border-radius: 19px; }
 .mq__result-ref { font-size: 17px; color: var(--mq-green); line-height: 1.7; margin-bottom: 5px; }
-.mq__result-text { font-family: "UthmanicHafs","APL Hafs",serif; font-size: 31px; line-height: 1.9; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mq__result-text { font-family: "APL Hafs",serif; font-size: 31px; line-height: 1.9; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .mq__result.is-focused .mq__result-ref { color: #26491c; }
 .mq__pager { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; flex: none; min-height: 48px; }
 .mq__pager .mq__button { font-size: 19px; padding: 9px 21px; }
@@ -1834,7 +1833,8 @@ body.font-heavy     { --ui-font: "APLBold", "APLArabic", sans-serif; }
 body.font-apl       { --ui-font: "APLArabic", "SamsungOneArabic", sans-serif; }
 body.font-ui.font-ui, body.font-ui.font-ui * { font-family: var(--ui-font); }
 body.font-ui.font-ui .mq__paper, body.font-ui.font-ui .mq__paper *, body.font-ui.font-ui .mq__edition,
-body.font-ui.font-ui .mq__result-text { font-family: "UthmanicHafs", "APL Hafs", serif; }
+body.font-ui.font-ui .mq__paper, body.font-ui.font-ui .mq__paper *, body.font-ui.font-ui .mq__edition,
+body.font-ui.font-ui .mq__result-text { font-family: "APL Hafs", serif; }
 body.font-ui.font-ui .mq__paper .mq__surah-title, body.font-ui.font-ui .mq__paper .mq__surah-title * { font-family: var(--ui-font); }
 
 
@@ -1998,7 +1998,7 @@ body.big-text .mq--read .mq__paper { line-height: inherit; }
 
 /* ===== v7.2.1: full-screen widget option "verse of the day" ===== */
 .statusx--wide .sx-ayah { flex: 1; text-align: center; padding: 14px 26px; }
-.statusx--wide .sx-ayah__t { font-family: "UthmanicHafs", "APL Hafs", serif; font-size: 34px; line-height: 1.9; }
+.statusx--wide .sx-ayah__t { font-family: "APL Hafs", serif; font-size: 34px; line-height: 1.9; }
 .statusx--wide .sx-ayah__s { margin-top: 6px; font-size: 20px; opacity: .75; }
 
 /* ===== v8.5.0: Hekam & Mawaez - Kalem Tayeb ===== */
@@ -2225,7 +2225,7 @@ body.mihrab-active .hekam-w__text {
     text-align: center;
 }
 .mq__tf-verse-text {
-    font-family: "UthmanicHafs", "APL Hafs", serif;
+    font-family: "APL Hafs", serif;
     font-size: 34px;
     line-height: 2;
     color: #ffd700;
@@ -2438,13 +2438,6 @@ body.mihrab-active .hekam-widget {
 /* ============================================================
    v8.7.0: King Fahd Complex Hafs Font & Quran Audio Widget
    ============================================================ */
-@font-face {
-    font-family: "UthmanicHafs";
-    src: url("../fonts/UthmanicHafs.ttf") format("truetype");   /* v8.9.120: the original signed KFGQPC file, shipped byte-for-byte (the EULA forbids modified copies; a woff2 re-container drops the DSIG and rewrites the name table) */
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-}
 @font-face {
     font-family: "QCF_SurahHeader";
     src: url("../fonts/QCF_SurahHeader.woff2") format("woff2");
@@ -3402,7 +3395,7 @@ a:focus {
     /* v8.9.119: "APL Punct" first = the Arabic punctuation (U+060C and friends) always comes from Amiri, which draws it.
        UthmanicHafs maps those marks to a dotted-circle glyph, which is what showed as an empty circle in some lines.
        The unicode-range on the face keeps it to punctuation, so every letter still comes from the font below it. */
-    --apl-font-family: "APL Punct", "UthmanicHafs", "Samsung Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, Tahoma, sans-serif;
+    --apl-font-family: "APL Punct", "Samsung Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, Tahoma, sans-serif;
     --apl-arabic-line-height: 1.68;
     --apl-overscan-margin: 48px;
 }
