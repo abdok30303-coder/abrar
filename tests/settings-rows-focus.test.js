@@ -37,9 +37,9 @@ fs.writeFileSync(index, html);
 var port = 8941;
 var server = cp.spawn("python3", ["-m", "http.server", String(port)], { cwd: dir, stdio: "ignore" });
 function finish(code, msg) {
-    try { server.kill("SIGKILL"); } catch (e) {}
-    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     if (msg) console.log(msg);
+    try { server.kill("SIGKILL"); } catch (e) {}
+    /* the temp copy is left for /tmp: deleting a live browser profile can block the exit */
     process.exit(code);
 }
 setTimeout(function () {
@@ -53,5 +53,5 @@ setTimeout(function () {
     var m = /<title>([^<]*)<\/title>/.exec(dom);
     var title = m ? m[1] : "";
     if (title.indexOf("SET-OK") !== 0) finish(1, "FAIL settings rows: " + (title || "the probe never finished"));
-    console.log("ok   settings rows: " + title);
+    finish(0, "ok   settings rows: " + title);
 }, 1500);
