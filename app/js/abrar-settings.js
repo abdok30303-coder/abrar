@@ -47,28 +47,30 @@
     function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
 
     /* ---------- values ---------- */
+    /* v1.41: Arabic, English and French in one row. The French column is written as the French reader says
+       it («heure de Riyad», «heure de La Mecque»), not as a translation of the English words. */
     var TZ_NAME = {
-        "Asia/Riyadh": ["توقيت السعودية", "Saudi time"],
-        "Africa/Cairo": ["توقيت مصر", "Egypt time"],
-        "Asia/Dubai": ["توقيت الإمارات", "UAE time"],
-        "Asia/Kuwait": ["توقيت الكويت", "Kuwait time"],
-        "Asia/Qatar": ["توقيت قطر", "Qatar time"],
-        "Asia/Amman": ["توقيت الأردن", "Jordan time"],
-        "Asia/Beirut": ["توقيت لبنان", "Lebanon time"],
-        "Asia/Baghdad": ["توقيت العراق", "Iraq time"],
-        "Africa/Casablanca": ["توقيت المغرب", "Morocco time"],
-        "Africa/Tunis": ["توقيت تونس", "Tunisia time"],
-        "Africa/Algiers": ["توقيت الجزائر", "Algeria time"],
-        "Europe/London": ["توقيت لندن", "London time"],
-        "Europe/Paris": ["توقيت باريس", "Paris time"],
-        "Europe/Istanbul": ["توقيت تركيا", "Turkey time"],
-        "America/New_York": ["توقيت نيويورك", "New York time"]
+        "Asia/Riyadh": ["توقيت السعودية", "Saudi time", "heure de Riyad"],
+        "Africa/Cairo": ["توقيت مصر", "Egypt time", "heure du Caire"],
+        "Asia/Dubai": ["توقيت الإمارات", "UAE time", "heure de Duba\u00ef"],
+        "Asia/Kuwait": ["توقيت الكويت", "Kuwait time", "heure du Kowe\u00eft"],
+        "Asia/Qatar": ["توقيت قطر", "Qatar time", "heure du Qatar"],
+        "Asia/Amman": ["توقيت الأردن", "Jordan time", "heure d'Amman"],
+        "Asia/Beirut": ["توقيت لبنان", "Lebanon time", "heure de Beyrouth"],
+        "Asia/Baghdad": ["توقيت العراق", "Iraq time", "heure de Bagdad"],
+        "Africa/Casablanca": ["توقيت المغرب", "Morocco time", "heure de Casablanca"],
+        "Africa/Tunis": ["توقيت تونس", "Tunisia time", "heure de Tunis"],
+        "Africa/Algiers": ["توقيت الجزائر", "Algeria time", "heure d'Alger"],
+        "Europe/London": ["توقيت لندن", "London time", "heure de Londres"],
+        "Europe/Paris": ["توقيت باريس", "Paris time", "heure de Paris"],
+        "Europe/Istanbul": ["توقيت تركيا", "Turkey time", "heure d'Istanbul"],
+        "America/New_York": ["توقيت نيويورك", "New York time", "heure de New York"]
     };
     function tzLabel() {
         var tz = "";
         try { tz = (p() && p().tz && p().tz()) || ""; } catch (e) { tz = ""; }
         var n = TZ_NAME[tz];
-        var base = n ? (APL.lang === "ar" ? n[0] : n[1]) : (tz || L("غير مضبوط", "Not set"));
+        var base = n ? (APL.lang === "ar" ? n[0] : (APL.lang === "fr" ? (n[2] || n[1]) : n[1])) : (tz || L("غير مضبوط", "Not set"));
         var off = tzOffset(tz);
         /* v1.41: «UTC+3» inside an RTL line came out as «3+UTC» — the plus sign jumped to the other side of the
            digit. The offset is wrapped in a left-to-right isolate (U+2066 … U+2069) so it always reads as written. */

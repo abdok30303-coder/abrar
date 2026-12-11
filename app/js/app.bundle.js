@@ -7147,12 +7147,34 @@ APL.countParts = function (ms) {
     var t = Math.max(0, Math.floor((ms || 0) / 1000));
     return [Math.floor(t / 3600), Math.floor((t % 3600) / 60), t % 60];
 };
+/* v1.41: the shape of a counted unit, decided once for every language. Arabic carries the count
+   inside the word for one and two («ساعة», «ساعتان») and takes the plural from three to ten
+   («6 ساعات»); English and French only inflect the plural. Any screen that prints a number with
+   hour, minute or second asks this and cannot come out «6 ساعة». */
+APL.unitLabel = function (n, key) {
+    var v = Math.abs(Math.floor(Number(n) || 0));
+    var U = {
+        h: { ar: ["ساعة", "ساعتان", "ساعات", "ساعة"], en: ["hour", "hours"] },
+        m: { ar: ["دقيقة", "دقيقتان", "دقائق", "دقيقة"], en: ["minute", "minutes"] },
+        s: { ar: ["ثانية", "ثانيتان", "ثوانٍ", "ثانية"], en: ["second", "seconds"] }
+    }[key];
+    if (!U) return { digit: true, text: "" };
+    if (APL.lang === "ar") {
+        var w = (APL.cityClock && APL.cityClock.plural)
+            ? APL.cityClock.plural(v, U.ar[0], U.ar[1], U.ar[2], U.ar[3])
+            : U.ar[3];
+        /* one and two already say the number: «2 ساعتان» is not written Arabic. Zero keeps its
+           digit, because the last block of a countdown can sit on «00 ثانية». */
+        return { digit: v !== 1 && v !== 2, text: w };
+    }
+    return { digit: true, text: v === 1 ? APL.t(U.en[0]) : APL.t(U.en[1]) };
+};
+
 APL.countBlocks = function (ms, cls) {
     var box = document.createElement("div"), i, b, d, u, sep;
-    var units = [APL.t("hour"), APL.t("minute"), APL.t("second")];
-    /* v1.41: French (and English) inflect the unit, so «01 minute · 26 seconde» became «26 secondes».
-       Arabic keeps its single form: the tamyiz rules live in countText, not here. */
-    var unitsP = [APL.t("hours"), APL.t("minutes"), APL.t("seconds")];
+    /* v1.41: the unit comes from unitLabel, which knows Arabic one/two/three-to-ten and the French
+       and English plural. The three keys below are only the row order. */
+    var KEYS = ["h", "m", "s"];
     box.className = "ab-count" + (cls ? " " + cls : "");
     box.setAttribute("dir", APL.lang === "ar" ? "rtl" : "ltr");
     box._b = []; box._d = [];
@@ -7160,7 +7182,7 @@ APL.countBlocks = function (ms, cls) {
         sep = document.createElement("i"); sep.className = "ab-count__sep";
         b = document.createElement("div"); b.className = "ab-count__b";
         d = document.createElement("b"); d.className = "ab-count__d";
-        u = document.createElement("span"); u.className = "ab-count__u"; u.textContent = units[i];
+        u = document.createElement("span"); u.className = "ab-count__u"; u.textContent = APL.unitLabel(0, KEYS[i]).text;
         b.appendChild(d); b.appendChild(u);
         box.appendChild(sep); box.appendChild(b);
         box._b.push(b); box._d.push(d); box._u = box._u || []; box._u.push(u);
@@ -7173,8 +7195,9 @@ APL.countBlocks = function (ms, cls) {
         for (k = 0; k < 3; k++) {
             if (p[k] > 0) lead = false;
             var show = !(lead && k < 2);
-            box._d[k].textContent = (p[k] < 10 ? "0" : "") + p[k];
-            if (box._u && box._u[k]) box._u[k].textContent = (APL.lang === "ar" || p[k] === 1) ? units[k] : unitsP[k];
+            var lab = APL.unitLabel(p[k], KEYS[k]);
+            box._d[k].textContent = lab.digit ? ((p[k] < 10 ? "0" : "") + p[k]) : "";
+            if (box._u && box._u[k]) box._u[k].textContent = lab.text;
             box._b[k].style.display = show ? "" : "none";
             box._sep[k].style.display = (show && !first) ? "" : "none";
             if (show) first = false;
@@ -41359,7 +41382,12 @@ window.APL_DEVICES = [
     function arN(x) { return String(x); }   /* interface digits are Latin (owner) */
     /* «74%»: Latin digits and a Latin percent sign inside an LTR isolate, so the sign stays
        attached to its number and never jumps to the other side of it in the RTL line. */
-    function pctText(v) { return "\u2066" + Math.round(Number(v) || 0) + "%\u2069"; }
+    /* French puts a space before the sign («75 %»); Arabic and English do not. The isolate keeps the pair
+       from flipping in an RTL line. */
+    function pctText(v) {
+        var n = Math.round(Number(v) || 0);
+        return "\u2066" + n + (APL.lang === "fr" ? " %" : "%") + "\u2069";
+    }
     function hm(ms) {
         var t = Math.max(0, Math.floor(ms / 1000));
         return Math.floor(t / 3600) + ":" + pad(Math.floor((t % 3600) / 60));
@@ -41693,28 +41721,30 @@ window.APL_DEVICES = [
     function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
 
     /* ---------- values ---------- */
+    /* v1.41: Arabic, English and French in one row. The French column is written as the French reader says
+       it («heure de Riyad», «heure de La Mecque»), not as a translation of the English words. */
     var TZ_NAME = {
-        "Asia/Riyadh": ["توقيت السعودية", "Saudi time"],
-        "Africa/Cairo": ["توقيت مصر", "Egypt time"],
-        "Asia/Dubai": ["توقيت الإمارات", "UAE time"],
-        "Asia/Kuwait": ["توقيت الكويت", "Kuwait time"],
-        "Asia/Qatar": ["توقيت قطر", "Qatar time"],
-        "Asia/Amman": ["توقيت الأردن", "Jordan time"],
-        "Asia/Beirut": ["توقيت لبنان", "Lebanon time"],
-        "Asia/Baghdad": ["توقيت العراق", "Iraq time"],
-        "Africa/Casablanca": ["توقيت المغرب", "Morocco time"],
-        "Africa/Tunis": ["توقيت تونس", "Tunisia time"],
-        "Africa/Algiers": ["توقيت الجزائر", "Algeria time"],
-        "Europe/London": ["توقيت لندن", "London time"],
-        "Europe/Paris": ["توقيت باريس", "Paris time"],
-        "Europe/Istanbul": ["توقيت تركيا", "Turkey time"],
-        "America/New_York": ["توقيت نيويورك", "New York time"]
+        "Asia/Riyadh": ["توقيت السعودية", "Saudi time", "heure de Riyad"],
+        "Africa/Cairo": ["توقيت مصر", "Egypt time", "heure du Caire"],
+        "Asia/Dubai": ["توقيت الإمارات", "UAE time", "heure de Duba\u00ef"],
+        "Asia/Kuwait": ["توقيت الكويت", "Kuwait time", "heure du Kowe\u00eft"],
+        "Asia/Qatar": ["توقيت قطر", "Qatar time", "heure du Qatar"],
+        "Asia/Amman": ["توقيت الأردن", "Jordan time", "heure d'Amman"],
+        "Asia/Beirut": ["توقيت لبنان", "Lebanon time", "heure de Beyrouth"],
+        "Asia/Baghdad": ["توقيت العراق", "Iraq time", "heure de Bagdad"],
+        "Africa/Casablanca": ["توقيت المغرب", "Morocco time", "heure de Casablanca"],
+        "Africa/Tunis": ["توقيت تونس", "Tunisia time", "heure de Tunis"],
+        "Africa/Algiers": ["توقيت الجزائر", "Algeria time", "heure d'Alger"],
+        "Europe/London": ["توقيت لندن", "London time", "heure de Londres"],
+        "Europe/Paris": ["توقيت باريس", "Paris time", "heure de Paris"],
+        "Europe/Istanbul": ["توقيت تركيا", "Turkey time", "heure d'Istanbul"],
+        "America/New_York": ["توقيت نيويورك", "New York time", "heure de New York"]
     };
     function tzLabel() {
         var tz = "";
         try { tz = (p() && p().tz && p().tz()) || ""; } catch (e) { tz = ""; }
         var n = TZ_NAME[tz];
-        var base = n ? (APL.lang === "ar" ? n[0] : n[1]) : (tz || L("غير مضبوط", "Not set"));
+        var base = n ? (APL.lang === "ar" ? n[0] : (APL.lang === "fr" ? (n[2] || n[1]) : n[1])) : (tz || L("غير مضبوط", "Not set"));
         var off = tzOffset(tz);
         /* v1.41: «UTC+3» inside an RTL line came out as «3+UTC» — the plus sign jumped to the other side of the
            digit. The offset is wrapped in a left-to-right isolate (U+2066 … U+2069) so it always reads as written. */
@@ -42767,7 +42797,8 @@ window.APL_DEVICES = [
            «ساعة · دقيقة» with nothing counted. The count is written here, except in the two cases
            where Arabic carries it inside the word: 1 «ساعة» and 2 «ساعتان». */
         function blk(n, one, two, few, many) {
-            var t = plural(n, one, two, few, many), sp = t.indexOf(" ");
+            /* Arabic takes one/two/few/many; French and English keep the digit and only inflect the word */
+            var t = APL.lang === "ar" ? plural(n, one, two, few, many) : (num(n) + " " + (n === 1 ? one : many)), sp = t.indexOf(" ");
             var ntxt = sp > 0 ? t.slice(0, sp) : (n === 1 || n === 2 ? "" : num(n));
             var word = sp > 0 ? t.slice(sp + 1) : t;
             return '<span class="ard__hm"><span class="ard__hmn">' + ntxt + '</span><span class="ard__hmu">' + word + '</span></span>';

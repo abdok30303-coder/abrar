@@ -231,7 +231,8 @@
            «ساعة · دقيقة» with nothing counted. The count is written here, except in the two cases
            where Arabic carries it inside the word: 1 «ساعة» and 2 «ساعتان». */
         function blk(n, one, two, few, many) {
-            var t = plural(n, one, two, few, many), sp = t.indexOf(" ");
+            /* Arabic takes one/two/few/many; French and English keep the digit and only inflect the word */
+            var t = APL.lang === "ar" ? plural(n, one, two, few, many) : (num(n) + " " + (n === 1 ? one : many)), sp = t.indexOf(" ");
             var ntxt = sp > 0 ? t.slice(0, sp) : (n === 1 || n === 2 ? "" : num(n));
             var word = sp > 0 ? t.slice(sp + 1) : t;
             return '<span class="ard__hm"><span class="ard__hmn">' + ntxt + '</span><span class="ard__hmu">' + word + '</span></span>';

@@ -316,7 +316,12 @@
     function arN(x) { return String(x); }   /* interface digits are Latin (owner) */
     /* «74%»: Latin digits and a Latin percent sign inside an LTR isolate, so the sign stays
        attached to its number and never jumps to the other side of it in the RTL line. */
-    function pctText(v) { return "\u2066" + Math.round(Number(v) || 0) + "%\u2069"; }
+    /* French puts a space before the sign («75 %»); Arabic and English do not. The isolate keeps the pair
+       from flipping in an RTL line. */
+    function pctText(v) {
+        var n = Math.round(Number(v) || 0);
+        return "\u2066" + n + (APL.lang === "fr" ? " %" : "%") + "\u2069";
+    }
     function hm(ms) {
         var t = Math.max(0, Math.floor(ms / 1000));
         return Math.floor(t / 3600) + ":" + pad(Math.floor((t % 3600) / 60));

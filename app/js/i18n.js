@@ -388,12 +388,34 @@ APL.countParts = function (ms) {
     var t = Math.max(0, Math.floor((ms || 0) / 1000));
     return [Math.floor(t / 3600), Math.floor((t % 3600) / 60), t % 60];
 };
+/* v1.41: the shape of a counted unit, decided once for every language. Arabic carries the count
+   inside the word for one and two («ساعة», «ساعتان») and takes the plural from three to ten
+   («6 ساعات»); English and French only inflect the plural. Any screen that prints a number with
+   hour, minute or second asks this and cannot come out «6 ساعة». */
+APL.unitLabel = function (n, key) {
+    var v = Math.abs(Math.floor(Number(n) || 0));
+    var U = {
+        h: { ar: ["ساعة", "ساعتان", "ساعات", "ساعة"], en: ["hour", "hours"] },
+        m: { ar: ["دقيقة", "دقيقتان", "دقائق", "دقيقة"], en: ["minute", "minutes"] },
+        s: { ar: ["ثانية", "ثانيتان", "ثوانٍ", "ثانية"], en: ["second", "seconds"] }
+    }[key];
+    if (!U) return { digit: true, text: "" };
+    if (APL.lang === "ar") {
+        var w = (APL.cityClock && APL.cityClock.plural)
+            ? APL.cityClock.plural(v, U.ar[0], U.ar[1], U.ar[2], U.ar[3])
+            : U.ar[3];
+        /* one and two already say the number: «2 ساعتان» is not written Arabic. Zero keeps its
+           digit, because the last block of a countdown can sit on «00 ثانية». */
+        return { digit: v !== 1 && v !== 2, text: w };
+    }
+    return { digit: true, text: v === 1 ? APL.t(U.en[0]) : APL.t(U.en[1]) };
+};
+
 APL.countBlocks = function (ms, cls) {
     var box = document.createElement("div"), i, b, d, u, sep;
-    var units = [APL.t("hour"), APL.t("minute"), APL.t("second")];
-    /* v1.41: French (and English) inflect the unit, so «01 minute · 26 seconde» became «26 secondes».
-       Arabic keeps its single form: the tamyiz rules live in countText, not here. */
-    var unitsP = [APL.t("hours"), APL.t("minutes"), APL.t("seconds")];
+    /* v1.41: the unit comes from unitLabel, which knows Arabic one/two/three-to-ten and the French
+       and English plural. The three keys below are only the row order. */
+    var KEYS = ["h", "m", "s"];
     box.className = "ab-count" + (cls ? " " + cls : "");
     box.setAttribute("dir", APL.lang === "ar" ? "rtl" : "ltr");
     box._b = []; box._d = [];
@@ -401,7 +423,7 @@ APL.countBlocks = function (ms, cls) {
         sep = document.createElement("i"); sep.className = "ab-count__sep";
         b = document.createElement("div"); b.className = "ab-count__b";
         d = document.createElement("b"); d.className = "ab-count__d";
-        u = document.createElement("span"); u.className = "ab-count__u"; u.textContent = units[i];
+        u = document.createElement("span"); u.className = "ab-count__u"; u.textContent = APL.unitLabel(0, KEYS[i]).text;
         b.appendChild(d); b.appendChild(u);
         box.appendChild(sep); box.appendChild(b);
         box._b.push(b); box._d.push(d); box._u = box._u || []; box._u.push(u);
@@ -414,8 +436,9 @@ APL.countBlocks = function (ms, cls) {
         for (k = 0; k < 3; k++) {
             if (p[k] > 0) lead = false;
             var show = !(lead && k < 2);
-            box._d[k].textContent = (p[k] < 10 ? "0" : "") + p[k];
-            if (box._u && box._u[k]) box._u[k].textContent = (APL.lang === "ar" || p[k] === 1) ? units[k] : unitsP[k];
+            var lab = APL.unitLabel(p[k], KEYS[k]);
+            box._d[k].textContent = lab.digit ? ((p[k] < 10 ? "0" : "") + p[k]) : "";
+            if (box._u && box._u[k]) box._u[k].textContent = lab.text;
             box._b[k].style.display = show ? "" : "none";
             box._sep[k].style.display = (show && !first) ? "" : "none";
             if (show) first = false;
