@@ -558,7 +558,11 @@
             else if (c === K.UP) cycleDhikr(-1);
             else if (c === 405) { E().reset(st.data, st.data.dhikr, today()); persist(); show("count"); }
         } else if (kind === "fadl") {
-            if (c === K.ENTER || c === K.LEFT || c === K.RIGHT) show("count");
+            /* v1.43: ENTER alone goes to the counter. A left or a right press must never change the screen
+               (a wrong press has to be undone with one press): they move between the adhkar like ▲▼ do. */
+            if (c === K.ENTER) show("count");
+            else if (c === K.RIGHT) cycleDhikr(1);
+            else if (c === K.LEFT) cycleDhikr(-1);
             else if (c === K.DOWN && st.txtEl) st.txtEl.scrollTop += 120;
             else if (c === K.UP && st.txtEl) st.txtEl.scrollTop -= 120;
         }
