@@ -211,6 +211,10 @@
     }
     function setCurrent(key) {
         if (!cur) return;
+        /* v1.41: the Mushaf reader opens over the page that attached these bars, and that page keeps calling
+           setBarCurrent() on its own ticks — which cleared the cursor on the visible bar, so no item was lit
+           on the Mushaf screen. Whoever owns the bars, the screen on top decides which item is current. */
+        try { if (document.querySelector(".mq.is-open")) key = "mushaf"; } catch (e) {}
         var items = cur.bar.querySelectorAll(".ah-nav__item");
         for (var i = 0; i < items.length; i++) items[i].classList.toggle("is-current", ITEMS[i] && ITEMS[i].en.toLowerCase() === key);
     }

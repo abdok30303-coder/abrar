@@ -6645,6 +6645,29 @@ window.APL_LANG_FR = {
     "غدًا": "Demain",
     "أمس": "Hier",
     "الصلاة القادمة": "Prochaine prière",
+    /* v1.41: the last nineteen. These reach the screen through the Arabic table (lang-ar.js) rather than a
+       literal APL.t() call, so the old test never asked for them and «Français» showed them in English.
+       The picture-balance values use the French television vocabulary: G/D for left/right, V/R for
+       green/red — the same letters Samsung prints in its own menus. */
+    "Prayer Alarm Status": "\u00c9tat des alarmes de pri\u00e8re",
+    "\u2713 Absolute alarms: available": "\u2713 Alarmes absolues : disponibles",
+    "\u2717 Absolute alarms: not on this TV": "\u2717 Alarmes absolues : non disponibles sur ce t\u00e9l\u00e9viseur",
+    "\u2717 Prayer alerts are switched off in settings": "\u2717 Les alertes de pri\u00e8re sont d\u00e9sactiv\u00e9es dans les r\u00e9glages",
+    "\u2713 Prayer alerts are on": "\u2713 Les alertes de pri\u00e8re sont activ\u00e9es",
+    "No alarm error recorded": "Aucune erreur d'alarme enregistr\u00e9e",
+    "Shows whether this TV accepts the prayer alarms and how many are scheduled.": "Indique si ce t\u00e9l\u00e9viseur accepte les alarmes de pri\u00e8re et combien sont programm\u00e9es.",
+    "\u0627\u0644\u0639\u0631\u0628\u064a\u0629": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+    "OK": "OK",
+    "Me": "Moi",
+    "L{n}": "G{n}",
+    "R{n}": "D{n}",
+    "Chess (two players)": "\u00c9checs (deux joueurs)",
+    "G{n}": "V{n}",
+    "Red{n}": "R{n}",
+    "Up": "Haut",
+    "on": "activ\u00e9",
+    "{n} GB": "{n} Go",
+    "{h} h": "{h} h",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -40898,6 +40921,10 @@ window.APL_DEVICES = [
     }
     function setCurrent(key) {
         if (!cur) return;
+        /* v1.41: the Mushaf reader opens over the page that attached these bars, and that page keeps calling
+           setBarCurrent() on its own ticks — which cleared the cursor on the visible bar, so no item was lit
+           on the Mushaf screen. Whoever owns the bars, the screen on top decides which item is current. */
+        try { if (document.querySelector(".mq.is-open")) key = "mushaf"; } catch (e) {}
         var items = cur.bar.querySelectorAll(".ah-nav__item");
         for (var i = 0; i < items.length; i++) items[i].classList.toggle("is-current", ITEMS[i] && ITEMS[i].en.toLowerCase() === key);
     }

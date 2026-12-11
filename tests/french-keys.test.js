@@ -12,7 +12,7 @@ fs.readdirSync(dir).forEach(function (f) {
 });
 function ph(s) { return (String(s).match(/\{\w+\}/g) || []).sort().join(","); }
 function tags(s) { return (String(s).match(/<[^>]+>/g) || []).join(""); }
-var SRC = fs.readdirSync(dir).filter(function (f) { return /\.js$/.test(f) && f !== "app.bundle.js" && f !== "lang-fr.js"; }).map(function (f) { return fs.readFileSync(path.join(dir, f), "utf8"); }).join("\n").replace(/\\u([0-9a-fA-F]{4})/g, function (m, h) { return String.fromCharCode(parseInt(h, 16)); });
+var SRC = fs.readdirSync(dir).filter(function (f) { return /\.js$/.test(f) && f !== "app.bundle.js" && f !== "lang-fr.js" && f !== "lang-ar.js"; }).map(function (f) { return fs.readFileSync(path.join(dir, f), "utf8"); }).join("\n").replace(/\\u([0-9a-fA-F]{4})/g, function (m, h) { return String.fromCharCode(parseInt(h, 16)); });
 function inSource(k) { return SRC.indexOf(JSON.stringify(k).slice(1, -1)) >= 0; }   /* inline Arabic/English pairs: the English side is the key */
 var problems = [];
 Object.keys(FR).forEach(function (k) {
@@ -25,6 +25,14 @@ Object.keys(FR).forEach(function (k) {
     if (/\u2014/.test(v) !== /\u2014/.test(k.replace(/^[a-z]+\|/, ""))) { /* dashes are a style choice: allowed */ }
 });
 assert.deepStrictEqual(problems, [], problems.slice(0, 5).join(" | "));
+/* v1.41: the hole this test used to have. `keys` only holds strings written as APL.t("…") in the code, so a
+   string that reaches the screen through the Arabic table (lang-ar.js: English -> Arabic) was never checked,
+   and 100 of them had no French at all: choosing «Français» showed «Loading…», «OK», «Up» and more in English.
+   Every key of the Arabic table that the app still uses must have a French entry. Keys that only exist for the
+   launcher's own screens are dead here and are not demanded. */
+var arLive = Object.keys(AR).filter(function (k) { return inSource(k); });
+var arMissing = arLive.filter(function (k) { return !FR.hasOwnProperty(k); });
+assert.deepStrictEqual(arMissing, [], "no French for: " + arMissing.slice(0, 8).join(" | ") + " (" + arMissing.length + ")");
 var todo = Object.keys(keys).filter(function (k) { return !FR.hasOwnProperty(k); });
-console.log("ok   French: " + (Object.keys(keys).length - todo.length) + "/" + Object.keys(keys).length + " literal keys translated, " + Object.keys(FR).length + " entries");
+console.log("ok   French: " + (Object.keys(keys).length - todo.length) + "/" + Object.keys(keys).length + " literal keys translated, " + arLive.length + " Arabic-table keys used, " + Object.keys(FR).length + " entries");
 if (process.env.FR_STRICT || (fs.existsSync(path.join(dir, "..", "..", ".fr-complete")))) assert.deepStrictEqual(todo, [], "untranslated: " + todo.slice(0, 5).join(" | "));
