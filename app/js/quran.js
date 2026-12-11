@@ -703,7 +703,7 @@
             var txt = elAyah ? elAyah.textContent : "";
             openAyahTafsir(v.surah, v.ayah, v.name, txt);
         };
-        readBody.setAttribute("aria-label", Q("نص الصفحة؛ أعلى وأسفل للتنقل بين الآيات، OK لتفسير السعدي، OK مطوّلة لتشغيل أو إيقاف التلاوة، ويسار للصفحة التالية، ويمين للقائمة", "Page text; up and down to move between verses, OK for the tafsir, hold OK to start or stop the recitation, left for the next page, right for the menu"));
+        readBody.setAttribute("aria-label", Q("نص الصفحة؛ أعلى وأسفل للتنقل بين الآيات، OK لتفسير السعدي، OK مطوّلة لتشغيل أو إيقاف التلاوة، ويسار للصفحة التالية، ويمين للسابقة", "Page text; up and down to move between verses, OK for the tafsir, hold OK to start or stop the recitation, left for the next page, right for the page before"));
         var flow = null, last = -1, i, bmSet = bmLoad();
         for (i = from; i < end; i++) {
             var info = meta(i), split = splitOpening(i, info);
@@ -1499,8 +1499,8 @@
             return true;
         }
         if (view === "tafsir" && id === "tafsir-body") {
-            if (code === K.RIGHT) { setSide(true); return true; }
-            if (code === K.LEFT) { if (Date.now() - lastFlip > 350) tfGo(1); return true; }
+            if (code === K.RIGHT) { if (Date.now() - lastFlip > 350) { lastFlip = Date.now(); tfGo(-1); } return true; }
+            if (code === K.LEFT) { if (Date.now() - lastFlip > 350) { lastFlip = Date.now(); tfGo(1); } return true; }
             if (code === K.UP || code === K.DOWN) {
                 var tb = nav.current();
                 var overflow = tb && (tb.scrollHeight > tb.clientHeight + 3);
@@ -1570,7 +1570,10 @@
         if (view === "read" && id === "reading") {
             /* v8.7.60: OK is handled by the Nav (short press = tafsir through onSelect, long press = recitation through onLongPress) */
             if (code === K.LEFT) { changePage(1); return true; }
-            if (code === K.RIGHT) { setSide(true); return true; }
+            /* v1.43 (D34): in Arabic the progress runs leftwards, and a wrong press must be undone with one
+               press. Right was opening the side menu; it turns back a page now. The surah list keeps its
+               own button on the head line. */
+            if (code === K.RIGHT) { changePage(-1); return true; }
             /* v8.7.28: LEFT = next page, UP = previous page. DOWN shows the verse frame (first press) and then moves it to the next verse;
                on the last verse it turns to the next page. The frame hides by itself a moment after the last press. */
             if (code === K.UP) {
