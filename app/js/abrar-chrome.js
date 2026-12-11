@@ -1,10 +1,11 @@
 /* ============================================================
    abrar-chrome.js — the bar every Abrar screen carries.
 
-   Same bar as the Home screen, on every page: «أبرار» with its star on the
-   right, the city, the clock, the Gregorian and Hijri dates in the middle,
-   and «خيارات» + «بحث» on the left at 84x76 with a 24px label. One builder
-   so no screen invents its own.
+   Same bar as the Home screen, on every page: «أبرار» on the right, the city,
+   the Gregorian date, the clock and the Hijri date in the middle, and one
+   «خيارات» on the left (plus «رجوع» when the screen is a level deep). One
+   builder so no screen invents its own, and one date line (barParts) so the
+   same moment never prints two ways.
    ============================================================ */
 (function (global) {
     "use strict";
@@ -14,7 +15,6 @@
     /* v1.41: no star beside the name. Gold means one thing in this app - an indicator - and a gold
        mark on every screen spends that meaning on decoration. The name is enough. */
     var MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>';
-    var SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>';
 
     function el(tag, cls, html) {
         var e = document.createElement(tag);
@@ -70,6 +70,62 @@
         return out;
     }
 
+    /* ===== one line for every top bar (design round 10, Muse) =====
+       The Home Screen and the shared bar were printing the same moment two different ways: Home
+       «مكة المكرمة • ١٢ ديسمبر ٢٠٢٦ • ٢:٠٨ ص • ٣ رجب ١٤٤٨هـ», the other screens «… · السبت · … · ٣ رجب
+       ١٤٤٨ هـ · ١:٠٨ص». Different separator, the weekday in one and not the other, a space inside «هـ»
+       in one, none before «ص» in the other. Home's line is the reference, so it lives here now and both
+       bars read it: city • date • clock • hijri, Arabic-Indic digits, «هـ» attached. */
+    var MON_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+    var MON_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    var MON_FR = ["janvier", "f\u00e9vrier", "mars", "avril", "mai", "juin", "juillet", "ao\u00fbt", "septembre", "octobre", "novembre", "d\u00e9cembre"];
+
+    function barZone() {
+        try { return (APL.cityClock && APL.cityClock.zone) ? APL.cityClock.zone() : undefined; } catch (e) { return undefined; }
+    }
+    function barNum(s) { try { return APL.digits ? APL.digits(String(s)) : String(s); } catch (e) { return String(s); } }
+
+    /* «2:08 م» - the rule the Home clock used, in one place. The city clock module is not always there
+       (and is empty before a city is set), so the bar falls back to the device clock rather than printing
+       an empty box: the bar must never ask a screen for its fields. */
+    function barClock() {
+        var t = "";
+        try { var n = APL.cityClock && APL.cityClock.now ? APL.cityClock.now() : null; t = (n && (n.time || n.t)) || ""; } catch (e) { t = ""; }
+        if (use24()) return barNum(t ? to24(t) : pad(new Date().getHours()) + ":" + pad(new Date().getMinutes()));
+        var m = /^(\d{1,2}):(\d{2})/.exec(t);
+        if (!m) {
+            var d = new Date(), h0 = d.getHours();
+            return barNum((h0 % 12 || 12) + ":" + pad(d.getMinutes())) + " " + (h0 < 12 ? L("ص", "AM") : L("م", "PM"));
+        }
+        var h = +m[1], h12 = h % 12; if (!h12) h12 = 12;
+        return barNum(h12 + ":" + m[2]) + " " + (h < 12 ? L("ص", "AM") : L("م", "PM"));
+    }
+    function barDate() {
+        var day, mon, year;
+        try {
+            var c = APL.cityClock;
+            if (c && c.parts) { var q = c.parts(barZone(), new Date()); day = q.d; mon = q.mo; year = q.y; }
+        } catch (e) {}
+        if (day === undefined) { var d = new Date(); day = d.getDate(); mon = d.getMonth() + 1; year = d.getFullYear(); }
+        if (APL.lang === "ar") {
+            /* v1.41: a hard space, or Arabic-Indic digits swallow the gap and «١٢ديسمبر٢٠٢٦» reads as one word */
+            return barNum(day + "\u00A0" + MON_AR[mon - 1] + "\u00A0" + year);
+        }
+        return day + " " + (APL.lang === "fr" ? MON_FR[mon - 1] : MON_EN[mon - 1]) + " " + year;
+    }
+    function barHijri() {
+        var s = "";
+        try { if (APL.prayer && APL.prayer.hijri) s = APL.prayer.hijri() || ""; } catch (e) { s = ""; }
+        if (!s || APL.lang !== "ar") return s;
+        /* «٣ رجب ١٤٤٨ هـ» -> «٣ رجب ١٤٤٨هـ»: the suffix is normalised once, never doubled */
+        return barNum(String(s).replace(/\s*(هـ|AH)\s*$/i, "").replace(/\s+$/, "")) + "\u0647\u0640";
+    }
+    function barParts() {
+        var city = "";
+        try { city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
+        return { city: city, date: barDate(), clock: barClock(), hijri: barHijri() };
+    }
+
     var BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>';
 
     /* opts.back: a sub-screen hands the bar the way out, and the bar puts «رجوع» first on the left */
@@ -84,11 +140,10 @@
         bar.appendChild(right);
 
         var mid = el("div", "ah-top__center");
-        var p = parts();
+        /* v0.2.1: the shared bar prints the same line as the Home Screen, from barParts() */
+        var p = barParts();
         if (p.city) mid.appendChild(el("span", "ah-top__city", p.city));
-        if (p.city && p.dow) mid.appendChild(el("span", "ah-top__dot", "·"));
-        if (p.dow) mid.appendChild(el("span", "ah-top__date", p.dow));
-        if (p.dow && p.date) mid.appendChild(el("span", "ah-top__dot", "·"));
+        if (p.city && p.date) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
         /* v1.41: the date is three spans, not one string. With Arabic-Indic digits the space between «11»
            and «ديسمبر» collapsed in the bar and the date read as one word; separate boxes with a real gap
            cannot collapse, and the order stays right-to-left inside the flex row. */
@@ -99,8 +154,7 @@
             });
             mid.appendChild(dwrap);
         }
-        if (p.date) mid.appendChild(el("span", "ah-top__dot", "·"));
-        if (p.hijri) { mid.appendChild(el("span", "ah-top__date", p.hijri)); mid.appendChild(el("span", "ah-top__dot", "·")); }
+        if (p.date) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
         /* The clock is number then period, and in RTL that pair flips on its own: the weak number is laid
            LTR and the Arabic «م» jumps to its right, so the bar read «م 12:14». Two spans in an RTL flex box
            put the digits on the right and the period on their left, the way it reads, on every TV. */
@@ -111,6 +165,8 @@
         clk.appendChild(el("span", "ah-top__clocknum", (APL.digits ? APL.digits(cp.num) : cp.num)));
         if (cp.period) clk.appendChild(el("span", "ah-top__clockperiod", cp.period));
         mid.appendChild(clk);
+        if (p.clock && p.hijri) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
+        if (p.hijri) mid.appendChild(el("span", "ah-top__date", p.hijri));
         bar.appendChild(mid);
 
         var left = el("div", "ah-top__side");
@@ -149,7 +205,7 @@
         return true;
     }
     APL.openTasbih = openTasbih;
-    APL.abrarChrome = { topBar: topBar, clockParts: clockParts, openTasbih: openTasbih };
+    APL.abrarChrome = { topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts };
 })(window);
 
 /* ============================================================

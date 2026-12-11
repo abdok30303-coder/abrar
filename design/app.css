@@ -55,7 +55,7 @@ body{font-family:'IBM Plex Sans Arabic',sans-serif;color:#fff;direction:rtl}
 
 .content{position:absolute;left:80px;top:180px;width:1760px;height:720px}
 .phead{height:76px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-.ptitle{font-size:48px;font-weight:700;line-height:1.1}
+.ptitle{font-size:40px;font-weight:700;line-height:1.15}
 .psub{font-size:32px;font-weight:500;color:#FFFFFF;margin-top:6px}
 
 /* focus: ring only for large surfaces, ring + scale for small targets */

@@ -479,6 +479,10 @@
         root.setAttribute("role", "main");
         inner = el("div", "ab-screen__inner abset__inner");
 
+        /* design round 10: the page had no top bar and its title sat at y=56, inside the Home bar's band,
+           so the screen read as «no title at all». It carries the shared bar like every other page, with
+           one «خيارات» and «رجوع», and its title starts where the other list screens do. */
+        if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar({ back: function () { close(); } }));
         var head = el("div", "abset__head");
         head.appendChild(el("h1", "abset__title", L("الإعدادات", "Settings")));
         head.appendChild(el("span", "abset__chip", L("محفوظ تلقائيًا", "Saved automatically")));

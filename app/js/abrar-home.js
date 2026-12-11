@@ -126,41 +126,37 @@
         var h12 = h % 12; if (!h12) h12 = 12;
         return arN(h12) + ":" + arN(m[2]) + " " + suffix(h);
     }
+    /* v0.2.1 (design round 10, Muse): one line for every top bar. The Home Screen and the shared bar
+       printed the same moment two different ways, so the formatting moved to abrar-chrome.js and both
+       read it; these three keep their names because the rest of this file calls them. */
+    function barParts() {
+        try { if (APL.abrarChrome && APL.abrarChrome.barParts) return APL.abrarChrome.barParts(); } catch (e) {}
+        return null;
+    }
     function clockText() {
+        var p = barParts();
+        if (p) return p.clock;
         var c = cc(), t = "";
         if (c && c.hhmm) { try { t = c.hhmm(zone(), new global.Date()); } catch (e) { t = ""; } }
         if (!t) { var d = new global.Date(); t = pad(d.getHours()) + ":" + pad(d.getMinutes()); }
         return hhmm(t);
     }
-    var MON_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
-    var MON_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-    var MON_FR = ["janvier", "f\u00e9vrier", "mars", "avril", "mai", "juin", "juillet", "ao\u00fbt", "septembre", "octobre", "novembre", "d\u00e9cembre"];
+    /* design round 10 (Muse): the month names, the hijri suffix and the clock moved into
+       abrar-chrome.js, where every top bar reads them. One line, one function - the Home Screen used to
+       print a different one from the Mushaf. These three keep their names because the rest of this file
+       calls them; the fallback below only runs if the shared bar was never loaded. */
     function dateText() {
-        var c = cc(), day, mon, year;
-        if (c && c.parts) {
-            try {
-                var q = c.parts(zone(), new global.Date());
-                day = q.d; mon = q.mo; year = q.y;
-            } catch (e) {}
-        }
-        if (day === undefined) {
-            var d = new global.Date();
-            day = d.getDate(); mon = d.getMonth() + 1; year = d.getFullYear();
-        }
-        /* v1.41: non-breaking spaces in Arabic. With Arabic-Indic digits the plain space between «١١»
-           and «ديسمبر» collapsed in the header and the date read as one word; a hard space cannot. */
-        var sp = APL.lang === "ar" ? "\u00A0" : " ";
-        var t = APL.lang === "ar"
-            ? day + sp + MON_AR[mon - 1] + sp + year
-            : day + " " + (APL.lang === "fr" ? MON_FR[mon - 1] : MON_EN[mon - 1]) + " " + year;
-        return APL.lang === "ar" ? arNum(t) : t;   /* review P1: Arabic-Indic digits, like the mock */
+        var bp = barParts();
+        if (bp) return bp.date;
+        var d = new global.Date();
+        return d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear();
     }
     function hijriText() {
+        var bp = barParts();
+        if (bp) return bp.hijri;
         var s = "";
         try { if (p() && p().hijri) s = p().hijri() || ""; } catch (e) { s = ""; }
-        if (!s || APL.lang !== "ar") return s;
-        /* «1 رجب 1448 هـ» -> «١ رجب ١٤٤٨هـ»: the suffix is normalised once, never doubled */
-        return arNum(String(s).replace(/\s*(هـ|AH)\s*$/i, "").replace(/\s+$/, "")) + "\u0647\u0640";
+        return s;
     }
     /* «مضى 75% من الوقت» / «Elapsed 75% of the time» / «75 % du temps écoulé»: French puts the share first
        and needs the thin space before the sign, so the line is built per language instead of glued from two

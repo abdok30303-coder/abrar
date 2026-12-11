@@ -153,7 +153,7 @@ html[dir="rtl"] .statusx { right: auto; left: 40px; flex-direction: column; }
 .aplpage.is-open { opacity: 1; pointer-events: auto; visibility: visible; }
 .aplpage__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 40px; }
 .aplpage__titlewrap { display: flex; flex-direction: column; gap: 10px; }
-.aplpage__title { font-size: 46px; font-weight: 700; line-height: 1.1; }
+.aplpage__title { font-size: 40px; font-weight: 700; line-height: 1.15; }
 .aplpage__sub { font-size: 20px; font-weight: 500; color: var(--aplx-ink-2); max-width: 1080px; line-height: 1.45; }
 .aplpage__body {
     flex: 1;
@@ -781,7 +781,7 @@ body.night .bg.is-slide > img { animation: none; }
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
-.aplpage--glass .aplpage__title { font-size: 52px; letter-spacing: -0.5px; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.25); }
+.aplpage--glass .aplpage__title { font-size: 40px; letter-spacing: -0.5px; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.25); }
 .aplpage--glass .aplpage__sub { color: rgba(255, 255, 255, 0.72); }
 .aplpage--glass .aplpage__hint { color: rgba(255, 255, 255, 0.58); }
 .aplpage--glass .praynext__label,
@@ -1926,7 +1926,7 @@ body.big-text .mq--read .mq__paper { line-height: inherit; }
 /* ===== v8.6.3: Prayer page spacious, full-screen spread layout: 100% scroll-free ===== */
 .aplpage--glass { padding: 28px 50px 20px; }
 .aplpage--glass .aplpage__head { gap: 18px; margin-bottom: 2px; }
-.aplpage--glass .aplpage__title { font-size: 44px; line-height: 1.1; font-weight: 700; }
+.aplpage--glass .aplpage__title { font-size: 40px; line-height: 1.15; font-weight: 700; }
 .aplpage--glass .aplpage__sub { font-size: 18px; line-height: 1.35; opacity: 0.82; }
 .aplpage--glass .aplpage__body {
     margin-top: 10px;
@@ -2311,7 +2311,7 @@ body.mihrab-active .hekam-w__text {
    only left / right / top (Chromium 76 on Tizen 6.5 knows no inset-inline). ===== */
 .aplpage--glass { padding: 30px 56px 20px; }
 .aplpage--glass .aplpage__head { margin-bottom: 0; }
-.aplpage--glass .aplpage__title { font-size: 46px; font-weight: 800; letter-spacing: 0.2px; }
+.aplpage--glass .aplpage__title { font-size: 40px; font-weight: 700; letter-spacing: 0.2px; }
 .aplpage--glass .aplpage__sub { font-size: 19px; line-height: 1.5; opacity: 0.74; white-space: pre-line; margin-top: 4px; }
 .aplpage--glass .aplpage__body { margin-top: 12px; gap: 14px; padding: 4px 28px 10px; }
 
