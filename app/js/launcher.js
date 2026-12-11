@@ -1139,7 +1139,7 @@
 
     function homeAtRest() {
         function open(o, f) { try { return !!(o && o[f] && o[f]()); } catch (e) { return false; } }
-        return !(editing || open(APL.abrarSettings, "isOpen") || open(APL.controlCenter, "isOpen") || open(APL.search, "isOpen") ||
+        return !(editing || open(APL.abrarSettings, "isOpen") || open(APL.controlCenter, "isOpen") ||
             open(APL.sources, "isOpen") || open(APL.profilesUI, "isOpen") || open(APL.prayerPage, "isOpen") || open(APL.quranAudio, "isOpen") ||
             open(APL.tasksPage, "isOpen") || open(APL.backup, "isOpen") || open(APL.contextMenu, "isOpen") ||
             open(APL.screensaver, "isActive"));
@@ -1979,7 +1979,6 @@
         if (APL.controlCenter && APL.controlCenter.isOpen()) APL.controlCenter.close();
         if (action === "settings") APL.abrarSettings.open();
         else if (action === "connexions") APL.abrarSettings.open();
-        else if (action === "alexa") APL.services.alexaMic();
         else if (action.indexOf("open:") === 0) openById(action.substr(5));   // "Alexa, turn on…"
     }
     function openById(id) {

@@ -29,10 +29,40 @@ function copyTree(from, to) {
 });
 fs.copyFileSync(path.join(ROOT, "tools", "preview", "stub.js"), path.join(dir, "stub.js"));
 fs.copyFileSync(path.join(ROOT, "tests", "bootprobe.js"), path.join(dir, "bootprobe.js"));
+
+/* every APL.<name> the source mentions, minus the ones the source itself defines */
+var buildSrc = fs.readFileSync(path.join(ROOT, "app", "js", "build.js"), "utf8");
+var inBuild = {};
+(buildSrc.match(/"js\/([^"]+)\.js"/g) || []).forEach(function (q) { inBuild[q.slice(4, -1)] = 1; });
+var refs = {}, defined = {}, definedIn = {};
+fs.readdirSync(path.join(ROOT, "app", "js")).forEach(function (f) {
+    if (!/\.js$/.test(f) || f === "app.bundle.js") return;
+    var src = fs.readFileSync(path.join(ROOT, "app", "js", f), "utf8"), m;
+    var re = /APL\.([A-Za-z_$][\w$]*)/g;
+    while ((m = re.exec(src))) refs[m[1]] = 1;
+    var re2 = /APL\.([A-Za-z_$][\w$]*)\s*=/g;
+    while ((m = re2.exec(src))) { defined[m[1]] = 1; (definedIn[m[1]] = definedIn[m[1]] || []).push(f); }
+});
+/* A name the source never defines anywhere is a bug (that is how registerKeys left APL.sys undefined).
+   A name defined only in a file that loads on demand (drip.js, qada.js, retire.js…) is not there at boot
+   by design, so it is not a failure. */
+/* Names that are referenced but defined nowhere: screens and hooks that left with the launcher
+   (hadithPage, calculators, the tracker, the drip/retire engines) and optional hooks the app asks for
+   only if they are there (onAnyKey, onLightMode, lazyLoadTimeoutMs). Each one is a dead reference to be
+   cleaned up or a hook that is optional by design; the list only shrinks, and a new name fails the test. */
+var KNOWN_OPTIONAL = { hadithPage: 1, calculators: 1, dripEngine: 1, dripFetch: 1, trackStore: 1,
+                       trackViewer: 1, retireEngine: 1, onAnyKey: 1, onLightMode: 1, hotkeys: 1,
+                       lazyLoadTimeoutMs: 1, settings: 1 };
+var names = Object.keys(refs).filter(function (k) {
+    if (k === "t" || k === "tx" || KNOWN_OPTIONAL[k]) return false;
+    if (!defined[k]) return true;
+    return definedIn[k].some(function (f) { return inBuild[f]; });
+});
+fs.writeFileSync(path.join(dir, "apirefs.js"), "window.__API_REFS = " + JSON.stringify(names) + ";\n");
 var index = path.join(dir, "index.html");
 var html = fs.readFileSync(index, "utf8");
 html = html.replace('<script src="js/build.js"></script>',
-    '<script src="stub.js"></script>\n    <script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(String(e.message||e.error));});</script>\n    <script src="js/build.js"></script>\n    <script src="bootprobe.js"></script>');
+    '<script src="stub.js"></script>\n    <script src="apirefs.js"></script>\n    <script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(String(e.message||e.error));});</script>\n    <script src="js/build.js"></script>\n    <script src="bootprobe.js"></script>');
 fs.writeFileSync(index, html);
 
 var port = 8931;

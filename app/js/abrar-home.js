@@ -88,7 +88,7 @@
         { key: "tasbih", ar: "السبحة", en: "Tasbih", icon: "beads", run: function () { openTasbih(); } },
         { key: "radio", ar: "الراديو", en: "Radio", icon: "radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
         { key: "calc", ar: "الحسابات", en: "Calculators", icon: "calc", run: function () { if (APL.abrarCalc) APL.abrarCalc.open(); else openCalculators(); } },
-        { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); else if (APL.settings) APL.settings.open(); } }
+        { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); else if (APL.settings) APL.abrarSettings.open(); } }
     ];
 
     function openHadith() {
@@ -230,12 +230,7 @@
         menu.setAttribute("aria-label", L("القائمة", "Menu"));
         menu.addEventListener("click", function () { close(); });
         reg(menu, function () { close(); });
-        var search = el("div", "ah-ico", SVG.search + '<span class="ah-ico__t">' + L("بحث", "Search") + "</span>");
-        search.setAttribute("role", "button");
-        search.setAttribute("aria-label", L("بحث", "Search"));
-        search.addEventListener("click", function () { searchAction(); });
-        reg(search, searchAction);
-        left.appendChild(menu); left.appendChild(search);
+        left.appendChild(menu);
 
         var center = el("div", "ah-top__center");
         refs.city = el("span", "ah-top__city", cityName());

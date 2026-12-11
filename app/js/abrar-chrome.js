@@ -122,7 +122,6 @@
         opt.setAttribute("role", "button");
         opt.addEventListener("click", function () { try { if (APL.contextMenu) APL.contextMenu.open(opt, []); } catch (e) {} });
         left.appendChild(opt);
-        left.appendChild(sea);
         bar.appendChild(left);
         return bar;
     }

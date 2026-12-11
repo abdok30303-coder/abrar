@@ -25694,7 +25694,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function homeAtRest() {
         function open(o, f) { try { return !!(o && o[f] && o[f]()); } catch (e) { return false; } }
-        return !(editing || open(APL.abrarSettings, "isOpen") || open(APL.controlCenter, "isOpen") || open(APL.search, "isOpen") ||
+        return !(editing || open(APL.abrarSettings, "isOpen") || open(APL.controlCenter, "isOpen") ||
             open(APL.sources, "isOpen") || open(APL.profilesUI, "isOpen") || open(APL.prayerPage, "isOpen") || open(APL.quranAudio, "isOpen") ||
             open(APL.tasksPage, "isOpen") || open(APL.backup, "isOpen") || open(APL.contextMenu, "isOpen") ||
             open(APL.screensaver, "isActive"));
@@ -26534,7 +26534,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (APL.controlCenter && APL.controlCenter.isOpen()) APL.controlCenter.close();
         if (action === "settings") APL.abrarSettings.open();
         else if (action === "connexions") APL.abrarSettings.open();
-        else if (action === "alexa") APL.services.alexaMic();
         else if (action.indexOf("open:") === 0) openById(action.substr(5));   // "Alexa, turn on…"
     }
     function openById(id) {
@@ -35031,7 +35030,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         opt.setAttribute("role", "button");
         opt.addEventListener("click", function () { try { if (APL.contextMenu) APL.contextMenu.open(opt, []); } catch (e) {} });
         left.appendChild(opt);
-        left.appendChild(sea);
         bar.appendChild(left);
         return bar;
     }
@@ -35244,7 +35242,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { key: "tasbih", ar: "السبحة", en: "Tasbih", icon: "beads", run: function () { openTasbih(); } },
         { key: "radio", ar: "الراديو", en: "Radio", icon: "radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
         { key: "calc", ar: "الحسابات", en: "Calculators", icon: "calc", run: function () { if (APL.abrarCalc) APL.abrarCalc.open(); else openCalculators(); } },
-        { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); else if (APL.settings) APL.settings.open(); } }
+        { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); else if (APL.settings) APL.abrarSettings.open(); } }
     ];
 
     function openHadith() {
@@ -35386,12 +35384,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         menu.setAttribute("aria-label", L("القائمة", "Menu"));
         menu.addEventListener("click", function () { close(); });
         reg(menu, function () { close(); });
-        var search = el("div", "ah-ico", SVG.search + '<span class="ah-ico__t">' + L("بحث", "Search") + "</span>");
-        search.setAttribute("role", "button");
-        search.setAttribute("aria-label", L("بحث", "Search"));
-        search.addEventListener("click", function () { searchAction(); });
-        reg(search, searchAction);
-        left.appendChild(menu); left.appendChild(search);
+        left.appendChild(menu);
 
         var center = el("div", "ah-top__center");
         refs.city = el("span", "ah-top__city", cityName());
