@@ -19,3 +19,12 @@ note into a real code change, test it, and keep going without stopping.
 nothing is deleted, so the count is `tail -n +2 ledger.tsv | wc -l`.
 
 The work happens on branch `ai-rounds/loop`. `main` is never touched.
+
+## Where the rounds came from
+
+Rounds 1-7 and 12-14 were the loop's own agenda. **Rounds 8-10 came from the owner's
+priorities, not from the AI's**: he asked for anything seen in Chrome to be checked against
+the TV's own Chromium 76 (round 10), and pointed the loop at package size, first open of each
+screen, and stability (rounds 8-9). Round 11 and 13 are owner decisions relayed through main.
+The `ai` column names who did the review, so the ledger reads as a record of who said what;
+this note is the record of who chose the subject.
