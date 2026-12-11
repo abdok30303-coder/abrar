@@ -140,7 +140,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-t__st.is-wait { font-size: 28px; font-weight: 600; color: #FFFFFF; }
 .ah-t__n { font-size: 32px; font-weight: 600; line-height: 1.1; color: #FFFFFF; }
 .ah-t__v { display: flex; align-items: baseline; gap: 8px; color: #FFFFFF; font-variant-numeric: tabular-nums; }
-.ah-t__d { font-size: 44px; font-weight: 700; line-height: 1.1; }
+.ah-t__d { font-size: 48px; font-weight: 700; line-height: 1.1; }
 .ah-t__s { font-size: 28px; font-weight: 600; line-height: 1.1; color: #FFFFFF; }
 .ah-t.is-passed .ah-t__n, .ah-t.is-passed .ah-t__v { color: #FFFFFF; }
 .ah-t.is-now { background: rgba(212, 175, 55, .08); border: 1.5px solid transparent; }
