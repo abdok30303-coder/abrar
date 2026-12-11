@@ -51,9 +51,28 @@
     var lang = (choice === "en" || TABLES[choice]) ? choice : screenLanguage();
     var table = TABLES[lang] || {};
 
+    /* v1.41: a key written in capitals («OF 3» in the tasbih counter) missed its translation and
+       came out English inside a French screen. After an exact miss the table is asked again with the
+       key in lower case, indexed once per table. */
+    var ciFor = null, ciIdx = null;
+    function ciLookup(key) {
+        if (ciFor !== table) {
+            ciFor = table; ciIdx = {};
+            for (var k in table) if (Object.prototype.hasOwnProperty.call(table, k)) {
+                var lk = k.toLowerCase();
+                if (!Object.prototype.hasOwnProperty.call(ciIdx, lk)) ciIdx[lk] = table[k];
+            }
+        }
+        var l = key.toLowerCase();
+        return Object.prototype.hasOwnProperty.call(ciIdx, l) ? ciIdx[l] : null;
+    }
     function t(text, vars) {
-        var key = String(text);
-        var s = Object.prototype.hasOwnProperty.call(table, key) ? table[key] : key.replace(/^[a-z]+\|/, "");
+        var key = String(text), s;
+        if (Object.prototype.hasOwnProperty.call(table, key)) s = table[key];
+        else {
+            s = ciLookup(key);
+            if (s === null) s = key.replace(/^[a-z]+\|/, "");
+        }
         if (vars) {
             s = String(s).replace(/\{(\w+)\}/g, function (m, k) {
                 return Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m;

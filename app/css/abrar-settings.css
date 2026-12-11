@@ -42,6 +42,9 @@ html[dir="rtl"] .abset__inner { direction: rtl; }
 .abset__secn { font-size: 28px; font-weight: 600; color: #FFFFFF; }
 .abset__chev { width: 30px; height: 30px; color: #C7CDD8; display: flex; }
 .abset__chev svg { width: 30px; height: 30px; }
+/* v1.41: the chevron points forward. In Arabic forward is left, so the drawing is used as it is;
+   in English and French it is mirrored to point right. One rule, every settings row. */
+html[dir="ltr"] .abset__chev svg { transform: scaleX(-1); }
 /* the section that is open is a state: white surface, white edge. It turns gold only while
    the cursor is on it, so one element never shows two golds and the cursor stays unique. */
 .abset__sec.is-sel {

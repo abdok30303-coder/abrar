@@ -254,7 +254,11 @@
     function pref(k) {
         if (k === "profileName") return currentProfile().name;
         var src = PROFILE_KEYS[k] ? pprefs : prefs;
-        return (k in src) ? src[k] : DEFAULTS[k];
+        if (k in src) return src[k];
+        /* v1.41: French reads the clock in 24 hours («12:14», not «12:14 PM»). A choice the user
+           made still wins, because it is stored and read above. */
+        if (k === "clockFormat" && APL.lang === "fr") return "24";
+        return DEFAULTS[k];
     }
     function setPref(k, v) {
         if (k === "profileName") { currentProfile().name = v; save("apl.profiles", household); }

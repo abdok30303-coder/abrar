@@ -6638,6 +6638,40 @@ window.APL_LANG_FR = {
     "Not synced yet": "Pas encore synchronisé",
     "Not started": "Pas commencée",
     "In progress": "En cours",
+    "✓ on": "✓ activé",
+    "✓ off": "✓ désactivé",
+    "✓ set": "✓ réglé",
+    "Zakat on money, gold and livestock": "Zakât sur l'argent, l'or et le bétail",
+    "Shares of an estate between heirs": "Partage d'une succession entre héritiers",
+    "Expiation for an oath or a broken fast": "Expiation d'un serment ou d'un jeûne rompu",
+    "Count and make up missed prayers": "Compter et rattraper les prières manquées",
+    "Kids stories": "Histoires pour enfants",
+    "Quran recitations": "Récitations du Coran",
+    "Quran translations": "Traductions du sens du Coran",
+    "Tafsir": "Tafsir",
+    "Adhkar": "Adhkar",
+    "Prophet's biography": "Biographie du Prophète",
+    "Ruqyah": "Roqya",
+    "Fatwas": "Fatwas",
+    "Other stations": "Autres stations",
+    "Sincerity and intention": "Sincérité et intention",
+    "Repentance and seeking forgiveness": "Repentir et demande de pardon",
+    "Patience, Piety, Reliance on Allah, Steadfastness and Truthfulness": "Patience, piété, confiance en Allah, constance et véracité",
+    "Watchfulness, fear and hope": "Vigilance, crainte et espérance",
+    "Asceticism, scrupulousness, shortened hopes and remembering death": "Ascèse, scrupule, espérances écourtées et souvenir de la mort",
+    "Hastening to good and striving against oneself": "Empressement vers le bien et effort sur soi-même",
+    "Knowledge, following the Sunnah and the prohibition of innovation": "Savoir, suivre la Sunna et interdiction de l'innovation",
+    "Sincere counsel, enjoining what is right and cooperating in righteousness": "Conseil sincère, ordonner le bien et coopérer à la piété",
+    "The rights of Muslims, fulfilling needs and reconciling": "Droits des musulmans, satisfaire les besoins et réconcilier",
+    "The family: the spouses, the children and maintenance": "La famille : les époux, les enfants et la charge d'entretien",
+    "Kindness to parents, upholding kinship and the neighbour's right": "Bonté envers les parents, liens de parenté et droit du voisin",
+    "Generosity, spending, preferring others and the blame of stinginess": "Générosité, dépense, préférence d'autrui et blâme de l'avarice",
+    "Noble character with people: humility, forbearance, pardon and bearing harm": "Beau caractère avec les gens : humilité, indulgence, pardon et patience face au mal",
+    "Everyday manners: the Book of Manners, and the manners of food, clothing and sleep": "Convenances du quotidien : le Livre des convenances, et les convenances du repas, du vêtement et du sommeil",
+    "Greeting, seeking permission, visiting the sick and funerals": "Salutation, demande de permission, visite du malade et funérailles",
+    "The manners of travel, Hajj, spiritual retreat and striving in the way of Allah": "Convenances du voyage, du Hajj, de la retraite spirituelle et de l'effort dans la voie d'Allah",
+    "Virtues, remembrances, supplication, blessings upon the Prophet and praising Allah": "Vertus, invocations, demande, bénédictions sur le Prophète et louange d'Allah",
+    "Matters that are forbidden": "Choses interdites",
     "of": "sur",
     "tasks": "tâches",
     "of today's tasks": "des tâches du jour",
@@ -6810,9 +6844,28 @@ window.APL_LANG_FR = {
     var lang = (choice === "en" || TABLES[choice]) ? choice : screenLanguage();
     var table = TABLES[lang] || {};
 
+    /* v1.41: a key written in capitals («OF 3» in the tasbih counter) missed its translation and
+       came out English inside a French screen. After an exact miss the table is asked again with the
+       key in lower case, indexed once per table. */
+    var ciFor = null, ciIdx = null;
+    function ciLookup(key) {
+        if (ciFor !== table) {
+            ciFor = table; ciIdx = {};
+            for (var k in table) if (Object.prototype.hasOwnProperty.call(table, k)) {
+                var lk = k.toLowerCase();
+                if (!Object.prototype.hasOwnProperty.call(ciIdx, lk)) ciIdx[lk] = table[k];
+            }
+        }
+        var l = key.toLowerCase();
+        return Object.prototype.hasOwnProperty.call(ciIdx, l) ? ciIdx[l] : null;
+    }
     function t(text, vars) {
-        var key = String(text);
-        var s = Object.prototype.hasOwnProperty.call(table, key) ? table[key] : key.replace(/^[a-z]+\|/, "");
+        var key = String(text), s;
+        if (Object.prototype.hasOwnProperty.call(table, key)) s = table[key];
+        else {
+            s = ciLookup(key);
+            if (s === null) s = key.replace(/^[a-z]+\|/, "");
+        }
         if (vars) {
             s = String(s).replace(/\{(\w+)\}/g, function (m, k) {
                 return Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m;
@@ -8781,7 +8834,11 @@ window.APL_CATALOG = [
     function pref(k) {
         if (k === "profileName") return currentProfile().name;
         var src = PROFILE_KEYS[k] ? pprefs : prefs;
-        return (k in src) ? src[k] : DEFAULTS[k];
+        if (k in src) return src[k];
+        /* v1.41: French reads the clock in 24 hours («12:14», not «12:14 PM»). A choice the user
+           made still wins, because it is stored and read above. */
+        if (k === "clockFormat" && APL.lang === "fr") return "24";
+        return DEFAULTS[k];
     }
     function setPref(k, v) {
         if (k === "profileName") { currentProfile().name = v; save("apl.profiles", household); }
