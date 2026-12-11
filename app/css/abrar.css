@@ -74,12 +74,12 @@ body, button, input, select, textarea { font-weight: 500; }
 /* ---------- background: one gradient, two glows, nothing else ---------- */
 body::before {
     content: "";
-    position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -2; pointer-events: none;
     background: linear-gradient(180deg, var(--ab-bg-top) 0%, var(--ab-bg) 45%, var(--ab-bg-deep) 100%);
 }
 body::after {
     content: "";
-    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none;
     background:
         radial-gradient(circle 900px at 88% 6%, rgba(212, 175, 55, .14) 0%, rgba(212, 175, 55, 0) 65%),
         radial-gradient(circle 1100px at 8% 96%, rgba(38, 90, 140, .18) 0%, rgba(38, 90, 140, 0) 70%);
@@ -95,7 +95,7 @@ body::after {
     overflow: hidden;
 }
 .ab-card::before {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
+    content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
     background: linear-gradient(160deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .02) 38%, rgba(255, 255, 255, 0) 62%);
 }
 .ab-card--inner { background: var(--ab-glass-2); border: 1.5px solid var(--ab-edge-2); border-radius: var(--ab-r-2); box-shadow: var(--ab-shadow-2); }

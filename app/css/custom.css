@@ -962,7 +962,8 @@ body.night .bg.is-slide > img { animation: none; }
 .statusx .pw--home .pw__name { font-size: 18px; margin-top: 6px; }
 .statusx .pw--home .pw__time { font-size: 15px; }
 .statusx__row--haspw { display: block; }
-.statusx__row:has(.pw) { display: block; }
+/* v0.2.1: the selector-with-a-parent-lookahead copy of this rule is gone - Chromium 76 on the TV
+   cannot run it, and the row already carries .statusx__row--haspw from js/home-status.js above. */
 .theme-light .statusx .pw { color: #1d1d1f; }
 .theme-light .statusx .pw__since, .theme-light .statusx .pw__name { color: #1d1d1f; }
 .theme-light .statusx .pw__left, .theme-light .statusx .pw__time { color: #3a3a3c; }
@@ -976,7 +977,7 @@ body.night .bg.is-slide > img { animation: none; }
    floating over the wallpaper, so the names/times keep their contrast on bright images. */
 .aplpage--glass .pw-wrap { position: relative; }
 .aplpage--glass .pw-wrap::before {
-    content: ""; position: absolute; inset: -14px -18px; border-radius: 24px;
+    content: ""; position: absolute; top: -14px; right: -18px; bottom: -14px; left: -18px; border-radius: 24px;
     background: rgba(0, 0, 0, 0.35); pointer-events: none; z-index: 0;
 }
 .aplpage--glass .pw-wrap > * { position: relative; z-index: 1; }
