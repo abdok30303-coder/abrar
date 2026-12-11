@@ -214,7 +214,7 @@
     }
     function rowsFont() {
         return [
-            { label: L("حجم خط الواجهة", "Interface text size"), value: function () { return fontPct() + "%"; }, action: L("تغيير", "Change"), run: fontNext }
+            { label: L("حجم خط الواجهة", "Interface text size"), value: function () { return APL.pct ? APL.pct(fontPct()) : fontPct() + "%"; }, action: L("تغيير", "Change"), run: fontNext }
         ];
     }
     function rowsSound() {
@@ -224,7 +224,7 @@
                 value: function () { return pref("prayerAlerts") !== false ? L("مفعّل", "On") : L("مطفأ", "Off"); },
                 sw: { on: function () { return pref("prayerAlerts") !== false; }, set: function (v) { setPref("prayerAlerts", v); } }
             },
-            { label: L("مستوى صوت التنبيه", "Alert volume"), value: function () { return volPct() + "%"; }, action: L("تغيير", "Change"), run: volNext },
+            { label: L("مستوى صوت التنبيه", "Alert volume"), value: function () { return APL.pct ? APL.pct(volPct()) : volPct() + "%"; }, action: L("تغيير", "Change"), run: volNext },
             {
                 label: L("أصوات التنقل", "Navigation sounds"),
                 value: function () { return pref("uiSounds") !== false ? L("مفعّل", "On") : L("مطفأ", "Off"); },

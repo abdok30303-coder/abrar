@@ -6665,6 +6665,14 @@ window.APL_LANG_FR = {
         var s = digits(x) + "\u00b0";
         return lang === "ar" ? "\u2066" + s + "\u2069" : s;
     };
+    /* D30: the same rule for a percentage, in one place for the whole app. In an Arabic line the percent
+       sign is neutral, so it jumped to the LEFT of the number and «٪٠» was read where Arabic writes «٠٪».
+       The number and its sign are laid out left-to-right inside an isolate: the sign stays on the right,
+       in the interface's own digits. French keeps its space, English keeps «0%». */
+    APL.pct = function (x) {
+        var s = digits(x) + (lang === "ar" ? "\u066a" : (lang === "fr" ? " %" : "%"));
+        return lang === "ar" ? "\u2066" + s + "\u2069" : s;
+    };
 
     /* v8.7.24: English for the few panels, toasts and cards that were written in Arabic only.
        APL.enx(text) returns the English text when English is selected (exact words, then known phrases, longest first);
@@ -31928,10 +31936,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         v = Math.max(0, Math.min(10, v)) / 10;
         sys.setPref("quran_vol", v);
         applyVol(audioEl); paintVolBtns();
-        if (APL.toast) APL.toast((APL.lang === "ar" ? "صوت التلاوة: " : TX("Recitation volume: ")) + Math.round(v * 100) + "%", true);
+        if (APL.toast) APL.toast((APL.lang === "ar" ? "صوت التلاوة: " : TX("Recitation volume: ")) + (APL.pct ? APL.pct(Math.round(v * 100)) : Math.round(v * 100) + "%"), true);
     }
     function paintVolBtns() {
-        var t = Math.round(curVol() * 100) + "%";
+        var t = APL.pct ? APL.pct(Math.round(curVol() * 100)) : Math.round(curVol() * 100) + "%";
         if (btnVolDn) { var a = btnVolDn.querySelector(".qa-vol-p"); if (a) a.textContent = t; }
         if (btnVolUp) { var b = btnVolUp.querySelector(".qa-vol-p"); if (b) b.textContent = t; }
     }
@@ -35086,6 +35094,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var n = Math.round(Number(v) || 0);
         /* the digits are born in the chosen set: writing Latin and letting the numerals pass convert
            them leaves one frame of Latin digits in an Arabic line */
+        if (APL.pct) return APL.pct(n);      /* D30: one helper for every percentage in the app */
         if (APL.digits) n = APL.digits(String(n));
         return "\u2066" + n + (APL.lang === "fr" ? " %" : "%") + "\u2069";
     }
@@ -35601,7 +35610,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function rowsFont() {
         return [
-            { label: L("حجم خط الواجهة", "Interface text size"), value: function () { return fontPct() + "%"; }, action: L("تغيير", "Change"), run: fontNext }
+            { label: L("حجم خط الواجهة", "Interface text size"), value: function () { return APL.pct ? APL.pct(fontPct()) : fontPct() + "%"; }, action: L("تغيير", "Change"), run: fontNext }
         ];
     }
     function rowsSound() {
@@ -35611,7 +35620,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 value: function () { return pref("prayerAlerts") !== false ? L("مفعّل", "On") : L("مطفأ", "Off"); },
                 sw: { on: function () { return pref("prayerAlerts") !== false; }, set: function (v) { setPref("prayerAlerts", v); } }
             },
-            { label: L("مستوى صوت التنبيه", "Alert volume"), value: function () { return volPct() + "%"; }, action: L("تغيير", "Change"), run: volNext },
+            { label: L("مستوى صوت التنبيه", "Alert volume"), value: function () { return APL.pct ? APL.pct(volPct()) : volPct() + "%"; }, action: L("تغيير", "Change"), run: volNext },
             {
                 label: L("أصوات التنقل", "Navigation sounds"),
                 value: function () { return pref("uiSounds") !== false ? L("مفعّل", "On") : L("مطفأ", "Off"); },
@@ -36010,7 +36019,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         card.appendChild(el("div", "abk__lab", L("قرأت اليوم", "Read today")));
         var line = el("div", "abk__line");
         line.appendChild(el("span", "abk__big", num(done) + " " + L("من", "of") + " " + num(plan) + " " + L("صفحة", "pages")));
-        line.appendChild(el("span", "abk__pct", num(pct) + "%"));
+        line.appendChild(el("span", "abk__pct", APL.pct ? APL.pct(pct) : num(pct) + "%"));
         card.appendChild(line);
         card.appendChild(bar(pct));
 
@@ -36495,7 +36504,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function paintVol() {
         if (!inner) return;
         var v = vol(), n = inner.querySelector(".ard__volnum"), f = inner.querySelector(".ard__volbar i");
-        if (n) n.textContent = num(v) + (APL.lang === "fr" ? " %" : "%");
+        if (n) n.textContent = APL.pct ? APL.pct(v) : num(v) + (APL.lang === "fr" ? " %" : "%");
         if (f) f.style.width = v + "%";
     }
 
@@ -36603,7 +36612,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         fill.style.width = vol() + "%";
         bar.appendChild(fill);
         row.appendChild(bar);
-        row.appendChild(el("span", "ard__volnum", num(vol()) + (APL.lang === "fr" ? " %" : "%")));
+        row.appendChild(el("span", "ard__volnum", APL.pct ? APL.pct(vol()) : num(vol()) + (APL.lang === "fr" ? " %" : "%")));
         row.setAttribute("data-vol", "1");
         reg(row, function () {}, { vol: true });
         c.appendChild(row);

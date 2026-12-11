@@ -121,7 +121,7 @@
         card.appendChild(el("div", "abk__lab", L("قرأت اليوم", "Read today")));
         var line = el("div", "abk__line");
         line.appendChild(el("span", "abk__big", num(done) + " " + L("من", "of") + " " + num(plan) + " " + L("صفحة", "pages")));
-        line.appendChild(el("span", "abk__pct", num(pct) + "%"));
+        line.appendChild(el("span", "abk__pct", APL.pct ? APL.pct(pct) : num(pct) + "%"));
         card.appendChild(line);
         card.appendChild(bar(pct));
 

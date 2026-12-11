@@ -154,7 +154,7 @@
     function paintVol() {
         if (!inner) return;
         var v = vol(), n = inner.querySelector(".ard__volnum"), f = inner.querySelector(".ard__volbar i");
-        if (n) n.textContent = num(v) + (APL.lang === "fr" ? " %" : "%");
+        if (n) n.textContent = APL.pct ? APL.pct(v) : num(v) + (APL.lang === "fr" ? " %" : "%");
         if (f) f.style.width = v + "%";
     }
 
@@ -262,7 +262,7 @@
         fill.style.width = vol() + "%";
         bar.appendChild(fill);
         row.appendChild(bar);
-        row.appendChild(el("span", "ard__volnum", num(vol()) + (APL.lang === "fr" ? " %" : "%")));
+        row.appendChild(el("span", "ard__volnum", APL.pct ? APL.pct(vol()) : num(vol()) + (APL.lang === "fr" ? " %" : "%")));
         row.setAttribute("data-vol", "1");
         reg(row, function () {}, { vol: true });
         c.appendChild(row);

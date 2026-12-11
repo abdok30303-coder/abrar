@@ -318,6 +318,7 @@
         var n = Math.round(Number(v) || 0);
         /* the digits are born in the chosen set: writing Latin and letting the numerals pass convert
            them leaves one frame of Latin digits in an Arabic line */
+        if (APL.pct) return APL.pct(n);      /* D30: one helper for every percentage in the app */
         if (APL.digits) n = APL.digits(String(n));
         return "\u2066" + n + (APL.lang === "fr" ? " %" : "%") + "\u2069";
     }

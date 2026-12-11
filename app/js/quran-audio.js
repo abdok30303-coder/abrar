@@ -476,10 +476,10 @@
         v = Math.max(0, Math.min(10, v)) / 10;
         sys.setPref("quran_vol", v);
         applyVol(audioEl); paintVolBtns();
-        if (APL.toast) APL.toast((APL.lang === "ar" ? "صوت التلاوة: " : TX("Recitation volume: ")) + Math.round(v * 100) + "%", true);
+        if (APL.toast) APL.toast((APL.lang === "ar" ? "صوت التلاوة: " : TX("Recitation volume: ")) + (APL.pct ? APL.pct(Math.round(v * 100)) : Math.round(v * 100) + "%"), true);
     }
     function paintVolBtns() {
-        var t = Math.round(curVol() * 100) + "%";
+        var t = APL.pct ? APL.pct(Math.round(curVol() * 100)) : Math.round(curVol() * 100) + "%";
         if (btnVolDn) { var a = btnVolDn.querySelector(".qa-vol-p"); if (a) a.textContent = t; }
         if (btnVolUp) { var b = btnVolUp.querySelector(".qa-vol-p"); if (b) b.textContent = t; }
     }

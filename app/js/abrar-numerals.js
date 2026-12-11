@@ -27,8 +27,15 @@
     function arabic() {
         try { return APL.lang === "ar" && APL.sys && APL.sys.pref("digitStyle") === "arabic"; } catch (e) { return false; }
     }
+    var LRI = "\u2066", PDI = "\u2069";
+    /* A percentage is a number and its sign. The sign is neutral, so in an RTL line it jumped to the left of
+       the digits: «٪٠» where Arabic writes «٠٪». The pair is laid out left-to-right inside an isolate, which
+       keeps the sign on the right of the number wherever the line goes - no letter swapping, just bidi. */
     function convert(s) {
         return String(s)
+            .replace(/([0-9]+(?:[.,][0-9]+)?)\s*%/g, function (m, n) {
+                return LRI + n.replace(/[0-9]/g, function (d) { return AR.charAt(+d); }) + "\u066a" + PDI;
+            })
             .replace(/[0-9]/g, function (d) { return AR.charAt(+d); })
             .replace(/%/g, "\u066a");
     }
@@ -37,19 +44,23 @@
         if (!p || !p.closest) return true;
         try { return !!p.closest(SKIP); } catch (e) { return true; }
     }
+    function convertNode(t) {
+        if (!t || !t.nodeValue || !/[0-9]|%/.test(t.nodeValue)) return;
+        if (skipped(t)) return;
+        t.nodeValue = convert(t.nodeValue);
+    }
     function walk(root) {
         if (!root || !arabic()) return;
+        /* the value the app ticks into a cell arrives as a bare text node (textContent = "6:39"), and a
+           tree walk from a text node finds nothing: that is how the top-bar clock stayed in Latin digits
+           while every date beside it was Arabic. A text node is converted on its own. */
+        if (root.nodeType === 3) { convertNode(root); return; }
         var list = [], n;
         try {
             var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
             while ((n = w.nextNode())) list.push(n);
         } catch (e) { return; }
-        for (var i = 0; i < list.length; i++) {
-            var t = list[i];
-            if (!t.nodeValue || !/[0-9]|%/.test(t.nodeValue)) continue;
-            if (skipped(t)) continue;
-            t.nodeValue = convert(t.nodeValue);
-        }
+        for (var i = 0; i < list.length; i++) convertNode(list[i]);
     }
 
     /* the widest digit of the active set, in em, measured in the interface's own font */

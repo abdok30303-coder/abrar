@@ -103,6 +103,14 @@
         var s = digits(x) + "\u00b0";
         return lang === "ar" ? "\u2066" + s + "\u2069" : s;
     };
+    /* D30: the same rule for a percentage, in one place for the whole app. In an Arabic line the percent
+       sign is neutral, so it jumped to the LEFT of the number and «٪٠» was read where Arabic writes «٠٪».
+       The number and its sign are laid out left-to-right inside an isolate: the sign stays on the right,
+       in the interface's own digits. French keeps its space, English keeps «0%». */
+    APL.pct = function (x) {
+        var s = digits(x) + (lang === "ar" ? "\u066a" : (lang === "fr" ? " %" : "%"));
+        return lang === "ar" ? "\u2066" + s + "\u2069" : s;
+    };
 
     /* v8.7.24: English for the few panels, toasts and cards that were written in Arabic only.
        APL.enx(text) returns the English text when English is selected (exact words, then known phrases, longest first);
