@@ -2,12 +2,12 @@
 <widget xmlns="http://www.w3.org/ns/widgets"
         xmlns:tizen="http://tizen.org/ns/widgets"
         id="http://abrar.app/Abrar"
-        version="0.2.2"
+        version="0.2.3"
         viewmodes="maximized">
 
     <tizen:application id="com.abrar.salah.Abrar"
                        package="com.abrar.salah"
-                       version="0.2.2"
+                       version="0.2.3"
                        required_version="6.5"/>
 
     <tizen:profile name="tv"/>
@@ -28,7 +28,7 @@
     <tizen:privilege name="http://tizen.org/privilege/filesystem.read"/>
     <tizen:privilege name="http://tizen.org/privilege/filesystem.write"/>
     <!-- the privacy policy opens in the TV's own browser (Samsung asks that it opens from inside the app) -->
-    <tizen:privilege name="http://tizen.org/privilege/applaunch"/>
+    <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
 
     <!-- the privacy policy page: opened in the TV's browser, and named in the app so the allow-list test sees it -->
     <access origin="https://abdok30303-coder.github.io" subdomains="true"/>
