@@ -22,7 +22,7 @@
         if (html !== undefined) e.innerHTML = html;
         return e;
     }
-    function L(ar, en) { return APL.lang === "ar" ? ar : en; }
+    function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function pad(n) { return (n < 10 ? "0" : "") + n; }
     function parts() {
         var cc = APL.cityClock, out = { clock: "", date: "", hijri: "", city: "", dow: "" };
@@ -156,7 +156,7 @@
         { ar: "الحسابات", icon: "calc", en: "Calculators", go: function () { if (APL.calculators && APL.calculators.open) APL.calculators.open(); } },
         { ar: "الإعدادات", icon: "settings", en: "Settings", go: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
     ];
-    var L = function (ar, en) { return APL.lang === "ar" ? ar : en; };
+    var L = function (ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); };
     function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
 
     var cur = null;

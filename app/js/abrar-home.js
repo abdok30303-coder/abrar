@@ -61,7 +61,7 @@
     /* owner v1.17: the date and the Hijri date read Latin digits like the clock */
     function arNum(s) { return String(s); }
     function p() { return APL.prayer; }
-    function L(ar, en) { return APL.lang === "ar" ? ar : en; }
+    function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
 
     var SVG = {
         home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.2 12 4l9 7.2"/><path d="M6 10.4V20h12v-9.6"/></svg>',

@@ -29,7 +29,7 @@
         if (html !== undefined) e.innerHTML = html;
         return e;
     }
-    function L(ar, en) { return APL.lang === "ar" ? ar : en; }
+    function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function num(n) { return String(n); }
     function plural(n, one, two, few, many) {
         var c = APL.cityClock;

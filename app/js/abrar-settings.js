@@ -38,7 +38,8 @@
         if (html !== undefined) e.innerHTML = html;
         return e;
     }
-    function L(ar, en) { return APL.lang === "ar" ? ar : en; }
+    /* v1.41: French lives in lang-fr.js keyed by the English side; without this the screen showed English. */
+    function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function pref(k) { try { return sys.pref(k); } catch (e) { return undefined; } }
     function setPref(k, v) { try { sys.setPref(k, v); } catch (e) {} }
     function num(n) { return String(n); }

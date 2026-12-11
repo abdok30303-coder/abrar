@@ -34,7 +34,7 @@
         if (html !== undefined) e.innerHTML = html;
         return e;
     }
-    function L(ar, en) { return APL.lang === "ar" ? ar : en; }
+    function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
 
     var CARDS = [

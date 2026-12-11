@@ -6668,6 +6668,75 @@ window.APL_LANG_FR = {
     "on": "activ\u00e9",
     "{n} GB": "{n} Go",
     "{h} h": "{h} h",
+    /* v1.41: the new Abrar screens (Home, Settings, Calculators, Radio, Khatma, the two bars) write their pairs
+       inline with L(ar, en), which used to return the English side untouched — «Français» showed English there.
+       They go through the translator now, and these are the pairs it needed. Fragments keep their leading or
+       trailing space on purpose: they are concatenated with a number or a name. */
+    "Site update: ": "Mise \u00e0 jour du site : ",
+    "Site update: not yet": "Mise \u00e0 jour du site : pas encore",
+    "today ": "aujourd'hui ",
+    "Change": "Changer",
+    "Set location automatically": "D\u00e9finir la position automatiquement",
+    "Calculation method": "M\u00e9thode de calcul",
+    "Asr school": "\u00c9cole du Asr",
+    "High-latitude rule": "R\u00e8gle des hautes latitudes",
+    "Interface language": "Langue de l'interface",
+    "Interface text size": "Taille du texte",
+    "Alert volume": "Volume des alertes",
+    "Navigation sounds": "Sons de navigation",
+    "Do not disturb": "Ne pas d\u00e9ranger",
+    "24-hour clock": "Horloge sur 24 h",
+    "Reduce motion": "R\u00e9duire les animations",
+    "Night dimming": "Veilleuse nocturne",
+    "Abrar \u00b7 version ": "Abrar \u00b7 version ",
+    "Saved automatically": "Enregistr\u00e9 automatiquement",
+    "Options": "Options",
+    "Adhan ": "Adhan ",
+    "Times calculated on this TV": "Horaires calcul\u00e9s sur ce t\u00e9l\u00e9viseur",
+    "Elapsed ": "\u00c9coul\u00e9 ",
+    " of the time": " du temps",
+    "From ": "De ",
+    " to ": " \u00e0 ",
+    "Passed": "\u00c9coul\u00e9",
+    "Upcoming": "\u00c0 venir",
+    "of ": "sur ",
+    "Continue where you left off": "Reprendre o\u00f9 vous en \u00e9tiez",
+    "Calculators": "Calculatrices",
+    "A calculation, not a religious ruling": "Un calcul, pas une d\u00e9cision religieuse",
+    "No saved calculations": "Aucun calcul enregistr\u00e9",
+    "Original radio \u00b7 Cairo": "Radio originale \u00b7 Le Caire",
+    "The radio needs the internet": "La radio a besoin d'Internet",
+    "Starting\u2026": "D\u00e9marrage\u2026",
+    "Not playing": "Lecture arr\u00eat\u00e9e",
+    "Episode ": "\u00c9pisode ",
+    "Previous": "Pr\u00e9c\u00e9dent",
+    "Stop": "Arr\u00eater",
+    "Play": "Lire",
+    "two hours": "deux heures",
+    "hours": "heures",
+    "two minutes": "deux minutes",
+    "minutes": "minutes",
+    "Quran listening - today ": "\u00c9coute du Coran - aujourd'hui ",
+    "Favourites": "Favoris",
+    "stations": "stations",
+    "letter ": "lettre ",
+    "No favourites yet - hold OK on a station to add it": "Aucun favori - maintenez OK sur une station pour l'ajouter",
+    "No stations in this category": "Aucune station dans cette cat\u00e9gorie",
+    "page": "page",
+    "pages": "pages",
+    "two days": "deux jours",
+    "Previous khatmas": "Khatmas pr\u00e9c\u00e9dentes",
+    "khatma": "khatma",
+    "two": "deux",
+    "khatmas": "khatmas",
+    "None yet": "Aucune pour l'instant",
+    "Longest streak": "Plus longue s\u00e9rie",
+    "Now: ": "Maintenant : ",
+    "Daily reminder": "Rappel quotidien",
+    "After Maghrib": "Apr\u00e8s le Maghrib",
+    "Today's share": "Part du jour",
+    "Read today": "Lu aujourd'hui",
+    "Expected completion": "Fin pr\u00e9vue",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -40736,7 +40805,7 @@ window.APL_DEVICES = [
         if (html !== undefined) e.innerHTML = html;
         return e;
     }
-    function L(ar, en) { return APL.lang === "ar" ? ar : en; }
+    function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function pad(n) { return (n < 10 ? "0" : "") + n; }
     function parts() {
         var cc = APL.cityClock, out = { clock: "", date: "", hijri: "", city: "", dow: "" };
@@ -40870,7 +40939,7 @@ window.APL_DEVICES = [
         { ar: "الحسابات", icon: "calc", en: "Calculators", go: function () { if (APL.calculators && APL.calculators.open) APL.calculators.open(); } },
         { ar: "الإعدادات", icon: "settings", en: "Settings", go: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
     ];
-    var L = function (ar, en) { return APL.lang === "ar" ? ar : en; };
+    var L = function (ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); };
     function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
 
     var cur = null;
@@ -41014,7 +41083,7 @@ window.APL_DEVICES = [
     /* owner v1.17: the date and the Hijri date read Latin digits like the clock */
     function arNum(s) { return String(s); }
     function p() { return APL.prayer; }
-    function L(ar, en) { return APL.lang === "ar" ? ar : en; }
+    function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
 
     var SVG = {
         home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.2 12 4l9 7.2"/><path d="M6 10.4V20h12v-9.6"/></svg>',
@@ -41587,7 +41656,8 @@ window.APL_DEVICES = [
         if (html !== undefined) e.innerHTML = html;
         return e;
     }
-    function L(ar, en) { return APL.lang === "ar" ? ar : en; }
+    /* v1.41: French lives in lang-fr.js keyed by the English side; without this the screen showed English. */
+    function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function pref(k) { try { return sys.pref(k); } catch (e) { return undefined; } }
     function setPref(k, v) { try { sys.setPref(k, v); } catch (e) {} }
     function num(n) { return String(n); }
@@ -42018,7 +42088,7 @@ window.APL_DEVICES = [
         if (html !== undefined) e.innerHTML = html;
         return e;
     }
-    function L(ar, en) { return APL.lang === "ar" ? ar : en; }
+    function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function num(n) { return String(n); }
     function K() { return APL.khatma; }
     function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
@@ -42290,7 +42360,7 @@ window.APL_DEVICES = [
         if (html !== undefined) e.innerHTML = html;
         return e;
     }
-    function L(ar, en) { return APL.lang === "ar" ? ar : en; }
+    function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
 
     var CARDS = [
@@ -42467,7 +42537,7 @@ window.APL_DEVICES = [
         if (html !== undefined) e.innerHTML = html;
         return e;
     }
-    function L(ar, en) { return APL.lang === "ar" ? ar : en; }
+    function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function num(n) { return String(n); }
     function plural(n, one, two, few, many) {
         var c = APL.cityClock;
