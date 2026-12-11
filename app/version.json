@@ -1,8 +1,8 @@
 {
- "version": "0.2.11",
+ "version": "0.2.12",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.11: the launcher text colour is four themes - white (the default), light gold, deep gold and warm silver - and Auto is gone. No pale glass pane any more, and the surfaces that are white on purpose keep dark text.",
+ "notes": "v0.2.12: the text colour has a place to be chosen - four rows in Settings > Appearance, each with its colour sample, applied and saved at once.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

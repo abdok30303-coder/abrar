@@ -136,3 +136,11 @@ html[dir="ltr"] .abset__chev svg { transform: scaleX(-1); }
 .abset__nav { top: 924px; }
 .abset__navt { font-size: 28px; font-weight: 600; color: #FFFFFF; }
 .abset__nav .ah-nav__item.is-current .abset__navt { color: #1A1405; }
+
+/* design round 19: the colour sample beside a theme's name in Settings */
+.abset__row--theme { height: 64px; }
+.abset__dot {
+    flex: none; width: 30px; height: 30px; border-radius: 50%;
+    margin-inline-end: 16px;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .38), 0 2px 8px rgba(0, 0, 0, .45);
+}

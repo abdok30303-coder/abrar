@@ -282,8 +282,26 @@
             }
         ];
     }
+    /* design round 19 (owner's decision): the text colour is a real choice, so it has a place to be
+       chosen. Four rows, one per theme, each with its own colour sample; the current one says «مختار»
+       and the others say «اختيار». Picking one saves the pref and safe-mode repaints at once. */
+    function themeNow() { try { return APL.uiTextTheme ? APL.uiTextTheme() : "white"; } catch (e) { return "white"; } }
+    function themeRows() {
+        var list = [];
+        try { list = APL.uiTextThemes ? APL.uiTextThemes() : []; } catch (e) { list = []; }
+        return list.map(function (t) {
+            var cur = themeNow() === t.key;
+            return {
+                label: L(t.ar, t.en),
+                swatch: t.swatch,
+                value: function () { return themeNow() === t.key ? L("مختار", "Selected") : ""; },
+                action: cur ? null : L("اختيار", "Choose"),
+                run: function () { setPref("uiTextColor", t.key); }
+            };
+        });
+    }
     function rowsLook() {
-        return [
+        return themeRows().concat([
             {
                 label: L("نظام 24 ساعة", "24-hour clock"),
                 value: function () { return pref("clockFormat") === "24" ? L("مفعّل", "On") : L("مطفأ", "Off"); },
@@ -299,7 +317,7 @@
                 value: function () { return pref("nightDim") !== false ? L("مفعّل", "On") : L("مطفأ", "Off"); },
                 sw: { on: function () { return pref("nightDim") !== false; }, set: function (v) { setPref("nightDim", v); } }
             }
-        ];
+        ]);
     }
 
     var SECTIONS = [
@@ -348,6 +366,15 @@
         rows.forEach(function (r) {
             var row = el("div", "abset__row");
             row.appendChild(el("span", "abset__lbl", r.label));
+            /* a row that stands for a colour shows it: a name alone cannot be read from three metres */
+            if (r.swatch) {
+                var dot = el("span", "abset__dot");
+                dot.style.background = r.swatch;
+                row.appendChild(dot);
+                /* seven rows in a 624px panel: the four theme rows are shorter so the three below them
+                   still fit and the footer does not ride over the nav bar */
+                row.className += " abset__row--theme";
+            }
             row.appendChild(el("span", "abset__val", String(r.value())));
             var act = el("span", "abset__act");
             var run = null;

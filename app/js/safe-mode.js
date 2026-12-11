@@ -41,6 +41,18 @@
         wasAway = a;
     }
         APL.uiAutoGrad = function () { return null; };   /* design round 18: Auto is gone */
+    /* design round 19: the Settings screen offers the four themes, so it needs the resolved one (not the
+       raw pref, which may be an old name that maps to it). */
+    var curTheme = "white";
+    APL.uiTextTheme = function () { return curTheme || "white"; };
+    APL.uiTextThemes = function () {
+        return [
+            { key: "white", ar: "أبيض", en: "White", swatch: "#FFFFFF" },
+            { key: "goldlight", ar: "ذهبى فاتح", en: "Light gold", swatch: "linear-gradient(90deg,#FFF0B0,#FFC873)" },
+            { key: "golddeep", ar: "ذهبى عميق", en: "Deep gold", swatch: "linear-gradient(90deg,#F2D67C,#D4AF37)" },
+            { key: "silver", ar: "فضى دافئ", en: "Warm silver", swatch: "linear-gradient(90deg,#FFFFFF,#C7CDD8)" }
+        ];
+    };
     function apply() {
         var b = document.body;
         if (!b) return;
@@ -76,6 +88,7 @@
             goldlight: "goldlight", rosegold: "goldlight", gold: "goldlight", mihrabgold: "goldlight"
         };
         var tc = TC_MAP[String(sys.pref("uiTextColor") || "white")] || "white";
+        curTheme = tc;
         b.classList.toggle("txt-mauve", tc !== "white");
         b.classList.toggle("txt-g-goldlight", tc === "goldlight");
         b.classList.toggle("txt-g-golddeep", tc === "golddeep");
@@ -100,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.12:  لون النص بقى له مكان تختار منه: أربع صفوف في الإعدادات › المظهر، كل صف بعيّنة لونه، والاختيار بيتطبّق ويتحفظ فورًا.",
                 "✔ 0.2.11:  لون نص اللانشر بقى ٤ ثيمات بس — أبيض (الافتراضى)، ذهبى فاتح، ذهبى عميق، فضى دافئ — و«تلقائى» اتشال. والپانة الفاتحة اتشالت من الزجاج، والكبسولة البيضا والورق بياخدوا نص غامق ثابت.",
                 "✔ 0.2.10:  المحراب الحى بقى بلونه الثابت مهما كان لون نص اللانشر (كان بياخد التدرّج البنفسجى)، وأرقام العدّاد أبيض، وسطر التاريخ «السبت • ٣ رجب ١٤٤٨هـ» زي كل الشاشات. ولون النص الافتراضى بقى ذهبى/أبيض بدل Auto.",
                 "✔ 0.2.9:  الحزمة بقت ٢١.٦ ميجا بدل ٢٥.٧ — مجموعة الخلفيات اتنقّت لـ٢٤ صورة بنفس الجودة، مفيش إعادة ضغط. سطر التاريخ بقى واحد على كل الشاشات، وعنوان الصفحة مقاس واحد ٤٠px، والشريط العلوي فيه زر واحد «خيارات» و«رجوع» بدل تلات. التطبيق بيرجع للشاشة اللي كنت فيها بعد ما يتقفل، وفتحه بقى أسرع.",
@@ -107,6 +121,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.12:  The text colour has a place to be chosen: four rows in Settings > Appearance, each with its colour sample, applied and saved at once.",
                 "✔ 0.2.11:  The launcher text colour is four themes only - white (the default), light gold, deep gold and warm silver - and Auto is gone. The pale glass pane is gone too, and the surfaces that are white on purpose keep dark text.",
                 "✔ 0.2.10:  The Living Mihrab keeps its own palette whatever the launcher text colour is (it was taking the purple gradient), its countdown digits are white, and its date line reads «السبت • ٣ رجب ١٤٤٨هـ» like every other screen. The default text colour is gold/white instead of Auto.",
                 "✔ 0.2.9:  The package is 21.6 MB instead of 25.7: the wallpaper set is curated down to 24 pictures at the same quality, nothing recompressed. One date line on every screen, one 40px page title, and one «Options» button in the top bar with «Back» instead of three. The app returns to the screen you were on after it closes, and starts faster.",
