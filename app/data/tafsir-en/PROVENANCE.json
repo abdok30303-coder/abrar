@@ -1,0 +1,20 @@
+{
+  "what": "English translation of the Quran, shown in English mode under the ayah and in the verse tafsir window",
+  "translator": "Talal Itani",
+  "edition": "Allah Edition",
+  "source": "https://ClearQuran.com",
+  "downloadPage": "https://clearquran.com/download/",
+  "archive": "clearquran-txt-allah-edition.zip",
+  "sourceFile": "clearquran-allah-edition.txt",
+  "sourceSha256": "138b00041d6013f2dd96e84038529044da53748e8c534942af37edd2a4ca3eb5",
+  "textLastUpdate": "October 9, 2026",
+  "retrieved": "2026-12-11",
+  "license": "CC BY-ND 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nd/4.0/",
+  "licenseFile": "data/tafsir-en/LICENSE-CLEARQURAN.txt",
+  "credit": "Translation by Talal Itani, ClearQuran.com",
+  "layout": "one file per surah: {surah, name, verses, ayahs: {ayah: text}}; 114 files, 6236 verses",
+  "verseDigestSha256": "b639e739ca779836b97b746735f12108fadf99e3e502931ac394cd939fb52efd",
+  "verseDigestRecipe": "sha256 over, for every surah 1..114 and every ayah in numeric order, the line \"<surah>:<ayah>:<text>\\n\"",
+  "unchanged": "verse wording, order and numbering are exactly as published; only the container format differs"
+}

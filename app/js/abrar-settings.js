@@ -273,6 +273,12 @@
                 value: function () { return L("تُفتح في متصفح التلفاز", "Opens in the TV browser"); },
                 action: L("فتح", "Open"),
                 run: openPrivacy
+            },
+            /* v0.2.0: the English Quran translation ships inside the app and its licence asks for the credit
+               to be shown. The full text of the licence is in app/LICENSES.md inside the package. */
+            {
+                label: L("ترجمة القرآن الإنجليزية", "English Quran translation"),
+                value: function () { return "Talal Itani · ClearQuran.com · CC BY-ND 4.0"; }
             }
         ];
     }

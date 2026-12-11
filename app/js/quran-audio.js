@@ -1468,6 +1468,9 @@
     }
 
     var enSurahCache = {}, enSurahOrder = [], enLoading = {};
+    /* v0.2.0: the English line under the ayah is bundled and offline. Translation by Talal Itani,
+       ClearQuran.com, CC BY-ND 4.0 (credit on the options screen, the About screen and app/LICENSES.md).
+       This replaced an online fetch of Saheeh International from QuranEnc, which could not be shipped. */
     function enLine(surah, ayah) {
         if (!showTafsir) return "";
         var c = enSurahCache[surah];
@@ -1475,16 +1478,17 @@
         if (!enLoading[surah]) {
             enLoading[surah] = true;
             var xhr = new XMLHttpRequest();
-            xhr.open("GET", "https://quranenc.com/api/v1/translation/sura/english_saheeh/" + surah, true);
+            xhr.open("GET", "data/tafsir-en/" + surah + ".json", true);
             xhr.timeout = 8000;
-            xhr.responseType = "json";
             var fin = function (ok) {
                 window.setTimeout(function () { enLoading[surah] = false; }, ok ? 0 : 20000);   /* a failed surah is retried after 20 s */
             };
             xhr.onload = function () {
-                var r = xhr.status === 200 && xhr.response && xhr.response.result, m = {}, i;
-                if (r && r.length) {
-                    for (i = 0; i < r.length; i++) if (r[i] && r[i].translation) m[String(r[i].aya)] = String(r[i].translation).replace(/\s*\[\d+\]/g, "");   /* v8.7.89: the footnote reference numbers such as [2011] are hidden (the footnotes themselves are not shown); the wording is untouched */
+                var d = null;
+                try { d = JSON.parse(xhr.responseText); } catch (e0) { d = null; }
+                var src = d && d.ayahs, m = {}, k;
+                if (src && typeof src === "object") {
+                    for (k in src) if (Object.prototype.hasOwnProperty.call(src, k)) m[k] = String(src[k]);
                     enSurahCache[surah] = m; enSurahOrder.push(surah);
                     if (enSurahOrder.length > 3) delete enSurahCache[enSurahOrder.shift()];
                     fin(true);
@@ -1504,8 +1508,9 @@
         var key = curSurah + ":" + curAyah;
         var vText = verseCache[key] || "جاري تحميل نص الآية الكريمة…";
         var tText = tafsirCache[key] || "";
-        /* v8.7.87: in English mode the line under the ayah is the English translation (Saheeh International, from QuranEnc), never the Arabic tafsir.
-           One request per surah, kept in memory; offline or not loaded yet: the line is simply hidden. */
+        /* v8.7.87: in English mode the line under the ayah is the English translation, never the Arabic tafsir.
+           v0.2.0: the translation is a bundled file per surah (Talal Itani, ClearQuran.com), so it works offline;
+           one file per surah is kept in memory, and until it is read the line is simply hidden. */
         var enMode = APL.lang !== "ar";
         if (enMode) { tText = enLine(curSurah, curAyah); tafsirTextEl.style.direction = "ltr"; tafsirTextEl.style.textAlign = "center"; }
         else { tafsirTextEl.style.direction = ""; tafsirTextEl.style.textAlign = ""; }
@@ -2192,7 +2197,7 @@
         if (APL.lang !== "ar") {
             var crNote = document.createElement("div");
             crNote.className = "qa-more-credit";
-            crNote.textContent = "English translation: Saheeh International, by Noor International Center, from QuranEnc.com (Encyclopedia of the Noble Quran). Shown as published except that footnote reference numbers such as [2011] are hidden; loaded online one surah at a time; hidden when offline. English tafsir (Mushaf, verse tafsir): Ibn Kathir (Abridged), online from the Quran Foundation API (api.quran.com), not stored; Tafsir al-Saadi when offline.";
+            crNote.textContent = "English translation: The Qur'an in English, Translation by Talal Itani, ClearQuran.com (Allah Edition), licensed CC BY-ND 4.0. The wording is unchanged and the text is stored in the app, so it works offline. The verse tafsir window shows the same translation; Tafsir al-Saadi (Arabic) is also on the device.";
             opts.appendChild(crNote);
         }
 

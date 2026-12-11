@@ -107,7 +107,8 @@ window.addEventListener("load", function () {
         }
 
         var total = counts.reduce(function (a, b) { return a + b; }, 0);
-        if (total !== 16) why.push("rows=" + total);
+        /* 17 rows: the About section gained the English translation credit line in v0.2.0 (was 16) */
+        if (total !== 17) why.push("rows=" + total);
         document.title = (why.length ? "SET-FAIL " : "SET-OK ") +
             "sections=" + names.length + " rows=" + counts.join("/") +
             " ring=" + ring + " changed=" + changed + "/5" +

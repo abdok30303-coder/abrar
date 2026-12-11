@@ -30028,7 +30028,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 var k = reqs.indexOf(r); if (k >= 0) reqs.splice(k, 1);
                 if (err) reject(err); else resolve(d);
             }
-            var full = (path.indexOf("tafsir/") === 0) ? "data/" + path : DIR + path;      /* v7.2.1/v8.5.0: data/tafsir/N.json */
+            var full = (path.indexOf("tafsir/") === 0 || path.indexOf("tafsir-en/") === 0) ? "data/" + path : DIR + path;      /* v7.2.1/v8.5.0: data/tafsir/N.json; v0.2.0: data/tafsir-en/N.json */
             r.open("GET", global.APL_ASSET ? global.APL_ASSET(full) : full, true);
             r.timeout = 15000;
             r.onload = function () {
@@ -31010,41 +31010,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
     }
 
-    /* v8.7.88: English mode shows Ibn Kathir (Abridged, English) fetched online per verse from the Quran Foundation API (credit in the window, Options and NOTICE).
-       Nothing is stored or bundled: a small in-memory cache for the open session only. Offline or any error: the caller falls back to Tafsir al-Saadi. */
-    var enTfCache = {}, enTfReq = null;
-    function enTafsirOn() { return APL.lang !== "ar" && !(global.navigator && global.navigator.onLine === false); }
-    function plainFromHtml(html) {
-        var out = [];
-        try {
-            var doc = new DOMParser().parseFromString(String(html || ""), "text/html");
-            var blocks = doc.body.querySelectorAll("p,h1,h2,h3,h4,h5,li");
-            var i, t;
-            if (blocks.length) { for (i = 0; i < blocks.length; i++) { t = (blocks[i].textContent || "").replace(/\s+/g, " ").trim(); if (t) out.push(t); } }
-            else { t = (doc.body.textContent || "").replace(/\s+/g, " ").trim(); if (t) out.push(t); }
-        } catch (e) { }
-        return out;
-    }
+    /* v0.2.0: the English text is bundled and works offline. Translation by Talal Itani, ClearQuran.com,
+       CC BY-ND 4.0: free to use and distribute, including in commercial projects, with the wording unchanged
+       and the credit shown (see data/tafsir-en/LICENSE-CLEARQURAN.txt and app/LICENSES.md).
+       This replaced a per-verse fetch of Ibn Kathir (Abridged) from api.quran.com, which needed the network
+       and could not be redistributed with the app. One surah file is read once and kept for the session. */
+    var enTfCache = {};
+    function enTafsirOn() { return APL.lang !== "ar"; }
     function getEnTafsir(surah, ayah, cb) {
-        var key = surah + ":" + ayah;
-        if (enTfCache[key]) { cb(enTfCache[key]); return; }
-        if (enTfReq) { try { enTfReq.abort(); } catch (e0) { } enTfReq = null; }
-        var r = new XMLHttpRequest(), done = false;
-        enTfReq = r;
-        function fin(v) { if (done) return; done = true; if (enTfReq === r) enTfReq = null; if (v) enTfCache[key] = v; cb(v); }
-        r.open("GET", "https://api.quran.com/api/v4/tafsirs/en-tafisr-ibn-kathir/by_ayah/" + key, true);
-        r.timeout = 9000;
-        r.onload = function () {
-            try {
-                if (r.status < 200 || r.status >= 300) throw new Error("HTTP " + r.status);
-                var d = JSON.parse(r.responseText), paras = plainFromHtml(d && d.tafsir && d.tafsir.text);
-                fin(paras.length ? paras : null);
-            } catch (e) { fin(null); }
-        };
-        r.onerror = r.ontimeout = r.onabort = function () { fin(null); };
-        r.send();
+        var n = parseInt(surah, 10) || 1, key = String(parseInt(ayah, 10) || 1);
+        function use(d) {
+            var t = (d && d.ayahs && d.ayahs[key]) ? String(d.ayahs[key]).trim() : "";
+            cb(t ? [t] : null);
+        }
+        if (enTfCache[n]) { use(enTfCache[n]); return; }
+        getJSON("tafsir-en/" + n + ".json", function (d) { return d && d.ayahs; })
+            .then(function (d) { enTfCache[n] = d; use(d); }, function () { cb(null); });
     }
-    var EN_CREDIT = "Ibn Kathir (Abridged), English. Online via the Quran Foundation API (api.quran.com).";
+    var EN_CREDIT = "Translation by Talal Itani, ClearQuran.com (CC BY-ND 4.0).";
 
     /* ===== v8.5.0: Direct Verse Tafsir modal overlay ===== */
     function stripAyahMark(t) { return String(t).replace(/[\s\u00a0]*\ufd3f[^\ufd3e\ufd3f]*\ufd3e[\s\u00a0]*$/, ""); }
@@ -31117,7 +31100,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         document.body.appendChild(modal);
 
         var useEn = enTafsirOn();
-        if (useEn) { enTitle.textContent = "Tafsir Ibn Kathir (Abridged), English"; contentBox.firstChild.textContent = "Loading the English tafsir online…"; }
+        if (useEn) { enTitle.textContent = "The Qur'an in English"; contentBox.firstChild.textContent = "Loading the English translation…"; }
         function showSaadi() {
         enTitle.textContent = T("تفسير السعدي (تيسير الكريم الرحمن)");
         creditEl.textContent = "";
@@ -33281,6 +33264,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     var enSurahCache = {}, enSurahOrder = [], enLoading = {};
+    /* v0.2.0: the English line under the ayah is bundled and offline. Translation by Talal Itani,
+       ClearQuran.com, CC BY-ND 4.0 (credit on the options screen, the About screen and app/LICENSES.md).
+       This replaced an online fetch of Saheeh International from QuranEnc, which could not be shipped. */
     function enLine(surah, ayah) {
         if (!showTafsir) return "";
         var c = enSurahCache[surah];
@@ -33288,16 +33274,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (!enLoading[surah]) {
             enLoading[surah] = true;
             var xhr = new XMLHttpRequest();
-            xhr.open("GET", "https://quranenc.com/api/v1/translation/sura/english_saheeh/" + surah, true);
+            xhr.open("GET", "data/tafsir-en/" + surah + ".json", true);
             xhr.timeout = 8000;
-            xhr.responseType = "json";
             var fin = function (ok) {
                 window.setTimeout(function () { enLoading[surah] = false; }, ok ? 0 : 20000);   /* a failed surah is retried after 20 s */
             };
             xhr.onload = function () {
-                var r = xhr.status === 200 && xhr.response && xhr.response.result, m = {}, i;
-                if (r && r.length) {
-                    for (i = 0; i < r.length; i++) if (r[i] && r[i].translation) m[String(r[i].aya)] = String(r[i].translation).replace(/\s*\[\d+\]/g, "");   /* v8.7.89: the footnote reference numbers such as [2011] are hidden (the footnotes themselves are not shown); the wording is untouched */
+                var d = null;
+                try { d = JSON.parse(xhr.responseText); } catch (e0) { d = null; }
+                var src = d && d.ayahs, m = {}, k;
+                if (src && typeof src === "object") {
+                    for (k in src) if (Object.prototype.hasOwnProperty.call(src, k)) m[k] = String(src[k]);
                     enSurahCache[surah] = m; enSurahOrder.push(surah);
                     if (enSurahOrder.length > 3) delete enSurahCache[enSurahOrder.shift()];
                     fin(true);
@@ -33317,8 +33304,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var key = curSurah + ":" + curAyah;
         var vText = verseCache[key] || "جاري تحميل نص الآية الكريمة…";
         var tText = tafsirCache[key] || "";
-        /* v8.7.87: in English mode the line under the ayah is the English translation (Saheeh International, from QuranEnc), never the Arabic tafsir.
-           One request per surah, kept in memory; offline or not loaded yet: the line is simply hidden. */
+        /* v8.7.87: in English mode the line under the ayah is the English translation, never the Arabic tafsir.
+           v0.2.0: the translation is a bundled file per surah (Talal Itani, ClearQuran.com), so it works offline;
+           one file per surah is kept in memory, and until it is read the line is simply hidden. */
         var enMode = APL.lang !== "ar";
         if (enMode) { tText = enLine(curSurah, curAyah); tafsirTextEl.style.direction = "ltr"; tafsirTextEl.style.textAlign = "center"; }
         else { tafsirTextEl.style.direction = ""; tafsirTextEl.style.textAlign = ""; }
@@ -34005,7 +33993,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (APL.lang !== "ar") {
             var crNote = document.createElement("div");
             crNote.className = "qa-more-credit";
-            crNote.textContent = "English translation: Saheeh International, by Noor International Center, from QuranEnc.com (Encyclopedia of the Noble Quran). Shown as published except that footnote reference numbers such as [2011] are hidden; loaded online one surah at a time; hidden when offline. English tafsir (Mushaf, verse tafsir): Ibn Kathir (Abridged), online from the Quran Foundation API (api.quran.com), not stored; Tafsir al-Saadi when offline.";
+            crNote.textContent = "English translation: The Qur'an in English, Translation by Talal Itani, ClearQuran.com (Allah Edition), licensed CC BY-ND 4.0. The wording is unchanged and the text is stored in the app, so it works offline. The verse tafsir window shows the same translation; Tafsir al-Saadi (Arabic) is also on the device.";
             opts.appendChild(crNote);
         }
 
@@ -36035,6 +36023,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 value: function () { return L("تُفتح في متصفح التلفاز", "Opens in the TV browser"); },
                 action: L("فتح", "Open"),
                 run: openPrivacy
+            },
+            /* v0.2.0: the English Quran translation ships inside the app and its licence asks for the credit
+               to be shown. The full text of the licence is in app/LICENSES.md inside the package. */
+            {
+                label: L("ترجمة القرآن الإنجليزية", "English Quran translation"),
+                value: function () { return "Talal Itani · ClearQuran.com · CC BY-ND 4.0"; }
             }
         ];
     }

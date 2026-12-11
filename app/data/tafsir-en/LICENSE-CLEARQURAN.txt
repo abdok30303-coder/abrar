@@ -1,0 +1,26 @@
+The Qur'an in English — Translation by Talal Itani
+==================================================
+
+Translator : Talal Itani
+Source     : https://ClearQuran.com  (file: clearquran-txt-allah-edition.zip)
+Edition    : Allah Edition ("Allah" for the Divine; the God Edition uses "God" instead)
+Text date  : Last Update: October 9, 2026 (as shipped in the archive above)
+Retrieved  : 2026-12-11
+License    : CC BY-ND 4.0 — https://creativecommons.org/licenses/by-nd/4.0/
+
+Permission, in the publisher's own words (https://clearquran.com/download/):
+  "These Quran files are free to use, store, convert, and distribute, including in
+   commercial projects. You don't need to ask for permission. Just keep the translation's
+   wording unchanged and credit the source."
+  Credit line: "Translation by Talal Itani, ClearQuran.com"
+
+What this package does with the text:
+  - The wording is unchanged. Every verse is stored exactly as published.
+  - No verse is added, removed, merged, split or renumbered: 114 surahs, 6,236 verses,
+    matching this app's Kufi verse count one for one.
+  - The only transformation is the file format: the publisher's line format
+    "surah|ayah|text" is split into one JSON file per surah
+    (data/tafsir-en/NN.json, "ayahs": {"<ayah>": "<text>"}).
+
+Attribution shown in the app: the Quran listening options screen and the About screen
+(Settings > About Abrar), and this file, which ships inside the package.
