@@ -101,19 +101,15 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
     width: 320px; height: 720px; box-sizing: border-box; padding: 24px 16px;
     display: flex; flex-direction: column; gap: 6px;
 }
+/* E3 (11 Dec): a label that needs a second line used to wrap and then write itself UNDER the button,
+   because the height was fixed at 58px. The button now grows with its label in every language; one
+   line still measures 58px, so nothing moves unless the text really needs the room. */
 .ard__cat {
-    height: 58px; box-sizing: border-box; border-radius: 16px; padding: 0 18px;
+    min-height: 58px; height: auto; box-sizing: border-box; border-radius: 16px; padding: 6px 18px;
     display: flex; align-items: center;
     font-size: 28px; font-weight: 600; color: #FFFFFF;
     background: rgba(255, 255, 255, .045);
     border: 1.5px solid rgba(255, 255, 255, .10);
-}
-/* E3 (11 Dec): a label needing a second line wrapped and then wrote itself UNDER the button, because the
-   height was fixed at 58px. In English the button now grows with its label; one line still measures 58px,
-   so nothing moves unless the text really needs the room. The Arabic screen is signed off and keeps the
-   fixed height it was approved with. */
-html[dir="ltr"] .ard__cat {
-    min-height: 58px; height: auto; padding: 6px 18px;
 }
 /* The owner's rule: solid gold marks the cursor, one element per screen. The category in view
    is marked by a lighter surface and a brighter edge, and turns gold only while the cursor is
