@@ -69,7 +69,9 @@
         var n = TZ_NAME[tz];
         var base = n ? (APL.lang === "ar" ? n[0] : n[1]) : (tz || L("غير مضبوط", "Not set"));
         var off = tzOffset(tz);
-        return off ? base + " · " + off : base;
+        /* v1.41: «UTC+3» inside an RTL line came out as «3+UTC» — the plus sign jumped to the other side of the
+           digit. The offset is wrapped in a left-to-right isolate (U+2066 … U+2069) so it always reads as written. */
+        return off ? base + " \u00b7 \u2066" + off + "\u2069" : base;
     }
     /* the offset the city's zone is on right now, written the way a clock reads it */
     function tzOffset(tz) {

@@ -4271,8 +4271,8 @@ window.APL_LANG_FR = {
  "minute": "minute",
  "second": "seconde",
  "Pick a section": "Choisissez une section",
- "OK tafsir · the left and right buttons turn the pages · Back": "OK tafsir · les boutons gauche et droite tournent les pages · Retour",
- "OK opens the section · Back": "OK ouvre la section · Retour",
+ "OK: tafsir · the left and right buttons turn the pages · Back": "OK : tafsir · les boutons gauche et droite tournent les pages · Retour",
+ "OK: open the section · Back": "OK : ouvrir la section · Retour",
  "Sun": "dim.",
  "Mon": "lun.",
  "Tue": "mar.",
@@ -21699,7 +21699,7 @@ window.APL_KEYS = {
         zone.appendChild(grid);
         bodyEl.appendChild(zone);
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
-        hintEl.textContent = ar ? "OK يفتح القسم · رجوع" : TX("OK opens the section · Back");
+        hintEl.textContent = ar ? "موافق: فتح القسم · رجوع" : TX("OK: open the section · Back");
     }
     function openSibhaFor(tab) {
         var go = function () { if (APL.tasbih) APL.tasbih.open(null, { tab: tab }); };
@@ -36139,7 +36139,7 @@ window.APL_DEVICES = [
         var progress = el("div", "mq__progress"), fill = el("i", ""); fill.style.width = (page/604*100).toFixed(2) + "%"; progress.appendChild(fill); main.appendChild(progress);
         var stat = el("div", "mq__reading-stat");
         /* v8.9.122: the page line moved into the surah header. In the footer it was the smallest text in the app (14px). */
-        stat.appendChild(el("span", "mq__stat-hint", Q("OK تفسير السعدي · أزرار اليمين واليسار تقلّب الصفحات · رجوع", "OK tafsir · the left and right buttons turn the pages · Back")));
+        stat.appendChild(el("span", "mq__stat-hint", Q("موافق: تفسير السعدي · اليمين واليسار يقلّبان الصفحات · رجوع", "OK: tafsir · the left and right buttons turn the pages · Back")));
         main.appendChild(stat);
         applyLook();      /* needs the text and the final size of the area: auto-fit happens here */
         var token = generation, currentBody = readBody;
@@ -41587,7 +41587,9 @@ window.APL_DEVICES = [
         var n = TZ_NAME[tz];
         var base = n ? (APL.lang === "ar" ? n[0] : n[1]) : (tz || L("غير مضبوط", "Not set"));
         var off = tzOffset(tz);
-        return off ? base + " · " + off : base;
+        /* v1.41: «UTC+3» inside an RTL line came out as «3+UTC» — the plus sign jumped to the other side of the
+           digit. The offset is wrapped in a left-to-right isolate (U+2066 … U+2069) so it always reads as written. */
+        return off ? base + " \u00b7 \u2066" + off + "\u2069" : base;
     }
     /* the offset the city's zone is on right now, written the way a clock reads it */
     function tzOffset(tz) {
@@ -42598,9 +42600,13 @@ window.APL_DEVICES = [
         c.appendChild(el("div", "ard__sub", sub));
 
         var ctr = el("div", "ard__ctr");
-        ctr.appendChild(tbtn(I_PREV, L("السابق", "Previous"), function () { step(-1); }));
+        /* v1.41: in a right-to-left screen «السابق» is to the right and its arrow points right, «التالي» is to
+           the left and points left. The two glyphs were not mirrored, so both pointed the wrong way. */
+        var rtl = false;
+        try { rtl = (document.documentElement.getAttribute("dir") || "") === "rtl"; } catch (e) { rtl = false; }
+        ctr.appendChild(tbtn(rtl ? I_NEXT : I_PREV, L("السابق", "Previous"), function () { step(-1); }));
         ctr.appendChild(tbtn(on ? I_STOP : I_PLAY, on ? L("إيقاف", "Stop") : L("تشغيل", "Play"), function () { pick(curId()); }, " ard__tbtn--main"));
-        ctr.appendChild(tbtn(I_NEXT, L("التالي", "Next"), function () { step(1); }));
+        ctr.appendChild(tbtn(rtl ? I_PREV : I_NEXT, L("التالي", "Next"), function () { step(1); }));
         c.appendChild(ctr);
 
         /* the kids episode lists keep their «from the beginning» row */

@@ -395,7 +395,7 @@
         zone.appendChild(grid);
         bodyEl.appendChild(zone);
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
-        hintEl.textContent = ar ? "OK يفتح القسم · رجوع" : TX("OK opens the section · Back");
+        hintEl.textContent = ar ? "موافق: فتح القسم · رجوع" : TX("OK: open the section · Back");
     }
     function openSibhaFor(tab) {
         var go = function () { if (APL.tasbih) APL.tasbih.open(null, { tab: tab }); };

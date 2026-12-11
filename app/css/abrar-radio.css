@@ -131,6 +131,10 @@
     overflow-y: auto; scrollbar-width: none;
 }
 .ard__lcol::-webkit-scrollbar { width: 0; }
+/* v1.41: both columns scroll, and a hard cut at the frame read as a broken layout (the alphabet stopped at
+   «ع», a station row was sliced in half). The fade says «more below» the way the adhkar list does. */
+.ard__lcol { -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 34px), transparent 100%);
+             mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 34px), transparent 100%); }
 .ard__lt {
     height: 44px; flex: none; border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
@@ -144,6 +148,8 @@
 }
 .ard__lbody { flex: 1; padding: 8px 2px 8px 2px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 8px; padding: 2px 6px 2px 2px; }
 .ard__lbody::-webkit-scrollbar { width: 0; }
+.ard__lbody { -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 46px), transparent 100%);
+              mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 46px), transparent 100%); }
 
 .ard__row {
     min-height: 108px; box-sizing: border-box; border-radius: 20px; padding: 12px 20px;

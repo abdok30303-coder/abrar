@@ -1519,7 +1519,11 @@ body.wall-tint .scrim { background-image: linear-gradient(180deg, var(--wall-tin
     --mq-card: rgba(255,255,255,.055); --mq-stroke: rgba(217,242,225,.14);
     display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 34;
     padding: 38px; box-sizing: border-box; color: var(--mq-ink); direction: rtl;
-    background: radial-gradient(ellipse at 95% 10%,rgba(29,82,61,.44),transparent 60%),
+    /* v1.41: an opaque base under the two translucent gradients. Without it the Home screen underneath
+       showed through at ~6% and its own labels («الصلاة القادمة», the countdown) read as dim text on the
+       Mushaf screen, which looked like a second, faded header. */
+    background-color: #05100F;
+    background-image: radial-gradient(ellipse at 95% 10%,rgba(29,82,61,.44),transparent 60%),
                 linear-gradient(135deg,rgba(5,13,13,.95),rgba(9,19,24,.94));
     grid-template-columns: 306px minmax(0,1fr); grid-column-gap: 22px;
     font-family: "APL Punct", "Segoe UI", Tahoma, "APL Arabic", sans-serif;
@@ -5737,6 +5741,12 @@ body.qa-night-on .qa-widget-slot::after { content: ""; position: absolute; top: 
 /* v8.9.108 (audit B50): the seven-day strip above the adhkar grid. 64px tall, so the six tiles per row keep
    the space they had; a day with no counts stays quiet instead of shouting a zero. */
 .adhh-scroll::-webkit-scrollbar { display: none; }
+/* v1.41: the doors grid scrolls (18 chapters, three rows fit above the nav bar) and the fourth row used to
+   end on a hard edge, which read as a broken layout. The same fade the adhkar grid uses says «more below». */
+.adhh-scroll {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 30px), rgba(0, 0, 0, 0.12) 100%);
+    mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 30px), rgba(0, 0, 0, 0.12) 100%);
+}
 .adhh-week { display: flex; gap: 10px; margin: 0; height: 64px; }
 .adhh-day { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
     border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.13); background: rgba(255, 255, 255, 0.06); color: #e9dfce; }

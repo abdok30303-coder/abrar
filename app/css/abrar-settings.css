@@ -49,12 +49,15 @@
 }
 .abset__sec.is-sel .abset__secn { color: #FFFFFF; }
 .abset__sec.is-sel .abset__chev { color: #FFFFFF; }
+/* v1.41: the cursor is a ring, never a fill. A selected section that also had the cursor was being
+   painted solid gold, which made it look like a different kind of element from the rest of the app and
+   hid its own title. The open state keeps the white surface; the ring alone says where the cursor is. */
 .abset__sec.is-sel.is-focused, .abset__sec.is-sel:focus {
-    background: #F5C842;
-    border-color: transparent;
+    background: rgba(255, 255, 255, .12);
+    border-color: rgba(255, 255, 255, .18);
 }
 .abset__sec.is-sel.is-focused .abset__secn, .abset__sec.is-sel:focus .abset__secn,
-.abset__sec.is-sel.is-focused .abset__chev, .abset__sec.is-sel:focus .abset__chev { color: #1A1405; }
+.abset__sec.is-sel.is-focused .abset__chev, .abset__sec.is-sel:focus .abset__chev { color: #FFFFFF; }
 .abset__sec.is-focused, .abset__sec:focus {
     outline: 4px solid #F5C842; outline-offset: 3px;
 }
@@ -80,7 +83,7 @@
 }
 .abset__lbl { flex: 1 1 auto; min-width: 0; font-size: 28px; font-weight: 600; color: #FFFFFF; }
 .abset__val {
-    flex: none; width: 300px; text-align: left;
+    flex: none; width: 460px; text-align: left;
     font-size: 32px; font-weight: 500; color: #FFFFFF;
     font-variant-numeric: tabular-nums;
 }

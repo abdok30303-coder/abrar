@@ -175,10 +175,15 @@
 .aplpage.pw-adhkar .aplpage__hint { position: static !important; flex: none !important; margin: 10px 0 0 !important; }
 /* the page ends 11px above the nav bar (924) instead of keeping the launcher's deeper bottom margin:
    the adhkar page needs that height for 27 sections, and the hint still clears the bar. */
-.aplpage.has-abrar-bars.pw-adhkar { padding-bottom: 126px !important; }
+/* v1.41: 126px ended the page at 954, which is 30px INSIDE the nav bar (924): the last row of sections was
+   cut. The generic inset below (overscan + 124) ends it at 908, clear of the bar. */
+.aplpage.has-abrar-bars.pw-adhkar { padding-bottom: calc(var(--apl-overscan-margin, 48px) + 124px) !important; }
 /* the prayer page keeps the launcher's deeper bottom margin for nothing: the last row of doors sat under
    the nav bar. 126px clears the bar (924) with room to spare, same as the adhkar page. */
-.aplpage.has-abrar-bars.ab-prayer:not(.pw-adhkar) { padding-bottom: 40px !important; }
+/* v1.41: scoped to the times page (pw-main). It used to hit every page on the prayer shell — the hadith
+   doors page included — and left that page's hint line 1039px down, below the nav bar, with its last row
+   of cards under the bar. Pages without pw-main take the generic inset. */
+.aplpage.has-abrar-bars.ab-prayer.pw-main:not(.pw-adhkar) { padding-bottom: 40px !important; }
 /* the prayer page's own header line is empty on the times screen, and its 41px were exactly what pushed the
    last row of doors («أدوات الصلاة والاستماع» · «الإعدادات») under the nav bar. */
 .aplpage.pw-main .aplpage__head { display: none !important; }
@@ -316,5 +321,7 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 
 /* §553: the prayer screen is a content-first screen, so it carries no page title. Removing the
    100px headline is what lets the six times fit above the nav bar instead of scrolling. */
-.ab-prayer .aplpage__title { display: none !important; }
+/* v1.41: the times page has its own big next-prayer card, so its launcher title is redundant. The other
+   pages on the same shell (the hadith doors) need their title: the screen had none at all. */
+.ab-prayer.pw-main .aplpage__title { display: none !important; }
 .ab-prayer .aplpage__head { margin-bottom: 8px !important; }

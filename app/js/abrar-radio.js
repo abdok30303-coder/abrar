@@ -193,9 +193,13 @@
         c.appendChild(el("div", "ard__sub", sub));
 
         var ctr = el("div", "ard__ctr");
-        ctr.appendChild(tbtn(I_PREV, L("السابق", "Previous"), function () { step(-1); }));
+        /* v1.41: in a right-to-left screen «السابق» is to the right and its arrow points right, «التالي» is to
+           the left and points left. The two glyphs were not mirrored, so both pointed the wrong way. */
+        var rtl = false;
+        try { rtl = (document.documentElement.getAttribute("dir") || "") === "rtl"; } catch (e) { rtl = false; }
+        ctr.appendChild(tbtn(rtl ? I_NEXT : I_PREV, L("السابق", "Previous"), function () { step(-1); }));
         ctr.appendChild(tbtn(on ? I_STOP : I_PLAY, on ? L("إيقاف", "Stop") : L("تشغيل", "Play"), function () { pick(curId()); }, " ard__tbtn--main"));
-        ctr.appendChild(tbtn(I_NEXT, L("التالي", "Next"), function () { step(1); }));
+        ctr.appendChild(tbtn(rtl ? I_PREV : I_NEXT, L("التالي", "Next"), function () { step(1); }));
         c.appendChild(ctr);
 
         /* the kids episode lists keep their «from the beginning» row */
