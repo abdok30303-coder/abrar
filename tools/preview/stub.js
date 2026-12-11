@@ -1,11 +1,16 @@
 (function () {
   try {
+    /* v1.43 (D26): the prefs used to be seeded on EVERY load, so a reload inside a test (a language
+       change, a settings change) got the seeded Arabic back and the app looked like it never saved.
+       A fresh profile still starts from a known state; a reload keeps the app's own state. */
+    if (localStorage.getItem("apl.prefs")) { localStorage.setItem("apl.firstrun.city", "1"); localStorage.setItem("apl.newsSeen", "0.1.0"); localStorage.setItem("apl.newsSeenEver", "1"); }
+    else {
     localStorage.setItem("apl.firstrun.city", "1");
     localStorage.setItem("apl.newsSeen", "0.1.0");
     localStorage.setItem("apl.newsSeenEver", "1");
-    localStorage.setItem("apl.lang", "ar");
     localStorage.setItem("apl.prefs", JSON.stringify({ city: "Makkah", country: "SA", prayerCity: "makkah", prayerAlerts: true, adhan: true, language: "ar", theme: "dark" }));
     localStorage.setItem("apl.city", JSON.stringify({ id: "makkah", name: "\u0645\u0643\u0629 \u0627\u0644\u0645\u0643\u0631\u0645\u0629", lat: 21.4225, lon: 39.8262, tz: "Asia/Riyadh" }));
+    }
   } catch (e) {}
   window.webapis = {
     productinfo: { isSamsung: function () { return true; }, getModel: function () { return "QN85BA"; }, getFirmware: function () { return "1"; }, getDUID: function () { return "shot"; }, isTv: function () { return true; } },
