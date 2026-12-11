@@ -353,23 +353,6 @@
         }
         return out;
     }
-    function buildAdhkarWeek() {
-        var ar = APL.lang === "ar", days = adhkarWeek();
-        var WK = ar ? ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-        var wrap = el("div", "adhh-week");
-        wrap.setAttribute("dir", ar ? "rtl" : "ltr");
-        days.forEach(function (x) {
-            var on = x.isToday;
-            var c = el("div", "adhh-day" + (on ? " on" : "") + (x.total ? "" : " off"));
-            var a1 = el("div", "adhh-dw"); a1.textContent = on ? (ar ? "النهاردة" : TX("Today")) : WK[x.d.getDay()];
-            var a2 = el("div", "adhh-dn"); a2.textContent = dg(x.d.getDate());
-            var a3 = el("div", "adhh-dt"); a3.textContent = x.total ? dg(x.total) : "";   /* a day with nothing recorded shows no glyph: a dash read as a broken counter */
-            c.appendChild(a1); c.appendChild(a2); c.appendChild(a3);
-            c.title = x.date;
-            wrap.appendChild(c);
-        });
-        return wrap;
-    }
     /* v1.41: one grid, four to a row, every section a card with its pictogram - the five daily ones first,
        then the twenty-two for an occasion. 27 sections on one screen, read at three metres, no scrollbar. */
     function adhkarCard(grid, tab, name, icon, n) {
@@ -398,7 +381,9 @@
             : ("Adhkar · " + dg(ADH_TABS.length + lib.length) + " " + TX("sections"));
         subEl.textContent = ar ? "اختار القسم" : TX("Pick a section");
         var zone = el("div", "adh-zone");
-        zone.appendChild(buildAdhkarWeek());
+        /* v1.41: the seven-day strip is gone. It re-read the tasbih counters into a row that looked like a
+           day picker but changed nothing on the grid, and it told the reader these sections were daily when
+           they are not. */
         var grid = el("div", "adh-grid");
         ADH_TABS.forEach(function (tb) {
             adhkarCard(grid, tb, adhkarTabName(tb, ar), QI[tb] || "book", ((APL.adhkar && APL.adhkar[tb]) || []).length);
@@ -1854,7 +1839,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        and a 28px line saying which window you are in right now */
     function pp2Next() {
         var n = p().next();
-        var card = el("div", "ab-card ab-card--gold pp2-next");
+        var card = el("div", "ab-card pp2-next");   /* v1.41: the gold frame is gone - the gold rule is «indicator, never a frame» */
         var mid = el("div", "pp2-next__mid");
         mid.appendChild(el("div", "pp2-next__name", n ? n.name : L("جارٍ التحميل", "Loading")));
         var tm = el("div", "pp2-next__time ab-num");
@@ -1976,7 +1961,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var card = el("div", "ab-card pp2-times");
         var head = el("div", "pp2-times__head");
         head.appendChild(el("h2", "pp2-times__title", L("مواقيت اليوم", "Today's times")));
-        head.appendChild(el("span", "pp2-times__city", p().cityName() || ""));
+        /* v1.41: the top bar already names the city. This line carries the day only when the reader has stepped
+           off today; printing the city twice on one screen was a duplicate, not information. */
+        head.appendChild(el("span", "pp2-times__city", ""));
         card.appendChild(head);
         var d = pp2Day(), nx = d.nx, list = [];
         var dayIso = pp2DayIso();
@@ -2017,11 +2004,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             card.appendChild(row);
         });
         var foot = el("div", "pp2-days");
-        var prev = el("div", "pp2-daybtn", "\u2039 " + L("اليوم السابق", "Previous day"));
+        /* v1.41: «امبارح» and «بكرة», the words people use, and the arrow is its own span with dir=ltr -
+           U+2039 is a bidi-mirrored character, so inside the Arabic paragraph it was rendering as \u203a
+           (pointing the wrong way) however it was typed. */
+        var prev = el("div", "pp2-daybtn");
+        var pa = el("span", "pp2-arrow", "\u2039"); pa.dir = "ltr";
+        prev.appendChild(pa); prev.appendChild(el("span", "", L("امبارح", "Yesterday")));
         prev.addEventListener("click", function () { pp2SetDay(ppDayOff - 1); });
         tiles.push({ el: prev, run: function () { pp2SetDay(ppDayOff - 1); } });
         foot.appendChild(prev);
-        var next = el("div", "pp2-daybtn", L("اليوم التالي", "Next day") + " \u203a");
+        var next = el("div", "pp2-daybtn");
+        next.appendChild(el("span", "", L("بكرة", "Tomorrow")));
+        var na = el("span", "pp2-arrow", "\u2039"); na.dir = "ltr";
+        next.appendChild(na);
         next.addEventListener("click", function () { pp2SetDay(ppDayOff + 1); });
         tiles.push({ el: next, run: function () { pp2SetDay(ppDayOff + 1); } });
         foot.appendChild(next);
@@ -2042,6 +2037,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return String(iso || "");
     }
 
+    /* v1.41: the iqama button says its own state, the way the adhan button does. «مقفول» until at least one
+       prayer has iqama minutes set; «مضبوط» once one has. */
+    function pp2IqamaSet() {
+        var any = false;
+        try {
+            ["fajr", "dhuhr", "asr", "maghrib", "isha"].forEach(function (k) { if (p().iqamaOf(k) > 0) any = true; });
+        } catch (e) {}
+        return any;
+    }
+
     function buildMain() {
         bodyEl.innerHTML = ""; tiles = [];
         titleEl.textContent = L("الصلاة", "Prayer");
@@ -2057,17 +2062,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (APL.toast) APL.toast(on ? L("تم تشغيل تنبيه الأذان", "Adhan alert on") : L("تم إيقاف تنبيه الأذان", "Adhan alert off"), true);
             render();
         }));
-        btns.appendChild(pp2Btn(L("تنبيه الإقامة", "Iqama alert"), false, function () { mainReturn = focusIndex; openAdjust(); }));
+        btns.appendChild(pp2Btn(L("تنبيه الإقامة", "Iqama alert") + " \u00b7 " + (pp2IqamaSet() ? L("\u2713 \u0645\u0636\u0628\u0648\u0637", "\u2713 set") : L("\u0645\u0642\u0641\u0648\u0644", "Locked")), false, function () { mainReturn = focusIndex; openAdjust(); }));
         right.appendChild(btns);
         var nl = nightText();
         if (nl) right.appendChild(el("div", "pp2-note" + (nl.on ? " is-on" : ""), nl.text));
         var links = el("div", "pp2__links");
-        var toolsCard = el("div", "ab-card pp2-link", '<span>' + L("\u0623\u062f\u0648\u0627\u062a \u0627\u0644\u0635\u0644\u0627\u0629 \u0648\u0627\u0644\u0627\u0633\u062a\u0645\u0627\u0639", "Prayer and listening tools") + '</span><span class="pp2-link__arrow">\u2039</span>');
+        var toolsCard = el("div", "ab-card pp2-link", '<span>' + L("\u0623\u062f\u0648\u0627\u062a \u0627\u0644\u0635\u0644\u0627\u0629 \u0648\u0627\u0644\u0627\u0633\u062a\u0645\u0627\u0639", "Prayer and listening tools") + '</span><span class="pp2-link__arrow" dir="ltr">\u2039</span>');
         var toolsRun = function () { mainReturn = focusIndex; mode = "tools"; focusIndex = 0; render(); };
         toolsCard.addEventListener("click", toolsRun);
         tiles.push({ el: toolsCard, run: toolsRun });
         links.appendChild(toolsCard);
-        var setCard = el("div", "ab-card pp2-link", '<span>' + L("\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a", "Settings") + '</span><span class="pp2-link__arrow">\u2039</span>');
+        var setCard = el("div", "ab-card pp2-link", '<span>' + L("\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a", "Settings") + '</span><span class="pp2-link__arrow" dir="ltr">\u2039</span>');
         var setRun = function () { if (APL.settings) APL.settings.open(); };
         setCard.addEventListener("click", setRun);
         tiles.push({ el: setCard, run: setRun });

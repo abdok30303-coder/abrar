@@ -239,7 +239,7 @@
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.hijri);
 
-        var brand = el("div", "ah-brand", '<span class="ah-brand__star">' + SVG.star + "</span><span>" + L("أبرار", "Abrar") + "</span>");
+        var brand = el("div", "ah-brand", "<span>" + L("أبرار", "Abrar") + "</span>");
         bar.appendChild(brand); bar.appendChild(center); bar.appendChild(left);
         inner.appendChild(bar);
     }

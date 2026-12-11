@@ -4623,6 +4623,8 @@ window.APL_LANG_FR = {
  "⚖ Scholars differ": "⚖ Les savants divergent",
  "▲▼ scroll · Back": "▲▼ défiler · Retour",
  "◀▶ choose · OK · Back to leave": "◀▶ choisir · OK · Retour pour quitter",
+ "Locked": "Verrouillé",
+ "✓ set": "✓ réglé",
  "Arrows move · OK select · Back": "Les flèches déplacent · OK choisir · Retour",
  "Arrows move · OK select · Back · CH: Skip": "Les flèches déplacent · OK choisir · Retour · CH : passer",
  "◀▶ choose · OK · Back · CH: Skip": "◀▶ choisir · OK · Retour · CH : passer",
@@ -6640,13 +6642,9 @@ window.APL_LANG_FR = {
     "Yesterday": "Hier",
     "خيارات": "Options",
     "أذان ": "Adhan ",
-    "اليوم السابق": "Jour précédent",
-    "اليوم التالي": "Jour suivant",
     "غدًا": "Demain",
     "أمس": "Hier",
     "الصلاة القادمة": "Prochaine prière",
-    "Previous day": "Jour précédent",
-    "Next day": "Jour suivant",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -7067,6 +7065,113 @@ APL.countBlocks = function (ms, cls) {
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/i18n.js"]=1;
+/* === js/abrar-numerals.js === */
+/* v1.41 numerals: Arabic-Indic digits through the whole Arabic interface, and a fixed advance for the
+   numbers that tick.
+
+   One setting decides (Settings > General & Privacy > Digits, "digitStyle"): "arabic" converts, "west"
+   leaves the interface alone. APL.digits() already respects it, but only for the values that happen to be
+   passed through it; the prayer times, the counters, the page numbers, the counts on the cards and every
+   string built inside another module were written straight into the DOM as Latin digits. Rather than chase
+   a hundred call sites, the conversion happens once at the DOM: every text node that carries a Latin digit
+   is rewritten, and the observer keeps it true for text that arrives later (a counter ticking, a screen
+   redrawn, a toast).
+
+   Two things are deliberately left alone:
+   - Anything inside [data-latin] (the diagnostics screen and the measurement ladders). Those numbers are
+     measurements, not content: "64px" and "1.85" are read as numbers by whoever is checking the build.
+   - script/style/input/textarea/code, where a rewritten digit would corrupt a value or a rule.
+
+   Measured, not guessed (54px, the app's own stack): Arabic-Indic digits are proportional - «١» is 14.91px
+   and «٣» is 34.25px - so a counter that ticks through them changes width every second and the whole line
+   shifts. --ab-dw is the widest digit of the active set, in em, measured once in the running font; the
+   rules in abrar-numerals.css give the ticking cells a minimum width of that many digits. The result is the
+   same on the TV as here even though the TV's Samsung font is not this one. */
+(function () {
+    var AR = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669";
+    var LAT = "0123456789";
+    var SKIP = "script,style,input,textarea,code,pre,[data-latin],.ab-latin";
+
+    function arabic() {
+        try { return APL.lang === "ar" && APL.sys && APL.sys.pref("digitStyle") === "arabic"; } catch (e) { return false; }
+    }
+    function convert(s) {
+        return String(s)
+            .replace(/[0-9]/g, function (d) { return AR.charAt(+d); })
+            .replace(/%/g, "\u066a");
+    }
+    function skipped(node) {
+        var p = node && node.parentNode;
+        if (!p || !p.closest) return true;
+        try { return !!p.closest(SKIP); } catch (e) { return true; }
+    }
+    function walk(root) {
+        if (!root || !arabic()) return;
+        var list = [], n;
+        try {
+            var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+            while ((n = w.nextNode())) list.push(n);
+        } catch (e) { return; }
+        for (var i = 0; i < list.length; i++) {
+            var t = list[i];
+            if (!t.nodeValue || !/[0-9]|%/.test(t.nodeValue)) continue;
+            if (skipped(t)) continue;
+            t.nodeValue = convert(t.nodeValue);
+        }
+    }
+
+    /* the widest digit of the active set, in em, measured in the interface's own font */
+    function measure() {
+        try {
+            var host = document.createElement("span");
+            host.setAttribute("aria-hidden", "true");
+            host.style.cssText = "position:absolute;left:-9999px;top:0;font-size:100px;visibility:hidden;white-space:pre;font-family:inherit";
+            var set = arabic() ? AR : LAT, max = 0;
+            for (var i = 0; i < set.length; i++) {
+                host.textContent = set.charAt(i);
+                document.body.appendChild(host);
+                max = Math.max(max, host.getBoundingClientRect().width);
+                document.body.removeChild(host);
+            }
+            if (max > 0) document.documentElement.style.setProperty("--ab-dw", (max / 100).toFixed(3) + "em");
+        } catch (e) {}
+    }
+
+    var queued = false, roots = [];
+    function schedule(node) {
+        if (!node || !arabic()) return;
+        roots.push(node);
+        if (queued) return;
+        queued = true;
+        (window.requestAnimationFrame || setTimeout)(function () {
+            queued = false;
+            var list = roots; roots = [];
+            for (var i = 0; i < list.length; i++) walk(list[i]);
+        }, 16);
+    }
+    function observe() {
+        if (!window.MutationObserver || !document.body) return;
+        new MutationObserver(function (muts) {
+            for (var i = 0; i < muts.length; i++) {
+                var m = muts[i];
+                if (m.type === "characterData") { if (m.target && m.target.parentNode) schedule(m.target.parentNode); }
+                else if (m.addedNodes) { for (var k = 0; k < m.addedNodes.length; k++) schedule(m.addedNodes[k]); }
+            }
+        }).observe(document.body, { childList: true, characterData: true, subtree: true });
+    }
+    function start() {
+        measure();
+        walk(document.body);
+        observe();
+        try { APL.sys && APL.sys.onPref && APL.sys.onPref("digitStyle", function () { measure(); walk(document.body); }); } catch (e) {}
+        try { APL.sys && APL.sys.onPref && APL.sys.onPref("lang", function () { measure(); walk(document.body); }); } catch (e) {}
+    }
+    APL.numerals = { convert: convert, walk: walk, measure: measure, arabic: arabic };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(start, 400); });
+    else setTimeout(start, 400);
+})();
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-numerals.js"]=1;
 /* === js/data-usage.js === */
 /* ============================================================
    data-usage.js - how much internet data the LAUNCHER used (v8.7.70)
@@ -8386,7 +8491,7 @@ window.APL_CATALOG = [
 
         /* ---- this build (Abrar — Egypt) ---- */
         clockFormat: "12",          // "12" (with AM/PM, ص/م) | "24": the Home Screen clock (launcher.js startClock)
-        digitStyle: "west",         // v1.2.97: "west" (1 2 3) | "arabic" (١ ٢ ٣): prayer widget, clock, weather, in Arabic only (i18n.js)
+        digitStyle: "arabic",         // v1.2.97: "west" (1 2 3) | "arabic" (١ ٢ ٣): prayer widget, clock, weather, in Arabic only (i18n.js)
         homeDate: "full",           // the date beside the clock: "full" (Gregorian + Hijri) | "greg" | "off" (js/home-clock.js)
         secondClock: "off",         // "off" or the key of a country in js/home-clock.js: its time across the card
         statsOrder: true,           // rows below the dock sorted by how often the app is opened from APL (launch-stats.js)
@@ -21545,23 +21650,6 @@ window.APL_KEYS = {
         }
         return out;
     }
-    function buildAdhkarWeek() {
-        var ar = APL.lang === "ar", days = adhkarWeek();
-        var WK = ar ? ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-        var wrap = el("div", "adhh-week");
-        wrap.setAttribute("dir", ar ? "rtl" : "ltr");
-        days.forEach(function (x) {
-            var on = x.isToday;
-            var c = el("div", "adhh-day" + (on ? " on" : "") + (x.total ? "" : " off"));
-            var a1 = el("div", "adhh-dw"); a1.textContent = on ? (ar ? "النهاردة" : TX("Today")) : WK[x.d.getDay()];
-            var a2 = el("div", "adhh-dn"); a2.textContent = dg(x.d.getDate());
-            var a3 = el("div", "adhh-dt"); a3.textContent = x.total ? dg(x.total) : "";   /* a day with nothing recorded shows no glyph: a dash read as a broken counter */
-            c.appendChild(a1); c.appendChild(a2); c.appendChild(a3);
-            c.title = x.date;
-            wrap.appendChild(c);
-        });
-        return wrap;
-    }
     /* v1.41: one grid, four to a row, every section a card with its pictogram - the five daily ones first,
        then the twenty-two for an occasion. 27 sections on one screen, read at three metres, no scrollbar. */
     function adhkarCard(grid, tab, name, icon, n) {
@@ -21590,7 +21678,9 @@ window.APL_KEYS = {
             : ("Adhkar · " + dg(ADH_TABS.length + lib.length) + " " + TX("sections"));
         subEl.textContent = ar ? "اختار القسم" : TX("Pick a section");
         var zone = el("div", "adh-zone");
-        zone.appendChild(buildAdhkarWeek());
+        /* v1.41: the seven-day strip is gone. It re-read the tasbih counters into a row that looked like a
+           day picker but changed nothing on the grid, and it told the reader these sections were daily when
+           they are not. */
         var grid = el("div", "adh-grid");
         ADH_TABS.forEach(function (tb) {
             adhkarCard(grid, tb, adhkarTabName(tb, ar), QI[tb] || "book", ((APL.adhkar && APL.adhkar[tb]) || []).length);
@@ -23046,7 +23136,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        and a 28px line saying which window you are in right now */
     function pp2Next() {
         var n = p().next();
-        var card = el("div", "ab-card ab-card--gold pp2-next");
+        var card = el("div", "ab-card pp2-next");   /* v1.41: the gold frame is gone - the gold rule is «indicator, never a frame» */
         var mid = el("div", "pp2-next__mid");
         mid.appendChild(el("div", "pp2-next__name", n ? n.name : L("جارٍ التحميل", "Loading")));
         var tm = el("div", "pp2-next__time ab-num");
@@ -23168,7 +23258,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var card = el("div", "ab-card pp2-times");
         var head = el("div", "pp2-times__head");
         head.appendChild(el("h2", "pp2-times__title", L("مواقيت اليوم", "Today's times")));
-        head.appendChild(el("span", "pp2-times__city", p().cityName() || ""));
+        /* v1.41: the top bar already names the city. This line carries the day only when the reader has stepped
+           off today; printing the city twice on one screen was a duplicate, not information. */
+        head.appendChild(el("span", "pp2-times__city", ""));
         card.appendChild(head);
         var d = pp2Day(), nx = d.nx, list = [];
         var dayIso = pp2DayIso();
@@ -23209,11 +23301,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             card.appendChild(row);
         });
         var foot = el("div", "pp2-days");
-        var prev = el("div", "pp2-daybtn", "\u2039 " + L("اليوم السابق", "Previous day"));
+        /* v1.41: «امبارح» and «بكرة», the words people use, and the arrow is its own span with dir=ltr -
+           U+2039 is a bidi-mirrored character, so inside the Arabic paragraph it was rendering as \u203a
+           (pointing the wrong way) however it was typed. */
+        var prev = el("div", "pp2-daybtn");
+        var pa = el("span", "pp2-arrow", "\u2039"); pa.dir = "ltr";
+        prev.appendChild(pa); prev.appendChild(el("span", "", L("امبارح", "Yesterday")));
         prev.addEventListener("click", function () { pp2SetDay(ppDayOff - 1); });
         tiles.push({ el: prev, run: function () { pp2SetDay(ppDayOff - 1); } });
         foot.appendChild(prev);
-        var next = el("div", "pp2-daybtn", L("اليوم التالي", "Next day") + " \u203a");
+        var next = el("div", "pp2-daybtn");
+        next.appendChild(el("span", "", L("بكرة", "Tomorrow")));
+        var na = el("span", "pp2-arrow", "\u2039"); na.dir = "ltr";
+        next.appendChild(na);
         next.addEventListener("click", function () { pp2SetDay(ppDayOff + 1); });
         tiles.push({ el: next, run: function () { pp2SetDay(ppDayOff + 1); } });
         foot.appendChild(next);
@@ -23234,6 +23334,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return String(iso || "");
     }
 
+    /* v1.41: the iqama button says its own state, the way the adhan button does. «مقفول» until at least one
+       prayer has iqama minutes set; «مضبوط» once one has. */
+    function pp2IqamaSet() {
+        var any = false;
+        try {
+            ["fajr", "dhuhr", "asr", "maghrib", "isha"].forEach(function (k) { if (p().iqamaOf(k) > 0) any = true; });
+        } catch (e) {}
+        return any;
+    }
+
     function buildMain() {
         bodyEl.innerHTML = ""; tiles = [];
         titleEl.textContent = L("الصلاة", "Prayer");
@@ -23249,17 +23359,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (APL.toast) APL.toast(on ? L("تم تشغيل تنبيه الأذان", "Adhan alert on") : L("تم إيقاف تنبيه الأذان", "Adhan alert off"), true);
             render();
         }));
-        btns.appendChild(pp2Btn(L("تنبيه الإقامة", "Iqama alert"), false, function () { mainReturn = focusIndex; openAdjust(); }));
+        btns.appendChild(pp2Btn(L("تنبيه الإقامة", "Iqama alert") + " \u00b7 " + (pp2IqamaSet() ? L("\u2713 \u0645\u0636\u0628\u0648\u0637", "\u2713 set") : L("\u0645\u0642\u0641\u0648\u0644", "Locked")), false, function () { mainReturn = focusIndex; openAdjust(); }));
         right.appendChild(btns);
         var nl = nightText();
         if (nl) right.appendChild(el("div", "pp2-note" + (nl.on ? " is-on" : ""), nl.text));
         var links = el("div", "pp2__links");
-        var toolsCard = el("div", "ab-card pp2-link", '<span>' + L("\u0623\u062f\u0648\u0627\u062a \u0627\u0644\u0635\u0644\u0627\u0629 \u0648\u0627\u0644\u0627\u0633\u062a\u0645\u0627\u0639", "Prayer and listening tools") + '</span><span class="pp2-link__arrow">\u2039</span>');
+        var toolsCard = el("div", "ab-card pp2-link", '<span>' + L("\u0623\u062f\u0648\u0627\u062a \u0627\u0644\u0635\u0644\u0627\u0629 \u0648\u0627\u0644\u0627\u0633\u062a\u0645\u0627\u0639", "Prayer and listening tools") + '</span><span class="pp2-link__arrow" dir="ltr">\u2039</span>');
         var toolsRun = function () { mainReturn = focusIndex; mode = "tools"; focusIndex = 0; render(); };
         toolsCard.addEventListener("click", toolsRun);
         tiles.push({ el: toolsCard, run: toolsRun });
         links.appendChild(toolsCard);
-        var setCard = el("div", "ab-card pp2-link", '<span>' + L("\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a", "Settings") + '</span><span class="pp2-link__arrow">\u2039</span>');
+        var setCard = el("div", "ab-card pp2-link", '<span>' + L("\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a", "Settings") + '</span><span class="pp2-link__arrow" dir="ltr">\u2039</span>');
         var setRun = function () { if (APL.settings) APL.settings.open(); };
         setCard.addEventListener("click", setRun);
         tiles.push({ el: setCard, run: setRun });
@@ -40579,7 +40689,8 @@ window.APL_DEVICES = [
     var APL = global.APL;
     if (!APL) return;
 
-    var STAR = '<svg class="ah-brand__star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.6l2.6 6.1 6.6.5-5 4.3 1.5 6.4-5.7-3.5-5.7 3.5 1.5-6.4-5-4.3 6.6-.5z"/></svg>';
+    /* v1.41: no star beside the name. Gold means one thing in this app - an indicator - and a gold
+       mark on every screen spends that meaning on decoration. The name is enough. */
     var MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>';
     var SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>';
 
@@ -40632,7 +40743,7 @@ window.APL_DEVICES = [
     function topBar(opts) {
         var bar = el("div", "ah-top");
         var right = el("div", "ah-top__side");
-        var brand = el("div", "ah-brand", STAR + "<span>" + L("أبرار", "Abrar") + "</span>");
+        var brand = el("div", "ah-brand", "<span>" + L("أبرار", "Abrar") + "</span>");
         right.appendChild(brand);
         /* the screen's own name rides in the top bar: the radio and the tasbih fill the screen, so a title
            in the flow would eat the cards' height */
@@ -41032,7 +41143,7 @@ window.APL_DEVICES = [
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.hijri);
 
-        var brand = el("div", "ah-brand", '<span class="ah-brand__star">' + SVG.star + "</span><span>" + L("أبرار", "Abrar") + "</span>");
+        var brand = el("div", "ah-brand", "<span>" + L("أبرار", "Abrar") + "</span>");
         bar.appendChild(brand); bar.appendChild(center); bar.appendChild(left);
         inner.appendChild(bar);
     }

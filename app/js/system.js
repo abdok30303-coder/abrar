@@ -114,7 +114,7 @@
 
         /* ---- this build (Abrar — Egypt) ---- */
         clockFormat: "12",          // "12" (with AM/PM, ص/م) | "24": the Home Screen clock (launcher.js startClock)
-        digitStyle: "west",         // v1.2.97: "west" (1 2 3) | "arabic" (١ ٢ ٣): prayer widget, clock, weather, in Arabic only (i18n.js)
+        digitStyle: "arabic",         // v1.2.97: "west" (1 2 3) | "arabic" (١ ٢ ٣): prayer widget, clock, weather, in Arabic only (i18n.js)
         homeDate: "full",           // the date beside the clock: "full" (Gregorian + Hijri) | "greg" | "off" (js/home-clock.js)
         secondClock: "off",         // "off" or the key of a country in js/home-clock.js: its time across the card
         statsOrder: true,           // rows below the dock sorted by how often the app is opened from APL (launch-stats.js)

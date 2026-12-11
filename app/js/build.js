@@ -15,6 +15,7 @@ window.APL_BUILD = {
     "js/lang-ar.js",
     "js/lang-fr.js",
     "js/i18n.js",
+    "js/abrar-numerals.js",
     "js/data-usage.js",
     "js/catalog.js",
     "js/system.js",

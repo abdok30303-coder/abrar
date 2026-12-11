@@ -1,0 +1,29 @@
+/* v1.41 numerals: a cell whose width does not change when its digit does.
+   --ab-dw is the widest digit of the active set in em, measured at runtime in the interface's own font
+   (js/abrar-numerals.js). Only the numbers that tick get a fixed cell: the countdown, the prayer times,
+   the next-prayer time and the top-bar clock. A static number (a date, a page number, a count) keeps its
+   natural width - there is nothing to jitter. */
+.ab-count__d {
+    min-width: calc(var(--ab-dw, 0.62em) * 2);
+    text-align: center;
+}
+.pp2-row__time {
+    min-width: calc(var(--ab-dw, 0.62em) * 5);
+    text-align: start;
+}
+.pp2-next__num {
+    min-width: calc(var(--ab-dw, 0.62em) * 4 + 0.4em);
+    text-align: center;
+}
+.ah-top__clock {
+    display: inline-block;
+    min-width: calc(var(--ab-dw, 0.62em) * 5);
+}
+/* the arrow of the day buttons and the link cards: its own box, so the chevron points where it should */
+.pp2-arrow {
+    display: inline-block;
+    font-size: 34px;
+    line-height: 1;
+    margin: 0 4px;
+    color: #C7CDD8;
+}

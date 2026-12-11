@@ -11,7 +11,8 @@
     var APL = global.APL;
     if (!APL) return;
 
-    var STAR = '<svg class="ah-brand__star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.6l2.6 6.1 6.6.5-5 4.3 1.5 6.4-5.7-3.5-5.7 3.5 1.5-6.4-5-4.3 6.6-.5z"/></svg>';
+    /* v1.41: no star beside the name. Gold means one thing in this app - an indicator - and a gold
+       mark on every screen spends that meaning on decoration. The name is enough. */
     var MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>';
     var SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>';
 
@@ -64,7 +65,7 @@
     function topBar(opts) {
         var bar = el("div", "ah-top");
         var right = el("div", "ah-top__side");
-        var brand = el("div", "ah-brand", STAR + "<span>" + L("أبرار", "Abrar") + "</span>");
+        var brand = el("div", "ah-brand", "<span>" + L("أبرار", "Abrar") + "</span>");
         right.appendChild(brand);
         /* the screen's own name rides in the top bar: the radio and the tasbih fill the screen, so a title
            in the flow would eat the cards' height */
