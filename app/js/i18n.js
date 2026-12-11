@@ -390,7 +390,10 @@
 
 /* v0.1.0 (owner review 11 Dec 2026): a number and its counted noun («12 حديثًا») must read right to
    left even when the box around it is laid out LTR - otherwise the number lands on the left and the
-   line reads «حديثًا 12». RLM opens an RTL run so the number sits on the right wherever it is used. */
+   line reads «حديثًا 12». RLM opens an RTL run so the number sits on the right wherever it is used.
+   v1.44 (D38): the RLM is Arabic-only. It was unconditional, so in English the mark flipped the whole
+   line to RTL and the mushaf header read «verses · Page 4 of 604 286» instead of «286 verses · Page 4
+   of 604». In a left-to-right language the number belongs to the left of its noun and needs no mark. */
 APL.countText = function (n, ar, en, arPlural, arAcc) {
     var num = (APL.digits ? APL.digits(String(n)) : String(n));
     /* v1.41, the owner's rule, whole:
@@ -403,7 +406,7 @@ APL.countText = function (n, ar, en, arPlural, arAcc) {
     else if (arPlural && last >= 3 && last <= 10) noun = arPlural;
     else if (last === 0 || !arAcc) noun = ar;
     else noun = arAcc;
-    return "\u200F" + num + " " + noun;
+    return (APL.lang === "ar" ? "\u200F" : "") + num + " " + noun;
 };
 
 /* v1.40 §16.49: a countdown is a digit and its own unit stuck together, a dot between blocks:

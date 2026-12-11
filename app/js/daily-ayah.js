@@ -75,7 +75,14 @@
             var ref = v.ref;
             /* §16.66 (settled 11 Dec): the ayah MARK ﴿٧﴾ keeps Arabic-Indic because it is part of
                the revealed text; the source line «سورة إبراهيم: 7» is a label, so its number is
-               Latin like every other interface number. */
+               Latin like every other interface number.
+               v1.44 (D41): in English the label is English too. «سورة الإسراء: 80» under an English
+               «Verse of the day» was the last Arabic line on an otherwise English screen. The surah
+               names come from APL.quran.surahName, the same list the mushaf uses - no second copy.
+               French has no surah-name list yet, so French keeps the Arabic reference for now. */
+            if (APL.lang === "en" && APL.quran && APL.quran.surahName && v.name) {
+                ref = "Surah " + APL.quran.surahName(v.name) + ": " + v.a;
+            }
             return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + v.text +
                 '</div><div class="sx-ayah__s">' + ref + '</div></div>';
         }

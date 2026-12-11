@@ -6957,7 +6957,10 @@ window.APL_LANG_FR = {
 
 /* v0.1.0 (owner review 11 Dec 2026): a number and its counted noun («12 حديثًا») must read right to
    left even when the box around it is laid out LTR - otherwise the number lands on the left and the
-   line reads «حديثًا 12». RLM opens an RTL run so the number sits on the right wherever it is used. */
+   line reads «حديثًا 12». RLM opens an RTL run so the number sits on the right wherever it is used.
+   v1.44 (D38): the RLM is Arabic-only. It was unconditional, so in English the mark flipped the whole
+   line to RTL and the mushaf header read «verses · Page 4 of 604 286» instead of «286 verses · Page 4
+   of 604». In a left-to-right language the number belongs to the left of its noun and needs no mark. */
 APL.countText = function (n, ar, en, arPlural, arAcc) {
     var num = (APL.digits ? APL.digits(String(n)) : String(n));
     /* v1.41, the owner's rule, whole:
@@ -6970,7 +6973,7 @@ APL.countText = function (n, ar, en, arPlural, arAcc) {
     else if (arPlural && last >= 3 && last <= 10) noun = arPlural;
     else if (last === 0 || !arAcc) noun = ar;
     else noun = arAcc;
-    return "\u200F" + num + " " + noun;
+    return (APL.lang === "ar" ? "\u200F" : "") + num + " " + noun;
 };
 
 /* v1.40 §16.49: a countdown is a digit and its own unit stuck together, a dot between blocks:
@@ -12725,7 +12728,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             var ref = v.ref;
             /* §16.66 (settled 11 Dec): the ayah MARK ﴿٧﴾ keeps Arabic-Indic because it is part of
                the revealed text; the source line «سورة إبراهيم: 7» is a label, so its number is
-               Latin like every other interface number. */
+               Latin like every other interface number.
+               v1.44 (D41): in English the label is English too. «سورة الإسراء: 80» under an English
+               «Verse of the day» was the last Arabic line on an otherwise English screen. The surah
+               names come from APL.quran.surahName, the same list the mushaf uses - no second copy.
+               French has no surah-name list yet, so French keeps the Arabic reference for now. */
+            if (APL.lang === "en" && APL.quran && APL.quran.surahName && v.name) {
+                ref = "Surah " + APL.quran.surahName(v.name) + ": " + v.a;
+            }
             return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + v.text +
                 '</div><div class="sx-ayah__s">' + ref + '</div></div>';
         }
@@ -20339,20 +20349,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             card.appendChild(row);
         });
         /* v1.41: the day buttons follow the reading direction: «امبارح» on the right with its arrow pointing
-           right (back), «بكرة» on the left with its arrow pointing left (forward). */
-        var foot = el("div", "pp2-days"); foot.dir = "rtl";
+           right (back), «بكرة» on the left with its arrow pointing left (forward).
+           v1.44 (D39): that is the Arabic reading only. The row was pinned to rtl, so in English «Tomorrow»
+           sat on the left and «Yesterday» on the right with both arrows pointing backwards. The row now
+           follows the interface language and the arrow glyphs turn with it. */
+        var arRow = APL.lang === "ar";
+        var foot = el("div", "pp2-days"); foot.dir = arRow ? "rtl" : "ltr";
         /* v1.41: «امبارح» and «بكرة», the words people use, and the arrow is its own span with dir=ltr -
            U+2039 is a bidi-mirrored character, so inside the Arabic paragraph it was rendering as \u203a
            (pointing the wrong way) however it was typed. */
         var prev = el("div", "pp2-daybtn");
-        var pa = el("span", "pp2-arrow", "\u203a"); pa.dir = "ltr";
+        var pa = el("span", "pp2-arrow", arRow ? "\u203a" : "\u2039"); pa.dir = "ltr";
         prev.appendChild(pa); prev.appendChild(el("span", "", L("امبارح", "Yesterday")));
         prev.addEventListener("click", function () { pp2SetDay(ppDayOff - 1); });
         tiles.push({ el: prev, run: function () { pp2SetDay(ppDayOff - 1); } });
         foot.appendChild(prev);
         var next = el("div", "pp2-daybtn");
         next.appendChild(el("span", "", L("بكرة", "Tomorrow")));
-        var na = el("span", "pp2-arrow", "\u2039"); na.dir = "ltr";
+        var na = el("span", "pp2-arrow", arRow ? "\u2039" : "\u203a"); na.dir = "ltr";
         next.appendChild(na);
         next.addEventListener("click", function () { pp2SetDay(ppDayOff + 1); });
         tiles.push({ el: next, run: function () { pp2SetDay(ppDayOff + 1); } });
@@ -20404,12 +20418,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var nl = nightText();
         if (nl) right.appendChild(el("div", "pp2-note" + (nl.on ? " is-on" : ""), nl.text));
         var links = el("div", "pp2__links");
-        var toolsCard = el("div", "ab-card pp2-link", '<span>' + L("\u0623\u062f\u0648\u0627\u062a \u0627\u0644\u0635\u0644\u0627\u0629 \u0648\u0627\u0644\u0627\u0633\u062a\u0645\u0627\u0639", "Prayer and listening tools") + '</span><span class="pp2-link__arrow" dir="ltr">\u2039</span>');
+        /* v1.44 (D40): the «go deeper» chevron points along the reading direction, so English and French
+           take U+203A and only Arabic keeps U+2039. */
+        var deeper = APL.lang === "ar" ? "\u2039" : "\u203a";
+        var toolsCard = el("div", "ab-card pp2-link", '<span>' + L("\u0623\u062f\u0648\u0627\u062a \u0627\u0644\u0635\u0644\u0627\u0629 \u0648\u0627\u0644\u0627\u0633\u062a\u0645\u0627\u0639", "Prayer and listening tools") + '</span><span class="pp2-link__arrow" dir="ltr">' + deeper + '</span>');
         var toolsRun = function () { mainReturn = focusIndex; mode = "tools"; focusIndex = 0; render(); };
         toolsCard.addEventListener("click", toolsRun);
         tiles.push({ el: toolsCard, run: toolsRun });
         links.appendChild(toolsCard);
-        var setCard = el("div", "ab-card pp2-link", '<span>' + L("\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a", "Settings") + '</span><span class="pp2-link__arrow" dir="ltr">\u2039</span>');
+        var setCard = el("div", "ab-card pp2-link", '<span>' + L("\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a", "Settings") + '</span><span class="pp2-link__arrow" dir="ltr">' + deeper + '</span>');
         var setRun = function () { if (APL.abrarSettings) APL.abrarSettings.open(); };
         setCard.addEventListener("click", setRun);
         tiles.push({ el: setCard, run: setRun });
@@ -31136,6 +31153,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     APL.quran = {
         open: open, close: close,
+        /* v1.44 (D41): the one place that knows the English surah names. Home's «verse of the day»
+           reference and anything else that needs a surah name in English reads it from here, so there
+           is one list and not a second copy. Arabic comes back unchanged. */
+        surahName: SN,
         /* v8.9.98 (his 52143170): true while the channel keys mark/remove ayah bookmarks, so the
            launcher-wide "Channel Up/Down opens Settings" hotkey (js/shell-widgets.js) lets them through */
         usesChannelKeys: function () { return !!(opened && (tafModal || view === "read" || view === "bookmarks")); },
