@@ -28034,10 +28034,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.9:  الحزمة بقت ٢١.٦ ميجا بدل ٢٥.٧ — مجموعة الخلفيات اتنقّت لـ٢٤ صورة بنفس الجودة، مفيش إعادة ضغط. سطر التاريخ بقى واحد على كل الشاشات، وعنوان الصفحة مقاس واحد ٤٠px، والشريط العلوي فيه زر واحد «خيارات» و«رجوع» بدل تلات. التطبيق بيرجع للشاشة اللي كنت فيها بعد ما يتقفل، وفتحه بقى أسرع.",
                 "✔ 0.2.0:  أبرار مبقى بيفتح تطبيقات ولا بيستخدم روت ولا أوامر شل. اتشال منه كل مسار لانشر: مفيش زرار بيفتح تطبيق تانى، ومفيش مبدّل تطبيقات، ومفيش إعدادات لانشر. واتشالت حاجات كانت بتوعد بحاجة ومش بتعملها. الحزمة بقت أخف.",
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.9:  The package is 21.6 MB instead of 25.7: the wallpaper set is curated down to 24 pictures at the same quality, nothing recompressed. One date line on every screen, one 40px page title, and one «Options» button in the top bar with «Back» instead of three. The app returns to the screen you were on after it closes, and starts faster.",
                 "✔ 0.2.0:  Abrar no longer opens other apps, uses no root and runs no shell commands. Every launcher path is gone: no key opens another app, no App Switcher, no launcher settings. Two features that promised something and never did it are gone too. The package is lighter.",
                 "✔ 0.1.0:  Abrar, the first standalone build - the same Islamic features as Abrar, as an ordinary app: no root, no launcher, no HDMI layer, no self-update. Prayer times and the adhan, the Hijri calendar, Ramadan and the two Eids, the Mushaf with recitation and tafsir, memorisation, radio and nasheeds, adhkar, tasbih, wallpapers and widgets, and the inheritance, zakat and qada/kaffara calculators. The Home Screen is Abrar's own pages.",
     ];
@@ -28313,18 +28315,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         ["images/wallpapers/wp24-madinah-umbrellas.webp", "\u0645\u0638\u0644\u0627\u062a \u0627\u0644\u0645\u0633\u062c\u062f \u0627\u0644\u0646\u0628\u0648\u064a"],
         ["images/wallpapers/wp25-dome-calligraphy.webp", "\u0642\u0628\u0629 \u0648\u062e\u0637 \u0639\u0631\u0628\u064a"],
         ["images/wallpapers/wp27-mosque-hall.webp", "\u0642\u0627\u0639\u0629 \u0627\u0644\u0645\u0633\u062c\u062f"],
-        ["images/wallpapers/wp28-makkah-aerial.webp", "\u0645\u0643\u0629 \u0645\u0646 \u0627\u0644\u0623\u0639\u0644\u0649"],
+        ["images/wallpapers/wp21-masjid-haram.webp", "\u0627\u0644\u0645\u0633\u062c\u062f \u0627\u0644\u062d\u0631\u0627\u0645"],
         ["images/wallpapers/wp29-madinah-courtyard.webp", "\u0633\u0627\u062d\u0629 \u0627\u0644\u0645\u0633\u062c\u062f \u0627\u0644\u0646\u0628\u0648\u064a"],
-        ["images/wallpapers/wp30-dome-of-the-rock.webp", "\u0642\u0628\u0629 \u0627\u0644\u0635\u062e\u0631\u0629"],
+        ["images/wallpapers/wp50-dome-old-city.webp", "\u0642\u0628\u0629 \u0627\u0644\u0635\u062e\u0631\u0629"],
         ["images/wallpapers/wp31-kaaba.webp", "\u0627\u0644\u0643\u0639\u0628\u0629 \u0627\u0644\u0645\u0634\u0631\u0641\u0629"],
         ["images/wallpapers/wp32-madinah-dusk.webp", "\u0627\u0644\u0645\u062f\u064a\u0646\u0629 \u0648\u0642\u062a \u0627\u0644\u063a\u0631\u0648\u0628"],
         ["images/wallpapers/wp50-dome-old-city.webp", "قبة الصخرة والمدينة القديمة"],
-        ["images/wallpapers/wp51-nabawi-wide.webp", "المسجد النبوي من بعيد"],
+        ["images/wallpapers/wp23-masjid-nabawi.webp", "\u0627\u0644\u0645\u0633\u062c\u062f \u0627\u0644\u0646\u0628\u0648\u064a \u0627\u0644\u0634\u0631\u064a\u0641"],
         ["images/wallpapers/wp52-dome-tiles.webp", "زخارف القبة"],
         ["images/wallpapers/wp53-mosque-rose.webp", "مسجد ووردة"]
     ];
     /* v8.7.69: the Living Mihrab follows the launcher language: English names for the picture, the days and the labels */
-    var PICS_EN = ["Al-Masjid an-Nabawi", "Al-Masjid al-Haram", "Al-Aqsa Mosque", "Madinah umbrellas", "Dome calligraphy", "Mosque hall", "Makkah from above", "Madinah courtyard", "Dome of the Rock", "The Kaaba", "Madinah at dusk", "Dome of the Rock and the old city", "Al Masjid An Nabawi, wide view", "Dome tilework", "Mosque and a rose"];
+    var PICS_EN = ["Al-Masjid an-Nabawi", "Al-Masjid al-Haram", "Al-Aqsa Mosque", "Madinah umbrellas", "Dome calligraphy", "Mosque hall", "Al-Masjid al-Haram", "Madinah courtyard", "Dome of the Rock", "The Kaaba", "Madinah at dusk", "Dome of the Rock and the old city", "Al-Masjid an-Nabawi", "Dome tilework", "Mosque and a rose"];
     var DAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     function isAr() { return String(APL.lang || "en").indexOf("ar") === 0; }
     var DAYS = ["\u0627\u0644\u0623\u062d\u062f", "\u0627\u0644\u0627\u062b\u0646\u064a\u0646", "\u0627\u0644\u062b\u0644\u0627\u062b\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062e\u0645\u064a\u0633", "\u0627\u0644\u062c\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062a"];
