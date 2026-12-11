@@ -5646,7 +5646,7 @@ window.APL_LANG_FR = {
  " · Hafs": " · Hafs",
  "Today's portion: ": "Portion du jour : ",
  " pages": " pages",
- "Page text; up and down to move between verses, OK for the tafsir, hold OK to start or stop the recitation, left for the next page, right for the menu": "Texte de la page ; haut et bas pour passer d'un verset à l'autre, OK pour le tafsir, maintenir OK pour lancer ou arrêter la récitation, gauche pour la page suivante, droite pour le menu",
+ "Page text; up and down to move between verses, OK for the tafsir, hold OK to start or stop the recitation, left for the next page, right for the page before": "Texte de la page ; haut et bas pour passer d'un verset à l'autre, OK pour le tafsir, maintenir OK pour lancer ou arrêter la récitation, gauche pour la page suivante, droite pour la page précédente",
  "Juz ": "Juz ",
  " verses": " versets",
  "Bookmark added: ": "Signet ajouté : ",
@@ -30178,7 +30178,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var txt = elAyah ? elAyah.textContent : "";
             openAyahTafsir(v.surah, v.ayah, v.name, txt);
         };
-        readBody.setAttribute("aria-label", Q("نص الصفحة؛ أعلى وأسفل للتنقل بين الآيات، OK لتفسير السعدي، OK مطوّلة لتشغيل أو إيقاف التلاوة، ويسار للصفحة التالية، ويمين للقائمة", "Page text; up and down to move between verses, OK for the tafsir, hold OK to start or stop the recitation, left for the next page, right for the menu"));
+        readBody.setAttribute("aria-label", Q("نص الصفحة؛ أعلى وأسفل للتنقل بين الآيات، OK لتفسير السعدي، OK مطوّلة لتشغيل أو إيقاف التلاوة، ويسار للصفحة التالية، ويمين للسابقة", "Page text; up and down to move between verses, OK for the tafsir, hold OK to start or stop the recitation, left for the next page, right for the page before"));
         var flow = null, last = -1, i, bmSet = bmLoad();
         for (i = from; i < end; i++) {
             var info = meta(i), split = splitOpening(i, info);
@@ -30974,8 +30974,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             return true;
         }
         if (view === "tafsir" && id === "tafsir-body") {
-            if (code === K.RIGHT) { setSide(true); return true; }
-            if (code === K.LEFT) { if (Date.now() - lastFlip > 350) tfGo(1); return true; }
+            if (code === K.RIGHT) { if (Date.now() - lastFlip > 350) { lastFlip = Date.now(); tfGo(-1); } return true; }
+            if (code === K.LEFT) { if (Date.now() - lastFlip > 350) { lastFlip = Date.now(); tfGo(1); } return true; }
             if (code === K.UP || code === K.DOWN) {
                 var tb = nav.current();
                 var overflow = tb && (tb.scrollHeight > tb.clientHeight + 3);
@@ -31045,7 +31045,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (view === "read" && id === "reading") {
             /* v8.7.60: OK is handled by the Nav (short press = tafsir through onSelect, long press = recitation through onLongPress) */
             if (code === K.LEFT) { changePage(1); return true; }
-            if (code === K.RIGHT) { setSide(true); return true; }
+            /* v1.43 (D34): in Arabic the progress runs leftwards, and a wrong press must be undone with one
+               press. Right was opening the side menu; it turns back a page now. The surah list keeps its
+               own button on the head line. */
+            if (code === K.RIGHT) { changePage(-1); return true; }
             /* v8.7.28: LEFT = next page, UP = previous page. DOWN shows the verse frame (first press) and then moves it to the next verse;
                on the last verse it turns to the next page. The frame hides by itself a moment after the last press. */
             if (code === K.UP) {
@@ -36142,9 +36145,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
         card.appendChild(el("div", "abk__title", L("أنت في", "You are at")));
         card.appendChild(el("div", "abk__lab", L("الصفحة الحالية", "Current page")));
-        card.appendChild(el("div", "abk__hero", num(page) + " " + L("من", "of") + " " + num(PAGES)));
+        /* v1.43 (D19): the screen said «١ من ٦٠٤» beside «لم تُختم بعد» and «٠٪». Nothing has been read yet,
+           so the position is zero and every number on the screen agrees. Once a page is read it is the page. */
+        var done = 0;
+        try { done = parseInt((K() && K().state().done), 10) || 0; } catch (e0) { done = 0; }
+        var started = page > 1 || readToday() > 0 || done > 0;
+        var shownPage = started ? page : 0;
+        card.appendChild(el("div", "abk__hero", num(shownPage) + " " + L("من", "of") + " " + num(PAGES)));
         card.appendChild(el("div", "abk__juz", L("الجزء ", "Juz ") + num(juz) + L(" من ", " of ") + num(30)));
-        card.appendChild(bar(page * 100 / PAGES));
+        card.appendChild(bar(shownPage * 100 / PAGES));
 
         var btn = el("div", "abk__btn1", L("متابعة القراءة", "Continue reading"));
         var run = function () { try { if (K() && K().open) K().open(page); } catch (e) {} };

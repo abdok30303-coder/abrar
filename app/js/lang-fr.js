@@ -2827,7 +2827,7 @@ window.APL_LANG_FR = {
  " · Hafs": " · Hafs",
  "Today's portion: ": "Portion du jour : ",
  " pages": " pages",
- "Page text; up and down to move between verses, OK for the tafsir, hold OK to start or stop the recitation, left for the next page, right for the menu": "Texte de la page ; haut et bas pour passer d'un verset à l'autre, OK pour le tafsir, maintenir OK pour lancer ou arrêter la récitation, gauche pour la page suivante, droite pour le menu",
+ "Page text; up and down to move between verses, OK for the tafsir, hold OK to start or stop the recitation, left for the next page, right for the page before": "Texte de la page ; haut et bas pour passer d'un verset à l'autre, OK pour le tafsir, maintenir OK pour lancer ou arrêter la récitation, gauche pour la page suivante, droite pour la page précédente",
  "Juz ": "Juz ",
  " verses": " versets",
  "Bookmark added: ": "Signet ajouté : ",
