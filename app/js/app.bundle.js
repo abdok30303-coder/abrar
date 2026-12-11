@@ -7012,9 +7012,12 @@ window.APL_LANG_FR = {
 /* v0.1.0 (owner review 11 Dec 2026): a number and its counted noun («12 حديثًا») must read right to
    left even when the box around it is laid out LTR - otherwise the number lands on the left and the
    line reads «حديثًا 12». RLM opens an RTL run so the number sits on the right wherever it is used. */
-APL.countText = function (n, ar, en) {
+APL.countText = function (n, ar, en, arPlural) {
     var num = (APL.digits ? APL.digits(String(n)) : String(n));
-    return "\u200F" + num + " " + (APL.lang === "ar" ? ar : en);
+    /* Arabic counts three to ten with the plural («7 آيات»), everything else with the singular («286 آية», «23 ذكر»).
+       A caller that knows the plural passes it; the rest keep the old single form. */
+    var noun = APL.lang === "ar" ? ((arPlural && n >= 3 && n <= 10) ? arPlural : ar) : en;
+    return "\u200F" + num + " " + noun;
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/i18n.js"]=1;
@@ -21425,11 +21428,10 @@ window.APL_KEYS = {
         /* the mock asks for «23 ذكرًا · 458 تكرارًا». Both numbers come from the loaded data - the repeat total is
            the sum of each dhikr's own count - so nothing on the tile is invented. Before the reader starts, the
            tile shows the section's size; once started it shows progress instead. */
-        var reps = 0;
-        ((APL.adhkar && APL.adhkar[tab]) || []).forEach(function (x) { reps += (Number(x.count) || 1); });
+        /* v1.40: the tile says «٢٣ ذكر» and nothing else. The repeat total is gone: there is no duration field in
+           the data, so the tile counts the adhkar themselves and leaves it at that. */
         var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total)
-            : (APL.countText ? APL.countText(total, "ذكرًا", "adhkar") + " · " + APL.countText(reps, "تكرارًا", "repeats")
-                             : dg(total) + " · " + dg(reps));
+            : (APL.countText ? APL.countText(total, "ذكر", "adhkar") : dg(total));
         var t = el("div", "adhh-tile" + (total && pr.done >= total ? " is-done" : ""),
             '<div class="adhh-ico">' + APL.icon(icon, 46, 1.5) + '</div>' +
             '<div class="adhh-name">' + name + '</div>' +
@@ -35906,7 +35908,10 @@ window.APL_DEVICES = [
             var info = meta(i), split = splitOpening(i, info);
             if (info.surah !== last) {
                 var heading = el("div", "mq__surah-title", Q("سورة ", "Surah ") + SN(info.name));
-                heading.appendChild(el("span", "mq__surah-note", Q("الجزء ", "Juz ") + dg(info.juz) + " · " + dg(data.surahs[info.surah - 1][2]) + Q(" آية", " verses") + Q(" · صفحة ", " · Page ") + dg(page) + Q(" من ", " of ") + dg(604)));
+                heading.appendChild(el("span", "mq__surah-note", Q("الجزء ", "Juz ") + dg(info.juz) + " · " +
+                    (APL.countText ? APL.countText(data.surahs[info.surah - 1][2], "آية", "verses", "آيات")
+                                   : dg(data.surahs[info.surah - 1][2]) + Q(" آية", " verses")) +
+                    Q(" · صفحة ", " · Page ") + dg(page) + Q(" من ", " of ") + dg(604)));
                 readBody.appendChild(heading);
                 if (split.opening) readBody.appendChild(el("div", "mq__basmala", split.opening));
                 flow = el("div", "mq__flow"); readBody.appendChild(flow); last = info.surah;

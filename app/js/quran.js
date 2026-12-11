@@ -705,7 +705,10 @@
             var info = meta(i), split = splitOpening(i, info);
             if (info.surah !== last) {
                 var heading = el("div", "mq__surah-title", Q("سورة ", "Surah ") + SN(info.name));
-                heading.appendChild(el("span", "mq__surah-note", Q("الجزء ", "Juz ") + dg(info.juz) + " · " + dg(data.surahs[info.surah - 1][2]) + Q(" آية", " verses") + Q(" · صفحة ", " · Page ") + dg(page) + Q(" من ", " of ") + dg(604)));
+                heading.appendChild(el("span", "mq__surah-note", Q("الجزء ", "Juz ") + dg(info.juz) + " · " +
+                    (APL.countText ? APL.countText(data.surahs[info.surah - 1][2], "آية", "verses", "آيات")
+                                   : dg(data.surahs[info.surah - 1][2]) + Q(" آية", " verses")) +
+                    Q(" · صفحة ", " · Page ") + dg(page) + Q(" من ", " of ") + dg(604)));
                 readBody.appendChild(heading);
                 if (split.opening) readBody.appendChild(el("div", "mq__basmala", split.opening));
                 flow = el("div", "mq__flow"); readBody.appendChild(flow); last = info.surah;

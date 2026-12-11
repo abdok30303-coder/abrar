@@ -1040,7 +1040,7 @@ body.night .bg.is-slide > img { animation: none; }
 .theme-light .aplpage--glass .task-stepper__val, .theme-light .aplpage--glass .task-stepper__btn { color: #1d1d1f; }
 
 /* the green part of the line (width set by js/prayer.js on each refresh; nothing animates) */
-.pw__fill { position: absolute; top: calc(var(--ico) / 2 - 1px); height: 2px; border-radius: 2px; background: var(--aplx-acc); }
+.pw__fill { position: absolute; top: calc(var(--ico) / 2 - 1px); height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .92); }   /* v1.40: a measure is never gold */
 .theme-light .statusx .pw__fill, .theme-light .aplpage--glass .pw__fill { background: var(--aplx-acc); }
 
 /* v1.2.96 look: segments of line between the icons, solid green for the prayer that just passed,
@@ -1561,7 +1561,7 @@ body.wall-tint .scrim { background-image: linear-gradient(180deg, var(--wall-tin
 .mq__surah-title { font-family: "Segoe UI",Tahoma,sans-serif; display: flex; align-items: center; justify-content: space-between; font-size: 28px; line-height: 1.8; background: linear-gradient(90deg,rgba(var(--aplx-acc-rgb),.025),rgba(var(--aplx-acc-rgb),.11)); border: 1px solid rgba(var(--aplx-acc-rgb),.16); border-radius: 15px; color: var(--mq-green); padding: 11px 22px; margin: 12px 0 20px; }
 .mq__surah-note { color: var(--mq-muted); font-size: 28px; margin-right: 20px; }
 .mq__basmala { text-align: center; color: var(--mq-ink); line-height: 2.5; margin: 3px 0 12px; }
-.mq__flow { text-align: justify; text-align-last: right; padding-bottom: 22px; }
+.mq__flow { text-align: start; padding-bottom: 22px; overflow-wrap: normal; word-break: normal; hyphens: none; }   /* v1.40: justify is banned on Arabic - it tears the word spacing; the line breaks at the space */
 .mq__ayah { border-radius: 8px; padding-top: 7px; padding-bottom: 8px; }
 .mq__ayah.is-target { background: rgba(var(--aplx-acc-rgb),.15); box-shadow: 0 2px 0 var(--mq-green); }
 .mq__ayah-number { color: var(--mq-green); font-size: .7em; white-space: nowrap; }

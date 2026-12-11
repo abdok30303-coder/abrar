@@ -366,7 +366,10 @@
 /* v0.1.0 (owner review 11 Dec 2026): a number and its counted noun («12 حديثًا») must read right to
    left even when the box around it is laid out LTR - otherwise the number lands on the left and the
    line reads «حديثًا 12». RLM opens an RTL run so the number sits on the right wherever it is used. */
-APL.countText = function (n, ar, en) {
+APL.countText = function (n, ar, en, arPlural) {
     var num = (APL.digits ? APL.digits(String(n)) : String(n));
-    return "\u200F" + num + " " + (APL.lang === "ar" ? ar : en);
+    /* Arabic counts three to ten with the plural («7 آيات»), everything else with the singular («286 آية», «23 ذكر»).
+       A caller that knows the plural passes it; the rest keep the old single form. */
+    var noun = APL.lang === "ar" ? ((arPlural && n >= 3 && n <= 10) ? arPlural : ar) : en;
+    return "\u200F" + num + " " + noun;
 };

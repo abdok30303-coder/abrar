@@ -132,7 +132,7 @@
             ".rd-medal::before{content:'';position:absolute;inset:-56px;border-radius:50%;opacity:.25;background:radial-gradient(circle,rgba(212,175,55,.9),transparent 68%)}" +
             ".rd-ico{position:relative;color:#f3d489;display:flex;filter:drop-shadow(0 2px 10px rgba(var(--rd),.6))}.rd-ico svg{width:92px;height:92px}" +
             ".rd-body{position:relative;flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}" +
-            ".rd-text{font-family:'RdAmiri',serif;line-height:1.75;flex:0 1 auto;min-height:0;max-width:1180px;margin:0 auto;text-align:justify;text-align-last:center;overflow-y:auto;overflow-x:hidden;color:#fffaf0;text-shadow:0 2px 12px rgba(0,0,0,.75);scrollbar-width:none;-ms-overflow-style:none}" +
+            ".rd-text{font-family:'RdAmiri',serif;line-height:1.75;flex:0 1 auto;min-height:0;max-width:1180px;margin:0 auto;text-align:center;text-align-last:center;overflow-y:auto;overflow-x:hidden;color:#fffaf0;text-shadow:0 2px 12px rgba(0,0,0,.75);scrollbar-width:none;-ms-overflow-style:none}" +
             ".rd-text::-webkit-scrollbar{width:0;height:0}" +
             /* the English translation reads left to right, in a Latin face, at the same size and colour as the Arabic */
             ".rd-text.rd-en{direction:ltr;text-align:left;text-align-last:left;font-family:Georgia,'Times New Roman','RdAmiri',serif;line-height:1.62}" +
