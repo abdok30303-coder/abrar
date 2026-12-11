@@ -40,7 +40,7 @@
         if (!c) return null;
         var b = bearing(c.lat, c.lon);
         if (b === null) return null;
-        return { bearing: b, city: c.name || c.key || "", lat: Number(c.lat), lon: Number(c.lon) };
+        return { bearing: b, city: (APL.lang === "ar" ? c.ar : c.en) || c.name || c.key || "", lat: Number(c.lat), lon: Number(c.lon) };
     }
 
     var POINTS_AR = ["شمال", "شمال شرق", "شرق", "جنوب شرق", "جنوب", "جنوب غرب", "غرب", "شمال غرب"];
@@ -69,7 +69,8 @@
         return '<svg class="ab-qibla" viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size + '" aria-hidden="true">' +
             '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.14)" stroke-width="1.5"/>' +
             '<circle cx="' + c + '" cy="' + c + '" r="' + (r * 0.62).toFixed(1) + '" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1"/>' +
-            mark(0, "\u0634") + mark(90, "\u0642") + mark(180, "\u062c") + mark(270, "\u063a") +
+            mark(0, APL.lang === "ar" ? "\u0634" : "N") + mark(90, APL.lang === "ar" ? "\u0642" : "E") +
+            mark(180, APL.lang === "ar" ? "\u062c" : "S") + mark(270, APL.lang === "ar" ? "\u063a" : "W") +
             '<g transform="rotate(' + b + ' ' + c + ' ' + c + ')">' +
                 '<path d="M' + c + ' ' + (c - r * 0.58) + ' L' + (c + r * 0.13) + ' ' + (c + r * 0.30) + ' L' + c + ' ' + (c + r * 0.18) +
                 ' L' + (c - r * 0.13) + ' ' + (c + r * 0.30) + ' Z" fill="' + gold + '" stroke="' + light + '" stroke-width="1.5" stroke-linejoin="round"/>' +
@@ -114,14 +115,14 @@
     var CSS = "" +
         ".qb{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9100;display:flex;align-items:center;justify-content:center;" +
         "background:radial-gradient(ellipse at 50% 40%,rgba(24,34,58,.97),rgba(6,9,16,.985));color:#F7F1E3}" +
-        ".qb__card{display:flex;flex-direction:column;align-items:center;gap:18px;padding:44px 64px 38px;border-radius:36px;" +
+        ".qb__card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:36px 56px 30px;border-radius:36px;" +
         "background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.04));border:2px solid rgba(232,200,106,.5);" +
         "box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}" +
-        ".qb__t{font-size:40px;font-weight:800;color:#F2D492}" +
-        ".qb__dial{width:620px;height:620px;display:flex;align-items:center;justify-content:center}" +
-        ".qb__dial svg{width:620px;height:620px;display:block}" +
-        ".qb__deg{font-size:76px;font-weight:800;color:#F5C842;line-height:1;font-variant-numeric:tabular-nums}" +
-        ".qb__pt{font-size:34px;font-weight:700;color:#FFFFFF}" +
+        ".qb__t{font-size:36px;font-weight:800;color:#F2D492}" +
+        ".qb__dial{width:440px;height:440px;display:flex;align-items:center;justify-content:center}" +
+        ".qb__dial svg{width:440px;height:440px;display:block}" +
+        ".qb__deg{font-size:64px;font-weight:800;color:#F5C842;line-height:1;font-variant-numeric:tabular-nums}" +
+        ".qb__pt{font-size:32px;font-weight:700;color:#FFFFFF}" +
         ".qb__city{font-size:28px;color:#C7CDD8}" +
         ".qb__hint{font-size:28px;color:#8A93A3;margin-top:6px}";
 
@@ -155,10 +156,12 @@
         root.innerHTML =
             '<div class="qb__card">' +
             '<div class="qb__t">' + esc(L("\u0627\u062a\u062c\u0627\u0647 \u0627\u0644\u0642\u0628\u0644\u0629", "Qibla direction")) + '</div>' +
-            '<div class="qb__dial">' + dial(620, q ? q.bearing : 0) + '</div>' +
+            '<div class="qb__dial">' + dial(440, q ? q.bearing : 0) + '</div>' +
             (q
-                ? '<div class="qb__deg">' + esc(lab.text) + '</div>' +
-                  '<div class="qb__pt">' + esc(lab.point) + '</div>' +
+                ? (q.bearing < 1
+                    ? '<div class="qb__pt">' + esc(L("\u0623\u0646\u062a \u0641\u064a \u0645\u0643\u0629 \u0627\u0644\u0645\u0643\u0631\u0645\u0629 \u2014 \u0627\u0644\u0642\u0628\u0644\u0629 \u0647\u064a \u0627\u0644\u0643\u0639\u0628\u0629", "You are in Makkah: the Kaaba is the qibla")) + '</div>'
+                    : '<div class="qb__deg">' + esc(lab.text) + '</div>' +
+                      '<div class="qb__pt">' + esc(lab.point) + '</div>') +
                   '<div class="qb__city">' + esc(q.city) + '</div>'
                 : '<div class="qb__city">' + esc(L("\u0627\u062e\u062a\u0631 \u0645\u062f\u064a\u0646\u0629 \u0623\u0648\u0644\u064b\u0627", "Choose a city first")) + '</div>') +
             '<div class="qb__hint">' + esc(L("\u0631\u062c\u0648\u0639 \u0644\u0644\u062e\u0631\u0648\u062c", "Back to close")) + '</div>' +
