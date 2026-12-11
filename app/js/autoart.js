@@ -16,7 +16,7 @@
    download the missing ones now or delete them all.
 
    The API of the old module is unchanged (run / applyCached / refresh /
-   restyle), so js/launcher.js needs no change.
+   restyle), so js/shell-widgets.js needs no change.
    ============================================================ */
 (function (global) {
     "use strict";

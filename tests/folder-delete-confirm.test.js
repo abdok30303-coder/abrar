@@ -1,7 +1,7 @@
 /* node tests/folder-delete-confirm.test.js - Delete Folder asks first (same box as Delete App, Cancel default); destroy runs only on Delete. */
 "use strict";
 var fs = require("fs"), assert = require("assert"), path = require("path");
-var L = fs.readFileSync(path.join(__dirname, "..", "app", "js", "launcher.js"), "utf8");
+var L = fs.readFileSync(path.join(__dirname, "..", "app", "js", "shell-widgets.js"), "utf8");
 var item = /label: APL\.t\("Delete Folder"\)[^\n]*run: function \(\) \{ confirmDeleteFolder\(app\); \} \}\);/.exec(L);
 assert.ok(item, "the menu item opens the confirmation, not destroy");
 var m = /    function confirmDeleteFolder\(app\) \{[\s\S]*?\n    \}\n/.exec(L); assert.ok(m, "confirmDeleteFolder found");

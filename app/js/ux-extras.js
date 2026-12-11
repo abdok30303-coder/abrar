@@ -164,7 +164,7 @@
     /* ---- v1.2.115: memory and alert-keeper health (read only, nothing is changed on the screen) ---- */
     var MEMKEY = "apl.mem", MEM_MAX = 48, MEM_LOW_MB = 120;
 
-    /* { availMB, totalMB } from /proc/meminfo through Vetro, or null (no Vetro, no answer). */
+    /* { availMB, totalMB } from the bridge, or null: this build has no bridge, so it is null. */
     
     function heapMB() {
         try { var pm = global.performance && global.performance.memory; return pm ? Math.round(pm.usedJSHeapSize / 1048576) : null; } catch (e) { return null; }

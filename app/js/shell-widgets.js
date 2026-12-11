@@ -1,5 +1,5 @@
 /* ============================================================
-   launcher.js — tvOS Home Screen.
+   shell-widgets.js — the Home Screen's widget and tile engine (it was launcher.js).
 
    Three states, driven only by where the focus is:
      shelf : focus in the dock (top row). The app's artwork fills
@@ -1420,78 +1420,6 @@
     function saveOrder() { APL.sys.setPref("appOrder", allApps.map(function (a) { return a.id; })); }
 
     /* ---------- Custom App Icons (choose from launcher or USB/storage) ---------- */
-    var LAUNCHER_TILES = [
-        "images/apps/prayer-tile.webp",
-        "images/apps/prayer-tile-mosque.webp",
-        "images/apps/topcinema-tile.png",
-        "images/apps/netflix-tile.png",
-        "images/apps/youtube-tile.png",
-        "images/apps/primevideo-tile.png",
-        "images/apps/disneyplus-tile.png",
-        "images/apps/crunchyroll-tile.png",
-        "images/apps/spotify-tile.png",
-        "images/apps/twitch-tile.png",
-        "images/apps/plex-tile.png",
-        "images/apps/kodi-tile.png",
-        "images/apps/stremio-tile.png",
-        "images/apps/beinsports-tile.png",
-        "images/apps/xbox-tile.png",
-        "images/apps/steam-tile.png",
-        "images/apps/moonlight-tile.png",
-        "images/apps/jellyfin-tile.png",
-        "images/apps/emby-tile.png",
-        "images/apps/appletv-tile.png",
-        "images/apps/settings-tile.png",
-        "images/apps/tiktok-tile.png",
-        "images/apps/smartthings-tile.png",
-        "images/apps/samsungtvplus-tile.png",
-        "images/apps/deezer-tile.png",
-        "images/apps/tidal-tile.png",
-        "images/apps/movix-tile.png",
-        "images/apps/nuvio-tile.png",
-        "images/apps/paramountplus-tile.png",
-        "images/apps/hbomax-tile.png",
-        "images/apps/canalplus-tile.png",
-        "images/apps/tf1plus-tile.png",
-        "images/apps/m6plus-tile.png",
-        "images/apps/arte-tile.png",
-        "images/apps/rakutentv-tile.png",
-        "images/apps/vimeo-tile.png",
-        "images/apps/dazn-tile.png",
-        "images/apps/eurosport-tile.png",
-        "images/apps/franime-tile.png",
-        "images/apps/geforcenow-tile.png",
-        "images/apps/jiohotstar-tile.png",
-        "images/apps/lequipe-tile.png",
-        "images/apps/ligue1-tile.png",
-        "images/apps/luna-tile.png",
-        "images/apps/microsoft365-tile.png",
-        "images/apps/mubi-tile.png",
-        "images/apps/plutotv-tile.png",
-        "images/apps/qobuz-tile.png",
-        "images/apps/rmcsport-tile.png",
-        "images/apps/sonyliv-tile.png",
-        "images/apps/vetro-tile.png",
-        "images/apps/youtubekids-tile.png",
-        "images/apps/youtubemusic-tile.png",
-        "images/apps/zoom-tile.png",
-        "images/tile-hotiptv.png",
-        "images/tile-internet.png",
-        "images/tile-tizenbrew.png",
-        "images/tile-tizentube.png",
-        "images/devices/ps5-tile.png",
-        "images/devices/ps4-tile.png",
-        "images/devices/xbox-tile.png",
-        "images/devices/switch-tile.png",
-        "images/devices/switch2-tile.png",
-        "images/devices/pc-tile.png",
-        "images/devices/mac-tile.png",
-        "images/devices/steamdeck-tile.png",
-        "images/devices/shield-tile.png",
-        "images/devices/appletv-tile.png",
-        "images/devices/chromecast-tile.png",
-        "images/devices/firetv-tile.png"
-    ];
 
     var customIconsRaw = null, customIconsMap = null;
     function getCustomIcons() {
@@ -1597,50 +1525,6 @@
             reader.readAsDataURL(file);
         };
         inp.click();
-    }
-
-    function pickLauncherTile(app) {
-        var box = document.createElement("div");
-        box.className = "apicker apl-tilepicker";
-        box.innerHTML = '<h2 class="apicker__title">' + APL.t("Choose Icon") + '</h2>' +
-            '<div class="apicker__scroll"><div class="apicker__grid apl-tilepicker__grid"></div></div>' +
-            '<p style="margin:20px 0 28px;font-size:20px;color:rgba(255,255,255,0.6);">' + APL.t("OK to choose · Back to cancel") + '</p>';
-        var g = box.querySelector(".apicker__grid"), tileEls = [];
-        LAUNCHER_TILES.forEach(function (path) {
-            var t = document.createElement("div");
-            t.className = "apicker__item apl-tilepicker__item";
-            t.style.background = "#11141c center / cover no-repeat url('" + path + "')";
-            t.style.width = "180px";
-            t.style.height = "102px";
-            t.style.borderRadius = "16px";
-            t._path = path;
-            g.appendChild(t);
-            tileEls.push(t);
-        });
-        document.body.appendChild(box);
-        var ROW = 126;
-        var pickNav = new APL.Nav({
-            onFocus: function (i, t) {
-                g.style.transform = "translateY(" + (-Math.max(0, Math.round(t.offsetTop / ROW) - 2) * ROW) + "px)";
-            },
-            onSelect: function (i, t) {
-                if (!setCustomIcon(app.id, t._path)) { toast(APL.t("Icon could not be saved - storage is full"), false); return; }
-                app.tile = t._path;
-                app.customTile = true;
-                delete app.tileHtml;
-                done();
-                APL.refreshHome();
-                toast(APL.t("Icon updated"), true);
-            },
-            onBack: done
-        });
-        function done() {
-            APL.popNav(pickNav);
-            if (box.parentNode) box.parentNode.removeChild(box);
-        }
-        pickNav.setTiles(tileEls);
-        pickNav.focus(0);
-        APL.pushNav(pickNav);
     }
 
     /* ---------- "hold OK" menu (as on tvOS) ---------- */

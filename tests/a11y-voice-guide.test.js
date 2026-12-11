@@ -33,8 +33,10 @@ doc.activeElement = t4; n.focus(0); assert.strictEqual(t1.focused, 1 + 0, "a tex
 assert.ok(seen.length === 4, "onFocus still fires for every move");
 /* source checks for the other pieces */
 var cc = read("controlcenter.js");
-assert.ok(/aria-pressed/.test(cc) && /role", it.cls === "slider" \? "slider" : "button"/.test(cc), "CC: aria-pressed and slider/button roles");
-assert.ok(/aria-valuemin/.test(cc) && /aria-valuenow/.test(cc) && /aria-valuetext/.test(cc), "CC: slider values");
+assert.ok(/aria-pressed/.test(cc) && /role", "button"/.test(cc), "CC: aria-pressed and button roles");
+/* the Brightness slider left with the D-Bus picture control: it could only ever answer "Unavailable".
+   Nothing in the panel may claim to be a slider again unless it really moves something. */
+assert.ok(!/backlight|aria-valuenow/.test(cc), "CC: no slider that cannot move anything");
 var am = read("appmenu.js");
 ["role\", \"dialog\"", "aria-modal", "aria-labelledby", "aria-hidden", "role\", \"menu\"", "role\", \"menuitem\""].forEach(function (k) { assert.ok(am.indexOf(k) >= 0, "appmenu has " + k); });
 assert.ok(/hideRest\(false\); giveBack\(alertOpener\)/.test(am) && /giveBack\(menuOpener\)/.test(am), "focus goes back to the opener on close");

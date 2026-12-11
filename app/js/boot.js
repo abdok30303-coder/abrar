@@ -42,7 +42,7 @@
     var TIMEOUT_MS = 6000;
     /* Files the launcher cannot run without. If one of these fails or hangs, loading stops and a
        plain error screen says which file, instead of a black screen or a half-started launcher. */
-    var CRITICAL = { "js/safe-store.js": 1, "js/i18n.js": 1, "js/system.js": 1, "js/navigation.js": 1, "js/apps.js": 1, "js/launcher.js": 1 };
+    var CRITICAL = { "js/safe-store.js": 1, "js/i18n.js": 1, "js/system.js": 1, "js/navigation.js": 1, "js/apps.js": 1, "js/shell-widgets.js": 1 };
     function fail(src, why) {
         try { (global.APL_BOOT_FAILED = global.APL_BOOT_FAILED || []).push(src); } catch (eF) {}
         try { if (global.console && console.error) console.error("boot: " + why + " " + src); } catch (eC) {}

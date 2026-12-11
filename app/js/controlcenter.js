@@ -49,84 +49,7 @@
        the Tizen API (tizen.bluetooth), the sound connection through Samsung's Bluetooth
        manager (root command through Vetro). */
     var keepFocus = false;   /* after an action: focus stays on the same row */
-    var gameState = { on: false, pending: false, busy: false };
-    function gameRefresh() {
-        return sys.game.get().then(function (g) {
-            gameState.on = g.on;
-            gameState.pending = !!g.pending;
-            if (isOpen && view === "main") refresh();
-        }, function () {});
-    }
-    function gameToggle() {
-        if (gameState.busy) return;
-        gameState.busy = true;
-        var want = !gameState.on;
-        APL.toast(want ? APL.t("Turning on Game Mode…") : APL.t("Turning off Game Mode…"), true);
-        sys.game.set(want).then(function (g) {
-            gameState.busy = false;
-            gameState.on = g.on;
-            gameState.pending = !!g.pending;
-            if (g.pending) APL.toast(APL.t("Game Mode requested: it will turn on as soon as you switch to HDMI or USB-C"), true);
-            else APL.toast(g.on ? APL.t("Game Mode on") : APL.t("Game Mode off"), true);
-            if (isOpen) refresh();
-            // Game Mode has its own brightness: the slider picks up the screen's
-            nav.tiles.forEach(function (t) {
-                if (t._item.type === "backlight") sys.tvItem("backlight").then(function (m) { if (m && isOpen) drawBacklight(t, m.value, m); }, function () {});
-            });
-        }, function (e) {
-            gameState.busy = false;
-            APL.toast(e.message);
-        });
-    }
-
-            /* ---------- views ---------- */
-    /* v8.9.121: Adaptive Picture (the screen's own light sensor) from the Control Center, next to Search. Off by default: the
-       screen's setting is only changed when the viewer asks. Everything here is bounded and quiet: if the screen or Vetro
-       cannot answer, the tile says Unavailable and does nothing; a refused change leaves the tile showing what the screen
-       really has, never what was asked for. */
-    var ap = { known: false, on: false, busy: false, reading: false, at: 0 };
-    function apRead() {
-        var N = APL.sys && APL.sys.native;
-        if (!N || !N.get) return Promise.resolve();
-        return Promise.race([
-            N.get("adaptive"),
-            new Promise(function (ok) { setTimeout(function () { ok(undefined); }, 6000); })
-        ]).then(function (n) {
-            if (n === undefined) { ap.known = false; return; }
-            ap.known = true; ap.on = !!n;
-        }, function () { ap.known = false; });
-    }
-    function apRefresh() {
-        if (ap.busy || ap.reading) return;
-        if (ap.known && Date.now() - ap.at < 30000) return;
-        ap.reading = true;
-        apRead().then(function () { ap.reading = false; ap.at = Date.now(); show("main"); });
-    }
-    function apToggle() {
-        if (ap.busy) return;
-        if (!ap.known) { try { APL.toast(APL.t("Unavailable"), true); } catch (e) {} return; }
-        var want = ap.on ? 0 : 1;
-        ap.busy = true; show("main");
-        var N = APL.sys && APL.sys.native;
-        var setP = (N && N.set) ? N.set("adaptive", want) : Promise.reject(new Error(APL.t("Unavailable")));
-        Promise.race([setP, new Promise(function (ok, no) { setTimeout(function () { no(new Error(APL.t("Unavailable"))); }, 8000); })])
-            .then(function () { return N.get("adaptive"); })
-            .then(function (n) {
-                ap.busy = false; ap.known = true; ap.on = !!n; ap.at = Date.now();
-                if (ap.on && !APL.sys.pref("adaptiveHinted")) {
-                    APL.sys.setPref("adaptiveHinted", true);
-                    try { APL.toast(APL.t("Adaptive Picture adjusts the screen to the light in the room.")); } catch (e2) {}
-                }
-                show("main");
-            }, function (e) {
-                ap.busy = false; ap.at = 0;                 /* the next render re-reads the real state */
-                try { APL.toast((e && e.message) || APL.t("Unavailable"), true); } catch (e3) {}
-                show("main");
-            });
-    }
-
     function mainItems() {
-        apRefresh();                      /* the screen's own value, read once when the panel opens */
         return [
             { cls: "big", icon: "power", title: APL.t("Sleep"),
               select: function () { sys.sleepNow().catch(function (e) { APL.toast(e.message); }); } },
@@ -137,12 +60,7 @@
               sub: function () { return sys.pref("dnd") ? APL.t("On") : APL.t("Off"); },
               on: function () { return sys.pref("dnd"); }, select: function () { sys.setPref("dnd", !sys.pref("dnd")); } },
             
-            { cls: "round", icon: "gamepad", title: APL.t("Game Mode"), tint: "#30d158",
-              sub: function () { return gameState.pending ? APL.t("When you switch to HDMI or USB-C") : gameState.on ? APL.t("On") : APL.t("Off"); },
-              on: function () { return gameState.on; }, select: gameToggle },
             { cls: "round", icon: "access", title: APL.t("Accessibility"), select: openSettings(APL.t("General & Privacy")) },
-            { cls: "round", icon: "source", title: "Sources", select: function () { close(); APL.openSources(); } },
-            { cls: "slider", type: "backlight", icon: "sun", title: APL.t("Brightness") },
             { cls: "pill", icon: "airplayAudio", title: APL.t("Quran Radio"), tint: "#0f8a5f",
               sub: function () { return APL.radio && APL.radio.isPlaying() ? APL.t("Playing") : APL.t("Stopped"); },
               on: function () { return !!(APL.radio && APL.radio.isPlaying()); },
@@ -175,10 +93,6 @@
               select: function () { close(); if (APL.screensaver) APL.screensaver.start(); } },
             { cls: "pill", icon: "gear", title: APL.t("Settings"), sub: function () { return APL.t("All settings"); },
               select: openSettings() },
-            { cls: "pill", icon: "eye", title: APL.t("Adaptive Picture"), tint: "#0a84ff",
-              sub: function () { return ap.busy ? APL.t("Applying…") : !ap.known ? APL.t("Unavailable") : ap.on ? APL.t("On") : APL.t("Off"); },
-              on: function () { return !!(ap.known && ap.on); },
-              select: apToggle }
         ];
     }
 
@@ -213,7 +127,6 @@
         t.classList.toggle("is-on", !!on);
         if (it.on) t.setAttribute("aria-pressed", on ? "true" : "false");   /* v8.9.108 (Voice Guide): the state in words for a screen reader */
         if (it.tint) t.style.setProperty("--tint", it.tint);
-        if (it.cls === "slider") { drawBacklight(t, null, null); return; }
         /* v8.9.108 (audit A12): a circle that has an on/off state says it in words too; before this the
            Game Mode tile carried its "On"/"Off" in it.sub and draw() dropped it, so the state was colour only. */
         if (it.cls === "round") {
@@ -228,15 +141,6 @@
         fill(t, '<span class="cc__ico">' + APL.icon(it.icon, it.cls === "row" ? 32 : 38, 2) + '</span>' +
             '<span class="cc__txt"><span class="cc__title">' + esc(it.title) + '</span>' +
             (it.sub ? '<span class="cc__sub">' + esc(it.sub()) + '</span>' : '') + '</span>' + check);
-    }
-
-    function drawBacklight(t, v, meta) {
-        if (meta) { t.setAttribute("aria-valuemin", String(meta.min)); t.setAttribute("aria-valuemax", String(meta.max)); }
-        if (v !== null && v !== undefined) { t.setAttribute("aria-valuenow", String(v)); t.setAttribute("aria-valuetext", String(v)); }
-        var pct = (v === null || !meta) ? 0 : Math.round(100 * (v - meta.min) / Math.max(1, meta.max - meta.min));
-        fill(t, '<span class="cc__ico">' + APL.icon("sun", 38, 2) + '</span>' +
-            '<span class="cc__bar"><i style="width:' + pct + '%"></i></span>' +
-            '<span class="cc__val">' + (v === null ? "—" : v) + '</span>');
     }
 
     function render() {
@@ -264,7 +168,7 @@
             var t = el("div", "cc__t cc__t--" + it.cls);
             t._item = it;
             /* v8.9.108 (Voice Guide): name and role for a screen reader (the circles have no visible label) */
-            t.setAttribute("role", it.cls === "slider" ? "slider" : "button");
+            t.setAttribute("role", "button");
             t.setAttribute("aria-label", String(it.title || it.icon || ""));
             draw(it, t);
             if (it.cls === "round") {
@@ -294,13 +198,6 @@
             captionEl.__group = rounds;
             body.appendChild(captionEl);
         }
-        focusables.forEach(function (t) {
-            if (t._item.type === "backlight") {
-                sys.tvItem("backlight").then(function (m) {
-                    if (m && isOpen) drawBacklight(t, m.target !== undefined ? m.target : m.value, m);
-                }, function () {});
-            }
-        });
         if (view === "main") {
             // The avatar at the top right: the household's profiles
             avatarEl._item = { cls: "avatar", title: APL.t("Profiles"), select: function () { close(); if (APL.profilesUI) APL.profilesUI.open(); } };
@@ -322,7 +219,7 @@
     }
 
     /* The round buttons carry no label of their own, so the row under them does.
-       There is more than one round row (Game Mode… Sources, then Search), so the
+       More than one round row: each needs its caption, so the
        label is written on the caption that belongs to the focused circle's row
        and every other one is left empty. */
     function paintCaption(t) {
@@ -334,7 +231,7 @@
     }
 
     function refresh() {
-        nav.tiles.forEach(function (t) { if (t._item.type !== "backlight") draw(t._item, t); });
+        nav.tiles.forEach(function (t) { draw(t._item, t); });
         paintCaption(nav.current());
         var d = new Date(), h = d.getHours(), m = ((d.getMinutes()) < 10 ? "0" : "") + d.getMinutes();
         timeEl.textContent = sys.pref("clockFormat") === "24" ? ((h) < 10 ? "0" : "") + h + ":" + m : ((h % 12) || 12) + ":" + m;
@@ -374,11 +271,6 @@
             },
             onSelect: function (i, t) {
                 var it = t._item;
-                if (it.type === "backlight") {
-                    sys.tvItem("backlight").then(function (m) { if (!m || !m.writable) APL.toast(APL.t("Brightness unavailable right now")); },
-                                                 function (e) { APL.toast(e.message); });
-                    return;
-                }
                 if (it.select) it.select();
                 if (isOpen && nav.tiles.indexOf(t) !== -1) refresh();
             },
@@ -390,11 +282,6 @@
             },
             onKey: function (code) {
                 var t = nav.current(), it = t && t._item;
-                if (it && it.type === "backlight" && (code === K.LEFT || code === K.RIGHT)) {
-                    sys.tvAdjust("backlight", code === K.RIGHT ? 2 : -2, function (v, meta) { drawBacklight(t, v, meta); })
-                        .catch(function (e) { APL.toast(e.message); });
-                    return true;
-                }
                 return false;
             }
         });
@@ -413,12 +300,10 @@
         try { if (APL.glass && APL.glass.paint) APL.glass.paint(); } catch (e) {}      // v8.6.6: the tiles' glass in the same frame as the panel, not 40-90 ms later
         APL.pushNav(nav);
         isOpen = true;
-        gameRefresh();
     }
 
     function close() {
         if (!isOpen) return;
-        scanStop();
         root.classList.remove("is-open");
         document.body.classList.remove("has-cc");
         APL.popNav(nav);

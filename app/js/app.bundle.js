@@ -2057,7 +2057,6 @@ window.APL_LANG_AR_EXTRA = {
     "Restarts the background root alert supervisor and repairs PulseAudio routes.": "يعيد تشغيل مراقب التنبيهات والأذان بالخلفية ويصلح مسارات الصوت.",
     "Root daemon and audio streams restarted": "تمت إعادة تشغيل ديمون الروت ومسارات الصوت",
     "Sync Alert Sound Files": "مزامنة وفحص ملفات أصوات التنبيهات",
-    "Syncs Azan prayer and task audio files to persistent root storage (/opt/usr/home/owner/APL/bg/sounds/).": "يتحقق من وجود ملفات الأذان والمهام وينسخها لذاكرة الروت الدائمة.",
     "Sound files verified and synchronized": "تم فحص ملفات الصوت ومزامنتها بنجاح",
     "Play a Test Alert": "تشغيل تنبيه تجريبي بالخلفية",
     "✗ Alert Sound Files: Not on the TV yet": "✗ ملفات صوت التنبيه: لسه مش على التلفزيون",
@@ -3827,7 +3826,6 @@ window.APL_LANG_FR = {
  "Restarts the background root alert supervisor and repairs PulseAudio routes.": "Redémarre le superviseur root des alertes en arrière-plan et répare les routes PulseAudio.",
  "Sync Alert Sound Files": "Synchroniser les fichiers sonores d'alerte",
  "Sound files verified and synchronized": "Fichiers sonores vérifiés et synchronisés",
- "Syncs Azan prayer and task audio files to persistent root storage (/opt/usr/home/owner/APL/bg/sounds/).": "Synchronise les fichiers audio de l'adhan et des tâches vers le stockage root persistant (/opt/usr/home/owner/APL/bg/sounds/).",
  "Play a Test Alert": "Jouer une alerte de test",
  "Choose how you want to test the alert sound:": "Choisissez comment tester le son d'alerte :",
  "Play Now": "Jouer maintenant",
@@ -6108,10 +6106,8 @@ window.APL_LANG_FR = {
  "Cannot locate the launcher folder": "Impossible de trouver le dossier du lanceur",
  "Saved version ": "Version enregistrée ",
  "Not enough space on the TV": "Pas assez d'espace sur la TV",
- "Could not save the version (Vetro not connected?)": "Impossible d'enregistrer la version (Vetro non connecté ?)",
  "Could not save the version": "Impossible d'enregistrer la version",
  "Restore failed (the folder is locked or there is no saved version)": "Échec de la restauration (le dossier est verrouillé ou aucune version enregistrée)",
- "Restore failed (Vetro not connected?)": "Échec de la restauration (Vetro non connecté ?)",
  "Went back to the last working version, restarting...": "Retour à la dernière version fonctionnelle, redémarrage...",
  "Current version: ": "Version actuelle: ",
  "\nSaved version: ": "\nVersion enregistrée: ",
@@ -6819,10 +6815,8 @@ window.APL_LANG_FR = {
 "مش قادر أحدد مكان اللانشر": "Cannot locate the launcher folder",
 "اتحفظت نسخة ": "Saved version ",
 "مفيش مساحة كفاية على التلفزيون": "Not enough space on the TV",
-"ماقدرتش أحفظ النسخة (Vetro مش متصل؟)": "Could not save the version (Vetro not connected?)",
 "ماقدرتش أحفظ النسخة": "Could not save the version",
 "الرجوع ماتمّش (المجلد مقفول أو مفيش نسخة)": "Restore failed (the folder is locked or there is no saved version)",
-"الرجوع ماتمّش (Vetro مش متصل؟)": "Restore failed (Vetro not connected?)",
 "اتعمل رجوع لآخر نسخة شغالة، بعيد التشغيل...": "Went back to the last working version, restarting...",
 "آخر نسخة شغالة": "Last Working Version",
 "النسخة الحالية: ": "Current version: ",
@@ -7444,13 +7438,6 @@ APL.countBlocks = function (ms, cls) {
     }
     /* v1.1.4: Vetro answering on its port is proof it is on the screen, whatever the app list said (its id or name
        can differ from the usual one). The "Needs Vetro" marks then go away and Home returns to the launcher again. */
-    function clearNoVetro() {
-        if (!noVetro) return;
-        noVetro = false;
-        var before = pref("homeReturn");
-        DEFAULTS.homeReturn = true;
-        if (pref("homeReturn") !== before) (listeners.homeReturn || []).forEach(function (fn) { fn(true); });
-    }
     function detectVetro() {
         /* Abrar: a store app. There is no Vetro, no root and no bridge on the screen it runs on,
            so the screen is always "without Vetro" and every root-only row and path stays off. */
@@ -7700,20 +7687,6 @@ APL.countBlocks = function (ms, cls) {
         return Promise.reject(new Error(APL.t("Unavailable")));
     }
 
-    /* v8.9.121: the TV's web engine leaves its picture/media scratch files (/tmp/WebMedia-*) behind when an app stops badly, and on
-       a small-memory screen they pile up in RAM. A launcher start leaves a marker file; 90 s later only regular files named
-       WebMedia-* that are OLDER than that marker AND untouched for 30 minutes are removed, so nothing a running app is using is
-       taken. Nothing else in /tmp is named. Needs Vetro; never runs in the PC preview; gives up after 5 tries. Off with the pref
-       cleanTmpPictures = false. */
-    var CLEAN_MARK = "/tmp/apl-launcher-started";
-    function cleanLeftPicturesCmd() {
-        /* no marker, no delete. One pass: file names are read line by line (spaces are safe), and the number printed is the number really removed. */
-        return "[ -f " + CLEAN_MARK + " ] || { echo 0; exit 0; }; " +
-            "find /tmp -maxdepth 1 -name 'WebMedia-*' -type f ! -newer " + CLEAN_MARK + " -mmin +30 | " +
-            "while IFS= read -r x; do rm -f \"$x\" && echo d; done | wc -l";
-    }
-    var cleanBusy = false;
-
     /* v8.9.99: the start-up clean-up is for a DEAD player only. The background daemon plays the radio as
        "gst-launch-1.0 -q playbin uri=<station url>", and the station addresses contain radio/quran, so the
        pkill below used to kill a radio the user had running in the background on every reload or return
@@ -7732,14 +7705,6 @@ APL.countBlocks = function (ms, cls) {
 
     /* ---------- picture and Game Mode: the screen's AV service (D-Bus) ----------
        Answers look like "ii <value> <code>", with code 0 when all is well. */
-    var AVOC = "busctl --system call org.tizen.tv.avoc /org/tizen/tv/avoc org.tizen.tv.avoc.AvOutputControl ";
-    var PICTURE = [
-        { id: "backlight", get: "GetBacklight i 0", set: "SetBacklight ii", min: 0, max: 50 },
-        { id: "contrast", get: "GetContrast i 0", set: "SetContrast yi", min: 0, max: 50 },
-        { id: "sharpness", get: "GetSharpness i 0", set: "SetSharpness yi", min: 0, max: 20 },
-        { id: "color", get: "GetColorStrength i 0", set: "SetColorStrength yi", min: 0, max: 50 },
-        { id: "pictureMode", get: "GetPictureMode i 0", set: "SetPictureMode ii", coded: true }
-    ];
     /* Modes in this screen's Samsung list, noted on the M8 (Game Mode forces another one). */
     var PICTURE_MODES = [[65536, APL.t("Dynamic")], [65537, "Standard"], [65552, APL.t("Eco")], [65538, APL.t("Movie")]];
     var GAME_PICTURE = 458769;
@@ -7748,16 +7713,7 @@ APL.countBlocks = function (ms, cls) {
         for (var i = 0; i < PICTURE_MODES.length; i++) if (PICTURE_MODES[i][0] === v) return PICTURE_MODES[i][1];
         return APL.t("Automatic");
     }
-    function answerValue(line) { return parseInt(String(line || "").trim().split(/\s+/)[1], 10); }
 
-    var MOCK_TV = [
-        { id: "backlight", writable: true, value: 32, min: 0, max: 50 },
-        { id: "contrast", writable: true, value: 45, min: 0, max: 50 },
-        { id: "sharpness", writable: true, value: 10, min: 0, max: 20 },
-        { id: "color", writable: true, value: 25, min: 0, max: 50 },
-        { id: "pictureMode", writable: true, value: 65537, coded: true }
-    ];
-    var tvCache = null, tvAt = 0, tvPending = null;
     /* Writes a value and reads it back: the value read back is what counts. The last argument is 1:
        the screen saves the value (with 0, it applies but the screen forgets it in under a second). */
     /* On the M8, Standard has its backlight and contrast at 0 (black picture, unreadable menus):
@@ -7784,51 +7740,7 @@ APL.countBlocks = function (ms, cls) {
     /* The screen's other settings: AV service (D-Bus) or vconf, read and written directly, as
        above. All tried on the M8: write, read back, restore. "--": negative values.
        V = the value. No backslashes: Vetro doubles them. */
-    var NATIVE = {
-        tint:       { get: "GetColorTint i 0", set: "SetColorTint yi -- V 1", min: 0, max: 30 },
-        shadow:     { get: "GetBrightness i 0", set: "SetBrightness ii -- V 1", min: -5, max: 5 },
-        gamma:      { get: "GetGamma i 0", set: "SetGamma ii -- V 1", min: -3, max: 3 },
-        blur:       { get: "GetBlurReduction i 0", set: "SetBlurReduction iy -- 1 V", min: 0, max: 10 },
-        judder:     { get: "GetJuddlerReduction i 0", set: "SetJuddlerReduction iy -- 1 V", min: 0, max: 10 },
-        balance:    { get: "GetBalance u 0", set: "SetBalance uu -- V 1", min: 0, max: 20 },
-        delay:      { get: "GetDelay u 0", set: "SetDelay uu -- V 1", min: 0, max: 250, step: 10 },
-        eq0:        { get: "GetEqualizer uu 0 0", set: "SetEqualizer iii -- 0 V 1", min: 0, max: 100, step: 10 },
-        eq1:        { get: "GetEqualizer uu 1 0", set: "SetEqualizer iii -- 1 V 1", min: 0, max: 100, step: 10 },
-        eq2:        { get: "GetEqualizer uu 2 0", set: "SetEqualizer iii -- 2 V 1", min: 0, max: 100, step: 10 },
-        eq3:        { get: "GetEqualizer uu 3 0", set: "SetEqualizer iii -- 3 V 1", min: 0, max: 100, step: 10 },
-        eq4:        { get: "GetEqualizer uu 4 0", set: "SetEqualizer iii -- 4 V 1", min: 0, max: 100, step: 10 },
-        contrastUp: { get: "GetDynamicContrast i 0", set: "SetDynamicContrast ii -- V 1" },
-        colorTone:  { get: "GetColorToneMode i 0", set: "SetColorToneMode ii -- V 1" },
-        colorSpace: { get: "GetColorSpace i 0", set: "SetColorSpace ii -- V 1" },
-        clarity:    { get: "GetAutoMotionPlus i 0", set: "SetAutoMotionPlus ii -- V 1" },
-        eyeSaver:   { get: "GetEyeSaverMode i 0", set: "SetEyeSaverMode ii -- V 1" },
-        adaptive:   { get: "GetAdaptivePicture", set: "SetAdaptivePicture i -- V" },
-        energy:     { get: "GetEnergySaving i 0", set: "SetEnergySaving ii -- 1 V" },
-        ecoSensor:  { get: "GetEcoSensor i 0", set: "SetEcoSensor ii -- 1 V" },
-        hdmiBlack:  { get: "GetHdmiBlackLevel i 0", set: "SetHdmiBlackLevel ii -- V 1" },
-        earc:       { get: "GetEarcEnable", set: "SetEarcEnable i -- V" },
-        soundMode:  { get: "GetSoundMode u 0", set: "SetSoundMode uu -- V 1" },
-        autoVolume: { get: "GetAutoVolume u 0", set: "SetAutoVolume uu -- V 1" },
-        feedback:   { get: "GetSoundFeedback i 0", set: "SetSoundFeedback ii -- 1 V" },
-        /* The screen's home app (db/appfw/home_appid). At power-on the screen puts either the TV input or the
-           home app in front, and Autorun Smart Hub chooses the home app: with the launcher as home app, it is
-           on screen about a second after power-on instead of after the start-up service (~1 min). Autorun
-           also opened Samsung's home at every wake: Abrar turns it off while the screen sleeps and
-           on again once it is awake (overlay/Autorun.cs). Off: the screen's own home app again, as the
-           firmware records it in db/first_screen/type. */
-        homeApp:    { home: true }
-    };
-    var HOME_KEY = "db/appfw/home_appid", AUTOSTART_KEY = "db/menu/smart_hub/ontvsetting/auto_start";
-    var MOCK_NATIVE = {};
     /* Writes then reads back: the value read back is what counts. */
-    function withTimeout(p, ms) {
-        return new Promise(function (resolve, reject) {
-            var t = setTimeout(function () {
-                reject(new Error(APL.t("The screen didn't answer within {s} s. Try again in a minute.", { s: Math.round(ms / 1000) })));
-            }, ms);
-            p.then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
-        });
-    }
     /* Start on Abrar read back. When the screen doesn't keep it, the message says what it kept
        (and what vconftool answered, when it said anything): "refused" alone told nobody why. */
     /* On: saves the screen's home app and Autorun as they are, then makes the launcher the home app and
@@ -7903,38 +7815,6 @@ APL.countBlocks = function (ms, cls) {
     };
 
 
-    /* v1.2.92 — binding a button that is already bound.
-       Pressing it while the launcher listened made the screen run the OLD binding: Vetro's own rule, the root
-       supervisor (remap-table.tsv) and this file's key handler each launched the old app, which took the person out
-       of the launcher and stopped the new binding. Now, from the moment the listening starts until the new app is
-       chosen (or the choice is cancelled, or 90 s pass):
-         - Vetro's rule list is emptied (its copy is kept here),
-         - remap-table.tsv is set aside (remap-table.tsv.paused) so the supervisor has nothing to intercept,
-         - handleRemapKey does nothing.
-       Then everything is put back (setRemapRule builds on the kept list, so no other binding is lost). */
-    var RT = "/opt/usr/home/owner/APL/bg/remap-table.tsv";
-    var REMAP_RESUME_SH = "if [ -f " + RT + ".paused ]; then touch " + RT + "; cat " + RT + ".paused >> " + RT + "; rm -f " + RT + ".paused; fi; ";
-    var REMAP_ENSURE_SH = "for p in /opt/usr/home/owner/APL/bg-daemon.sh /run/apl-bg/bg-daemon.sh; do if [ -r \"$p\" ] && [ -O \"$p\" ] && [ -z \"$(ls -l \"$p\" 2>/dev/null | cut -c5-10 | grep w)\" ] && [ ! -L \"$p\" ] && [ -f \"$p\" ]; then cat \"$p\" | sh -s -- remap-ensure; break; fi; done; true";
-
-    /* Put everything back as it was (a cancelled or timed-out binding). */
-    /* v8.7.36: a binding that was interrupted (launcher closed or left while "press the button" was open) left Vetro with an
-       empty list. When the launcher is back and no binding is in progress, the saved list is restored, but only if Vetro's
-       list is still empty, so nothing changed meanwhile in Vetro is overwritten. */
-    try {
-        global.document.addEventListener("visibilitychange", function () {
-        });
-    } catch (eVis) {}
-
-    /* v1.2.103: a remote button bound to an HDMI input. The binding lives in the pref hdmiRemap ({ "226": 2, ... }) and is handled
-       here, by the launcher, when it has the key: it opens the input the same way the Sources screen does (sources.js openHdmi).
-       It is not sent to Vetro and not written to the root remap table, so nothing else about the buttons changes; while another
-       app is in front the button keeps its normal action. */
-
-        /* Starts Vetro's background SERVICE again (never its screen): the same step the bridge takes by itself after
-       several minutes of silence, here on demand. The service id is looked up among the installed apps. */
-        /* Read-only: what Vetro's app inventory says (counts only). */
-    
-
     /* The one thing a person sees when a screen cannot build itself: the reason in plain words,
        the version, and what to do. Used by the home screen and by anything else that fails late. */
     global.APL.fatalScreen = function (titleAr, detail, titleEn) {
@@ -7989,7 +7869,7 @@ APL.countBlocks = function (ms, cls) {
             get: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
             set: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
             reset: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
-            info: function (id) { return NATIVE[id]; } },
+            info: function () { return null; } },
         isOled: function () { return OLED; },
         PICTURE_MODES: PICTURE_MODES, pictureModeName: pictureModeName, setPictureMode: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
         rememberPicture: rememberPicture,
@@ -11434,7 +11314,7 @@ APL.countBlocks = function (ms, cls) {
    - AlAdhan API (method 5, Egyptian General Authority of Survey,
      timezone Africa/Cairo), cached for current + next month.
    - Syncs a rolling 30-day schedule of exact UTC Unix timestamps
-     to Vetro's persistent root daemon (/opt/usr/home/owner/APL/bg/)
+     to the background alert keeper, which this build does not have: the alert plays in the app
      so prayer alerts ALWAYS play on time in the background even
      when Abrar is suspended behind YouTube, Netflix, IPTV,
      or HDMI inputs.
@@ -15426,7 +15306,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
      country, across the card from the screen's own time, with "tomorrow" / "yesterday" when its
      date is not the same.
    The elements are in index.html. Only text is written, and only when it changed, so the
-   10-second tick of js/launcher.js costs nothing when nothing moved. No network, no image.
+   10-second tick of js/shell-widgets.js costs nothing when nothing moved. No network, no image.
    ============================================================ */
 (function (global) {
     "use strict";
@@ -16696,63 +16576,15 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             '</svg>';
     }
 
-    /* Epic Prayer & Quran icon: defaults to Mosaly (image-6), optional Mosque & Crescent (image-5), Top Cinema, or vector */
+    /* The prayer tile's picture: our own mosque icon. It used to default to another app's logo
+       (Mosaly) with a Top Cinema option; neither is ours, and an app in the store cannot ship
+       another company's icon as its own. */
     function prayerArt(size) {
         var s = size || 100;
-        var mode = (global.APL && global.APL.sys && global.APL.sys.pref("prayerTileIcon")) || "mosaly";
-        if (mode === "mosaly") {
-            return '<img src="images/icon-mosaly.webp" class="prayer-art prayer-art--img" width="' + s + '" height="' + s + '" alt="' + ((global.APL && global.APL.lang !== "ar") ? "Prayer and Quran" : "الصلاة والقرآن") + '" style="width:' + s + 'px;height:' + s + 'px;border-radius:22%;object-fit:cover;display:block;" />';
-        }
-        if (mode === "mosque") {
-            return '<img src="images/icon-mosque.webp" class="prayer-art prayer-art--img" width="' + s + '" height="' + s + '" alt="' + ((global.APL && global.APL.lang !== "ar") ? "Prayer and Quran" : "الصلاة والقرآن") + '" style="width:' + s + 'px;height:' + s + 'px;border-radius:22%;object-fit:cover;display:block;" />';
-        }
-        if (mode === "topcinema") {
-            return '<img src="images/icon-topcinema.png" class="prayer-art prayer-art--img" width="' + s + '" height="' + s + '" alt="' + ((global.APL && global.APL.lang !== "ar") ? "Top Cinema" : "توب سينما") + '" style="width:' + s + 'px;height:' + s + 'px;border-radius:22%;object-fit:cover;display:block;" />';
-        }
-        var k = "aplp" + (++artN);
-        return '<svg class="prayer-art" width="' + s + '" height="' + s + '" viewBox="0 0 100 100" aria-hidden="true">' +
-            '<defs>' +
-              '<linearGradient id="' + k + 'bg" x1="0" y1="0" x2="0" y2="1">' +
-                '<stop offset="0%" stop-color="#10b981"/>' +
-                '<stop offset="50%" stop-color="#047857"/>' +
-                '<stop offset="100%" stop-color="#022c22"/>' +
-              '</linearGradient>' +
-              '<linearGradient id="' + k + 'gold" x1="0" y1="0" x2="1" y2="1">' +
-                '<stop offset="0%" stop-color="#fef08a"/>' +
-                '<stop offset="45%" stop-color="#fbbf24"/>' +
-                '<stop offset="100%" stop-color="#b45309"/>' +
-              '</linearGradient>' +
-              '<radialGradient id="' + k + 'glow" cx="50%" cy="40%" r="50%">' +
-                '<stop offset="0%" stop-color="#fef08a" stop-opacity="0.45"/>' +
-                '<stop offset="60%" stop-color="#10b981" stop-opacity="0.1"/>' +
-                '<stop offset="100%" stop-color="#022c22" stop-opacity="0"/>' +
-              '</radialGradient>' +
-            '</defs>' +
-            '<rect width="100" height="100" rx="22" fill="url(#' + k + 'bg)"/>' +
-            '<circle cx="50" cy="42" r="38" fill="url(#' + k + 'glow)"/>' +
-            '<circle cx="24" cy="22" r="1" fill="#fef08a" opacity="0.8"/>' +
-            '<circle cx="76" cy="20" r="1.2" fill="#fef08a" opacity="0.9"/>' +
-            '<circle cx="34" cy="14" r="0.8" fill="#fef08a" opacity="0.6"/>' +
-            '<circle cx="66" cy="12" r="1" fill="#fef08a" opacity="0.75"/>' +
-            '<path d="M50 10a7 7 0 1 0 7 7 5.5 5.5 0 1 1-7-7z" fill="url(#' + k + 'gold)"/>' +
-            '<path d="M30 64 C30 42, 42 34, 50 28 C58 34, 70 42, 70 64 Z" fill="url(#' + k + 'gold)"/>' +
-            '<line x1="50" y1="28" x2="50" y2="22" stroke="url(#' + k + 'gold)" stroke-width="1.8" stroke-linecap="round"/>' +
-            '<circle cx="50" cy="21" r="1.4" fill="#fef08a"/>' +
-            '<rect x="26" y="64" width="48" height="24" rx="2" fill="#064e3b" stroke="url(#' + k + 'gold)" stroke-width="1.2"/>' +
-            '<path d="M43 88 V72 C43 67 47 64 50 64 C53 67 57 64 57 72 V88 Z" fill="#fef08a" opacity="0.95"/>' +
-            '<path d="M45 88 V73 C45 69 48 67 50 67 C52 69 55 67 55 73 V88 Z" fill="#b45309"/>' +
-            '<rect x="15" y="42" width="6.5" height="46" rx="1.5" fill="#047857" stroke="url(#' + k + 'gold)" stroke-width="0.8"/>' +
-            '<rect x="13.5" y="40" width="9.5" height="3" rx="0.8" fill="url(#' + k + 'gold)"/>' +
-            '<path d="M15 40 L18.25 28 L21.5 40 Z" fill="url(#' + k + 'gold)"/>' +
-            '<line x1="18.25" y1="28" x2="18.25" y2="24" stroke="url(#' + k + 'gold)" stroke-width="1"/>' +
-            '<rect x="78.5" y="42" width="6.5" height="46" rx="1.5" fill="#047857" stroke="url(#' + k + 'gold)" stroke-width="0.8"/>' +
-            '<rect x="77" y="40" width="9.5" height="3" rx="0.8" fill="url(#' + k + 'gold)"/>' +
-            '<path d="M78.5 40 L81.75 28 L85 40 Z" fill="url(#' + k + 'gold)"/>' +
-            '<line x1="81.75" y1="28" x2="81.75" y2="24" stroke="url(#' + k + 'gold)" stroke-width="1"/>' +
-            '<path d="M22 64 C22 55, 27 52, 30 50 C30 57, 30 64, 30 64 Z" fill="url(#' + k + 'gold)" opacity="0.9"/>' +
-            '<path d="M78 64 C78 55, 73 52, 70 50 C70 57, 70 64, 70 64 Z" fill="url(#' + k + 'gold)" opacity="0.9"/>' +
-            '</svg>';
+        var alt = (global.APL && global.APL.lang !== "ar") ? "Prayer and Quran" : "الصلاة والقرآن";
+        return '<img src="images/icon-mosque.webp" class="prayer-art prayer-art--img" width="' + s + '" height="' + s + '" alt="' + alt + '" style="width:' + s + 'px;height:' + s + 'px;border-radius:22%;object-fit:cover;display:block;" />';
     }
+
 
     /* Epic HDMI icon with port badge and gold connector */
     function hdmiArt(portNumber, size) {
@@ -17166,7 +16998,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
    download the missing ones now or delete them all.
 
    The API of the old module is unchanged (run / applyCached / refresh /
-   restyle), so js/launcher.js needs no change.
+   restyle), so js/shell-widgets.js needs no change.
    ============================================================ */
 (function (global) {
     "use strict";
@@ -22527,7 +22359,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
    Three places:
      - on the screen, as snapshots (the last 10 are kept, plus one
        automatic snapshot a day);
-     - in a file, in /opt/usr/home/owner/APL/backups (through Vetro),
+     - in a file, in the app's own private folder (wgt-private),
        one file per backup, named with its date;
      - back from either of them: choosing a snapshot restores it and
        the launcher restarts.
@@ -23249,84 +23081,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        the Tizen API (tizen.bluetooth), the sound connection through Samsung's Bluetooth
        manager (root command through Vetro). */
     var keepFocus = false;   /* after an action: focus stays on the same row */
-    var gameState = { on: false, pending: false, busy: false };
-    function gameRefresh() {
-        return sys.game.get().then(function (g) {
-            gameState.on = g.on;
-            gameState.pending = !!g.pending;
-            if (isOpen && view === "main") refresh();
-        }, function () {});
-    }
-    function gameToggle() {
-        if (gameState.busy) return;
-        gameState.busy = true;
-        var want = !gameState.on;
-        APL.toast(want ? APL.t("Turning on Game Mode…") : APL.t("Turning off Game Mode…"), true);
-        sys.game.set(want).then(function (g) {
-            gameState.busy = false;
-            gameState.on = g.on;
-            gameState.pending = !!g.pending;
-            if (g.pending) APL.toast(APL.t("Game Mode requested: it will turn on as soon as you switch to HDMI or USB-C"), true);
-            else APL.toast(g.on ? APL.t("Game Mode on") : APL.t("Game Mode off"), true);
-            if (isOpen) refresh();
-            // Game Mode has its own brightness: the slider picks up the screen's
-            nav.tiles.forEach(function (t) {
-                if (t._item.type === "backlight") sys.tvItem("backlight").then(function (m) { if (m && isOpen) drawBacklight(t, m.value, m); }, function () {});
-            });
-        }, function (e) {
-            gameState.busy = false;
-            APL.toast(e.message);
-        });
-    }
-
-            /* ---------- views ---------- */
-    /* v8.9.121: Adaptive Picture (the screen's own light sensor) from the Control Center, next to Search. Off by default: the
-       screen's setting is only changed when the viewer asks. Everything here is bounded and quiet: if the screen or Vetro
-       cannot answer, the tile says Unavailable and does nothing; a refused change leaves the tile showing what the screen
-       really has, never what was asked for. */
-    var ap = { known: false, on: false, busy: false, reading: false, at: 0 };
-    function apRead() {
-        var N = APL.sys && APL.sys.native;
-        if (!N || !N.get) return Promise.resolve();
-        return Promise.race([
-            N.get("adaptive"),
-            new Promise(function (ok) { setTimeout(function () { ok(undefined); }, 6000); })
-        ]).then(function (n) {
-            if (n === undefined) { ap.known = false; return; }
-            ap.known = true; ap.on = !!n;
-        }, function () { ap.known = false; });
-    }
-    function apRefresh() {
-        if (ap.busy || ap.reading) return;
-        if (ap.known && Date.now() - ap.at < 30000) return;
-        ap.reading = true;
-        apRead().then(function () { ap.reading = false; ap.at = Date.now(); show("main"); });
-    }
-    function apToggle() {
-        if (ap.busy) return;
-        if (!ap.known) { try { APL.toast(APL.t("Unavailable"), true); } catch (e) {} return; }
-        var want = ap.on ? 0 : 1;
-        ap.busy = true; show("main");
-        var N = APL.sys && APL.sys.native;
-        var setP = (N && N.set) ? N.set("adaptive", want) : Promise.reject(new Error(APL.t("Unavailable")));
-        Promise.race([setP, new Promise(function (ok, no) { setTimeout(function () { no(new Error(APL.t("Unavailable"))); }, 8000); })])
-            .then(function () { return N.get("adaptive"); })
-            .then(function (n) {
-                ap.busy = false; ap.known = true; ap.on = !!n; ap.at = Date.now();
-                if (ap.on && !APL.sys.pref("adaptiveHinted")) {
-                    APL.sys.setPref("adaptiveHinted", true);
-                    try { APL.toast(APL.t("Adaptive Picture adjusts the screen to the light in the room.")); } catch (e2) {}
-                }
-                show("main");
-            }, function (e) {
-                ap.busy = false; ap.at = 0;                 /* the next render re-reads the real state */
-                try { APL.toast((e && e.message) || APL.t("Unavailable"), true); } catch (e3) {}
-                show("main");
-            });
-    }
-
     function mainItems() {
-        apRefresh();                      /* the screen's own value, read once when the panel opens */
         return [
             { cls: "big", icon: "power", title: APL.t("Sleep"),
               select: function () { sys.sleepNow().catch(function (e) { APL.toast(e.message); }); } },
@@ -23337,12 +23092,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
               sub: function () { return sys.pref("dnd") ? APL.t("On") : APL.t("Off"); },
               on: function () { return sys.pref("dnd"); }, select: function () { sys.setPref("dnd", !sys.pref("dnd")); } },
             
-            { cls: "round", icon: "gamepad", title: APL.t("Game Mode"), tint: "#30d158",
-              sub: function () { return gameState.pending ? APL.t("When you switch to HDMI or USB-C") : gameState.on ? APL.t("On") : APL.t("Off"); },
-              on: function () { return gameState.on; }, select: gameToggle },
             { cls: "round", icon: "access", title: APL.t("Accessibility"), select: openSettings(APL.t("General & Privacy")) },
-            { cls: "round", icon: "source", title: "Sources", select: function () { close(); APL.openSources(); } },
-            { cls: "slider", type: "backlight", icon: "sun", title: APL.t("Brightness") },
             { cls: "pill", icon: "airplayAudio", title: APL.t("Quran Radio"), tint: "#0f8a5f",
               sub: function () { return APL.radio && APL.radio.isPlaying() ? APL.t("Playing") : APL.t("Stopped"); },
               on: function () { return !!(APL.radio && APL.radio.isPlaying()); },
@@ -23375,10 +23125,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
               select: function () { close(); if (APL.screensaver) APL.screensaver.start(); } },
             { cls: "pill", icon: "gear", title: APL.t("Settings"), sub: function () { return APL.t("All settings"); },
               select: openSettings() },
-            { cls: "pill", icon: "eye", title: APL.t("Adaptive Picture"), tint: "#0a84ff",
-              sub: function () { return ap.busy ? APL.t("Applying…") : !ap.known ? APL.t("Unavailable") : ap.on ? APL.t("On") : APL.t("Off"); },
-              on: function () { return !!(ap.known && ap.on); },
-              select: apToggle }
         ];
     }
 
@@ -23413,7 +23159,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         t.classList.toggle("is-on", !!on);
         if (it.on) t.setAttribute("aria-pressed", on ? "true" : "false");   /* v8.9.108 (Voice Guide): the state in words for a screen reader */
         if (it.tint) t.style.setProperty("--tint", it.tint);
-        if (it.cls === "slider") { drawBacklight(t, null, null); return; }
         /* v8.9.108 (audit A12): a circle that has an on/off state says it in words too; before this the
            Game Mode tile carried its "On"/"Off" in it.sub and draw() dropped it, so the state was colour only. */
         if (it.cls === "round") {
@@ -23428,15 +23173,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         fill(t, '<span class="cc__ico">' + APL.icon(it.icon, it.cls === "row" ? 32 : 38, 2) + '</span>' +
             '<span class="cc__txt"><span class="cc__title">' + esc(it.title) + '</span>' +
             (it.sub ? '<span class="cc__sub">' + esc(it.sub()) + '</span>' : '') + '</span>' + check);
-    }
-
-    function drawBacklight(t, v, meta) {
-        if (meta) { t.setAttribute("aria-valuemin", String(meta.min)); t.setAttribute("aria-valuemax", String(meta.max)); }
-        if (v !== null && v !== undefined) { t.setAttribute("aria-valuenow", String(v)); t.setAttribute("aria-valuetext", String(v)); }
-        var pct = (v === null || !meta) ? 0 : Math.round(100 * (v - meta.min) / Math.max(1, meta.max - meta.min));
-        fill(t, '<span class="cc__ico">' + APL.icon("sun", 38, 2) + '</span>' +
-            '<span class="cc__bar"><i style="width:' + pct + '%"></i></span>' +
-            '<span class="cc__val">' + (v === null ? "—" : v) + '</span>');
     }
 
     function render() {
@@ -23464,7 +23200,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var t = el("div", "cc__t cc__t--" + it.cls);
             t._item = it;
             /* v8.9.108 (Voice Guide): name and role for a screen reader (the circles have no visible label) */
-            t.setAttribute("role", it.cls === "slider" ? "slider" : "button");
+            t.setAttribute("role", "button");
             t.setAttribute("aria-label", String(it.title || it.icon || ""));
             draw(it, t);
             if (it.cls === "round") {
@@ -23494,13 +23230,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             captionEl.__group = rounds;
             body.appendChild(captionEl);
         }
-        focusables.forEach(function (t) {
-            if (t._item.type === "backlight") {
-                sys.tvItem("backlight").then(function (m) {
-                    if (m && isOpen) drawBacklight(t, m.target !== undefined ? m.target : m.value, m);
-                }, function () {});
-            }
-        });
         if (view === "main") {
             // The avatar at the top right: the household's profiles
             avatarEl._item = { cls: "avatar", title: APL.t("Profiles"), select: function () { close(); if (APL.profilesUI) APL.profilesUI.open(); } };
@@ -23522,7 +23251,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     /* The round buttons carry no label of their own, so the row under them does.
-       There is more than one round row (Game Mode… Sources, then Search), so the
+       More than one round row: each needs its caption, so the
        label is written on the caption that belongs to the focused circle's row
        and every other one is left empty. */
     function paintCaption(t) {
@@ -23534,7 +23263,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function refresh() {
-        nav.tiles.forEach(function (t) { if (t._item.type !== "backlight") draw(t._item, t); });
+        nav.tiles.forEach(function (t) { draw(t._item, t); });
         paintCaption(nav.current());
         var d = new Date(), h = d.getHours(), m = ((d.getMinutes()) < 10 ? "0" : "") + d.getMinutes();
         timeEl.textContent = sys.pref("clockFormat") === "24" ? ((h) < 10 ? "0" : "") + h + ":" + m : ((h % 12) || 12) + ":" + m;
@@ -23574,11 +23303,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             },
             onSelect: function (i, t) {
                 var it = t._item;
-                if (it.type === "backlight") {
-                    sys.tvItem("backlight").then(function (m) { if (!m || !m.writable) APL.toast(APL.t("Brightness unavailable right now")); },
-                                                 function (e) { APL.toast(e.message); });
-                    return;
-                }
                 if (it.select) it.select();
                 if (isOpen && nav.tiles.indexOf(t) !== -1) refresh();
             },
@@ -23590,11 +23314,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             },
             onKey: function (code) {
                 var t = nav.current(), it = t && t._item;
-                if (it && it.type === "backlight" && (code === K.LEFT || code === K.RIGHT)) {
-                    sys.tvAdjust("backlight", code === K.RIGHT ? 2 : -2, function (v, meta) { drawBacklight(t, v, meta); })
-                        .catch(function (e) { APL.toast(e.message); });
-                    return true;
-                }
                 return false;
             }
         });
@@ -23613,12 +23332,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { if (APL.glass && APL.glass.paint) APL.glass.paint(); } catch (e) {}      // v8.6.6: the tiles' glass in the same frame as the panel, not 40-90 ms later
         APL.pushNav(nav);
         isOpen = true;
-        gameRefresh();
     }
 
     function close() {
         if (!isOpen) return;
-        scanStop();
         root.classList.remove("is-open");
         document.body.classList.remove("has-cc");
         APL.popNav(nav);
@@ -24468,7 +24185,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
    This build loads no image from the internet, so the cards are gone
    and the shelf keeps its ordinary look (tiles + the row below).
-   The API is kept, so js/launcher.js and js/controlcenter.js run
+   The API is kept, so js/shell-widgets.js and js/controlcenter.js run
    unchanged: nothing is drawn and no request is made.
    ============================================================ */
 (function (global) {
@@ -24526,9 +24243,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/updater.js"]=1;
-/* === js/launcher.js === */
+/* === js/shell-widgets.js === */
 /* ============================================================
-   launcher.js — tvOS Home Screen.
+   shell-widgets.js — the Home Screen's widget and tile engine (it was launcher.js).
 
    Three states, driven only by where the focus is:
      shelf : focus in the dock (top row). The app's artwork fills
@@ -25949,78 +25666,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function saveOrder() { APL.sys.setPref("appOrder", allApps.map(function (a) { return a.id; })); }
 
     /* ---------- Custom App Icons (choose from launcher or USB/storage) ---------- */
-    var LAUNCHER_TILES = [
-        "images/apps/prayer-tile.webp",
-        "images/apps/prayer-tile-mosque.webp",
-        "images/apps/topcinema-tile.png",
-        "images/apps/netflix-tile.png",
-        "images/apps/youtube-tile.png",
-        "images/apps/primevideo-tile.png",
-        "images/apps/disneyplus-tile.png",
-        "images/apps/crunchyroll-tile.png",
-        "images/apps/spotify-tile.png",
-        "images/apps/twitch-tile.png",
-        "images/apps/plex-tile.png",
-        "images/apps/kodi-tile.png",
-        "images/apps/stremio-tile.png",
-        "images/apps/beinsports-tile.png",
-        "images/apps/xbox-tile.png",
-        "images/apps/steam-tile.png",
-        "images/apps/moonlight-tile.png",
-        "images/apps/jellyfin-tile.png",
-        "images/apps/emby-tile.png",
-        "images/apps/appletv-tile.png",
-        "images/apps/settings-tile.png",
-        "images/apps/tiktok-tile.png",
-        "images/apps/smartthings-tile.png",
-        "images/apps/samsungtvplus-tile.png",
-        "images/apps/deezer-tile.png",
-        "images/apps/tidal-tile.png",
-        "images/apps/movix-tile.png",
-        "images/apps/nuvio-tile.png",
-        "images/apps/paramountplus-tile.png",
-        "images/apps/hbomax-tile.png",
-        "images/apps/canalplus-tile.png",
-        "images/apps/tf1plus-tile.png",
-        "images/apps/m6plus-tile.png",
-        "images/apps/arte-tile.png",
-        "images/apps/rakutentv-tile.png",
-        "images/apps/vimeo-tile.png",
-        "images/apps/dazn-tile.png",
-        "images/apps/eurosport-tile.png",
-        "images/apps/franime-tile.png",
-        "images/apps/geforcenow-tile.png",
-        "images/apps/jiohotstar-tile.png",
-        "images/apps/lequipe-tile.png",
-        "images/apps/ligue1-tile.png",
-        "images/apps/luna-tile.png",
-        "images/apps/microsoft365-tile.png",
-        "images/apps/mubi-tile.png",
-        "images/apps/plutotv-tile.png",
-        "images/apps/qobuz-tile.png",
-        "images/apps/rmcsport-tile.png",
-        "images/apps/sonyliv-tile.png",
-        "images/apps/vetro-tile.png",
-        "images/apps/youtubekids-tile.png",
-        "images/apps/youtubemusic-tile.png",
-        "images/apps/zoom-tile.png",
-        "images/tile-hotiptv.png",
-        "images/tile-internet.png",
-        "images/tile-tizenbrew.png",
-        "images/tile-tizentube.png",
-        "images/devices/ps5-tile.png",
-        "images/devices/ps4-tile.png",
-        "images/devices/xbox-tile.png",
-        "images/devices/switch-tile.png",
-        "images/devices/switch2-tile.png",
-        "images/devices/pc-tile.png",
-        "images/devices/mac-tile.png",
-        "images/devices/steamdeck-tile.png",
-        "images/devices/shield-tile.png",
-        "images/devices/appletv-tile.png",
-        "images/devices/chromecast-tile.png",
-        "images/devices/firetv-tile.png"
-    ];
 
     var customIconsRaw = null, customIconsMap = null;
     function getCustomIcons() {
@@ -26126,50 +25771,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             reader.readAsDataURL(file);
         };
         inp.click();
-    }
-
-    function pickLauncherTile(app) {
-        var box = document.createElement("div");
-        box.className = "apicker apl-tilepicker";
-        box.innerHTML = '<h2 class="apicker__title">' + APL.t("Choose Icon") + '</h2>' +
-            '<div class="apicker__scroll"><div class="apicker__grid apl-tilepicker__grid"></div></div>' +
-            '<p style="margin:20px 0 28px;font-size:20px;color:rgba(255,255,255,0.6);">' + APL.t("OK to choose · Back to cancel") + '</p>';
-        var g = box.querySelector(".apicker__grid"), tileEls = [];
-        LAUNCHER_TILES.forEach(function (path) {
-            var t = document.createElement("div");
-            t.className = "apicker__item apl-tilepicker__item";
-            t.style.background = "#11141c center / cover no-repeat url('" + path + "')";
-            t.style.width = "180px";
-            t.style.height = "102px";
-            t.style.borderRadius = "16px";
-            t._path = path;
-            g.appendChild(t);
-            tileEls.push(t);
-        });
-        document.body.appendChild(box);
-        var ROW = 126;
-        var pickNav = new APL.Nav({
-            onFocus: function (i, t) {
-                g.style.transform = "translateY(" + (-Math.max(0, Math.round(t.offsetTop / ROW) - 2) * ROW) + "px)";
-            },
-            onSelect: function (i, t) {
-                if (!setCustomIcon(app.id, t._path)) { toast(APL.t("Icon could not be saved - storage is full"), false); return; }
-                app.tile = t._path;
-                app.customTile = true;
-                delete app.tileHtml;
-                done();
-                APL.refreshHome();
-                toast(APL.t("Icon updated"), true);
-            },
-            onBack: done
-        });
-        function done() {
-            APL.popNav(pickNav);
-            if (box.parentNode) box.parentNode.removeChild(box);
-        }
-        pickNav.setTiles(tileEls);
-        pickNav.focus(0);
-        APL.pushNav(pickNav);
     }
 
     /* ---------- "hold OK" menu (as on tvOS) ---------- */
@@ -26577,7 +26178,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
 })(window);
 
-;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/launcher.js"]=1;
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/shell-widgets.js"]=1;
 /* === js/ui-toast.js === */
 /* ============================================================
    ui-toast.js — the one toast, and the one-time tip.
@@ -27708,7 +27309,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* ---- v1.2.115: memory and alert-keeper health (read only, nothing is changed on the screen) ---- */
     var MEMKEY = "apl.mem", MEM_MAX = 48, MEM_LOW_MB = 120;
 
-    /* { availMB, totalMB } from /proc/meminfo through Vetro, or null (no Vetro, no answer). */
+    /* { availMB, totalMB } from the bridge, or null: this build has no bridge, so it is null. */
     
     function heapMB() {
         try { var pm = global.performance && global.performance.memory; return pm ? Math.round(pm.usedJSHeapSize / 1048576) : null; } catch (e) { return null; }
@@ -31444,7 +31045,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     APL.quran = {
         open: open, close: close,
         /* v8.9.98 (his 52143170): true while the channel keys mark/remove ayah bookmarks, so the
-           launcher-wide "Channel Up/Down opens Settings" hotkey (js/launcher.js) lets them through */
+           launcher-wide "Channel Up/Down opens Settings" hotkey (js/shell-widgets.js) lets them through */
         usesChannelKeys: function () { return !!(opened && (tafModal || view === "read" || view === "bookmarks")); },
         tafsir: function (n) { if (n >= 1 && n <= 114) tfSurah = n; open(null, "tafsir"); },
         ayahTafsir: openAyahTafsir,

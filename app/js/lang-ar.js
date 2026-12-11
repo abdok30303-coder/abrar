@@ -955,7 +955,6 @@ window.APL_LANG_AR_EXTRA = {
     "Restarts the background root alert supervisor and repairs PulseAudio routes.": "يعيد تشغيل مراقب التنبيهات والأذان بالخلفية ويصلح مسارات الصوت.",
     "Root daemon and audio streams restarted": "تمت إعادة تشغيل ديمون الروت ومسارات الصوت",
     "Sync Alert Sound Files": "مزامنة وفحص ملفات أصوات التنبيهات",
-    "Syncs Azan prayer and task audio files to persistent root storage (/opt/usr/home/owner/APL/bg/sounds/).": "يتحقق من وجود ملفات الأذان والمهام وينسخها لذاكرة الروت الدائمة.",
     "Sound files verified and synchronized": "تم فحص ملفات الصوت ومزامنتها بنجاح",
     "Play a Test Alert": "تشغيل تنبيه تجريبي بالخلفية",
     "✗ Alert Sound Files: Not on the TV yet": "✗ ملفات صوت التنبيه: لسه مش على التلفزيون",

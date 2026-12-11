@@ -9,7 +9,7 @@
    Three places:
      - on the screen, as snapshots (the last 10 are kept, plus one
        automatic snapshot a day);
-     - in a file, in /opt/usr/home/owner/APL/backups (through Vetro),
+     - in a file, in the app's own private folder (wgt-private),
        one file per backup, named with its date;
      - back from either of them: choosing a snapshot restores it and
        the launcher restarts.

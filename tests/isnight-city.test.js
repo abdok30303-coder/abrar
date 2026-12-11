@@ -1,8 +1,8 @@
-/* v8.9.121: the light/dark fallback in launcher.js uses the user's own city, not a fixed Paris latitude.
+/* v8.9.121: the light/dark fallback in shell-widgets.js uses the user's own city, not a fixed Paris latitude.
    (A TV in Egypt used to come up dark at 09:44 and turn light when the real prayer times arrived.) */
 process.env.TZ = "Africa/Cairo";
 var assert = require("assert"), fs = require("fs"), vm = require("vm"), path = require("path");
-var s = fs.readFileSync(path.join(__dirname, "..", "app", "js", "launcher.js"), "utf8");
+var s = fs.readFileSync(path.join(__dirname, "..", "app", "js", "shell-widgets.js"), "utf8");
 var i = s.indexOf("/* Appearance: light, dark, or following the sun"), j = s.indexOf("    function applyTheme() {");
 assert(i > 0 && j > i, "isNight found before applyTheme");
 var code = s.slice(i, j);

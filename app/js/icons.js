@@ -140,63 +140,15 @@
             '</svg>';
     }
 
-    /* Epic Prayer & Quran icon: defaults to Mosaly (image-6), optional Mosque & Crescent (image-5), Top Cinema, or vector */
+    /* The prayer tile's picture: our own mosque icon. It used to default to another app's logo
+       (Mosaly) with a Top Cinema option; neither is ours, and an app in the store cannot ship
+       another company's icon as its own. */
     function prayerArt(size) {
         var s = size || 100;
-        var mode = (global.APL && global.APL.sys && global.APL.sys.pref("prayerTileIcon")) || "mosaly";
-        if (mode === "mosaly") {
-            return '<img src="images/icon-mosaly.webp" class="prayer-art prayer-art--img" width="' + s + '" height="' + s + '" alt="' + ((global.APL && global.APL.lang !== "ar") ? "Prayer and Quran" : "الصلاة والقرآن") + '" style="width:' + s + 'px;height:' + s + 'px;border-radius:22%;object-fit:cover;display:block;" />';
-        }
-        if (mode === "mosque") {
-            return '<img src="images/icon-mosque.webp" class="prayer-art prayer-art--img" width="' + s + '" height="' + s + '" alt="' + ((global.APL && global.APL.lang !== "ar") ? "Prayer and Quran" : "الصلاة والقرآن") + '" style="width:' + s + 'px;height:' + s + 'px;border-radius:22%;object-fit:cover;display:block;" />';
-        }
-        if (mode === "topcinema") {
-            return '<img src="images/icon-topcinema.png" class="prayer-art prayer-art--img" width="' + s + '" height="' + s + '" alt="' + ((global.APL && global.APL.lang !== "ar") ? "Top Cinema" : "توب سينما") + '" style="width:' + s + 'px;height:' + s + 'px;border-radius:22%;object-fit:cover;display:block;" />';
-        }
-        var k = "aplp" + (++artN);
-        return '<svg class="prayer-art" width="' + s + '" height="' + s + '" viewBox="0 0 100 100" aria-hidden="true">' +
-            '<defs>' +
-              '<linearGradient id="' + k + 'bg" x1="0" y1="0" x2="0" y2="1">' +
-                '<stop offset="0%" stop-color="#10b981"/>' +
-                '<stop offset="50%" stop-color="#047857"/>' +
-                '<stop offset="100%" stop-color="#022c22"/>' +
-              '</linearGradient>' +
-              '<linearGradient id="' + k + 'gold" x1="0" y1="0" x2="1" y2="1">' +
-                '<stop offset="0%" stop-color="#fef08a"/>' +
-                '<stop offset="45%" stop-color="#fbbf24"/>' +
-                '<stop offset="100%" stop-color="#b45309"/>' +
-              '</linearGradient>' +
-              '<radialGradient id="' + k + 'glow" cx="50%" cy="40%" r="50%">' +
-                '<stop offset="0%" stop-color="#fef08a" stop-opacity="0.45"/>' +
-                '<stop offset="60%" stop-color="#10b981" stop-opacity="0.1"/>' +
-                '<stop offset="100%" stop-color="#022c22" stop-opacity="0"/>' +
-              '</radialGradient>' +
-            '</defs>' +
-            '<rect width="100" height="100" rx="22" fill="url(#' + k + 'bg)"/>' +
-            '<circle cx="50" cy="42" r="38" fill="url(#' + k + 'glow)"/>' +
-            '<circle cx="24" cy="22" r="1" fill="#fef08a" opacity="0.8"/>' +
-            '<circle cx="76" cy="20" r="1.2" fill="#fef08a" opacity="0.9"/>' +
-            '<circle cx="34" cy="14" r="0.8" fill="#fef08a" opacity="0.6"/>' +
-            '<circle cx="66" cy="12" r="1" fill="#fef08a" opacity="0.75"/>' +
-            '<path d="M50 10a7 7 0 1 0 7 7 5.5 5.5 0 1 1-7-7z" fill="url(#' + k + 'gold)"/>' +
-            '<path d="M30 64 C30 42, 42 34, 50 28 C58 34, 70 42, 70 64 Z" fill="url(#' + k + 'gold)"/>' +
-            '<line x1="50" y1="28" x2="50" y2="22" stroke="url(#' + k + 'gold)" stroke-width="1.8" stroke-linecap="round"/>' +
-            '<circle cx="50" cy="21" r="1.4" fill="#fef08a"/>' +
-            '<rect x="26" y="64" width="48" height="24" rx="2" fill="#064e3b" stroke="url(#' + k + 'gold)" stroke-width="1.2"/>' +
-            '<path d="M43 88 V72 C43 67 47 64 50 64 C53 67 57 64 57 72 V88 Z" fill="#fef08a" opacity="0.95"/>' +
-            '<path d="M45 88 V73 C45 69 48 67 50 67 C52 69 55 67 55 73 V88 Z" fill="#b45309"/>' +
-            '<rect x="15" y="42" width="6.5" height="46" rx="1.5" fill="#047857" stroke="url(#' + k + 'gold)" stroke-width="0.8"/>' +
-            '<rect x="13.5" y="40" width="9.5" height="3" rx="0.8" fill="url(#' + k + 'gold)"/>' +
-            '<path d="M15 40 L18.25 28 L21.5 40 Z" fill="url(#' + k + 'gold)"/>' +
-            '<line x1="18.25" y1="28" x2="18.25" y2="24" stroke="url(#' + k + 'gold)" stroke-width="1"/>' +
-            '<rect x="78.5" y="42" width="6.5" height="46" rx="1.5" fill="#047857" stroke="url(#' + k + 'gold)" stroke-width="0.8"/>' +
-            '<rect x="77" y="40" width="9.5" height="3" rx="0.8" fill="url(#' + k + 'gold)"/>' +
-            '<path d="M78.5 40 L81.75 28 L85 40 Z" fill="url(#' + k + 'gold)"/>' +
-            '<line x1="81.75" y1="28" x2="81.75" y2="24" stroke="url(#' + k + 'gold)" stroke-width="1"/>' +
-            '<path d="M22 64 C22 55, 27 52, 30 50 C30 57, 30 64, 30 64 Z" fill="url(#' + k + 'gold)" opacity="0.9"/>' +
-            '<path d="M78 64 C78 55, 73 52, 70 50 C70 57, 70 64, 70 64 Z" fill="url(#' + k + 'gold)" opacity="0.9"/>' +
-            '</svg>';
+        var alt = (global.APL && global.APL.lang !== "ar") ? "Prayer and Quran" : "الصلاة والقرآن";
+        return '<img src="images/icon-mosque.webp" class="prayer-art prayer-art--img" width="' + s + '" height="' + s + '" alt="' + alt + '" style="width:' + s + 'px;height:' + s + 'px;border-radius:22%;object-fit:cover;display:block;" />';
     }
+
 
     /* Epic HDMI icon with port badge and gold connector */
     function hdmiArt(portNumber, size) {

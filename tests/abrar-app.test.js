@@ -14,7 +14,7 @@ assert.ok(!/privilege\/system"/.test(cfg), "no http://tizen.org/privilege/system
 assert.ok(!/bluetooth/.test(cfg), "no bluetooth privileges");
 assert.ok(/required_version="6.5"/.test(cfg), "Tizen 6.5+");
 
-var L = rd("js/launcher.js");
+var L = rd("js/shell-widgets.js");
 var ids = (L.match(/id: "abrar\.[a-z]+"/g) || []).map(function (s) { return s.slice(5, -1); });
 ["abrar.prayer", "abrar.mushaf", "abrar.listen", "abrar.radio", "abrar.adhkar", "abrar.tasbih", "abrar.tasks", "abrar.khatma", "abrar.backup", "abrar.settings"]
     .forEach(function (id) { assert.ok(ids.indexOf(id) >= 0, "Home tile " + id); });

@@ -293,13 +293,6 @@
     }
     /* v1.1.4: Vetro answering on its port is proof it is on the screen, whatever the app list said (its id or name
        can differ from the usual one). The "Needs Vetro" marks then go away and Home returns to the launcher again. */
-    function clearNoVetro() {
-        if (!noVetro) return;
-        noVetro = false;
-        var before = pref("homeReturn");
-        DEFAULTS.homeReturn = true;
-        if (pref("homeReturn") !== before) (listeners.homeReturn || []).forEach(function (fn) { fn(true); });
-    }
     function detectVetro() {
         /* Abrar: a store app. There is no Vetro, no root and no bridge on the screen it runs on,
            so the screen is always "without Vetro" and every root-only row and path stays off. */
@@ -549,20 +542,6 @@
         return Promise.reject(new Error(APL.t("Unavailable")));
     }
 
-    /* v8.9.121: the TV's web engine leaves its picture/media scratch files (/tmp/WebMedia-*) behind when an app stops badly, and on
-       a small-memory screen they pile up in RAM. A launcher start leaves a marker file; 90 s later only regular files named
-       WebMedia-* that are OLDER than that marker AND untouched for 30 minutes are removed, so nothing a running app is using is
-       taken. Nothing else in /tmp is named. Needs Vetro; never runs in the PC preview; gives up after 5 tries. Off with the pref
-       cleanTmpPictures = false. */
-    var CLEAN_MARK = "/tmp/apl-launcher-started";
-    function cleanLeftPicturesCmd() {
-        /* no marker, no delete. One pass: file names are read line by line (spaces are safe), and the number printed is the number really removed. */
-        return "[ -f " + CLEAN_MARK + " ] || { echo 0; exit 0; }; " +
-            "find /tmp -maxdepth 1 -name 'WebMedia-*' -type f ! -newer " + CLEAN_MARK + " -mmin +30 | " +
-            "while IFS= read -r x; do rm -f \"$x\" && echo d; done | wc -l";
-    }
-    var cleanBusy = false;
-
     /* v8.9.99: the start-up clean-up is for a DEAD player only. The background daemon plays the radio as
        "gst-launch-1.0 -q playbin uri=<station url>", and the station addresses contain radio/quran, so the
        pkill below used to kill a radio the user had running in the background on every reload or return
@@ -581,14 +560,6 @@
 
     /* ---------- picture and Game Mode: the screen's AV service (D-Bus) ----------
        Answers look like "ii <value> <code>", with code 0 when all is well. */
-    var AVOC = "busctl --system call org.tizen.tv.avoc /org/tizen/tv/avoc org.tizen.tv.avoc.AvOutputControl ";
-    var PICTURE = [
-        { id: "backlight", get: "GetBacklight i 0", set: "SetBacklight ii", min: 0, max: 50 },
-        { id: "contrast", get: "GetContrast i 0", set: "SetContrast yi", min: 0, max: 50 },
-        { id: "sharpness", get: "GetSharpness i 0", set: "SetSharpness yi", min: 0, max: 20 },
-        { id: "color", get: "GetColorStrength i 0", set: "SetColorStrength yi", min: 0, max: 50 },
-        { id: "pictureMode", get: "GetPictureMode i 0", set: "SetPictureMode ii", coded: true }
-    ];
     /* Modes in this screen's Samsung list, noted on the M8 (Game Mode forces another one). */
     var PICTURE_MODES = [[65536, APL.t("Dynamic")], [65537, "Standard"], [65552, APL.t("Eco")], [65538, APL.t("Movie")]];
     var GAME_PICTURE = 458769;
@@ -597,16 +568,7 @@
         for (var i = 0; i < PICTURE_MODES.length; i++) if (PICTURE_MODES[i][0] === v) return PICTURE_MODES[i][1];
         return APL.t("Automatic");
     }
-    function answerValue(line) { return parseInt(String(line || "").trim().split(/\s+/)[1], 10); }
 
-    var MOCK_TV = [
-        { id: "backlight", writable: true, value: 32, min: 0, max: 50 },
-        { id: "contrast", writable: true, value: 45, min: 0, max: 50 },
-        { id: "sharpness", writable: true, value: 10, min: 0, max: 20 },
-        { id: "color", writable: true, value: 25, min: 0, max: 50 },
-        { id: "pictureMode", writable: true, value: 65537, coded: true }
-    ];
-    var tvCache = null, tvAt = 0, tvPending = null;
     /* Writes a value and reads it back: the value read back is what counts. The last argument is 1:
        the screen saves the value (with 0, it applies but the screen forgets it in under a second). */
     /* On the M8, Standard has its backlight and contrast at 0 (black picture, unreadable menus):
@@ -633,51 +595,7 @@
     /* The screen's other settings: AV service (D-Bus) or vconf, read and written directly, as
        above. All tried on the M8: write, read back, restore. "--": negative values.
        V = the value. No backslashes: Vetro doubles them. */
-    var NATIVE = {
-        tint:       { get: "GetColorTint i 0", set: "SetColorTint yi -- V 1", min: 0, max: 30 },
-        shadow:     { get: "GetBrightness i 0", set: "SetBrightness ii -- V 1", min: -5, max: 5 },
-        gamma:      { get: "GetGamma i 0", set: "SetGamma ii -- V 1", min: -3, max: 3 },
-        blur:       { get: "GetBlurReduction i 0", set: "SetBlurReduction iy -- 1 V", min: 0, max: 10 },
-        judder:     { get: "GetJuddlerReduction i 0", set: "SetJuddlerReduction iy -- 1 V", min: 0, max: 10 },
-        balance:    { get: "GetBalance u 0", set: "SetBalance uu -- V 1", min: 0, max: 20 },
-        delay:      { get: "GetDelay u 0", set: "SetDelay uu -- V 1", min: 0, max: 250, step: 10 },
-        eq0:        { get: "GetEqualizer uu 0 0", set: "SetEqualizer iii -- 0 V 1", min: 0, max: 100, step: 10 },
-        eq1:        { get: "GetEqualizer uu 1 0", set: "SetEqualizer iii -- 1 V 1", min: 0, max: 100, step: 10 },
-        eq2:        { get: "GetEqualizer uu 2 0", set: "SetEqualizer iii -- 2 V 1", min: 0, max: 100, step: 10 },
-        eq3:        { get: "GetEqualizer uu 3 0", set: "SetEqualizer iii -- 3 V 1", min: 0, max: 100, step: 10 },
-        eq4:        { get: "GetEqualizer uu 4 0", set: "SetEqualizer iii -- 4 V 1", min: 0, max: 100, step: 10 },
-        contrastUp: { get: "GetDynamicContrast i 0", set: "SetDynamicContrast ii -- V 1" },
-        colorTone:  { get: "GetColorToneMode i 0", set: "SetColorToneMode ii -- V 1" },
-        colorSpace: { get: "GetColorSpace i 0", set: "SetColorSpace ii -- V 1" },
-        clarity:    { get: "GetAutoMotionPlus i 0", set: "SetAutoMotionPlus ii -- V 1" },
-        eyeSaver:   { get: "GetEyeSaverMode i 0", set: "SetEyeSaverMode ii -- V 1" },
-        adaptive:   { get: "GetAdaptivePicture", set: "SetAdaptivePicture i -- V" },
-        energy:     { get: "GetEnergySaving i 0", set: "SetEnergySaving ii -- 1 V" },
-        ecoSensor:  { get: "GetEcoSensor i 0", set: "SetEcoSensor ii -- 1 V" },
-        hdmiBlack:  { get: "GetHdmiBlackLevel i 0", set: "SetHdmiBlackLevel ii -- V 1" },
-        earc:       { get: "GetEarcEnable", set: "SetEarcEnable i -- V" },
-        soundMode:  { get: "GetSoundMode u 0", set: "SetSoundMode uu -- V 1" },
-        autoVolume: { get: "GetAutoVolume u 0", set: "SetAutoVolume uu -- V 1" },
-        feedback:   { get: "GetSoundFeedback i 0", set: "SetSoundFeedback ii -- 1 V" },
-        /* The screen's home app (db/appfw/home_appid). At power-on the screen puts either the TV input or the
-           home app in front, and Autorun Smart Hub chooses the home app: with the launcher as home app, it is
-           on screen about a second after power-on instead of after the start-up service (~1 min). Autorun
-           also opened Samsung's home at every wake: Abrar turns it off while the screen sleeps and
-           on again once it is awake (overlay/Autorun.cs). Off: the screen's own home app again, as the
-           firmware records it in db/first_screen/type. */
-        homeApp:    { home: true }
-    };
-    var HOME_KEY = "db/appfw/home_appid", AUTOSTART_KEY = "db/menu/smart_hub/ontvsetting/auto_start";
-    var MOCK_NATIVE = {};
     /* Writes then reads back: the value read back is what counts. */
-    function withTimeout(p, ms) {
-        return new Promise(function (resolve, reject) {
-            var t = setTimeout(function () {
-                reject(new Error(APL.t("The screen didn't answer within {s} s. Try again in a minute.", { s: Math.round(ms / 1000) })));
-            }, ms);
-            p.then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
-        });
-    }
     /* Start on Abrar read back. When the screen doesn't keep it, the message says what it kept
        (and what vconftool answered, when it said anything): "refused" alone told nobody why. */
     /* On: saves the screen's home app and Autorun as they are, then makes the launcher the home app and
@@ -752,38 +670,6 @@
     };
 
 
-    /* v1.2.92 — binding a button that is already bound.
-       Pressing it while the launcher listened made the screen run the OLD binding: Vetro's own rule, the root
-       supervisor (remap-table.tsv) and this file's key handler each launched the old app, which took the person out
-       of the launcher and stopped the new binding. Now, from the moment the listening starts until the new app is
-       chosen (or the choice is cancelled, or 90 s pass):
-         - Vetro's rule list is emptied (its copy is kept here),
-         - remap-table.tsv is set aside (remap-table.tsv.paused) so the supervisor has nothing to intercept,
-         - handleRemapKey does nothing.
-       Then everything is put back (setRemapRule builds on the kept list, so no other binding is lost). */
-    var RT = "/opt/usr/home/owner/APL/bg/remap-table.tsv";
-    var REMAP_RESUME_SH = "if [ -f " + RT + ".paused ]; then touch " + RT + "; cat " + RT + ".paused >> " + RT + "; rm -f " + RT + ".paused; fi; ";
-    var REMAP_ENSURE_SH = "for p in /opt/usr/home/owner/APL/bg-daemon.sh /run/apl-bg/bg-daemon.sh; do if [ -r \"$p\" ] && [ -O \"$p\" ] && [ -z \"$(ls -l \"$p\" 2>/dev/null | cut -c5-10 | grep w)\" ] && [ ! -L \"$p\" ] && [ -f \"$p\" ]; then cat \"$p\" | sh -s -- remap-ensure; break; fi; done; true";
-
-    /* Put everything back as it was (a cancelled or timed-out binding). */
-    /* v8.7.36: a binding that was interrupted (launcher closed or left while "press the button" was open) left Vetro with an
-       empty list. When the launcher is back and no binding is in progress, the saved list is restored, but only if Vetro's
-       list is still empty, so nothing changed meanwhile in Vetro is overwritten. */
-    try {
-        global.document.addEventListener("visibilitychange", function () {
-        });
-    } catch (eVis) {}
-
-    /* v1.2.103: a remote button bound to an HDMI input. The binding lives in the pref hdmiRemap ({ "226": 2, ... }) and is handled
-       here, by the launcher, when it has the key: it opens the input the same way the Sources screen does (sources.js openHdmi).
-       It is not sent to Vetro and not written to the root remap table, so nothing else about the buttons changes; while another
-       app is in front the button keeps its normal action. */
-
-        /* Starts Vetro's background SERVICE again (never its screen): the same step the bridge takes by itself after
-       several minutes of silence, here on demand. The service id is looked up among the installed apps. */
-        /* Read-only: what Vetro's app inventory says (counts only). */
-    
-
     /* The one thing a person sees when a screen cannot build itself: the reason in plain words,
        the version, and what to do. Used by the home screen and by anything else that fails late. */
     global.APL.fatalScreen = function (titleAr, detail, titleEn) {
@@ -838,7 +724,7 @@
             get: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
             set: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
             reset: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
-            info: function (id) { return NATIVE[id]; } },
+            info: function () { return null; } },
         isOled: function () { return OLED; },
         PICTURE_MODES: PICTURE_MODES, pictureModeName: pictureModeName, setPictureMode: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
         rememberPicture: rememberPicture,

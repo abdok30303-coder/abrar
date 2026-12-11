@@ -10,7 +10,7 @@
      country, across the card from the screen's own time, with "tomorrow" / "yesterday" when its
      date is not the same.
    The elements are in index.html. Only text is written, and only when it changed, so the
-   10-second tick of js/launcher.js costs nothing when nothing moved. No network, no image.
+   10-second tick of js/shell-widgets.js costs nothing when nothing moved. No network, no image.
    ============================================================ */
 (function (global) {
     "use strict";

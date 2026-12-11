@@ -1649,7 +1649,7 @@
     APL.quran = {
         open: open, close: close,
         /* v8.9.98 (his 52143170): true while the channel keys mark/remove ayah bookmarks, so the
-           launcher-wide "Channel Up/Down opens Settings" hotkey (js/launcher.js) lets them through */
+           launcher-wide "Channel Up/Down opens Settings" hotkey (js/shell-widgets.js) lets them through */
         usesChannelKeys: function () { return !!(opened && (tafModal || view === "read" || view === "bookmarks")); },
         tafsir: function (n) { if (n >= 1 && n <= 114) tfSurah = n; open(null, "tafsir"); },
         ayahTafsir: openAyahTafsir,

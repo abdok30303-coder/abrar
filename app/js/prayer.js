@@ -5,7 +5,7 @@
    - AlAdhan API (method 5, Egyptian General Authority of Survey,
      timezone Africa/Cairo), cached for current + next month.
    - Syncs a rolling 30-day schedule of exact UTC Unix timestamps
-     to Vetro's persistent root daemon (/opt/usr/home/owner/APL/bg/)
+     to the background alert keeper, which this build does not have: the alert plays in the app
      so prayer alerts ALWAYS play on time in the background even
      when Abrar is suspended behind YouTube, Netflix, IPTV,
      or HDMI inputs.

@@ -9,7 +9,7 @@
 
    This build loads no image from the internet, so the cards are gone
    and the shelf keeps its ordinary look (tiles + the row below).
-   The API is kept, so js/launcher.js and js/controlcenter.js run
+   The API is kept, so js/shell-widgets.js and js/controlcenter.js run
    unchanged: nothing is drawn and no request is made.
    ============================================================ */
 (function (global) {

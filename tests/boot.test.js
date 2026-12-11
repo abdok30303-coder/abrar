@@ -77,7 +77,7 @@ setTimeout(function () {
     var dom = "";
     try {
         dom = cp.execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
-            "--window-size=1920,1080", "--virtual-time-budget=25000", "--user-data-dir=" + path.join(dir, "prof"),
+            "--window-size=1920,1080", "--virtual-time-budget=45000", "--user-data-dir=" + path.join(dir, "prof"),
             "--dump-dom", "http://127.0.0.1:" + port + "/index.html"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 90000 });
     } catch (e) { finish(1, "FAIL boot: the browser did not return a page: " + (e && e.message)); }
 
@@ -86,5 +86,7 @@ setTimeout(function () {
     if (title.indexOf("BOOT-OK") !== 0) finish(1, "FAIL boot: " + (title || "no title from the boot probe (the app never finished starting)"));
     var nav = /nav=(\d+)\/(\d+)/.exec(title);
     if (!nav || nav[1] !== nav[2] || +nav[2] < 9) finish(1, "FAIL boot: a bottom-bar entry opens nothing: " + title);
-    finish(0, "ok   boot: APL.sys and APL.prayer are objects, five prayer times, and all " + nav[2] + " bottom-bar entries open a screen");
+    var sc = /screens=(\d+)\/(\d+)/.exec(title);
+    if (!sc || sc[1] !== sc[2]) finish(1, "FAIL boot: a screen does not open or close cleanly: " + title);
+    finish(0, "ok   boot: APL.sys and APL.prayer are objects, five prayer times, " + nav[2] + " bottom-bar entries open a screen, " + sc[2] + " screens open and close");
 }, 1200);

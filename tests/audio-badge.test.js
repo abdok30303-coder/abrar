@@ -1,5 +1,5 @@
-/* Extracts the real audioNow/tickAudioBadge from launcher.js and runs them on stub players. */
-var fs=require('fs'), src=fs.readFileSync(__dirname+'/../app/js/launcher.js','utf8');
+/* Extracts the real audioNow/tickAudioBadge from shell-widgets.js and runs them on stub players. */
+var fs=require('fs'), src=fs.readFileSync(__dirname+'/../app/js/shell-widgets.js','utf8');
 var body=src.match(/function audioNow\(\)[\s\S]*?function tickAudioBadge\(\)[\s\S]*?\n    \}/)[0];
 function run(players, el){
     var APL={t:function(s){return s;},quranAudio:players.q,radio:players.r,audioPack:players.p};
