@@ -31,13 +31,19 @@
     /* A percentage is a number and its sign. The sign is neutral, so in an RTL line it jumped to the left of
        the digits: «٪٠» where Arabic writes «٠٪». The pair is laid out left-to-right inside an isolate, which
        keeps the sign on the right of the number wherever the line goes - no letter swapping, just bidi. */
+    /* v1.43 (D32): a word that carries Latin letters is a name, not a number - «إذاعة mp3islam» came out
+       as «mp٣islam» because the digit inside the name was rewritten. Word by word: a token with a Latin
+       letter in it is left exactly as it is. */
     function convert(s) {
-        return String(s)
-            .replace(/([0-9]+(?:[.,][0-9]+)?)\s*%/g, function (m, n) {
-                return LRI + n.replace(/[0-9]/g, function (d) { return AR.charAt(+d); }) + "\u066a" + PDI;
-            })
-            .replace(/[0-9]/g, function (d) { return AR.charAt(+d); })
-            .replace(/%/g, "\u066a");
+        return String(s).replace(/\S+/g, function (tok) {
+            if (/[A-Za-z]/.test(tok)) return tok;
+            return tok
+                .replace(/([0-9]+(?:[.,][0-9]+)?)\s*%/g, function (m, n) {
+                    return LRI + n.replace(/[0-9]/g, function (d) { return AR.charAt(+d); }) + "\u066a" + PDI;
+                })
+                .replace(/[0-9]/g, function (d) { return AR.charAt(+d); })
+                .replace(/%/g, "\u066a");
+        });
     }
     function skipped(node) {
         var p = node && node.parentNode;
