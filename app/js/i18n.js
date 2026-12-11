@@ -437,7 +437,9 @@ APL.countBlocks = function (ms, cls) {
             if (p[k] > 0) lead = false;
             var show = !(lead && k < 2);
             var lab = APL.unitLabel(p[k], KEYS[k]);
-            box._d[k].textContent = lab.digit ? ((p[k] < 10 ? "0" : "") + p[k]) : "";
+            var ds = (p[k] < 10 ? "0" : "") + p[k];
+            if (APL.digits) ds = APL.digits(ds);   /* born in the chosen set, not converted a frame later */
+            box._d[k].textContent = lab.digit ? ds : "";
             /* v1.41: when the word carries the count («ساعتان») it is the number, so it takes the
                number's weight and size. An empty digit cell with a small grey word beside it read as
                a caption, not as a block. */
