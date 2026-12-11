@@ -145,3 +145,7 @@ html body .mq__paper:focus {
    night treatment; a second, undeclared veil on top of it only makes the whole screen duller at
    three metres. Off. */
 body.night-dim::after { display: none !important; }
+
+/* one gold, flat: the filled surfaces (the current nav item, the primary buttons) were painted with a
+   gradient from #E8C95A to #C9A227, so the same «gold» measured #D9B641 in the middle and #C9A227 at the
+   bottom - three golds on one screen. The design has one: #F5C842. Flat fill, dark ink on top. */

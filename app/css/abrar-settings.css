@@ -50,7 +50,7 @@
 .abset__sec.is-sel .abset__secn { color: #FFFFFF; }
 .abset__sec.is-sel .abset__chev { color: #FFFFFF; }
 .abset__sec.is-sel.is-focused, .abset__sec.is-sel:focus {
-    background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%);
+    background: #F5C842;
     border-color: transparent;
 }
 .abset__sec.is-sel.is-focused .abset__secn, .abset__sec.is-sel:focus .abset__secn,

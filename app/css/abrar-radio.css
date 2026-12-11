@@ -111,7 +111,7 @@
    on it — then the fill and the ring describe the same element, not two. */
 .ard__cat.is-on { color: #FFFFFF; background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .18); }
 .ard .ard__cat.is-on.is-focused, .ard .ard__cat.is-on:focus {
-    color: #1A1405; background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%); border-color: transparent;
+    color: #1A1405; background: #F5C842; border-color: transparent;
 }
 
 /* ---------- the station list ---------- */
@@ -140,7 +140,7 @@
 }
 .ard__lt.is-on { color: #FFFFFF; background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .18); }
 .ard .ard__lt.is-on.is-focused, .ard .ard__lt.is-on:focus {
-    color: #1A1405; background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%); border-color: transparent;
+    color: #1A1405; background: #F5C842; border-color: transparent;
 }
 .ard__lbody { flex: 1; padding: 8px 2px 8px 2px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 8px; padding: 2px 6px 2px 2px; }
 .ard__lbody::-webkit-scrollbar { width: 0; }

@@ -63,7 +63,7 @@
     display: flex; align-items: center; justify-content: center;
     font-size: 30px; font-weight: 700;
 }
-.abk__btn1 { background: linear-gradient(180deg, #E8C95A 0%, #C9A227 100%); color: #1A1405; }
+.abk__btn1 { background: #F5C842; color: #1A1405; }
 .abk__btn2 {
     background: rgba(255, 255, 255, .06); color: #FFFFFF;
     border: 1.5px solid rgba(255, 255, 255, .16);   /* v1.28: the secondary button is a grey edge, never gold */
