@@ -724,7 +724,7 @@
                 };
             })(i, info.surah, info.ayah, info.name, split.body);
             verse.appendChild(document.createTextNode(split.body));
-            verse.appendChild(el("span", "mq__ayah-number", " \uFDFC" + ayaNum(info.ayah) + "\uFDFD "));
+            verse.appendChild(el("span", "mq__ayah-number", " \uFD3E" + ayaNum(info.ayah) + "\uFD3F "));
             flow.appendChild(verse); flow.appendChild(document.createTextNode(" "));
         }
         main.appendChild(readBody);
