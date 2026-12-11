@@ -41418,7 +41418,13 @@ window.APL_DEVICES = [
     function update() {
         if (refs.clock) refs.clock.textContent = clockText();
         if (refs.city) refs.city.textContent = cityName();
-        if (refs.date) refs.date.textContent = dateText();
+        if (refs.date) {
+            /* the tick rebuilds the three boxes; assigning textContent would flatten them back into one word */
+            refs.date.textContent = "";
+            String(dateText()).split(/[\s\u00A0]+/).forEach(function (w) {
+                if (w) refs.date.appendChild(el("span", "ah-top__dateword", w));
+            });
+        }
         if (refs.hijri) refs.hijri.textContent = hijriText();
         if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
         if (refs.heroPct && model) refs.heroPct.textContent = L("مضى ", "Elapsed ") + pctText(model.pct) + L(" من الوقت", " of the time");
