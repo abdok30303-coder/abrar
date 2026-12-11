@@ -51,16 +51,14 @@ def _deflate(raw, name):
 # Dev-only files kept in the repo but not shipped to a TV: the test checklist, the C# source, project and compiled
 # helper of the native source hand-off (v8.9.133: nothing in js/system.js runs it any more, the input request is the
 # original launcher's again), and apl-diag.sh (a dev tool too: ux-extras.js rootDiag() has a built-in fallback).
-EXCLUDE_NAMES = {"TV-TEST.md", "CHANGELOG.md", "apl-diag.sh", "APLSourceHandoff.dll", "APLSourceHandoff.runtimeconfig.json",
-                 # Abrar is not a launcher: the launcher's own settings tree, its API-key template and four
-                 # raw scripts nothing loads are kept in the repo but never shipped.
-                 "settings-tree.js", "keys.local.js",
-                 # retire-engine.js and track-store.js are NOT here: kids.js:438 and qada.js:769,777
-                 # load them at runtime, so leaving them out shipped a package with two dead features.
-                 "track-poster.js", "track-viewer.js"}
+# v0.2.0 dropped five names that named nothing in this repo - APLSourceHandoff.dll, APLSourceHandoff.runtimeconfig.json,
+# settings-tree.js, background/daemon.sh, background/ramadan-cannon.sh - because a list of files that are not there
+# only suggests files are being shipped. tests/build-wgt.test.js fails if a name here is not in the tree.
+EXCLUDE_NAMES = {"TV-TEST.md", "CHANGELOG.md", "apl-diag.sh",
+                 # the launcher's API-key template and two raw scripts nothing loads: kept in the repo, never shipped
+                 "keys.local.js", "track-poster.js", "track-viewer.js"}
 EXCLUDE_EXT = {".cs", ".csproj"}
-# The launcher's root daemon and its cannon script: Abrar has no daemon and no shell, so they never ship.
-EXCLUDE_PATHS = {"background/daemon.sh", "background/ramadan-cannon.sh"}
+EXCLUDE_PATHS = set()          # nothing under a subdirectory is excluded today
 EXCLUDE_PREFIX = ("js/_p_",)   # local scratch files, never tracked
 
 
