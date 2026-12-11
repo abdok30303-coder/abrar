@@ -144,9 +144,11 @@
     var sbBuildId = 0, sbOnReady = null, sbOnProgress = null;   /* v8.9.100: one index build at a time */
     var sbField = null, sbResultList = null, sbResultCount = null, sbPager = null;
     var MENU = [
+        /* v0.2.1 (design round 3, Muse): the thing a reader comes back for is where they stopped,
+           so «كمّل من آخر آية» is the first row and search and the reader follow it. */
+        ["resume", T("كمّل من آخر آية"), "back"],
         ["search", T("بحث في الآيات"), "search"],
         ["read", T("قراءة المصحف"), "book"],
-        ["resume", T("كمّل من آخر آية"), "back"],
         ["bookmarks", T("علاماتي"), "check"],
         ["surahs", T("فهرس السور"), "list"],
         ["tafsir", T("تفسير السعدي"), "book"],

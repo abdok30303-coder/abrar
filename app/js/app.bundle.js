@@ -29921,9 +29921,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var sbBuildId = 0, sbOnReady = null, sbOnProgress = null;   /* v8.9.100: one index build at a time */
     var sbField = null, sbResultList = null, sbResultCount = null, sbPager = null;
     var MENU = [
+        /* v0.2.1 (design round 3, Muse): the thing a reader comes back for is where they stopped,
+           so «كمّل من آخر آية» is the first row and search and the reader follow it. */
+        ["resume", T("كمّل من آخر آية"), "back"],
         ["search", T("بحث في الآيات"), "search"],
         ["read", T("قراءة المصحف"), "book"],
-        ["resume", T("كمّل من آخر آية"), "back"],
         ["bookmarks", T("علاماتي"), "check"],
         ["surahs", T("فهرس السور"), "list"],
         ["tafsir", T("تفسير السعدي"), "book"],
@@ -35061,9 +35063,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { ar: "الرئيسية", icon: "home", en: "Home", go: function () { if (APL.abrarHome) APL.abrarHome.open(); } },
         { ar: "الصلاة", icon: "prayer", en: "Prayer", go: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
         { ar: "المصحف", icon: "mushaf", en: "Mushaf", go: function () { if (APL.quran) APL.quran.open(); } },
-        { ar: "الحديث", icon: "hadith", en: "Hadith", go: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
         { ar: "الأذكار", icon: "adhkar", en: "Adhkar", go: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
         { ar: "السبحة", icon: "beads", en: "Tasbih", go: function () { if (APL.openTasbih) APL.openTasbih(); } },
+        { ar: "الحديث", icon: "hadith", en: "Hadith", go: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
         { ar: "الراديو", icon: "radio", en: "Radio", go: function () { if (APL.abrarRadio) APL.abrarRadio.open(); } },
         { ar: "الحسابات", icon: "calc", en: "Calculators", go: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },
         { ar: "الإعدادات", icon: "settings", en: "Settings", go: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
@@ -35234,9 +35236,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { key: "home", ar: "الرئيسية", en: "Home", icon: "home", run: function () { if (nav) nav.focus(primaryIdx); } },
         { key: "prayer", ar: "الصلاة", en: "Prayer", icon: "prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
         { key: "mushaf", ar: "المصحف", en: "Mushaf", icon: "mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
-        { key: "hadith", ar: "الحديث", en: "Hadith", icon: "hadith", run: function () { openHadith(); } },
         { key: "adhkar", ar: "الأذكار", en: "Adhkar", icon: "adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
         { key: "tasbih", ar: "السبحة", en: "Tasbih", icon: "beads", run: function () { openTasbih(); } },
+        { key: "hadith", ar: "الحديث", en: "Hadith", icon: "hadith", run: function () { openHadith(); } },
         { key: "radio", ar: "الراديو", en: "Radio", icon: "radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
         { key: "calc", ar: "الحسابات", en: "Calculators", icon: "calc", run: function () { if (APL.abrarCalc) APL.abrarCalc.open(); else openCalculators(); } },
         { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
@@ -36170,9 +36172,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             { ar: "الرئيسية", icon: "home", en: "Home", run: function () { close(); } },
             { ar: "الصلاة", icon: "prayer", en: "Prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
             { ar: "المصحف", icon: "mushaf", en: "Mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
-            { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
             { ar: "الأذكار", icon: "adhkar", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
             { ar: "السبحة", icon: "beads", en: "Tasbih", run: function () { if (APL.openTasbih) APL.openTasbih(); } },
+            { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
             { ar: "الراديو", icon: "radio", en: "Radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
             { ar: "الحسابات", icon: "calc", en: "Calculators", run: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },
             { ar: "الإعدادات", icon: "settings", en: "Settings", run: function () {} }

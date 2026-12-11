@@ -41,7 +41,7 @@ body{font-family:'IBM Plex Sans Arabic',sans-serif;color:#fff;direction:rtl}
   background:rgba(7,11,18,.68);border:2px solid rgba(255,255,255,.10);
   display:flex;align-items:center;justify-content:space-between;padding:0 18px;
   backdrop-filter:blur(24px) saturate(140%)}
-.navitem{width:184px;height:72px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:16px}
+.navitem{width:192px;height:72px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:16px}
 .navitem .lbl{font-size:28px;font-weight:600;color:#FFFFFF}
 .navitem.active{background:linear-gradient(180deg,#F2D67C,#D4AF37);border:2px solid #F2D67C}
 .navitem.active .lbl{color:#1A1405;font-weight:700}
