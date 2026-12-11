@@ -1,8 +1,8 @@
 {
- "version": "0.2.9",
+ "version": "0.2.10",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.9: a lighter package (21.6 MB, from 25.7) because the wallpaper set is curated down to 24 pictures at the same quality; one date line and one page title across every screen; one «خيارات» button in the top bar; the app returns to the screen you were on, and starts faster.",
+ "notes": "v0.2.10: the Living Mihrab keeps its own palette whatever the launcher text colour is, its countdown digits are white, and its date line reads «السبت • ٣ رجب ١٤٤٨هـ» like every top bar. The default text colour is gold/white instead of Auto.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

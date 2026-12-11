@@ -7369,7 +7369,7 @@ APL.countBlocks = function (ms, cls) {
         radioHandoff: true,         // v7.2.0: if the AVPlay radio is cut while another app/HDMI is in front, the background player carries it on
         radioBackground: true,      // v7.0.8: on by default: the AVPlay radio keeps going when another app or an HDMI input is in front (Settings > Accessibility)
         mushafNightColor: "mauve", // v8.7.79: "default" | "mauve": the Quran text colour in the Mushaf Night look
-        uiTextColor: "auto",     // v8.7.77: "default" | "violetpink" (the purple-pink gradient for the main launcher texts)
+        uiTextColor: "gold",     // design round 17 (Muse 11): gold/white is the default look. "auto" (a different gradient at every launch) stays in the list, but it is not what a viewer gets unasked
         uiFont: "default",          // v7.0.8: "default" | "tahoma" | "naskh" | "kufi" | "serif" | "apl" (css/custom.css, js/safe-mode.js)
         uiAccent: "green",          // v8.9.98 (his 52131433): "green" | "gold" | "blue" launcher accent (css/custom.css vars, js/safe-mode.js)
         radioDuringAlert: true,     // pause the radio while a prayer alert plays, then resume
@@ -7472,6 +7472,18 @@ APL.countBlocks = function (ms, cls) {
         dpp.migDarkDefault = 1;
         if (dpp.appearance === "auto") dpp.appearance = "dark";
         save("apl.prefs." + p.id, dpp);
+    });
+
+    /* design round 17 (Muse 11): the default launcher text colour is gold/white, not "auto". Auto picked a
+       different gradient at every launch - purple on the owner's TV - and the Mihrab, which has one fixed
+       palette, was the screen where it showed worst. One time, a saved "auto" becomes "gold"; the flag lives
+       in each profile's prefs, so a viewer who picks Auto himself after that keeps it. */
+    household.list.forEach(function (p) {
+        var tpp = p.id === household.current ? pprefs : load("apl.prefs." + p.id, {});
+        if (tpp.migTextColorDefault) return;
+        tpp.migTextColorDefault = 1;
+        if (tpp.uiTextColor === "auto") tpp.uiTextColor = "gold";
+        save("apl.prefs." + p.id, tpp);
     });
 
     function currentProfile() {
@@ -28034,11 +28046,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.10:  المحراب الحى بقى بلونه الثابت مهما كان لون نص اللانشر (كان بياخد التدرّج البنفسجى)، وأرقام العدّاد أبيض، وسطر التاريخ «السبت • ٣ رجب ١٤٤٨هـ» زي كل الشاشات. ولون النص الافتراضى بقى ذهبى/أبيض بدل Auto.",
                 "✔ 0.2.9:  الحزمة بقت ٢١.٦ ميجا بدل ٢٥.٧ — مجموعة الخلفيات اتنقّت لـ٢٤ صورة بنفس الجودة، مفيش إعادة ضغط. سطر التاريخ بقى واحد على كل الشاشات، وعنوان الصفحة مقاس واحد ٤٠px، والشريط العلوي فيه زر واحد «خيارات» و«رجوع» بدل تلات. التطبيق بيرجع للشاشة اللي كنت فيها بعد ما يتقفل، وفتحه بقى أسرع.",
                 "✔ 0.2.0:  أبرار مبقى بيفتح تطبيقات ولا بيستخدم روت ولا أوامر شل. اتشال منه كل مسار لانشر: مفيش زرار بيفتح تطبيق تانى، ومفيش مبدّل تطبيقات، ومفيش إعدادات لانشر. واتشالت حاجات كانت بتوعد بحاجة ومش بتعملها. الحزمة بقت أخف.",
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.10:  The Living Mihrab keeps its own palette whatever the launcher text colour is (it was taking the purple gradient), its countdown digits are white, and its date line reads «السبت • ٣ رجب ١٤٤٨هـ» like every other screen. The default text colour is gold/white instead of Auto.",
                 "✔ 0.2.9:  The package is 21.6 MB instead of 25.7: the wallpaper set is curated down to 24 pictures at the same quality, nothing recompressed. One date line on every screen, one 40px page title, and one «Options» button in the top bar with «Back» instead of three. The app returns to the screen you were on after it closes, and starts faster.",
                 "✔ 0.2.0:  Abrar no longer opens other apps, uses no root and runs no shell commands. Every launcher path is gone: no key opens another app, no App Switcher, no launcher settings. Two features that promised something and never did it are gone too. The package is lighter.",
                 "✔ 0.1.0:  Abrar, the first standalone build - the same Islamic features as Abrar, as an ordinary app: no root, no launcher, no HDMI layer, no self-update. Prayer times and the adhan, the Hijri calendar, Ramadan and the two Eids, the Mushaf with recitation and tafsir, memorisation, radio and nasheeds, adhkar, tasbih, wallpapers and widgets, and the inheritance, zakat and qada/kaffara calculators. The Home Screen is Abrar's own pages.",
@@ -28472,9 +28486,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (!box) return;
         var d = new Date(), now = d.getTime(), n = null, adhan = "", adhanKey = "", L = [], i, c = hm(d);
         setV(elT, "innerHTML", "<span class=\"amb__tn\">" + c.t + "</span>" + (c.ap ? "<span class=\"amb__ap\">" + c.ap + "</span>" : ""));
+        /* design round 17 (Muse 11): «السبت • ٣ رجب ١٤٤٨هـ» - the same «•» and the same attached «هـ» as
+           every top bar, from the one formatter (abrar-chrome.js barParts), instead of a «·» line with a
+           space inside «هـ» that read as a different date format on the same TV. */
         var hj = "";
-        try { hj = (APL.prayer && APL.prayer.hijri && APL.prayer.hijri()) || ""; } catch (e) { hj = ""; }
-        setV(elD, "textContent", (isAr() ? DAYS[d.getDay()] : DAYS_EN[d.getDay()]) + (hj ? "  \u00B7  " + hj : ""));
+        try { hj = (APL.abrarChrome && APL.abrarChrome.barParts) ? APL.abrarChrome.barParts().hijri : ""; } catch (e) { hj = ""; }
+        if (!hj) { try { hj = (APL.prayer && APL.prayer.hijri && APL.prayer.hijri()) || ""; } catch (e2) { hj = ""; } }
+        setV(elD, "textContent", (isAr() ? DAYS[d.getDay()] : DAYS_EN[d.getDay()]) + (hj ? " \u2022 " + hj : ""));
         try {
             n = APL.prayer && APL.prayer.next ? APL.prayer.next() : null;
             L = APL.prayer && APL.prayer.list ? APL.prayer.list() : [];

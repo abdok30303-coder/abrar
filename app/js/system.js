@@ -151,7 +151,7 @@
         radioHandoff: true,         // v7.2.0: if the AVPlay radio is cut while another app/HDMI is in front, the background player carries it on
         radioBackground: true,      // v7.0.8: on by default: the AVPlay radio keeps going when another app or an HDMI input is in front (Settings > Accessibility)
         mushafNightColor: "mauve", // v8.7.79: "default" | "mauve": the Quran text colour in the Mushaf Night look
-        uiTextColor: "auto",     // v8.7.77: "default" | "violetpink" (the purple-pink gradient for the main launcher texts)
+        uiTextColor: "gold",     // design round 17 (Muse 11): gold/white is the default look. "auto" (a different gradient at every launch) stays in the list, but it is not what a viewer gets unasked
         uiFont: "default",          // v7.0.8: "default" | "tahoma" | "naskh" | "kufi" | "serif" | "apl" (css/custom.css, js/safe-mode.js)
         uiAccent: "green",          // v8.9.98 (his 52131433): "green" | "gold" | "blue" launcher accent (css/custom.css vars, js/safe-mode.js)
         radioDuringAlert: true,     // pause the radio while a prayer alert plays, then resume
@@ -254,6 +254,18 @@
         dpp.migDarkDefault = 1;
         if (dpp.appearance === "auto") dpp.appearance = "dark";
         save("apl.prefs." + p.id, dpp);
+    });
+
+    /* design round 17 (Muse 11): the default launcher text colour is gold/white, not "auto". Auto picked a
+       different gradient at every launch - purple on the owner's TV - and the Mihrab, which has one fixed
+       palette, was the screen where it showed worst. One time, a saved "auto" becomes "gold"; the flag lives
+       in each profile's prefs, so a viewer who picks Auto himself after that keeps it. */
+    household.list.forEach(function (p) {
+        var tpp = p.id === household.current ? pprefs : load("apl.prefs." + p.id, {});
+        if (tpp.migTextColorDefault) return;
+        tpp.migTextColorDefault = 1;
+        if (tpp.uiTextColor === "auto") tpp.uiTextColor = "gold";
+        save("apl.prefs." + p.id, tpp);
     });
 
     function currentProfile() {

@@ -181,9 +181,13 @@
         if (!box) return;
         var d = new Date(), now = d.getTime(), n = null, adhan = "", adhanKey = "", L = [], i, c = hm(d);
         setV(elT, "innerHTML", "<span class=\"amb__tn\">" + c.t + "</span>" + (c.ap ? "<span class=\"amb__ap\">" + c.ap + "</span>" : ""));
+        /* design round 17 (Muse 11): «السبت • ٣ رجب ١٤٤٨هـ» - the same «•» and the same attached «هـ» as
+           every top bar, from the one formatter (abrar-chrome.js barParts), instead of a «·» line with a
+           space inside «هـ» that read as a different date format on the same TV. */
         var hj = "";
-        try { hj = (APL.prayer && APL.prayer.hijri && APL.prayer.hijri()) || ""; } catch (e) { hj = ""; }
-        setV(elD, "textContent", (isAr() ? DAYS[d.getDay()] : DAYS_EN[d.getDay()]) + (hj ? "  \u00B7  " + hj : ""));
+        try { hj = (APL.abrarChrome && APL.abrarChrome.barParts) ? APL.abrarChrome.barParts().hijri : ""; } catch (e) { hj = ""; }
+        if (!hj) { try { hj = (APL.prayer && APL.prayer.hijri && APL.prayer.hijri()) || ""; } catch (e2) { hj = ""; } }
+        setV(elD, "textContent", (isAr() ? DAYS[d.getDay()] : DAYS_EN[d.getDay()]) + (hj ? " \u2022 " + hj : ""));
         try {
             n = APL.prayer && APL.prayer.next ? APL.prayer.next() : null;
             L = APL.prayer && APL.prayer.list ? APL.prayer.list() : [];
