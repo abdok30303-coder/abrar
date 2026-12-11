@@ -287,8 +287,7 @@
            tile shows the section's size; once started it shows progress instead. */
         /* v1.40: the tile says «٢٣ ذكر» and nothing else. The repeat total is gone: there is no duration field in
            the data, so the tile counts the adhkar themselves and leaves it at that. */
-        var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total)
-            : (APL.countText ? APL.countText(total, "ذكر", "adhkar", "أذكار", "ذكرًا") : dg(total));
+        var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total) : adhCount(total);
         var t = el("div", "adhh-tile" + (total && pr.done >= total ? " is-done" : ""),
             '<div class="adhh-ico">' + APL.icon(icon, 46, 1.5) + '</div>' +
             '<div class="adhh-name">' + name + '</div>' +
@@ -355,10 +354,15 @@
     }
     /* v1.41: one grid, four to a row, every section a card with its pictogram - the five daily ones first,
        then the twenty-two for an occasion. 27 sections on one screen, read at three metres, no scrollbar. */
+    /* v1.41: the tile's size line. French says «23 invocations», not «23 adhkar»: the transliterated word
+       stays in the section names («Adhkâr du matin»), but a count reads better in French. */
+    function adhCount(total) {
+        if (APL.lang === "fr") return dg(total) + " " + (Number(total) === 1 ? "invocation" : "invocations");
+        return APL.countText ? APL.countText(total, "ذكر", "adhkar", "أذكار", "ذكرًا") : dg(total);
+    }
     function adhkarCard(grid, tab, name, icon, n) {
         var pr = adhkarTabProgress(tab), total = pr.total || n;
-        var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total)
-            : (APL.countText ? APL.countText(total, "ذكر", "adhkar", "أذكار", "ذكرًا") : dg(total));
+        var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total) : adhCount(total);
         var t = el("div", "adh-card" + (total && pr.done >= total ? " is-done" : ""),
             '<div class="adh-card__ico">' + APL.icon(icon, 40, 1.6) + '</div>' +
             '<div class="adh-card__w"><div class="adh-card__n">' + name + '</div>' +
