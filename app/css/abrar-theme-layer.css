@@ -78,7 +78,7 @@
 /* gold is a cursor, a nav pill, one primary action or an ayah mark - never a functional time */
 .pp2-next__time { display: flex; align-items: baseline; gap: 10px; color: #FFFFFF; font-variant-numeric: tabular-nums; }
 .pp2-next__num { font-size: 160px; font-weight: 700; line-height: 1; }
-.pp2-next__suf { font-size: 56px; font-weight: 600; line-height: 1; color: #C7CDD8; }
+.pp2-next__suf { font-size: 28px; font-weight: 600; line-height: 1; color: #C7CDD8; }
 .pp2-next__sub { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 28px; order: -1; }
 .pp2-next__now { color: #DDE3EC; font-weight: 600; }
 .pp2-next__alert { color: #C7CDD8; }
