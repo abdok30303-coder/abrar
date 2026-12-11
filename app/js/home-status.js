@@ -8,6 +8,9 @@
    ============================================================ */
 (function (global) {
     "use strict";
+    /* v0.2.0 store variant (branch feat/no-arabic-tafsir): the Arabic tafsir data is not shipped, so the widget
+       skips its "ayah + tafsir" choice. Same switch as js/quran.js. */
+    var AR_TAFSIR = false;
 
     var APL = global.APL;
     if (!APL || !APL.sys) return;
@@ -699,7 +702,7 @@
         if (!box) return;
         var ids = Object.keys(rows).sort(function (a, b) { return rows[a].order - rows[b].order; });
         var wide = APL.sys.pref("prayerWidgetFull") === true && !!rows.prayer && !!rows.prayer.html && rows.prayer.html.indexOf("pw pw--") >= 0;
-        var show = APL.sys.pref("prayerWidgetShow"), occ = wide ? (show === "ayah" ? ayahHtml() : show === "tafsir" ? tafHtml() : show === "hekam" ? hekamHtml() : "") : "";
+        var show = APL.sys.pref("prayerWidgetShow"), occ = wide ? (show === "ayah" ? ayahHtml() : (show === "tafsir" && AR_TAFSIR) ? tafHtml() : show === "hekam" ? hekamHtml() : "") : "";
         /* v1.2.96: nothing changed since the last paint (the usual case on the 15 s refresh): leave the DOM alone */
         /* v8.9.9: in the unified widget the dome IS the wisdom's home -
            it asks for the wisdom whether or not the separate floating widget is enabled (hkInFrame gated it on that pref) */

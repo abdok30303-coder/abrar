@@ -8309,6 +8309,9 @@ APL.countBlocks = function (ms, cls) {
    ============================================================ */
 (function (global) {
     "use strict";
+    /* v0.2.0 store variant (branch feat/no-arabic-tafsir): the Arabic tafsir data is not shipped, so the widget
+       skips its "ayah + tafsir" choice. Same switch as js/quran.js. */
+    var AR_TAFSIR = false;
 
     var APL = global.APL;
     if (!APL || !APL.sys) return;
@@ -9000,7 +9003,7 @@ APL.countBlocks = function (ms, cls) {
         if (!box) return;
         var ids = Object.keys(rows).sort(function (a, b) { return rows[a].order - rows[b].order; });
         var wide = APL.sys.pref("prayerWidgetFull") === true && !!rows.prayer && !!rows.prayer.html && rows.prayer.html.indexOf("pw pw--") >= 0;
-        var show = APL.sys.pref("prayerWidgetShow"), occ = wide ? (show === "ayah" ? ayahHtml() : show === "tafsir" ? tafHtml() : show === "hekam" ? hekamHtml() : "") : "";
+        var show = APL.sys.pref("prayerWidgetShow"), occ = wide ? (show === "ayah" ? ayahHtml() : (show === "tafsir" && AR_TAFSIR) ? tafHtml() : show === "hekam" ? hekamHtml() : "") : "";
         /* v1.2.96: nothing changed since the last paint (the usual case on the 15 s refresh): leave the DOM alone */
         /* v8.9.9: in the unified widget the dome IS the wisdom's home -
            it asks for the wisdom whether or not the separate floating widget is enabled (hkInFrame gated it on that pref) */
@@ -29784,6 +29787,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
    ============================================================ */
 (function (global) {
     "use strict";
+    /* v0.2.0 store variant (branch feat/no-arabic-tafsir): the Arabic tafsir texts are NOT shipped, because the
+       edition and rights of both (al-Muyassar and al-Saadi) are not established. Every entry that would open an
+       empty screen is switched off here: the menu items, the surah tafsir view and the Arabic verse tafsir window.
+       Same switch exists in js/quran-audio.js and js/home-status.js. */
+    var AR_TAFSIR = false;
     var APL = global.APL, K = APL && APL.KEY;
     if (!APL || !APL.Nav || !APL.khatma) return;
     var STORE = "apl.quran.ui", LIMIT = 20, TOTAL = 6236;
@@ -29918,6 +29926,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         ["resume", T("كمّل من آخر آية"), "back"],
         ["bookmarks", T("علاماتي"), "check"],
         ["surahs", T("فهرس السور"), "list"],
+        /* AR_TAFSIR: both entries are dropped from the list when the Arabic tafsir is not shipped */
         ["tafsir", T("تفسير السعدي"), "book"],
         ["search-book", T("بحث تفسير السعدي"), "search"],
         ["radio", T("إذاعة القرآن الكريم"), "radio"],
@@ -29925,6 +29934,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         ["juz", T("فهرس الأجزاء"), "parts"],
         ["tracker", T("الختمة والورد"), "check"],
     ];
+    /* AR_TAFSIR: without the Arabic tafsir data these two would open an empty reader and an empty search */
+    if (!AR_TAFSIR) MENU = MENU.filter(function (e) { return e[0] !== "tafsir" && e[0] !== "search-book"; });
     var ICON = {
         book: '<path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2z"/>',
         list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/>',
@@ -30914,6 +30925,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* ===== v8.5.0: Verified, compact Tafsir al-Saadi per surah and per ayah ===== */
     function loadSurahTafsir(surah, cb) {
+        if (!AR_TAFSIR) { cb(null); return; }   /* the Arabic tafsir data is not in this build */
         var s = parseInt(surah, 10);
         if (tfCache[s]) { cb(tfCache[s]); return; }
         getJSON("tafsir/" + s + ".json", function (d) {
@@ -31133,7 +31145,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             contentBox.scrollTop = 0;
         });
         }
-        if (useEn) {
+        if (!useEn && !AR_TAFSIR) {
+            enTitle.textContent = T("التفسير");
+            contentBox.textContent = "";
+            contentBox.appendChild(el("div", "mq__empty", T("التفسير العربي غير متوفر في هذا الإصدار.")));
+            creditEl.textContent = "";
+        } else if (useEn) {
             getEnTafsir(tfModalSurah, tfModalAyah, function (paras) {
                 if (!tafModal || tafModal !== modal) return;
                 if (!paras) { showSaadi(); return; }
@@ -31825,6 +31842,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
    ============================================================ */
 (function (global) {
     "use strict";
+    /* v0.2.0 store variant (branch feat/no-arabic-tafsir): no Arabic tafsir data ships, so the tafsir line under
+       the ayah and its kind picker are off. Same switch as js/quran.js. */
+    var AR_TAFSIR = false;
 
     var APL = global.APL, sys = APL && APL.sys, K = APL && APL.KEY;
     if (!APL || !sys) return;
@@ -33303,6 +33323,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            v0.2.0: the translation is a bundled file per surah (Talal Itani, ClearQuran.com), so it works offline;
            one file per surah is kept in memory, and until it is read the line is simply hidden. */
         var enMode = APL.lang !== "ar";
+        if (!enMode && !AR_TAFSIR) { tText = ""; }   /* no Arabic tafsir data in this build */
         if (enMode) { tText = enLine(curSurah, curAyah); tafsirTextEl.style.direction = "ltr"; tafsirTextEl.style.textAlign = "center"; }
         else { tafsirTextEl.style.direction = ""; tafsirTextEl.style.textAlign = ""; }
 
@@ -33949,7 +33970,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         ngRow.appendChild(ngLbl);
         ngRow.appendChild(ngTgl);
         opts.appendChild(ngRow);
-        if (APL.lang === "ar") {
+        if (APL.lang === "ar" && AR_TAFSIR) {
             /* v8.9.85: the tafsir under the ayah is al-Muyassar by default; al-Saadi (full, local) is the long option */
             var crAr = document.createElement("div");
             crAr.className = "qa-more-credit";

@@ -15,6 +15,11 @@
    ============================================================ */
 (function (global) {
     "use strict";
+    /* v0.2.0 store variant (branch feat/no-arabic-tafsir): the Arabic tafsir texts are NOT shipped, because the
+       edition and rights of both (al-Muyassar and al-Saadi) are not established. Every entry that would open an
+       empty screen is switched off here: the menu items, the surah tafsir view and the Arabic verse tafsir window.
+       Same switch exists in js/quran-audio.js and js/home-status.js. */
+    var AR_TAFSIR = false;
     var APL = global.APL, K = APL && APL.KEY;
     if (!APL || !APL.Nav || !APL.khatma) return;
     var STORE = "apl.quran.ui", LIMIT = 20, TOTAL = 6236;
@@ -149,6 +154,7 @@
         ["resume", T("كمّل من آخر آية"), "back"],
         ["bookmarks", T("علاماتي"), "check"],
         ["surahs", T("فهرس السور"), "list"],
+        /* AR_TAFSIR: both entries are dropped from the list when the Arabic tafsir is not shipped */
         ["tafsir", T("تفسير السعدي"), "book"],
         ["search-book", T("بحث تفسير السعدي"), "search"],
         ["radio", T("إذاعة القرآن الكريم"), "radio"],
@@ -156,6 +162,8 @@
         ["juz", T("فهرس الأجزاء"), "parts"],
         ["tracker", T("الختمة والورد"), "check"],
     ];
+    /* AR_TAFSIR: without the Arabic tafsir data these two would open an empty reader and an empty search */
+    if (!AR_TAFSIR) MENU = MENU.filter(function (e) { return e[0] !== "tafsir" && e[0] !== "search-book"; });
     var ICON = {
         book: '<path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2z"/>',
         list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/>',
@@ -1145,6 +1153,7 @@
 
     /* ===== v8.5.0: Verified, compact Tafsir al-Saadi per surah and per ayah ===== */
     function loadSurahTafsir(surah, cb) {
+        if (!AR_TAFSIR) { cb(null); return; }   /* the Arabic tafsir data is not in this build */
         var s = parseInt(surah, 10);
         if (tfCache[s]) { cb(tfCache[s]); return; }
         getJSON("tafsir/" + s + ".json", function (d) {
@@ -1364,7 +1373,12 @@
             contentBox.scrollTop = 0;
         });
         }
-        if (useEn) {
+        if (!useEn && !AR_TAFSIR) {
+            enTitle.textContent = T("التفسير");
+            contentBox.textContent = "";
+            contentBox.appendChild(el("div", "mq__empty", T("التفسير العربي غير متوفر في هذا الإصدار.")));
+            creditEl.textContent = "";
+        } else if (useEn) {
             getEnTafsir(tfModalSurah, tfModalAyah, function (paras) {
                 if (!tafModal || tafModal !== modal) return;
                 if (!paras) { showSaadi(); return; }

@@ -11,6 +11,9 @@
    ============================================================ */
 (function (global) {
     "use strict";
+    /* v0.2.0 store variant (branch feat/no-arabic-tafsir): no Arabic tafsir data ships, so the tafsir line under
+       the ayah and its kind picker are off. Same switch as js/quran.js. */
+    var AR_TAFSIR = false;
 
     var APL = global.APL, sys = APL && APL.sys, K = APL && APL.KEY;
     if (!APL || !sys) return;
@@ -1489,6 +1492,7 @@
            v0.2.0: the translation is a bundled file per surah (Talal Itani, ClearQuran.com), so it works offline;
            one file per surah is kept in memory, and until it is read the line is simply hidden. */
         var enMode = APL.lang !== "ar";
+        if (!enMode && !AR_TAFSIR) { tText = ""; }   /* no Arabic tafsir data in this build */
         if (enMode) { tText = enLine(curSurah, curAyah); tafsirTextEl.style.direction = "ltr"; tafsirTextEl.style.textAlign = "center"; }
         else { tafsirTextEl.style.direction = ""; tafsirTextEl.style.textAlign = ""; }
 
@@ -2135,7 +2139,7 @@
         ngRow.appendChild(ngLbl);
         ngRow.appendChild(ngTgl);
         opts.appendChild(ngRow);
-        if (APL.lang === "ar") {
+        if (APL.lang === "ar" && AR_TAFSIR) {
             /* v8.9.85: the tafsir under the ayah is al-Muyassar by default; al-Saadi (full, local) is the long option */
             var crAr = document.createElement("div");
             crAr.className = "qa-more-credit";
