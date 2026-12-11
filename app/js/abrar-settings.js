@@ -27,8 +27,11 @@
     if (!APL || !sys) return;
 
     var root = null, inner = null, listEl = null, panelEl = null, nav = null;
-    var tiles = [], openFlag = false, secIdx = 0, focusIndex = 0;
+    var tiles = [], panelRows = [], openFlag = false, secIdx = 0, focusIndex = 0;
     var SEC_COUNT = 6;
+    /* The six sections are the first six tiles; the rows of the open section come straight after them,
+       and the bottom bar last. Enter on a section hands the cursor to the rows. */
+    var ROW0 = SEC_COUNT;
 
     var GOLD = "#F5C842";
 
@@ -294,32 +297,36 @@
 
     function buildPanel() {
         panelEl.innerHTML = "";
+        panelRows = [];
         var rows = SECTIONS[secIdx].rows();
         rows.forEach(function (r) {
             var row = el("div", "abset__row");
             row.appendChild(el("span", "abset__lbl", r.label));
             row.appendChild(el("span", "abset__val", String(r.value())));
             var act = el("span", "abset__act");
+            var run = null;
             if (r.sw) {
                 var on = !!r.sw.on();
                 var sw = switchEl(on, r.sw.set);
                 act.appendChild(sw);
-                var run = function () {
+                run = function () {
                     var now = !r.sw.on();
                     r.sw.set(now);
                     render(null, focusIndex);
                 };
                 sw.addEventListener("click", run);
-                reg(row, run);
             } else if (r.action) {
                 act.appendChild(el("span", "abset__btn", r.action));
-                var run2 = function () { r.run(); render(null, focusIndex); };
+                run = function () { r.run(); render(null, focusIndex); };
                 act.appendChild(el("span", ""));
-                row.addEventListener("click", run2);
-                reg(row, run2);
+                row.addEventListener("click", run);
             }
             row.appendChild(act);
             panelEl.appendChild(row);
+            /* every row takes the cursor, including the ones that only display a value: a row you can
+               look at but cannot reach is what made the arrows leave the section instead of walking it */
+            reg(row, run || function () {});
+            panelRows.push(row);
         });
 
         var foot = el("div", "abset__foot");
@@ -357,6 +364,60 @@
         inner.appendChild(bar);
     }
 
+    /* ---------- the rows take the cursor ----------
+       Enter on a section hands the cursor to its rows: Up/Down walk them, Enter or Right changes the value,
+       Left goes back to the list. Down on the last row goes back to the list as well, so the section is
+       only ever left from the end of it. The rows are ordinary Nav tiles (registered in buildPanel), so the
+       cursor is the same ring, the same sound and the same DOM focus as everywhere else in the app. */
+    function rowCount() { return panelRows.length; }
+    function inRows() { return !!nav && nav.index >= ROW0 && nav.index < ROW0 + rowCount(); }
+
+    var lastEnterAt = 0, lastEnterIdx = -1;
+    /* one press = one change: a remote that repeats OK a few milliseconds apart must not flip a switch twice */
+    function enterSeen(i, e) {
+        if (e && e.repeat) return true;
+        var now = Date.now();
+        if (lastEnterIdx === i && now - lastEnterAt < 180) return true;
+        lastEnterAt = now; lastEnterIdx = i;
+        return false;
+    }
+
+    function onKey(code, e) {
+        var K = APL.KEY || {};
+        var up = K.UP || 38, down = K.DOWN || 40, left = K.LEFT || 37, right = K.RIGHT || 39, enter = K.ENTER || 13;
+        if (!nav || !rowCount()) return false;
+        var i = nav.index;
+        if (i < 0) return false;
+        if (i < ROW0) {
+            /* Enter on a section opens its rows. On the list itself the arrows keep their ordinary behaviour. */
+            if (code !== enter) return false;
+            if (!enterSeen(i, e)) {
+                nav.focus(ROW0);
+                /* a remote that repeats OK must not open the rows and flip the first one in the same breath */
+                lastEnterIdx = ROW0; lastEnterAt = Date.now();
+                if (APL.sound) APL.sound.tick();
+            }
+            return true;
+        }
+        if (!inRows()) return false;                 /* the bottom bar keeps its own keys */
+        if (code === up) {
+            if (i > ROW0) nav.focus(i - 1); else if (APL.sound) APL.sound.edge();   /* the first row is the top */
+            return true;
+        }
+        if (code === down) {
+            if (i < ROW0 + rowCount() - 1) nav.focus(i + 1);
+            else { nav.focus(secIdx); if (APL.sound) APL.sound.tick(); }            /* past the last row: the list */
+            return true;
+        }
+        if (code === left) { nav.focus(secIdx); if (APL.sound) APL.sound.back(); return true; }
+        if (code === enter || code === right) {
+            if (code === enter && enterSeen(i, e)) return true;
+            nav.press();
+            return true;
+        }
+        return false;
+    }
+
     function build() {
         root = el("section", "ab-screen abset");
         root.setAttribute("role", "main");
@@ -378,6 +439,7 @@
 
         nav = new APL.Nav({
             rows: true,
+            onKey: onKey,
             onFocus: function (i) {
                 focusIndex = i;
                 if (i < SEC_COUNT && i !== secIdx) { secIdx = i; render(i); }
