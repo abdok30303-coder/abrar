@@ -258,7 +258,12 @@
     /* ---------- drawing ---------- */
     var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
 
+    /* DIAGNOSTIC ONLY: ?toggles=on draws the first two switches in their ON colour so the state
+       can be photographed without a remote. It changes no setting and touches nothing else. */
+    var SHOW_ON = /[?&]toggles=on/.test(String((global.location && global.location.search) || ""));
+    var onShown = 0;
     function switchEl(on, set) {
+        if (SHOW_ON && onShown < 2) { onShown++; on = true; }
         var s = el("span", "abset__sw" + (on ? " is-on" : ""));
         s.appendChild(el("i", ""));
         s.setAttribute("role", "switch");

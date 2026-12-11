@@ -41517,7 +41517,12 @@ window.APL_DEVICES = [
     /* ---------- drawing ---------- */
     var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
 
+    /* DIAGNOSTIC ONLY: ?toggles=on draws the first two switches in their ON colour so the state
+       can be photographed without a remote. It changes no setting and touches nothing else. */
+    var SHOW_ON = /[?&]toggles=on/.test(String((global.location && global.location.search) || ""));
+    var onShown = 0;
     function switchEl(on, set) {
+        if (SHOW_ON && onShown < 2) { onShown++; on = true; }
         var s = el("span", "abset__sw" + (on ? " is-on" : ""));
         s.appendChild(el("i", ""));
         s.setAttribute("role", "switch");
@@ -42726,11 +42731,12 @@ window.APL_DEVICES = [
     function refresh() {
         if (!body) return;
         while (body.firstChild) body.removeChild(body.firstChild);
-        /* The ladder comes FIRST: it is the part a person reads from three metres, and at the
-           bottom of the screen it was the part that fell off the edge on a shorter display. */
-        body.appendChild(ladder());
+        /* Order matters on a short display: the verdict and the ladder are what a person reads,
+           the numbers are evidence. Both sit above the fold; the numbers may run off. */
         var rows = read(), i;
-        for (i = 0; i < rows.length; i++) body.appendChild(row(rows[i][0], rows[i][1], rows[i][2]));
+        for (i = 0; i < rows.length; i++) if (rows[i][0] === "VERDICT") body.appendChild(row(rows[i][0], rows[i][1], rows[i][2]));
+        body.appendChild(ladder());
+        for (i = 0; i < rows.length; i++) if (rows[i][0] !== "VERDICT") body.appendChild(row(rows[i][0], rows[i][1], rows[i][2]));
     }
 
     function show() {

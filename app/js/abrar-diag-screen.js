@@ -124,11 +124,12 @@
     function refresh() {
         if (!body) return;
         while (body.firstChild) body.removeChild(body.firstChild);
-        /* The ladder comes FIRST: it is the part a person reads from three metres, and at the
-           bottom of the screen it was the part that fell off the edge on a shorter display. */
-        body.appendChild(ladder());
+        /* Order matters on a short display: the verdict and the ladder are what a person reads,
+           the numbers are evidence. Both sit above the fold; the numbers may run off. */
         var rows = read(), i;
-        for (i = 0; i < rows.length; i++) body.appendChild(row(rows[i][0], rows[i][1], rows[i][2]));
+        for (i = 0; i < rows.length; i++) if (rows[i][0] === "VERDICT") body.appendChild(row(rows[i][0], rows[i][1], rows[i][2]));
+        body.appendChild(ladder());
+        for (i = 0; i < rows.length; i++) if (rows[i][0] !== "VERDICT") body.appendChild(row(rows[i][0], rows[i][1], rows[i][2]));
     }
 
     function show() {
