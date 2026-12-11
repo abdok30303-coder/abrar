@@ -70,7 +70,7 @@ Order of work (one page per commit, tests green each time):
 
 - Real-device test on the owner's TV (Tizen 6.5): install, the 60-second background
   alarm with the app closed, then with the TV in standby, then each page.
-- Store package: icon set (app/icon.png is still the launcher's), 1920x1080
+- Store package: icon set (app/icon.png is Abrar's own icon since 11 Dec 2026 - navy #070B12 with the gold #D4AF37 arch and eight-point star, 512x512 RGBA, same rounded-square corner radius as the launcher's), 1920x1080
   screenshots, short/long description in Arabic and English, keywords, privacy
   statement, content rating answers.
 - Review package for Claude 2 (v0.1 is in `docs/review-0.1.0/`; questions answered
