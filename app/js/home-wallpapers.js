@@ -1,9 +1,11 @@
 /* ============================================================
    home-wallpapers.js — local home-screen and screen-saver pictures.
 
-   Thirty-three user-supplied wallpapers are packaged in images/wallpapers/.
-   They are 1920x1080 WebP files, centre-cropped to 16:9 and compressed
-   for sharp full-HD playback on a 55-inch screen. They never download.
+   Twenty-four wallpapers are packaged in images/wallpapers/ (5.70 MB): the set was curated
+   down from 43 for package size in design round 13, and the files that stayed are the original
+   bytes - nothing was recompressed at a lower quality. All are 1920 px wide; twelve are exactly
+   1920x1080 and twelve are taller, drawn full-bleed with background-size: cover so the screen
+   crops them to its own 16:9 frame. They never download.
 
    v1.2.108: ONLINE WALLPAPERS, OFF UNLESS YOU TURN THEM ON (Settings ›
    Appearance › Home Wallpapers › Wallpaper Source). Family-friendly by
@@ -24,17 +26,8 @@
     if (!APL || !sys) return;
 
     var LIST = [
-        { file: "images/wallpapers/wp02.webp", ar: "الخلفية 02", en: "Wallpaper 02" },
-        { file: "images/wallpapers/wp03.webp", ar: "الخلفية 03", en: "Wallpaper 03" },
-        { file: "images/wallpapers/wp04.webp", ar: "الخلفية 04", en: "Wallpaper 04" },
         { file: "images/wallpapers/wp05.webp", ar: "الخلفية 05", en: "Wallpaper 05" },
         { file: "images/wallpapers/wp06.webp", ar: "الخلفية 06", en: "Wallpaper 06" },
-        { file: "images/wallpapers/wp07.webp", ar: "الخلفية 07", en: "Wallpaper 07" },
-        { file: "images/wallpapers/wp08.webp", ar: "الخلفية 08", en: "Wallpaper 08" },
-        { file: "images/wallpapers/wp09.webp", ar: "الخلفية 09", en: "Wallpaper 09" },
-        { file: "images/wallpapers/wp14.webp", ar: "الخلفية 14", en: "Wallpaper 14" },
-        { file: "images/wallpapers/wp15.webp", ar: "الخلفية 15", en: "Wallpaper 15" },
-        { file: "images/wallpapers/wp16.webp", ar: "الخلفية 16", en: "Wallpaper 16" },
         { file: "images/wallpapers/wp17.webp", ar: "الخلفية 17", en: "Wallpaper 17" },
         { file: "images/wallpapers/wp19.webp", ar: "الخلفية 19", en: "Wallpaper 19" },
         { file: "images/wallpapers/wp21-masjid-haram.webp", ar: "المسجد الحرام", en: "Al Masjid Al Haram" },
@@ -43,28 +36,18 @@
         { file: "images/wallpapers/wp24-madinah-umbrellas.webp", ar: "مظلات المسجد النبوي", en: "Madinah umbrellas" },
         { file: "images/wallpapers/wp25-dome-calligraphy.webp", ar: "قبة وخط عربي", en: "Dome calligraphy" },
         { file: "images/wallpapers/wp27-mosque-hall.webp", ar: "قاعة المسجد", en: "Mosque hall" },
-        { file: "images/wallpapers/wp28-makkah-aerial.webp", ar: "مكة من الأعلى", en: "Makkah from above" },
         { file: "images/wallpapers/wp29-madinah-courtyard.webp", ar: "ساحة المسجد النبوي", en: "Madinah courtyard" },
-        { file: "images/wallpapers/wp30-dome-of-the-rock.webp", ar: "قبة الصخرة", en: "Dome of the Rock" },
         { file: "images/wallpapers/wp31-kaaba.webp", ar: "الكعبة المشرفة", en: "The Kaaba" },
         { file: "images/wallpapers/wp32-madinah-dusk.webp", ar: "المدينة وقت الغروب", en: "Madinah at dusk" },
         { file: "images/wallpapers/wp33-quran-page.webp", ar: "صفحة من المصحف", en: "Quran page" },
-        { file: "images/wallpapers/wp34-tropical-beach.webp", ar: "شاطئ استوائي", en: "Tropical beach" },
         { file: "images/wallpapers/wp35-palm-sunset.webp", ar: "نخلة وقت الغروب", en: "Palm at sunset" },
-        { file: "images/wallpapers/wp36-lagoon-cliff.webp", ar: "جبل وبحيرة خضراء", en: "Cliff and lagoon" },
-        { file: "images/wallpapers/wp37-clouds.webp", ar: "فوق السحاب", en: "Above the clouds" },
-        { file: "images/wallpapers/wp38-waterfall.webp", ar: "شلال", en: "Waterfall" },
         { file: "images/wallpapers/wp39-forest-light.webp", ar: "غابة وضوء", en: "Forest light" },
-        { file: "images/wallpapers/wp40-forest-rays.webp", ar: "أشعة بين الأشجار", en: "Forest sunrays" },
         { file: "images/wallpapers/wp41-rocky-shore.webp", ar: "شاطئ صخري", en: "Rocky shore" },
-        { file: "images/wallpapers/wp42-lake-tree.webp", ar: "شجرة على البحيرة", en: "Lone tree by the lake" },
         { file: "images/wallpapers/wp43-moon.webp", ar: "القمر", en: "The moon" },
         { file: "images/wallpapers/wp44-autumn-pond.webp", ar: "بركة الخريف", en: "Autumn pond" },
         { file: "images/wallpapers/wp45-blossoms.webp", ar: "أزهار", en: "Blossoms" },
-        { file: "images/wallpapers/wp46-poppy-field.webp", ar: "حقل الخشخاش", en: "Poppy field" },
         { file: "images/wallpapers/wp47-misty-mountains.webp", ar: "جبال الضباب", en: "Misty mountains" },
         { file: "images/wallpapers/wp50-dome-old-city.webp", ar: "قبة الصخرة والمدينة القديمة", en: "Dome of the Rock and the old city" },
-        { file: "images/wallpapers/wp51-nabawi-wide.webp", ar: "المسجد النبوي من بعيد", en: "Al Masjid An Nabawi, wide view" },
         { file: "images/wallpapers/wp52-dome-tiles.webp", ar: "زخارف القبة", en: "Dome tilework" },
         { file: "images/wallpapers/wp53-mosque-rose.webp", ar: "مسجد ووردة", en: "Mosque and a rose" }
     ];
