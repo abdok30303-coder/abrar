@@ -55,7 +55,7 @@
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 26px; border-radius: 18px;
 }
-.abk__explab { font-size: 28px; font-weight: 500; color: #C7CDD8; }
+.abk__explab { font-size: 32px; font-weight: 500; color: #C7CDD8; }
 .abk__expval { font-size: 28px; font-weight: 700; color: #FFFFFF; }
 
 .abk__btn1, .abk__btn2 {

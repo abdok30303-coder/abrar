@@ -19,7 +19,7 @@
 }
 .abc__noteic { width: 24px; height: 24px; color: #C7CDD8; display: flex; }
 .abc__noteic svg { width: 24px; height: 24px; }
-.abc__notet { font-size: 28px; font-weight: 500; color: #C7CDD8; }
+.abc__notet { font-size: 32px; font-weight: 500; color: #C7CDD8; }
 
 .abc__grid {
     position: absolute; top: 286px; right: 80px; width: 1760px; height: 512px;

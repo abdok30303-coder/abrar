@@ -81,7 +81,7 @@
 .abset__lbl { flex: 1 1 auto; min-width: 0; font-size: 28px; font-weight: 600; color: #FFFFFF; }
 .abset__val {
     flex: none; width: 300px; text-align: left;
-    font-size: 28px; font-weight: 500; color: #FFFFFF;
+    font-size: 32px; font-weight: 500; color: #FFFFFF;
     font-variant-numeric: tabular-nums;
 }
 .abset__act {

@@ -1853,7 +1853,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         card.appendChild(mid);
         var sub = el("div", "pp2-next__sub");
         sub.appendChild(el("span", "pp2-next__now", L("الصلاة القادمة", "Next prayer")));
-        sub.appendChild(el("span", "pp2-next__alert", p().alertsOn() ? L("التنبيه مفعّل", "Alert on") : L("التنبيه مغلق", "Alert off")));
+        /* v8.9.122: the state lives inside the button itself; as a line above the prayer name it was 28px of noise. */
         card.appendChild(sub);
         var foot = el("div", "pp2-next__foot");
         foot.appendChild(el("div", "pp2-next__cap", L("متبقي على الأذان", "Time to the adhan")));
@@ -2024,7 +2024,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var right = el("div", "pp2__right");
         right.appendChild(pp2Next());
         var btns = el("div", "pp2__btns");
-        btns.appendChild(pp2Btn(L("تنبيه الأذان", "Adhan alert"), true, function () {
+        btns.appendChild(pp2Btn(L("تنبيه الأذان", "Adhan alert") + " · " + (p().alertsOn() ? L("✓ مفعّل", "✓ on") : L("✓ مطفأ", "✓ off")), true, function () {
             var on = !p().alertsOn();
             p().setAlerts(on);
             if (APL.toast) APL.toast(on ? L("تم تشغيل تنبيه الأذان", "Adhan alert on") : L("تم إيقاف تنبيه الأذان", "Adhan alert off"), true);

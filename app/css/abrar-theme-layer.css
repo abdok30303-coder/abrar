@@ -128,7 +128,7 @@
 /* review: the times are 36px, not 38 */
 .pp2-row__time { font-size: 44px; font-weight: 700; }
 .pp2-row.is-next-wait { background: linear-gradient(180deg, rgba(212, 175, 55, .13), rgba(212, 175, 55, .02)); border: 1.5px solid rgba(255, 255, 255, .22); }
-.pp2-row__wait { font-size: 28px; font-weight: 600; color: #FFFFFF; }
+.pp2-row__wait { font-size: 32px; font-weight: 600; color: #FFFFFF; }
 .ab-chip--now { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .18); }
 
 /* ---------- the adhkar grid: the identity layer on the launcher's own tiles ----------
@@ -267,7 +267,7 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 .adhh-dn { font-size: 28px !important; line-height: 1.2 !important; }
 .mq .mq__focus.mq__button { font-size: 28px !important; }
 .mq__surah-title { font-size: 28px !important; }
-.mq__surah-note { font-size: 28px !important; }
+.mq__surah-note { font-size: 32px !important; }
 .mq__side-foot { font-size: 28px !important; line-height: 1.6 !important; }
 .mq__lhead, .mq__menu, .mq__tab { font-size: 28px !important; }
 

@@ -680,7 +680,7 @@
         header(Q("سورة ", "Surah ") + SN(m.name), Q("صفحة ", "Page ") + dg(page) + Q(" من ", " of ") + dg(604) + Q(" · الجزء ", " · Juz ") + dg(m.juz) + Q(" · حفص عن عاصم", " · Hafs"), "");
         if (brandTitle) {
             brandTitle.textContent = Q("سورة ", "Surah ") + SN(m.name);
-            brandSub.textContent = Q("صفحة ", "Page ") + dg(page) + Q(" من ", " of ") + dg(604) + Q(" · الجزء ", " · Juz ") + dg(m.juz);
+            /* v8.9.122: the same page line again in the brand bar at 14px - the header carries it now, at 32px. */
             brandWird.textContent = Q("ورد النهارده: ", "Today's portion: ") + dg(APL.khatma.today()) + " / " + dg(APL.khatma.state().plan) + Q(" صفحة", " pages");
         }
 
@@ -705,7 +705,7 @@
             var info = meta(i), split = splitOpening(i, info);
             if (info.surah !== last) {
                 var heading = el("div", "mq__surah-title", Q("سورة ", "Surah ") + SN(info.name));
-                heading.appendChild(el("span", "mq__surah-note", Q("الجزء ", "Juz ") + dg(info.juz) + " · " + dg(data.surahs[info.surah - 1][2]) + Q(" آية", " verses")));
+                heading.appendChild(el("span", "mq__surah-note", Q("الجزء ", "Juz ") + dg(info.juz) + " · " + dg(data.surahs[info.surah - 1][2]) + Q(" آية", " verses") + Q(" · صفحة ", " · Page ") + dg(page) + Q(" من ", " of ") + dg(604)));
                 readBody.appendChild(heading);
                 if (split.opening) readBody.appendChild(el("div", "mq__basmala", split.opening));
                 flow = el("div", "mq__flow"); readBody.appendChild(flow); last = info.surah;
@@ -730,7 +730,7 @@
         main.appendChild(readBody);
         var progress = el("div", "mq__progress"), fill = el("i", ""); fill.style.width = (page/604*100).toFixed(2) + "%"; progress.appendChild(fill); main.appendChild(progress);
         var stat = el("div", "mq__reading-stat");
-        stat.appendChild(el("span", "mq__stat-main", Q("صفحة ", "Page ") + dg(page) + Q(" من ", " of ") + dg(604) + Q(" · الجزء ", " · Juz ") + dg(m.juz)));
+        /* v8.9.122: the page line moved into the surah header. In the footer it was the smallest text in the app (14px). */
         stat.appendChild(el("span", "mq__stat-hint", Q("OK تفسير السعدي · ◄ ► الصفحات · رجوع", "OK tafsir · ◄ ► pages · Back")));
         main.appendChild(stat);
         applyLook();      /* needs the text and the final size of the area: auto-fit happens here */
