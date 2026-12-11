@@ -56,7 +56,7 @@
 
     /* Without Vetro on the screen (sys.noVetro), the screen's own settings and what closes apps can't work:
        their rows say so instead of "Unavailable" a minute later, or a switch that does nothing. */
-    var VETRO_TYPES = { tv: true, tvmode: true, game: true, native: true, service: true };
+    var VETRO_TYPES = { tv: true, tvmode: true, game: true, native: true };
     function needsVetro(item) {
         /* v8.9.121: Vetro there but its root not connected is the same answer for the viewer: this row cannot work now.
            Saying so at once beats a row that waits 25 s and then says Unavailable. */
@@ -85,7 +85,6 @@
             case "game":
                 return sys.game.get().then(function (g) { return onOff(g.on); }, function () { return APL.t("Unavailable"); });
             case "flag": return sys.pref("aerialHidden").indexOf(item.token) === -1 ? APL.t("Show") : APL.t("Hide");
-            case "service": return APL.services.isCut(item.group) ? APL.t("Blocked") : APL.t("Active");
             case "native":
                 return sys.native.get(item.id).then(function (n) { return nativeText(item, n); }, function () { return APL.t("Unavailable"); });
             default: return "";
@@ -421,9 +420,6 @@
                 break;
             case "nativeoption":
                 sys.native.set(item.id, item.v).then(function () { back(); }, function (e) { APL.toast(e.message); });
-                break;
-            case "service":
-                APL.services.toggle(item.group).then(function () { refreshRow(row); });
                 break;
             case "action":
                 item.run();

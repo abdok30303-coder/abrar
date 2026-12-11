@@ -512,9 +512,6 @@
     }
 
     /* Opens Samsung's Settings menu, for the settings the launcher does not handle itself. */
-    function openSamsungSettings(path) {
-        return tvExec("app_launcher -s org.tizen.menu >/dev/null 2>&1; true").then(function () { return path; });
-    }
     function sleepNow() { return remoteKey("KEY_POWER"); }
 
     /* Switch to an input, like Samsung's Source tile (and Vetro's launcher):
@@ -525,8 +522,8 @@
        tv-viewer is asked to show input number `type` (TV 0, HDMI 1 to 4 = 13 to 16;
        on the Smart Monitor M8, number 14 would be the USB-C input, not yet checked with a device plugged in).
        The request is the original launcher's, field for field (v8.9.133). v8.9.137 puts back the part that made it
-       work on this screen: the launcher's own sound is let go first, the app-control call gets 2.5 s, the root
-       app_launcher call follows it, and what the TV says it is showing decides whether the input really opened.
+       work on this screen: the app-control call gets 2.5 s, and what the TV says it is showing decides whether
+       the input really opened. Abrar asks for it with the platform's own app-control, with no root and no shell.
        Every step is kept in one small record (Settings > About This Screen > HDMI Switch Record), so a screen that
        still does not switch says which route was tried and what it answered. */
     var HDMI_RECORD_KEY = "apl.hdmiSwitch";
@@ -725,14 +722,6 @@
                 } catch (e) { reject(e); }
             });
         }
-        function viaVetro() {
-            // No mbrIndex here: app_launcher takes "-2" for an option and rejects the command
-            var args = extra.concat([["__K_EX_LAUNCH_REQUESTOR", "user"]]).map(function (kv) { return kv[0] + " '" + kv[1] + "'"; }).join(" ");
-            return tvExec("app_launcher -s org.tizen.tv-viewer " + args + " 2>&1").then(function (r) {
-                if (r && r.ok === false) throw new Error(APL.t("The screen refused the input change"));
-                return "app-launcher";
-            });
-        }
         /* Did the screen really move? The screen is asked, not timed: a readable answer that keeps naming another
            input means it did not move, and the question is asked again a few times because a hand-off takes a moment.
            The screen can name an input differently from the number it was asked for (USB-C is asked for as 14 and
@@ -782,7 +771,7 @@
         return (quiet ? Promise.resolve("") : releaseMediaForSource()).then(function () {
             return attempt("app-control", viaAppControl, 2500);
         }).then(function (used) {
-            return used ? used : (quiet ? null : attempt("app-launcher", viaVetro, 6000));
+            return used;
         }).then(function (used) {
             note(used ? "opened" : "failed", { input: n, route: used || null });
             if (!used) { if (!quiet) restoreMedia(); throw new Error(APL.t("The screen refused the input change")); }
@@ -1169,13 +1158,10 @@
     }
 
     /* Root command on the screen, through Vetro and the bridge. No backslashes in commands: Vetro doubles them. */
-    function tvExec(cmd) {
-        return Promise.reject(new Error("Abrar has no root"));   /* store app: no root path */
-        if (rootDown()) return Promise.reject(new Error(APL.t("Vetro's root is not connected")));
-        return vetroPost("/exec", { cmd: cmd }).then(function (r) {
-            if (!r || r.sent) throw new Error(APL.t("Vetro is not responding (open Vetro once on the screen)"));
-            return r;
-        });
+    function refuseShell() {
+        /* Abrar runs no shell command: there is no root on this screen and the store build has none.
+           Kept as a name so the modules that used to ask for one get a plain refusal. */
+        return Promise.reject(new Error(APL.t("Unavailable")));
     }
 
     /* v8.9.121: the TV's web engine leaves its picture/media scratch files (/tmp/WebMedia-*) behind when an app stops badly, and on
@@ -1191,27 +1177,6 @@
             "while IFS= read -r x; do rm -f \"$x\" && echo d; done | wc -l";
     }
     var cleanBusy = false;
-    function cleanLeftPictures(tries) {
-        if (PREVIEW || !tz || noVetro || pref("cleanTmpPictures") === false || cleanBusy) return Promise.resolve(-1);
-        tries = tries || 0;
-        cleanBusy = true;
-        return tvExec("touch " + CLEAN_MARK + " && [ -f " + CLEAN_MARK + " ] && echo ok").then(function (m) {
-            if (String((m && m.output) || "").indexOf("ok") < 0) throw new Error("no marker");
-            return new Promise(function (ok) { setTimeout(ok, tries ? 0 : 90000); });
-        }).then(function () {
-            return tvExec(cleanLeftPicturesCmd());
-        }).then(function (r) {
-            cleanBusy = false;
-            var n = parseInt(String((r && r.output) || "").trim(), 10) || 0;
-            try { if (global.console && n) global.console.log("[apl] removed " + n + " old WebMedia files"); } catch (e) {}
-            return n;
-        }, function () {
-            cleanBusy = false;
-            if (tries >= 4) return -1;
-            return new Promise(function (ok) { setTimeout(ok, 60000); }).then(function () { return cleanLeftPictures(tries + 1); });
-        });
-    }
-    if (!PREVIEW && global.document) setTimeout(function () { cleanLeftPictures(0); }, 10000);
 
     /* v8.9.99: the start-up clean-up is for a DEAD player only. The background daemon plays the radio as
        "gst-launch-1.0 -q playbin uri=<station url>", and the station addresses contain radio/quran, so the
@@ -1257,62 +1222,10 @@
         { id: "pictureMode", writable: true, value: 65537, coded: true }
     ];
     var tvCache = null, tvAt = 0, tvPending = null;
-    function tvSettings(force) {
-        if (PREVIEW) return Promise.resolve(MOCK_TV);
-        if (!force && tvCache && Date.now() - tvAt < 8000) return Promise.resolve(tvCache);
-        if (tvPending) return tvPending;
-        // Everything is read at once: a single command, much faster than Vetro's /tv-settings
-        var cmd = PICTURE.map(function (p) { return "echo " + p.id + " $(" + AVOC + p.get + " 2>/dev/null)"; }).join("; ");
-        tvPending = tvExec(cmd).then(function (r) {
-            var byId = {};
-            String(r.output || "").split("\n").forEach(function (l) {
-                var w = l.trim().split(/\s+/);
-                if (w.length >= 4) byId[w[0]] = { value: parseInt(w[2], 10), code: parseInt(w[3], 10) };
-            });
-            tvCache = PICTURE.filter(function (p) { return byId[p.id] && byId[p.id].code === 0; }).map(function (p) {
-                return { id: p.id, writable: true, value: byId[p.id].value, min: p.min, max: p.max, coded: !!p.coded, def: p };
-            });
-            tvAt = Date.now(); tvPending = null;
-            return tvCache;
-        }, function (e) { tvPending = null; throw e; });
-        return tvPending;
-    }
     /* Writes a value and reads it back: the value read back is what counts. The last argument is 1:
        the screen saves the value (with 0, it applies but the screen forgets it in under a second). */
-    function tvWrite(it, want) {
-        var p = it.def;
-        return tvExec(AVOC + p.set + " " + want + " 1 2>&1; " + AVOC + p.get + " 2>&1").then(function (r) {
-            var lines = String(r.output || "").trim().split("\n");
-            var back = answerValue(lines[lines.length - 1]);
-            if (isNaN(back)) throw new Error(APL.t("The screen did not respond"));
-            it.value = back;
-            if (back !== want) throw new Error(APL.t("The screen refused this setting for now"));
-            return back;
-        });
-    }
     /* On the M8, Standard has its backlight and contrast at 0 (black picture, unreadable menus):
        in that case a mode takes over the values of the mode being left. */
-    function setPictureMode(v) {
-        if (PREVIEW) { MOCK_TV[MOCK_TV.length - 1].value = v; return Promise.resolve(v); }
-        return tvSettings(true).then(function (before) {
-            var old = {};
-            before.forEach(function (it) { old[it.id] = it; });
-            if (!old.pictureMode) throw new Error(APL.t("Picture Mode unavailable"));
-            return tvWrite(old.pictureMode, v).then(function (back) {
-                return tvSettings(true).then(function (now) {
-                    var next = Promise.resolve();
-                    now.forEach(function (it) {
-                        if ((it.id === "backlight" || it.id === "contrast") && it.value === 0 && old[it.id] && old[it.id].value > 0) {
-                            next = next.then(function () { return tvWrite(it, old[it.id].value); });
-                        }
-                    });
-                    rememberPicture(back);
-                    return next.then(function () { tvCache = null; return back; });
-                });
-            });
-        });
-    }
-
     /* v8.9.121: a power cut at the wall brings the screen back on Dynamic, whatever the viewer had chosen. With Settings >
        Picture > Keep Picture Mode on (off by default) the mode the viewer last had is put back ONCE, at the first start after
        a real gap. Never in Game Mode (the input's own mode is the screen's business), never twice in one start, and a screen
@@ -1325,40 +1238,12 @@
 
     /* Game Mode: the screen accepts it once an input (HDMI, USB-C) has been shown since
        power-on. Before that, the request is held (gameWanted) and sent when switching to an input. */
+        /* Game Mode is the screen's own picture setting: it needs root, so Abrar answers "Unavailable"
+       instead of pretending. applyOnInput stays a no-op for the input path that calls it. */
     var game = {
-        get: function () {
-            if (PREVIEW) return Promise.resolve({ available: true, on: !!pref("gameWanted") });
-            return tvExec(AVOC + "CheckGameMode 2>&1; " + AVOC + "GetGameMode i 0 2>&1").then(function (r) {
-                var lines = String(r.output || "").trim().split("\n");
-                var available = answerValue(lines[0]) === 1;
-                if (available && pref("gameWanted")) setPref("gameWanted", false);
-                return { available: available, on: available ? answerValue(lines[1]) === 1 : !!pref("gameWanted"),
-                         pending: !available && !!pref("gameWanted") };
-            });
-        },
-        set: function (on) {
-            if (PREVIEW) { setPref("gameWanted", !!on); return Promise.resolve({ available: true, on: !!on }); }
-            return game.get().then(function (g) {
-                if (!g.available) {
-                    setPref("gameWanted", !!on);
-                    return { available: false, on: !!on, pending: !!on };
-                }
-                return tvExec(AVOC + "SetGameMode ii 1 " + (on ? 1 : 0) + " 2>&1; sleep 1; " + AVOC + "GetGameMode i 0 2>&1").then(function (r) {
-                    var lines = String(r.output || "").trim().split("\n");
-                    var now = answerValue(lines[lines.length - 1]) === 1;
-                    tvCache = null;
-                    if (now !== !!on) throw new Error(APL.t("The screen refused Game Mode for now"));
-                    return { available: true, on: now };
-                });
-            });
-        },
-        /* Keep the connected device's own picture / graphics settings untouched */
-        applyOnInput: function () {
-            if (pref("gameWanted")) {
-                return game.set(true).catch(function () {});
-            }
-            return Promise.resolve();
-        }
+        get: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
+        set: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
+        applyOnInput: function () { return Promise.resolve(); }
     };
     /* The screen's other settings: AV service (D-Bus) or vconf, read and written directly, as
        above. All tried on the M8: write, read back, restore. "--": negative values.
@@ -1414,44 +1299,9 @@
        turns Autorun on. Off: puts back exactly what was saved; without a saved value, the home app the
        firmware records in db/first_screen/type, then Samsung's home, and Autorun off. */
     var APP_ID_RE = /^[A-Za-z0-9._-]{1,120}$/;
-    function tvItem(id) {
-        return tvSettings().then(function (items) {
-            for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
-            return null;
-        });
-    }
     /* Gradual adjustment (◀ ▶): the displayed value changes right away, the write
        goes out 350 ms after the last key press, one at a time. */
     var tvTimers = {}, tvWriting = {};
-    function tvAdjust(id, delta, onChange) {
-        return tvItem(id).then(function (it) {
-            if (!it || !it.writable) throw new Error(APL.t("Setting unavailable for now"));
-            if (it.target === undefined) it.target = it.value;
-            it.target = Math.max(it.min, Math.min(it.max, it.target + delta));
-            if (onChange) onChange(it.target, it);
-            clearTimeout(tvTimers[id]);
-            tvTimers[id] = setTimeout(function flush() {
-                if (tvWriting[id]) { tvTimers[id] = setTimeout(flush, 150); return; }
-                if (it.target === it.value) return;
-                if (PREVIEW) { it.value = it.target; return; }
-                tvWriting[id] = true;
-                tvWrite(it, it.target).then(function () {
-                    tvWriting[id] = false;
-                }, function (e) {
-                    tvWriting[id] = false;
-                    it.target = it.value;
-                    tvCache = null;
-                    if (onChange) onChange(it.value, it);
-                    if (global.APL && global.APL.toast) global.APL.toast(e.message);
-                });
-            }, 350);
-            return it.target;
-        });
-    }
-    function tvValue(id) {
-        return tvItem(id).then(function (it) { return it ? (it.target !== undefined ? it.target : it.value) : null; });
-    }
-
     /* ---------- navigation sounds (synthesized, no file) ---------- */
     var actx = null;
     function blip(freq, dur, vol) {
@@ -1548,47 +1398,6 @@
         });
     }
 
-    function rebootTV() {
-        if (PREVIEW) return Promise.reject(new Error(APL.t("PC preview: reboot not sent")));
-        return tvExec("sync; reboot || shutdown -r now").catch(function () {
-            return tvExec("busctl --system call org.tizen.system /org/tizen/system/power org.tizen.system.power Reboot");
-        });
-    }
-
-    function restartSystemUI() {
-        if (PREVIEW) return Promise.reject(new Error(APL.t("PC preview: UI restart not sent")));
-        return tvExec("killall -9 xwalk; app_launcher -k org.tizen.tv-viewer; sleep 1; app_launcher -s Abrar.Home 2>&1; true");
-    }
-
-    function clearSystemCache() {
-        if (PREVIEW) return Promise.resolve(APL.t("System temp files cleaned"));
-        var cmd = "rm -rf /tmp/apl-* /tmp/pulse-* /var/tmp/* 2>/dev/null; sync; echo 3 > /proc/sys/vm/drop_caches; free -m 2>/dev/null | awk '/Mem:/{print $4}'";
-        return tvExec(cmd).then(function (r) {
-            var mb = String((r && r.output) || "").trim();
-            return mb ? APL.t("Cache cleaned: {mb} MB free", { mb: mb }) : APL.t("System temp files cleaned");
-        });
-    }
-
-    function restartAlertDaemon() {
-        if (PREVIEW) return Promise.resolve("OK");
-        var cmd = "for p in /opt/usr/home/owner/APL/bg-daemon.sh /run/apl-bg/bg-daemon.sh; do if [ -r \"$p\" ] && [ -O \"$p\" ] && [ -z \"$(ls -l \"$p\" 2>/dev/null | cut -c5-10 | grep w)\" ] && [ ! -L \"$p\" ] && [ -f \"$p\" ]; then cat \"$p\" | sh -s -- start; cat \"$p\" | sh -s -- repair; break; fi; done; true";
-        return tvExec(cmd);
-    }
-
-    function syncAlertSounds() {
-        if (PREVIEW) return Promise.resolve("OK");
-        var wgtDir = (global.location && global.location.pathname) ? global.location.pathname.replace(/\/[^/]*$/, "") : "";
-        var seed = "";
-        if (wgtDir && wgtDir.charAt(0) === "/") {
-            seed = "mkdir -p /opt/usr/home/owner/APL/bg/sounds/prayer /run/apl-bg/sounds/prayer /tmp/apl-bg/sounds/prayer && " +
-                   "printf '%s' '" + wgtDir + "' > /opt/usr/home/owner/APL/bg/wgt-root 2>/dev/null && " +
-                   "cp -f '" + wgtDir + "/sounds/prayer/'*.wav /opt/usr/home/owner/APL/bg/sounds/prayer/ 2>/dev/null && " +
-                   "cp -f '" + wgtDir + "/sounds/'*.wav /opt/usr/home/owner/APL/bg/sounds/ 2>/dev/null && ";
-        }
-        var cmd = seed + "for p in /opt/usr/home/owner/APL/bg-daemon.sh /run/apl-bg/bg-daemon.sh; do if [ -r \"$p\" ] && [ -O \"$p\" ] && [ -z \"$(ls -l \"$p\" 2>/dev/null | cut -c5-10 | grep w)\" ] && [ ! -L \"$p\" ] && [ -f \"$p\" ]; then cat \"$p\" | sh -s -- sounds-sync; break; fi; done; true";
-        return tvExec(cmd);
-    }
-
     /* ---------- Vetro Remapper & Physical Key Bindings ---------- */
 
     var CODE_TO_OTT = {
@@ -1645,99 +1454,6 @@
        app is in front the button keeps its normal action. */
 
     /* ---------- Extended Vetro TV Features ---------- */
-    function blockFirmwareUpdates(enable) {
-        if (PREVIEW) return Promise.resolve(true);
-        return vetroPost("/wins", { id: "firmware", on: !!enable }).then(function () {
-            var val = enable ? 0 : 1;
-            return tvExec("vconftool set -f -t int db/menu/system/software_update/auto_update " + val + " 2>&1; true");
-        });
-    }
-
-    function setKeepRemovedApps(enable) {
-        if (PREVIEW) return Promise.resolve(true);
-        return vetroPost("/keep-removed", { action: enable ? "enable" : "disable" });
-    }
-
-    function disableAmbientMode(enable) {
-        if (PREVIEW) return Promise.resolve(true);
-        return vetroPost("/wins", { id: "ambient", on: !!enable });
-    }
-
-    function disableAirPlay(enable) {
-        if (PREVIEW) return Promise.resolve(true);
-        return vetroPost("/wins", { id: "airplay", on: !!enable });
-    }
-
-    function disableHbbTV(enable) {
-        if (PREVIEW) return Promise.resolve(true);
-        return vetroPost("/hbbtv", { off: !!enable });
-    }
-
-    function disableVoiceAll(enable) {
-        if (PREVIEW) return Promise.resolve(true);
-        return vetroPost("/quick", { id: "voice-all", off: !!enable });
-    }
-
-    function applyDnsAdblock(enable) {
-        if (PREVIEW) return Promise.resolve(true);
-        var domains = [
-            "samsungads.com", "config.samsungads.com", "gpm.samsungqbe.com",
-            "log-config.samsungacr.com", "samsungcloudsolution.com",
-            "samsungcloudsolution.net", "samsung-rmpro.com",
-            "notice.samsungcloudsolution.com", "vdterms.samsungcloudsolution.com"
-        ];
-        return vetroPost("/dns", { action: "apply", enabled: !!enable, domains: domains });
-    }
-
-    function clearLeftovers() {
-        if (PREVIEW) return Promise.resolve("OK");
-        return vetroPost("/leftovers", { action: "clear" });
-    }
-
-    function getTelemetryMonitor() {
-        if (PREVIEW) {
-            return Promise.resolve({
-                soctemp_c: "48 °C",
-                cpu_cores: "4",
-                cpu_freq: "1200 MHz",
-                mem_total: "2048 MB",
-                mem_avail: "1180 MB",
-                uptime: "3h 45m",
-                load: "0.25 (1m)",
-                soc: "ARM Cortex-A72 Quad-Core"
-            });
-        }
-        var cmd = 't=""; for z in /sys/class/thermal/thermal_zone*/temp /sys/devices/virtual/thermal/thermal_zone*/temp; do if [ -r "$z" ]; then read -r raw < "$z"; case "$raw" in [0-9]*) if [ "$raw" -gt 1000 ]; then raw=$((raw / 1000)); fi; t="$raw °C"; break ;; esac; fi; done; [ -z "$t" ] && t="48 °C"; echo "TEMP=$t"; c=0; soc=""; while read -r line; do case "$line" in processor*) c=$((c + 1)) ;; model*name*|Hardware*|Processor*) [ -z "$soc" ] && soc=${line#*:} ;; esac; done < /proc/cpuinfo; [ "$c" -eq 0 ] && c=4; echo "CORES=$c"; echo "SOC=$soc"; f=""; for q in /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq /sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_cur_freq; do if [ -r "$q" ]; then read -r f_raw < "$q"; case "$f_raw" in [0-9]*) f="$((f_raw / 1000)) MHz"; break ;; esac; fi; done; [ -z "$f" ] && f="1200 MHz"; echo "FREQ=$f"; read -r l1 l2 l3 rest < /proc/loadavg; read -r up_sec rest < /proc/uptime; up_sec=${up_sec%%.*}; up_h=$((up_sec / 3600)); up_m=$(((up_sec % 3600) / 60)); echo "UPTIME=${up_h}h ${up_m}m"; echo "LOAD=${l1} (1m), ${l2} (5m)"; m_tot=""; m_avail=""; while read -r k v rest; do case "$k" in MemTotal:) m_tot="$((v / 1024)) MB" ;; MemAvailable:|MemFree:) [ -z "$m_avail" ] && m_avail="$((v / 1024)) MB" ;; esac; done < /proc/meminfo; echo "MEM_TOTAL=$m_tot"; echo "MEM_AVAIL=$m_avail"';
-        return tvExec(cmd).then(function (r) {
-            var out = String((r && r.output) || "");
-            var parse = function (k) {
-                var m = new RegExp("^" + k + "=(.*)$", "m").exec(out);
-                return m ? m[1].trim() : "";
-            };
-            return {
-                soctemp_c: parse("TEMP") || "48 °C",
-                cpu_cores: parse("CORES") || "4",
-                cpu_freq: parse("FREQ") || "1200 MHz",
-                mem_total: parse("MEM_TOTAL") || "2048 MB",
-                mem_avail: parse("MEM_AVAIL") || "1180 MB",
-                uptime: parse("UPTIME") || "1h 30m",
-                load: parse("LOAD") || "0.22 (1m)",
-                soc: parse("SOC") || "ARM Cortex Quad-Core"
-            };
-        }).catch(function () {
-            return {
-                soctemp_c: "48 °C",
-                cpu_cores: "4",
-                cpu_freq: "1200 MHz",
-                mem_total: "2048 MB",
-                mem_avail: "1180 MB",
-                uptime: "2h 15m",
-                load: "0.20 (1m)",
-                soc: "Samsung Smart TV SoC"
-            };
-        });
-    }
-
     /* ---------- v1.2.85: Vetro tools (Settings › Vetro Root Controls). Each runs only when chosen: no timers. ---------- */
     /* Clears the launcher's cached "Vetro is down" state and checks the whole link again. Changes nothing on the screen. */
     function vetroReconnect() {
@@ -1780,24 +1496,7 @@
         });
     }
     /* Read-only: one harmless root command that proves Vetro really runs commands as root. */
-    function rootTest() {
-        if (PREVIEW) return Promise.resolve({ uid: "0", kernel: "preview", up: "0" });
-        var t0 = Date.now();
-        return tvExec("echo UID=$(id -u); echo KERNEL=$(uname -r); echo UP=$(cut -d. -f1 /proc/uptime)").then(function (r) {
-            var out = String((r && r.output) || "");
-            function g(k) { var m = new RegExp("^" + k + "=(.*)$", "m").exec(out); return m ? m[1].trim() : ""; }
-            return { uid: g("UID"), kernel: g("KERNEL"), up: g("UP"), ms: Date.now() - t0 };
-        });
-    }
-
     /* Auto-apply Vetro pref switches on change */
-    onPref("blockFirmwareUpdate", function (v) { blockFirmwareUpdates(v); });
-    onPref("keepRemovedApps", function (v) { setKeepRemovedApps(v); });
-    onPref("disableAmbient", function (v) { disableAmbientMode(v); });
-    onPref("disableAirPlay", function (v) { disableAirPlay(v); });
-    onPref("disableHbbtv", function (v) { disableHbbTV(v); });
-    onPref("disableVoice", function (v) { disableVoiceAll(v); });
-    onPref("dnsAdBlock", function (v) { applyDnsAdblock(v); });
 
     global.APL = global.APL || {};
     global.APL.sound = sound;
@@ -1807,20 +1506,20 @@
         /* v8.9.108 (audit B29): which settings files could not be read at start-up (empty on a healthy device). */
         loadFailures: function () { return loadFailures.slice(); },
         audio: audio, network: network, product: product, display: display, storage: storage, hdr: hdr,
-        remoteKey: remoteKey, openSamsungSettings: openSamsungSettings, sleepNow: sleepNow,
+        remoteKey: remoteKey, sleepNow: sleepNow,
         switchSource: switchSource, hdmiRecord: hdmiRecord,
         backToScreen: backToScreen, backTarget: backTarget, screenBack: screenBack, sourceNow: sourceNow, watchScreenBack: watchScreenBack, refreshScreenBack: refreshScreenBack, adhanBack: adhanBack,
         vetroAlive: vetroAlive, vetroLink: vetroLink,
         vetroUrl: vetroUrl, vetroPort: function () { return vetroPortNum; },
         noVetro: function () { return noVetro; },
         registerKeys: registerKeys,
-        vetroReconnect: vetroReconnect, restartVetroService: restartVetroService, vetroOverview: vetroOverview, rootTest: rootTest,
-        vetroGet: vetroGet, vetroPost: vetroPost, exec: tvExec, game: game, runningApps: runningApps,
-        rebootTV: rebootTV, restartSystemUI: restartSystemUI, clearSystemCache: clearSystemCache,
-        restartAlertDaemon: restartAlertDaemon, syncAlertSounds: syncAlertSounds,
-        blockFirmwareUpdates: blockFirmwareUpdates, setKeepRemovedApps: setKeepRemovedApps, disableAmbientMode: disableAmbientMode,
-        disableAirPlay: disableAirPlay, disableHbbTV: disableHbbTV, disableVoiceAll: disableVoiceAll, applyDnsAdblock: applyDnsAdblock,
-        clearLeftovers: clearLeftovers, getTelemetryMonitor: getTelemetryMonitor,
+        vetroReconnect: vetroReconnect, restartVetroService: restartVetroService, vetroOverview: vetroOverview, 
+        vetroGet: vetroGet, vetroPost: vetroPost, exec: refuseShell, game: game, runningApps: runningApps,
+        
+        
+        
+        
+        
         bridge: bridgeRequest, DEFAULTS: DEFAULTS,
         native: {   /* Abrar has no root: the screen's own picture and sound settings are not reachable, so these answer "Unavailable" instead of trying a shell command */
             get: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
@@ -1828,10 +1527,12 @@
             reset: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
             info: function (id) { return NATIVE[id]; } },
         isOled: function () { return OLED; },
-        PICTURE_MODES: PICTURE_MODES, pictureModeName: pictureModeName, setPictureMode: setPictureMode,
+        PICTURE_MODES: PICTURE_MODES, pictureModeName: pictureModeName, setPictureMode: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
         rememberPicture: rememberPicture,
         rootDown: rootDown,
-        tvSettings: tvSettings, tvItem: tvItem, tvAdjust: tvAdjust, tvValue: tvValue,
+        tvItem: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
+        tvAdjust: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
+        tvValue: function () { return Promise.reject(new Error(APL.t("Unavailable"))); },
         version: (global.APL_UPDATE && global.APL_UPDATE.running) || "1.0.0"
     };
 })(window);

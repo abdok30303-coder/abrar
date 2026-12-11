@@ -3806,7 +3806,6 @@ window.APL_LANG_FR = {
  "Time to the adhan": "Temps avant l'adhan",
  "Today's times": "Horaires du jour",
  "No prayer": "Pas de prière",
- "Not yet": "Pas encore",
  "Adhan alert": "Alerte de l'adhan",
  "Adhan alert on": "Alerte de l'adhan activée",
  "Adhan alert off": "Alerte de l'adhan désactivée",

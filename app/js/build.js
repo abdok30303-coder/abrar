@@ -58,7 +58,6 @@ window.APL_BUILD = {
     "js/backup.js",
     "js/system-components.js",
     "js/support-page.js",
-    "js/services.js",
     "js/settings.js",
     "js/controlcenter.js",
     "js/profiles.js",

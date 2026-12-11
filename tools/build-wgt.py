@@ -57,12 +57,15 @@ EXCLUDE_NAMES = {"TV-TEST.md", "CHANGELOG.md", "apl-diag.sh", "APLSourceHandoff.
                  "settings-tree.js", "keys.local.js",
                  "retire-engine.js", "track-poster.js", "track-store.js", "track-viewer.js"}
 EXCLUDE_EXT = {".cs", ".csproj"}
+# The launcher's root daemon and its cannon script: Abrar has no daemon and no shell, so they never ship.
+EXCLUDE_PATHS = {"background/daemon.sh", "background/ramadan-cannon.sh"}
 EXCLUDE_PREFIX = ("js/_p_",)   # local scratch files, never tracked
 
 
 def _skip(rel):
     base = os.path.basename(rel)
-    return (rel in EXCLUDE_NAMES or base in EXCLUDE_NAMES or os.path.splitext(base)[1].lower() in EXCLUDE_EXT
+    return (rel in EXCLUDE_NAMES or base in EXCLUDE_NAMES or rel in EXCLUDE_PATHS
+            or os.path.splitext(base)[1].lower() in EXCLUDE_EXT
             or any(rel.startswith(pf) for pf in EXCLUDE_PREFIX))
 
 

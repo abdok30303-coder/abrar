@@ -971,25 +971,7 @@
        and the big video apps: never a screen service. TizenTube stays ready (20 s from cold). */
     var KEEP_OPEN = /^(Abrar\.|APLauncher\.|apl\.launcher\.|xvvl3S1bvH\.|vetrotvapp)/;
     var VIDEO_APPS = ["org.tizen.netflix-app", "org.tizen.primevideo", "HEPsqFNie0.tvplusstandalone"];   // their tile carries a different id
-    function memoryLeft() {
-        return APL.sys.exec("awk '/MemAvailable|SwapFree/{s+=$2} END{print s}' /proc/meminfo").then(function (r) { return parseInt(r.output, 10) || 0; });
-    }
-    APL.freeMemory = function () {
-        return APL.sys.runningApps().then(function (ids) {
-            var known = allApps.filter(function (a) { return !a.virtual; }).map(function (a) { return a.id; }).concat(VIDEO_APPS);   // not Samsung's YouTube: it comes back by itself within 25 s
-            var open = ids.filter(function (id) { return known.indexOf(id) !== -1 && !KEEP_OPEN.test(id); });
-            if (!open.length) { toast(APL.t("No apps to close"), true); return; }
-            return memoryLeft().then(function (before) {
-                var cmd = open.map(function (id) { return "app_launcher -k " + id + " >/dev/null 2>&1"; }).join("; ") + "; sleep 1";
-                return APL.sys.exec(cmd).then(memoryLeft).then(function (after) {
-                    var freed = Math.max(0, Math.round((after - before) / 1024));
-                    toast(open.length > 1 ? APL.t("{n} apps closed: {mb} MB freed", { n: open.length, mb: freed }) : APL.t("{n} app closed: {mb} MB freed", { n: open.length, mb: freed }), true);
-                });
-            });
-        }).catch(function (e) { toast(e.message); });
-    };
-
-    /* Once per full power-on: at start-up the system opens these apps by itself, and also the
+            /* Once per full power-on: at start-up the system opens these apps by itself, and also the
        services turned off in Settings (they then stay closed, apart from a few). Tried on the M8:
        from 400 to 770 MB of available memory. The file in /tmp disappears on restart. It waits for the
        launcher to be in front, in the background: never an app that was just opened, and Home always responds. */
@@ -1291,9 +1273,8 @@
         ];
     }
 
-    /* Samsung's home ignores a plain app-control launch (Vetro's dock found the same): the platform's
-       own app_launcher, as root through Vetro, shows it. The overlay is told first, or it would put the
-       launcher back over it within a second ("Return to the Launcher"). */
+    /* Abrar never opens another app and never calls the platform's app launcher: there is nothing here
+       to hand the screen over to. */
 
     /* The catalogue is in flight while the dock is already up: the poster of the app in
        focus replaces its artwork as soon as it lands, and turning the setting off puts
