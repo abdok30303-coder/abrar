@@ -305,7 +305,7 @@ html[dir="rtl"] .ah-top__clock { direction: rtl; }
 .adhh-dn { font-size: 28px !important; line-height: 1.2 !important; }
 .mq .mq__focus.mq__button { font-size: 28px !important; }
 .mq__surah-title { font-size: 28px !important; }
-.mq__surah-note { font-size: 32px !important; }
+.mq__surah-note { font-size: 28px !important; }   /* v1.43 (D33) */
 .mq__side-foot { font-size: 28px !important; line-height: 1.6 !important; }
 .mq__lhead, .mq__menu, .mq__tab { font-size: 28px !important; }
 

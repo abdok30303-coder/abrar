@@ -709,7 +709,9 @@
             var info = meta(i), split = splitOpening(i, info);
             if (info.surah !== last) {
                 var heading = el("div", "mq__surah-title", Q("سورة ", "Surah ") + SN(info.name));
-                heading.appendChild(el("span", "mq__surah-note", Q("الجزء ", "Juz ") + dg(info.juz) + " · " +
+                /* v1.43 (D33): the juz opened the line and the page closed it; the review wants the count
+                   and the position only: «٧ آيات · صفحة ١ من ٦٠٤» */
+                heading.appendChild(el("span", "mq__surah-note",
                     (APL.countText ? APL.countText(data.surahs[info.surah - 1][2], "آية", "verses", "آيات")
                                    : dg(data.surahs[info.surah - 1][2]) + Q(" آية", " verses")) +
                     Q(" · صفحة ", " · Page ") + dg(page) + Q(" من ", " of ") + dg(604)));
