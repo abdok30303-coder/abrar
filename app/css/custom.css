@@ -5750,8 +5750,8 @@ body.qa-night-on .qa-widget-slot::after { content: ""; position: absolute; top: 
 /* v1.41: the adhkar page is one grid, four to a row, every section a card with its pictogram and its count.
    27 sections fit one screen at three metres with nothing under the bottom bar. */
 .adh-zone { display: flex; flex-direction: column; gap: 10px; flex: none; }
-.adh-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 10px; flex: none; }
-.adh-card { display: flex; align-items: center; gap: 14px; height: 104px; padding: 0 18px; border-radius: 18px;
+.adh-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 116px; gap: 10px 10px; flex: none; }
+.adh-card { display: flex; align-items: center; gap: 14px; height: 100%; padding: 0 18px; border-radius: 18px;
     background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); box-sizing: border-box; }
 .adh-card__ico { flex: none; display: flex; color: #C7CDD8; }
 .adh-card__w { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 0; flex: 1; }
@@ -6278,3 +6278,21 @@ body.mq-glass .mq__tf-content {
 .covinfo__line { margin: 0 0 0.9vh; font-size: 28px; line-height: 1.4; color: rgba(244, 231, 201, 0.88); }
 .covinfo__line:first-child { color: #f4e7c9; }   /* the quality note leads */
 .covinfo__hint { margin: 0; font-size: 28px; line-height: 1.3; color: rgba(244, 231, 201, 0.55); }
+
+/* v1.41: the adhkar page's own frame, kept in the base sheet so it holds whichever layer loads.
+   The instruction line is a line of the page header, not a footer: it can never sit on a card and can
+   never fall behind the nav bar. The day strip and the 27 cards scroll inside a box that ends 76px above
+   the bar, so the last row is always reachable and no card can land under the bar. */
+.aplpage.pw-adhkar .aplpage__head, .aplpage.pw-adhkar-home .aplpage__head { order: 1 !important; }
+.aplpage.pw-adhkar .aplpage__hint, .aplpage.pw-adhkar-home .aplpage__hint {
+    order: 2 !important; position: static !important; flex: none !important;
+    margin: 2px 0 10px !important; padding: 0 !important;
+    font-size: 26px !important; font-weight: 500 !important; color: #C7CDD8 !important; opacity: 1 !important; }
+.aplpage.pw-adhkar .aplpage__body, .aplpage.pw-adhkar-home .aplpage__body { order: 3 !important; }
+.aplpage.pw-adhkar .adh-zone, .aplpage.pw-adhkar-home .adh-zone {
+    max-height: 604px !important; overflow-y: auto !important; }
+.aplpage.pw-adhkar .adh-zone::-webkit-scrollbar, .aplpage.pw-adhkar-home .adh-zone::-webkit-scrollbar { display: none; }
+/* the row that is only half on screen fades instead of being sliced: it reads as «there is more below» */
+.aplpage.pw-adhkar .adh-zone, .aplpage.pw-adhkar-home .adh-zone {
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 26px), rgba(0,0,0,0.15));
+    mask-image: linear-gradient(180deg, #000 calc(100% - 26px), rgba(0,0,0,0.15)); }

@@ -119,7 +119,7 @@
 .pp2__links { margin-top: auto; }
 .pp2__left { height: 100%; }
 .pp2-times { display: flex; flex-direction: column; height: 100%; }
-.pp2-row { flex: 1 1 0; min-height: 88px; margin-bottom: 0; }
+.pp2-row { flex: 1 1 0; min-height: 74px; margin-bottom: 0; }
 .pp2-times .pp2-row + .pp2-row { margin-top: 8px; }
 .pp2-days { display: flex; gap: 12px; margin-top: 14px; }
 .pp2-daybtn { flex: 1 1 0; height: 64px; border-radius: 14px; box-sizing: border-box;
@@ -169,11 +169,10 @@
 .aplpage.pw-adhkar .aplpage__titlewrap { flex-direction: row !important; align-items: baseline !important; gap: 16px !important; }
 .aplpage.pw-adhkar .aplpage__sub { font-size: 30px !important; }
 .aplpage.pw-adhkar .aplpage__head { margin-bottom: 6px !important; }
-.aplpage.pw-adhkar .aplpage__body { margin-top: 6px !important; padding-bottom: 0 !important; min-height: 0 !important; }
-/* the hint is pinned above the nav bar instead of riding the flex flow: whatever the body's content does,
-   the line a viewer needs to know how to use the remote can never end up behind the bar */
-.aplpage.pw-adhkar .aplpage__hint { position: fixed !important; left: 90px !important; right: 90px !important;
-    bottom: 178px !important; margin: 0 !important; }
+.aplpage.pw-adhkar .aplpage__body { margin-top: 6px !important; padding-bottom: 10px !important; min-height: 0 !important; overflow-y: auto !important; }
+/* the hint keeps its own strip at the end of the page (flex, not fixed): it can never sit over a card and
+   can never fall behind the nav bar, because the scrolling body ends above it. */
+.aplpage.pw-adhkar .aplpage__hint { position: static !important; flex: none !important; margin: 10px 0 0 !important; }
 /* the page ends 11px above the nav bar (924) instead of keeping the launcher's deeper bottom margin:
    the adhkar page needs that height for 27 sections, and the hint still clears the bar. */
 .aplpage.has-abrar-bars.pw-adhkar { padding-bottom: 126px !important; }

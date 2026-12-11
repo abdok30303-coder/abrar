@@ -92,6 +92,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-hero__line { display: flex; align-items: baseline; gap: 16px; }
 .ah-hero__name { font-size: 40px; font-weight: 700; line-height: 1.15; color: #C7CDD8; }
 .ah-hero__adhan { font-size: 40px; font-weight: 700; line-height: 1.15; color: #FFFFFF; }
+.ah-hero__time { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
 .ah-hero__line, .ah-hero__line * { color: #FFFFFF; }
 /* v1.40 §16.49: the countdown is digit + unit blocks, a dot between them, white (gold has four functions
    and a countdown is not one of them). One component: Home at 120px, the prayer card at 96px. */

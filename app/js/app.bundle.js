@@ -41038,10 +41038,16 @@ window.APL_DEVICES = [
         main.appendChild(el("div", "ah-hero__lab", L("الصلاة القادمة", "Next prayer")));
         /* item 2: the name and its adhan time sit on one small line; the counter is the only big number */
         var line = el("div", "ah-hero__line");
-        refs.adhan = el("span", "ah-hero__adhan",
-            m.next && m.next.time
-                ? L("أذان ", "Adhan ") + (m.next.name || "") + " " + hhmm(m.next.time)
-                : "--:--");
+        /* v1.41: «5:27 ص» as one string put the «ص» under the digits in RTL. The number is isolated in its own
+           span and the period follows it, the same way the top bar's clock is built. */
+        refs.adhan = el("span", "ah-hero__adhan", L("أذان ", "Adhan ") + (m.next && m.next.name ? m.next.name : ""));
+        if (m.next && m.next.time) {
+            var hm = hhmm(m.next.time).split(/\s+/), num = hm.shift(), per = hm.join(" ");
+            var nspan = el("span", "ah-hero__time", num); nspan.setAttribute("dir", "ltr");
+            refs.adhan.appendChild(document.createTextNode(" "));
+            refs.adhan.appendChild(nspan);
+            if (per) { refs.adhan.appendChild(document.createTextNode(" ")); refs.adhan.appendChild(el("span", "ah-hero__per", per)); }
+        } else { refs.adhan.appendChild(document.createTextNode("--:--")); }
         line.appendChild(refs.adhan);
         main.appendChild(line);
         refs.count = APL.countBlocks(m.next ? m.left : 0, "ah-hero__count");
