@@ -1472,6 +1472,7 @@ window.APL_LANG_FR = {
  "second": "seconde",
  "Pick a section": "Choisissez une section",
  "OK: tafsir · the left and right buttons turn the pages · Back": "OK : tafsir · les boutons gauche et droite tournent les pages · Retour",
+ "The left and right buttons turn the pages · Back": "Les boutons gauche et droite tournent les pages · Retour",
  "OK: open the section · Back": "OK : ouvrir la section · Retour",
  "Sun": "dim.",
  "Mon": "lun.",

@@ -765,7 +765,10 @@
         var progress = el("div", "mq__progress"), fill = el("i", ""); fill.style.width = (page/604*100).toFixed(2) + "%"; progress.appendChild(fill); main.appendChild(progress);
         var stat = el("div", "mq__reading-stat");
         /* v8.9.122: the page line moved into the surah header. In the footer it was the smallest text in the app (14px). */
-        stat.appendChild(el("span", "mq__stat-hint", Q("موافق: تفسير السعدي · اليمين واليسار يقلّبان الصفحات · رجوع", "OK: tafsir · the left and right buttons turn the pages · Back")));
+        /* AR_TAFSIR: without the Arabic tafsir the hint must not promise it on OK */
+        stat.appendChild(el("span", "mq__stat-hint", AR_TAFSIR
+            ? Q("موافق: تفسير السعدي · اليمين واليسار يقلّبان الصفحات · رجوع", "OK: tafsir · the left and right buttons turn the pages · Back")
+            : Q("اليمين واليسار يقلّبان الصفحات · رجوع", "The left and right buttons turn the pages · Back")));
         main.appendChild(stat);
         applyLook();      /* needs the text and the final size of the area: auto-fit happens here */
         var token = generation, currentBody = readBody;
