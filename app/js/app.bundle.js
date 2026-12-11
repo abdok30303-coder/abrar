@@ -7647,7 +7647,9 @@ APL.countBlocks = function (ms, cls) {
 
     /* Opens Samsung's Settings menu, for the settings the launcher does not handle itself. */
     /* ---------- remote keys ----------
-       Abrar must register the keys it wants the remote to deliver: an unregistered key never reaches the app. */
+       Abrar must register the keys it wants the remote to deliver: an unregistered key never reaches the app.
+       "Exit" is in the list because Samsung requires the app to answer the EXIT key (code 10182, handled in
+       navigation.js: it closes the app and the screen goes back to the broadcasting channel). */
     /* Abrar does not read the screen's other apps and does not touch them. */
     function runningApps() { return Promise.reject(new Error(APL.t("Unavailable"))); }
 
@@ -17821,6 +17823,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40,
         ENTER: 13,
         RETURN: 10009,          // Back key on the Samsung remote
+        EXIT: 10182,            // Samsung's EXIT key: close the app, back to the broadcasting channel
         MEDIA_PLAY: 415,
         MEDIA_PLAY_PAUSE: 10252,
         RED: 403, GREEN: 404, YELLOW: 405, BLUE: 406,
@@ -18212,7 +18215,29 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         }
     }
 
+    /* ---------- Samsung's EXIT key ----------
+       The remote's EXIT key arrives as code 10182, and Samsung's rule for it is: close the app and put
+       the screen back on the broadcasting channel. It is handled here, in the one key path every screen
+       goes through, before the repeat filter and before any screen's own keys, so it works on every
+       screen and even while a field is being typed in. tvinputdevice delivers the key only because
+       system.js registers "Exit" with the other remote keys (registerKeys). */
+    function exitApp() {
+        var how = "";
+        try {
+            var app = global.tizen && global.tizen.application ? global.tizen.application.getCurrentApplication() : null;
+            if (app && typeof app.exit === "function") { app.exit(); how = "exit"; }
+        } catch (e) { how = ""; }
+        if (!how) { try { global.close(); how = "close"; } catch (e2) {} }
+        return how;
+    }
+
     global.addEventListener("keydown", function (e) {
+        /* The EXIT key leaves the app from any screen, before anything else can take the key. */
+        if (e.keyCode === KEY.EXIT) {
+            e.preventDefault();
+            exitApp();
+            return;
+        }
         // Typing in a field (a profile's name): the keys go to the field
         var ae = document.activeElement;
         if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return;
@@ -18278,6 +18303,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     global.APL.pushNav = pushNav;
     global.APL.popNav = popNav;
     global.APL.topNav = top;
+    global.APL.exitApp = exitApp;
     global.APL.keyAccel = keyAccel;
     global.APL.addHotkey = function (fn) { hotkeys.push(fn); };
 

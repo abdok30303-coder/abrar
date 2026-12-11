@@ -502,7 +502,9 @@
 
     /* Opens Samsung's Settings menu, for the settings the launcher does not handle itself. */
     /* ---------- remote keys ----------
-       Abrar must register the keys it wants the remote to deliver: an unregistered key never reaches the app. */
+       Abrar must register the keys it wants the remote to deliver: an unregistered key never reaches the app.
+       "Exit" is in the list because Samsung requires the app to answer the EXIT key (code 10182, handled in
+       navigation.js: it closes the app and the screen goes back to the broadcasting channel). */
     /* Abrar does not read the screen's other apps and does not touch them. */
     function runningApps() { return Promise.reject(new Error(APL.t("Unavailable"))); }
 
