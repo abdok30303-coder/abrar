@@ -577,7 +577,14 @@
         root.classList.add("is-open");
         /* two frames after the class goes on is the first frame the user can actually see */
         if (global.APL_MARK && global.requestAnimationFrame) {
-            global.requestAnimationFrame(function () { global.requestAnimationFrame(function () { global.APL_MARK("home:painted"); }); });
+            global.requestAnimationFrame(function () {
+                global.requestAnimationFrame(function () {
+                    global.APL_MARK("home:painted");
+                    /* v0.2.1 (AI round 5): the shelf the boot held back is drawn now that the Home Screen
+                       is on screen. It is a fallback and a settings surface, not the first thing shown. */
+                    if (global.APL_DRAW_SHELF) { var draw = global.APL_DRAW_SHELF; global.APL_DRAW_SHELF = null; global.setTimeout(draw, 0); }
+                });
+            });
         }
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);

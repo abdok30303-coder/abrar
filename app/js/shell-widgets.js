@@ -1314,12 +1314,26 @@
         var realList = APL.loadApps();
         (fromCache ? Promise.resolve(cachedList) : realList).then(function (list) {
             if (global.APL_MARK) global.APL_MARK("shell:apps");
-            buildList(list);
-            setTimeout(preloadDock, 400);
-            // Then a background search for missing artwork (new apps included)
-            showCcHint();
-            render();
-            if (global.APL_MARK) global.APL_MARK("shell:render");
+            /* v0.2.1 (AI round 5, Gemini): the shelf is not on the critical path. Measured, the boot spent
+               100-170 ms building a launcher grid, dock and artwork that the Home Screen covers the moment
+               it opens - the user never sees it. It is still built, just after the Home Screen's first
+               frame, and it stays the fallback: with no Home Screen to hand it to, it is built here as
+               before. The list the shelf is drawn from is kept in shelfList so a fresh enumeration that
+               arrives before the draw is the one it uses. */
+            var shelfList = list, shelfDrawn = false;
+            var drawShelf = function () {
+                if (shelfDrawn) return;
+                shelfDrawn = true;
+                buildList(shelfList);
+                setTimeout(preloadDock, 400);
+                // Then a background search for missing artwork (new apps included)
+                showCcHint();
+                render();
+                if (global.APL_MARK) global.APL_MARK("shell:shelf");
+            };
+            global.APL_SHELF_DRAWN = function () { return shelfDrawn; };
+            if (APL.abrarHome) global.APL_DRAW_SHELF = drawShelf;   // the Home Screen calls it after its first frame
+            else drawShelf();                                       // nothing else to show: the shelf is the screen
             global.APL_BOOT_OK = true;          // the version (installed or updated) starts fine
             try { global.APL_READY_MS = Math.round(global.performance.now()); } catch (e) {}   // v1.2.101: for the Error Report
             /* v8.7.16: the last 5 start-up times (load = the code is in, ready = the Home Screen is up), shown in Settings > Performance */
@@ -1348,10 +1362,15 @@
                 if (!fresh || !fresh.length) {
                     /* keep the cached Home Screen */
                 } else if (ids(fresh) !== ids(cachedList)) {
-                    var focused = apps[nav.index] && apps[nav.index].id;
-                    buildList(fresh);
-                    render();
-                    for (var i = 0; i < apps.length; i++) if (apps[i].id === focused) { nav.focus(i); break; }
+                    /* v0.2.1: the list is kept up to date either way; the DOM is only touched when the
+                       shelf has actually been drawn, so a fresh read cannot pull the build forward. */
+                    shelfList = fresh;
+                    if (shelfDrawn) {
+                        var focused = apps[nav.index] && apps[nav.index].id;
+                        buildList(fresh);
+                        render();
+                        for (var i = 0; i < apps.length; i++) if (apps[i].id === focused) { nav.focus(i); break; }
+                    }
                 }
             } catch (eFresh) {}
             if (requestedAction()) runAction(requestedAction());
