@@ -105,3 +105,43 @@ html body .ah-top__date--parts { display: inline-flex !important; gap: 9px !impo
 
 /* a card name is two lines at most: «أذكار دخول البيت والخروج منه» took three and pushed its count off */
 html body .adh-card__n { display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; overflow: hidden !important; }
+
+/* ---- v1.41: ONE focus language ---------------------------------------------------------------
+   Measured on the built screens: the home hero carried the gold ring (outline 4px #F5C842 +
+   3px gap), while the prayer page's next-prayer card and the adhkar cards carried a white 3px
+   outline and a lighter fill instead. Two languages for the same job: on a TV the remote's
+   position is the only thing telling a viewer what OK will do, so it gets one mark, the design
+   system's own: gold 4px, 3px gap of background. */
+html body .is-focused,
+html body .ab-screen .is-focused,
+html body .aplpage .is-focused,
+html body .ab-card.is-focused,
+html body .adh-card.is-focused,
+html body .pp2-next.is-focused,
+html body .pp2-row.is-focused,
+html body .pp2-daybtn.is-focused,
+html body .pp2-link.is-focused,
+html body .pp2-btn.is-focused,
+html body .ah-times__cell.is-focused {
+    outline: 4px solid #F5C842 !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #F5C842 !important;
+}
+
+/* ... except the reading paper, which is a surface and not an action (kept after the ring rule) */
+html body .mq .mq__paper,
+html body .mq .mq__paper.is-focused,
+html body .mq__paper.mq__focus.is-focused,
+html body .mq__paper:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* ---- v1.41: the palette renders as designed ------------------------------------------------
+   The launcher dims the whole screen after Isha and before Fajr: body.night-dim::after paints a
+   fixed scrim over everything (custom.css). Measured on a capture at 05:09, the design's gold
+   #F5C842 came out #D9B641 and every other colour was off by the same veil - the app was being
+   shown through a filter that was never part of its design. Abrar's own palette already has its
+   night treatment; a second, undeclared veil on top of it only makes the whole screen duller at
+   three metres. Off. */
+body.night-dim::after { display: none !important; }
