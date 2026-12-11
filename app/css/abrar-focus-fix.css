@@ -35,7 +35,10 @@
 .mq__paper.is-focused,
 .mq__paper.mq__focus.is-focused,
 .mq__paper:focus {
-    outline: none !important;
+    /* v1.43 (D11): the paper carries the same ring as every other target. The v1.41 note said a
+       surface, not an action - the review says the ring is the app's one focus mark, so it is here. */
+    outline: 4px solid #F5C842 !important;
+    outline-offset: 3px !important;
     box-shadow: none !important;
     border-color: rgba(255, 255, 255, .22) !important;
 }
@@ -75,7 +78,10 @@ html body .mq .mq__paper,
 html body .mq__paper.is-focused,
 html body .mq__paper.mq__focus.is-focused,
 html body .mq__paper:focus {
-    outline: none !important;
+    /* v1.43 (D11): the paper carries the same ring as every other target. The v1.41 note said a
+       surface, not an action - the review says the ring is the app's one focus mark, so it is here. */
+    outline: 4px solid #F5C842 !important;
+    outline-offset: 3px !important;
     box-shadow: none !important;
     border-color: rgba(255, 255, 255, .22) !important;
 }
@@ -135,7 +141,10 @@ html body .mq .mq__paper,
 html body .mq .mq__paper.is-focused,
 html body .mq__paper.mq__focus.is-focused,
 html body .mq__paper:focus {
-    outline: none !important;
+    /* v1.43 (D11): the paper carries the same ring as every other target. The v1.41 note said a
+       surface, not an action - the review says the ring is the app's one focus mark, so it is here. */
+    outline: 4px solid #F5C842 !important;
+    outline-offset: 3px !important;
     box-shadow: none !important;
 }
 
