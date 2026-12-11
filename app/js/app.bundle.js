@@ -20320,10 +20320,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var nowMs0 = new Date().getTime();
         /* v1.41: «الآن» belongs to ONE row — the last prayer that has come in. Before this every prayer
            already past carried «الآن» at once (18:15 showed it on Fajr, Dhuhr, Asr and Maghrib together). */
+        /* v1.44 (D43): «الآن» marks the prayer whose own window is open, and a prayer's window ends where
+           the next time on this list begins. The old rule skipped sunrise, so between sunrise and Dhuhr
+           the last prayer that had come in was Fajr and Fajr carried «Now» - three hours after its time
+           had ended. Sunrise is now part of the count and can never carry the chip itself: between
+           sunrise and Dhuhr no row is «Now», and Fajr reads «Past». */
         var nowIdx = -1;
         if (!ppDayOff) {
             list.forEach(function (t, k) {
-                if (t.key !== "sunrise" && t.at && t.at.getTime() <= nowMs0) nowIdx = k;
+                if (t.at && t.at.getTime() <= nowMs0) nowIdx = k;
             });
         }
         list.forEach(function (t, rowIdx) {
@@ -20335,7 +20340,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             row.appendChild(el("div", "pp2-row__time ab-num", pp2Hhmm(t.time)));
             var nowMs = new Date().getTime();
             var isPast = !!ppDayOff || (!!(t.at && t.at.getTime() < nowMs) && !isNext);
-            var isNow = !ppDayOff && rowIdx === nowIdx;
+            var isNow = !ppDayOff && rowIdx === nowIdx && t.key !== "sunrise";
             if (isNow) row.classList.add("is-now");                       /* v8.9.122: the prayer that is on now gets its own surface + a white badge */
             var chip = null;
             if (isNext && nx) {
@@ -20416,7 +20421,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (APL.toast) APL.toast(on ? L("تم تشغيل تنبيه الأذان", "Adhan alert on") : L("تم إيقاف تنبيه الأذان", "Adhan alert off"), true);
             render();
         }));
-        btns.appendChild(pp2Btn(L("تنبيه الإقامة", "Iqama alert") + " \u00b7 " + (pp2IqamaSet() ? L("\u2713 \u0645\u0636\u0628\u0648\u0637", "\u2713 set") : L("\u0645\u0642\u0641\u0648\u0644", "Locked")), false, function () { mainReturn = focusIndex; openAdjust(); }));
+        btns.appendChild(pp2Btn(L("تنبيه الإقامة", "Iqama alert") + " \u00b7 " + (pp2IqamaSet() ? L("\u2713 \u0645\u0636\u0628\u0648\u0637", "\u2713 set") : L("\u0645\u0642\u0641\u0648\u0644", "Off")), false, function () { mainReturn = focusIndex; openAdjust(); }));
         right.appendChild(btns);
         var nl = nightText();
         if (nl) right.appendChild(el("div", "pp2-note" + (nl.on ? " is-on" : ""), nl.text));
