@@ -80,32 +80,55 @@
         } catch (e) {}
     }
 
+    /* only the interface: <head> holds the window title and the meta the store reads, and neither is text
+       the user sees; a probe that reports through the title must not have its numbers rewritten either */
+    function inBody(node) {
+        var b = document.body;
+        if (!b || !node) return false;
+        if (node === b) return true;
+        try { return b.contains(node); } catch (e) { return false; }
+    }
     var queued = false, roots = [];
     function schedule(node) {
-        if (!node || !arabic()) return;
+        if (!node || !arabic() || !inBody(node)) return;
         roots.push(node);
         if (queued) return;
         queued = true;
-        (window.requestAnimationFrame || setTimeout)(function () {
+        /* one frame, but never longer than that: a frame that does not come (a hidden tab, a busy render)
+           must not leave the new text in Latin digits */
+        var done = false;
+        function flush() {
+            if (done) return;
+            done = true;
             queued = false;
             var list = roots; roots = [];
             for (var i = 0; i < list.length; i++) walk(list[i]);
-        }, 16);
+        }
+        try { window.requestAnimationFrame(flush); } catch (e) {}
+        setTimeout(flush, 120);
     }
+    /* v1.42 (D14/D30 root): the observer was watching <body>. The app builds its screens after start-up
+       and a body that is replaced (or a screen that is re-parented) leaves that observer watching a node
+       nobody writes to any more, so every number drawn after boot stayed in Latin digits while a manual
+       walk converted it at once. <html> is never replaced: the observer watches that. */
     function observe() {
-        if (!window.MutationObserver || !document.body) return;
-        new MutationObserver(function (muts) {
-            for (var i = 0; i < muts.length; i++) {
-                var m = muts[i];
-                if (m.type === "characterData") { if (m.target && m.target.parentNode) schedule(m.target.parentNode); }
-                else if (m.addedNodes) { for (var k = 0; k < m.addedNodes.length; k++) schedule(m.addedNodes[k]); }
-            }
-        }).observe(document.body, { childList: true, characterData: true, subtree: true });
+        if (!window.MutationObserver || !document.documentElement) return;
+        try {
+            new MutationObserver(function (muts) {
+                for (var i = 0; i < muts.length; i++) {
+                    var m = muts[i];
+                    if (m.type === "characterData") { if (m.target && m.target.parentNode) schedule(m.target.parentNode); }
+                    else if (m.addedNodes) { for (var k = 0; k < m.addedNodes.length; k++) schedule(m.addedNodes[k]); }
+                }
+            }).observe(document.documentElement, { childList: true, characterData: true, subtree: true });
+        } catch (e) {}
     }
     function start() {
         measure();
         walk(document.body);
         observe();
+        /* one settle pass after the first screens are built, in case they were built before start() */
+        setTimeout(function () { try { walk(document.body); } catch (e) {} }, 1500);
         try { APL.sys && APL.sys.onPref && APL.sys.onPref("digitStyle", function () { measure(); walk(document.body); }); } catch (e) {}
         try { APL.sys && APL.sys.onPref && APL.sys.onPref("lang", function () { measure(); walk(document.body); }); } catch (e) {}
     }
