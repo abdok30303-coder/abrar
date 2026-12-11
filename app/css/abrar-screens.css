@@ -101,12 +101,12 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ab-count__d, .ab-count__u { flex: 0 0 auto; }
 .ab-count__d { font-size: 120px; font-weight: 700; line-height: 1; color: #FFFFFF; font-variant-numeric: tabular-nums; letter-spacing: -2px; }
 .ab-count__u { font-size: 32px; font-weight: 600; line-height: 1; color: #C7CDD8; white-space: nowrap; }
-.ab-count__dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .28); align-self: center; flex: 0 0 8px; }
+.ab-count__sep { width: 2px; height: 64px; border-radius: 1px; background: rgba(255, 255, 255, .16); align-self: center; flex: 0 0 2px; }
 .ab-count--sm { gap: 24px; }
 .ab-count--sm .ab-count__b { gap: 6px; }
 .ab-count--sm .ab-count__d { font-size: 96px; letter-spacing: -1px; }
 .ab-count--sm .ab-count__u { font-size: 28px; }
-.ab-count--sm .ab-count__dot { width: 6px; height: 6px; flex: 0 0 6px; }
+.ab-count--sm .ab-count__sep { height: 44px; }
 .ah-hero__side { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; }
 
 

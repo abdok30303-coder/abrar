@@ -166,12 +166,17 @@
 .aplpage__hint { font-size: 28px !important; font-weight: 500 !important; color: #C7CDD8 !important; }
 /* v1.40: the adhkar page buys its vertical space back from the page chrome, not from the text */
 .aplpage.pw-adhkar .aplpage__title { display: block !important; }
+.aplpage.pw-adhkar .aplpage__titlewrap { flex-direction: row !important; align-items: baseline !important; gap: 16px !important; }
+.aplpage.pw-adhkar .aplpage__sub { font-size: 30px !important; }
 .aplpage.pw-adhkar .aplpage__head { margin-bottom: 6px !important; }
-.aplpage.pw-adhkar .aplpage__body { margin-top: 6px !important; padding-bottom: 0 !important; }
-.aplpage.pw-adhkar .aplpage__hint { margin-top: 10px !important; }
+.aplpage.pw-adhkar .aplpage__body { margin-top: 6px !important; padding-bottom: 0 !important; min-height: 0 !important; }
+/* the hint is pinned above the nav bar instead of riding the flex flow: whatever the body's content does,
+   the line a viewer needs to know how to use the remote can never end up behind the bar */
+.aplpage.pw-adhkar .aplpage__hint { position: fixed !important; left: 90px !important; right: 90px !important;
+    bottom: 178px !important; margin: 0 !important; }
 /* the page ends 11px above the nav bar (924) instead of keeping the launcher's deeper bottom margin:
    the adhkar page needs that height for 27 sections, and the hint still clears the bar. */
-.aplpage.has-abrar-bars.pw-adhkar { padding-bottom: 96px !important; }
+.aplpage.has-abrar-bars.pw-adhkar { padding-bottom: 126px !important; }
 
 /* ---------- the two bars around a launcher page (§16.8) ---------- */
 .ab-bar { position: fixed !important; z-index: 71; }

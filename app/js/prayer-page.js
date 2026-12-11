@@ -370,21 +370,16 @@
         });
         return wrap;
     }
-    /* v1.40 §16.52: two zones, not one flat grid of 27 equal tiles. «كل يوم» keeps the five daily
-       sections as large cards with their pictogram; «لمناسبة» is the rest as a compact list, four to a
-       row, so the whole screen is read at three metres with no scrollbar and nothing under the bottom bar. */
-    function adhSec(title, note) {
-        var s = el("div", "adh-sec");
-        var t = el("div", "adh-sec__t"); t.textContent = title; s.appendChild(t);
-        if (note) { var n = el("div", "adh-sec__n"); n.textContent = note; s.appendChild(n); }
-        return s;
-    }
-    function adhkarRow(grid, tab, name, n) {
+    /* v1.41: one grid, four to a row, every section a card with its pictogram - the five daily ones first,
+       then the twenty-two for an occasion. 27 sections on one screen, read at three metres, no scrollbar. */
+    function adhkarCard(grid, tab, name, icon, n) {
         var pr = adhkarTabProgress(tab), total = pr.total || n;
         var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total)
             : (APL.countText ? APL.countText(total, "ذكر", "adhkar") : dg(total));
-        var t = el("div", "adh-row" + (total && pr.done >= total ? " is-done" : ""),
-            '<div class="adh-row__name">' + name + '</div><div class="adh-row__n">' + label + '</div>');
+        var t = el("div", "adh-card" + (total && pr.done >= total ? " is-done" : ""),
+            '<div class="adh-card__ico">' + APL.icon(icon, 34, 1.6) + '</div>' +
+            '<div class="adh-card__w"><div class="adh-card__n">' + name + '</div>' +
+            '<div class="adh-card__c">' + label + '</div></div>');
         var run = function () { openSibhaFor(tab); };
         t.addEventListener("click", run);
         tiles.push({ el: t, run: run });
@@ -396,35 +391,26 @@
         var ar = APL.lang === "ar";
         var QI = { morning: "sunrise", evening: "moon", afterprayer: "prayerRug", sleep: "zzz", dua: "mushaf" };
         /* c0 «أذكار الاستيقاظ» and c10 «أذكار النوم» are folded into the quick «أذكار النوم والاستيقاظ»
-           list (35): all 24 sleep texts and all 3 waking texts live there, so the tiles would repeat them. */
+           list (35): all 24 sleep texts and all 3 waking texts live there, so the cards would repeat them. */
         var lib = [];
         (APL.adhkarLib || []).forEach(function (c, k) { if (k !== 0 && k !== 10) lib.push(k); });
         titleEl.textContent = ar ? ("الأذكار · " + dg(ADH_TABS.length + lib.length) + " قسمًا")
             : ("Adhkar · " + dg(ADH_TABS.length + lib.length) + " " + TX("sections"));
-        subEl.textContent = "";
+        subEl.textContent = ar ? "اختار القسم" : TX("Pick a section");
         var zone = el("div", "adh-zone");
         zone.appendChild(buildAdhkarWeek());
-        var daily = el("div", "adh-daily");
+        var grid = el("div", "adh-grid");
         ADH_TABS.forEach(function (tb) {
-            adhkarCatTile(daily, tb, adhkarTabName(tb, ar), QI[tb] || "book", ((APL.adhkar && APL.adhkar[tb]) || []).length);
+            adhkarCard(grid, tb, adhkarTabName(tb, ar), QI[tb] || "book", ((APL.adhkar && APL.adhkar[tb]) || []).length);
         });
-        var libTotal = 0, grid = el("div", "adh-grid");
         lib.forEach(function (k) {
-            var list = (APL.adhkar && APL.adhkar["c" + k]) || [];
-            libTotal += list.length;
-            adhkarRow(grid, "c" + k, LT(APL.adhkarLib[k], 0, 1), list.length);
+            adhkarCard(grid, "c" + k, LT(APL.adhkarLib[k], 0, 1), ADHH_CAT_ICONS[k] || "book",
+                ((APL.adhkar && APL.adhkar["c" + k]) || []).length);
         });
-        zone.appendChild(adhSec(ar ? "كل يوم" : TX("Every day"), ""));
-        zone.appendChild(daily);
-        zone.appendChild(adhSec(ar ? "لمناسبة" : TX("For an occasion"),
-            (APL.countText ? APL.countText(lib.length, "قسمًا", "sections") : dg(lib.length)) + " · " +
-            (APL.countText ? APL.countText(libTotal, "ذكر", "adhkar") : dg(libTotal))));
         zone.appendChild(grid);
         bodyEl.appendChild(zone);
-        fitAdhkarTiles();
-        /* the bundled UI font can land after the first layout; measure again once it is in */
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
-        hintEl.textContent = ar ? "موافق: فتح القسم · رجوع" : TX("OK: open the section · Back");
+        hintEl.textContent = ar ? "OK يفتح القسم · رجوع" : TX("OK opens the section · Back");
     }
     function openSibhaFor(tab) {
         var go = function () { if (APL.tasbih) APL.tasbih.open(null, { tab: tab }); };

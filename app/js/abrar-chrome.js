@@ -24,7 +24,7 @@
     function L(ar, en) { return APL.lang === "ar" ? ar : en; }
     function pad(n) { return (n < 10 ? "0" : "") + n; }
     function parts() {
-        var cc = APL.cityClock, out = { clock: "", date: "", hijri: "", city: "" };
+        var cc = APL.cityClock, out = { clock: "", date: "", hijri: "", city: "", dow: "" };
         try { out.city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
         try { if (cc && cc.now) { var n = cc.now(); out.clock = n.time || n.t || ""; out.date = n.date || n.d || ""; } } catch (e) {}
         /* the bar never asks a screen for its fields: if the clock module gives no date, the bar makes one */
@@ -46,6 +46,15 @@
             out.clock = String(h12) + ":" + pad(m) + (h < 12 ? L(" ص", " AM") : L(" م", " PM"));
         }
         try { out.hijri = (APL.prayer && APL.prayer.hijri && APL.prayer.hijri()) || ""; } catch (e) {}
+        /* v1.41: the day by name in the city's own week - «الجمعة» - not a number to decode at three metres */
+        try {
+            var dow = null, cn = cc && cc.now ? cc.now() : null;
+            if (cn && typeof cn.dow === "number") dow = cn.dow;
+            if (dow === null) dow = new Date().getDay();
+            var DOW_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+            var DOW_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+            out.dow = L(DOW_AR[dow], DOW_EN[dow]);
+        } catch (e) { out.dow = ""; }
         return out;
     }
 
@@ -65,9 +74,12 @@
         var mid = el("div", "ah-top__center");
         var p = parts();
         if (p.city) mid.appendChild(el("span", "ah-top__city", p.city));
-        if (p.city && p.date) mid.appendChild(el("span", "ah-top__dot", "·"));
+        if (p.city && p.dow) mid.appendChild(el("span", "ah-top__dot", "·"));
+        if (p.dow) mid.appendChild(el("span", "ah-top__date", p.dow));
+        if (p.dow && p.date) mid.appendChild(el("span", "ah-top__dot", "·"));
         if (p.date) mid.appendChild(el("span", "ah-top__date", p.date));
         if (p.date) mid.appendChild(el("span", "ah-top__dot", "·"));
+        if (p.hijri) { mid.appendChild(el("span", "ah-top__date", p.hijri)); mid.appendChild(el("span", "ah-top__dot", "·")); }
         /* The clock is number then period, and in RTL that pair flips on its own: the weak number is laid
            LTR and the Arabic «م» jumps to its right, so the bar read «م 12:14». Two spans in an RTL flex box
            put the digits on the right and the period on their left, the way it reads, on every TV. */
@@ -76,7 +88,6 @@
         clk.appendChild(el("span", "ah-top__clocknum", cp.num));
         if (cp.period) clk.appendChild(el("span", "ah-top__clockperiod", cp.period));
         mid.appendChild(clk);
-        if (p.hijri) { mid.appendChild(el("span", "ah-top__dot", "·")); mid.appendChild(el("span", "ah-top__date", p.hijri)); }
         bar.appendChild(mid);
 
         var left = el("div", "ah-top__side");

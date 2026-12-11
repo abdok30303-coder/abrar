@@ -2830,7 +2830,6 @@ window.APL_LANG_AR_EXTRA = {
    ============================================================ */
 window.APL_LANG_FR = {
  "Every day": "Chaque jour",
- "For an occasion": "Selon l'occasion",
  "sections": "sections",
  "Surah list": "Liste des sourates",
  "Reading options": "Options de lecture",
@@ -4271,6 +4270,9 @@ window.APL_LANG_FR = {
  "hour": "heure",
  "minute": "minute",
  "second": "seconde",
+ "Pick a section": "Choisissez une section",
+ "OK tafsir · the left and right buttons turn the pages · Back": "OK tafsir · les boutons gauche et droite tournent les pages · Retour",
+ "OK opens the section · Back": "OK ouvre la section · Retour",
  "Sun": "dim.",
  "Mon": "lun.",
  "Tue": "mar.",
@@ -5641,7 +5643,6 @@ window.APL_LANG_FR = {
  "Page text; up and down to move between verses, OK for the tafsir, hold OK to start or stop the recitation, left for the next page, right for the menu": "Texte de la page ; haut et bas pour passer d'un verset à l'autre, OK pour le tafsir, maintenir OK pour lancer ou arrêter la récitation, gauche pour la page suivante, droite pour le menu",
  "Juz ": "Juz ",
  " verses": " versets",
- "OK tafsir · ◄ ► pages · Back": "OK tafsir · ◄ ► pages · Retour",
  "Bookmark added: ": "Signet ajouté : ",
  "Bookmark removed: ": "Signet supprimé : ",
  " bookmarked verses": " versets en signet",
@@ -6396,7 +6397,6 @@ window.APL_LANG_FR = {
  "Playing · LIVE": "Lecture · EN DIRECT",
  "Playing continuously in background across apps & inputs": "Lecture continue en arrière-plan entre les applications et les entrées",
  "Cairo Quran Radio — Continuous background playback": "Radio du Coran du Caire — Lecture continue en arrière-plan",
- "OK: open the section · Back": "OK: ouvrir la section · Retour",
  "All adhkar completed": "Tous les adhkâr sont terminés",
  "Round ": "Tour ",
  "Remaining ": "Restant ",
@@ -7042,7 +7042,7 @@ APL.countBlocks = function (ms, cls) {
     box.setAttribute("dir", APL.lang === "ar" ? "rtl" : "ltr");
     box._d = [];
     for (i = 0; i < 3; i++) {
-        if (i) { dot = document.createElement("i"); dot.className = "ab-count__dot"; box.appendChild(dot); }
+        if (i) { dot = document.createElement("i"); dot.className = "ab-count__sep"; box.appendChild(dot); }
         b = document.createElement("div"); b.className = "ab-count__b";
         d = document.createElement("b"); d.className = "ab-count__d"; d.textContent = (p[i] < 10 ? "0" : "") + p[i];
         u = document.createElement("span"); u.className = "ab-count__u"; u.textContent = units[i];
@@ -21548,21 +21548,16 @@ window.APL_KEYS = {
         });
         return wrap;
     }
-    /* v1.40 §16.52: two zones, not one flat grid of 27 equal tiles. «كل يوم» keeps the five daily
-       sections as large cards with their pictogram; «لمناسبة» is the rest as a compact list, four to a
-       row, so the whole screen is read at three metres with no scrollbar and nothing under the bottom bar. */
-    function adhSec(title, note) {
-        var s = el("div", "adh-sec");
-        var t = el("div", "adh-sec__t"); t.textContent = title; s.appendChild(t);
-        if (note) { var n = el("div", "adh-sec__n"); n.textContent = note; s.appendChild(n); }
-        return s;
-    }
-    function adhkarRow(grid, tab, name, n) {
+    /* v1.41: one grid, four to a row, every section a card with its pictogram - the five daily ones first,
+       then the twenty-two for an occasion. 27 sections on one screen, read at three metres, no scrollbar. */
+    function adhkarCard(grid, tab, name, icon, n) {
         var pr = adhkarTabProgress(tab), total = pr.total || n;
         var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total)
             : (APL.countText ? APL.countText(total, "ذكر", "adhkar") : dg(total));
-        var t = el("div", "adh-row" + (total && pr.done >= total ? " is-done" : ""),
-            '<div class="adh-row__name">' + name + '</div><div class="adh-row__n">' + label + '</div>');
+        var t = el("div", "adh-card" + (total && pr.done >= total ? " is-done" : ""),
+            '<div class="adh-card__ico">' + APL.icon(icon, 34, 1.6) + '</div>' +
+            '<div class="adh-card__w"><div class="adh-card__n">' + name + '</div>' +
+            '<div class="adh-card__c">' + label + '</div></div>');
         var run = function () { openSibhaFor(tab); };
         t.addEventListener("click", run);
         tiles.push({ el: t, run: run });
@@ -21574,35 +21569,26 @@ window.APL_KEYS = {
         var ar = APL.lang === "ar";
         var QI = { morning: "sunrise", evening: "moon", afterprayer: "prayerRug", sleep: "zzz", dua: "mushaf" };
         /* c0 «أذكار الاستيقاظ» and c10 «أذكار النوم» are folded into the quick «أذكار النوم والاستيقاظ»
-           list (35): all 24 sleep texts and all 3 waking texts live there, so the tiles would repeat them. */
+           list (35): all 24 sleep texts and all 3 waking texts live there, so the cards would repeat them. */
         var lib = [];
         (APL.adhkarLib || []).forEach(function (c, k) { if (k !== 0 && k !== 10) lib.push(k); });
         titleEl.textContent = ar ? ("الأذكار · " + dg(ADH_TABS.length + lib.length) + " قسمًا")
             : ("Adhkar · " + dg(ADH_TABS.length + lib.length) + " " + TX("sections"));
-        subEl.textContent = "";
+        subEl.textContent = ar ? "اختار القسم" : TX("Pick a section");
         var zone = el("div", "adh-zone");
         zone.appendChild(buildAdhkarWeek());
-        var daily = el("div", "adh-daily");
+        var grid = el("div", "adh-grid");
         ADH_TABS.forEach(function (tb) {
-            adhkarCatTile(daily, tb, adhkarTabName(tb, ar), QI[tb] || "book", ((APL.adhkar && APL.adhkar[tb]) || []).length);
+            adhkarCard(grid, tb, adhkarTabName(tb, ar), QI[tb] || "book", ((APL.adhkar && APL.adhkar[tb]) || []).length);
         });
-        var libTotal = 0, grid = el("div", "adh-grid");
         lib.forEach(function (k) {
-            var list = (APL.adhkar && APL.adhkar["c" + k]) || [];
-            libTotal += list.length;
-            adhkarRow(grid, "c" + k, LT(APL.adhkarLib[k], 0, 1), list.length);
+            adhkarCard(grid, "c" + k, LT(APL.adhkarLib[k], 0, 1), ADHH_CAT_ICONS[k] || "book",
+                ((APL.adhkar && APL.adhkar["c" + k]) || []).length);
         });
-        zone.appendChild(adhSec(ar ? "كل يوم" : TX("Every day"), ""));
-        zone.appendChild(daily);
-        zone.appendChild(adhSec(ar ? "لمناسبة" : TX("For an occasion"),
-            (APL.countText ? APL.countText(lib.length, "قسمًا", "sections") : dg(lib.length)) + " · " +
-            (APL.countText ? APL.countText(libTotal, "ذكر", "adhkar") : dg(libTotal))));
         zone.appendChild(grid);
         bodyEl.appendChild(zone);
-        fitAdhkarTiles();
-        /* the bundled UI font can land after the first layout; measure again once it is in */
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
-        hintEl.textContent = ar ? "موافق: فتح القسم · رجوع" : TX("OK: open the section · Back");
+        hintEl.textContent = ar ? "OK يفتح القسم · رجوع" : TX("OK opens the section · Back");
     }
     function openSibhaFor(tab) {
         var go = function () { if (APL.tasbih) APL.tasbih.open(null, { tab: tab }); };
@@ -36011,7 +35997,7 @@ window.APL_DEVICES = [
         var progress = el("div", "mq__progress"), fill = el("i", ""); fill.style.width = (page/604*100).toFixed(2) + "%"; progress.appendChild(fill); main.appendChild(progress);
         var stat = el("div", "mq__reading-stat");
         /* v8.9.122: the page line moved into the surah header. In the footer it was the smallest text in the app (14px). */
-        stat.appendChild(el("span", "mq__stat-hint", Q("OK تفسير السعدي · ◄ ► الصفحات · رجوع", "OK tafsir · ◄ ► pages · Back")));
+        stat.appendChild(el("span", "mq__stat-hint", Q("OK تفسير السعدي · أزرار اليمين واليسار تقلّب الصفحات · رجوع", "OK tafsir · the left and right buttons turn the pages · Back")));
         main.appendChild(stat);
         applyLook();      /* needs the text and the final size of the area: auto-fit happens here */
         var token = generation, currentBody = readBody;
@@ -40583,7 +40569,7 @@ window.APL_DEVICES = [
     function L(ar, en) { return APL.lang === "ar" ? ar : en; }
     function pad(n) { return (n < 10 ? "0" : "") + n; }
     function parts() {
-        var cc = APL.cityClock, out = { clock: "", date: "", hijri: "", city: "" };
+        var cc = APL.cityClock, out = { clock: "", date: "", hijri: "", city: "", dow: "" };
         try { out.city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
         try { if (cc && cc.now) { var n = cc.now(); out.clock = n.time || n.t || ""; out.date = n.date || n.d || ""; } } catch (e) {}
         /* the bar never asks a screen for its fields: if the clock module gives no date, the bar makes one */
@@ -40605,6 +40591,15 @@ window.APL_DEVICES = [
             out.clock = String(h12) + ":" + pad(m) + (h < 12 ? L(" ص", " AM") : L(" م", " PM"));
         }
         try { out.hijri = (APL.prayer && APL.prayer.hijri && APL.prayer.hijri()) || ""; } catch (e) {}
+        /* v1.41: the day by name in the city's own week - «الجمعة» - not a number to decode at three metres */
+        try {
+            var dow = null, cn = cc && cc.now ? cc.now() : null;
+            if (cn && typeof cn.dow === "number") dow = cn.dow;
+            if (dow === null) dow = new Date().getDay();
+            var DOW_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+            var DOW_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+            out.dow = L(DOW_AR[dow], DOW_EN[dow]);
+        } catch (e) { out.dow = ""; }
         return out;
     }
 
@@ -40624,9 +40619,12 @@ window.APL_DEVICES = [
         var mid = el("div", "ah-top__center");
         var p = parts();
         if (p.city) mid.appendChild(el("span", "ah-top__city", p.city));
-        if (p.city && p.date) mid.appendChild(el("span", "ah-top__dot", "·"));
+        if (p.city && p.dow) mid.appendChild(el("span", "ah-top__dot", "·"));
+        if (p.dow) mid.appendChild(el("span", "ah-top__date", p.dow));
+        if (p.dow && p.date) mid.appendChild(el("span", "ah-top__dot", "·"));
         if (p.date) mid.appendChild(el("span", "ah-top__date", p.date));
         if (p.date) mid.appendChild(el("span", "ah-top__dot", "·"));
+        if (p.hijri) { mid.appendChild(el("span", "ah-top__date", p.hijri)); mid.appendChild(el("span", "ah-top__dot", "·")); }
         /* The clock is number then period, and in RTL that pair flips on its own: the weak number is laid
            LTR and the Arabic «م» jumps to its right, so the bar read «م 12:14». Two spans in an RTL flex box
            put the digits on the right and the period on their left, the way it reads, on every TV. */
@@ -40635,7 +40633,6 @@ window.APL_DEVICES = [
         clk.appendChild(el("span", "ah-top__clocknum", cp.num));
         if (cp.period) clk.appendChild(el("span", "ah-top__clockperiod", cp.period));
         mid.appendChild(clk);
-        if (p.hijri) { mid.appendChild(el("span", "ah-top__dot", "·")); mid.appendChild(el("span", "ah-top__date", p.hijri)); }
         bar.appendChild(mid);
 
         var left = el("div", "ah-top__side");

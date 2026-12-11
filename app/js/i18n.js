@@ -388,7 +388,7 @@ APL.countBlocks = function (ms, cls) {
     box.setAttribute("dir", APL.lang === "ar" ? "rtl" : "ltr");
     box._d = [];
     for (i = 0; i < 3; i++) {
-        if (i) { dot = document.createElement("i"); dot.className = "ab-count__dot"; box.appendChild(dot); }
+        if (i) { dot = document.createElement("i"); dot.className = "ab-count__sep"; box.appendChild(dot); }
         b = document.createElement("div"); b.className = "ab-count__b";
         d = document.createElement("b"); d.className = "ab-count__d"; d.textContent = (p[i] < 10 ? "0" : "") + p[i];
         u = document.createElement("span"); u.className = "ab-count__u"; u.textContent = units[i];

@@ -12,7 +12,6 @@
    ============================================================ */
 window.APL_LANG_FR = {
  "Every day": "Chaque jour",
- "For an occasion": "Selon l'occasion",
  "sections": "sections",
  "Surah list": "Liste des sourates",
  "Reading options": "Options de lecture",
@@ -1453,6 +1452,9 @@ window.APL_LANG_FR = {
  "hour": "heure",
  "minute": "minute",
  "second": "seconde",
+ "Pick a section": "Choisissez une section",
+ "OK tafsir · the left and right buttons turn the pages · Back": "OK tafsir · les boutons gauche et droite tournent les pages · Retour",
+ "OK opens the section · Back": "OK ouvre la section · Retour",
  "Sun": "dim.",
  "Mon": "lun.",
  "Tue": "mar.",
@@ -2823,7 +2825,6 @@ window.APL_LANG_FR = {
  "Page text; up and down to move between verses, OK for the tafsir, hold OK to start or stop the recitation, left for the next page, right for the menu": "Texte de la page ; haut et bas pour passer d'un verset à l'autre, OK pour le tafsir, maintenir OK pour lancer ou arrêter la récitation, gauche pour la page suivante, droite pour le menu",
  "Juz ": "Juz ",
  " verses": " versets",
- "OK tafsir · ◄ ► pages · Back": "OK tafsir · ◄ ► pages · Retour",
  "Bookmark added: ": "Signet ajouté : ",
  "Bookmark removed: ": "Signet supprimé : ",
  " bookmarked verses": " versets en signet",
@@ -3578,7 +3579,6 @@ window.APL_LANG_FR = {
  "Playing · LIVE": "Lecture · EN DIRECT",
  "Playing continuously in background across apps & inputs": "Lecture continue en arrière-plan entre les applications et les entrées",
  "Cairo Quran Radio — Continuous background playback": "Radio du Coran du Caire — Lecture continue en arrière-plan",
- "OK: open the section · Back": "OK: ouvrir la section · Retour",
  "All adhkar completed": "Tous les adhkâr sont terminés",
  "Round ": "Tour ",
  "Remaining ": "Restant ",
