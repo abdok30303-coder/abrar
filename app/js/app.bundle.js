@@ -6748,7 +6748,7 @@ window.APL_LANG_FR = {
     "Episode ": "\u00c9pisode ",
     "Previous": "Pr\u00e9c\u00e9dent",
     "Stop": "Arr\u00eater",
-    "Play": "Lire",
+    "Play": "\u00c9couter",
     "two hours": "deux heures",
     "hours": "heures",
     "two minutes": "deux minutes",
@@ -40915,10 +40915,21 @@ window.APL_DEVICES = [
     }
     function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function pad(n) { return (n < 10 ? "0" : "") + n; }
+    /* v1.41: the city clock hands the bar a 12-hour reading with its period. French reads 24 hours, so
+       the period is dropped and the hour is rebuilt; a reading that already has no period is left alone. */
+    function use24() { try { return !!(APL.sys && APL.sys.pref && APL.sys.pref("clockFormat") === "24"); } catch (e) { return false; } }
+    function to24(s) {
+        var m = /^(\d{1,2}):(\d{2})\s*(\S+)?$/.exec(String(s || "").trim());
+        if (!m || !m[3]) return s;
+        var h = Number(m[1]) % 12;
+        if (/^(pm|\u0645)$/i.test(m[3])) h += 12;
+        return pad(h) + ":" + m[2];
+    }
     function parts() {
         var cc = APL.cityClock, out = { clock: "", date: "", hijri: "", city: "", dow: "" };
         try { out.city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
         try { if (cc && cc.now) { var n = cc.now(); out.clock = n.time || n.t || ""; out.date = n.date || n.d || ""; } } catch (e) {}
+        if (out.clock && use24()) out.clock = to24(out.clock);
         /* the bar never asks a screen for its fields: if the clock module gives no date, the bar makes one */
         if (!out.date) {
             try {
@@ -42787,7 +42798,7 @@ window.APL_DEVICES = [
     function paintVol() {
         if (!inner) return;
         var v = vol(), n = inner.querySelector(".ard__volnum"), f = inner.querySelector(".ard__volbar i");
-        if (n) n.textContent = num(v) + "%";
+        if (n) n.textContent = num(v) + (APL.lang === "fr" ? " %" : "%");
         if (f) f.style.width = v + "%";
     }
 
@@ -42895,7 +42906,7 @@ window.APL_DEVICES = [
         fill.style.width = vol() + "%";
         bar.appendChild(fill);
         row.appendChild(bar);
-        row.appendChild(el("span", "ard__volnum", num(vol()) + "%"));
+        row.appendChild(el("span", "ard__volnum", num(vol()) + (APL.lang === "fr" ? " %" : "%")));
         row.setAttribute("data-vol", "1");
         reg(row, function () {}, { vol: true });
         c.appendChild(row);

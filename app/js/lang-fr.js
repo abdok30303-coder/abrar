@@ -3927,7 +3927,7 @@ window.APL_LANG_FR = {
     "Episode ": "\u00c9pisode ",
     "Previous": "Pr\u00e9c\u00e9dent",
     "Stop": "Arr\u00eater",
-    "Play": "Lire",
+    "Play": "\u00c9couter",
     "two hours": "deux heures",
     "hours": "heures",
     "two minutes": "deux minutes",
