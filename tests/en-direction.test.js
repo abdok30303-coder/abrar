@@ -48,7 +48,7 @@ ok(/surahName: SN/.test(q), "quran.js does not export its surah-name list");
 ok(/var SN_EN = \[/.test(q), "quran.js lost its English surah-name list");
 var da = src("daily-ayah.js");
 ok(/APL\.quran\.surahName\(v\.name\)/.test(da), "home's verse reference does not use the exported surah names");
-ok(/APL\.lang === "en"/.test(da), "home's verse reference is not gated on English");
+ok(/APL\.lang !== "ar" && APL\.lang !== "fr"/.test(da), "home's verse reference is not gated on a non-Arabic, non-French language");
 /* the English list must cover all 114 surahs, or a reference would fall back to Arabic mid-sentence */
 var names = q.match(/var SN_EN = \[([\s\S]*?)\];/)[1].split('", "').length;
 ok(names === 114, "English surah-name list has " + names + " names, not 114");

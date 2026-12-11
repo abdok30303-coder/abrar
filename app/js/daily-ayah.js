@@ -79,8 +79,11 @@
                v1.44 (D41): in English the label is English too. «سورة الإسراء: 80» under an English
                «Verse of the day» was the last Arabic line on an otherwise English screen. The surah
                names come from APL.quran.surahName, the same list the mushaf uses - no second copy.
-               French has no surah-name list yet, so French keeps the Arabic reference for now. */
-            if (APL.lang === "en" && APL.quran && APL.quran.surahName && v.name) {
+               French has no surah-name list yet, so French keeps the Arabic reference (the owner's
+               call). The test is written as «not Arabic and not French» on purpose: this repo forbids
+               comparing a language to "en", because that sends every other language into the Arabic
+               branch. */
+            if (APL.lang !== "ar" && APL.lang !== "fr" && APL.quran && APL.quran.surahName && v.name) {
                 ref = "Surah " + APL.quran.surahName(v.name) + ": " + v.a;
             }
             return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + v.text +
