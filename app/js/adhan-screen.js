@@ -162,28 +162,8 @@
             try { if (APL.prayerAlert && APL.prayerAlert.alarmDiag) APL.prayerAlert.alarmDiag({ back: back }); } catch (e) {}
             hideOrExit();
         }
-        try {
-            var S = APL.sys;
-            if (S && S.backToScreen) {
-                var b = S.backTarget ? S.backTarget() : null;
-                back = b && b.name ? b.name : "";
-                how = "source";
-                /* v8.9.139 (review): 12 s was shorter than a read-back that timed out on every question, so the
-                   card could close while the way back was still working. 20 s leaves room for the whole switch. */
-                guard = setTimeout(function () { guard = 0; out("failed"); }, 20000);
-                S.backToScreen().then(function (route) {
-                    if (guard) { clearTimeout(guard); guard = 0; }
-                    if (route) { left = true; return; }
-                    out("failed");
-                }, function () { if (guard) { clearTimeout(guard); guard = 0; } out("failed"); });
-            }
-        } catch (e) {
-            /* v8.9.139 (review): a throw on the way in (no backToScreen, a broken target) must not leave the 12 s
-               guard armed behind it: it would call hideOrExit() a second time, after the user is already back. */
-            if (guard) { clearTimeout(guard); guard = 0; }
-            left = true;
-            how = ""; back = "";
-        }
+        /* Abrar does not switch the screen to another input: there is no app-control and no source to go
+           back to. The card closes and the app leaves the front the ordinary way (hide, else exit). */
         if (!how) how = hideOrExit();
         try { if (APL.prayerAlert && APL.prayerAlert.alarmDiag) APL.prayerAlert.alarmDiag({ adhanClosed: Date.now(), how: how, back: back }); } catch (e3) {}
         return how;
