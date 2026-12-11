@@ -11,6 +11,7 @@
    « Red{n} » est volontairement laissé en anglais.
    ============================================================ */
 window.APL_LANG_FR = {
+ "Abrar's private folder": "Dossier privé d'Abrar",
  "Every day": "Chaque jour",
  "sections": "sections",
  "Surah list": "Liste des sourates",

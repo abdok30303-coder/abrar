@@ -1106,6 +1106,7 @@
    {name} placeholders stay as they are.
    ============================================================ */
 window.APL_LANG_AR = {
+ "Abrar's private folder": "مجلد أبرار الخاص",
     "Prayer Alarm Status": "حالة منبّهات الصلاة",
     "\u2713 Absolute alarms: available": "\u2713 منبّهات بوقت محدد: متاحة",
     "\u2717 Absolute alarms: not on this TV": "\u2717 منبّهات بوقت محدد: غير متاحة على هذا التلفزيون",
@@ -2830,6 +2831,7 @@ window.APL_LANG_AR_EXTRA = {
    « Red{n} » est volontairement laissé en anglais.
    ============================================================ */
 window.APL_LANG_FR = {
+ "Abrar's private folder": "Dossier privé d'Abrar",
  "Every day": "Chaque jour",
  "sections": "sections",
  "Surah list": "Liste des sourates",
@@ -6043,6 +6045,7 @@ window.APL_LANG_FR = {
  "Could not play the cannon from HTML5": "Impossible de jouer le canon depuis HTML5",
  "Asking to play the cannon; the adhan has priority": "Demande de lecture du canon; l'adhan est prioritaire",
  "CANNON_QUEUED: the play request was sent; this does not confirm the sound was heard": "CANNON_QUEUED: la demande de lecture a été envoyée; cela ne confirme pas que le son a été entendu",
+ "CANNON_PLAYING: the sound plays inside Abrar": "CANNON_PLAYING : le son est joué dans Abrar",
  " left to Fajr: suhoor time": " avant le Fajr: heure du souhour",
  "It is time for iftar. May Allah accept your fast": "C'est l'heure de l'iftar. Qu'Allah accepte votre jeûne",
  "It is time for Taraweeh prayer": "C'est l'heure de la prière des Tarawih",
@@ -6210,7 +6213,6 @@ window.APL_LANG_FR = {
  " all good": " tout va bien",
  "UTC+": "UTC+",
  "Not tried on the TV yet": "Pas encore essayé sur la TV",
- "Requesting the cannon; the adhan has priority": "Demande du canon; l'adhan est prioritaire",
  "Auto (Ramadan only)": "Auto (Ramadan uniquement)",
  "not Ramadan right now": "pas Ramadan actuellement",
  " • day ": " • jour ",
@@ -22538,7 +22540,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     if (!APL || !sys) return;
 
     var STORE = "apl.backups";             // snapshots kept on the screen
-    var DIR = "/opt/usr/home/owner/APL/backups";
+    /* Abrar keeps its backup files in its own private folder on the screen (wgt-private), through the
+       platform's file API: no root, no shell, and nothing outside the app can read them. */
+    var DIR = "wgt-private";
     var MAX = 10;
     var running = false;
 
@@ -22738,11 +22742,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         go();
     }
 
-    /* ---------- files on the screen (through Vetro) ---------- */
-    function b64(text) {
-        try { return global.btoa(unescape(encodeURIComponent(text))); } catch (e) { return ""; }
+    /* ---------- the files in Abrar's own folder ---------- */
+    function fileName(pack) { return "apl-backup-" + stamp(new Date(pack.at)) + (pack.reason === "auto" ? "-auto" : "") + ".json"; }
+
+    function withDir(fn) {
+        return new Promise(function (resolve, reject) {
+            var tz = global.tizen;
+            if (!tz || !tz.filesystem) { reject(new Error(APL.t("Not available here"))); return; }
+            try {
+                tz.filesystem.resolve("wgt-private", function (dir) {
+                    try { resolve(fn(dir)); } catch (e) { reject(e); }
+                }, function (e) { reject(new Error((e && e.message) || APL.t("Not available here"))); }, "rw");
+            } catch (e) { reject(e); }
+        });
     }
-    function filePath(pack) { return DIR + "/apl-backup-" + stamp(new Date(pack.at)) + (pack.reason === "auto" ? "-auto" : "") + ".json"; }
 
     function exportToFile(pack) {
         pack = pack || make("manual");
@@ -22751,13 +22764,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             download(pack);
             return Promise.resolve({ preview: true, path: APL.t("your computer") });
         }
-        var path = filePath(pack);
-        var text = JSON.stringify(pack);
-        var cmd = "mkdir -p " + DIR + "; printf '%s' '" + b64(text) + "' | base64 -d > '" + path + "'; ls -l '" + path + "' 2>&1 | tail -1";
-        return sys.exec(cmd).then(function (r) {
-            var out = String((r && r.output) || "");
-            if (!/\.json/.test(out)) throw new Error(APL.t("Vetro is not responding"));
-            return { path: path };
+        var name = fileName(pack), text = JSON.stringify(pack);
+        return withDir(function (dir) {
+            try { dir.deleteFile(name); } catch (e) {}
+            return new Promise(function (resolve, reject) {
+                var f = dir.createFile(name);
+                f.openStream("w", function (stream) {
+                    try { stream.write(text); stream.close(); resolve({ path: name }); }
+                    catch (e) { try { stream.close(); } catch (e2) {} reject(e); }
+                }, function (e) { reject(e); }, "UTF-8");
+            });
         });
     }
 
@@ -22776,22 +22792,34 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function filesOnScreen() {
         if (sys.PREVIEW) return Promise.resolve([]);
-        return sys.exec("ls -1 " + DIR + "/*.json 2>/dev/null | tail -20").then(function (r) {
-            return String((r && r.output) || "").trim().split("\n").filter(Boolean);
-        }, function () { return []; });
+        return withDir(function (dir) {
+            return new Promise(function (resolve) {
+                dir.listFiles(function (files) {
+                    resolve((files || []).filter(function (f) {
+                        return f && !f.isDirectory && /^apl-backup-[A-Za-z0-9._-]+\.json$/.test(String(f.name));
+                    }).map(function (f) { return String(f.name); }).sort());
+                }, function () { resolve([]); });
+            });
+        }).catch(function () { return []; });
     }
 
-    function importFromFile(path) {
-        if (sys.PREVIEW) return Promise.reject(new Error(APL.t("This needs Vetro and the bridge: without them the backups stay on this screen.")));
-        if (!/^[A-Za-z0-9_.\/ -]+$/.test(String(path))) return Promise.reject(new Error(APL.t("Vetro is not responding")));
-        if (String(path).indexOf("..") >= 0 || String(path).indexOf(DIR + "/") !== 0) return Promise.reject(new Error(APL.t("Vetro is not responding")));   /* v8.9.97: only files inside the backup folder */
-        return sys.exec("cat '" + path + "' 2>/dev/null").then(function (r) {
-            var text = String((r && r.output) || "");
-            var pack = null;
-            try { pack = JSON.parse(text); } catch (e) { pack = null; }
-            if (!pack || !pack.data) throw new Error(APL.t("No backup file found in {path}", { path: path }));
-            restore(pack);
-            return pack;
+    function importFromFile(name) {
+        name = String(name || "");
+        if (!/^apl-backup-[A-Za-z0-9._-]+\.json$/.test(name)) return Promise.reject(new Error(APL.t("No backup file found in {path}", { path: DIR })));
+        return withDir(function (dir) {
+            return new Promise(function (resolve, reject) {
+                var f;
+                try { f = dir.resolve(name); } catch (e) { reject(new Error(APL.t("No backup file found in {path}", { path: DIR }))); return; }
+                f.openStream("r", function (stream) {
+                    var text = "";
+                    try { text = stream.read(stream.bytesAvailable); stream.close(); } catch (e) { try { stream.close(); } catch (e2) {} }
+                    var pack = null;
+                    try { pack = JSON.parse(text); } catch (e) { pack = null; }
+                    if (!pack || !pack.data) { reject(new Error(APL.t("No backup file found in {path}", { path: DIR }))); return; }
+                    restore(pack);
+                    resolve(pack);
+                }, function () { reject(new Error(APL.t("No backup file found in {path}", { path: DIR }))); }, "UTF-8");
+            });
         });
     }
 
@@ -22845,7 +22873,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (APL.toast) APL.toast(made.saved === false ? APL.t("Not enough storage to save the backup") : APL.t("Backup created"), true);
                 render();
             }));
-        row1.appendChild(card(APL.t("Export to the Screen's Storage"), "↗", DIR,
+        row1.appendChild(card(APL.t("Export to the Screen's Storage"), "↗", APL.t("Abrar's private folder"),
             function () {
                 exportToFile(make("manual")).then(function (r) {
                     if (APL.toast) APL.toast(APL.t("Backup exported to {path}", { path: r.path }), true);
@@ -22860,7 +22888,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         bodyEl.appendChild(row1);
 
         var row2 = el("div", "aplx-cards");
-        row2.appendChild(card(APL.t("Import from the Screen's Storage"), "↘", DIR + "/*.json",
+        row2.appendChild(card(APL.t("Import from the Screen's Storage"), "↘", APL.t("Abrar's private folder"),
             function () {
                 /* cgn: an import replaces every setting on this profile, so the first press only arms it */
                 var now = Date.now();
@@ -22909,7 +22937,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             });
         }
         bodyEl.appendChild(box);
-        hintEl.textContent = DIR;
+        hintEl.textContent = APL.t("Abrar's private folder");
     }
 
     function render() {
