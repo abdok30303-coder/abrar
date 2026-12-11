@@ -288,7 +288,7 @@
         /* v1.40: the tile says «٢٣ ذكر» and nothing else. The repeat total is gone: there is no duration field in
            the data, so the tile counts the adhkar themselves and leaves it at that. */
         var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total)
-            : (APL.countText ? APL.countText(total, "ذكر", "adhkar") : dg(total));
+            : (APL.countText ? APL.countText(total, "ذكر", "adhkar", "أذكار", "ذكرًا") : dg(total));
         var t = el("div", "adhh-tile" + (total && pr.done >= total ? " is-done" : ""),
             '<div class="adhh-ico">' + APL.icon(icon, 46, 1.5) + '</div>' +
             '<div class="adhh-name">' + name + '</div>' +
@@ -358,7 +358,7 @@
     function adhkarCard(grid, tab, name, icon, n) {
         var pr = adhkarTabProgress(tab), total = pr.total || n;
         var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total)
-            : (APL.countText ? APL.countText(total, "ذكر", "adhkar") : dg(total));
+            : (APL.countText ? APL.countText(total, "ذكر", "adhkar", "أذكار", "ذكرًا") : dg(total));
         var t = el("div", "adh-card" + (total && pr.done >= total ? " is-done" : ""),
             '<div class="adh-card__ico">' + APL.icon(icon, 40, 1.6) + '</div>' +
             '<div class="adh-card__w"><div class="adh-card__n">' + name + '</div>' +

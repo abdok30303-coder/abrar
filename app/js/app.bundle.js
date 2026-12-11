@@ -7017,11 +7017,18 @@ window.APL_LANG_FR = {
 /* v0.1.0 (owner review 11 Dec 2026): a number and its counted noun («12 حديثًا») must read right to
    left even when the box around it is laid out LTR - otherwise the number lands on the left and the
    line reads «حديثًا 12». RLM opens an RTL run so the number sits on the right wherever it is used. */
-APL.countText = function (n, ar, en, arPlural) {
+APL.countText = function (n, ar, en, arPlural, arAcc) {
     var num = (APL.digits ? APL.digits(String(n)) : String(n));
-    /* Arabic counts three to ten with the plural («7 آيات»), everything else with the singular («286 آية», «23 ذكر»).
-       A caller that knows the plural passes it; the rest keep the old single form. */
-    var noun = APL.lang === "ar" ? ((arPlural && n >= 3 && n <= 10) ? arPlural : ar) : en;
+    /* v1.41, the owner's rule, whole:
+       3-10 take the plural («3 أذكار», «8 أذكار»); 11 and up take the singular accusative, the
+       tamyiz of a number («124 ذكرًا»); a round hundred takes the plain singular («100 ذكر»).
+       What decides is the last two digits, so 105 counts like 5 and 124 like 24. A caller that
+       knows only one form passes it and gets it everywhere. */
+    var last = Math.abs(n) % 100, noun;
+    if (APL.lang !== "ar") noun = en;
+    else if (arPlural && last >= 3 && last <= 10) noun = arPlural;
+    else if (last === 0 || !arAcc) noun = ar;
+    else noun = arAcc;
     return "\u200F" + num + " " + noun;
 };
 
@@ -21585,7 +21592,7 @@ window.APL_KEYS = {
         /* v1.40: the tile says «٢٣ ذكر» and nothing else. The repeat total is gone: there is no duration field in
            the data, so the tile counts the adhkar themselves and leaves it at that. */
         var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total)
-            : (APL.countText ? APL.countText(total, "ذكر", "adhkar") : dg(total));
+            : (APL.countText ? APL.countText(total, "ذكر", "adhkar", "أذكار", "ذكرًا") : dg(total));
         var t = el("div", "adhh-tile" + (total && pr.done >= total ? " is-done" : ""),
             '<div class="adhh-ico">' + APL.icon(icon, 46, 1.5) + '</div>' +
             '<div class="adhh-name">' + name + '</div>' +
@@ -21655,7 +21662,7 @@ window.APL_KEYS = {
     function adhkarCard(grid, tab, name, icon, n) {
         var pr = adhkarTabProgress(tab), total = pr.total || n;
         var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total)
-            : (APL.countText ? APL.countText(total, "ذكر", "adhkar") : dg(total));
+            : (APL.countText ? APL.countText(total, "ذكر", "adhkar", "أذكار", "ذكرًا") : dg(total));
         var t = el("div", "adh-card" + (total && pr.done >= total ? " is-done" : ""),
             '<div class="adh-card__ico">' + APL.icon(icon, 40, 1.6) + '</div>' +
             '<div class="adh-card__w"><div class="adh-card__n">' + name + '</div>' +
@@ -41051,8 +41058,11 @@ window.APL_DEVICES = [
             var d = new global.Date();
             day = d.getDate(); mon = d.getMonth() + 1; year = d.getFullYear();
         }
+        /* v1.41: non-breaking spaces in Arabic. With Arabic-Indic digits the plain space between «١١»
+           and «ديسمبر» collapsed in the header and the date read as one word; a hard space cannot. */
+        var sp = APL.lang === "ar" ? "\u00A0" : " ";
         var t = APL.lang === "ar"
-            ? day + " " + MON_AR[mon - 1] + " " + year
+            ? day + sp + MON_AR[mon - 1] + sp + year
             : day + " " + MON_EN[mon - 1] + " " + year;
         return APL.lang === "ar" ? arNum(t) : t;   /* review P1: Arabic-Indic digits, like the mock */
     }

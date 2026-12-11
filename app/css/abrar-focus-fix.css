@@ -47,3 +47,41 @@
 .mq__paper.is-paper.is-sepia { background: #F4F0E6 !important; color: #23201A !important; }
 .mq__paper.is-paper .mq__surah-title,
 .mq__paper.is-paper.is-sepia .mq__surah-title { background: rgba(35, 32, 26, .06) !important; color: #23201A !important; border-color: rgba(35, 32, 26, .18) !important; }
+
+/* the screen title is the brightest text on the screen: it says where you are, so it may never sit
+   dimmer than the content under it (owner, 11 Dec 2026). */
+.aplpage__title, .mq__eyebrow, .ab-screen .aplpage__title { color: #FFFFFF !important; opacity: 1 !important; }
+
+/* ---- v1.41: a card is content, so its frame is white -----------------------------------------
+   The home hero and the prayer page's next-prayer card both carried a gold frame. Gold in this app
+   marks an indicator (a chip, a badge, the current nav item); a 1760px frame around a card is not
+   an indicator, it is decoration that spends the meaning. html body prefix: this must win whatever
+   the layer underneath says. */
+html body .ah-hero,
+html body .ab-card.ah-hero,
+html body .pp2-next,
+html body .ab-card.pp2-next,
+html body .ab-card--gold.ah-hero,
+html body .ab-card--gold.pp2-next {
+    border-color: rgba(255, 255, 255, .20) !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+/* the reading paper keeps a white hairline whatever the focus state says */
+html body .mq .mq__paper,
+html body .mq__paper.is-focused,
+html body .mq__paper.mq__focus.is-focused,
+html body .mq__paper:focus {
+    outline: none !important;
+    box-shadow: none !important;
+    border-color: rgba(255, 255, 255, .22) !important;
+}
+
+/* the adhkar grid gets room to scroll clear of the nav bar: 604px put the fifth row under it, and a
+   mask cannot fade what is hidden behind another element. 552px ends the zone above the bar. */
+.aplpage.pw-adhkar .adh-zone,
+.aplpage.pw-adhkar-home .adh-zone {
+    max-height: 552px !important;
+    padding-bottom: 10px !important;
+}

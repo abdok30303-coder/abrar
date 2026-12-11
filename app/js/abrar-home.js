@@ -147,8 +147,11 @@
             var d = new global.Date();
             day = d.getDate(); mon = d.getMonth() + 1; year = d.getFullYear();
         }
+        /* v1.41: non-breaking spaces in Arabic. With Arabic-Indic digits the plain space between «١١»
+           and «ديسمبر» collapsed in the header and the date read as one word; a hard space cannot. */
+        var sp = APL.lang === "ar" ? "\u00A0" : " ";
         var t = APL.lang === "ar"
-            ? day + " " + MON_AR[mon - 1] + " " + year
+            ? day + sp + MON_AR[mon - 1] + sp + year
             : day + " " + MON_EN[mon - 1] + " " + year;
         return APL.lang === "ar" ? arNum(t) : t;   /* review P1: Arabic-Indic digits, like the mock */
     }
