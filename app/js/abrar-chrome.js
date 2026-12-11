@@ -225,6 +225,9 @@
             /* the inset itself is CSS (.aplpage.has-abrar-bars): the launcher locks its padding with !important */
         }
         setCurrent(opts.current);
+        /* v0.2.1 (AI round 11, session-resume): one place for every screen that brings these bars -
+           prayer, adhkar, hadith, mushaf, tasbih - so a cold start can come back to it. */
+        try { if (APL.sessionResume && opts.current) APL.sessionResume.note(opts.current); } catch (eSR) {}
         if (opts.nav) hook(opts.nav, extras);
         /* the Home screen's own bars must not show through a page that brings its own */
         document.body.classList.add("has-abrar-bars-page");

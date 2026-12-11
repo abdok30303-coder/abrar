@@ -586,6 +586,12 @@
                     /* v0.2.1 (AI round 9): the mushaf's index is fetched while the TV sits on the Home
                        Screen, so the first press on «المصحف» does not wait for it. */
                     global.setTimeout(function () { try { if (APL.quran && APL.quran.prewarm) APL.quran.prewarm(); } catch (eP) {} }, 1500);
+                    /* v0.2.1 (AI round 11, session-resume): the TV tore the webview down on the screen the
+                       reader was on; the Home Screen is up and quiet, so put that screen back - silently,
+                       once, and only if it is still a screen this build can open. */
+                    if (APL.sessionResume && APL.sessionResume.resume) {
+                        global.setTimeout(function () { try { APL.sessionResume.resume(); } catch (eR) {} }, 250);
+                    }
                 });
             });
         }

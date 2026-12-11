@@ -162,6 +162,7 @@
         if (!root) build();
         openFlag = true;
         render(0);
+        if (APL.sessionResume) APL.sessionResume.note("calc");
         fit();
         root.classList.add("is-open");
         document.body.classList.add("has-abrar-home");

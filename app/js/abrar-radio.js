@@ -451,6 +451,7 @@
         if (!root) build();
         openFlag = true;
         render(primaryIndex());
+        if (APL.sessionResume) APL.sessionResume.note("radio");
         fit();
         root.classList.add("is-open");
         document.body.classList.add("has-abrar-home");

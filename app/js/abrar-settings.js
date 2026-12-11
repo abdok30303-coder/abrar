@@ -530,6 +530,7 @@
     function open(sec) {
         if (!root) build();
         openFlag = true;
+        if (APL.sessionResume) APL.sessionResume.note("settings");
         secIdx = (typeof sec === "number" && sec >= 0 && sec < SEC_COUNT) ? sec : 0;
         focusIndex = secIdx;
         render(secIdx, secIdx);
