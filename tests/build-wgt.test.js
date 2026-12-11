@@ -58,9 +58,17 @@ else paths.forEach(function (p) {
     if (!fs.existsSync(path.join(APP, p))) fails.push("EXCLUDE_PATHS names " + p + ", which is not in app/");
 });
 
+/* 3. the notice that ships inside the package is the notice at the root of the repo. It used to live only at the
+   root, so the package reached the store without it: the store sees the wgt, not the repository. */
+try {
+    var rootNotice = fs.readFileSync(path.join(ROOT, "NOTICE.md"), "utf8");
+    var appNotice = fs.readFileSync(path.join(APP, "NOTICE.md"), "utf8");
+    if (rootNotice !== appNotice) fails.push("app/NOTICE.md differs from NOTICE.md - the package would ship a different notice from the repo");
+} catch (e) { fails.push("NOTICE.md or app/NOTICE.md is missing: " + e.message); }
+
 if (fails.length) {
     fails.forEach(function (f) { console.log("FAIL build-wgt: " + f); });
     process.exit(1);
 }
 console.log("ok   build-wgt: parses, " + names.length + " exclusion names and " + paths.length +
-    " exclusion paths all exist in app/");
+    " exclusion paths all exist in app/, and app/NOTICE.md matches the root notice");
