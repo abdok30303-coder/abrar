@@ -233,6 +233,10 @@
         tiles = [];
         var wrap = inner.querySelector(".abk__wrap");
         var bar = inner.querySelector(".ah-nav");
+        /* v1.43: build() lays the block row out once, and every render added a second copy - the three
+           blocks («لم تُختم بعد» / «لا توجد سلسلة بعد» / «بعد المغرب») were in the DOM twice. */
+        var oldBlocks = inner.querySelectorAll(".abk__blocks");
+        for (var bi = 0; bi < oldBlocks.length; bi++) oldBlocks[bi].parentNode.removeChild(oldBlocks[bi]);
         if (wrap) wrap.parentNode.removeChild(wrap);
         if (bar) bar.parentNode.removeChild(bar);
         wrap = el("div", "abk__wrap");
