@@ -1593,7 +1593,7 @@
         return false;
     }
     function open(page, mode) {
-        try { if (APL.settings && APL.settings.close) APL.settings.close(); } catch (e) {}
+        try { if (APL.abrarSettings && APL.abrarSettings.close) APL.abrarSettings.close(); } catch (e) {}
         if (page) APL.khatma.goTo(page, true);
         if (opened) { if (data) { target = -1; returnTo = null; show(mode || "read"); } return; }
         opened = true; generation++; var token = generation;

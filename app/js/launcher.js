@@ -1139,7 +1139,7 @@
 
     function homeAtRest() {
         function open(o, f) { try { return !!(o && o[f] && o[f]()); } catch (e) { return false; } }
-        return !(editing || open(APL.settings, "isOpen") || open(APL.controlCenter, "isOpen") || open(APL.search, "isOpen") ||
+        return !(editing || open(APL.abrarSettings, "isOpen") || open(APL.controlCenter, "isOpen") || open(APL.search, "isOpen") ||
             open(APL.sources, "isOpen") || open(APL.profilesUI, "isOpen") || open(APL.prayerPage, "isOpen") || open(APL.quranAudio, "isOpen") ||
             open(APL.tasksPage, "isOpen") || open(APL.backup, "isOpen") || open(APL.contextMenu, "isOpen") ||
             open(APL.switcher, "isOpen") || open(APL.screensaver, "isActive"));
@@ -1269,7 +1269,7 @@
               run: function () { if (APL.backup) APL.backup.open(); } },
             { id: "abrar.settings", name: APL.t("Settings"), virtual: true, accent: "#8e8e93", eyebrow: ar ? "أبرار" : "ABRAR",
               tile: asset("images/apps/settings-tile.png"),
-              run: function () { APL.settings.open(); } }
+              run: function () { APL.abrarSettings.open(); } }
         ];
     }
 
@@ -1827,7 +1827,7 @@
         if (APL.sources && APL.sources.isOpen()) { APL.sources.close(); closed = true; }
         if (APL.search && APL.search.isOpen()) { APL.search.close(); closed = true; }
         if (APL.profilesUI && APL.profilesUI.isOpen()) { APL.profilesUI.close(); closed = true; }
-        if (APL.settings && APL.settings.isOpen()) { APL.settings.close(); closed = true; }
+        if (APL.abrarSettings && APL.abrarSettings.isOpen()) { APL.abrarSettings.close(); closed = true; }
         if (APL.controlCenter && APL.controlCenter.isOpen()) { APL.controlCenter.close(); closed = true; }
         if (APL.widgets && APL.widgets.leaveCards()) closed = true;
         if (editing) { endEdit(); closed = true; }
@@ -1985,8 +1985,8 @@
             if (document.hidden) switcherOnShow = true;
             else if (APL.switcher && !APL.switcher.isOpen()) APL.switcher.open();
         }
-        else if (action === "settings") APL.settings.open();
-        else if (action === "connexions") APL.settings.open(APL.t("Connection"));
+        else if (action === "settings") APL.abrarSettings.open();
+        else if (action === "connexions") APL.abrarSettings.open();
         else if (action === "alexa") APL.services.alexaMic();
         else if (action.indexOf("open:") === 0) openById(action.substr(5));   // "Alexa, turn on…"
     }

@@ -127,7 +127,7 @@
         if (open(APL.prayerPage, "isBlackout") || open(APL.kidLimits, "reason")) return false;
         return !(open(APL.folders, "isOpen") || open(APL.systemPage, "isOpen") ||
             !!document.querySelector(".khr.is-open, .pflow.is-open, .veil.is-on") ||
-            open(APL.settings, "isOpen") || open(APL.controlCenter, "isOpen") || open(APL.search, "isOpen") ||
+            open(APL.abrarSettings, "isOpen") || open(APL.controlCenter, "isOpen") || open(APL.search, "isOpen") ||
             open(APL.sources, "isOpen") || open(APL.profilesUI, "isOpen") || open(APL.prayerPage, "isOpen") ||
             open(APL.tasksPage, "isOpen") || open(APL.backup, "isOpen") || open(APL.contextMenu, "isOpen") ||
             open(APL.switcher, "isOpen") || open(APL.screensaver, "isActive") || open(APL.alert, "isOpen") ||

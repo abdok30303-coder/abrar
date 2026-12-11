@@ -30,6 +30,6 @@ assert.strictEqual(boot("auto", "fr-FR", FR).APL.lang, "fr", "a French screen pi
 assert.strictEqual(boot("auto", "fr-FR", {}).APL.lang, "en", "an empty French table never auto-selects");
 assert.strictEqual(boot("auto", "ar-EG", FR).APL.lang, "ar");
 /* 3. the picker and the build list */
-var st = fs.readFileSync(path.join(dir, "settings-tree.js"), "utf8"); assert.ok(/\["fr", "Français"\]/.test(st), "picker offers Français");
+var st = fs.readFileSync(path.join(dir, "abrar-settings.js"), "utf8"); assert.ok(/"fr"/.test(st) && /Français/.test(st), "picker offers Français");
 var bj = fs.readFileSync(path.join(dir, "build.js"), "utf8"); assert.ok(bj.indexOf("js/lang-fr.js") > bj.indexOf("js/lang-ar.js") && bj.indexOf("js/lang-fr.js") < bj.indexOf("js/i18n.js"), "lang-fr.js loads before i18n.js");
 console.log("ok   french infra: no \"en\" comparisons, fr is LTR with English fallback, Arabic unchanged");

@@ -1814,7 +1814,6 @@ window.APL_LANG_AR_EXTRA = {
     "The daemon and the launcher will no longer be revived when the system cleans memory. Alerts keep working while the daemon is alive. You can enable it again any time from the same row.": "الديمون واللانشر مش هيترجّعوا تاني لما النظام ينضّف الذاكرة. التنبيهات تفضل شغالة طول ما الديمون عايش. تقدر تفعّله تاني في أي وقت من نفس الصف.",
     "Uninstalling the guard…": "بنلغي تثبيت الحارس…",
     "Persistence guard uninstalled": "اتلغى تثبيت حارس الثبات",
-    "Running": "شغال",
     "No answer": "مفيش رد",
     "Uninstalled": "متلغي",
     "the alert daemon was killed and revived": "ديمون التنبيهات اتقتل واترجّع",
@@ -1868,7 +1867,6 @@ window.APL_LANG_AR_EXTRA = {
     "Testing root access…": "جارٍ اختبار الروت…",
     "✓ Root access confirmed (uid 0)": "✓ الروت يعمل (uid 0)",
     "✗ Commands do not run as root (uid {u})": "✗ الأوامر لا تعمل بصلاحية الروت (uid {u})",
-    "Kernel:": "النواة:",
     "Answer time:": "زمن الرد:",
     "Runs one harmless read-only command through Vetro to confirm it really has root.": "ينفّذ أمرًا واحدًا للقراءة فقط عبر Vetro للتأكد من أنه يملك الروت فعلًا.",
     "Vetro Apps Overview": "ملخص تطبيقات Vetro",
@@ -3243,7 +3241,6 @@ window.APL_LANG_FR = {
  "AirPlay came back and was disabled again": "AirPlay est revenu et a été désactivé de nouveau",
  "AirPlay keep-off switched on": "Option « garder AirPlay désactivé » activée",
  "AirPlay keep-off switched off": "Option « garder AirPlay désactivé » désactivée",
- "Running": "En cours d'exécution",
  "Checking the persistence guard…": "Vérification de la garde de persistance…",
  "Persistence guard: uninstalled (disabled by you)": "Garde de persistance : désinstallée (désactivée par vous)",
  "Persistence guard: ": "Garde de persistance : ",
@@ -3735,7 +3732,6 @@ window.APL_LANG_FR = {
  "Testing root access…": "Test de l'accès root…",
  "✓ Root access confirmed (uid 0)": "✓ Accès root confirmé (uid 0)",
  "✗ Commands do not run as root (uid {u})": "✗ Les commandes ne s'exécutent pas en root (uid {u})",
- "Kernel:": "Noyau :",
  "Answer time:": "Temps de réponse :",
  "Runs one harmless read-only command through Vetro to confirm it really has root.": "Exécute une commande inoffensive en lecture seule via Vetro pour confirmer qu'il a bien le root.",
  "Vetro Apps Overview": "Aperçu des applications Vetro",
@@ -5988,84 +5984,12 @@ window.APL_LANG_FR = {
  "≈ Some days are worked out inside the launcher because this month was not downloaded.": "≈ Certains jours sont calculés dans le lanceur car ce mois n'a pas été téléchargé.",
  "The picture behind changes live. OK to keep · Back to cancel": "L'image derrière change en direct. OK pour garder · Retour pour annuler",
  "Last Working Version": "Dernière version fonctionnelle",
- "A backup copy of the launcher on the TV, to go back to if the new version stops at startup.": "Une copie de secours du lanceur sur la TV, pour y revenir si la nouvelle version s'arrête au démarrage.",
- "Online Icons": "Icônes en ligne",
- "Real icons from the app catalog. Needs internet.": "De vraies icônes du catalogue d'applications. Nécessite Internet.",
- "Quran Recitation in the Background": "Récitation du Coran en arrière-plan",
- "Keeps the Quran recitation playing when you leave the launcher or open other apps (needs support from the TV).": "Garde la récitation du Coran en cours quand vous quittez le lanceur ou ouvrez d'autres applications (selon la prise en charge de la TV).",
  "Mushaf & Khatma": "Mushaf et Khatma",
- "Open the Mushaf, log what you read, a daily goal, streak days, and Surat Al-Kahf on Friday.": "Ouvrir le Mushaf, noter ce que vous lisez, un objectif quotidien, des jours de série, et la sourate Al-Kahf le vendredi.",
- "Turn Off All Heavy Features": "Désactiver toutes les fonctions lourdes",
- "Turns off every feature above at once.": "Désactive d'un coup toutes les fonctions ci-dessus.",
- "Blur & Glass": "Flou et verre",
- "Blur and glass on the interface. Looks nicer but slower.": "Flou et effet verre sur l'interface. Plus joli mais plus lent.",
  "Font": "Police",
  "Changes the font of the whole launcher (widgets, menus and the clock) except the Mushaf text. The fonts are inside the package and do not depend on the TV's fonts, so the change shows at once.": "Change la police de tout le lanceur (widgets, menus et horloge) sauf le texte du Mushaf. Les polices sont dans le paquet et ne dépendent pas de celles de la TV, le changement est donc immédiat.",
- "Tajawal (default)": "Tajawal (par défaut)",
- "Classic Naskh": "Naskh classique",
  "Compact": "Compacte",
- "Bold": "Gras",
- "TV font (old)": "Police de la TV (ancienne)",
- "Radio in the Background": "Radio en arrière-plan",
- "The radio keeps playing when you open HDMI or another app (it comes back by itself if it drops). Turn it off if it does not work on your TV.": "La radio continue quand vous ouvrez HDMI ou une autre application (elle revient d'elle-même si elle coupe). Désactivez-la si elle ne fonctionne pas sur votre TV.",
- "Radio Continues from the Background Player": "La radio continue depuis le lecteur d'arrière-plan",
- "If the TV cuts the radio while you are on HDMI or YouTube, it moves to the background player (mixed with any sound) and returns by itself when you open the launcher. Experimental.": "Si la TV coupe la radio pendant HDMI ou YouTube, elle passe au lecteur d'arrière-plan (mélangé à tout son) et revient d'elle-même quand vous ouvrez le lanceur. Expérimental.",
- "Live Shelf": "Étagère en direct",
- "What is on right now, above the Home Screen (movies/YouTube). Needs internet.": "Ce qui passe en ce moment, au-dessus de l'écran d'accueil (films/YouTube). Nécessite Internet.",
  "Living Mihrab": "Mihrab vivant",
- "A poster for an app that has no background. Needs internet.": "Une affiche pour une application sans arrière-plan. Nécessite Internet.",
- "Dynamic Backgrounds (Posters)": "Arrière-plans dynamiques (affiches)",
- "Color from the Wallpaper": "Couleur du fond d'écran",
- "Adds a light touch of color taken from the local wallpaper on the Home Screen.": "Ajoute une légère touche de couleur tirée du fond d'écran local sur l'écran d'accueil.",
- "A light touch of color from the local wallpaper.": "Une légère touche de couleur tirée du fond d'écran local.",
- "Automatic in Ramadan: suhoor and iftar countdown, cannon, Taraweeh reminder, and a 30-day khatma.": "Automatique pendant le Ramadan: compte à rebours du souhour et de l'iftar, canon, rappel des Tarawih et khatma de 30 jours.",
  "Ramadan Mode": "Mode Ramadan",
- "The moving sky gradient and the adhan glow.": "Le dégradé de ciel animé et la lueur de l'adhan.",
- "Living Mihrab Motion": "Mouvement du Mihrab vivant",
- "A slow camera move over the Home Screen pictures. It works the TV hard.": "Un lent mouvement de caméra sur les images de l'écran d'accueil. Sollicite beaucoup la TV.",
- "A ring around the selected icon and a dimmed background.": "Un anneau autour de l'icône sélectionnée et un arrière-plan atténué.",
- "Highlight the Selected Item": "Mettre en valeur l'élément sélectionné",
- "Frosted glass and smooth motion. For fast processors only.": "Verre dépoli et mouvements fluides. Pour les processeurs rapides uniquement.",
- "Heavy Enhancement Features": "Fonctions d'amélioration lourdes",
- "Each feature on its own, all off by default.": "Chaque fonction séparément, toutes désactivées par défaut.",
- "Light Timers": "Minuteurs légers",
- "The Living Mihrab screen timers run on one shared timer and pause while the launcher is away (YouTube or HDMI). On by default. It does not touch the adhan, the radio or the tasks. A change takes effect the next time the screen opens.": "Les minuteurs de l'écran Mihrab vivant utilisent un seul minuteur partagé et se mettent en pause quand le lanceur est absent (YouTube ou HDMI). Activé par défaut. Cela ne touche ni l'adhan, ni la radio, ni les tâches. Un changement prend effet à la prochaine ouverture de l'écran.",
- "Launcher Startup Time": "Temps de démarrage du lanceur",
- "Load = the launcher code arrived, ready = the Home Screen is shown. Numbers from the last 5 starts on this TV, to compare before and after any change.": "Chargement = le code du lanceur est arrivé, prêt = l'écran d'accueil est affiché. Chiffres des 5 derniers démarrages sur cette TV, pour comparer avant et après un changement.",
- "Not recorded yet: it is recorded on the next start": "Pas encore enregistré: il sera enregistré au prochain démarrage",
- "Prayer Widget on the Listening Page": "Widget de prière sur la page d'écoute",
- "Shows the full prayer widget (times, weather, tasks and occasions) below the Quran player. On by default.": "Affiche le widget de prière complet (horaires, météo, tâches et occasions) sous le lecteur du Coran. Activé par défaut.",
- "Kid Mode Limits": "Limites du mode enfant",
- "Allowed apps, a daily limit, and a prayer and sleep lock. For adults only.": "Applications autorisées, une limite quotidienne, et un verrouillage pour la prière et le sommeil. Réservé aux adultes.",
- "Wisdom & Sermons Home Widget": "Widget Sagesses et sermons de l'accueil",
- "Wisdom & Sermons Widget (5 min)": "Widget Sagesses et sermons (5 min)",
- "Shows a separate wisdom or sermon card on the Home Screen, changing every 5 minutes (offline).": "Affiche une carte de sagesse ou de sermon séparée sur l'écran d'accueil, qui change toutes les 5 minutes (hors ligne).",
- "Wisdom Widget Position": "Position du widget Sagesse",
- "Above the apps, centered": "Au-dessus des applications, centré",
- "Attached to the prayer strip": "Attaché à la bande de prière",
- "Choose where the wisdom card sits: any corner of the screen, or attached to the prayer strip.": "Choisissez où se place la carte de sagesse: dans n'importe quel coin de l'écran, ou attachée à la bande de prière.",
- "Where the wisdom card sits on the screen.": "Où se place la carte de sagesse sur l'écran.",
- "Wisdom Widget Size": "Taille du widget Sagesse",
- "Normal (100%)": "Normale (100%)",
- "Large (125%)": "Grande (125%)",
- "Very large (150%)": "Très grande (150%)",
- "Huge (175%)": "Énorme (175%)",
- "Maximum (200%)": "Maximale (200%)",
- "100% Normal": "100% Normale",
- "125% Large": "125% Grande",
- "150% Very large": "150% Très grande",
- "175% Huge": "175% Énorme",
- "200% Maximum": "200% Maximale",
- "Sets the size of the wisdom card and its text so it is easy to read on the TV.": "Règle la taille de la carte de sagesse et de son texte pour une lecture facile sur la TV.",
- "Size of the wisdom card on the screen.": "Taille de la carte de sagesse à l'écran.",
- "Wisdom Widget Text Color": "Couleur du texte du widget Sagesse",
- "Neon sky blue": "Bleu ciel néon",
- "Glowing galaxy purple": "Violet galaxie lumineux",
- "Islamic neon green": "Vert néon islamique",
- "Purple to pink gradient": "Dégradé du violet au rose",
- "Choose the text color and glow of the wisdom widget.": "Choisissez la couleur du texte et la lueur du widget Sagesse.",
- "Full-Screen-Width Widget": "Widget pleine largeur",
- "The widget takes the full width of the Home Screen above the app row, with the next 4 occasions, tasks and weather.": "Le widget prend toute la largeur de l'écran d'accueil au-dessus de la rangée d'applications, avec les 4 prochaines occasions, les tâches et la météo.",
  "Egypt": "Égypte",
  "Qatar": "Qatar",
  "Bahrain": "Bahreïn",
@@ -6076,7 +6000,6 @@ window.APL_LANG_FR = {
  "Libya": "Libye",
  "Sudan": "Soudan",
  "Turkey": "Turquie",
- "Not recorded yet": "Pas encore enregistré",
  "Gap since last heartbeat: ": "Écart depuis le dernier signal: ",
  " | was hidden: ": " | était masqué: ",
  "yes": "oui",
@@ -6338,11 +6261,6 @@ window.APL_LANG_FR = {
  "\nOffline cannon on its own Pulse path, separate from the adhan and other sounds; the adhan has priority. No change to the TV volume or files.\nStatus: ": "\nCanon hors ligne sur son propre chemin Pulse, séparé de l'adhan et des autres sons; l'adhan est prioritaire. Aucun changement au volume ni aux fichiers de la TV.\nÉtat: ",
  "\nA successful request does not guarantee the sound was heard; try it on the screen.\nCANNON_FINISHED = the Pulse path finished the request.\nNO_PACTL / NO_PULSE = the path is not available.\nSKIPPED_ALERT_BUSY = the adhan has priority.": "\nUne demande réussie ne garantit pas que le son a été entendu; essayez-le à l'écran.\nCANNON_FINISHED = le chemin Pulse a terminé la demande.\nNO_PACTL / NO_PULSE = le chemin n'est pas disponible.\nSKIPPED_ALERT_BUSY = l'adhan est prioritaire.",
  "Quran audio": "Audio du Coran",
- "Pictures and wallpapers": "Images et fonds d'écran",
- "Updates": "Mises à jour",
- "Other data (prayer times, weather)": "Autres données (horaires de prière, météo)",
- "Last 7 days": "7 derniers jours",
- "Last 30 days": "30 derniers jours",
  "It is time for the adhan": "C'est l'heure de l'adhan",
  "Wudu": "Wud\u00fb",
  "Adhan": "Adh\u00e2n",
@@ -6352,48 +6270,21 @@ window.APL_LANG_FR = {
  "Off by default. When on, prayers left unticked on later days are added, never earlier days. OK to turn on.": "Désactivé par défaut. Une fois activé, les prières non cochées les jours suivants sont ajoutées, jamais celles des jours précédents. OK pour activer.",
  "The restore was cancelled: the safety copy could not be saved, nothing was changed": "La restauration a été annulée: la copie de sécurité n'a pas pu être enregistrée, rien n'a été modifié",
  "The restore did not finish: not enough space, everything was put back as it was": "La restauration n'a pas abouti: espace insuffisant, tout a été remis comme avant",
- "all TV apps": "toutes les applications de la TV",
  "launcher only": "lanceur seul",
- "Internet total (": "Total Internet (",
  "): today ": "): aujourd'hui ",
  " · week ": " · semaine ",
  " · 30 days ": " · 30 jours ",
  "Launcher internet use, last 7 days: ": "Utilisation Internet du lanceur, 7 derniers jours: ",
- "Total (": "Total (",
  "Details: ": "Détails: ",
  "Whole TV (measured through the root service): ": "Toute la TV (mesuré via le service root): ",
  "Download: ": "Téléchargement: ",
  "Upload: ": "Envoi: ",
  "The launcher alone: ": "Le lanceur seul: ",
- "Internet data used": "Données Internet utilisées",
- "All TV apps (measured)": "Toutes les applications de la TV (mesuré)",
- "Launcher only": "Lanceur seul",
  "Details · ": "Détails · ",
- "Check per app": "Vérifier par application",
- "Per-app internet check (read-only)": "Vérification Internet par application (lecture seule)",
- "Press OK again to reset": "Appuyez à nouveau sur OK pour réinitialiser",
- "Reset the counter": "Réinitialiser le compteur",
- "Whole TV": "Toute la TV",
  "Download": "Téléchargement",
- "Upload": "Envoi",
- "The launcher alone": "Le lanceur seul",
- "Checking...": "Vérification...",
  "not found": "introuvable",
  "Kernel: ": "Noyau: ",
- "Android per-app counters": "Compteurs Android par application",
- "iptables owner match (per user)": "correspondance de propriétaire iptables (par utilisateur)",
- "network sockets": "sockets réseau",
- "ss shows bytes per connection": "ss affiche les octets par connexion",
- "cgroup network class id": "identifiant de classe réseau cgroup",
- "(the kernel settings could not be read)": "(les paramètres du noyau n'ont pas pu être lus)",
- "xt_qtaguid counters": "compteurs xt_qtaguid",
- "iptables per-user counters": "compteurs iptables par utilisateur",
- "reading connection bytes from ss (partial)": "lecture des octets de connexion depuis ss (partiel)",
  "Per-app counting may be possible through: ": "Le comptage par application pourrait être possible via: ",
- ". This only checks what exists. Counting itself is not tested.": ". Ceci vérifie seulement ce qui existe. Le comptage lui-même n'est pas testé.",
- "No ready source for per-app counting was found. Only the whole-TV total is available.": "Aucune source prête pour le comptage par application n'a été trouvée. Seul le total de toute la TV est disponible.",
- "Vetro is not available.": "Vetro n'est pas disponible.",
- "Vetro is not responding.": "Vetro ne répond pas.",
  "That picture would not load": "Cette image n'a pas pu se charger",
  "Quran listening today ": "Écoute du Coran aujourd'hui ",
  "this month ": "ce mois-ci ",
@@ -6436,7 +6327,6 @@ window.APL_LANG_FR = {
  "Auto (follows the launcher)": "Auto (suit le lanceur)",
  "OK: radio options · Hold OK: play the radio · Hold OK again: stop it": "OK: options de la radio · Maintenir OK: lancer la radio · Maintenir OK à nouveau: l'arrêter",
  "Internet": "Internet",
- "OK: internet usage details": "OK: détails de l'utilisation d'Internet",
  "Removed from favourites": "Retiré des favoris",
  "Added to favourites": "Ajouté aux favoris",
  "Qur'an Cairo": "Coran Le Caire",
@@ -6477,91 +6367,10 @@ window.APL_LANG_FR = {
  "Eid Mubarak": "Aïd Moubarak",
  "Ramadan Kareem": "Ramadan Karim",
  "Widget Glass": "Verre des widgets",
- "Frosted glass (the 8.9.97 look)": "Verre dépoli (l'aspect 8.9.97)",
- "Fully transparent (lightest)": "Entièrement transparent (le plus léger)",
- "Light frost (the 8.9.86 look)": "Givre léger (l'aspect 8.9.86)",
- "Airy frost (more see-through)": "Givre aéré (plus transparent)",
- "Deep frost (darker)": "Givre profond (plus sombre)",
- "Soft frost (default - between frost and airy)": "Givre doux (par défaut, entre givre et aéré)",
- "Mid frost (between current and deep)": "Givre moyen (entre l'actuel et le profond)",
- "White mist (lighter, white tint)": "Brume blanche (plus clair, teinte blanche)",
- "Gold frost (warm tint)": "Givre doré (teinte chaude)",
- "Emerald frost (green tint)": "Givre émeraude (teinte verte)",
- "Ice frost (cool tint)": "Givre glacé (teinte froide)",
- "Frosted follows the wallpaper. Fully transparent builds no pane layers and is the lightest on the TV.": "Le verre dépoli suit le fond d'écran. Le mode entièrement transparent ne crée aucune couche de volet et est le plus léger pour la TV.",
- "Tool Window Blur": "Flou des fenêtres d'outils",
- "Frosted blur behind the calculator and tool windows. Turn it off if the screen feels slow: the window becomes a plain dark pane.": "Flou dépoli derrière la calculatrice et les fenêtres d'outils. Désactivez-le si l'écran semble lent: la fenêtre devient un simple volet sombre.",
  "Launcher Text Color": "Couleur du texte du lanceur",
  "Default": "Par défaut",
- "Auto (new gradient each launch)": "Auto (nouveau dégradé à chaque lancement)",
- "Purple to pink (gradient)": "Violet vers rose (dégradé)",
- "A purple-to-pink gradient for the main launcher texts: the clock card, date, greeting, app name, and the screen saver (Mihrab) clock and label. Default keeps the usual colors.": "Un dégradé violet vers rose pour les principaux textes du lanceur: carte de l'horloge, date, salutation, nom de l'application, et horloge et libellé de l'économiseur d'écran (Mihrab). Par défaut garde les couleurs habituelles.",
- "Launcher colour": "Couleur du lanceur",
- "Green · default": "Vert · par défaut",
  "Blue": "Bleu",
- "The main colour of the whole launcher: the focus glow, the next-prayer highlight, counters and progress lines. Default is the current green.": "La couleur principale de tout le lanceur: la lueur de focus, la mise en valeur de la prochaine prière, les compteurs et les lignes de progression. Par défaut est le vert actuel.",
- "Visual Enhancements & FX": "Améliorations visuelles et effets",
- "Aurora Focus Glow": "Lueur de focus aurore",
- "Breathing luminous ambient aura around focused tiles and cards.": "Aura lumineuse ambiante qui respire autour des tuiles et cartes sélectionnées.",
- "Dynamic Sky Gradient": "Dégradé de ciel dynamique",
- "Atmospheric sky gradient shifts reflecting prayer times and solar position.": "Un dégradé de ciel atmosphérique qui suit les horaires de prière et la position du soleil.",
- "Chamfered Diamond Glass": "Verre diamant biseauté",
- "Diamond-beveled frosted glass styling with specular edge highlights.": "Style de verre dépoli à biseaux en diamant avec reflets spéculaires sur les bords.",
- "Royal Islamic Gilding": "Dorure islamique royale",
- "Gold fillet framing and authentic arabesque motifs on cards.": "Filets dorés et véritables motifs d'arabesques sur les cartes.",
- "Living Mesh Aurora": "Aurore maillée vivante",
- "Gentle ambient living aurora motion in the background.": "Un doux mouvement d'aurore vivante en arrière-plan.",
- "Eastern Arabic Numerals": "Chiffres arabes orientaux",
- "Display times, counters, and ayah numbers in Eastern Arabic numerals.": "Afficher les heures, compteurs et numéros de versets en chiffres arabes orientaux.",
- "Cinematic Mihrab Depth": "Profondeur cinématographique du Mihrab",
- "Spotlight cone and vignette depth for the Living Mihrab and prayer screen.": "Cône de projecteur et vignettage pour le Mihrab vivant et l'écran de prière.",
- "Animated Weather Icons": "Icônes météo animées",
- "Subtle pulse and drift micro-animations for weather glyphs.": "De subtiles micro-animations de pulsation et de dérive pour les symboles météo.",
- "Edge Vignette": "Vignettage des bords",
- "A soft darkening at the screen edges that pulls the eye to the middle. No motion.": "Un léger assombrissement des bords de l'écran qui attire le regard vers le centre. Sans mouvement.",
- "Focus Shine": "Éclat de focus",
- "A slanted glass sheen on the card the remote has selected. Still, no motion.": "Un reflet de verre incliné sur la carte sélectionnée par la télécommande. Fixe, sans mouvement.",
- "Blurred Background": "Arrière-plan flou",
- "Shows the Home Screen picture blurred. Heavy on the TV: leave it off if the remote feels slow.": "Affiche l'image de l'écran d'accueil floutée. Lourd pour la TV: laissez-le désactivé si la télécommande semble lente.",
- "Spring Remote Physics": "Physique de ressort pour la télécommande",
- "Fluid 60fps spring bounce and elastic response on TV remote navigation.": "Rebond de ressort fluide à 60 i/s et réponse élastique à la navigation à la télécommande.",
- "Control and toggle each of the 12 aesthetic visual improvements independently.": "Activez et désactivez chacune des 12 améliorations visuelles esthétiques indépendamment.",
- "Prayer Tile Icon": "Icône de la tuile de prière",
- "Al-Mosaly Gold (Default)": "Al-Mosaly Or (par défaut)",
- "Mosque & Crescent (Blue/Teal)": "Mosquée et croissant (bleu/sarcelle)",
- "Top Cinema Logo": "Logo cinéma supérieur",
- "Emerald Vector Mosque": "Mosquée vectorielle émeraude",
- "Choose the appearance of the Prayer and Quran tile on the Home Screen.": "Choisissez l'apparence de la tuile Prière et Coran sur l'écran d'accueil.",
- "Prayer icon updated": "Icône de prière mise à jour",
- "Online Quran Audio Player": "Lecteur audio du Coran en ligne",
- "Listen to online Quran recitations from top reciters with verse-by-verse Saadi/Muyassar Tafsir.": "Écoutez des récitations du Coran en ligne par les meilleurs récitateurs, avec le tafsir d'as-Sa'di/al-Muyassar verset par verset.",
- "How much internet the launcher itself used in the last 7 days and the last 30 days, by source (estimated for radio, Quran audio and pictures).": "Quantité d'Internet utilisée par le lanceur lui-même au cours des 7 et 30 derniers jours, par source (estimée pour la radio, l'audio du Coran et les images).",
- "Mushaf Night Text Color": "Couleur du texte nocturne du Mushaf",
- "Mauve (purple-pink)": "Mauve (violet-rose)",
- "The Quran text colour in the Night page look only. Default is unchanged. The Quran text itself is never changed, and the tashkeel and ayah markers stay clear.": "La couleur du texte du Coran dans l'aspect Page de nuit uniquement. Par défaut est inchangé. Le texte du Coran lui-même n'est jamais modifié, et le tashkeel et les marqueurs de versets restent clairs.",
- "Ramadan decorations (bunting and lanterns)": "Décorations du Ramadan (guirlandes et lanternes)",
- "The red bunting, hanging lanterns and stars along the top of the Home Screen, and the crescent in the wisdom window. Independent of the Ramadan mode and the fireworks. Off: they never show.": "Les guirlandes rouges, lanternes suspendues et étoiles en haut de l'écran d'accueil, et le croissant dans la fenêtre de sagesse. Indépendant du mode Ramadan et des feux d'artifice. Désactivé: ils ne s'affichent jamais.",
  "Eid fireworks": "Feux d'artifice de l'Aïd",
- "The fireworks in the 3 days of Eid. Independent of the decorations and the Eid mode. Off: they never show.": "Les feux d'artifice pendant les 3 jours de l'Aïd. Indépendant des décorations et du mode Aïd. Désactivé: ils ne s'affichent jamais.",
- "Try Ramadan and Eid Mode": "Essayer le mode Ramadan et Aïd",
- "Eid al-Fitr mode (fireworks)": "Mode Aïd al-Fitr (feux d'artifice)",
- "Eid al-Adha mode": "Mode Aïd al-Adha",
- "Turns the mode on now so you can see it any time: Ramadan mode (the bunting along the top of the Home Screen, \"Ramadan Kareem\" under the clock, a crescent in the wisdom window and the Ramadan widget) or Eid mode (\"Eid Mubarak\" and fireworks 2.5 seconds after the Home Screen opens). Go back to the Home Screen after choosing, and set it back to Off afterwards.": "Active le mode maintenant pour que vous puissiez le voir à tout moment: mode Ramadan (guirlandes en haut de l'écran d'accueil, « Ramadan Karim » sous l'horloge, un croissant dans la fenêtre de sagesse et le widget Ramadan) ou mode Aïd (« Aïd Moubarak » et feux d'artifice 2,5 secondes après l'ouverture de l'écran d'accueil). Revenez à l'écran d'accueil après le choix, puis remettez sur Désactivé.",
- "Prayer Alert Volume": "Volume de l'alerte de prière",
- "92% (default)": "92% (par défaut)",
- "The level of the prayer alert itself, including the background alert. Try it with the test button right after.": "Le niveau de l'alerte de prière elle-même, y compris l'alerte en arrière-plan. Essayez-le avec le bouton de test juste après.",
- "Diagnostic: Listening-Page Widget": "Diagnostic: widget de la page d'écoute",
- "Off (default)": "Désactivé (par défaut)",
- "Outline every element in the widget (red)": "Entourer chaque élément du widget (rouge)",
- "Remove shadows and filters in the widget": "Supprimer les ombres et filtres du widget",
- "Plain white text (no colour gradient)": "Texte blanc uni (sans dégradé de couleur)",
- "Hide the lower occasions row": "Masquer la rangée d'occasions du bas",
- "Backdrop blur off in the widget": "Flou d'arrière-plan désactivé dans le widget",
- "No rounded corners / clipping": "Pas de coins arrondis / découpage",
- "No layer promotion (will-change/transform)": "Pas de promotion de couche (will-change/transform)",
- "Move the widget up 10px": "Remonter le widget de 10 px",
- "No widget down-scale": "Pas de réduction d'échelle du widget",
- "To find the dark line under the listening-page widget: try one option at a time and see which one removes it. Changes nothing else.": "Pour trouver la ligne sombre sous le widget de la page d'écoute: essayez une option à la fois et voyez laquelle la supprime. Ne change rien d'autre.",
  "Loading": "Chargement",
  "Reading…": "Lecture…",
  "Source: ": "Source : ",
@@ -7394,504 +7203,6 @@ APL.countBlocks = function (ms, cls) {
 })();
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-numerals.js"]=1;
-/* === js/data-usage.js === */
-/* ============================================================
-   data-usage.js - how much internet data the LAUNCHER used (v8.7.70)
-
-   What this can and cannot know on a Tizen 6.5 web app:
-   - MEASURED: the data the launcher itself requests with XMLHttpRequest / fetch
-     (prayer times, weather, updates, other data). The size is the Content-Length
-     the server sent (the bytes on the wire) or, when the server hides it, the size
-     of the body we received. Headers and TLS add a few percent that are not counted.
-   - ESTIMATED: pictures (the browser reports their size only for same-site files, so
-     a remote picture counts as an average size), and the radio and Quran audio, which
-     play through the TV's native player or an audio element that gives no byte counter:
-     the playing time times an assumed bitrate.
-   - NOT KNOWN to the web app itself: everything outside the launcher (YouTube, Netflix
-     and the other apps, the TV's own updates). Tizen's web API has no data-usage counter.
-   - WHOLE TV, only when the root service (Vetro, through APL.sys.exec) answers: the
-     network interface counters in /proc/net/dev are read every 15 minutes and the
-     difference is added to the day. Those are real byte counts for the whole screen
-     (all apps, download and upload, also the home network), but a reboot resets them,
-     so the bytes between the last reading and a reboot are lost. Without Vetro this part
-     is simply not shown and the launcher-only numbers stay.
-   Nothing leaves the TV. Totals are kept per day for 62 days in localStorage.
-   ============================================================ */
-(function (global) {
-    "use strict";
-    function LT(v, a, b) { return APL.lang === "ar" ? v[a] : TX(v[b]); }
-    function TX(s) { return APL.tx ? APL.tx(s) : s; }   /* French: the English text is the key into lang-fr.js; missing = English */
-    var APL = global.APL = global.APL || {};
-    var KEY = "apl.dataUsage.v1";
-    var KEEP_DAYS = 62;
-    var RADIO_KBPS = 128;          /* assumed: stations are mostly 64 to 128 kbps MP3, so this can be up to 2x too high */
-    var QURAN_KBPS = 128;          /* assumed: the per-ayah recitation files are 32 to 128 kbps */
-    var IMG_GUESS = 150 * 1024;    /* assumed size of a remote picture whose real size the browser hides */
-    var TICK_MS = 5000;
-    var SRC = ["radio", "quran", "images", "updates", "data"];
-    var NAMES = {
-        radio: ["الراديو", "Radio"],
-        quran: ["استماع القرآن", "Quran audio"],
-        images: ["الصور والخلفيات", "Pictures and wallpapers"],
-        updates: ["التحديثات", "Updates"],
-        data: ["بيانات أخرى (مواقيت وطقس)", "Other data (prayer times, weather)"]
-    };
-    /* measured sources are exact payload sizes; the others are estimates */
-    var EST = { radio: true, quran: true, images: true, updates: false, data: false };
-
-    var store = null, dirty = false;
-
-    function dayKey(d) {
-        d = d || new Date();
-        return d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate();
-    }
-    function load() {
-        if (store) return store;
-        try { store = JSON.parse(global.localStorage.getItem(KEY) || "null"); } catch (e) { store = null; }
-        if (!store || typeof store !== "object" || !store.days) store = { since: dayKey(), days: {} };
-        return store;
-    }
-    function prune() {
-        var s = load(), keys = Object.keys(s.days).sort(), i;
-        for (i = 0; i < keys.length - KEEP_DAYS; i++) delete s.days[keys[i]];
-    }
-    function save() {
-        if (!dirty) return;
-        try { prune(); global.localStorage.setItem(KEY, JSON.stringify(store)); dirty = false; } catch (e) {}
-    }
-    function add(src, bytes) {
-        bytes = Math.round(Number(bytes) || 0);
-        if (bytes <= 0 || SRC.indexOf(src) < 0) return;
-        var s = load(), k = dayKey();
-        if (!s.days[k]) s.days[k] = {};
-        s.days[k][src] = (s.days[k][src] || 0) + bytes;
-        dirty = true;
-    }
-
-    /* ---------- measured: XMLHttpRequest and fetch ---------- */
-    /* cgn-21: a prefix match treated https://example.com.evil.test/... as same-origin (its bytes vanished from the
-       stats), and protocol-relative //host/... URLs were skipped entirely. Compare the real boundary after the origin. */
-    function isRemote(url) {
-        var u = String(url || ""), o;
-        if (/^\/\//.test(u)) { try { u = String(global.location.protocol || "https:") + u; } catch (e0) { u = "https:" + u; } }
-        if (!/^https?:\/\//i.test(u)) return false;
-        try { o = String(global.location.origin || ""); } catch (e1) { o = ""; }
-        if (!o || o === "null" || u.indexOf(o) !== 0) return true;
-        var next = u.charAt(o.length);
-        return next !== "" && next !== "/" && next !== "?" && next !== "#";
-    }
-    function classify(url) {
-        var u = String(url || "");
-        if (/github|githubusercontent|abrar|\/releases\//i.test(u)) return "updates";
-        /* v8.7.98: the ayah look-ahead prefetch in quran-audio.js (preloadAhead) is a plain XHR, so its bytes
-           landed in "data". everyayah.com is the default reciter CDN; the SSSAAA.mp3 pattern also covers a custom
-           base with the same naming. Any other naming still falls through to "data", unchanged. */
-        if (/everyayah|\/\d{6}\.mp3(?:[?#]|$)/i.test(u)) return "quran";
-        return "data";
-    }
-    function bodyBytes(x) {
-        try {
-            var t = x.responseType;
-            if (t === "arraybuffer") return x.response ? x.response.byteLength : 0;
-            if (t === "blob") return x.response ? x.response.size : 0;
-            if (t === "json") return x.response ? unescape(encodeURIComponent(JSON.stringify(x.response))).length : 0;
-            if (t === "" || t === "text") return x.responseText ? unescape(encodeURIComponent(x.responseText)).length : 0;
-        } catch (e) {}
-        return 0;
-    }
-    if (global.XMLHttpRequest && global.XMLHttpRequest.prototype && !global.XMLHttpRequest.prototype.__aplUsage) {
-        var xp = global.XMLHttpRequest.prototype, origOpen = xp.open;
-        xp.__aplUsage = true;
-        xp.open = function (method, url) {
-            var self = this;
-            try {
-                self.__aplUrl = String(url || "");
-                if (!self.__aplHooked) {
-                    self.__aplHooked = true;
-                    self.addEventListener("loadend", function () {
-                        try {
-                            if (!isRemote(self.__aplUrl) || self.status < 200) return;
-                            var cl = Number(self.getResponseHeader("Content-Length"));
-                            add(classify(self.__aplUrl), cl > 0 ? cl : bodyBytes(self));
-                        } catch (e) {}
-                    });
-                }
-            } catch (e1) {}
-            return origOpen.apply(self, arguments);
-        };
-    }
-    if (typeof global.fetch === "function" && !global.fetch.__aplUsage) {
-        var origFetch = global.fetch;
-        var wrapped = function (input, init) {
-            var url = (input && input.url) || String(input || "");
-            var p = origFetch.apply(global, arguments);
-            try {
-                if (isRemote(url) && p && p.then) {
-                    p.then(function (res) {
-                        try {
-                            var ct = String(res.headers.get("content-type") || ""), cl = Number(res.headers.get("content-length"));
-                            if (/^(audio|video)\//i.test(ct)) return;
-                            if (cl > 0) { add(classify(url), cl); return; }
-                            res.clone().blob().then(function (b) { add(classify(url), b.size); }, function () {});
-                        } catch (e) {}
-                    }, function () {});
-                }
-            } catch (e2) {}
-            return p;
-        };
-        wrapped.__aplUsage = true;
-        global.fetch = wrapped;
-    }
-
-    /* ---------- estimated: pictures (Resource Timing) ---------- */
-    try {
-        if (global.PerformanceObserver) {
-            var po = new global.PerformanceObserver(function (list) {
-                var es = list.getEntries(), i, e, b;
-                for (i = 0; i < es.length; i++) {
-                    e = es[i];
-                    if (e.initiatorType !== "img" && e.initiatorType !== "css") continue;
-                    if (!isRemote(e.name)) continue;
-                    b = e.transferSize || e.encodedBodySize || 0;
-                    if (b <= 0 && e.duration >= 40) b = IMG_GUESS;      /* a quick one was most likely the cache */
-                    add("images", b);
-                }
-            });
-            po.observe({ entryTypes: ["resource"] });
-            if (global.performance && global.performance.setResourceTimingBufferSize) global.performance.setResourceTimingBufferSize(500);
-        }
-    } catch (ePo) {}
-
-    /* ---------- estimated: radio and Quran audio, playing time x bitrate ---------- */
-    function online() { return global.navigator.onLine !== false; }
-    function tick() {
-        try {
-            if (online()) {
-                if (APL.radio && APL.radio.isPlaying && APL.radio.isPlaying()) add("radio", TICK_MS / 1000 * RADIO_KBPS * 125);
-                if (APL.quranAudio && APL.quranAudio.isPlaying && APL.quranAudio.isPlaying()) {
-                    /* v8.7.98: while ayahs play from the Web Audio chain the <audio> element does not re-fetch them, and the
-                       preload XHR (now classified as quran) is their only real download: adding this estimate too would count
-                       the same bytes twice. Off the chain the element still fetches the URL itself, so the estimate stays. */
-                    var chained = false;
-                    try { chained = !!(APL.quranAudio.preloadInfo && APL.quranAudio.preloadInfo().chained); } catch (eC) {}
-                    if (!chained) add("quran", TICK_MS / 1000 * QURAN_KBPS * 125);
-                }
-            }
-        } catch (e) {}
-        save();
-    }
-    global.setInterval(tick, TICK_MS);
-    try { global.addEventListener("pagehide", function () { dirty = true; save(); }); } catch (eP) {}
-    try { document.addEventListener("visibilitychange", function () { if (document.hidden) save(); }); } catch (eV) {}
-
-    /* ---------- whole TV through the root service (when it answers) ---------- */
-    var TV_EVERY_MS = 15 * 60 * 1000, tvBackoffUntil = 0, tvBusy = false;
-    function tvStore() {
-        var s = load();
-        if (!s.tv) s.tv = { last: null, days: {} };
-        return s.tv;
-    }
-    function parseNetDev(out) {
-        var rx = 0, tx = 0, up = 0, lines = String(out || "").split("\n"), i, m, a, name;
-        for (i = 0; i < lines.length; i++) {
-            m = /^UP=(\d+)/.exec(lines[i]);
-            if (m) { up = parseInt(m[1], 10); continue; }
-            m = /^\s*([A-Za-z0-9_.\-]+):\s*(.*)$/.exec(lines[i]);
-            if (!m) continue;
-            name = m[1];
-            if (name === "lo" || /^(dummy|sit|tunl|ip6tnl|ip6gre|bond|ifb|p2p|docker|veth)/.test(name)) continue;
-            a = m[2].split(/\s+/);
-            if (a.length < 9) continue;
-            rx += parseFloat(a[0]) || 0;
-            tx += parseFloat(a[8]) || 0;
-        }
-        return { rx: rx, tx: tx, up: up };
-    }
-    function sampleTv(force) {
-        var now = Date.now();
-        if (!(APL.sys && typeof APL.sys.exec === "function") || tvBusy || (!force && now < tvBackoffUntil)) return Promise.resolve(false);
-        if (APL.sys.noVetro && APL.sys.noVetro()) return Promise.resolve(false);
-        tvBusy = true;
-        return APL.sys.exec("echo UP=$(cut -d. -f1 /proc/uptime); cat /proc/net/dev").then(function (r) {
-            tvBusy = false;
-            var c = parseNetDev(r && r.output);
-            if (!(c.rx + c.tx > 0)) { tvBackoffUntil = Date.now() + 3600000; return false; }
-            var t = tvStore(), k = dayKey(), d, dr, dt;
-            if (t.last && c.up >= t.last.up && c.rx >= t.last.rx && c.tx >= t.last.tx) { dr = c.rx - t.last.rx; dt = c.tx - t.last.tx; }
-            else { dr = t.last ? c.rx : 0; dt = t.last ? c.tx : 0; }      /* first reading: no baseline yet; after a reboot: the counters started again from 0 */
-            t.last = { rx: c.rx, tx: c.tx, up: c.up };
-            if (!t.days[k]) t.days[k] = [0, 0];
-            t.days[k][0] += Math.round(dr); t.days[k][1] += Math.round(dt);
-            t.on = true; t.at = Date.now(); dirty = true; save();
-            tvBackoffUntil = Date.now() + TV_EVERY_MS;
-            return true;
-        }, function () {
-            tvBusy = false;
-            tvBackoffUntil = Date.now() + 3600000;
-            return false;
-        });
-    }
-    global.setTimeout(function () { sampleTv(false); }, 60000);
-    global.setInterval(function () { sampleTv(false); }, TV_EVERY_MS);
-
-    /* ---------- totals ---------- */
-    function total(fromKey, toKey) {
-        var s = load(), out = { all: 0, by: {}, tv: null }, k, i, v, t = s.tv;
-        for (i = 0; i < SRC.length; i++) out.by[SRC[i]] = 0;
-        for (k in s.days) {
-            if (k < fromKey || k > toKey) continue;
-            for (i = 0; i < SRC.length; i++) { v = s.days[k][SRC[i]] || 0; out.by[SRC[i]] += v; out.all += v; }
-        }
-        if (t && t.on) {
-            out.tv = { rx: 0, tx: 0 };
-            for (k in t.days) { if (k >= fromKey && k <= toKey) { out.tv.rx += t.days[k][0]; out.tv.tx += t.days[k][1]; } }
-        }
-        return out;
-    }
-    /* v8.9.108 (review §17 class): days back are calendar days, not 6*24h of milliseconds. Subtracting fixed
-       hours across a daylight-saving change lands on 23:00 of the day before and the window gains or loses a day. */
-    function back(now, days) { return dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - days, 12, 0, 0)); }
-    function range(view) {
-        var now = new Date(), today = dayKey(now), ago = back(now, 6);
-        /* v8.8.3: "month" is the last 30 days rolling, not the calendar month (user request) */
-        var ago30 = back(now, 29);
-        return view === "day" ? [today, today] : (view === "month" ? [ago30, today] : [ago, today]);
-    }
-    function summary(view) {
-        var r = range(view || "week");
-        return total(r[0], r[1]);
-    }
-    function fmt(b) {
-        var n, t;
-        function trim(x) { return String(x).replace(/\.0+$/, ""); }
-        if (b < 1024 * 1024) { n = Math.max(0, Math.round(b / 1024)); t = n + " KB"; if (APL.lang === "ar") t = n + " ك.ب"; }
-        else if (b < 1024 * 1024 * 1024) { n = trim((b / 1048576).toFixed(b < 10485760 ? 1 : 0)); t = n + " MB"; if (APL.lang === "ar") t = n + " م.ب"; }
-        else { n = trim((b / 1073741824).toFixed(b < 10737418240 ? 1 : 0)); t = n + " GB"; if (APL.lang === "ar") t = n + " ج.ب"; }
-        return APL.digits ? APL.digits(t) : t;
-    }
-    /* root mode is on only when the counters were really read in the last 36 hours */
-    function rootOn() {
-        var t = load().tv;
-        return !!(t && t.on && t.at && Date.now() - t.at < 36 * 3600000);
-    }
-    function figure(view) {
-        var t = summary(view);
-        return rootOn() && t.tv ? t.tv.rx + t.tv.tx : t.all;
-    }
-    /* one line for the hint under the Radio button: which mode, then today / 7 days / month */
-    function hintText() {
-        sampleTv(false);
-        var ar = APL.lang === "ar", root = rootOn();
-        var mode = root ? (ar ? "كل تطبيقات التلفزيون" : TX("all TV apps")) : (ar ? "اللانشر فقط" : TX("launcher only"));
-        return (ar ? "إجمالي الإنترنت (" : TX("Internet total (")) + mode + (ar ? "): اليوم " : TX("): today ")) + fmt(figure("day")) +
-            (ar ? " · الأسبوع " : TX(" · week ")) + fmt(figure("week")) + (ar ? " · ٣٠ يوم " : TX(" · 30 days ")) + fmt(figure("month"));
-    }
-    /* v8.7.70: the one line at the bottom of the page: the launcher's own use over the last 7 days */
-    function weekLine() {
-        var ar = APL.lang === "ar";
-        return (ar ? "استهلاك اللانشر من الإنترنت هذا الأسبوع (آخر ٧ أيام): " : TX("Launcher internet use, last 7 days: ")) + fmt(summary("week").all);
-    }
-    var VIEWS = ["day", "week", "month"];
-    var VIEW_NAME = { day: ["اليوم", "Today"], week: ["آخر ٧ أيام", "Last 7 days"], month: ["آخر ٣٠ يوم", "Last 30 days"] };
-    function getView() {
-        var v = "";
-        try { v = global.localStorage.getItem("apl.dataUsage.view") || ""; } catch (e) {}
-        return VIEWS.indexOf(v) >= 0 ? v : "week";
-    }
-    function setView(v) { try { global.localStorage.setItem("apl.dataUsage.view", v); } catch (e) {} }
-    function text(view) {
-        var ar = APL.lang === "ar", t = summary(view), lines = [], i, name;
-        var vs = ["month", "week", "day"], vn = ar ? ["آخر ٣٠ يوم", "الأسبوع (آخر ٧ أيام)", "اليوم"] : ["Last 30 days", "Week (last 7 days)", "Today"], q;
-        lines.push((ar ? "الإجمالي (" : TX("Total (")) + (rootOn() ? (ar ? "كل تطبيقات التلفزيون" : TX("all TV apps")) : (ar ? "اللانشر فقط" : TX("launcher only"))) + "):");
-        for (q = 0; q < 3; q++) lines.push("   " + vn[q] + ": " + fmt(figure(vs[q])));
-        lines.push("");
-        lines.push((ar ? "التفاصيل: " : TX("Details: ")) + LT(VIEW_NAME[view], 0, 1));
-        if (t.tv) {
-            lines.push((ar ? "التلفزيون كله (فعلي، عبر خدمة الروت): " : TX("Whole TV (measured through the root service): ")) + fmt(t.tv.rx + t.tv.tx));
-            lines.push("   " + (ar ? "تنزيل: " : TX("Download: ")) + fmt(t.tv.rx) + "   " + (ar ? "رفع: " : TX("Upload: ")) + fmt(t.tv.tx));
-            lines.push("");
-        }
-        lines.push((ar ? "اللانشر وحده: " : TX("The launcher alone: ")) + fmt(t.all));
-        for (i = 0; i < SRC.length; i++) {
-            if (!t.by[SRC[i]]) continue;
-            name = NAMES[SRC[i]][ar ? 0 : 1];
-            lines.push("   " + name + ": " + (EST[SRC[i]] ? "~" : "") + fmt(t.by[SRC[i]]));
-        }
-        lines.push("");
-        lines.push(ar
-            ? (t.tv ? "رقم التلفزيون كله عدّاد حقيقي للشبكة (كل التطبيقات وتحديثات اللانشر، ويشمل الشبكة المنزلية)، لكنه يبدأ من أول تشغيل القياس ويتصفّر مع إعادة تشغيل الشاشة. " : "قياس التلفزيون كله يحتاج خدمة الروت (Vetro) وهي غير متاحة الآن، فيظهر استهلاك اللانشر وحده. ") + "الأرقام مع ~ تقديرية (الراديو والقرآن حسب مدة التشغيل ومعدل بث مفترض، والصور بمتوسط حجم). الباقي أحجام فعلية دون الترويسات."
-            : (t.tv ? "The whole-TV figure is the network's own byte counter (all apps, launcher updates included, and it includes the home network). It starts when measuring began and a TV restart resets it. " : "Measuring the whole TV needs the root service (Vetro), which is not answering now, so only the launcher's own use is shown. ") + "Figures with ~ are estimates (radio and Quran by playing time at an assumed bitrate, pictures by an average size). The rest are real sizes, without headers.");
-        return lines.join("\n");
-    }
-    /* v8.7.71: the Internet panel is its own page now (one overlay that updates in place), not an alert that closed and
-       reopened on every choice (that flicker and the focus jump were the glitch). Three big figures (month, last 7 days,
-       today) that are also the choices, the details of the chosen one, the note, then Reset and Close. */
-    var dp = null;
-    function dEl(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
-    function dRow(list, label, value, cls) {
-        var r = dEl("div", "dpanel__row" + (cls ? " " + cls : ""));
-        r.appendChild(dEl("span", "dpanel__rl", label)); r.appendChild(dEl("span", "dpanel__rv", APL.lang === "ar" ? "\u200F" + value : value));
-        list.appendChild(r);
-    }
-    function dFill() {
-        var ar = APL.lang === "ar", view = dp.view, t = summary(view), i, name, vs = ["month", "week", "day"], q;
-        var names = ar ? ["آخر ٣٠ يوم", "آخر ٧ أيام", "اليوم"] : ["Last 30 days", "Last 7 days", "Today"];
-        dp.title.textContent = ar ? "استهلاك الإنترنت" : TX("Internet data used");
-        dp.mode.textContent = rootOn() ? (ar ? "كل تطبيقات التلفزيون (قياس فعلي)" : TX("All TV apps (measured)")) : (ar ? "اللانشر فقط" : TX("Launcher only"));
-        for (q = 0; q < 3; q++) {
-            dp.cardL[q].textContent = names[q];
-            dp.cardV[q].textContent = (ar ? "\u200F" : "") + fmt(figure(vs[q]));
-            dp.cards[q].classList.toggle("is-sel", vs[q] === view);
-        }
-        dp.head.textContent = (ar ? "التفاصيل · " : TX("Details · ")) + names[vs.indexOf(view)];
-        dp.list.innerHTML = "";
-        dp.check.textContent = ar ? "فحص لكل تطبيق" : TX("Check per app");
-        if (dp.probe !== null) {
-            dp.head.textContent = ar ? "فحص عدّ الإنترنت لكل تطبيق (قراءة فقط)" : TX("Per-app internet check (read-only)");
-            dp.list.appendChild(dEl("div", "dpanel__probe", dp.probe));
-            dp.note.textContent = "";
-            dp.reset.textContent = dp.armed ? (ar ? "اضغط OK مرة أخرى للتصفير" : TX("Press OK again to reset")) : (ar ? "تصفير العدّاد" : TX("Reset the counter"));
-            dp.close.textContent = ar ? "إغلاق" : TX("Close");
-            return;
-        }
-        if (t.tv) {
-            dRow(dp.list, ar ? "التلفزيون كله" : TX("Whole TV"), fmt(t.tv.rx + t.tv.tx), "is-strong");
-            dRow(dp.list, ar ? "تنزيل" : TX("Download"), fmt(t.tv.rx), "is-sub");
-            dRow(dp.list, ar ? "رفع" : TX("Upload"), fmt(t.tv.tx), "is-sub");
-        }
-        dRow(dp.list, ar ? "اللانشر وحده" : TX("The launcher alone"), fmt(t.all), "is-strong");
-        for (i = 0; i < SRC.length; i++) {
-            if (!t.by[SRC[i]]) continue;
-            name = NAMES[SRC[i]][ar ? 0 : 1];
-            dRow(dp.list, name, (EST[SRC[i]] ? "~" : "") + fmt(t.by[SRC[i]]), "is-sub");
-        }
-        dp.note.textContent = ar
-            ? (t.tv ? "رقم التلفزيون كله عدّاد حقيقي للشبكة ويتصفّر مع إعادة تشغيل الشاشة. " : "قياس التلفزيون كله يحتاج خدمة الروت (Vetro) وهي غير متاحة الآن. ") + "الأرقام مع ~ تقديرية (الراديو والقرآن حسب مدة التشغيل، والصور بمتوسط حجم)."
-            : (t.tv ? "The whole-TV figure is the network's own byte counter and a TV restart resets it. " : "Measuring the whole TV needs the root service (Vetro), which is not answering now. ") + "Figures with ~ are estimates (radio and Quran by playing time, pictures by an average size).";
-        dp.reset.textContent = dp.armed ? (ar ? "اضغط OK مرة أخرى للتصفير" : TX("Press OK again to reset")) : (ar ? "تصفير العدّاد" : TX("Reset the counter"));
-        dp.close.textContent = ar ? "إغلاق" : TX("Close");
-    }
-    function dClose() {
-        if (!dp || !dp.open) return;
-        dp.open = false; dp.armed = false; dp.gen = (dp.gen || 0) + 1;
-        dp.root.classList.remove("is-open");
-        APL.popNav(dp.nav);
-    }
-    function dBuild() {
-        var root = dEl("div", "dpanel"), box = dEl("div", "dpanel__box"), top = dEl("div", "dpanel__top"), cards = dEl("div", "dpanel__cards"), q, c, foot = dEl("div", "dpanel__foot");
-        dp = { root: root, view: "week", open: false, armed: false, probe: null, cards: [], cardL: [], cardV: [] };
-        dp.title = dEl("h2", "dpanel__title"); dp.mode = dEl("div", "dpanel__mode");
-        top.appendChild(dp.title); top.appendChild(dp.mode); box.appendChild(top);
-        for (q = 0; q < 3; q++) {
-            c = dEl("div", "dpanel__card"); dp.cardL[q] = dEl("div", "dpanel__cl"); dp.cardV[q] = dEl("div", "dpanel__cv");
-            c.appendChild(dp.cardL[q]); c.appendChild(dp.cardV[q]); cards.appendChild(c); dp.cards.push(c);
-        }
-        box.appendChild(cards);
-        dp.head = dEl("div", "dpanel__head"); dp.list = dEl("div", "dpanel__list"); dp.note = dEl("div", "dpanel__note");
-        box.appendChild(dp.head); box.appendChild(dp.list); box.appendChild(dp.note);
-        dp.check = dEl("div", "dpanel__btn"); dp.reset = dEl("div", "dpanel__btn is-destructive"); dp.close = dEl("div", "dpanel__btn");
-        foot.appendChild(dp.check); foot.appendChild(dp.reset); foot.appendChild(dp.close); box.appendChild(foot);
-        root.appendChild(box); document.body.appendChild(root);
-        dp.nav = new APL.Nav({
-            rows: true,
-            onFocus: function (i) { if (dp.armed && i !== 4) { dp.armed = false; dFill(); } },
-            onSelect: function (i) {
-                var vs = ["month", "week", "day"];
-                if (i < 3) { dp.view = vs[i]; setView(dp.view); dp.probe = null; dFill(); return; }
-                if (i === 3) {
-                    dp.probe = APL.lang === "ar" ? "جاري الفحص..." : TX("Checking..."); dFill();
-                    var gen = (dp.gen = (dp.gen || 0) + 1);      /* cgn-22 #3: an old probe must not overwrite a panel that was closed and reopened */
-                    probeRun().then(function (t) { if (dp.open && dp.gen === gen) { dp.probe = t; dFill(); } });
-                    return;
-                }
-                if (i === 4) {
-                    if (!dp.armed) { dp.armed = true; dFill(); return; }
-                    store = { since: dayKey(), days: {} }; dirty = true; save(); dp.armed = false; dFill(); return;
-                }
-                dClose();
-            },
-            onBack: dClose
-        });
-    }
-    function panel(focus) {
-        var ar = APL.lang === "ar";
-        if (typeof APL.Nav !== "function" || typeof APL.pushNav !== "function") return;
-        function show() {
-            if (!dp) dBuild();
-            if (dp.open) { dFill(); return; }
-            dp.view = getView(); dp.armed = false; dp.probe = null; dp.open = true;
-            dFill();
-            dp.root.classList.add("is-open");
-            dp.nav.setTiles(dp.cards.concat([dp.check, dp.reset, dp.close]));
-            dp.nav.focus(typeof focus === "number" && focus >= 0 && focus < 5 && focus !== 0 ? focus : ({ month: 0, week: 1, day: 2 })[dp.view]);
-            APL.pushNav(dp.nav);
-        }
-        sampleTv(true).then(show, show);
-    }
-    /* v8.7.71: read-only check of which per-app counting sources exist on this TV (through Vetro). It changes nothing and only
-       reports what is there; it does not count anything per app. */
-    var PROBE_CMD = "echo '@@uname'; uname -r 2>&1 | head -1; echo '@@id'; id 2>&1 | head -1; " +
-        "echo '@@qtaguid'; ls /proc/net/xt_qtaguid 2>&1 | head -3; " +
-        "echo '@@owner'; grep -i owner /proc/net/ip_tables_matches 2>&1 | head -2; " +
-        "echo '@@tools'; which iptables ip6tables nft ss netstat 2>&1 | head -6; " +
-        "echo '@@cfg'; (zcat /proc/config.gz 2>/dev/null | grep -E '^CONFIG_(NETFILTER_XT_MATCH_OWNER|CGROUP_NET_CLASSID|CGROUP_BPF|BPF_SYSCALL|NETFILTER_XT_MATCH_CGROUP)=' | head -6); " +
-        "echo '@@ss'; ss -tin 2>&1 | head -6; " +
-        "echo '@@end'";
-    function probeParse(out) {
-        var sec = {}, cur = "", lines = String(out || "").split("\n"), i, m;
-        for (i = 0; i < lines.length; i++) {
-            m = /^@@(\w+)/.exec(lines[i]);
-            if (m) { cur = m[1]; sec[cur] = []; continue; }
-            if (cur && lines[i].replace(/\s+/g, "")) sec[cur].push(lines[i]);
-        }
-        function txt(k) { return (sec[k] || []).join("\n"); }
-        var bad = /no such file|not found|cannot|can't|permission denied|not permitted/i;
-        var r = {
-            kernel: (sec.uname || [""])[0], who: ((/uid=\d+(\([^)]*\))?\s+gid=\d+(\([^)]*\))?/.exec((sec.id || [""])[0]) || [""])[0]),
-            qtaguid: !!(sec.qtaguid && sec.qtaguid.length && !bad.test(txt("qtaguid"))),
-            owner: /owner/i.test(txt("owner")),
-            iptables: /iptables/.test(txt("tools")),
-            ss: /\/ss\b/.test(txt("tools")),
-            ssBytes: /bytes_(received|acked|sent)/.test(txt("ss")),
-            ssWorks: !!(sec.ss && sec.ss.length > 1 && !bad.test(txt("ss"))),
-            classid: /CGROUP_NET_CLASSID=y/.test(txt("cfg")),
-            bpf: /CGROUP_BPF=y/.test(txt("cfg")) && /BPF_SYSCALL=y/.test(txt("cfg")),
-            ownerCfg: /MATCH_OWNER=[ym]/.test(txt("cfg")),
-            cfgSeen: (sec.cfg || []).length > 0
-        };
-        return r;
-    }
-    function probeText(r) {
-        var ar = APL.lang === "ar", L = [], yes = ar ? "موجود" : TX("found"), no = ar ? "غير موجود" : TX("not found"), good = [];
-        function row(name, ok) { L.push((ok ? "✓ " : "✗ ") + name + ": " + (ok ? yes : no)); }
-        L.push((ar ? "النواة: " : TX("Kernel: ")) + (r.kernel || "?") + "   " + (r.who || ""));
-        L.push("");
-        row("xt_qtaguid (" + (ar ? "عدّاد الأندرويد لكل تطبيق" : TX("Android per-app counters")) + ")", r.qtaguid);
-        row("iptables", r.iptables);
-        row((ar ? "قاعدة owner (حسب المستخدم) في iptables" : TX("iptables owner match (per user)")), r.owner || r.ownerCfg);
-        row("ss (" + (ar ? "مقابس الشبكة" : TX("network sockets")) + ")", r.ss && r.ssWorks);
-        row((ar ? "ss يعرض بايتات كل اتصال" : TX("ss shows bytes per connection")), r.ssBytes);
-        row((ar ? "تصنيف الشبكة لكل cgroup" : TX("cgroup network class id")), r.classid);
-        row("eBPF cgroup", r.bpf);
-        if (!r.cfgSeen) L.push(ar ? "(إعدادات النواة غير متاحة للقراءة)" : TX("(the kernel settings could not be read)"));
-        L.push("");
-        if (r.qtaguid) good.push(ar ? "عدّاد xt_qtaguid" : TX("xt_qtaguid counters"));
-        if (r.iptables && (r.owner || r.ownerCfg)) good.push(ar ? "عدّادات iptables حسب المستخدم" : TX("iptables per-user counters"));
-        if (r.ss && r.ssBytes) good.push(ar ? "قراءة بايتات الاتصالات من ss (جزئية)" : TX("reading connection bytes from ss (partial)"));
-        if (good.length) L.push((ar ? "قد يمكن العدّ لكل تطبيق عبر: " : TX("Per-app counting may be possible through: ")) + good.join(", ") + (ar ? ". هذا فحص توفّر فقط، لم يُجرَّب العدّ نفسه." : TX(". This only checks what exists. Counting itself is not tested.")));
-        else L.push(ar ? "لم أجد مصدراً جاهزاً لحساب كل تطبيق. المتاح هو الإجمالي للتلفزيون كله." : TX("No ready source for per-app counting was found. Only the whole-TV total is available."));
-        return L.join("\n");
-    }
-    function probeRun() {
-        var ar = APL.lang === "ar";
-        if (!(APL.sys && typeof APL.sys.exec === "function")) return Promise.resolve(ar ? "خدمة Vetro غير متاحة." : TX("Vetro is not available."));
-        return APL.sys.exec(PROBE_CMD).then(function (r) { return probeText(probeParse(r && r.output)); },
-            function (e) { return (e && e.message) || (ar ? "خدمة Vetro لا ترد." : TX("Vetro is not responding.")); });
-    }
-    APL.dataUsage = { add: add, summary: summary, text: text, panel: panel, fmt: fmt, sampleTv: sampleTv, parseNetDev: parseNetDev, rootOn: rootOn, hintText: hintText, weekLine: weekLine, probe: probeRun, probeParse: probeParse, probeText: probeText };
-})(window);
-
-;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/data-usage.js"]=1;
 /* === js/system.js === */
 /* ============================================================
    system.js — Samsung hardware access + launcher preferences.
@@ -20984,9 +20295,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             p().refresh(); render();
             if (APL.toast) APL.toast(APL.t("Updated {time}", { time: new Date().toLocaleTimeString(APL.locale) }), true);
         }));
-        /* v8.7.70: Internet button (opens the usage panel with the day / week / month choices and the breakdown) */
-        if (APL.dataUsage) icons.appendChild(actBtn("net", APL.lang === "ar" ? "الإنترنت" : TX("Internet"), false, function () { APL.dataUsage.panel(0); },
-            null, APL.lang === "ar" ? "OK: تفاصيل استهلاك الإنترنت" : TX("OK: internet usage details")));
         return icons;
     }
 
@@ -21243,7 +20551,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         tiles.push({ el: toolsCard, run: toolsRun });
         links.appendChild(toolsCard);
         var setCard = el("div", "ab-card pp2-link", '<span>' + L("\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a", "Settings") + '</span><span class="pp2-link__arrow" dir="ltr">\u2039</span>');
-        var setRun = function () { if (APL.settings) APL.settings.open(); };
+        var setRun = function () { if (APL.abrarSettings) APL.abrarSettings.open(); };
         setCard.addEventListener("click", setRun);
         tiles.push({ el: setCard, run: setRun });
         links.appendChild(setCard);
@@ -22276,7 +21584,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         else if (mode === "hekam-random") buildHekamRandom();
         else { nightRow = null; buildMain(); }
         if (netEl) {
-            var nl = (mode === "tools" && APL.dataUsage && APL.dataUsage.weekLine) ? APL.dataUsage.weekLine() : "";
+            var nl = "";
             var nr = (mode === "main" && nightRow) ? nightRow.text : "";
             netL.textContent = nl; netR.textContent = nr;
             netR.className = "aplpage__netr" + (nightRow && nightRow.on ? " is-on" : "");
@@ -23915,538 +23223,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/support-page.js"]=1;
-/* === js/settings.js === */
-/* ============================================================
-   settings.js — the Settings app, Apple TV–style split view:
-   large icon on the left (+ description of the selected row),
-   list on the right, selected row in white, values on the right.
-   OK enters a submenu / changes a value; Back goes up a level.
-   ============================================================ */
-(function (global) {
-    "use strict";
-
-    var APL = global.APL, sys = APL.sys;
-    var root, titleEl, cardEl, descEl, fullEl, pathEl, detailEl, listEl, wrapEl, nav;
-    var levels = [];
-    var listY = 0;
-    var isOpen = false;
-
-    function el(tag, cls, html) {
-        var e = document.createElement(tag);
-        if (cls) e.className = cls;
-        if (html !== undefined) e.innerHTML = html;
-        return e;
-    }
-
-    function buildDom() {
-        root = el("section", "settings");
-        root.appendChild(el("div", "settings__bg"));
-        titleEl = el("h1", "settings__title");
-        var hero = el("div", "settings__hero");
-        cardEl = el("div", "settings__card");
-        descEl = el("p", "settings__desc");
-        fullEl = el("p", "settings__full");            /* v8.9.121: the whole value of a row that does not fit */
-        detailEl = el("div", "settings__detail");      /* v8.9.130: a long explanation, shown while the row is focused */
-        pathEl = el("p", "settings__path");
-        hero.appendChild(cardEl); hero.appendChild(descEl); hero.appendChild(fullEl); hero.appendChild(detailEl); hero.appendChild(pathEl);
-        var wrap = wrapEl = el("div", "settings__listwrap");
-        listEl = el("div", "settings__list");
-        wrap.appendChild(listEl);
-        root.appendChild(titleEl); root.appendChild(hero); root.appendChild(wrap);
-        document.body.appendChild(root);
-
-        nav = new APL.Nav({
-            onFocus: onFocus,
-            onSelect: onSelect,
-            onBack: back,
-            onKey: onKey,
-            onEdge: onEdge,
-            /* Radio and every other Settings sub-list must receive each
-               physical UP/DOWN event from the Tizen 6.5 remote. */
-            rawArrowKeys: true
-        });
-    }
-
-    function cur() { return levels[levels.length - 1]; }
-
-    /* ---------- values shown on the right ---------- */
-    function onOff(v) { return v ? APL.t("On") : APL.t("Off"); }
-
-    /* Without Vetro on the screen (sys.noVetro), the screen's own settings and what closes apps can't work:
-       their rows say so instead of "Unavailable" a minute later, or a switch that does nothing. */
-    var VETRO_TYPES = { tv: true, tvmode: true, game: true, native: true };
-    function needsVetro(item) {
-        /* v8.9.121: Vetro there but its root not connected is the same answer for the viewer: this row cannot work now.
-           Saying so at once beats a row that waits 25 s and then says Unavailable. */
-        var noRoot = !!sys.noVetro() || (sys.rootDown && sys.rootDown());
-        return !!item && noRoot && (VETRO_TYPES[item.type] || item.vetro === true);
-    }
-
-    function valueHtml(item) {
-        switch (item.type) {
-            case "info": return item.get();
-            case "action": return (typeof item.get === "function") ? item.get() : "";
-            case "toggle": return onOff(sys.pref(item.key));
-            case "choice":
-                var v = item.get ? item.get() : sys.pref(item.key);   /* v8.9.120: get/set lets a choice edit a value that is not one plain pref (the iqama minutes) */
-                for (var i = 0; i < item.options.length; i++) if (item.options[i][0] === v) return item.options[i][1];
-                for (var i2 = 0; i2 < item.options.length; i2++) if (v !== undefined && v !== null && String(item.options[i2][0]) === String(v)) return item.options[i2][1];
-                return (v === undefined || v === null) ? String(item.options[0][1]) : String(v);
-            case "volume":
-                var vol = sys.audio.getVolume();
-                return '<span class="srow__bar"><i style="width:' + vol + '%"></i></span>' + vol;
-            case "mute": return onOff(sys.audio.isMute());
-            case "hide": return (sys.pref("hiddenApps").indexOf(item.id) === -1) ? APL.t("Visible") : APL.t("Hidden");
-            case "tvmode":
-                return sys.tvItem("pictureMode").then(function (it) { return it ? sys.pictureModeName(it.value) : APL.t("Unavailable"); },
-                                                      function () { return APL.t("Unavailable"); });
-            case "game":
-                return sys.game.get().then(function (g) { return onOff(g.on); }, function () { return APL.t("Unavailable"); });
-            case "flag": return sys.pref("aerialHidden").indexOf(item.token) === -1 ? APL.t("Show") : APL.t("Hide");
-            case "native":
-                return sys.native.get(item.id).then(function (n) { return nativeText(item, n); }, function () { return APL.t("Unavailable"); });
-            default: return "";
-        }
-    }
-
-    /* Screen setting: a slider, or the list of its values. */
-    function nativeText(item, n) {
-        if (item.options) {
-            for (var i = 0; i < item.options.length; i++) if (item.options[i][0] === n) return item.options[i][1];
-            return String(n);
-        }
-        var d = sys.native.info(item.id);
-        var pct = Math.round(100 * (n - d.min) / Math.max(1, d.max - d.min));
-        return '<span class="srow__bar"><i style="width:' + pct + '%"></i></span>' + (item.format ? item.format(n) : n);
-    }
-    function nativeChoice(item, row) {
-        var L = cur();
-        sys.native.get(item.id).then(function (n) {
-            // Two values: OK switches straight from one to the other
-            if (item.options.length === 2) {
-                var next = item.options[0][0] === n ? item.options[1] : item.options[0];
-                // The other screen settings of the menu too: one switch can change another (Start on Abrar, Autorun)
-                var slot = row.querySelector(".srow__value");
-                if (slot) slot.textContent = "…";                         // the screen is being asked: shown at once
-                // Any failure says so, even one thrown before the write starts: "…" must never stay on its own
-                Promise.resolve().then(function () { return sys.native.set(item.id, next[0]); })
-                    .then(function () { refreshNativeRows(row); },
-                          function (e) { APL.toast((e && e.message) || APL.t("The screen refused this setting for now")); refreshNativeRows(row); });
-                return;
-            }
-            var at = 0;
-            var opts = item.options.map(function (o, k) {
-                if (o[0] === n) at = k;
-                return { type: "nativeoption", id: item.id, label: o[1], v: o[0], selected: o[0] === n, desc: item.desc };
-            });
-            levels.push({ node: { label: item.label, icon: L.node.icon, children: opts }, index: at });
-            render("fwd");
-        }, function (e) { APL.toast(e.message); });
-    }
-    /* Slider: the value shown changes right away, the write goes out after the last key press. */
-    var nativeTimer = null;
-    function nativeSlide(item, row, direction) {
-        var d = sys.native.info(item.id), slot = row.querySelector(".srow__value");
-        function step(steps) {
-            item._value = Math.max(d.min, Math.min(d.max, item._value + steps * (d.step || 1)));
-            slot.innerHTML = nativeText(item, item._value);
-            clearTimeout(nativeTimer);
-            nativeTimer = setTimeout(function () {
-                sys.native.set(item.id, item._value).catch(function (e) {
-                    APL.toast(e.message);
-                    item._value = undefined;
-                    fillValue(row);
-                });
-            }, 350);
-        }
-        if (item._value !== undefined) { step(direction); return; }
-        // Value not read yet: key presses add up while waiting for the screen's answer
-        item._steps = (item._steps || 0) + direction;
-        if (item._reading) return;
-        item._reading = true;
-        sys.native.get(item.id).then(function (v) {
-            var steps = item._steps;
-            item._reading = false;
-            item._steps = 0;
-            item._value = v;
-            step(steps);
-        }, function (e) { item._reading = false; item._steps = 0; APL.toast(e.message); });
-    }
-
-    function accessory(item) {
-        if (needsVetro(item)) return "";
-        if (item.type === "menu" || item.type === "choice" || item.type === "tvmode" || (item.type === "native" && item.options && item.options.length > 2)) return APL.icon("chevron", 26, 2.4);
-        if (item.type === "nativeoption" && item.selected) return APL.icon("check", 28, 2.6);
-        if (item.type === "samsung") return APL.icon("external", 24, 2);
-        if ((item.type === "option" || item.type === "tvoption") && item.selected) return APL.icon("check", 28, 2.6);
-        return "";
-    }
-
-    function tvHtml(item, v) {
-        if (v === null || v === undefined) return APL.t("Unavailable");
-        var it = item._meta || { min: 0, max: 50 };
-        var pct = Math.round(100 * (v - it.min) / Math.max(1, it.max - it.min));
-        return '<span class="srow__bar"><i style="width:' + pct + '%"></i></span>' + v;
-    }
-
-    /* v8.9.121: a row whose value does not fit (max-width 380px, ellipsis) shows the whole value under the description on the
-       left, where there is room to wrap it. The row itself never changes shape, so the list never jumps, and it follows the
-       row it was opened for even when the value arrives late. */
-    var fullRow = null;
-    function showFull() {
-        if (!fullEl) return;
-        var v = fullRow ? fullRow.querySelector(".srow__value") : null;
-        var txt = v ? (v.textContent || "").trim() : "";
-        if (txt && v.scrollWidth > v.clientWidth + 1) {
-            if (fullEl.textContent !== txt) fullEl.textContent = txt;
-            fullEl.classList.add("is-on");
-        } else {
-            fullEl.classList.remove("is-on");
-            fullEl.textContent = "";
-        }
-    }
-    function afterValue(row) { if (row === fullRow) showFull(); }
-
-    function fillValue(row) {
-        var item = row._item;
-        if (needsVetro(item)) { row.querySelector(".srow__value").textContent = APL.t("Needs Vetro"); afterValue(row); return; }
-        if (item.type === "tv") {
-            var slot0 = row.querySelector(".srow__value");
-            slot0.textContent = "…";
-            sys.tvItem(item.id).then(function (it) {
-                item._meta = it;
-                slot0.innerHTML = tvHtml(item, it ? (it.target !== undefined ? it.target : it.value) : null);
-                afterValue(row);
-            }, function () { slot0.textContent = APL.t("Unavailable"); afterValue(row); });
-            return;
-        }
-        var v = valueHtml(item);
-        var slot = row.querySelector(".srow__value");
-        if (v && typeof v.then === "function") {
-            slot.textContent = "…";
-            v.then(function (txt) { slot.innerHTML = txt; afterValue(row); });
-        } else {
-            slot.innerHTML = v === undefined || v === null ? "" : v;
-        }
-        afterValue(row);
-    }
-
-    function makeRow(item) {
-        var row = el("div", "srow" + (item.type === "info" ? " srow--info" : ""));
-        row._item = item;
-        row.appendChild(el("span", "srow__label", ""));
-        row.firstChild.textContent = item.label;
-        row.appendChild(el("span", "srow__value"));
-        row.appendChild(el("span", "srow__acc", accessory(item)));
-        fillValue(row);
-        return row;
-    }
-
-    /* v8.7.94: the picture shown across the whole Settings backdrop while looking through the Choose a Background list ("" = the normal backdrop) */
-    function setBackdrop(f) {
-        if (!root || !root.firstChild) return;
-        var bgEl = root.firstChild, bl = document.getElementById("bgBlur");
-        if (f) bgEl.style.background = "linear-gradient(rgba(0,0,0,0.22), rgba(0,0,0,0.40)), url('" + f + "') center / cover no-repeat";
-        else bgEl.style.background = (document.body.classList.contains("perf") && bl && bl.style.background)
-            ? "linear-gradient(160deg, rgba(36,84,168,0.62), rgba(10,26,66,0.86)), " + bl.style.background
-            : "";
-    }
-    function render(enterDir) {
-        var L = cur(), node = L.node;
-        setBackdrop("");
-        try { if (APL.wallpapers && APL.wallpapers.preview) APL.wallpapers.preview(null); } catch (eP) {}   /* a picture only looked at in the list is never kept */
-        titleEl.textContent = node.label;
-        // Top level of Settings: Apple's large Settings icon, as on tvOS.
-        if (levels.length === 1) {
-            // Apple's real Settings icon (fallback: the drawn version)
-            var src = global.APL_ASSET ? global.APL_ASSET("images/settings-icon.png") : "images/settings-icon.png";
-            cardEl.innerHTML = '<img class="settings__appicon" alt="" src="' + src + '">';
-            cardEl.firstChild.onerror = function () { cardEl.innerHTML = APL.settingsArt(430); };
-        } else {
-            cardEl.innerHTML = APL.icon(node.icon || "gear", 250, 1.3);
-        }
-        cardEl.classList.toggle("is-app", levels.length === 1);
-        listEl.innerHTML = "";
-        if (wrapEl) wrapEl.scrollTop = 0;
-        listY = 0;
-        listEl.style.transform = "translateY(0)";
-        // Section titles ("VIDEO", "AUDIO"…): shown, never selectable
-        var rows = [];
-        node.children.forEach(function (item) {
-            if (item.type === "section") {
-                var h = el("div", "srow__section");
-                h.textContent = item.label;
-                listEl.appendChild(h);
-                return;
-            }
-            var r = makeRow(item);
-            listEl.appendChild(r);
-            rows.push(r);
-        });
-        // Entry animation on the container: the list keeps its own
-        // transform for scrolling (otherwise the animation blocks it).
-        if (enterDir) {
-            wrapEl.classList.remove("is-enter-fwd", "is-enter-back");
-            void wrapEl.offsetWidth;
-            wrapEl.classList.add(enterDir === "back" ? "is-enter-back" : "is-enter-fwd");
-        }
-        var want = L.index || 0;        // setTiles refocuses the 1st row: keep the position we want
-        nav.setTiles(rows);
-        nav.focus(Math.min(want, rows.length - 1));
-    }
-
-    /* ---------- focus ---------- */
-    function ensureVisible(row) {
-        if (!row) return;
-        if (wrapEl) wrapEl.scrollTop = 0;
-        // Margins to stay out of the list's top / bottom fade zones.
-        var view = 880, top = row.offsetTop, h = row.offsetHeight;
-        if (top + listY < 30) listY = -top + 30;
-        else if (top + h + listY > view - 80) listY = view - 80 - top - h;
-        listEl.style.transform = "translateY(" + listY + "px)";
-    }
-
-    /* v8.9.130: a row can carry a long explanation instead of one line. It shows in the hero area while that row
-       is focused, one short line per point, at reading size, and goes away with the row. */
-    function detailText(t) {
-        return String(t === undefined || t === null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-    function showDetail(item) {
-        if (!detailEl) return;
-        var lines = item && item.detail;
-        var hero = detailEl.parentNode;
-        if (!lines || !lines.length) {
-            detailEl.classList.remove("is-on");
-            detailEl.innerHTML = "";
-            if (hero) hero.classList.remove("is-detail");
-            return;
-        }
-        var html = "", i;
-        for (i = 0; i < lines.length; i++) html += '<p class="settings__dline">' + detailText(APL.t(lines[i])) + "</p>";
-        detailEl.innerHTML = html;
-        detailEl.classList.add("is-on");
-        if (hero) hero.classList.add("is-detail");   /* v8.9.130: the icon steps aside so the explanation has the room */
-    }
-
-    function onFocus(i, row) {
-        cur().index = i;
-        ensureVisible(row);
-        var item = row._item;
-        descEl.textContent = item.desc || (item.type === "menu" ? "" : "");
-        showDetail(item);
-        fullRow = row;
-        showFull();
-        /* v8.7.94: looking through the Choose a Background list shows the picture and its name at once, with no OK needed */
-        if (item.type === "option" && item.key === "wallpaperPick" && APL.wallpapers) {
-            var W = APL.wallpapers, f = "", l = W.list ? W.list() : [], k;
-            if (item.v && item.v !== "custom") for (k = 0; k < l.length; k++) if (l[k].file.slice(-item.v.length) === item.v) { f = l[k].file; break; }
-            if (f) {
-                cardEl.innerHTML = '<div class="settings__wpbox"><div class="settings__wpprev" style="background-image:url(\'' + f + '\')"></div><div class="settings__wpname"></div></div>';
-                cardEl.querySelector(".settings__wpname").textContent = item.label;
-            } else cardEl.innerHTML = APL.icon("photo", 250, 1.3);
-            setBackdrop(f);
-            try { if (W.preview && sys.pref("wallpapers") !== false) W.preview(item.v && item.v !== "custom" ? item.v : null); } catch (eW) {}
-        }
-        pathEl.style.display = "none";
-    }
-
-    function refreshRow(row) { fillValue(row); row.querySelector(".srow__acc").innerHTML = accessory(row._item); }
-    function refreshNativeRows(row) {
-        var rows = row.parentNode ? row.parentNode.children : [row];
-        for (var i = 0; i < rows.length; i++) if (rows[i]._item && rows[i]._item.type === "native") refreshRow(rows[i]);
-    }
-
-    function onSelect(i, row) {
-        var item = row._item, L = cur();
-        if (needsVetro(item)) { APL.toast(APL.t("This needs Vetro, which isn't on this screen.")); return; }
-        switch (item.type) {
-            case "menu":
-                L.index = i;
-                levels.push({ node: item, index: 0 });
-                render("fwd");
-                break;
-            case "choice":
-                L.index = i;
-                var sel = item.get ? item.get() : sys.pref(item.key), selIndex = 0;
-                var opts = item.options.map(function (o, k) {
-                    if (o[0] === sel) selIndex = k;
-                    return { type: "option", label: o[1], v: o[0], key: item.key, set: item.set, apply: item.apply, selected: o[0] === sel, desc: item.desc };
-                });
-                levels.push({ node: { label: item.label, icon: L.node.icon, children: opts }, index: selIndex });
-                render("fwd");
-                break;
-            case "option":
-                if (item.set) item.set(item.v); else sys.setPref(item.key, item.v);
-                if (item.apply) item.apply(item.v);
-                back();
-                break;
-            case "toggle":
-                sys.setPref(item.key, !sys.pref(item.key));
-                refreshRow(row);
-                break;
-            case "flag":
-                var off = sys.pref("aerialHidden").slice(), at = off.indexOf(item.token);
-                if (at === -1) off.push(item.token); else off.splice(at, 1);
-                sys.setPref("aerialHidden", off);
-                refreshRow(row);
-                break;
-            case "mute":
-                sys.audio.setMute(!sys.audio.isMute());
-                refreshRow(row);
-                break;
-            case "hide":
-                var hidden = sys.pref("hiddenApps").slice();
-                var k = hidden.indexOf(item.id);
-                if (k === -1) hidden.push(item.id); else hidden.splice(k, 1);
-                sys.setPref("hiddenApps", hidden);
-                refreshRow(row);
-                if (APL.reloadApps) APL.reloadApps();
-                break;
-            case "samsung":
-                sys.openSamsungSettings().catch(function (e) { APL.toast(e.message); });
-                break;
-            case "tvmode":
-                L.index = i;
-                sys.tvItem("pictureMode").then(function (it) {
-                    var curMode = it ? it.value : null, at = 0;
-                    var modes = sys.PICTURE_MODES.map(function (m, n) {
-                        if (m[0] === curMode) at = n;
-                        return { type: "tvoption", label: m[1], v: m[0], selected: m[0] === curMode, desc: item.desc };
-                    });
-                    levels.push({ node: { label: item.label, icon: L.node.icon, children: modes }, index: at });
-                    render("fwd");
-                }, function (e) { APL.toast(e.message); });
-                break;
-            case "tvoption":
-                sys.setPictureMode(item.v).then(function () {
-                    APL.toast(APL.t("Picture Mode: {mode}", { mode: item.label }), true);
-                    back();
-                }, function (e) { APL.toast(e.message); });
-                break;
-            case "game":
-                sys.game.get().then(function (g) {
-                    return sys.game.set(!g.on);
-                }).then(function (g) {
-                    APL.toast(g.pending ? APL.t("Game Mode requested: it will turn on as soon as you switch to HDMI or USB-C")
-                                        : (g.on ? APL.t("Game Mode on") : APL.t("Game Mode off")), true);
-                    refreshRow(row);
-                }, function (e) { APL.toast(e.message); });
-                break;
-            case "native":
-                L.index = i;
-                if (item.options) nativeChoice(item, row);
-                break;
-            case "nativeoption":
-                sys.native.set(item.id, item.v).then(function () { back(); }, function (e) { APL.toast(e.message); });
-                break;
-            case "action":
-                item.run();
-                break;
-            default: break;
-        }
-    }
-
-    function onKey(code) {
-        /* Settings is an ordered vertical list. Do not hand UP/DOWN to the
-           generic nearest-rectangle algorithm: while a long list is translated
-           during scrolling, stale geometry can make it find no neighbour. An
-           explicit list step is deterministic and leaves LEFT, RIGHT, OK and
-           Back to their existing handlers. */
-        if ((code === APL.KEY.UP || code === APL.KEY.DOWN) && nav && nav.tiles && nav.tiles.length > 1) {
-            var direction = code === APL.KEY.UP ? -1 : 1;
-            var next = (nav.index + direction + nav.tiles.length) % nav.tiles.length;
-            nav.focus(next);
-            if (APL.sound) APL.sound.tick();
-            return true;
-        }
-
-        var row = nav.current();
-        // A slider of the screen's settings without Vetro: ◀ ▶ do nothing (no request that can't be answered)
-        if (row && (row._item.type === "native" || row._item.type === "tv") && needsVetro(row._item) &&
-            (code === APL.KEY.LEFT || code === APL.KEY.RIGHT)) return true;
-        if (row && row._item.type === "native" && !row._item.options && (code === APL.KEY.LEFT || code === APL.KEY.RIGHT)) {
-            nativeSlide(row._item, row, code === APL.KEY.RIGHT ? 1 : -1);
-            return true;
-        }
-        if (row && row._item.type === "tv" && (code === APL.KEY.LEFT || code === APL.KEY.RIGHT)) {
-            var item = row._item;
-            sys.tvAdjust(item.id, code === APL.KEY.RIGHT ? 1 : -1, function (nv) {
-                row.querySelector(".srow__value").innerHTML = tvHtml(item, nv);
-            }).catch(function (e) { APL.toast(e.message); });
-            return true;
-        }
-        if (!row || row._item.type !== "volume") return false;
-        if (code === APL.KEY.LEFT || code === APL.KEY.RIGHT) {
-            sys.audio.setVolume(sys.audio.getVolume() + (code === APL.KEY.RIGHT ? 1 : -1));
-            fillValue(row);
-            return true;
-        }
-        return false;
-    }
-
-    function onEdge(dir) {
-        if (!nav || !nav.tiles || nav.tiles.length <= 1) return;
-        if (dir === "up" && nav.index === 0) {
-            nav.focus(nav.tiles.length - 1);
-            if (APL.sound) APL.sound.tick();
-        } else if (dir === "down" && nav.index === nav.tiles.length - 1) {
-            nav.focus(0);
-            if (APL.sound) APL.sound.tick();
-        }
-    }
-
-    function back() {
-        if (levels.length > 1) { levels.pop(); render("back"); }
-        else close();
-    }
-
-    /* ---------- open / close ---------- */
-    /* sectionLabel: the English name of a top-level menu ("Connection"), translated or not. */
-    var treeLoading = false;
-    function open(sectionLabel) {
-        if (!APL.settingsTree) {
-            /* Abrar: settings-tree.js is the launcher's own settings tree and it is not part
-               of this app. Abrar's settings are js/abrar-settings.js. Nothing is loaded here. */
-            return;
-        }
-        if (!root) buildDom();
-        levels = [{ node: APL.settingsTree(), index: 0 }];
-        if (sectionLabel) {
-            var kids = levels[0].node.children;
-            for (var i = 0; i < kids.length; i++) {
-                if ((kids[i].label === sectionLabel || kids[i].label === APL.t(sectionLabel)) && kids[i].type === "menu") {
-                    levels[0].index = i;
-                    levels.push({ node: kids[i], index: 0 });
-                    break;
-                }
-            }
-        }
-        render();
-        // Performance mode: background = pre-blurred artwork of the selected app (no live blur).
-        var bl = document.getElementById("bgBlur"), bgEl = root.firstChild;
-        bgEl.style.background = (document.body.classList.contains("perf") && bl && bl.style.background)
-            ? "linear-gradient(160deg, rgba(36,84,168,0.62), rgba(10,26,66,0.86)), " + bl.style.background
-            : "";
-        root.classList.add("is-open");
-        document.body.classList.add("has-settings");
-        APL.pushNav(nav);
-        isOpen = true;
-    }
-
-    function close() {
-        if (!root) return;
-        setBackdrop("");
-        try { if (APL.wallpapers && APL.wallpapers.preview) APL.wallpapers.preview(null); } catch (eP) {}
-        root.classList.remove("is-open");
-        document.body.classList.remove("has-settings");
-        APL.popNav(nav);
-        isOpen = false;
-    }
-
-    APL.settings = { open: open, close: close, isOpen: function () { return isOpen; } };
-})(window);
-
-;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/settings.js"]=1;
 /* === js/controlcenter.js === */
 /* ============================================================
    controlcenter.js — Control Center in the style of tvOS 26 / 27.
@@ -24492,7 +23268,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             }, function (e) { APL.toast(e.message); });
         };
     }
-    function openSettings(section) { return function () { close(); APL.settings.open(section); }; }
+    function openSettings(section) { return function () { close(); APL.abrarSettings.open(); }; }
 
     /* ---------- Bluetooth (AirPods, headphones, speakers) ----------
        The screen has no BlueZ on D-Bus: the list, the search and pairing go through
@@ -27612,7 +26388,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function homeAtRest() {
         function open(o, f) { try { return !!(o && o[f] && o[f]()); } catch (e) { return false; } }
-        return !(editing || open(APL.settings, "isOpen") || open(APL.controlCenter, "isOpen") || open(APL.search, "isOpen") ||
+        return !(editing || open(APL.abrarSettings, "isOpen") || open(APL.controlCenter, "isOpen") || open(APL.search, "isOpen") ||
             open(APL.sources, "isOpen") || open(APL.profilesUI, "isOpen") || open(APL.prayerPage, "isOpen") || open(APL.quranAudio, "isOpen") ||
             open(APL.tasksPage, "isOpen") || open(APL.backup, "isOpen") || open(APL.contextMenu, "isOpen") ||
             open(APL.switcher, "isOpen") || open(APL.screensaver, "isActive"));
@@ -27742,7 +26518,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
               run: function () { if (APL.backup) APL.backup.open(); } },
             { id: "abrar.settings", name: APL.t("Settings"), virtual: true, accent: "#8e8e93", eyebrow: ar ? "أبرار" : "ABRAR",
               tile: asset("images/apps/settings-tile.png"),
-              run: function () { APL.settings.open(); } }
+              run: function () { APL.abrarSettings.open(); } }
         ];
     }
 
@@ -28300,7 +27076,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (APL.sources && APL.sources.isOpen()) { APL.sources.close(); closed = true; }
         if (APL.search && APL.search.isOpen()) { APL.search.close(); closed = true; }
         if (APL.profilesUI && APL.profilesUI.isOpen()) { APL.profilesUI.close(); closed = true; }
-        if (APL.settings && APL.settings.isOpen()) { APL.settings.close(); closed = true; }
+        if (APL.abrarSettings && APL.abrarSettings.isOpen()) { APL.abrarSettings.close(); closed = true; }
         if (APL.controlCenter && APL.controlCenter.isOpen()) { APL.controlCenter.close(); closed = true; }
         if (APL.widgets && APL.widgets.leaveCards()) closed = true;
         if (editing) { endEdit(); closed = true; }
@@ -28458,8 +27234,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (document.hidden) switcherOnShow = true;
             else if (APL.switcher && !APL.switcher.isOpen()) APL.switcher.open();
         }
-        else if (action === "settings") APL.settings.open();
-        else if (action === "connexions") APL.settings.open(APL.t("Connection"));
+        else if (action === "settings") APL.abrarSettings.open();
+        else if (action === "connexions") APL.abrarSettings.open();
         else if (action === "alexa") APL.services.alexaMic();
         else if (action.indexOf("open:") === 0) openById(action.substr(5));   // "Alexa, turn on…"
     }
@@ -30333,7 +29109,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (open(APL.prayerPage, "isBlackout") || open(APL.kidLimits, "reason")) return false;
         return !(open(APL.folders, "isOpen") || open(APL.systemPage, "isOpen") ||
             !!document.querySelector(".khr.is-open, .pflow.is-open, .veil.is-on") ||
-            open(APL.settings, "isOpen") || open(APL.controlCenter, "isOpen") || open(APL.search, "isOpen") ||
+            open(APL.abrarSettings, "isOpen") || open(APL.controlCenter, "isOpen") || open(APL.search, "isOpen") ||
             open(APL.sources, "isOpen") || open(APL.profilesUI, "isOpen") || open(APL.prayerPage, "isOpen") ||
             open(APL.tasksPage, "isOpen") || open(APL.backup, "isOpen") || open(APL.contextMenu, "isOpen") ||
             open(APL.switcher, "isOpen") || open(APL.screensaver, "isActive") || open(APL.alert, "isOpen") ||
@@ -31155,7 +29931,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function openReader(page) {
         /* v7: use the embedded Hafs text reader; preserve the legacy picture fallback. */
         if (APL.quran && APL.quran.open) { APL.quran.open(page); return; }
-        try { if (APL.settings && APL.settings.close) APL.settings.close(); } catch (e) {}
+        try { if (APL.abrarSettings && APL.abrarSettings.close) APL.abrarSettings.close(); } catch (e) {}
         if (!root) build();
         if (page) goTo(page, true);
         open = true; root.classList.add("is-open");
@@ -33698,7 +32474,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return false;
     }
     function open(page, mode) {
-        try { if (APL.settings && APL.settings.close) APL.settings.close(); } catch (e) {}
+        try { if (APL.abrarSettings && APL.abrarSettings.close) APL.abrarSettings.close(); } catch (e) {}
         if (page) APL.khatma.goTo(page, true);
         if (opened) { if (data) { target = -1; returnTo = null; show(mode || "read"); } return; }
         opened = true; generation++; var token = generation;

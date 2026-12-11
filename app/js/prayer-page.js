@@ -1788,9 +1788,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             p().refresh(); render();
             if (APL.toast) APL.toast(APL.t("Updated {time}", { time: new Date().toLocaleTimeString(APL.locale) }), true);
         }));
-        /* v8.7.70: Internet button (opens the usage panel with the day / week / month choices and the breakdown) */
-        if (APL.dataUsage) icons.appendChild(actBtn("net", APL.lang === "ar" ? "الإنترنت" : TX("Internet"), false, function () { APL.dataUsage.panel(0); },
-            null, APL.lang === "ar" ? "OK: تفاصيل استهلاك الإنترنت" : TX("OK: internet usage details")));
         return icons;
     }
 
@@ -2047,7 +2044,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         tiles.push({ el: toolsCard, run: toolsRun });
         links.appendChild(toolsCard);
         var setCard = el("div", "ab-card pp2-link", '<span>' + L("\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a", "Settings") + '</span><span class="pp2-link__arrow" dir="ltr">\u2039</span>');
-        var setRun = function () { if (APL.settings) APL.settings.open(); };
+        var setRun = function () { if (APL.abrarSettings) APL.abrarSettings.open(); };
         setCard.addEventListener("click", setRun);
         tiles.push({ el: setCard, run: setRun });
         links.appendChild(setCard);
@@ -3080,7 +3077,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         else if (mode === "hekam-random") buildHekamRandom();
         else { nightRow = null; buildMain(); }
         if (netEl) {
-            var nl = (mode === "tools" && APL.dataUsage && APL.dataUsage.weekLine) ? APL.dataUsage.weekLine() : "";
+            var nl = "";
             var nr = (mode === "main" && nightRow) ? nightRow.text : "";
             netL.textContent = nl; netR.textContent = nr;
             netR.className = "aplpage__netr" + (nightRow && nightRow.on ? " is-on" : "");

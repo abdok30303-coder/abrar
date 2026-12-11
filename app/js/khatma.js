@@ -237,7 +237,7 @@
     function openReader(page) {
         /* v7: use the embedded Hafs text reader; preserve the legacy picture fallback. */
         if (APL.quran && APL.quran.open) { APL.quran.open(page); return; }
-        try { if (APL.settings && APL.settings.close) APL.settings.close(); } catch (e) {}
+        try { if (APL.abrarSettings && APL.abrarSettings.close) APL.abrarSettings.close(); } catch (e) {}
         if (!root) build();
         if (page) goTo(page, true);
         open = true; root.classList.add("is-open");

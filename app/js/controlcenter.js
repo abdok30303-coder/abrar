@@ -42,7 +42,7 @@
             }, function (e) { APL.toast(e.message); });
         };
     }
-    function openSettings(section) { return function () { close(); APL.settings.open(section); }; }
+    function openSettings(section) { return function () { close(); APL.abrarSettings.open(); }; }
 
     /* ---------- Bluetooth (AirPods, headphones, speakers) ----------
        The screen has no BlueZ on D-Bus: the list, the search and pairing go through
