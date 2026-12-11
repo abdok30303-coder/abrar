@@ -2832,6 +2832,8 @@ window.APL_LANG_FR = {
  "Recitation stopped": "Récitation arrêtée",
  "Reciting from verse ": "Récitation à partir du verset ",
  "Surah ": "Sourate ",
+ " · Ayah ": " · verset ",
+ "Ayah ": "Verset ",
  "Page ": "Page ",
  " · Juz ": " · Juz ",
  " · Page ": " · Page ",

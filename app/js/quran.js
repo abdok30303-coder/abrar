@@ -1299,7 +1299,11 @@
         var titleWrap = el("div");
         var enTitle = el("div", "mq__tf-title", T("تفسير السعدي (تيسير الكريم الرحمن)"));
         titleWrap.appendChild(enTitle);
-        titleWrap.appendChild(el("div", "mq__tf-meta", "سورة " + sName + " · الآية " + dg(tfModalAyah)));
+        /* owner rule (11 Dec 2026): no Arabic line in an English screen. The meta line used to be Arabic in both
+           interfaces; the surah name goes through SN(), the same transliteration the reader header uses. */
+        titleWrap.appendChild(el("div", "mq__tf-meta", AR_UI
+            ? ("سورة " + sName + " · الآية " + dg(tfModalAyah))
+            : (TX("Surah ") + SN(sName) + TX(" · Ayah ") + dg(tfModalAyah))));
         head.appendChild(titleWrap);
 
         applyTafSkin(modal);
@@ -1318,7 +1322,7 @@
                 aText = split.body;
             }
         }
-        var verseTextEl = el("div", "mq__tf-verse-text", (aText ? aText + " ﴿" + dg(tfModalAyah) + "﴾" : "الآية " + dg(tfModalAyah)));
+        var verseTextEl = el("div", "mq__tf-verse-text", (aText ? aText + " ﴿" + dg(tfModalAyah) + "﴾" : (AR_UI ? "الآية " : TX("Ayah ")) + dg(tfModalAyah)));
         verseCard.appendChild(verseTextEl);
         body.appendChild(verseCard);
 
