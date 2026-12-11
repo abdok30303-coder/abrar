@@ -50,7 +50,7 @@ window.addEventListener("load", function () {
         if (!window.APL || !APL.abrarSettings) { document.title = "SET-FAIL no-settings"; return; }
         try { APL.abrarSettings.open(0); } catch (e) { document.title = "SET-FAIL open:" + ((e && e.message) || e); return; }
         var names = secNames();
-        if (names.length !== 7) why.push("sections=" + names.length);
+        if (names.length !== 8) why.push("sections=" + names.length);   /* design round 20: «لون النص» is the eighth */
         if (!rows().length) { document.title = "SET-FAIL no-rows"; return; }
 
         /* pass 1: each section, the rows inside it, and the way back out */
@@ -107,8 +107,9 @@ window.addEventListener("load", function () {
         }
 
         var total = counts.reduce(function (a, b) { return a + b; }, 0);
-        /* 21 rows: 17 until design round 19 added the four text-colour rows to Appearance */
-        if (total !== 21) why.push("rows=" + total);
+        /* 19 rows: 17 until design round 19 added the four text-colour rows, which design round 20 moved
+           into their own section (they were counted twice while they sat in Appearance's panel) */
+        if (total !== 19) why.push("rows=" + total);
         document.title = (why.length ? "SET-FAIL " : "SET-OK ") +
             "sections=" + names.length + " rows=" + counts.join("/") +
             " ring=" + ring + " changed=" + changed + "/5" +

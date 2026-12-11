@@ -33,11 +33,12 @@ window.addEventListener("load", function () {
         var toasts = [];
         APL.toast = function (m) { toasts.push(String(m)); };
 
-        APL.abrarSettings.open(6);
+        /* design round 20: «لون النص» became a section of its own, so About is the eighth (index 7) */
+        APL.abrarSettings.open(7);
         await pause(300);
         var secs = document.querySelectorAll(".abset .abset__sec");
-        if (secs.length !== 7) why.push("sections=" + secs.length);
-        var secName = txt(secs[6]);
+        if (secs.length !== 8) why.push("sections=" + secs.length);
+        var secName = txt(secs[7]);
         if (!/عن أبرار|About/.test(secName)) why.push("section6=" + secName);
 
         await key(ENTER);

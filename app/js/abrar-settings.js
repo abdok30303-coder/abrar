@@ -28,7 +28,7 @@
 
     var root = null, inner = null, listEl = null, panelEl = null, nav = null;
     var tiles = [], panelRows = [], openFlag = false, secIdx = 0, focusIndex = 0;
-    var SEC_COUNT = 7;
+    var SEC_COUNT = 8;
     /* The six sections are the first six tiles; the rows of the open section come straight after them,
        and the bottom bar last. Enter on a section hands the cursor to the rows. */
     var ROW0 = SEC_COUNT;
@@ -301,7 +301,7 @@
         });
     }
     function rowsLook() {
-        return themeRows().concat([
+        return [
             {
                 label: L("نظام 24 ساعة", "24-hour clock"),
                 value: function () { return pref("clockFormat") === "24" ? L("مفعّل", "On") : L("مطفأ", "Off"); },
@@ -317,9 +317,12 @@
                 value: function () { return pref("nightDim") !== false ? L("مفعّل", "On") : L("مطفأ", "Off"); },
                 sw: { on: function () { return pref("nightDim") !== false; }, set: function (v) { setPref("nightDim", v); } }
             }
-        ]);
+        ];
     }
 
+    /* design round 20 (owner's decision): the text colour is its own section, right after Appearance.
+       Inside Appearance its four rows pushed that panel's footer under the nav bar and buried the one
+       customisation the owner asked for at the bottom of a mixed list. */
     var SECTIONS = [
         { ar: "المدينة والموقع", en: "City and location", rows: rowsCity },
         { ar: "طريقة حساب المواقيت", en: "Prayer time method", rows: rowsMethod },
@@ -327,6 +330,7 @@
         { ar: "حجم خط الواجهة", en: "Interface text size", rows: rowsFont },
         { ar: "الصوت والتنبيهات", en: "Sound and alerts", rows: rowsSound },
         { ar: "المظهر", en: "Appearance", rows: rowsLook },
+        { ar: "لون النص", en: "Text colour", rows: themeRows },
         { ar: "عن أبرار", en: "About Abrar", rows: rowsAbout }
     ];
 
@@ -371,9 +375,6 @@
                 var dot = el("span", "abset__dot");
                 dot.style.background = r.swatch;
                 row.appendChild(dot);
-                /* seven rows in a 624px panel: the four theme rows are shorter so the three below them
-                   still fit and the footer does not ride over the nav bar */
-                row.className += " abset__row--theme";
             }
             row.appendChild(el("span", "abset__val", String(r.value())));
             var act = el("span", "abset__act");

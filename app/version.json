@@ -1,8 +1,8 @@
 {
- "version": "0.2.12",
+ "version": "0.2.13",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.12: the text colour has a place to be chosen - four rows in Settings > Appearance, each with its colour sample, applied and saved at once.",
+ "notes": "v0.2.13: the text colour is its own section in Settings, so Appearance keeps its switches, the rows are back to their full height and the footer has its room again.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

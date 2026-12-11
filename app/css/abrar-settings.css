@@ -33,10 +33,12 @@ html[dir="rtl"] .abset__inner { direction: rtl; }
 /* ---------- the section list ---------- */
 .abset__list {
     position: absolute; top: 276px; right: 80px; width: 640px; height: 624px;
-    display: flex; flex-direction: column; gap: 14px; box-sizing: border-box;
+    display: flex; flex-direction: column; gap: 10px; box-sizing: border-box;
 }
+/* design round 20: eight sections, so a tile is 68px with a 10px gap (8 x 68 + 7 x 10 = 614) - the
+   column keeps its 624px and nothing moves. */
 .abset__sec {
-    height: 76px; flex: none; box-sizing: border-box;
+    height: 68px; flex: none; box-sizing: border-box;
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 26px; border-radius: 18px;
     background: rgba(255, 255, 255, .055);
@@ -138,7 +140,6 @@ html[dir="ltr"] .abset__chev svg { transform: scaleX(-1); }
 .abset__nav .ah-nav__item.is-current .abset__navt { color: #1A1405; }
 
 /* design round 19: the colour sample beside a theme's name in Settings */
-.abset__row--theme { height: 64px; }
 .abset__dot {
     flex: none; width: 30px; height: 30px; border-radius: 50%;
     margin-inline-end: 16px;

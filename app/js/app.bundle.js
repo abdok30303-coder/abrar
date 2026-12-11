@@ -28046,6 +28046,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.13:  لون النص بقى قسم لوحده في الإعدادات (أربع صفوف بعيّنة لون لكل واحد)، وقسم المظهر رجع لسويتشاته، والفوتر بقى له مساحته.",
                 "✔ 0.2.12:  لون النص بقى له مكان تختار منه: أربع صفوف في الإعدادات › المظهر، كل صف بعيّنة لونه، والاختيار بيتطبّق ويتحفظ فورًا.",
                 "✔ 0.2.11:  لون نص اللانشر بقى ٤ ثيمات بس — أبيض (الافتراضى)، ذهبى فاتح، ذهبى عميق، فضى دافئ — و«تلقائى» اتشال. والپانة الفاتحة اتشالت من الزجاج، والكبسولة البيضا والورق بياخدوا نص غامق ثابت.",
                 "✔ 0.2.10:  المحراب الحى بقى بلونه الثابت مهما كان لون نص اللانشر (كان بياخد التدرّج البنفسجى)، وأرقام العدّاد أبيض، وسطر التاريخ «السبت • ٣ رجب ١٤٤٨هـ» زي كل الشاشات. ولون النص الافتراضى بقى ذهبى/أبيض بدل Auto.",
@@ -28054,6 +28055,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.13:  The text colour is its own section in Settings - four rows, each with its colour sample - so Appearance keeps its switches, the rows are back to their full height and the footer has its room.",
                 "✔ 0.2.12:  The text colour has a place to be chosen: four rows in Settings > Appearance, each with its colour sample, applied and saved at once.",
                 "✔ 0.2.11:  The launcher text colour is four themes only - white (the default), light gold, deep gold and warm silver - and Auto is gone. The pale glass pane is gone too, and the surfaces that are white on purpose keep dark text.",
                 "✔ 0.2.10:  The Living Mihrab keeps its own palette whatever the launcher text colour is (it was taking the purple gradient), its countdown digits are white, and its date line reads «السبت • ٣ رجب ١٤٤٨هـ» like every other screen. The default text colour is gold/white instead of Auto.",
@@ -36078,7 +36080,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     var root = null, inner = null, listEl = null, panelEl = null, nav = null;
     var tiles = [], panelRows = [], openFlag = false, secIdx = 0, focusIndex = 0;
-    var SEC_COUNT = 7;
+    var SEC_COUNT = 8;
     /* The six sections are the first six tiles; the rows of the open section come straight after them,
        and the bottom bar last. Enter on a section hands the cursor to the rows. */
     var ROW0 = SEC_COUNT;
@@ -36351,7 +36353,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
     }
     function rowsLook() {
-        return themeRows().concat([
+        return [
             {
                 label: L("نظام 24 ساعة", "24-hour clock"),
                 value: function () { return pref("clockFormat") === "24" ? L("مفعّل", "On") : L("مطفأ", "Off"); },
@@ -36367,9 +36369,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 value: function () { return pref("nightDim") !== false ? L("مفعّل", "On") : L("مطفأ", "Off"); },
                 sw: { on: function () { return pref("nightDim") !== false; }, set: function (v) { setPref("nightDim", v); } }
             }
-        ]);
+        ];
     }
 
+    /* design round 20 (owner's decision): the text colour is its own section, right after Appearance.
+       Inside Appearance its four rows pushed that panel's footer under the nav bar and buried the one
+       customisation the owner asked for at the bottom of a mixed list. */
     var SECTIONS = [
         { ar: "المدينة والموقع", en: "City and location", rows: rowsCity },
         { ar: "طريقة حساب المواقيت", en: "Prayer time method", rows: rowsMethod },
@@ -36377,6 +36382,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { ar: "حجم خط الواجهة", en: "Interface text size", rows: rowsFont },
         { ar: "الصوت والتنبيهات", en: "Sound and alerts", rows: rowsSound },
         { ar: "المظهر", en: "Appearance", rows: rowsLook },
+        { ar: "لون النص", en: "Text colour", rows: themeRows },
         { ar: "عن أبرار", en: "About Abrar", rows: rowsAbout }
     ];
 
@@ -36421,9 +36427,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 var dot = el("span", "abset__dot");
                 dot.style.background = r.swatch;
                 row.appendChild(dot);
-                /* seven rows in a 624px panel: the four theme rows are shorter so the three below them
-                   still fit and the footer does not ride over the nav bar */
-                row.className += " abset__row--theme";
             }
             row.appendChild(el("span", "abset__val", String(r.value())));
             var act = el("span", "abset__act");
