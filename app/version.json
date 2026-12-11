@@ -1,8 +1,8 @@
 {
- "version": "0.2.3",
+ "version": "0.2.4",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.3: the privacy-policy launch asks for the real privilege name (application.launch). v0.2.2: one clock on every screen (the chosen city's, not the TV's). v0.2.1: Abrar — the first standalone build. Same Islamic features as Salah Launcher, as an ordinary app: no home-screen role, no root, no Vetro, no HDMI cover layer, no self-update, no app launching. Home screen is Abrar's own pages.",
+ "notes": "v0.2.4: isolation build - the manifest mirrors the launcher shape (one access origin, a 374-character CSP, Arabic + English name). v0.2.3: the privacy-policy launch asks for the real privilege name (application.launch). v0.2.2: one clock on every screen (the chosen city's, not the TV's). v0.2.1: Abrar — the first standalone build. Same Islamic features as Salah Launcher, as an ordinary app: no home-screen role, no root, no Vetro, no HDMI cover layer, no self-update, no app launching. Home screen is Abrar's own pages.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

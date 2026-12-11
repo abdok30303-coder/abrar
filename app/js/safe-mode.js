@@ -107,11 +107,11 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
-                "✔ 0.2.3:  أبرار مبقى بيفتح تطبيقات ولا بيستخدم روت ولا أوامر شل. اتشال منه كل مسار لانشر: مفيش زرار بيفتح تطبيق تانى، ومفيش مبدّل تطبيقات، ومفيش إعدادات لانشر. واتشالت حاجات كانت بتوعد بحاجة ومش بتعملها. الحزمة بقت أخف.",
+                "✔ 0.2.4:  أبرار مبقى بيفتح تطبيقات ولا بيستخدم روت ولا أوامر شل. اتشال منه كل مسار لانشر: مفيش زرار بيفتح تطبيق تانى، ومفيش مبدّل تطبيقات، ومفيش إعدادات لانشر. واتشالت حاجات كانت بتوعد بحاجة ومش بتعملها. الحزمة بقت أخف.",
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
-                "✔ 0.2.3:  Abrar no longer opens other apps, uses no root and runs no shell commands. Every launcher path is gone: no key opens another app, no App Switcher, no launcher settings. Two features that promised something and never did it are gone too. The package is lighter.",
+                "✔ 0.2.4:  Abrar no longer opens other apps, uses no root and runs no shell commands. Every launcher path is gone: no key opens another app, no App Switcher, no launcher settings. Two features that promised something and never did it are gone too. The package is lighter.",
                 "✔ 0.1.0:  Abrar, the first standalone build - the same Islamic features as Abrar, as an ordinary app: no root, no launcher, no HDMI layer, no self-update. Prayer times and the adhan, the Hijri calendar, Ramadan and the two Eids, the Mushaf with recitation and tafsir, memorisation, radio and nasheeds, adhkar, tasbih, wallpapers and widgets, and the inheritance, zakat and qada/kaffara calculators. The Home Screen is Abrar's own pages.",
     ];
     function newsList() { return (APL.lang === "ar") ? NEWS_AR : NEWS_EN; }
