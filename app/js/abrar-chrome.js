@@ -106,7 +106,9 @@
            put the digits on the right and the period on their left, the way it reads, on every TV. */
         var clk = el("span", "ah-top__clock");
         var cp = clockParts(p.clock);
-        clk.appendChild(el("span", "ah-top__clocknum", cp.num));
+        /* D14: the bar's clock was the only number in the Arabic interface still written in Latin digits,
+           while the date beside it was Arabic-Indic. It is born in the chosen set, like every other number. */
+        clk.appendChild(el("span", "ah-top__clocknum", (APL.digits ? APL.digits(cp.num) : cp.num)));
         if (cp.period) clk.appendChild(el("span", "ah-top__clockperiod", cp.period));
         mid.appendChild(clk);
         bar.appendChild(mid);
