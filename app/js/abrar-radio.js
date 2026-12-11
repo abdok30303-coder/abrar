@@ -240,6 +240,8 @@
         var t = null;
         try { if (APL.listenTime && APL.listenTime.totals) t = APL.listenTime.totals(); } catch (e) {}
         if (!t) return "";
+        /* nothing listened today and nothing this month: the two rows would read «00 ساعة · 00 دقيقة» twice */
+        if (!(Number(t.day) > 0) && !(Number(t.month) > 0)) return "";
         /* Two rows, not one: at the 28px floor the single line wrapped mid-block and left
            «0 دقيقة» alone on a second line, which reads as a broken number. */
         return '<span class="ard__lstrow">' + L("سماع القرآن \u2014 اليوم ", "Quran listening - today ") + hmWords(t.day) + '</span>' +

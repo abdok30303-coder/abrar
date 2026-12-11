@@ -406,9 +406,10 @@
         card.appendChild(el("div", "ah-tasks__lab", L("المهام", "Tasks")));
         var st = { doneToday: 0, totalToday: 0 };
         try { if (APL.tasks && APL.tasks.stats) st = APL.tasks.stats(); } catch (e) {}
-        if (!st.totalToday) {
-            card.appendChild(el("div", "ah-tasks__n", L("لا مهام اليوم", "No tasks today")));
-        } else {
+        /* an empty card is a hole in the row, not information: with nothing on today's list the card is
+           not built and the wisdom beside it takes the whole width */
+        if (!st.totalToday) return null;
+        {
             var pct = Math.round(st.doneToday * 100 / st.totalToday);
             card.appendChild(el("div", "ah-tasks__n",
                 "<b>" + arN(st.doneToday) + "</b> " + L("من ", "of ") + arN(st.totalToday) + " " + L("مهام", "tasks")));
@@ -473,7 +474,8 @@
         inner.appendChild(buildHero());
         inner.appendChild(buildTimes());
         inner.appendChild(buildWisdom());
-        inner.appendChild(buildTasksCard());
+        var tasksCard = buildTasksCard();
+        if (tasksCard) inner.appendChild(tasksCard);
         inner.appendChild(buildAction());
         buildNavBar();
         if (nav) {

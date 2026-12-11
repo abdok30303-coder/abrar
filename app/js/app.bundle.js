@@ -6640,7 +6640,6 @@ window.APL_LANG_FR = {
     "Yesterday": "Hier",
     "خيارات": "Options",
     "أذان ": "Adhan ",
-    "لا مهام اليوم": "Aucune tâche aujourd’hui",
     "اليوم السابق": "Jour précédent",
     "اليوم التالي": "Jour suivant",
     "غدًا": "Demain",
@@ -14872,7 +14871,10 @@ window.APL_CATALOG = [
     /* v7.2.1: the widget counts down to the next of the SIX times, sunrise included (next() is for alerts and has no sunrise) */
     function nextW() {
         var p = cairoParts(), now = new global.Date(), t = view(iso(p)), i, when;
+        /* v1.41: the next thing the screen promises is the next PRAYER, so sunrise is skipped here the same
+           way next() skips it for alerts. After Fajr a prayer app says «الظهر», never «الشروق». */
         if (t) for (i = 0; i < NAMES.length; i++) {
+            if (NAMES[i][0] === "sunrise") continue;
             when = at(iso(p), t[NAMES[i][0]]);
             if (when && when > now) return { key: NAMES[i][0], name: nameOf(NAMES[i][0]), time: t[NAMES[i][0]], at: when, ms: when - now, today: true };
         }
@@ -23186,11 +23188,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (isNow) row.classList.add("is-now");                       /* v8.9.122: the prayer that is on now gets its own surface + a white badge */
             var chip = null;
             if (isNext && nx) {
-                /* the coming prayer is the one highlight: its own countdown as plain 28px text */
+                /* §16.53: the row marks which prayer is coming and nothing more. The minutes left are the
+                   hero counter's job; «بعد 2:28» under it said the same number twice on the same screen. */
                 row.classList.add("is-next-wait");
                 chip = el("span", "ab-chip ab-chip--next", L("قادمة", "Next"));
                 row.appendChild(chip);
-                chip = el("span", "pp2-row__wait", L("بعد ", "in ") + pp2Hm(nx.ms));
+                chip = null;
             } else if (t.key === "sunrise") chip = null;                            /* the sun rising is not a prayer */
             else if (isNow) chip = el("span", "ab-chip ab-chip--now", L("الآن", "Now"));
             else if (isPast) chip = el("span", "ab-chip ab-chip--off", L("مضت", "Past"));
@@ -41188,9 +41191,10 @@ window.APL_DEVICES = [
         card.appendChild(el("div", "ah-tasks__lab", L("المهام", "Tasks")));
         var st = { doneToday: 0, totalToday: 0 };
         try { if (APL.tasks && APL.tasks.stats) st = APL.tasks.stats(); } catch (e) {}
-        if (!st.totalToday) {
-            card.appendChild(el("div", "ah-tasks__n", L("لا مهام اليوم", "No tasks today")));
-        } else {
+        /* an empty card is a hole in the row, not information: with nothing on today's list the card is
+           not built and the wisdom beside it takes the whole width */
+        if (!st.totalToday) return null;
+        {
             var pct = Math.round(st.doneToday * 100 / st.totalToday);
             card.appendChild(el("div", "ah-tasks__n",
                 "<b>" + arN(st.doneToday) + "</b> " + L("من ", "of ") + arN(st.totalToday) + " " + L("مهام", "tasks")));
@@ -41255,7 +41259,8 @@ window.APL_DEVICES = [
         inner.appendChild(buildHero());
         inner.appendChild(buildTimes());
         inner.appendChild(buildWisdom());
-        inner.appendChild(buildTasksCard());
+        var tasksCard = buildTasksCard();
+        if (tasksCard) inner.appendChild(tasksCard);
         inner.appendChild(buildAction());
         buildNavBar();
         if (nav) {
@@ -41923,7 +41928,7 @@ window.APL_DEVICES = [
         card.appendChild(bar(pct));
 
         var exp = el("div", "ab-card ab-card--inner abk__exp");
-        exp.appendChild(el("span", "abk__explab", L("الختم المتوقع", "Expected completion")));
+        exp.appendChild(el("span", "abk__explab", L("الختم التقديرى", "Expected completion")));
         exp.appendChild(el("span", "abk__expval", expected()));
         card.appendChild(exp);
 
@@ -42489,6 +42494,8 @@ window.APL_DEVICES = [
         var t = null;
         try { if (APL.listenTime && APL.listenTime.totals) t = APL.listenTime.totals(); } catch (e) {}
         if (!t) return "";
+        /* nothing listened today and nothing this month: the two rows would read «00 ساعة · 00 دقيقة» twice */
+        if (!(Number(t.day) > 0) && !(Number(t.month) > 0)) return "";
         /* Two rows, not one: at the 28px floor the single line wrapped mid-block and left
            «0 دقيقة» alone on a second line, which reads as a broken number. */
         return '<span class="ard__lstrow">' + L("سماع القرآن \u2014 اليوم ", "Quran listening - today ") + hmWords(t.day) + '</span>' +

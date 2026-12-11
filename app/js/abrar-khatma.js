@@ -126,7 +126,7 @@
         card.appendChild(bar(pct));
 
         var exp = el("div", "ab-card ab-card--inner abk__exp");
-        exp.appendChild(el("span", "abk__explab", L("الختم المتوقع", "Expected completion")));
+        exp.appendChild(el("span", "abk__explab", L("الختم التقديرى", "Expected completion")));
         exp.appendChild(el("span", "abk__expval", expected()));
         card.appendChild(exp);
 

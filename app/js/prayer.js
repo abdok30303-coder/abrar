@@ -760,7 +760,10 @@
     /* v7.2.1: the widget counts down to the next of the SIX times, sunrise included (next() is for alerts and has no sunrise) */
     function nextW() {
         var p = cairoParts(), now = new global.Date(), t = view(iso(p)), i, when;
+        /* v1.41: the next thing the screen promises is the next PRAYER, so sunrise is skipped here the same
+           way next() skips it for alerts. After Fajr a prayer app says «الظهر», never «الشروق». */
         if (t) for (i = 0; i < NAMES.length; i++) {
+            if (NAMES[i][0] === "sunrise") continue;
             when = at(iso(p), t[NAMES[i][0]]);
             if (when && when > now) return { key: NAMES[i][0], name: nameOf(NAMES[i][0]), time: t[NAMES[i][0]], at: when, ms: when - now, today: true };
         }

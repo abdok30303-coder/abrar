@@ -1996,11 +1996,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (isNow) row.classList.add("is-now");                       /* v8.9.122: the prayer that is on now gets its own surface + a white badge */
             var chip = null;
             if (isNext && nx) {
-                /* the coming prayer is the one highlight: its own countdown as plain 28px text */
+                /* §16.53: the row marks which prayer is coming and nothing more. The minutes left are the
+                   hero counter's job; «بعد 2:28» under it said the same number twice on the same screen. */
                 row.classList.add("is-next-wait");
                 chip = el("span", "ab-chip ab-chip--next", L("قادمة", "Next"));
                 row.appendChild(chip);
-                chip = el("span", "pp2-row__wait", L("بعد ", "in ") + pp2Hm(nx.ms));
+                chip = null;
             } else if (t.key === "sunrise") chip = null;                            /* the sun rising is not a prayer */
             else if (isNow) chip = el("span", "ab-chip ab-chip--now", L("الآن", "Now"));
             else if (isPast) chip = el("span", "ab-chip ab-chip--off", L("مضت", "Past"));

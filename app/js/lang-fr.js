@@ -3822,7 +3822,6 @@ window.APL_LANG_FR = {
     "Yesterday": "Hier",
     "خيارات": "Options",
     "أذان ": "Adhan ",
-    "لا مهام اليوم": "Aucune tâche aujourd’hui",
     "اليوم السابق": "Jour précédent",
     "اليوم التالي": "Jour suivant",
     "غدًا": "Demain",
