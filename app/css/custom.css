@@ -2768,7 +2768,7 @@ body.quran-audio-active .hint {
 
 /* King Fahd Hafs Calligraphy Font for Ayah */
 .qa-verse-main {
-    font-family: "UthmanicHafs", "APL Hafs", "AmiriQuran", serif;
+    font-family: "APL Hafs", "AmiriQuran", serif;
     font-size: 38px;
     line-height: 1.85;
     color: #ffffff;
@@ -2783,7 +2783,7 @@ body.quran-audio-active .hint {
 /* End of Ayah marker matching ﴿٢٣﴾ */
 .qa-ayah-sign {
     color: #ffffff;
-    font-family: "UthmanicHafs", serif;
+    font-family: serif;
     margin-right: 8px;
     font-size: 34px;
     vertical-align: middle;
@@ -3214,7 +3214,7 @@ body.quran-audio-active .hint {
     font-size: 16px;
 }
 .qa-sr-body {
-    font-family: "UthmanicHafs", "AmiriQuran", serif;
+    font-family: "AmiriQuran", serif;
     font-size: 26px;
     line-height: 1.8;
     color: #ffffff;
@@ -3880,7 +3880,7 @@ body.quran-audio-active .pw-bar { opacity: 1 !important; }
     position: absolute;
     top: -8%; left: -10%; width: 120%;
     direction: rtl;
-    font-family: "UthmanicHafs", "APL Hafs", "AmiriQuran", serif;
+    font-family: "APL Hafs", "AmiriQuran", serif;
     font-size: 46px;
     line-height: 2.1;
     color: rgba(255, 255, 255, 0.09);
@@ -5241,7 +5241,7 @@ html[dir] body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-dome__cres
 html[dir] body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-dome__cres svg { width: 100%; height: 100%; display: block; }
 html[dir] body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-dome__in { position: absolute; left: 11%; right: 11%; top: 20%; bottom: 6%; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
 html[dir] body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-dome .sx-ev { padding: 0; background: none; box-shadow: none; text-align: center; }
-html[dir] body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-dome .sx-ayah__t { font-family: "UthmanicHafs", "APL Hafs", serif; color: var(--sxgold); font-weight: 400; line-height: 1.75; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.62), 0 2px 12px rgba(0, 0, 0, 0.55), 0 0 18px rgba(241, 211, 148, 0.2); display: block; }
+html[dir] body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-dome .sx-ayah__t { font-family: "APL Hafs", serif; color: var(--sxgold); font-weight: 400; line-height: 1.75; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.62), 0 2px 12px rgba(0, 0, 0, 0.55), 0 0 18px rgba(241, 211, 148, 0.2); display: block; }
 html[dir] body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-dome--l .sx-ayah__t { font-size: 44px; } .sx-dome--m .sx-ayah__t { font-size: 32px; line-height: 1.6; } .sx-dome--s .sx-ayah__t { font-size: 27px; line-height: 1.5; }
 html[dir] body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-dome .sx-ayah__s { font-size: 21px; margin-top: 6px; color: rgba(241, 211, 148, 0.8); }
 html:not([dir="rtl"]) body.sx-unified .sx-dome .sx-ayah__t { font-family: inherit; font-weight: 600; }

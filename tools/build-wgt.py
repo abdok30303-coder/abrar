@@ -156,6 +156,17 @@ def main():
         sys.exit("build-wgt: js/build.js version %r does not match config.xml %r - the TV installer would refuse the package (wrong-version-in-package)" % (mv, version))
     if not os.path.isfile(os.path.join(APP, "config.xml")):
         sys.exit("build-wgt: app/config.xml is missing")
+    # v8.9.121: the Quran font gate. Every font that draws Quran text is checked against the
+    # text the app ships: a mark with a real advance is laid out as a standalone letter and
+    # shows up as a blob in the line (that is what KFGQPC Uthmanic Hafs did with U+06DF,
+    # 3,988 places). A font swap that breaks a mark fails the build instead of the screen.
+    for _font in ("AmiriQuran.woff2",):
+        _gate = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "check-quran-font.py"),
+                                os.path.join(APP, "fonts", _font)], cwd=ROOT,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if _gate.returncode != 0:
+            sys.exit("build-wgt: the Quran font gate failed on %s\n%s" % (_font, _gate.stdout[-1500:]))
+    print("  quran font gate: AmiriQuran passes")
     os.makedirs(RELEASES, exist_ok=True)
     out = os.path.join(RELEASES, "abrar-v%s.wgt" % version)
     zip_tree(APP, out)
