@@ -19,7 +19,10 @@ var rel = T.add({ title: "Friday prep", repeat: "weekly", wd: wdToday, time: "11
 function hhmmOf(d) { return (d.getHours() < 10 ? "0" : "") + d.getHours() + ":" + (d.getMinutes() < 10 ? "0" : "") + d.getMinutes(); }
 var dailyTime = hhmmOf(new Date(Date.now() + 3 * 3600000));
 var daily = T.add({ title: "Daily", repeat: "daily", time: dailyTime });
-var once = T.add({ title: "Once", date: T.todayKey(), time: "23:50" });
+/* 12:34, not a late-evening time: the snooze below adds 15 minutes, and a fixed "23:50" turned into
+   exactly "23:50" again whenever this test ran between 23:35 and 23:49 - the one-time task then
+   looked unsnoozed and the suite went red for a quarter of an hour every night. */
+var once = T.add({ title: "Once", date: T.todayKey(), time: "12:34" });
 var t0 = Date.now();
 T.snooze(rel.id, 15); T.snooze(daily.id, 60); T.snooze(once.id, 15);
 var r = raw(T), byId = {}; r.forEach(function (x) { byId[x.id] = x; });
@@ -27,7 +30,7 @@ assert.equal(byId[rel.id].rel, "dhuhr"); assert.equal(byId[rel.id].relMin, 30); 
 assert.equal(byId[daily.id].time, dailyTime); assert.equal(byId[daily.id].repeat, "daily");
 assert.ok(byId[rel.id].snoozeUntil >= t0 + 15 * 60000 - 1000 && byId[rel.id].snoozeUntil <= Date.now() + 15 * 60000 + 1000);
 console.log("ok   snoozing a repeating task keeps its time and its before-Dhuhr rule");
-assert.notEqual(byId[once.id].time, "23:50"); assert.equal(byId[once.id].snoozeUntil, undefined);
+assert.notEqual(byId[once.id].time, "12:34"); assert.equal(byId[once.id].snoozeUntil, undefined);
 console.log("ok   a one-time task is still moved by the snooze");
 var item = T.list().filter(function (x) { return x.id === daily.id; })[0];
 assert.ok(item.at && Math.abs(item.at.getTime() - byId[daily.id].snoozeUntil) < 61000, "next occurrence is the snoozed alert");

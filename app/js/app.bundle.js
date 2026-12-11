@@ -35844,17 +35844,28 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function autoOpen() {
         if (openFlag) return;
         var said = false;
+        /* v0.2.1 (stability round 6): since the shelf is drawn after this screen's first frame, a Home
+           Screen that cannot open must hand the shelf back - otherwise the one fallback the boot held
+           back is never drawn and a broken screen sits on a screen that has nothing on it. */
+        var shelfBack = function () {
+            if (!global.APL_DRAW_SHELF) return;
+            var draw = global.APL_DRAW_SHELF;
+            global.APL_DRAW_SHELF = null;
+            try { global.setTimeout(draw, 0); } catch (eS) { try { draw(); } catch (eT) {} }
+        };
         try { open(); } catch (e) {
             /* The home screen is the app. If it cannot build itself, say so on the screen
                instead of leaving a black TV: no launcher home, no other app. */
             said = true;
             try { console.error("abrarHome: " + (e && e.message)); } catch (eL) {}
             if (global.APL && APL.fatalScreen) APL.fatalScreen("تعذر فتح الشاشة الرئيسية", e && e.message, "Abrar could not open its home screen");
+            shelfBack();
         }
         if (!openFlag && !said) {
             /* open() returned without opening anything (a missing dependency, not a throw) */
             try { console.error("abrarHome: did not open"); } catch (eL) {}
             if (global.APL && APL.fatalScreen) APL.fatalScreen("تعذر فتح الشاشة الرئيسية", "home did not open", "Abrar could not open its home screen");
+            shelfBack();
         }
     }
     /* v0.2.1: it used to wait a flat 1200 ms "for the boot splash". Measured, that was the whole gap:
