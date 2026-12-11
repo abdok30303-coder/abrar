@@ -77,7 +77,10 @@
         var off = tzOffset(tz);
         /* v1.41: «UTC+3» inside an RTL line came out as «3+UTC» — the plus sign jumped to the other side of the
            digit. The offset is wrapped in a left-to-right isolate (U+2066 … U+2069) so it always reads as written. */
-        return off ? base + " \u00b7 \u2066" + off + "\u2069" : base;
+        /* v1.43 (D36): the digit in «UTC+3» was Latin inside an Arabic line; the letters stay Latin, the
+           number is Arabic-Indic like every other number on the screen */
+        var offShown = (APL.digits && APL.lang === "ar") ? APL.digits(off) : off;
+        return off ? base + " \u00b7 \u2066" + offShown + "\u2069" : base;
     }
     /* the offset the city's zone is on right now, written the way a clock reads it */
     function tzOffset(tz) {

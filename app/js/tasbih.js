@@ -501,7 +501,10 @@
             if (!st) return; /* Back during the fall/land pause closes the window and nulls st */
             st.falling = false;
             var numEl = body.querySelector(".tb-num"), ofEl = body.querySelector(".tb-of"), dias = body.querySelector(".tb-dias");
-            if (!numEl) return;
+            /* v1.43 (D37): only numEl was guarded. When the counter had not drawn its diamonds yet, dias was
+               null and the first tick threw a TypeError - the bead update, refs.completed and the click sound
+               were all lost. Every element is guarded before it is used. */
+            if (!numEl || !ofEl || !dias) return;
             numEl.textContent = dg(n);
             ofEl.textContent = done && d.target === 100 ? T("مائة اليوم", "A HUNDRED TODAY") : (done ? T("أتممت الجولة", "ROUND DONE") : T("من ", "OF ") + dg(d.target));
             var ds = dias.childNodes;

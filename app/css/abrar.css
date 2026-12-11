@@ -142,7 +142,7 @@ body::after {
 
 /* ---------- buttons ---------- */
 .ab-btn { min-width: 280px; height: 76px; border-radius: 16px; font-size: 28px; font-weight: 600; border: 0; color: var(--ab-on-gold); background: var(--ab-gold-btn); box-shadow: 0 10px 26px rgba(0, 0, 0, .35); }
-.ab-btn--2 { color: var(--ab-text); background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(212, 175, 55, .22); box-shadow: none; height: 64px; }
+.ab-btn--2 { color: var(--ab-text); background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(255, 255, 255, .16); box-shadow: none; height: 64px; }   /* v1.43 (D35): no gold frame on a secondary button */
 
 /* ---------- focus: one ring for the whole app ---------- */
 :focus, .focused, [data-focused="true"] {
