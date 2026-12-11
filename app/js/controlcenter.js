@@ -48,211 +48,7 @@
        The screen has no BlueZ on D-Bus: the list, the search and pairing go through
        the Tizen API (tizen.bluetooth), the sound connection through Samsung's Bluetooth
        manager (root command through Vetro). */
-    var BT_MGR = "gdbus call --system --dest com.samsung.tv.bt.connectionmanager --object-path /com/samsung/tv/bt/connectionmanager --method ";
-    var BT_ADDR = /^[0-9A-F]{2}(:[0-9A-F]{2}){5}$/i;
-    var AUDIO_NAME = /airpods|beats|buds|casque|headphone|headset|écouteur|ecouteur|enceinte|speaker|soundbar|barre de son|sony|bose|jbl|marshall|sennheiser/i;
-    var PHONE_NAME = /airpods|buds|casque|headphone|headset|écouteur|ecouteur|beats/i;
-    var bt = { list: null, at: 0, failed: false, busy: false };
-    var scan = { on: false, found: {}, pairing: null };
-    var keepFocus = false;                     // after a connection: focus stays on the same row
-
-    // PC preview: examples (not real devices)
-    var MOCK_BT = [
-        { address: "mock1", name: "AirPods Pro", kind: "headphones", connected: false, battery: 95 },
-        { address: "mock2", name: APL.t("Soundbar"), kind: "speaker", connected: false, battery: null }
-    ];
-    var MOCK_SCAN = [{ address: "mock3", name: APL.t("Demo AirPods"), kind: "headphones" }];
-
-    function adapter() {
-        try { return global.tizen.bluetooth.getDefaultAdapter(); } catch (e) { return null; }
-    }
-
-    /* Bluetooth class: 4 = audio and video; 1, 2 and 6 = headset, hands-free kit, headphones. */
-    function kindOf(d) {
-        var cls = d.deviceClass || {}, name = d.name || "";
-        if (PHONE_NAME.test(name) || (cls.major === 4 && (cls.minor === 1 || cls.minor === 2 || cls.minor === 6))) return "headphones";
-        if (cls.major === 4 || AUDIO_NAME.test(name)) return "speaker";
-        return null;                                         // sound only (not controllers, keyboards…)
-    }
-    function devOf(d) {
-        return { address: d.address, name: d.name || APL.t("Bluetooth device"), kind: kindOf(d),
-                 connected: !!d.isConnected, bonded: !!d.isBonded, battery: null };
-    }
-
-    function btRefresh(force) {
-        if (sys.PREVIEW) { bt.list = MOCK_BT; bt.failed = false; return Promise.resolve(bt.list); }
-        if (!force && bt.list && Date.now() - bt.at < 15000) return Promise.resolve(bt.list);
-        return new Promise(function (resolve, reject) {
-            var a = adapter();
-            if (!a) { reject(new Error("unavailable")); return; }
-            a.getKnownDevices(resolve, reject);
-        }).then(function (list) {
-            // Paired devices only: the screen's list also keeps those seen during a search
-            bt.list = list.map(devOf).filter(function (d) { return d.kind && d.bonded; });
-            bt.at = Date.now(); bt.failed = false;
-            // Who receives the sound: Samsung's manager knows, not Tizen's "isConnected"
-            return sys.exec(BT_MGR + "org.tizen.btapp.ApiInterface.get_connected_bt_speaker_info 2>&1").then(function (r) {
-                var on = String(r.output || "").toUpperCase();
-                bt.list.forEach(function (d) { d.connected = on.indexOf(d.address.toUpperCase()) !== -1; });
-                return bt.list;
-            }, function () { return bt.list; });
-        }).catch(function () { bt.failed = true; bt.list = bt.list || []; return bt.list; });
-    }
-
-    /* Waits for the device to reach the wanted state: Bluetooth answers within a few seconds. */
-    function btWait(address, connected, tries) {
-        return btRefresh(true).then(function () {
-            var now = (bt.list || []).filter(function (d) { return d.address === address; })[0];
-            if (!!(now && now.connected) === connected || tries <= 0) return now;
-            return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return btWait(address, connected, tries - 1); });
-        });
-    }
-
-    function btDone() {
-        bt.busy = false;
-        if (isOpen && view === "audio") { keepFocus = true; render(); keepFocus = false; }
-    }
-
-    function btConnect(dev) {
-        /* v8.9.108 (review 4/21): the Vetro command carries the address, so it is checked here too and not only
-           at the button (btToggle already filters, this is the same rule one level in). */
-        if (!dev || !BT_ADDR.test(String(dev.address))) return;
-        bt.busy = true;
-        APL.toast(APL.t("Connecting to “{name}”…", { name: dev.name }), true);
-        // replace_current_bluetooth_speaker returns 0 but does nothing when no device is already connected
-        sys.exec(BT_MGR + "org.tizen.btapp.ApiInterface.buds_switching_connect " + dev.address + " 2>&1").catch(function () {}).then(function () {
-            return btWait(dev.address, true, 10);
-        }).then(function (now) {
-            if (now && now.connected) APL.toast(APL.t("Sound on “{name}”", { name: now.name }), true);
-            else APL.toast(APL.t("“{name}” isn't responding: open the case or turn on the headphones, then try again.", { name: dev.name }));
-            btDone();
-        }, function (e) {   /* cgn-19/Claude-5 M2: any rejection must still free bt.busy */
-            try { if (global.console && console.error) console.error("btConnect failed: " + (e && e.message)); } catch (eC) {}
-            btDone();
-        });
-    }
-
-    function btDisconnect(dev, after) {
-        bt.busy = true;
-        APL.toast(APL.t("Disconnecting “{name}”…", { name: dev.name }), true);
-        // buds_switching_disconnect returns 12 and disconnects nothing
-        sys.exec(BT_MGR + "org.tizen.btapp.ApiInterface.disconnect_last_btspk_list 2>&1").catch(function () {}).then(function () {
-            return btWait(dev.address, false, 6);
-        }).then(function (now) {
-            if (now && now.connected) APL.toast(APL.t("“{name}” is still connected: try again in a moment.", { name: dev.name }));
-            else APL.toast(APL.t("Sound on the screen's speakers"), true);
-            btDone();
-            if (after) after(now);
-        }, function (e) {   /* cgn-19/Claude-5 M3: any rejection must still free bt.busy */
-            try { if (global.console && console.error) console.error("btDisconnect failed: " + (e && e.message)); } catch (eC) {}
-            btDone();
-            if (after) after(null);
-        });
-    }
-
-    function btToggle(dev) {
-        if (bt.busy) return;
-        if (sys.PREVIEW) {
-            MOCK_BT.forEach(function (d) { d.connected = d === dev ? !d.connected : false; });
-            APL.toast(dev.connected ? APL.t("Sound on “{name}”", { name: dev.name }) : APL.t("“{name}” disconnected", { name: dev.name }), true);
-            render(); return;
-        }
-        if (!BT_ADDR.test(dev.address)) return;
-        if (dev.connected) btDisconnect(dev); else btConnect(dev);
-    }
-
-    /* Forget a device (long press on its row): it will need to be paired again. */
-    function btForget(dev) {
-        if (!dev || sys.PREVIEW) return;
-        APL.alert({
-            title: APL.t("Forget “{name}”?", { name: dev.name }),
-            message: APL.t("You'll need to pair it again to use it."),
-            buttons: [
-                { label: APL.t("Cancel") },
-                { label: APL.t("Forget"), destructive: true, run: function () {
-                    var a = adapter();
-                    if (!a) return;
-                    a.destroyBonding(dev.address, function () {
-                        APL.toast(APL.t("“{name}” forgotten", { name: dev.name }), true);
-                        btRefresh(true).then(function () { if (isOpen && view === "audio") render(); });
-                    }, function (e) { APL.toast(APL.t("Couldn't forget this device: {error}", { error: e.message })); });
-                } }
-            ],
-            focus: 0
-        });
-    }
-
-    /* ---------- search and pairing, right here ---------- */
-    function paintPair() { if (isOpen && view === "pair") render(); }
-
-    function scanStop() {
-        if (!scan.on) return;
-        scan.on = false;
-        ++scanGen;   /* cgn-19: callbacks from the stopped scan are ignored */
-        var a = adapter();
-        if (a) { try { a.stopDiscovery(function () {}, function () {}); } catch (e) {} }
-    }
-
-    var scanGen = 0;
-    function scanStart() {
-        var gen = ++scanGen;
-        scan.found = {};
-        if (sys.PREVIEW) {
-            scan.on = false;
-            MOCK_SCAN.forEach(function (d) { scan.found[d.address] = d; });
-            paintPair();
-            return;
-        }
-        var a = adapter();
-        if (!a) { APL.toast(APL.t("Bluetooth unavailable on this screen")); return; }
-        function ended() { if (gen !== scanGen) return; scan.on = false; paintPair(); }
-        try {
-            scan.on = true;
-            a.discoverDevices({
-                onstarted: function () { if (gen === scanGen) paintPair(); },
-                ondevicefound: function (d) {
-                    if (gen !== scanGen) return;                     /* cgn-19: a stale session's device */
-                    if (d.isBonded || !d.name) return;               // already paired: it is in the Audio list
-                    var dev = devOf(d);
-                    if (!dev.kind || scan.found[dev.address]) return;
-                    scan.found[dev.address] = dev;
-                    paintPair();
-                },
-                ondevicedisappeared: function () {},
-                onfinished: ended
-            }, function (e) { ended(); APL.toast(APL.t("Search failed: {error}", { error: e.message })); });
-        } catch (e) { ended(); APL.toast(APL.t("Search failed: {error}", { error: e.message })); }
-    }
-
-    function btPair(dev) {
-        if (scan.pairing) return;
-        if (sys.PREVIEW) { APL.toast(APL.t("Preview: “{name}” would be paired", { name: dev.name }), true); return; }
-        var a = adapter();
-        if (!a || !BT_ADDR.test(dev.address)) return;
-        scan.pairing = dev.address;
-        scanStop();
-        APL.toast(APL.t("Pairing “{name}”…", { name: dev.name }), true);
-        try {
-            a.createBonding(dev.address, function (d) {
-                scan.pairing = null;
-                var done = devOf(d);
-                APL.toast(APL.t("“{name}” is paired", { name: done.name }), true);
-                btRefresh(true).then(function () {
-                    /* cgn-19: connecting after the user left the panel hijacks the TV's sound */
-                    if (isOpen && view === "pair") { show("audio"); btConnect(done); }
-                });
-            }, function (e) {
-                scan.pairing = null;
-                APL.toast(APL.t("“{name}” couldn't be paired: put it back in pairing mode, then try again. ({error})", { name: dev.name, error: e.message }));
-                paintPair();
-            });
-        } catch (e) {
-            scan.pairing = null;
-            APL.toast(APL.t("Pairing failed: {error}", { error: e.message }));
-        }
-    }
-
-    /* ---------- Game Mode ---------- */
+    var keepFocus = false;   /* after an action: focus stays on the same row */
     var gameState = { on: false, pending: false, busy: false };
     function gameRefresh() {
         return sys.game.get().then(function (g) {
@@ -283,25 +79,7 @@
         });
     }
 
-    function speakersToTv() {
-        var on = (bt.list || []).filter(function (d) { return d.connected; });
-        if (!on.length) { APL.toast(APL.t("Sound is already coming from the screen"), true); return; }
-        if (bt.busy) return;
-        /* cgn-19: on.forEach(btToggle) silently disconnected only the first speaker (btToggle's
-           busy guard swallowed the rest). One at a time, re-reading the list between rounds. */
-        (function one() {
-            var cur = (bt.list || []).filter(function (d) { return d.connected; })[0];
-            if (!cur) return;
-            btDisconnect(cur, function () { setTimeout(one, 400); });
-        })();
-    }
-
-    function outputName() {
-        var on = (bt.list || []).filter(function (d) { return d.connected; })[0];
-        return on ? on.name : APL.t("TV Speakers");
-    }
-
-    /* ---------- views ---------- */
+            /* ---------- views ---------- */
     /* v8.9.121: Adaptive Picture (the screen's own light sensor) from the Control Center, next to Search. Off by default: the
        screen's setting is only changed when the viewer asks. Everything here is bounded and quiet: if the screen or Vetro
        cannot answer, the tile says Unavailable and does nothing; a refused change leaves the tile showing what the screen
@@ -358,13 +136,11 @@
             { cls: "pill", icon: "moon", title: APL.t("Do Not Disturb"), tint: "#5e5ce6",
               sub: function () { return sys.pref("dnd") ? APL.t("On") : APL.t("Off"); },
               on: function () { return sys.pref("dnd"); }, select: function () { sys.setPref("dnd", !sys.pref("dnd")); } },
-            { cls: "pill", icon: "airplayAudio", title: "Audio", sub: outputName, select: function () { show("audio"); } },
             
             { cls: "round", icon: "gamepad", title: APL.t("Game Mode"), tint: "#30d158",
               sub: function () { return gameState.pending ? APL.t("When you switch to HDMI or USB-C") : gameState.on ? APL.t("On") : APL.t("Off"); },
               on: function () { return gameState.on; }, select: gameToggle },
             { cls: "round", icon: "access", title: APL.t("Accessibility"), select: openSettings(APL.t("General & Privacy")) },
-            { cls: "round", icon: "airplay", title: APL.t("AirPlay and iPhone"), select: function () { show("airplay"); } },
             { cls: "round", icon: "source", title: "Sources", select: function () { close(); APL.openSources(); } },
             { cls: "slider", type: "backlight", icon: "sun", title: APL.t("Brightness") },
             { cls: "pill", icon: "airplayAudio", title: APL.t("Quran Radio"), tint: "#0f8a5f",
@@ -402,84 +178,14 @@
             { cls: "pill", icon: "eye", title: APL.t("Adaptive Picture"), tint: "#0a84ff",
               sub: function () { return ap.busy ? APL.t("Applying…") : !ap.known ? APL.t("Unavailable") : ap.on ? APL.t("On") : APL.t("Off"); },
               on: function () { return !!(ap.known && ap.on); },
-              select: apToggle },
-            { cls: "round", icon: "search", title: APL.t("Search"), start: true,
-              select: function () { close(); if (APL.search) APL.search.open(); } }
+              select: apToggle }
         ];
     }
 
-    function audioItems() {
-        var list = bt.list || [], out = [{ cls: "head", title: "Audio" }];
-        var phones = list.filter(function (d) { return d.kind === "headphones"; });
-        var speakers = list.filter(function (d) { return d.kind === "speaker"; });
-        var any = list.some(function (d) { return d.connected; });
-        function devRow(d) {
-            return { cls: "row", icon: d.kind === "headphones" ? "headphones" : "speaker", title: d.name,
-                     sub: function () { return (d.connected ? APL.t("Connected") : APL.t("Not connected")) + (d.battery != null ? " · " + d.battery + " %" : ""); },
-                     check: function () { return d.connected; }, select: function () { btToggle(d); },
-                     hold: function () { btForget(d); } };
-        }
-        if (phones.length) {
-            out.push({ cls: "section", title: APL.t("Headphones") });
-            phones.forEach(function (d) { out.push(devRow(d)); });
-        }
-        out.push({ cls: "section", title: APL.t("Speakers") });
-        out.push({ cls: "row", icon: "display", title: APL.t("TV Speakers"), sub: function () { return APL.t("Samsung screen"); },
-                   check: function () { return !any; }, select: speakersToTv });
-        speakers.forEach(function (d) { out.push(devRow(d)); });
-        out.push({ cls: "section", title: bt.failed ? APL.t("Bluetooth list unavailable") : APL.t("Other Devices") });
-        out.push({ cls: "row", icon: "bluetooth", title: APL.t("Pair AirPods or Headphones…"),
-                   sub: function () { return APL.t("Searches for nearby devices"); },
-                   select: function () { show("pair"); } });
-        return out;
-    }
-
-    function pairItems() {
-        var out = [{ cls: "head", title: APL.t("Pair a Device") }];
-        var found = Object.keys(scan.found).map(function (k) { return scan.found[k]; });
-        out.push({ cls: "section", title: scan.on ? APL.t("Searching…") : APL.t("Devices Found") });
-        found.forEach(function (d) {
-            out.push({ cls: "row", icon: d.kind === "headphones" ? "headphones" : "speaker", title: d.name,
-                       sub: function () { return scan.pairing === d.address ? APL.t("Pairing…") : APL.t("OK to pair"); },
-                       select: function () { btPair(d); } });
-        });
-        if (!found.length && !scan.on) {
-            out.push({ cls: "row", icon: "bluetooth", title: APL.t("No Devices Found"),
-                       sub: function () { return APL.t("Make sure it's in pairing mode"); } });
-        }
-        out.push({ cls: "section", title: APL.t("AirPods: case open, button on the back held down") });
-        out.push({ cls: "row", icon: "bluetooth", title: scan.on ? APL.t("Searching…") : APL.t("Search Again"),
-                   sub: function () { return APL.t("Takes a few dozen seconds"); },
-                   select: function () { if (!scan.on) scanStart(); } });
-        return out;
-    }
-
-    function airplayItems() {
-        return [
-            { cls: "head", title: APL.t("AirPlay and iPhone") },
-            { cls: "section", title: APL.t("From iPhone") },
-            { cls: "row", icon: "split", title: APL.t("Mirror the Screen"),
-              sub: function () { return APL.t("Control Center › Screen Mirroring › this screen"); } },
-            { cls: "row", icon: "airplay", title: APL.t("Send a Video or Photos"),
-              sub: function () { return APL.t("AirPlay button in the app, then choose this screen"); } },
-            { cls: "row", icon: "remote", title: APL.t("iPhone as a Remote"),
-              sub: function () { return APL.t("Home app: add the screen, then Control Center › Remote"); } },
-            { cls: "row", icon: "lock", title: APL.t("Connection Code"),
-              sub: function () { return APL.t("The screen shows it when the iPhone connects · set it in: Require Code"); },
-              select: samsung(CNX + " › " + APL.t("Apple AirPlay Settings") + " › " + APL.t("Require Code")) },
-            { cls: "section", title: APL.t("On the Screen") },
-            { cls: "row", icon: "gear", title: APL.t("AirPlay and HomeKit Settings"),
-              sub: function () { return APL.t("Screen name, passcode, HomeKit"); },
-              select: samsung(CNX + " › " + APL.t("Apple AirPlay Settings")) }
-        ];
-    }
-
-    function show(v) {
+                function show(v) {
         if (view === "main") lastMainIndex = nav.index;
         view = v;
-        if (v === "audio") { render(); btRefresh(true).then(function () { if (isOpen && view === "audio") render(); }); return; }
         render();
-        if (v === "pair") scanStart();
     }
 
     /* ---------- rendering ---------- */
@@ -535,7 +241,7 @@
 
     function render() {
         var keep = nav.index;                  // Bluetooth search: the list grows, focus stays in place
-        items = view === "main" ? mainItems() : view === "audio" ? audioItems() : view === "pair" ? pairItems() : airplayItems();
+        items = mainItems();
         body.innerHTML = "";
         body.className = "cc__body cc__body--" + view;
         scrollY = 0;
@@ -601,10 +307,8 @@
             focusables.unshift(avatarEl);
         }
         nav.setTiles(focusables);
-        var start = view === "main" ? Math.min(lastMainIndex, focusables.length - 1) : 0;
-        // Audio sub-panel: the connected device first, as on tvOS
-        if (view === "audio" && !keepFocus) focusables.forEach(function (t, i) { if (t._item.check && t._item.check() && !start) start = i; });
-        if (view === "pair" || keepFocus) start = Math.min(keep || 0, focusables.length - 1);
+        var start = Math.min(lastMainIndex, focusables.length - 1);
+        if (keepFocus) start = Math.min(keep || 0, focusables.length - 1);
         nav.focus(start);
         paintCaption(nav.current());
         /* The new tiles get their glass in this same frame: waiting for glass.js
@@ -681,7 +385,6 @@
             canHold: function (i) { var t = nav.tiles[i]; return !!(t && t._item && t._item.hold); },
             onLongPress: function (i, t) { if (t._item.hold) t._item.hold(); },
             onBack: function () {
-                if (view === "pair") { scanStop(); show("audio"); return; }
                 if (view !== "main") { view = "main"; render(); return; }
                 close();
             },
@@ -710,7 +413,6 @@
         try { if (APL.glass && APL.glass.paint) APL.glass.paint(); } catch (e) {}      // v8.6.6: the tiles' glass in the same frame as the panel, not 40-90 ms later
         APL.pushNav(nav);
         isOpen = true;
-        btRefresh(false).then(function () { if (isOpen && view === "main") refresh(); });
         gameRefresh();
     }
 
@@ -727,8 +429,6 @@
 
     APL.controlCenter = {
         open: open, close: close, isOpen: function () { return isOpen; },
-        toggle: function () { if (isOpen) close(); else open(); },
-        openAirPlay: function () { if (!isOpen) open(); show("airplay"); },     // no second pushNav when already open
-        openAudio: function () { if (!isOpen) open(); show("audio"); }
+        toggle: function () { if (isOpen) close(); else open(); }
     };
 })(window);

@@ -1142,7 +1142,7 @@
         return !(editing || open(APL.abrarSettings, "isOpen") || open(APL.controlCenter, "isOpen") || open(APL.search, "isOpen") ||
             open(APL.sources, "isOpen") || open(APL.profilesUI, "isOpen") || open(APL.prayerPage, "isOpen") || open(APL.quranAudio, "isOpen") ||
             open(APL.tasksPage, "isOpen") || open(APL.backup, "isOpen") || open(APL.contextMenu, "isOpen") ||
-            open(APL.switcher, "isOpen") || open(APL.screensaver, "isActive"));
+            open(APL.screensaver, "isActive"));
     }
 
     /* Coming back to the launcher after an app: the remote is already on the middle icon of the first row. */
@@ -1170,7 +1170,6 @@
                 var a = apps[nav.index];
                 if (dir === "up" && mode === "shelf") {
                     if (a.bg || (APL.live && APL.live.hasSource(a))) setMode("full");
-                    else if (APL.search) APL.search.open();      // v1.2.114: no artwork to show full screen -> straight to Search (it was unreachable here)
                 }
                 // ▼ from the dock: transition into the grid (lift curtain)
                 if (dir === "down" && mode === "shelf" && apps.length > DOCK_SIZE) {
@@ -1184,7 +1183,6 @@
                 if (mode !== "full") return false;
                 // In full screen: ◀ ▶ change app, ▼ / Back return, OK opens, ▲ Search (search.js).
                 if (code === K.DOWN || code === K.RETURN || code === K.ESC || code === K.BACKSPACE) { setMode("shelf"); return true; }
-                if (code === K.UP) { if (APL.search) APL.search.open(); return true; }
                 return false;
             },
             onBack: function () {
@@ -1825,7 +1823,6 @@
         if (APL.backup && APL.backup.isOpen()) { APL.backup.close(); closed = true; }
         if (APL.prayerPage && APL.prayerPage.isBlackout && APL.prayerPage.isBlackout()) { APL.prayerPage.leaveBlackout(); closed = true; }
         if (APL.sources && APL.sources.isOpen()) { APL.sources.close(); closed = true; }
-        if (APL.search && APL.search.isOpen()) { APL.search.close(); closed = true; }
         if (APL.profilesUI && APL.profilesUI.isOpen()) { APL.profilesUI.close(); closed = true; }
         if (APL.abrarSettings && APL.abrarSettings.isOpen()) { APL.abrarSettings.close(); closed = true; }
         if (APL.controlCenter && APL.controlCenter.isOpen()) { APL.controlCenter.close(); closed = true; }
@@ -1928,7 +1925,7 @@
 
     /* Home button (sent here by Vetro): if already on the Home Screen for a while,
        another press opens / closes Control Center, like the TV button on Apple TV. */
-    var lastShown = Date.now(), switcherOnShow = false, hiddenAt = 0;
+    var lastShown = Date.now(), hiddenAt = 0;
     /* v8.9.89: heartbeat for the start-up log (Settings > Performance): tells a cold start from a reload */
     function beat(h) { try { global.localStorage.setItem("apl.alive", JSON.stringify({ t: Date.now(), h: h ? 1 : 0 })); } catch (e) {} }
     /* v8.9.121: how long the screen was off before this start, read BEFORE the first heartbeat overwrites it. system.js uses
@@ -1958,7 +1955,6 @@
             var act = apps[nav.index] || apps[0];
             if (act) setBackdrop(act, false);
         } catch (e) {}
-        if (switcherOnShow) { switcherOnShow = false; if (APL.switcher) APL.switcher.open(); }
     });
     var lastHome = 0;
     /* The native Control Center (overlay/) asks for a launcher page: Settings, Connection… */
@@ -1981,11 +1977,7 @@
             return;
         }
         if (APL.controlCenter && APL.controlCenter.isOpen()) APL.controlCenter.close();
-        if (action === "switcher") {
-            if (document.hidden) switcherOnShow = true;
-            else if (APL.switcher && !APL.switcher.isOpen()) APL.switcher.open();
-        }
-        else if (action === "settings") APL.abrarSettings.open();
+        if (action === "settings") APL.abrarSettings.open();
         else if (action === "connexions") APL.abrarSettings.open();
         else if (action === "alexa") APL.services.alexaMic();
         else if (action.indexOf("open:") === 0) openById(action.substr(5));   // "Alexa, turn on…"
@@ -1996,18 +1988,8 @@
     global.addEventListener("appcontrol", function () {
         var action = requestedAction();
         if (action) { lastShown = Date.now(); runAction(action); return; }
-        // Two quick presses on Home: the App Switcher, as on Apple TV
-        var quick = Date.now() - lastHome < 800;
         lastHome = Date.now();
-        // The second press often arrives before the Home Screen is back on screen
-        if (quick && document.hidden) { switcherOnShow = true; return; }
-        if (quick && !document.hidden && APL.switcher && !APL.switcher.isOpen()) {
-            if (APL.controlCenter && APL.controlCenter.isOpen()) APL.controlCenter.close();
-            APL.switcher.open();
-            return;
-        }
         if (!document.hidden && Date.now() - lastShown > 1500) {
-            if (APL.switcher && APL.switcher.isOpen()) { APL.switcher.close(); return; }
             // Home from anywhere in the launcher (deep in Settings, full screen, Sources…): the Home Screen
             // at rest, on its first app
             APL.goHome();
@@ -2045,11 +2027,7 @@
         var K = APL.KEY;
         /* Abrar: the Blue key brings you home, inside the app. Nothing here
            launches another app, opens the App Switcher or the Control Center. */
-        if (code === K.BLUE) {
-            if (APL.switcher && APL.switcher.isOpen()) APL.switcher.close();
-            else APL.goHome();
-            return true;
-        }
+        if (code === K.BLUE) { APL.goHome(); return true; }
         return false;
     });
 

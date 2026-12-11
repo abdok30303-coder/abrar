@@ -508,6 +508,35 @@
     }
 
     /* Opens Samsung's Settings menu, for the settings the launcher does not handle itself. */
+    /* ---------- remote keys ----------
+       Abrar must register the keys it wants the remote to deliver: an unregistered key never reaches the app. */
+    /* Abrar does not read the screen's other apps and does not touch them. */
+    function runningApps() { return Promise.reject(new Error(APL.t("Unavailable"))); }
+
+    function registerKeys() {
+        if (!tz || !tz.tvinputdevice) return;
+        try {
+            var all = tz.tvinputdevice.getSupportedKeys && tz.tvinputdevice.getSupportedKeys();
+            if (Array.isArray(all)) {
+                all.forEach(function (k) {
+                    var nm = k && k.name;
+                    if (nm && nm !== "VolumeUp" && nm !== "VolumeDown" && nm !== "VolumeMute" && nm !== "Power") {
+                        try { tz.tvinputdevice.registerKey(nm); } catch (e) {}
+                    }
+                });
+            }
+        } catch (e) {}
+        [
+            "MediaPlayPause", "MediaPlay", "MediaPause", "MediaStop", "MediaFastForward", "MediaRewind",
+            "ColorF0Red", "ColorF1Green", "ColorF2Yellow", "ColorF3Blue",
+            "Info", "ChannelUp", "ChannelDown", "Search", "Guide", "Exit", "Extra", "Apps",
+            "PreviousChannel", "Caption", "E-Manual", "PictureMode",
+            "Shahid", "Netflix", "PrimeVideo", "DisneyPlus", "TVPlus", "YouTube"
+        ].forEach(function (k) {
+            try { tz.tvinputdevice.registerKey(k); } catch (e) {}
+        });
+    }
+
     function sleepNow() { return remoteKey("KEY_POWER"); }
 
     /* Abrar does not switch the screen to another input and does not launch anything: the platform

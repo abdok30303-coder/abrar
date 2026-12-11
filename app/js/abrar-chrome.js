@@ -121,9 +121,6 @@
         var opt = el("div", "ah-ico", MENU + '<span class="ah-ico__t">' + L("خيارات", "Options") + "</span>");
         opt.setAttribute("role", "button");
         opt.addEventListener("click", function () { try { if (APL.contextMenu) APL.contextMenu.open(opt, []); } catch (e) {} });
-        var sea = el("div", "ah-ico", SEARCH + '<span class="ah-ico__t">' + L("بحث", "Search") + "</span>");
-        sea.setAttribute("role", "button");
-        sea.addEventListener("click", function () { try { if (APL.search && APL.search.open) APL.search.open(); } catch (e) {} });
         left.appendChild(opt);
         left.appendChild(sea);
         bar.appendChild(left);

@@ -259,10 +259,6 @@
         bar.appendChild(brand); bar.appendChild(center); bar.appendChild(left);
         inner.appendChild(bar);
     }
-    function searchAction() {
-        if (APL.search && APL.search.open) { APL.search.open(); return; }
-        close();
-    }
 
     /* ---------- the hero: one counter for the screen ---------- */
     function buildHero() {

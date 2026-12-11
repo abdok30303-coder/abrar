@@ -7659,6 +7659,35 @@ APL.countBlocks = function (ms, cls) {
     }
 
     /* Opens Samsung's Settings menu, for the settings the launcher does not handle itself. */
+    /* ---------- remote keys ----------
+       Abrar must register the keys it wants the remote to deliver: an unregistered key never reaches the app. */
+    /* Abrar does not read the screen's other apps and does not touch them. */
+    function runningApps() { return Promise.reject(new Error(APL.t("Unavailable"))); }
+
+    function registerKeys() {
+        if (!tz || !tz.tvinputdevice) return;
+        try {
+            var all = tz.tvinputdevice.getSupportedKeys && tz.tvinputdevice.getSupportedKeys();
+            if (Array.isArray(all)) {
+                all.forEach(function (k) {
+                    var nm = k && k.name;
+                    if (nm && nm !== "VolumeUp" && nm !== "VolumeDown" && nm !== "VolumeMute" && nm !== "Power") {
+                        try { tz.tvinputdevice.registerKey(nm); } catch (e) {}
+                    }
+                });
+            }
+        } catch (e) {}
+        [
+            "MediaPlayPause", "MediaPlay", "MediaPause", "MediaStop", "MediaFastForward", "MediaRewind",
+            "ColorF0Red", "ColorF1Green", "ColorF2Yellow", "ColorF3Blue",
+            "Info", "ChannelUp", "ChannelDown", "Search", "Guide", "Exit", "Extra", "Apps",
+            "PreviousChannel", "Caption", "E-Manual", "PictureMode",
+            "Shahid", "Netflix", "PrimeVideo", "DisneyPlus", "TVPlus", "YouTube"
+        ].forEach(function (k) {
+            try { tz.tvinputdevice.registerKey(k); } catch (e) {}
+        });
+    }
+
     function sleepNow() { return remoteKey("KEY_POWER"); }
 
     /* Abrar does not switch the screen to another input and does not launch anything: the platform
@@ -23245,211 +23274,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        The screen has no BlueZ on D-Bus: the list, the search and pairing go through
        the Tizen API (tizen.bluetooth), the sound connection through Samsung's Bluetooth
        manager (root command through Vetro). */
-    var BT_MGR = "gdbus call --system --dest com.samsung.tv.bt.connectionmanager --object-path /com/samsung/tv/bt/connectionmanager --method ";
-    var BT_ADDR = /^[0-9A-F]{2}(:[0-9A-F]{2}){5}$/i;
-    var AUDIO_NAME = /airpods|beats|buds|casque|headphone|headset|écouteur|ecouteur|enceinte|speaker|soundbar|barre de son|sony|bose|jbl|marshall|sennheiser/i;
-    var PHONE_NAME = /airpods|buds|casque|headphone|headset|écouteur|ecouteur|beats/i;
-    var bt = { list: null, at: 0, failed: false, busy: false };
-    var scan = { on: false, found: {}, pairing: null };
-    var keepFocus = false;                     // after a connection: focus stays on the same row
-
-    // PC preview: examples (not real devices)
-    var MOCK_BT = [
-        { address: "mock1", name: "AirPods Pro", kind: "headphones", connected: false, battery: 95 },
-        { address: "mock2", name: APL.t("Soundbar"), kind: "speaker", connected: false, battery: null }
-    ];
-    var MOCK_SCAN = [{ address: "mock3", name: APL.t("Demo AirPods"), kind: "headphones" }];
-
-    function adapter() {
-        try { return global.tizen.bluetooth.getDefaultAdapter(); } catch (e) { return null; }
-    }
-
-    /* Bluetooth class: 4 = audio and video; 1, 2 and 6 = headset, hands-free kit, headphones. */
-    function kindOf(d) {
-        var cls = d.deviceClass || {}, name = d.name || "";
-        if (PHONE_NAME.test(name) || (cls.major === 4 && (cls.minor === 1 || cls.minor === 2 || cls.minor === 6))) return "headphones";
-        if (cls.major === 4 || AUDIO_NAME.test(name)) return "speaker";
-        return null;                                         // sound only (not controllers, keyboards…)
-    }
-    function devOf(d) {
-        return { address: d.address, name: d.name || APL.t("Bluetooth device"), kind: kindOf(d),
-                 connected: !!d.isConnected, bonded: !!d.isBonded, battery: null };
-    }
-
-    function btRefresh(force) {
-        if (sys.PREVIEW) { bt.list = MOCK_BT; bt.failed = false; return Promise.resolve(bt.list); }
-        if (!force && bt.list && Date.now() - bt.at < 15000) return Promise.resolve(bt.list);
-        return new Promise(function (resolve, reject) {
-            var a = adapter();
-            if (!a) { reject(new Error("unavailable")); return; }
-            a.getKnownDevices(resolve, reject);
-        }).then(function (list) {
-            // Paired devices only: the screen's list also keeps those seen during a search
-            bt.list = list.map(devOf).filter(function (d) { return d.kind && d.bonded; });
-            bt.at = Date.now(); bt.failed = false;
-            // Who receives the sound: Samsung's manager knows, not Tizen's "isConnected"
-            return sys.exec(BT_MGR + "org.tizen.btapp.ApiInterface.get_connected_bt_speaker_info 2>&1").then(function (r) {
-                var on = String(r.output || "").toUpperCase();
-                bt.list.forEach(function (d) { d.connected = on.indexOf(d.address.toUpperCase()) !== -1; });
-                return bt.list;
-            }, function () { return bt.list; });
-        }).catch(function () { bt.failed = true; bt.list = bt.list || []; return bt.list; });
-    }
-
-    /* Waits for the device to reach the wanted state: Bluetooth answers within a few seconds. */
-    function btWait(address, connected, tries) {
-        return btRefresh(true).then(function () {
-            var now = (bt.list || []).filter(function (d) { return d.address === address; })[0];
-            if (!!(now && now.connected) === connected || tries <= 0) return now;
-            return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return btWait(address, connected, tries - 1); });
-        });
-    }
-
-    function btDone() {
-        bt.busy = false;
-        if (isOpen && view === "audio") { keepFocus = true; render(); keepFocus = false; }
-    }
-
-    function btConnect(dev) {
-        /* v8.9.108 (review 4/21): the Vetro command carries the address, so it is checked here too and not only
-           at the button (btToggle already filters, this is the same rule one level in). */
-        if (!dev || !BT_ADDR.test(String(dev.address))) return;
-        bt.busy = true;
-        APL.toast(APL.t("Connecting to “{name}”…", { name: dev.name }), true);
-        // replace_current_bluetooth_speaker returns 0 but does nothing when no device is already connected
-        sys.exec(BT_MGR + "org.tizen.btapp.ApiInterface.buds_switching_connect " + dev.address + " 2>&1").catch(function () {}).then(function () {
-            return btWait(dev.address, true, 10);
-        }).then(function (now) {
-            if (now && now.connected) APL.toast(APL.t("Sound on “{name}”", { name: now.name }), true);
-            else APL.toast(APL.t("“{name}” isn't responding: open the case or turn on the headphones, then try again.", { name: dev.name }));
-            btDone();
-        }, function (e) {   /* cgn-19/Claude-5 M2: any rejection must still free bt.busy */
-            try { if (global.console && console.error) console.error("btConnect failed: " + (e && e.message)); } catch (eC) {}
-            btDone();
-        });
-    }
-
-    function btDisconnect(dev, after) {
-        bt.busy = true;
-        APL.toast(APL.t("Disconnecting “{name}”…", { name: dev.name }), true);
-        // buds_switching_disconnect returns 12 and disconnects nothing
-        sys.exec(BT_MGR + "org.tizen.btapp.ApiInterface.disconnect_last_btspk_list 2>&1").catch(function () {}).then(function () {
-            return btWait(dev.address, false, 6);
-        }).then(function (now) {
-            if (now && now.connected) APL.toast(APL.t("“{name}” is still connected: try again in a moment.", { name: dev.name }));
-            else APL.toast(APL.t("Sound on the screen's speakers"), true);
-            btDone();
-            if (after) after(now);
-        }, function (e) {   /* cgn-19/Claude-5 M3: any rejection must still free bt.busy */
-            try { if (global.console && console.error) console.error("btDisconnect failed: " + (e && e.message)); } catch (eC) {}
-            btDone();
-            if (after) after(null);
-        });
-    }
-
-    function btToggle(dev) {
-        if (bt.busy) return;
-        if (sys.PREVIEW) {
-            MOCK_BT.forEach(function (d) { d.connected = d === dev ? !d.connected : false; });
-            APL.toast(dev.connected ? APL.t("Sound on “{name}”", { name: dev.name }) : APL.t("“{name}” disconnected", { name: dev.name }), true);
-            render(); return;
-        }
-        if (!BT_ADDR.test(dev.address)) return;
-        if (dev.connected) btDisconnect(dev); else btConnect(dev);
-    }
-
-    /* Forget a device (long press on its row): it will need to be paired again. */
-    function btForget(dev) {
-        if (!dev || sys.PREVIEW) return;
-        APL.alert({
-            title: APL.t("Forget “{name}”?", { name: dev.name }),
-            message: APL.t("You'll need to pair it again to use it."),
-            buttons: [
-                { label: APL.t("Cancel") },
-                { label: APL.t("Forget"), destructive: true, run: function () {
-                    var a = adapter();
-                    if (!a) return;
-                    a.destroyBonding(dev.address, function () {
-                        APL.toast(APL.t("“{name}” forgotten", { name: dev.name }), true);
-                        btRefresh(true).then(function () { if (isOpen && view === "audio") render(); });
-                    }, function (e) { APL.toast(APL.t("Couldn't forget this device: {error}", { error: e.message })); });
-                } }
-            ],
-            focus: 0
-        });
-    }
-
-    /* ---------- search and pairing, right here ---------- */
-    function paintPair() { if (isOpen && view === "pair") render(); }
-
-    function scanStop() {
-        if (!scan.on) return;
-        scan.on = false;
-        ++scanGen;   /* cgn-19: callbacks from the stopped scan are ignored */
-        var a = adapter();
-        if (a) { try { a.stopDiscovery(function () {}, function () {}); } catch (e) {} }
-    }
-
-    var scanGen = 0;
-    function scanStart() {
-        var gen = ++scanGen;
-        scan.found = {};
-        if (sys.PREVIEW) {
-            scan.on = false;
-            MOCK_SCAN.forEach(function (d) { scan.found[d.address] = d; });
-            paintPair();
-            return;
-        }
-        var a = adapter();
-        if (!a) { APL.toast(APL.t("Bluetooth unavailable on this screen")); return; }
-        function ended() { if (gen !== scanGen) return; scan.on = false; paintPair(); }
-        try {
-            scan.on = true;
-            a.discoverDevices({
-                onstarted: function () { if (gen === scanGen) paintPair(); },
-                ondevicefound: function (d) {
-                    if (gen !== scanGen) return;                     /* cgn-19: a stale session's device */
-                    if (d.isBonded || !d.name) return;               // already paired: it is in the Audio list
-                    var dev = devOf(d);
-                    if (!dev.kind || scan.found[dev.address]) return;
-                    scan.found[dev.address] = dev;
-                    paintPair();
-                },
-                ondevicedisappeared: function () {},
-                onfinished: ended
-            }, function (e) { ended(); APL.toast(APL.t("Search failed: {error}", { error: e.message })); });
-        } catch (e) { ended(); APL.toast(APL.t("Search failed: {error}", { error: e.message })); }
-    }
-
-    function btPair(dev) {
-        if (scan.pairing) return;
-        if (sys.PREVIEW) { APL.toast(APL.t("Preview: “{name}” would be paired", { name: dev.name }), true); return; }
-        var a = adapter();
-        if (!a || !BT_ADDR.test(dev.address)) return;
-        scan.pairing = dev.address;
-        scanStop();
-        APL.toast(APL.t("Pairing “{name}”…", { name: dev.name }), true);
-        try {
-            a.createBonding(dev.address, function (d) {
-                scan.pairing = null;
-                var done = devOf(d);
-                APL.toast(APL.t("“{name}” is paired", { name: done.name }), true);
-                btRefresh(true).then(function () {
-                    /* cgn-19: connecting after the user left the panel hijacks the TV's sound */
-                    if (isOpen && view === "pair") { show("audio"); btConnect(done); }
-                });
-            }, function (e) {
-                scan.pairing = null;
-                APL.toast(APL.t("“{name}” couldn't be paired: put it back in pairing mode, then try again. ({error})", { name: dev.name, error: e.message }));
-                paintPair();
-            });
-        } catch (e) {
-            scan.pairing = null;
-            APL.toast(APL.t("Pairing failed: {error}", { error: e.message }));
-        }
-    }
-
-    /* ---------- Game Mode ---------- */
+    var keepFocus = false;   /* after an action: focus stays on the same row */
     var gameState = { on: false, pending: false, busy: false };
     function gameRefresh() {
         return sys.game.get().then(function (g) {
@@ -23480,25 +23305,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
     }
 
-    function speakersToTv() {
-        var on = (bt.list || []).filter(function (d) { return d.connected; });
-        if (!on.length) { APL.toast(APL.t("Sound is already coming from the screen"), true); return; }
-        if (bt.busy) return;
-        /* cgn-19: on.forEach(btToggle) silently disconnected only the first speaker (btToggle's
-           busy guard swallowed the rest). One at a time, re-reading the list between rounds. */
-        (function one() {
-            var cur = (bt.list || []).filter(function (d) { return d.connected; })[0];
-            if (!cur) return;
-            btDisconnect(cur, function () { setTimeout(one, 400); });
-        })();
-    }
-
-    function outputName() {
-        var on = (bt.list || []).filter(function (d) { return d.connected; })[0];
-        return on ? on.name : APL.t("TV Speakers");
-    }
-
-    /* ---------- views ---------- */
+            /* ---------- views ---------- */
     /* v8.9.121: Adaptive Picture (the screen's own light sensor) from the Control Center, next to Search. Off by default: the
        screen's setting is only changed when the viewer asks. Everything here is bounded and quiet: if the screen or Vetro
        cannot answer, the tile says Unavailable and does nothing; a refused change leaves the tile showing what the screen
@@ -23555,13 +23362,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             { cls: "pill", icon: "moon", title: APL.t("Do Not Disturb"), tint: "#5e5ce6",
               sub: function () { return sys.pref("dnd") ? APL.t("On") : APL.t("Off"); },
               on: function () { return sys.pref("dnd"); }, select: function () { sys.setPref("dnd", !sys.pref("dnd")); } },
-            { cls: "pill", icon: "airplayAudio", title: "Audio", sub: outputName, select: function () { show("audio"); } },
             
             { cls: "round", icon: "gamepad", title: APL.t("Game Mode"), tint: "#30d158",
               sub: function () { return gameState.pending ? APL.t("When you switch to HDMI or USB-C") : gameState.on ? APL.t("On") : APL.t("Off"); },
               on: function () { return gameState.on; }, select: gameToggle },
             { cls: "round", icon: "access", title: APL.t("Accessibility"), select: openSettings(APL.t("General & Privacy")) },
-            { cls: "round", icon: "airplay", title: APL.t("AirPlay and iPhone"), select: function () { show("airplay"); } },
             { cls: "round", icon: "source", title: "Sources", select: function () { close(); APL.openSources(); } },
             { cls: "slider", type: "backlight", icon: "sun", title: APL.t("Brightness") },
             { cls: "pill", icon: "airplayAudio", title: APL.t("Quran Radio"), tint: "#0f8a5f",
@@ -23599,84 +23404,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             { cls: "pill", icon: "eye", title: APL.t("Adaptive Picture"), tint: "#0a84ff",
               sub: function () { return ap.busy ? APL.t("Applying…") : !ap.known ? APL.t("Unavailable") : ap.on ? APL.t("On") : APL.t("Off"); },
               on: function () { return !!(ap.known && ap.on); },
-              select: apToggle },
-            { cls: "round", icon: "search", title: APL.t("Search"), start: true,
-              select: function () { close(); if (APL.search) APL.search.open(); } }
+              select: apToggle }
         ];
     }
 
-    function audioItems() {
-        var list = bt.list || [], out = [{ cls: "head", title: "Audio" }];
-        var phones = list.filter(function (d) { return d.kind === "headphones"; });
-        var speakers = list.filter(function (d) { return d.kind === "speaker"; });
-        var any = list.some(function (d) { return d.connected; });
-        function devRow(d) {
-            return { cls: "row", icon: d.kind === "headphones" ? "headphones" : "speaker", title: d.name,
-                     sub: function () { return (d.connected ? APL.t("Connected") : APL.t("Not connected")) + (d.battery != null ? " · " + d.battery + " %" : ""); },
-                     check: function () { return d.connected; }, select: function () { btToggle(d); },
-                     hold: function () { btForget(d); } };
-        }
-        if (phones.length) {
-            out.push({ cls: "section", title: APL.t("Headphones") });
-            phones.forEach(function (d) { out.push(devRow(d)); });
-        }
-        out.push({ cls: "section", title: APL.t("Speakers") });
-        out.push({ cls: "row", icon: "display", title: APL.t("TV Speakers"), sub: function () { return APL.t("Samsung screen"); },
-                   check: function () { return !any; }, select: speakersToTv });
-        speakers.forEach(function (d) { out.push(devRow(d)); });
-        out.push({ cls: "section", title: bt.failed ? APL.t("Bluetooth list unavailable") : APL.t("Other Devices") });
-        out.push({ cls: "row", icon: "bluetooth", title: APL.t("Pair AirPods or Headphones…"),
-                   sub: function () { return APL.t("Searches for nearby devices"); },
-                   select: function () { show("pair"); } });
-        return out;
-    }
-
-    function pairItems() {
-        var out = [{ cls: "head", title: APL.t("Pair a Device") }];
-        var found = Object.keys(scan.found).map(function (k) { return scan.found[k]; });
-        out.push({ cls: "section", title: scan.on ? APL.t("Searching…") : APL.t("Devices Found") });
-        found.forEach(function (d) {
-            out.push({ cls: "row", icon: d.kind === "headphones" ? "headphones" : "speaker", title: d.name,
-                       sub: function () { return scan.pairing === d.address ? APL.t("Pairing…") : APL.t("OK to pair"); },
-                       select: function () { btPair(d); } });
-        });
-        if (!found.length && !scan.on) {
-            out.push({ cls: "row", icon: "bluetooth", title: APL.t("No Devices Found"),
-                       sub: function () { return APL.t("Make sure it's in pairing mode"); } });
-        }
-        out.push({ cls: "section", title: APL.t("AirPods: case open, button on the back held down") });
-        out.push({ cls: "row", icon: "bluetooth", title: scan.on ? APL.t("Searching…") : APL.t("Search Again"),
-                   sub: function () { return APL.t("Takes a few dozen seconds"); },
-                   select: function () { if (!scan.on) scanStart(); } });
-        return out;
-    }
-
-    function airplayItems() {
-        return [
-            { cls: "head", title: APL.t("AirPlay and iPhone") },
-            { cls: "section", title: APL.t("From iPhone") },
-            { cls: "row", icon: "split", title: APL.t("Mirror the Screen"),
-              sub: function () { return APL.t("Control Center › Screen Mirroring › this screen"); } },
-            { cls: "row", icon: "airplay", title: APL.t("Send a Video or Photos"),
-              sub: function () { return APL.t("AirPlay button in the app, then choose this screen"); } },
-            { cls: "row", icon: "remote", title: APL.t("iPhone as a Remote"),
-              sub: function () { return APL.t("Home app: add the screen, then Control Center › Remote"); } },
-            { cls: "row", icon: "lock", title: APL.t("Connection Code"),
-              sub: function () { return APL.t("The screen shows it when the iPhone connects · set it in: Require Code"); },
-              select: samsung(CNX + " › " + APL.t("Apple AirPlay Settings") + " › " + APL.t("Require Code")) },
-            { cls: "section", title: APL.t("On the Screen") },
-            { cls: "row", icon: "gear", title: APL.t("AirPlay and HomeKit Settings"),
-              sub: function () { return APL.t("Screen name, passcode, HomeKit"); },
-              select: samsung(CNX + " › " + APL.t("Apple AirPlay Settings")) }
-        ];
-    }
-
-    function show(v) {
+                function show(v) {
         if (view === "main") lastMainIndex = nav.index;
         view = v;
-        if (v === "audio") { render(); btRefresh(true).then(function () { if (isOpen && view === "audio") render(); }); return; }
         render();
-        if (v === "pair") scanStart();
     }
 
     /* ---------- rendering ---------- */
@@ -23732,7 +23467,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function render() {
         var keep = nav.index;                  // Bluetooth search: the list grows, focus stays in place
-        items = view === "main" ? mainItems() : view === "audio" ? audioItems() : view === "pair" ? pairItems() : airplayItems();
+        items = mainItems();
         body.innerHTML = "";
         body.className = "cc__body cc__body--" + view;
         scrollY = 0;
@@ -23798,10 +23533,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             focusables.unshift(avatarEl);
         }
         nav.setTiles(focusables);
-        var start = view === "main" ? Math.min(lastMainIndex, focusables.length - 1) : 0;
-        // Audio sub-panel: the connected device first, as on tvOS
-        if (view === "audio" && !keepFocus) focusables.forEach(function (t, i) { if (t._item.check && t._item.check() && !start) start = i; });
-        if (view === "pair" || keepFocus) start = Math.min(keep || 0, focusables.length - 1);
+        var start = Math.min(lastMainIndex, focusables.length - 1);
+        if (keepFocus) start = Math.min(keep || 0, focusables.length - 1);
         nav.focus(start);
         paintCaption(nav.current());
         /* The new tiles get their glass in this same frame: waiting for glass.js
@@ -23878,7 +23611,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             canHold: function (i) { var t = nav.tiles[i]; return !!(t && t._item && t._item.hold); },
             onLongPress: function (i, t) { if (t._item.hold) t._item.hold(); },
             onBack: function () {
-                if (view === "pair") { scanStop(); show("audio"); return; }
                 if (view !== "main") { view = "main"; render(); return; }
                 close();
             },
@@ -23907,7 +23639,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { if (APL.glass && APL.glass.paint) APL.glass.paint(); } catch (e) {}      // v8.6.6: the tiles' glass in the same frame as the panel, not 40-90 ms later
         APL.pushNav(nav);
         isOpen = true;
-        btRefresh(false).then(function () { if (isOpen && view === "main") refresh(); });
         gameRefresh();
     }
 
@@ -23924,9 +23655,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     APL.controlCenter = {
         open: open, close: close, isOpen: function () { return isOpen; },
-        toggle: function () { if (isOpen) close(); else open(); },
-        openAirPlay: function () { if (!isOpen) open(); show("airplay"); },     // no second pushNav when already open
-        openAudio: function () { if (!isOpen) open(); show("audio"); }
+        toggle: function () { if (isOpen) close(); else open(); }
     };
 })(window);
 
@@ -24203,272 +23932,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/sources.js"]=1;
-/* === js/search.js === */
-/* ============================================================
-   search.js — Search, the Apple TV way.
-
-   A row of letters at the top, the matching apps below. v1.2.115: ONE letter at a time:
-   choosing another letter replaces the first (before, it was added after it), and Delete
-   clears it. A "Clean Background" button sits above the letters. OK on an app opens it. The remote's
-   digits and a keyboard (PC preview) type too. Opened with ▲ from the full
-   screen Top Shelf (▲ from the dock, then ▲ again), or from the Control
-   Center. A magnifier at the top left of the Home Screen, across from the
-   status pill, shows it's up there; in full screen it reads "▲ Search".
-   Apps only for now: those in folders too, and the hidden ones
-   with Settings › Home Screen › Search Hidden Apps.
-   ============================================================ */
-(function (global) {
-    "use strict";
-    function TX(s) { return APL.tx ? APL.tx(s) : s; }   /* French: the English text is the key into lang-fr.js; missing = English */
-
-    var APL = global.APL, K = APL.KEY;
-    var LETTERS = "abcdefghijklmnopqrstuvwxyz0123456789".split("");
-    var root, fieldEl, keysEl, resultsEl, emptyEl, toolEl, nav;
-    var isOpen = false, query = "", keys = [], found = [], cleaning = false, allMode = false;
-    function allLabel() { return APL.lang === "ar" ? "الجميع" : TX("All"); }
-
-    function el(tag, cls, text) {
-        var e = document.createElement(tag);
-        if (cls) e.className = cls;
-        if (text !== undefined) e.textContent = text;
-        return e;
-    }
-    /* Lowercase, without accents: "é" finds "e", "Arte" finds "arte".
-       v8.9.108 (audit A4): Arabic names normalize too - tashkeel/tatweel removed,
-       hamza forms folded, ta-marbuta and alef-maqsura unified. Display is untouched. */
-    function norm(s) {
-        s = String(s || "").toLowerCase();
-        if (s.normalize) s = s.normalize("NFD").replace(/[̀-ͯ]/g, "");
-        return s
-            .replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640\u200b-\u200f\u202a-\u202e]/g, "")
-            .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
-            .replace(/ة/g, "ه");
-    }
-
-    /* v8.7.67: ONE rule for the letter bar and for the filter: the first letter or digit of the name, after any symbol or emoji
-       in front of it ("📋Tasks" is a T). The bar is made from this, and a letter filters with it, so a letter that is
-       shown always has at least one app. */
-    function firstKey(name) {
-        return norm(name).replace(/^[^a-z0-9\u0600-\u06ff]+/, "").charAt(0);
-    }
-    function candidates() {
-        var hidden = APL.sys.pref("searchHidden") ? [] : APL.sys.pref("hiddenApps") || [];
-        return ((APL.allApps && APL.allApps()) || []).filter(function (a) {
-            return !a.folder && hidden.indexOf(a.id) === -1;
-        });
-    }
-    /* The name's start first, then the start of a word in it, then anywhere. Nothing typed: the recent apps. */
-    function match(q) {
-        var all = candidates();
-        /* v8.7.66: "All" lists every app by name */
-        if (allMode) return all.slice().sort(function (x, y) { var a = norm(x.name), b = norm(y.name); return a < b ? -1 : (a > b ? 1 : 0); });
-        if (!q) {
-            var recent = APL.sys.pref("recentApps") || [];
-            return recent.map(function (id) { return all.filter(function (a) { return a.id === id; })[0]; }).filter(Boolean);
-        }
-        /* one letter or digit: exactly the apps whose name starts with it (the same rule that made the bar) */
-        if (q.length === 1) return all.filter(function (a) { return firstKey(a.name) === q; });
-        var start = [], word = [], inside = [];
-        all.forEach(function (a) {
-            var n = norm(a.name), at = n.indexOf(q);
-            if (at === 0) start.push(a);
-            else if (at > 0 && (" " + n).indexOf(" " + q) !== -1) word.push(a);
-            else if (at > 0) inside.push(a);
-        });
-        /* one letter: only names (or words) that START with it; "anywhere" would list almost every app */
-        return q.length === 1 ? start.concat(word) : start.concat(word, inside);
-    }
-
-    /* v8.7.67: only the first letters that really exist among the apps (no empty letters), "All" first, big keys, no Delete
-       (All clears the filter). The row is rebuilt every time the search opens, because the apps can change. */
-    function rebuildKeys() {
-        var seen = {}, list = [], i, c, all = candidates();
-        for (i = 0; i < all.length; i++) {
-            c = firstKey(all[i].name);
-            if (c && !seen[c]) { seen[c] = 1; list.push(c); }
-        }
-        list.sort();
-        keysEl.innerHTML = "";
-        keys.length = 0;
-        keys.push({ all: true, label: allLabel(), wide: true });
-        list.forEach(function (ch) { keys.push({ type: ch, label: ch.toUpperCase() }); });
-        keys.forEach(function (k) {
-            var t = el("div", "search__key" + (k.wide ? " search__key--wide" : ""), k.label);
-            k.el = t;
-            keysEl.appendChild(t);
-        });
-    }
-    function buildDom() {
-        root = el("section", "search");
-        root.appendChild(el("div", "search__dim"));
-        fieldEl = el("div", "search__field");
-        keysEl = el("div", "search__keys");
-        resultsEl = el("div", "search__results");
-        resultsEl.setAttribute("data-scrollpad", "120");
-        emptyEl = el("p", "search__empty");
-        root.appendChild(fieldEl); root.appendChild(keysEl); root.appendChild(resultsEl); root.appendChild(emptyEl);
-        document.body.appendChild(root);
-
-        rebuildKeys();
-
-        /* v1.2.115: the cleaning button, above the letters (right side of the field row) */
-        toolEl = el("div", "search__key search__tool");
-        toolEl.innerHTML = '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M19.4 2.6a1.5 1.5 0 0 0-2.1 0L11 8.9l4.1 4.1 6.3-6.3a1.5 1.5 0 0 0 0-2.1l-2-2zM9.6 10.3 8 11.9c-1.1-.5-2.5-.3-3.4.6-.9.9-1.2 2.2-1 4.4l.2 1.6-1.6.5c-.5.2-.6.8-.2 1.1 1.6 1.4 4.2 2.6 6.6 1.6 2.4-1 3.9-3.3 3.6-5.7l1.6-1.6-4.2-4.1z"/></svg>';
-        toolEl.appendChild(el("span", "search__tooltxt", APL.t("Clean")));
-        toolEl._tool = true;
-        root.appendChild(toolEl);
-
-        nav = new APL.Nav({
-            /* v8.7.66: moving onto a letter (or "All") filters at once, no OK needed */
-            onFocus: function (i, e) {
-                var k = e && e._key;
-                if (!k || !isOpen) return;
-                if (k.all) showAll();
-                else if (k.type) type(k.type);
-            },
-            rows: true,     /* v7.0.5: LEFT/RIGHT stay in the row (Clean Background button no longer drops into the letters) */
-            onSelect: function (i) {
-                var t = nav.tiles[i];
-                if (t._tool) { clean(); return; }
-                if (t._key) { press(t._key); return; }
-                if (t._app) { var app = t._app; close(); APL.openApp(app); }
-            },
-            onBack: close,
-            onKey: function (code, e) {
-                if ((code === K.LEFT || code === K.RIGHT) && nav.current && nav.current() && nav.current()._app) {   // v8.7.67: on an app, left/right = next/previous letter
-                    var act = null, k, r, from, cand = null, cd = 1e9, dx;
-                    for (k = 0; k < keys.length; k++) if (keys[k].el.classList.contains("is-picked")) act = keys[k];
-                    if (!act) return true;
-                    from = keys[keys.indexOf(act)].el.getBoundingClientRect(); from = from.left + from.width / 2;
-                    for (k = 0; k < keys.length; k++) {
-                        r = keys[k].el.getBoundingClientRect(); dx = r.left + r.width / 2 - from;
-                        if (code === K.LEFT ? dx >= -1 : dx <= 1) continue;
-                        if (Math.abs(dx) < cd) { cd = Math.abs(dx); cand = keys[k]; }
-                    }
-                    if (cand) press(cand);
-                    return true;
-                }
-                if (code >= 48 && code <= 57) { type(String(code - 48)); return true; }             // the remote's digits
-                if (code === K.BACKSPACE && e.key === "Backspace") { erase(); return true; }        // a keyboard's ⌫
-                if (e.key && e.key.length === 1 && /[\w \u0600-\u06FF]/.test(e.key)) { type(norm(e.key)); return true; }
-                return false;
-            }
-        });
-    }
-
-    function press(k) { if (k.del) erase(); else if (k.all) showAll(); else type(k.type); }
-    function showAll() { if (!allMode || query) { allMode = true; query = ""; refresh(); } }
-    /* v1.2.115: one letter at a time: the new letter replaces the one chosen before */
-    function type(c) { c = String(c || "").replace(/\s/g, "").slice(-1); if (!c) return; if (query !== c || allMode) { allMode = false; query = c; refresh(); } }
-    function erase() { if (query || allMode) { allMode = false; query = ""; refresh(); } }
-
-    /* ---- v1.2.115: Clean Background -------------------------------------------------------------------
-       Closes the apps that are still open behind the launcher (YouTube, Netflix... stay in memory when you
-       leave them) and says how much memory came back, measured (MemAvailable before and after).
-       Only apps the launcher knows (the same list as the app switcher) are closed; never the launcher, Vetro
-       or anything of the system. Nothing else is touched: radio, alerts and the root daemon keep running. */
-    var KEEP = /(Abrar|APLauncher|vetro|dropbear|ssh)/i;
-    function mb(n) { return APL.digits ? APL.digits(n) : String(n); }
-    function clean() {
-        if (cleaning) return;
-        cleaning = true;
-        toolEl.classList.add("is-busy");
-        var sys = APL.sys, before = null, closed = 0, closedList = [];
-        function done(msg) { cleaning = false; toolEl.classList.remove("is-busy"); if (msg) APL.toast(msg, true); }
-        if (!sys || !sys.runningApps || !sys.exec || (sys.noVetro && sys.noVetro())) { done(APL.t("This needs Vetro and the bridge: they are not available here.")); return; }
-        (APL.memInfo ? APL.memInfo() : Promise.resolve(null)).then(function (m) {
-            before = m;
-            return sys.runningApps();
-        }).then(function (ids) {
-            var known = {};
-            ((APL.allApps && APL.allApps()) || []).forEach(function (a) { if (a && a.id && !a.virtual) known[a.id] = true; });
-            var list = (ids || []).filter(function (id, i) {
-                return id && known[id] && /^[A-Za-z0-9._-]+$/.test(id) && !KEEP.test(id) && ids.indexOf(id) === i;
-            });
-            closed = list.length;
-            closedList = list;
-            if (!closed) return null;
-            return Promise.reject(new Error(APL.t("This needs Vetro and the bridge: they are not available here.")));
-        }).then(function () {
-            if (!closed) { done(APL.t("No background apps to close")); return; }
-            /* count what really closed, not what was asked to close */
-            return sys.runningApps().catch(function () { return null; }).then(function (ids2) {
-                var gone = closed;
-                if (ids2) {
-                    var still = {};
-                    (ids2 || []).forEach(function (id) { still[id] = true; });
-                    gone = closedList.filter(function (id) { return !still[id]; }).length;
-                }
-                return (APL.memInfo ? APL.memInfo() : Promise.resolve(null)).then(function (after) {
-                    var freed = (before && after) ? Math.max(0, after.availMB - before.availMB) : null;
-                    if (!gone) { done(APL.t("No background apps to close")); return; }
-                    done(freed === null
-                        ? APL.t("{n} background apps closed", { n: mb(gone) })
-                        : APL.t("{n} background apps closed · {m} MB free now (+{f} MB)", { n: mb(gone), m: mb(after.availMB), f: mb(freed) }));
-                });
-            });
-        }).catch(function (e) {
-            done(APL.t("Could not clean: {why}", { why: String((e && e.message) || e || "").slice(0, 80) }));
-        });
-    }
-
-    /* Field and results again; the focus stays where it is (on the letter just typed). */
-    function refresh() {
-        var q = norm(query).replace(/\s+/g, " ").replace(/^ /, "");
-        fieldEl.textContent = allMode ? allLabel() : (query || APL.t("Search"));
-        fieldEl.classList.toggle("is-empty", !query && !allMode);
-        found = match(q);
-        resultsEl.innerHTML = "";
-        var tiles = found.map(function (app) {
-            var t = APL.makeTile(app, 1);
-            t._app = app;
-            resultsEl.appendChild(t);
-            return t;
-        });
-        emptyEl.textContent = allMode ? "" : !q ? (found.length ? APL.t("Recently Used") : "") :
-            found.length ? "" : APL.t("No apps found for “{q}”", { q: query.trim() });
-        root.classList.toggle("has-recent", !q && !allMode && found.length > 0);
-        keys.forEach(function (k) { if (k.type) k.el.classList.toggle("is-picked", !allMode && k.type === query); else if (k.all) k.el.classList.toggle("is-picked", allMode); });
-        var keyEls = [toolEl].concat(keys.map(function (k) { k.el._key = k; return k.el; }));
-        var cur = nav.current && nav.current(), at = Math.max(0, keyEls.indexOf(cur));
-        nav.setTiles(keyEls.concat(tiles));
-        nav.focus(cur && cur._app ? Math.min(nav.tiles.length - 1, keyEls.length) : at);
-    }
-
-    function open() {
-        if (!root) buildDom();
-        query = ""; allMode = false;
-        nav.setTiles([]);
-        rebuildKeys();
-        refresh();
-        nav.focus(1);                                        // "All" (index 0 is the cleaning button)
-        root.classList.add("is-open");
-        document.body.classList.add("has-search");          // the Home Screen steps back (launcher.css)
-        APL.pushNav(nav);
-        isOpen = true;
-    }
-    function close() {
-        if (!isOpen) return;
-        root.classList.remove("is-open");
-        document.body.classList.remove("has-search");
-        APL.popNav(nav);
-        isOpen = false;
-    }
-
-    /* The magnifier at the top left (launcher.css): "▲ Search" in full screen, where ▲ opens it (launcher.js). */
-    function addHint() {
-        var h = el("div", "search-hint");
-        h.innerHTML = '<span class="search-hint__chevron"></span>' + APL.icon("search", 30, 2.4);
-        h.appendChild(el("span", "search-hint__text", APL.t("Search")));
-        h.addEventListener("click", function () { open(); });      // v1.2.114: the magnifier also works with a pointer
-        document.body.appendChild(h);
-    }
-    if (document.body) addHint(); else document.addEventListener("DOMContentLoaded", addHint);
-
-    APL.search = { open: open, close: close, isOpen: function () { return isOpen; } };
-})(window);
-
-;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/search.js"]=1;
 /* === js/appmenu.js === */
 /* ============================================================
    appmenu.js — Apple TV's small menu when you hold OK on an app,
@@ -25019,134 +24482,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/folders.js"]=1;
-/* === js/switcher.js === */
-/* ============================================================
-   switcher.js — App Switcher, as on Apple TV.
-
-   Two quick presses on Home: the open apps as large cards.
-   ◀ ▶ to choose, OK to return to it as it was, ▲ to close it.
-   ============================================================ */
-(function (global) {
-    "use strict";
-
-    var APL = global.APL, sys = APL.sys;
-    var root, rowEl, nav, isOpen = false;
-
-    function el(tag, cls) { var e = document.createElement(tag); e.className = cls; return e; }
-
-    /* The Home Screen's open apps, most recent first. */
-    function openApps() {
-        return sys.runningApps().then(function (ids) {
-            var recent = sys.pref("recentApps") || [];
-            var list = APL.allApps().filter(function (a) {
-                return !a.virtual && ids.indexOf(a.id) !== -1;
-            });
-            function rank(a) { var i = recent.indexOf(a.id); return i === -1 ? 999 : i; }
-            return list.sort(function (a, b) { return rank(a) - rank(b); });
-        });
-    }
-
-    function card(app) {
-        var c = el("div", "sw__card");
-        c._app = app;
-        var head = el("div", "sw__head");
-        var name = el("span", "sw__name");
-        // TizenBrew is only there to run TizenTube: that's the one we show
-        var shown = app.id === "xvvl3S1bvH.TizenBrewStandalone" ? (APL.allApps().filter(function (a) { return a.id === "apl.tizentube"; })[0] || app) : app;
-        name.textContent = shown.name;
-        head.appendChild(name);
-        var pic = el("div", "sw__pic");
-        var art = shown.bg || shown.tile || shown.icon;
-        pic.style.background = art ? "#111 center / cover no-repeat url('" + art + "')" : (app.accent || "#222");
-        c.appendChild(head); c.appendChild(pic);
-        // The app's small widgets: last channel, movie in progress…
-        if (APL.widgets) {
-            APL.widgets.cardsFor(app.id).then(function (cards) {
-                if (!cards.length) return;
-                var w = el("div", "sw__widgets");
-                cards.forEach(function (x) { w.appendChild(APL.widgets.cardEl(x)); });
-                pic.appendChild(w);
-            });
-        }
-        return c;
-    }
-
-    function buildDom() {
-        root = el("section", "sw");
-        rowEl = el("div", "sw__row");
-        var hint = el("div", "sw__hint");
-        hint.textContent = APL.t("OK: return to the app · ▲: close it · Yellow: close all · Back: Home");
-        root.appendChild(rowEl); root.appendChild(hint);
-        document.body.appendChild(root);
-        nav = new APL.Nav({
-            onFocus: function (i, t) {
-                // The chosen card stays in the middle of the screen
-                rowEl.style.transform = "translateX(" + (960 - t.offsetLeft - t.offsetWidth / 2) + "px)";
-            },
-            onSelect: function (i, t) { var a = t._app; close(); APL.openApp(a); },
-            onBack: close,
-            onKey: function (code) {
-                if (code === APL.KEY.YELLOW) { closeAll(); return true; }     // v1.2.92
-                if (code !== APL.KEY.UP) return false;
-                var t = nav.current();
-                if (t) closeApp(t);
-                return true;
-            }
-        });
-    }
-
-    /* v1.2.92: Yellow closes every open app in one go (one command), then returns to the Home Screen. */
-    function closeAll() {
-        var ids = nav.tiles.map(function (t) { return t._app && t._app.id; }).filter(function (id) {
-            return safeId(id) && id.indexOf("APLMusalla") === -1 && id.indexOf("APLauncher") === -1;
-        });
-        close();
-        APL.toast(APL.t("All apps closed"), true);
-    }
-
-    /* v8.9.108 (review 1): the same filter closeAll has used since v1.2.92. An id with a space, a quote or a
-       semicolon must never reach the shell command, whichever path closes the app. */
-    function safeId(id) { return typeof id === "string" && /^[A-Za-z0-9._-]+$/.test(id); }
-    function closeApp(t) {
-        var a = t._app, i = nav.tiles.indexOf(t);
-        if (!a || !safeId(a.id)) { close(); return; }
-        rowEl.removeChild(t);
-        var rest = nav.tiles.filter(function (x) { return x !== t; });
-        if (!rest.length) { close(); return; }
-        nav.index = -1;
-        nav.tiles = rest;
-        nav.focus(Math.min(i, rest.length - 1));
-    }
-
-    function open() {
-        return openApps().then(function (list) {
-            if (!list.length) { APL.toast(APL.t("No open apps"), true); return; }
-            if (!root) buildDom();
-            rowEl.innerHTML = "";
-            var cards = list.map(function (a) { var c = card(a); rowEl.appendChild(c); return c; });
-            root.classList.add("is-open");
-            isOpen = true;
-            nav.setTiles(cards);
-            nav.focus(0);
-            APL.pushNav(nav);
-        }, function () {
-            /* v8.9.108 (audit): Tizen refused the list (system.js runningApps rejects "unavailable"): say so instead of a silent press.
-               Nothing was opened or pushed, so the focus stays on the screen the user was on. */
-            APL.toast(APL.t("Can't read the open apps right now, try again"), false);
-        });
-    }
-
-    function close() {
-        if (!isOpen) return;
-        isOpen = false;
-        root.classList.remove("is-open");
-        APL.popNav(nav);
-    }
-
-    APL.switcher = { open: open, close: close, isOpen: function () { return isOpen; } };
-})(window);
-
-;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/switcher.js"]=1;
 /* === js/widgets.js === */
 /* ============================================================
    widgets.js — NEUTRALISED IN THIS CUSTOM BUILD (v1.1.1).
@@ -26362,7 +25697,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return !(editing || open(APL.abrarSettings, "isOpen") || open(APL.controlCenter, "isOpen") || open(APL.search, "isOpen") ||
             open(APL.sources, "isOpen") || open(APL.profilesUI, "isOpen") || open(APL.prayerPage, "isOpen") || open(APL.quranAudio, "isOpen") ||
             open(APL.tasksPage, "isOpen") || open(APL.backup, "isOpen") || open(APL.contextMenu, "isOpen") ||
-            open(APL.switcher, "isOpen") || open(APL.screensaver, "isActive"));
+            open(APL.screensaver, "isActive"));
     }
 
     /* Coming back to the launcher after an app: the remote is already on the middle icon of the first row. */
@@ -26390,7 +25725,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 var a = apps[nav.index];
                 if (dir === "up" && mode === "shelf") {
                     if (a.bg || (APL.live && APL.live.hasSource(a))) setMode("full");
-                    else if (APL.search) APL.search.open();      // v1.2.114: no artwork to show full screen -> straight to Search (it was unreachable here)
                 }
                 // ▼ from the dock: transition into the grid (lift curtain)
                 if (dir === "down" && mode === "shelf" && apps.length > DOCK_SIZE) {
@@ -26404,7 +25738,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (mode !== "full") return false;
                 // In full screen: ◀ ▶ change app, ▼ / Back return, OK opens, ▲ Search (search.js).
                 if (code === K.DOWN || code === K.RETURN || code === K.ESC || code === K.BACKSPACE) { setMode("shelf"); return true; }
-                if (code === K.UP) { if (APL.search) APL.search.open(); return true; }
                 return false;
             },
             onBack: function () {
@@ -27045,7 +26378,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (APL.backup && APL.backup.isOpen()) { APL.backup.close(); closed = true; }
         if (APL.prayerPage && APL.prayerPage.isBlackout && APL.prayerPage.isBlackout()) { APL.prayerPage.leaveBlackout(); closed = true; }
         if (APL.sources && APL.sources.isOpen()) { APL.sources.close(); closed = true; }
-        if (APL.search && APL.search.isOpen()) { APL.search.close(); closed = true; }
         if (APL.profilesUI && APL.profilesUI.isOpen()) { APL.profilesUI.close(); closed = true; }
         if (APL.abrarSettings && APL.abrarSettings.isOpen()) { APL.abrarSettings.close(); closed = true; }
         if (APL.controlCenter && APL.controlCenter.isOpen()) { APL.controlCenter.close(); closed = true; }
@@ -27148,7 +26480,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* Home button (sent here by Vetro): if already on the Home Screen for a while,
        another press opens / closes Control Center, like the TV button on Apple TV. */
-    var lastShown = Date.now(), switcherOnShow = false, hiddenAt = 0;
+    var lastShown = Date.now(), hiddenAt = 0;
     /* v8.9.89: heartbeat for the start-up log (Settings > Performance): tells a cold start from a reload */
     function beat(h) { try { global.localStorage.setItem("apl.alive", JSON.stringify({ t: Date.now(), h: h ? 1 : 0 })); } catch (e) {} }
     /* v8.9.121: how long the screen was off before this start, read BEFORE the first heartbeat overwrites it. system.js uses
@@ -27178,7 +26510,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var act = apps[nav.index] || apps[0];
             if (act) setBackdrop(act, false);
         } catch (e) {}
-        if (switcherOnShow) { switcherOnShow = false; if (APL.switcher) APL.switcher.open(); }
     });
     var lastHome = 0;
     /* The native Control Center (overlay/) asks for a launcher page: Settings, Connection… */
@@ -27201,11 +26532,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             return;
         }
         if (APL.controlCenter && APL.controlCenter.isOpen()) APL.controlCenter.close();
-        if (action === "switcher") {
-            if (document.hidden) switcherOnShow = true;
-            else if (APL.switcher && !APL.switcher.isOpen()) APL.switcher.open();
-        }
-        else if (action === "settings") APL.abrarSettings.open();
+        if (action === "settings") APL.abrarSettings.open();
         else if (action === "connexions") APL.abrarSettings.open();
         else if (action === "alexa") APL.services.alexaMic();
         else if (action.indexOf("open:") === 0) openById(action.substr(5));   // "Alexa, turn on…"
@@ -27216,18 +26543,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     global.addEventListener("appcontrol", function () {
         var action = requestedAction();
         if (action) { lastShown = Date.now(); runAction(action); return; }
-        // Two quick presses on Home: the App Switcher, as on Apple TV
-        var quick = Date.now() - lastHome < 800;
         lastHome = Date.now();
-        // The second press often arrives before the Home Screen is back on screen
-        if (quick && document.hidden) { switcherOnShow = true; return; }
-        if (quick && !document.hidden && APL.switcher && !APL.switcher.isOpen()) {
-            if (APL.controlCenter && APL.controlCenter.isOpen()) APL.controlCenter.close();
-            APL.switcher.open();
-            return;
-        }
         if (!document.hidden && Date.now() - lastShown > 1500) {
-            if (APL.switcher && APL.switcher.isOpen()) { APL.switcher.close(); return; }
             // Home from anywhere in the launcher (deep in Settings, full screen, Sources…): the Home Screen
             // at rest, on its first app
             APL.goHome();
@@ -27265,11 +26582,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var K = APL.KEY;
         /* Abrar: the Blue key brings you home, inside the app. Nothing here
            launches another app, opens the App Switcher or the Control Center. */
-        if (code === K.BLUE) {
-            if (APL.switcher && APL.switcher.isOpen()) APL.switcher.close();
-            else APL.goHome();
-            return true;
-        }
+        if (code === K.BLUE) { APL.goHome(); return true; }
         return false;
     });
 
@@ -28782,10 +28095,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (open(APL.prayerPage, "isBlackout") || open(APL.kidLimits, "reason")) return false;
         return !(open(APL.folders, "isOpen") || open(APL.systemPage, "isOpen") ||
             !!document.querySelector(".khr.is-open, .pflow.is-open, .veil.is-on") ||
-            open(APL.abrarSettings, "isOpen") || open(APL.controlCenter, "isOpen") || open(APL.search, "isOpen") ||
+            open(APL.abrarSettings, "isOpen") || open(APL.controlCenter, "isOpen") || 
             open(APL.sources, "isOpen") || open(APL.profilesUI, "isOpen") || open(APL.prayerPage, "isOpen") ||
             open(APL.tasksPage, "isOpen") || open(APL.backup, "isOpen") || open(APL.contextMenu, "isOpen") ||
-            open(APL.switcher, "isOpen") || open(APL.screensaver, "isActive") || open(APL.alert, "isOpen") ||
+            open(APL.screensaver, "isActive") || open(APL.alert, "isOpen") ||
             !!document.querySelector(".mq.is-open"));
     }
     function newsOnce() {
@@ -35717,9 +35030,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var opt = el("div", "ah-ico", MENU + '<span class="ah-ico__t">' + L("خيارات", "Options") + "</span>");
         opt.setAttribute("role", "button");
         opt.addEventListener("click", function () { try { if (APL.contextMenu) APL.contextMenu.open(opt, []); } catch (e) {} });
-        var sea = el("div", "ah-ico", SEARCH + '<span class="ah-ico__t">' + L("بحث", "Search") + "</span>");
-        sea.setAttribute("role", "button");
-        sea.addEventListener("click", function () { try { if (APL.search && APL.search.open) APL.search.open(); } catch (e) {} });
         left.appendChild(opt);
         left.appendChild(sea);
         bar.appendChild(left);
@@ -36104,10 +35414,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var brand = el("div", "ah-brand", "<span>" + L("أبرار", "Abrar") + "</span>");
         bar.appendChild(brand); bar.appendChild(center); bar.appendChild(left);
         inner.appendChild(bar);
-    }
-    function searchAction() {
-        if (APL.search && APL.search.open) { APL.search.open(); return; }
-        close();
     }
 
     /* ---------- the hero: one counter for the screen ---------- */
