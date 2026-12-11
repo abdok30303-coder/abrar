@@ -168,7 +168,7 @@
             extras.push(b);
         });
         ITEMS.forEach(function (it, i) {
-            var item = el("div", "ah-nav__item");
+            var item = el("div", "ah-nav__item", ((APL.navIcons || {})[it.icon] || ""));
             item.appendChild(el("span", "abset__navt", L(it.ar, it.en)));
             item.__run = it.go;
             item.addEventListener("click", it.go);

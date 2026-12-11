@@ -549,6 +549,7 @@
     }
 
     APL.abrarHome = {
+        navIcons: SVG,          /* v8.9.122: the nine bar icons live in one place; every screen's bar draws them */
         open: open,
         close: close,
         toggle: function () { if (openFlag) close(); else open(); },
