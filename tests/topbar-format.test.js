@@ -21,6 +21,9 @@ function load(APL) {
     var sandbox = {
         APL: APL,
         document: { createElement: function (t) { return { tagName: t, className: "", innerHTML: "", appendChild: function () {}, setAttribute: function () {}, addEventListener: function () {} }; } },
+        /* abrar-chrome.js schedules the tasbih preload when it loads, so the stub needs a timer */
+        setTimeout: function () { return 0; },
+        requestIdleCallback: function () { return 0; },
         console: console
     };
     sandbox.window = sandbox;

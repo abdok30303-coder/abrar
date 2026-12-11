@@ -1,8 +1,8 @@
 {
- "version": "0.2.13",
+ "version": "0.2.14",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.13: the text colour is its own section in Settings, so Appearance keeps its switches, the rows are back to their full height and the footer has its room again.",
+ "notes": "v0.2.14: the first press on «السبحة» no longer pays for loading it (321ms measured, 160ms after), and the mushaf index is fetched on an idle callback so the first press on «المصحف» usually finds it ready.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

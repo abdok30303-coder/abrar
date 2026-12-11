@@ -581,7 +581,17 @@
                     if (global.APL_DRAW_SHELF) { var draw = global.APL_DRAW_SHELF; global.APL_DRAW_SHELF = null; global.setTimeout(draw, 0); }
                     /* v0.2.1 (AI round 9): the mushaf's index is fetched while the TV sits on the Home
                        Screen, so the first press on «المصحف» does not wait for it. */
-                    global.setTimeout(function () { try { if (APL.quran && APL.quran.prewarm) APL.quran.prewarm(); } catch (eP) {} }, 1500);
+                    /* design round 21: on an idle callback rather than a flat 1.5s, so the index is
+                       usually there before the first press (the mushaf's cold open measured 380ms with
+                       the index still pending and 140ms with it loaded) and never competes with the
+                       Home Screen's own paint. The timeout is the guarantee, not the schedule. */
+                    (function () {
+                        var go = function () { try { if (APL.quran && APL.quran.prewarm) APL.quran.prewarm(); } catch (eP) {} };
+                        try {
+                            if (global.requestIdleCallback) global.requestIdleCallback(go, { timeout: 2500 });
+                            else global.setTimeout(go, 1500);
+                        } catch (eI) { global.setTimeout(go, 1500); }
+                    })();
                     /* v0.2.1 (AI round 11, session-resume): the TV tore the webview down on the screen the
                        reader was on; the Home Screen is up and quiet, so put that screen back - silently,
                        once, and only if it is still a screen this build can open. */

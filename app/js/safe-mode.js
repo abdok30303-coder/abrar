@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.14:  أول ضغطة على «السبحة» بقت أسرع (321 مللي ← 160) لأن ملفاتها بتتحمّل والتلفزيون على الرئيسية، وفهرس المصحف بيتجاب في وقت الخمول فـ«المصحف» بيلاقيه جاهز.",
                 "✔ 0.2.13:  لون النص بقى قسم لوحده في الإعدادات (أربع صفوف بعيّنة لون لكل واحد)، وقسم المظهر رجع لسويتشاته، والفوتر بقى له مساحته.",
                 "✔ 0.2.12:  لون النص بقى له مكان تختار منه: أربع صفوف في الإعدادات › المظهر، كل صف بعيّنة لونه، والاختيار بيتطبّق ويتحفظ فورًا.",
                 "✔ 0.2.11:  لون نص اللانشر بقى ٤ ثيمات بس — أبيض (الافتراضى)، ذهبى فاتح، ذهبى عميق، فضى دافئ — و«تلقائى» اتشال. والپانة الفاتحة اتشالت من الزجاج، والكبسولة البيضا والورق بياخدوا نص غامق ثابت.",
@@ -122,6 +123,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.14:  The first press on «السبحة» is faster (321ms -> 160ms) because its files load while the TV sits on the Home Screen, and the mushaf index is fetched on an idle callback so «المصحف» usually finds it ready.",
                 "✔ 0.2.13:  The text colour is its own section in Settings - four rows, each with its colour sample - so Appearance keeps its switches, the rows are back to their full height and the footer has its room.",
                 "✔ 0.2.12:  The text colour has a place to be chosen: four rows in Settings > Appearance, each with its colour sample, applied and saved at once.",
                 "✔ 0.2.11:  The launcher text colour is four themes only - white (the default), light gold, deep gold and warm silver - and Auto is gone. The pale glass pane is gone too, and the surfaces that are white on purpose keep dark text.",

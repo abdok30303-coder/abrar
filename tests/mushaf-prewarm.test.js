@@ -30,7 +30,9 @@ assert.ok(pre.indexOf("open(") === -1, "prewarm must not open the mushaf");
 
 /* the Home Screen calls it, after the first painted frame, on a timer rather than in the boot */
 assert.ok(/APL\.quran\.prewarm\(\)/.test(home), "nothing calls the prewarm");
-assert.ok(/global\.setTimeout\(function \(\) \{ try \{ if \(APL\.quran && APL\.quran\.prewarm\)/.test(home),
-    "the prewarm must run on a timer, not inside the boot");
+/* design round 21: it is scheduled off the painted frame - an idle callback with a timeout, so it
+   never competes with the Home Screen's own paint - and still never runs inside the boot itself */
+assert.ok(/requestIdleCallback\(go, \{ timeout: 2500 \}\)|setTimeout\(go, 1500\)/.test(home),
+    "the prewarm must be scheduled after the painted frame, not run inside the boot");
 
 console.log("mushaf-prewarm: ok");

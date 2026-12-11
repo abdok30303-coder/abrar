@@ -28046,6 +28046,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.14:  أول ضغطة على «السبحة» بقت أسرع (321 مللي ← 160) لأن ملفاتها بتتحمّل والتلفزيون على الرئيسية، وفهرس المصحف بيتجاب في وقت الخمول فـ«المصحف» بيلاقيه جاهز.",
                 "✔ 0.2.13:  لون النص بقى قسم لوحده في الإعدادات (أربع صفوف بعيّنة لون لكل واحد)، وقسم المظهر رجع لسويتشاته، والفوتر بقى له مساحته.",
                 "✔ 0.2.12:  لون النص بقى له مكان تختار منه: أربع صفوف في الإعدادات › المظهر، كل صف بعيّنة لونه، والاختيار بيتطبّق ويتحفظ فورًا.",
                 "✔ 0.2.11:  لون نص اللانشر بقى ٤ ثيمات بس — أبيض (الافتراضى)، ذهبى فاتح، ذهبى عميق، فضى دافئ — و«تلقائى» اتشال. والپانة الفاتحة اتشالت من الزجاج، والكبسولة البيضا والورق بياخدوا نص غامق ثابت.",
@@ -28055,6 +28056,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.14:  The first press on «السبحة» is faster (321ms -> 160ms) because its files load while the TV sits on the Home Screen, and the mushaf index is fetched on an idle callback so «المصحف» usually finds it ready.",
                 "✔ 0.2.13:  The text colour is its own section in Settings - four rows, each with its colour sample - so Appearance keeps its switches, the rows are back to their full height and the footer has its room.",
                 "✔ 0.2.12:  The text colour has a place to be chosen: four rows in Settings > Appearance, each with its colour sample, applied and saved at once.",
                 "✔ 0.2.11:  The launcher text colour is four themes only - white (the default), light gold, deep gold and warm silver - and Auto is gone. The pale glass pane is gone too, and the surfaces that are white on purpose keep dark text.",
@@ -35180,6 +35182,22 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return true;
     }
     APL.openTasbih = openTasbih;
+
+    /* design round 21 (owner priority: the first open of each screen): the tasbih's two files were
+       fetched and evaluated on the first press of «السبحة» - 321ms measured, about 160ms of it that
+       load. They are fetched while the TV sits on the Home Screen instead, from an idle callback so
+       Home's own paint is not delayed, and openTasbih() then finds the module already there. */
+    function preloadTasbih() {
+        if (APL.tasbih || !APL.lazyLoad) return;
+        APL.lazyLoad("js/tasbih-engine.js", function () {
+            if (APL.tasbih) return;
+            APL.lazyLoad("js/tasbih.js", function () {});
+        });
+    }
+    try {
+        if (global.requestIdleCallback) global.requestIdleCallback(preloadTasbih, { timeout: 6000 });
+        else global.setTimeout(preloadTasbih, 2500);
+    } catch (e) { global.setTimeout(preloadTasbih, 2500); }
     APL.abrarChrome = { topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts };
 })(window);
 
@@ -35965,7 +35983,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     if (global.APL_DRAW_SHELF) { var draw = global.APL_DRAW_SHELF; global.APL_DRAW_SHELF = null; global.setTimeout(draw, 0); }
                     /* v0.2.1 (AI round 9): the mushaf's index is fetched while the TV sits on the Home
                        Screen, so the first press on «المصحف» does not wait for it. */
-                    global.setTimeout(function () { try { if (APL.quran && APL.quran.prewarm) APL.quran.prewarm(); } catch (eP) {} }, 1500);
+                    /* design round 21: on an idle callback rather than a flat 1.5s, so the index is
+                       usually there before the first press (the mushaf's cold open measured 380ms with
+                       the index still pending and 140ms with it loaded) and never competes with the
+                       Home Screen's own paint. The timeout is the guarantee, not the schedule. */
+                    (function () {
+                        var go = function () { try { if (APL.quran && APL.quran.prewarm) APL.quran.prewarm(); } catch (eP) {} };
+                        try {
+                            if (global.requestIdleCallback) global.requestIdleCallback(go, { timeout: 2500 });
+                            else global.setTimeout(go, 1500);
+                        } catch (eI) { global.setTimeout(go, 1500); }
+                    })();
                     /* v0.2.1 (AI round 11, session-resume): the TV tore the webview down on the screen the
                        reader was on; the Home Screen is up and quiet, so put that screen back - silently,
                        once, and only if it is still a screen this build can open. */

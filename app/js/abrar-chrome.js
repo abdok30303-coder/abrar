@@ -205,6 +205,22 @@
         return true;
     }
     APL.openTasbih = openTasbih;
+
+    /* design round 21 (owner priority: the first open of each screen): the tasbih's two files were
+       fetched and evaluated on the first press of «السبحة» - 321ms measured, about 160ms of it that
+       load. They are fetched while the TV sits on the Home Screen instead, from an idle callback so
+       Home's own paint is not delayed, and openTasbih() then finds the module already there. */
+    function preloadTasbih() {
+        if (APL.tasbih || !APL.lazyLoad) return;
+        APL.lazyLoad("js/tasbih-engine.js", function () {
+            if (APL.tasbih) return;
+            APL.lazyLoad("js/tasbih.js", function () {});
+        });
+    }
+    try {
+        if (global.requestIdleCallback) global.requestIdleCallback(preloadTasbih, { timeout: 6000 });
+        else global.setTimeout(preloadTasbih, 2500);
+    } catch (e) { global.setTimeout(preloadTasbih, 2500); }
     APL.abrarChrome = { topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts };
 })(window);
 
