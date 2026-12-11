@@ -92,8 +92,30 @@
         return many || one;
     }
 
+    /* the zone of the chosen city, from the prayer module (the only owner of that setting) */
+    function zone() {
+        try { if (APL.prayer && APL.prayer.tz) return APL.prayer.tz() || "Africa/Cairo"; } catch (e) {}
+        return "Africa/Cairo";
+    }
+
+    /* v0.2.2 (owner, 11 Dec 2026): ONE clock. The home screen read the city's clock and the other screens read
+       the TV's, so a TV in Cairo with Makkah chosen showed 6:09 on Home and 5:09 on Prayer - a real hour of
+       disagreement on screen. Every bar now asks this function, which answers the city's wall clock, the same
+       clock the prayer times are written in. `when` is only for tests. */
+    function now(z, when) {
+        var zz = z || zone();
+        var p = parts(zz, when);
+        var h12 = p.h % 12; if (!h12) h12 = 12;
+        return {
+            time: pad(p.h) + ":" + pad(p.mi),
+            time12: String(h12) + ":" + pad(p.mi) + (p.h < 12 ? " AM" : " PM"),
+            date: String(p.d) + "/" + String(p.mo) + "/" + p.y,
+            y: p.y, mo: p.mo, d: p.d, h: p.h, mi: p.mi, s: p.s, dow: p.dow, zone: zz
+        };
+    }
+
     APL.cityClock = {
-        offset: offset, parts: parts, hhmm: hhmm, instant: instant,
+        offset: offset, parts: parts, hhmm: hhmm, instant: instant, zone: zone, now: now,
         arabicDigits: arabicDigits, digits: digits, plural: plural, pad: pad
     };
 })(typeof window !== "undefined" ? window : globalThis);

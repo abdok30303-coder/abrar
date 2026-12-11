@@ -12680,8 +12680,30 @@ APL.countBlocks = function (ms, cls) {
         return many || one;
     }
 
+    /* the zone of the chosen city, from the prayer module (the only owner of that setting) */
+    function zone() {
+        try { if (APL.prayer && APL.prayer.tz) return APL.prayer.tz() || "Africa/Cairo"; } catch (e) {}
+        return "Africa/Cairo";
+    }
+
+    /* v0.2.2 (owner, 11 Dec 2026): ONE clock. The home screen read the city's clock and the other screens read
+       the TV's, so a TV in Cairo with Makkah chosen showed 6:09 on Home and 5:09 on Prayer - a real hour of
+       disagreement on screen. Every bar now asks this function, which answers the city's wall clock, the same
+       clock the prayer times are written in. `when` is only for tests. */
+    function now(z, when) {
+        var zz = z || zone();
+        var p = parts(zz, when);
+        var h12 = p.h % 12; if (!h12) h12 = 12;
+        return {
+            time: pad(p.h) + ":" + pad(p.mi),
+            time12: String(h12) + ":" + pad(p.mi) + (p.h < 12 ? " AM" : " PM"),
+            date: String(p.d) + "/" + String(p.mo) + "/" + p.y,
+            y: p.y, mo: p.mo, d: p.d, h: p.h, mi: p.mi, s: p.s, dow: p.dow, zone: zz
+        };
+    }
+
     APL.cityClock = {
-        offset: offset, parts: parts, hhmm: hhmm, instant: instant,
+        offset: offset, parts: parts, hhmm: hhmm, instant: instant, zone: zone, now: now,
         arabicDigits: arabicDigits, digits: digits, plural: plural, pad: pad
     };
 })(typeof window !== "undefined" ? window : globalThis);
@@ -28045,11 +28067,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
-                "✔ 0.2.1:  أبرار مبقى بيفتح تطبيقات ولا بيستخدم روت ولا أوامر شل. اتشال منه كل مسار لانشر: مفيش زرار بيفتح تطبيق تانى، ومفيش مبدّل تطبيقات، ومفيش إعدادات لانشر. واتشالت حاجات كانت بتوعد بحاجة ومش بتعملها. الحزمة بقت أخف.",
+                "✔ 0.2.2:  أبرار مبقى بيفتح تطبيقات ولا بيستخدم روت ولا أوامر شل. اتشال منه كل مسار لانشر: مفيش زرار بيفتح تطبيق تانى، ومفيش مبدّل تطبيقات، ومفيش إعدادات لانشر. واتشالت حاجات كانت بتوعد بحاجة ومش بتعملها. الحزمة بقت أخف.",
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
-                "✔ 0.2.1:  Abrar no longer opens other apps, uses no root and runs no shell commands. Every launcher path is gone: no key opens another app, no App Switcher, no launcher settings. Two features that promised something and never did it are gone too. The package is lighter.",
+                "✔ 0.2.2:  Abrar no longer opens other apps, uses no root and runs no shell commands. Every launcher path is gone: no key opens another app, no App Switcher, no launcher settings. Two features that promised something and never did it are gone too. The package is lighter.",
                 "✔ 0.1.0:  Abrar, the first standalone build - the same Islamic features as Abrar, as an ordinary app: no root, no launcher, no HDMI layer, no self-update. Prayer times and the adhan, the Hijri calendar, Ramadan and the two Eids, the Mushaf with recitation and tafsir, memorisation, radio and nasheeds, adhkar, tasbih, wallpapers and widgets, and the inheritance, zakat and qada/kaffara calculators. The Home Screen is Abrar's own pages.",
     ];
     function newsList() { return (APL.lang === "ar") ? NEWS_AR : NEWS_EN; }
@@ -34953,7 +34975,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function parts() {
         var cc = APL.cityClock, out = { clock: "", date: "", hijri: "", city: "", dow: "" };
         try { out.city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
-        try { if (cc && cc.now) { var n = cc.now(); out.clock = n.time || n.t || ""; out.date = n.date || n.d || ""; } } catch (e) {}
+        /* v0.2.2: the city's clock, not the TV's - the same answer the Home bar gives (city-clock.js now()).
+           A TV in Cairo with Makkah chosen used to show 6:09 here and 5:09 on Home. */
+        var cn0 = null;
+        try { if (cc && cc.now) { cn0 = cc.now(); out.clock = cn0.time || cn0.t || ""; out.date = cn0.date || cn0.d || ""; } } catch (e) {}
         if (out.clock && use24()) out.clock = to24(out.clock);
         /* the bar never asks a screen for its fields: if the clock module gives no date, the bar makes one */
         if (!out.date) {
@@ -34976,7 +35001,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { out.hijri = (APL.prayer && APL.prayer.hijri && APL.prayer.hijri()) || ""; } catch (e) {}
         /* v1.41: the day by name in the city's own week - «الجمعة» - not a number to decode at three metres */
         try {
-            var dow = null, cn = cc && cc.now ? cc.now() : null;
+            var dow = null, cn = cn0 || (cc && cc.now ? cc.now() : null);
             if (cn && typeof cn.dow === "number") dow = cn.dow;
             if (dow === null) dow = new Date().getDay();
             var DOW_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];

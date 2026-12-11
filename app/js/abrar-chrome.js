@@ -37,7 +37,10 @@
     function parts() {
         var cc = APL.cityClock, out = { clock: "", date: "", hijri: "", city: "", dow: "" };
         try { out.city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
-        try { if (cc && cc.now) { var n = cc.now(); out.clock = n.time || n.t || ""; out.date = n.date || n.d || ""; } } catch (e) {}
+        /* v0.2.2: the city's clock, not the TV's - the same answer the Home bar gives (city-clock.js now()).
+           A TV in Cairo with Makkah chosen used to show 6:09 here and 5:09 on Home. */
+        var cn0 = null;
+        try { if (cc && cc.now) { cn0 = cc.now(); out.clock = cn0.time || cn0.t || ""; out.date = cn0.date || cn0.d || ""; } } catch (e) {}
         if (out.clock && use24()) out.clock = to24(out.clock);
         /* the bar never asks a screen for its fields: if the clock module gives no date, the bar makes one */
         if (!out.date) {
@@ -60,7 +63,7 @@
         try { out.hijri = (APL.prayer && APL.prayer.hijri && APL.prayer.hijri()) || ""; } catch (e) {}
         /* v1.41: the day by name in the city's own week - «الجمعة» - not a number to decode at three metres */
         try {
-            var dow = null, cn = cc && cc.now ? cc.now() : null;
+            var dow = null, cn = cn0 || (cc && cc.now ? cc.now() : null);
             if (cn && typeof cn.dow === "number") dow = cn.dow;
             if (dow === null) dow = new Date().getDay();
             var DOW_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
