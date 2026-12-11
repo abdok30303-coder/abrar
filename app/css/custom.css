@@ -6297,7 +6297,7 @@ body.mq-glass .mq__tf-content {
 .aplpage.pw-adhkar .aplpage__hint, .aplpage.pw-adhkar-home .aplpage__hint {
     order: 2 !important; position: static !important; flex: none !important;
     margin: 2px 0 10px !important; padding: 0 !important;
-    font-size: 26px !important; font-weight: 500 !important; color: #C7CDD8 !important; opacity: 1 !important; }
+    font-size: 28px !important; font-weight: 500 !important; color: #C7CDD8 !important; opacity: 1 !important; }
 .aplpage.pw-adhkar .aplpage__body, .aplpage.pw-adhkar-home .aplpage__body { order: 3 !important; }
 .aplpage.pw-adhkar .adh-zone, .aplpage.pw-adhkar-home .adh-zone {
     max-height: 604px !important; overflow-y: auto !important; }
