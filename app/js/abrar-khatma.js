@@ -150,9 +150,15 @@
 
         card.appendChild(el("div", "abk__title", L("أنت في", "You are at")));
         card.appendChild(el("div", "abk__lab", L("الصفحة الحالية", "Current page")));
-        card.appendChild(el("div", "abk__hero", num(page) + " " + L("من", "of") + " " + num(PAGES)));
+        /* v1.43 (D19): the screen said «١ من ٦٠٤» beside «لم تُختم بعد» and «٠٪». Nothing has been read yet,
+           so the position is zero and every number on the screen agrees. Once a page is read it is the page. */
+        var done = 0;
+        try { done = parseInt((K() && K().state().done), 10) || 0; } catch (e0) { done = 0; }
+        var started = page > 1 || readToday() > 0 || done > 0;
+        var shownPage = started ? page : 0;
+        card.appendChild(el("div", "abk__hero", num(shownPage) + " " + L("من", "of") + " " + num(PAGES)));
         card.appendChild(el("div", "abk__juz", L("الجزء ", "Juz ") + num(juz) + L(" من ", " of ") + num(30)));
-        card.appendChild(bar(page * 100 / PAGES));
+        card.appendChild(bar(shownPage * 100 / PAGES));
 
         var btn = el("div", "abk__btn1", L("متابعة القراءة", "Continue reading"));
         var run = function () { try { if (K() && K().open) K().open(page); } catch (e) {} };
