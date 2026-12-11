@@ -241,7 +241,6 @@
     var TMENU = [
         ["table", "جدول الـ٤٠ يوماً", "The 40-day table", "سجّل صلواتك صلاة صلاة", "Tick your prayers one by one"],
         ["cert", "الشهادة", "The certificate", "الإتمام والصورة متاحة كل يوم", "Progress and picture available any day"],
-        ["poster", "صورة المتابعة", "Tracking picture", "الأربعون يوماً الحالية، متاحة في أي يوم", "The current 40 days, available any day"],
         ["restart", "البدء من جديد", "Start over", "أربعون يوماً جداد يبدأون من النهارده · سجلاتك القديمة محفوظة", "A new 40 days starting today · your old records stay saved"],
         ["auto", "", "", "", ""]
     ];
@@ -626,7 +625,8 @@
         if (!s || done < TOTAL) {
             body.appendChild(el("h2", "", esc(T("الشهادة", "The certificate"))));
             body.appendChild(el("div", "qd-ban", esc(T("لم تكتمل الأربعون يوماً بعد. تم ", "The 40 days are not complete yet. Done ")) + num(done) + " / " + num(TOTAL) + esc(T(" صلاة. أكمل جدولك لتظهر الشهادة.", " prayers. Finish your table and the certificate appears."))));
-            buttons([T("رجوع", "Back"), T("صورة المتابعة", "Tracking picture"), ABT()], 1); st.resBtn = ["menu", "poster", "about"]; foot0(T("◀▶ للتنقل · OK · رجوع", "◀▶ move · OK · Back")); return;
+            /* the tracking picture is hidden until its poster artwork exists (see js/track-viewer.js): a button that can only fail is worse than no button */
+        buttons([T("رجوع", "Back"), ABT()], 1); st.resBtn = ["menu", "about"]; foot0(T("◀▶ للتنقل · OK · رجوع", "◀▶ move · OK · Back")); return;
         }
         var fin = earned ? earned.end : (s.finished || ymd(new Date()));
         var c = el("div", "qd-cert",
@@ -638,7 +638,8 @@
             "<p class='q'>" + esc(T("اللهم اجعلنا من المحافظين على الصلاة في أوقاتها، وثبّتنا على ذلك مدى الحياة.", "O Allah, make us among those who keep the prayer on time, and keep us firm on it for life.")) + "</p>" +
             "<p style='font-size:20px;opacity:.65'>" + esc(T("شهادة شخصية من تسجيل صاحبها، وليست وثيقة رسمية.", "A personal certificate from the holder's own record, not an official document.")) + "</p>");
         body.appendChild(c); st.txtEl = c; moreCue(c);
-        buttons([T("رجوع", "Back"), T("صورة المتابعة", "Tracking picture"), ABT()], 1); st.resBtn = ["menu", "poster", "about"]; foot0(T("◀▶ للتنقل · OK · رجوع", "◀▶ move · OK · Back"));
+        /* the tracking picture is hidden until its poster artwork exists (see js/track-viewer.js): a button that can only fail is worse than no button */
+        buttons([T("رجوع", "Back"), ABT()], 1); st.resBtn = ["menu", "about"]; foot0(T("◀▶ للتنقل · OK · رجوع", "◀▶ move · OK · Back"));
     }
     function dailyMode() {
         st.dailyCell = st.f;
@@ -693,7 +694,7 @@
     }
     /* track-viewer takes only two states (Arabic or the English branch), so French is sent as "en" on purpose:
    English is the French fallback and it renders correctly. When a French poster exists, pass "fr" and teach track-viewer the third state. */
-    function openPoster(){ APL.lazyLoad("js/track-viewer.js",function(ok){if(ok&&APL.trackViewer)APL.trackViewer.open(tstate(),ar()?"ar":"en");else foot0(T("تعذر فتح الصورة","Could not open picture"));}); }
+    function openPoster(){ /* hidden: the poster artwork (assets/track-poster-ar.svg / -en.svg) was never ported into the repo, so js/track-viewer.js has nothing to draw on. The button is gone from the menu and from both result rows; this stays as a no-op so no code path can load a module the package does not carry. */ }
     function onKey(e) {
         if(APL.trackViewer&&APL.trackViewer.active)return;
         var c = e.keyCode, K = APL.KEY;
