@@ -133,7 +133,7 @@ body.has-abrar-home #skyB { opacity: 0; }
     flex: 1 1 0; min-width: 0; height: 96px; box-sizing: border-box;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     border-radius: 16px; background: rgba(255, 255, 255, .05);
-    border: 1.5px solid rgba(212, 175, 55, .12);
+    border: 1.5px solid transparent;   /* v1.43 (D10): §16.28 - gold is the action, never a card frame */
 }
 .ah-t__head { display: flex; align-items: center; gap: 8px; }
 .ah-t__st { font-size: 24px; font-weight: 600; line-height: 1.1; color: #C7CDD8; min-height: 26px; }
@@ -143,9 +143,9 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-t__d { font-size: 44px; font-weight: 700; line-height: 1.1; }
 .ah-t__s { font-size: 28px; font-weight: 600; line-height: 1.1; color: #FFFFFF; }
 .ah-t.is-passed .ah-t__n, .ah-t.is-passed .ah-t__v { color: #FFFFFF; }
-.ah-t.is-now { background: rgba(212, 175, 55, .08); border: 1.5px solid rgba(212, 175, 55, .30); }
+.ah-t.is-now { background: rgba(212, 175, 55, .08); border: 1.5px solid transparent; }
 .ah-t.is-now .ah-t__st { color: #C7CDD8; }
-.ah-t.is-next { background: linear-gradient(180deg, rgba(212, 175, 55, .13), rgba(212, 175, 55, .02)); border: 2px solid rgba(212, 175, 55, .38); }
+.ah-t.is-next { background: linear-gradient(180deg, rgba(212, 175, 55, .13), rgba(212, 175, 55, .02)); border: 2px solid transparent; }
 .ah-t.is-next .ah-t__n, .ah-t.is-next .ah-t__v { color: #FFFFFF; }
 .ah-t.is-next .ah-t__st { color: #C7CDD8; }
 /* review 6: the bar runs from the previous prayer to the next one */
