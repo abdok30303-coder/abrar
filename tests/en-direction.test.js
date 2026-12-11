@@ -68,4 +68,8 @@ ok(names === 114, "English surah-name list has " + names + " names, not 114");
 });
 ok(/inp\.dir = APL\.lang === "ar" \? "rtl" : "ltr"/.test(src("personal.js")), "the occasion name field is still pinned to rtl");
 
+/* the mushaf line itself: the page is rtl, so the note must take the interface direction explicitly */
+var css = fs.readFileSync(__dirname + "/../app/css/custom.css", "utf8");
+ok(/html\[dir="ltr"\] \.mq__surah-note \{ direction: ltr; \}/.test(css), "the mushaf count line has no left-to-right rule");
+
 console.log("PASS: English is left-to-right all the way through: counts, day row, chevrons, verse reference, translated screens");

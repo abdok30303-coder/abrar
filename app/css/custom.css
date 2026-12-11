@@ -1564,6 +1564,11 @@ body.wall-tint .scrim { background-image: linear-gradient(180deg, var(--wall-tin
 .mq__paper.is-focused { border-color: rgba(var(--aplx-acc-rgb),.6); box-shadow: inset 0 0 0 1px rgba(var(--aplx-acc-rgb),.18); }
 .mq__surah-title { font-family: "Segoe UI",Tahoma,sans-serif; display: flex; align-items: center; justify-content: space-between; font-size: 28px; line-height: 1.8; background: linear-gradient(90deg,rgba(var(--aplx-acc-rgb),.025),rgba(var(--aplx-acc-rgb),.11)); border: 1px solid rgba(var(--aplx-acc-rgb),.16); border-radius: 15px; color: var(--mq-green); padding: 11px 22px; margin: 12px 0 20px; }
 .mq__surah-note { color: var(--mq-muted); font-size: 28px; margin-right: 20px; }
+/* v1.44 (D38): the mushaf page is an Arabic page and its root is rtl, but this line is interface
+   text. In a left-to-right language the leading count is a number, and a number at the head of an
+   RTL paragraph jumps to the far end - «verses · Page 4 of 604 286». The line takes the interface
+   direction, so the count stays in front of its noun. */
+html[dir="ltr"] .mq__surah-note { direction: ltr; }
 .mq__basmala { text-align: center; color: var(--mq-ink); line-height: 2.5; margin: 3px 0 12px; }
 .mq__flow { text-align: start; padding-bottom: 22px; overflow-wrap: normal; word-break: normal; hyphens: none; }   /* v1.40: justify is banned on Arabic - it tears the word spacing; the line breaks at the space */
 .mq__ayah { border-radius: 8px; padding-top: 7px; padding-bottom: 8px; }
