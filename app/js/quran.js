@@ -138,7 +138,7 @@
     var COLORS_DARK = [["تلقائي", ""], ["أبيض", "#ffffff"], ["ذهبي", "#ffd36b"], ["أخضر فاتح", "#b9f27a"], ["سماوي", "#9fe3ff"], ["كريمي", "#f6e9c8"]];
     var COLORS_PAPER = [["تلقائي", ""], ["أسود", "#000000"], ["بني", "#4a2f0c"], ["أخضر غامق", "#14501f"], ["كحلي", "#14285a"], ["عنابي", "#6a1420"]];
     var prefs = readPrefs(), savedScroll = 0;
-    var tfSurah = 0, tfPick = false, tfCache = {}, tfIndex = null, tfBody = null;
+    var tfSurah = 0, tfPick = false, tfCache = {}, tfCacheOrder = [], tfIndex = null, tfBody = null;
     var tafModal = null, tfModalSurah = 1, tfModalAyah = 1, activeVerseIdx = 0;
     var sbQuery = "", sbMatches = [], sbPage = 0, sbIndexTafsir = null, sbLoading = false;
     var sbBuildId = 0, sbOnReady = null, sbOnProgress = null;   /* v8.9.100: one index build at a time */
@@ -1143,6 +1143,20 @@
         sbResultList.scrollTop = 0;
     }
 
+    /* v0.2.1: one surah's tafsir is 40-300 KB (a long surah's al-Saadi text), and both caches used to
+       keep every surah read in the session - the mushaf, the tafsir reader and the ayah modal all fill
+       them, so a reader going through the whole Quran ended up holding the 8 MB Arabic tafsir and the
+       1.1 MB English one in a webview that cannot give memory back. Each cache now keeps the four most
+       recent surahs and drops the oldest. Same idea as the mushaf's own lruGet/lruSet in quran-audio.js. */
+    var TF_CACHE_MAX = 4;
+    function tfCachePut(cache, order, key, value) {
+        cache[key] = value;
+        var i = order.indexOf(key);
+        if (i !== -1) order.splice(i, 1);
+        order.push(key);
+        while (order.length > TF_CACHE_MAX) { try { delete cache[order.shift()]; } catch (e) {} }
+    }
+
     /* ===== v8.5.0: Verified, compact Tafsir al-Saadi per surah and per ayah ===== */
     function loadSurahTafsir(surah, cb) {
         var s = parseInt(surah, 10);
@@ -1150,7 +1164,7 @@
         getJSON("tafsir/" + s + ".json", function (d) {
             return d && d.ayahs;
         }).then(function (d) {
-            tfCache[s] = d; cb(d);
+            tfCachePut(tfCache, tfCacheOrder, s, d); cb(d);
         }, function () {
             cb(null);
         });
@@ -1249,7 +1263,7 @@
        and the credit shown (see data/tafsir-en/LICENSE-CLEARQURAN.txt and app/LICENSES.md).
        This replaced a per-verse fetch of Ibn Kathir (Abridged) from api.quran.com, which needed the network
        and could not be redistributed with the app. One surah file is read once and kept for the session. */
-    var enTfCache = {};
+    var enTfCache = {}, enTfCacheOrder = [];
     function enTafsirOn() { return APL.lang !== "ar"; }
     function getEnTafsir(surah, ayah, cb) {
         var n = parseInt(surah, 10) || 1, key = String(parseInt(ayah, 10) || 1);
@@ -1259,7 +1273,7 @@
         }
         if (enTfCache[n]) { use(enTfCache[n]); return; }
         getJSON("tafsir-en/" + n + ".json", function (d) { return d && d.ayahs; })
-            .then(function (d) { enTfCache[n] = d; use(d); }, function () { cb(null); });
+            .then(function (d) { tfCachePut(enTfCache, enTfCacheOrder, n, d); use(d); }, function () { cb(null); });
     }
     var EN_CREDIT = "Translation by Talal Itani, ClearQuran.com (CC BY-ND 4.0).";
 
@@ -1654,7 +1668,7 @@
         if (root && root.parentNode) root.parentNode.removeChild(root);
         var list = reqs.slice(); reqs = []; juzReq = {}; juzHave = {}; allPending = null;
         for (var i = 0; i < list.length; i++) { try { list[i].abort(); } catch (e) {} }
-        tfBody = null; tfPick = false; tfCache = {}; root = main = nav = title = sub = footer = readBody = field = resultList = resultCount = pager = brandTitle = brandSub = brandWird = toolsEl = null; side = false; fitSize = 0;
+        tfBody = null; tfPick = false; tfCache = {}; tfCacheOrder = []; root = main = nav = title = sub = footer = readBody = field = resultList = resultCount = pager = brandTitle = brandSub = brandWird = toolsEl = null; side = false; fitSize = 0;
         data = pending = index = null; matches = []; previousQuery = ""; resultPage = 0;
         sbIndexTafsir = null; sbMatches = [];
         sbLoading = false; sbBuildId++; sbOnReady = null; sbOnProgress = null;   /* v8.9.100: a build from this session is dead now */
