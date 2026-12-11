@@ -2823,7 +2823,7 @@ window.APL_LANG_FR = {
  "Page ": "Page ",
  " · Juz ": " · Juz ",
  " · Page ": " · Page ",
- "✓ off": "✓ désactivé",
+ "✓ Off": "✓ désactivé",
  " · Hafs": " · Hafs",
  "Today's portion: ": "Portion du jour : ",
  " pages": " pages",
@@ -3574,8 +3574,8 @@ window.APL_LANG_FR = {
     "Not synced yet": "Pas encore synchronisé",
     "Not started": "Pas commencée",
     "In progress": "En cours",
-    "✓ on": "✓ activé",
-    "✓ off": "✓ désactivé",
+    "✓ On": "✓ activé",
+    "✓ Off": "✓ désactivé",
     "✓ set": "✓ réglé",
     "Zakat on money, gold and livestock": "Zakât sur l'argent, l'or et le bétail",
     "Shares of an estate between heirs": "Partage d'une succession entre héritiers",
@@ -3664,8 +3664,8 @@ window.APL_LANG_FR = {
        inline with L(ar, en), which used to return the English side untouched — «Français» showed English there.
        They go through the translator now, and these are the pairs it needed. Fragments keep their leading or
        trailing space on purpose: they are concatenated with a number or a name. */
-    "Site update: ": "Mise \u00e0 jour du site : ",
-    "Site update: not yet": "Mise \u00e0 jour du site : pas encore",
+    "Last location update: ": "Derni\u00e8re mise \u00e0 jour de la position : ",
+    "Last location update: not yet": "Derni\u00e8re mise \u00e0 jour de la position : pas encore",
     "today ": "aujourd'hui ",
     "Change": "Changer",
     "Set location automatically": "D\u00e9finir la position automatiquement",

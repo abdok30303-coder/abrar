@@ -5642,7 +5642,7 @@ window.APL_LANG_FR = {
  "Page ": "Page ",
  " · Juz ": " · Juz ",
  " · Page ": " · Page ",
- "✓ off": "✓ désactivé",
+ "✓ Off": "✓ désactivé",
  " · Hafs": " · Hafs",
  "Today's portion: ": "Portion du jour : ",
  " pages": " pages",
@@ -6393,8 +6393,8 @@ window.APL_LANG_FR = {
     "Not synced yet": "Pas encore synchronisé",
     "Not started": "Pas commencée",
     "In progress": "En cours",
-    "✓ on": "✓ activé",
-    "✓ off": "✓ désactivé",
+    "✓ On": "✓ activé",
+    "✓ Off": "✓ désactivé",
     "✓ set": "✓ réglé",
     "Zakat on money, gold and livestock": "Zakât sur l'argent, l'or et le bétail",
     "Shares of an estate between heirs": "Partage d'une succession entre héritiers",
@@ -6483,8 +6483,8 @@ window.APL_LANG_FR = {
        inline with L(ar, en), which used to return the English side untouched — «Français» showed English there.
        They go through the translator now, and these are the pairs it needed. Fragments keep their leading or
        trailing space on purpose: they are concatenated with a number or a name. */
-    "Site update: ": "Mise \u00e0 jour du site : ",
-    "Site update: not yet": "Mise \u00e0 jour du site : pas encore",
+    "Last location update: ": "Derni\u00e8re mise \u00e0 jour de la position : ",
+    "Last location update: not yet": "Derni\u00e8re mise \u00e0 jour de la position : pas encore",
     "today ": "aujourd'hui ",
     "Change": "Changer",
     "Set location automatically": "D\u00e9finir la position automatiquement",
@@ -6987,7 +6987,7 @@ APL.countParts = function (ms) {
    inside the word for one and two («ساعة», «ساعتان») and takes the plural from three to ten
    («6 ساعات»); English and French only inflect the plural. Any screen that prints a number with
    hour, minute or second asks this and cannot come out «6 ساعة». */
-APL.unitLabel = function (n, key) {
+APL.unitLabel = function (n, key, padded) {
     var v = Math.abs(Math.floor(Number(n) || 0));
     var U = {
         h: { ar: ["ساعة", "ساعتان", "ساعات", "ساعة"], en: ["hour", "hours"] },
@@ -7003,7 +7003,9 @@ APL.unitLabel = function (n, key) {
            digit, because the last block of a countdown can sit on «00 ثانية». */
         return { digit: v !== 1 && v !== 2, text: w };
     }
-    return { digit: true, text: v === 1 ? APL.t(U.en[0]) : APL.t(U.en[1]) };
+    /* E11 (11 Dec): the counters print a two-digit number («01»), and «01 hour» is not English. A caller that
+       pads its digits passes padded=true and gets the plural; a caller that prints a bare 1 keeps «1 hour». */
+    return { digit: true, text: (v === 1 && !padded) ? APL.t(U.en[0]) : APL.t(U.en[1]) };
 };
 
 APL.countBlocks = function (ms, cls) {
@@ -7031,7 +7033,7 @@ APL.countBlocks = function (ms, cls) {
         for (k = 0; k < 3; k++) {
             if (p[k] > 0) lead = false;
             var show = !(lead && k < 2);
-            var lab = APL.unitLabel(p[k], KEYS[k]);
+            var lab = APL.unitLabel(p[k], KEYS[k], true);   /* the digit is padded to two places below */
             var ds = (p[k] < 10 ? "0" : "") + p[k];
             if (APL.digits) ds = APL.digits(ds);   /* born in the chosen set, not converted a frame later */
             box._d[k].textContent = lab.digit ? ds : "";
@@ -20415,7 +20417,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var right = el("div", "pp2__right");
         right.appendChild(pp2Next());
         var btns = el("div", "pp2__btns");
-        btns.appendChild(pp2Btn(L("تنبيه الأذان", "Adhan alert") + " · " + (p().alertsOn() ? L("✓ مفعّل", "✓ on") : L("✓ مطفأ", "✓ off")), true, function () {
+        btns.appendChild(pp2Btn(L("تنبيه الأذان", "Adhan alert") + " · " + (p().alertsOn() ? L("✓ مفعّل", "✓ On") : L("✓ مطفأ", "✓ Off")), true, function () {
             var on = !p().alertsOn();
             p().setAlerts(on);
             if (APL.toast) APL.toast(on ? L("تم تشغيل تنبيه الأذان", "Adhan alert on") : L("تم إيقاف تنبيه الأذان", "Adhan alert off"), true);
@@ -35658,14 +35660,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function stamp() {
         var at = 0;
         try { at = parseInt(global.localStorage.getItem("apl.prayer.syncedAt"), 10) || 0; } catch (e) { at = 0; }
-        if (!at) return L("آخر تحديث للموقع: لم يُحدَّث بعد", "Site update: not yet");
+        if (!at) return L("آخر تحديث للموقع: لم يُحدَّث بعد", "Last location update: not yet");
         var d = new Date(at);
         var hh = d.getHours(), mm = d.getMinutes();
         var h12 = hh % 12; if (!h12) h12 = 12;
         var t = num(h12) + ":" + ("0" + mm).slice(-2) + (hh < 12 ? L(" ص", " AM") : L(" م", " PM"));
         var today = new Date();
         var sameDay = d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
-        return L("آخر تحديث للموقع: ", "Site update: ") + (sameDay ? L("اليوم ", "today ") : (num(d.getDate()) + "/" + num(d.getMonth() + 1) + " ")) + t;
+        return L("آخر تحديث للموقع: ", "Last location update: ") + (sameDay ? L("اليوم ", "today ") : (num(d.getDate()) + "/" + num(d.getMonth() + 1) + " ")) + t;
     }
     function version() {
         try { return String((global.APL_BUILD && global.APL_BUILD.version) || "0.1.0"); } catch (e) { return "0.1.0"; }

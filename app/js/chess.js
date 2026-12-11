@@ -46,9 +46,12 @@
     }
 
     var CSS = "" +
-        ".ch-box{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;direction:rtl;overflow:hidden;color:#F7F1E3;" +
+        ".ch-box{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;overflow:hidden;color:#F7F1E3;" +
         "background:radial-gradient(ellipse at 50% 45%,#16224A 0%,#0B1226 45%,#05070A 100%)}" +
         "body.perf .ch-box{background:#0B1226}" +
+        /* E1 (11 Dec): the board was pinned right-to-left, so an English screen still read Arabic-style.
+           The direction now comes from the interface, the same way every other screen takes it. */
+        "html[dir='rtl'] .ch-box{direction:rtl}" +
         /* ---- اللوح: 960 خانة ١٢٠، إطار ٦px ---- */
         ".ch-board{position:absolute;left:914px;top:54px;width:972px;height:972px;box-sizing:border-box;border:6px solid #E8C86A;" +
         "border-radius:20px;overflow:hidden;background:#243059}" +
@@ -81,7 +84,7 @@
         ".ch-turn__s.chk{color:#FF6B6B;font-weight:700}" +
         ".ch-capb{top:140px;height:150px;padding:12px 26px;display:flex;flex-direction:column;gap:6px}" +
         ".ch-capw{top:300px;height:150px;padding:12px 26px;display:flex;flex-direction:column;gap:6px}" +
-        ".ch-cap__t{font-size:28px;color:#C9BFA9;line-height:1.2;text-align:right}" +
+        ".ch-cap__t{font-size:28px;color:#C9BFA9;line-height:1.2;text-align:start}" +
         ".ch-cap__r{flex:1;display:flex;gap:10px;justify-content:flex-start;align-items:center;overflow:hidden}" +
         ".ch-cap__r svg{width:64px;height:64px;flex:0 0 64px}" +
         ".ch-mvs{top:470px;height:380px;padding:14px 20px;display:flex;flex-direction:column;gap:6px}" +

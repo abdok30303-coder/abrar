@@ -107,8 +107,11 @@
 
     /* ---------------- الستايل (مواصفة v2) ---------------- */
     var CSS = "" +
-        ".bank-root{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;direction:rtl;overflow:hidden;color:#F7F1E3;" +
+        ".bank-root{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;overflow:hidden;color:#F7F1E3;" +
         "background:radial-gradient(ellipse at 50% 45%,#16224A 0%,#0B1226 45%,#05070A 100%)}" +
+        /* E2 (11 Dec): the board was pinned right-to-left, so an English screen still read Arabic-style.
+           The direction now comes from the interface, the same way every other screen takes it. */
+        "html[dir='rtl'] .bank-root{direction:rtl}" +
         "body.perf .bank-root{background:radial-gradient(ellipse at 50% 45%,#16224A 0%,#0B1226 45%,#05070A 100%)}" +
         /* ---- شريط اللاعبين ---- */
         ".bank-bar{position:absolute;left:0;top:0;width:1920px;height:120px;box-sizing:border-box;" +

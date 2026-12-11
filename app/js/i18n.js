@@ -420,7 +420,7 @@ APL.countParts = function (ms) {
    inside the word for one and two («ساعة», «ساعتان») and takes the plural from three to ten
    («6 ساعات»); English and French only inflect the plural. Any screen that prints a number with
    hour, minute or second asks this and cannot come out «6 ساعة». */
-APL.unitLabel = function (n, key) {
+APL.unitLabel = function (n, key, padded) {
     var v = Math.abs(Math.floor(Number(n) || 0));
     var U = {
         h: { ar: ["ساعة", "ساعتان", "ساعات", "ساعة"], en: ["hour", "hours"] },
@@ -436,7 +436,9 @@ APL.unitLabel = function (n, key) {
            digit, because the last block of a countdown can sit on «00 ثانية». */
         return { digit: v !== 1 && v !== 2, text: w };
     }
-    return { digit: true, text: v === 1 ? APL.t(U.en[0]) : APL.t(U.en[1]) };
+    /* E11 (11 Dec): the counters print a two-digit number («01»), and «01 hour» is not English. A caller that
+       pads its digits passes padded=true and gets the plural; a caller that prints a bare 1 keeps «1 hour». */
+    return { digit: true, text: (v === 1 && !padded) ? APL.t(U.en[0]) : APL.t(U.en[1]) };
 };
 
 APL.countBlocks = function (ms, cls) {
@@ -464,7 +466,7 @@ APL.countBlocks = function (ms, cls) {
         for (k = 0; k < 3; k++) {
             if (p[k] > 0) lead = false;
             var show = !(lead && k < 2);
-            var lab = APL.unitLabel(p[k], KEYS[k]);
+            var lab = APL.unitLabel(p[k], KEYS[k], true);   /* the digit is padded to two places below */
             var ds = (p[k] < 10 ? "0" : "") + p[k];
             if (APL.digits) ds = APL.digits(ds);   /* born in the chosen set, not converted a frame later */
             box._d[k].textContent = lab.digit ? ds : "";

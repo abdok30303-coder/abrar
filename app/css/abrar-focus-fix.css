@@ -114,6 +114,11 @@ html body .ah-top__date--parts { display: inline-flex !important; gap: 9px !impo
 /* a card name is two lines at most: «أذكار دخول البيت والخروج منه» took three and pushed its count off */
 html body .adh-card__n { display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; overflow: hidden !important; }
 
+/* E9 (11 Dec): the two-line clamp on a section name cut the descenders of the second line by about
+   5px. The clamp stays (a name must not push its count off the card), but the line box now has the
+   room its ink needs. English and French only: the Arabic screen is signed off and stays as it is. */
+html[dir="ltr"] body .adh-card__n { line-height: 1.25 !important; padding-bottom: 4px !important; }
+
 /* ---- v1.41: ONE focus language ---------------------------------------------------------------
    Measured on the built screens: the home hero carried the gold ring (outline 4px #F5C842 +
    3px gap), while the prayer page's next-prayer card and the adhkar cards carried a white 3px

@@ -171,7 +171,11 @@
             "body.rd-modal .aplpage__title,body.rd-modal .aplpage__sub{visibility:hidden}" +
             /* v8.9.119: a long press on OK opens the hadith's short meaning in the same frame. The text comes only from the
                data (a "meaning" field); with no meaning the panel says so. The launcher never writes a meaning itself. */
-            ".rd-mean{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:6;width:1180px;max-width:calc(100% - 90px);box-sizing:border-box;border-radius:32px;padding:30px 44px 34px;background:linear-gradient(160deg,rgba(30,26,22,.94),rgba(16,14,12,.97));border:2px solid rgba(232,200,106,.55);box-shadow:0 30px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.10);color:#F7F1E3;text-align:right;direction:rtl}" +
+            ".rd-mean{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:6;width:1180px;max-width:calc(100% - 90px);box-sizing:border-box;border-radius:32px;padding:30px 44px 34px;background:linear-gradient(160deg,rgba(30,26,22,.94),rgba(16,14,12,.97));border:2px solid rgba(232,200,106,.55);box-shadow:0 30px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.10);color:#F7F1E3;text-align:start}" +
+            /* E12 (11 Dec): this panel was pinned right-to-left with no language condition, so in English the
+               header's two ends and the source line were mirrored. It now takes the interface direction like
+               every other rule; the space-between header flips with it. */
+            "html[dir='rtl'] .rd-mean{direction:rtl;text-align:right}" +
             ".rd-mean__h{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 14px;color:#F2D492;font-size:28px;font-weight:700}" +
             ".rd-mean__t{font-family:'RdAmiri',serif;font-size:34px;line-height:1.85;max-height:46vh;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}" + ".rd-mean__t::-webkit-scrollbar{width:0;height:0}" + ".rd-mean__s{margin-top:16px;font-size:28px;font-weight:600;color:rgba(201,191,169,.92);line-height:1.4}" +
             ".rd-mean__e{color:#C9BFA9;font-size:30px;line-height:1.7}" +

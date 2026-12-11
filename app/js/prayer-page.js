@@ -2036,7 +2036,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var right = el("div", "pp2__right");
         right.appendChild(pp2Next());
         var btns = el("div", "pp2__btns");
-        btns.appendChild(pp2Btn(L("تنبيه الأذان", "Adhan alert") + " · " + (p().alertsOn() ? L("✓ مفعّل", "✓ on") : L("✓ مطفأ", "✓ off")), true, function () {
+        btns.appendChild(pp2Btn(L("تنبيه الأذان", "Adhan alert") + " · " + (p().alertsOn() ? L("✓ مفعّل", "✓ On") : L("✓ مطفأ", "✓ Off")), true, function () {
             var on = !p().alertsOn();
             p().setAlerts(on);
             if (APL.toast) APL.toast(on ? L("تم تشغيل تنبيه الأذان", "Adhan alert on") : L("تم إيقاف تنبيه الأذان", "Adhan alert off"), true);

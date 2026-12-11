@@ -165,14 +165,14 @@
     function stamp() {
         var at = 0;
         try { at = parseInt(global.localStorage.getItem("apl.prayer.syncedAt"), 10) || 0; } catch (e) { at = 0; }
-        if (!at) return L("آخر تحديث للموقع: لم يُحدَّث بعد", "Site update: not yet");
+        if (!at) return L("آخر تحديث للموقع: لم يُحدَّث بعد", "Last location update: not yet");
         var d = new Date(at);
         var hh = d.getHours(), mm = d.getMinutes();
         var h12 = hh % 12; if (!h12) h12 = 12;
         var t = num(h12) + ":" + ("0" + mm).slice(-2) + (hh < 12 ? L(" ص", " AM") : L(" م", " PM"));
         var today = new Date();
         var sameDay = d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
-        return L("آخر تحديث للموقع: ", "Site update: ") + (sameDay ? L("اليوم ", "today ") : (num(d.getDate()) + "/" + num(d.getMonth() + 1) + " ")) + t;
+        return L("آخر تحديث للموقع: ", "Last location update: ") + (sameDay ? L("اليوم ", "today ") : (num(d.getDate()) + "/" + num(d.getMonth() + 1) + " ")) + t;
     }
     function version() {
         try { return String((global.APL_BUILD && global.APL_BUILD.version) || "0.1.0"); } catch (e) { return "0.1.0"; }
