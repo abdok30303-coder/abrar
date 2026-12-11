@@ -41154,7 +41154,12 @@ window.APL_DEVICES = [
         var center = el("div", "ah-top__center");
         refs.city = el("span", "ah-top__city", cityName());
         refs.clock = el("span", "ah-top__clock", clockText());
-        refs.date = el("span", "ah-top__date", dateText());
+        /* v1.41: three boxes with a gap, like the shared bar: one string collapsed its spaces next to
+           Arabic-Indic digits and the date read as one word («١١ديسمبر٢٠٢٦»). */
+        refs.date = el("span", "ah-top__date ah-top__date--parts");
+        String(dateText()).split(/[\s\u00A0]+/).forEach(function (w) {
+            if (w) refs.date.appendChild(el("span", "ah-top__dateword", w));
+        });
         refs.hijri = el("span", "ah-top__date", hijriText());
         center.appendChild(refs.city);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
