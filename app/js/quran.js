@@ -730,6 +730,15 @@
             verse.appendChild(el("span", "mq__ayah-number", " \uFD3E" + ayaNum(info.ayah) + "\uFD3F "));
             flow.appendChild(verse); flow.appendChild(document.createTextNode(" "));
         }
+        /* v1.40: whoever sits down must know where he is and how to reach the options without hunting in the
+           side menu. The page name, then the surah list and the reading options, on the line above the paper. */
+        var readHead = el("div", "mq-read-head");
+        readHead.appendChild(el("div", "mq__eyebrow", Q("المصحف", "The Mushaf")));
+        var rActs = el("div", "mq-read-head__acts");
+        rActs.appendChild(button(Q("قائمة السور", "Surah list"), "head-surahs", function () { setSide(false); tfPick = false; returnTo = null; show("surahs"); }, "mq__button--ghost"));
+        rActs.appendChild(button(Q("خيارات القراءة", "Reading options"), "head-options", function () { setSide(true); focusID("font-larger"); }, "mq__button--ghost"));
+        readHead.appendChild(rActs);
+        main.appendChild(readHead);
         main.appendChild(readBody);
         var progress = el("div", "mq__progress"), fill = el("i", ""); fill.style.width = (page/604*100).toFixed(2) + "%"; progress.appendChild(fill); main.appendChild(progress);
         var stat = el("div", "mq__reading-stat");

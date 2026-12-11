@@ -401,6 +401,7 @@ window.APL_LANG_AR = {
     "Apply": "تطبيق",
     "hour": "ساعة",
     "minute": "دقيقة",
+    "second": "ثانية",
     "{n} hours left": "باقٍ {n} ساعة",
     "now": "الآن",
     "in {n} min": "بعد {n} دقيقة",

@@ -93,10 +93,20 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-hero__name { font-size: 40px; font-weight: 700; line-height: 1.15; color: #C7CDD8; }
 .ah-hero__adhan { font-size: 40px; font-weight: 700; line-height: 1.15; color: #FFFFFF; }
 .ah-hero__line, .ah-hero__line * { color: #FFFFFF; }
-.ah-hero__count {
-    font-size: 120px; font-weight: 700; line-height: .95; color: #FFFFFF;   /* v1.40: gold is four functions, and a countdown is not one of them */
-    font-variant-numeric: tabular-nums; letter-spacing: -2px;
-}
+/* v1.40 §16.49: the countdown is digit + unit blocks, a dot between them, white (gold has four functions
+   and a countdown is not one of them). One component: Home at 120px, the prayer card at 96px. */
+.ah-hero__count { gap: 40px; }
+.ab-count { display: flex; align-items: baseline; gap: 40px; }
+.ab-count__b { display: flex; align-items: baseline; gap: 8px; flex: 0 0 auto; }
+.ab-count__d, .ab-count__u { flex: 0 0 auto; }
+.ab-count__d { font-size: 120px; font-weight: 700; line-height: 1; color: #FFFFFF; font-variant-numeric: tabular-nums; letter-spacing: -2px; }
+.ab-count__u { font-size: 32px; font-weight: 600; line-height: 1; color: #C7CDD8; white-space: nowrap; }
+.ab-count__dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .28); align-self: center; flex: 0 0 8px; }
+.ab-count--sm { gap: 24px; }
+.ab-count--sm .ab-count__b { gap: 6px; }
+.ab-count--sm .ab-count__d { font-size: 96px; letter-spacing: -1px; }
+.ab-count--sm .ab-count__u { font-size: 28px; }
+.ab-count--sm .ab-count__dot { width: 6px; height: 6px; flex: 0 0 6px; }
 .ah-hero__side { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; }
 
 

@@ -82,7 +82,8 @@
 .pp2-next__sub { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 28px; order: -1; }
 .pp2-next__now { color: #DDE3EC; font-weight: 600; }
 .pp2-next__alert { color: #C7CDD8; }
-.pp2-next__foot { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; margin-top: auto; }
+.pp2-next__foot { display: flex; flex-direction: column; align-items: stretch; gap: 22px; margin-top: auto; }
+.pp2-next__foot .ab-count { justify-content: center; }
 .pp2-next__cap { font-size: 28px; font-weight: 600; color: #C7CDD8; }
 .pp2-next__count { font-size: 96px; font-weight: 700; color: #FFFFFF; line-height: 1; }
 
@@ -163,6 +164,14 @@
 .adhh-day { font-size: 28px; }
 /* every hint line on the launcher pages is functional text: 22px, not 12 */
 .aplpage__hint { font-size: 28px !important; font-weight: 500 !important; color: #C7CDD8 !important; }
+/* v1.40: the adhkar page buys its vertical space back from the page chrome, not from the text */
+.aplpage.pw-adhkar .aplpage__title { display: block !important; }
+.aplpage.pw-adhkar .aplpage__head { margin-bottom: 6px !important; }
+.aplpage.pw-adhkar .aplpage__body { margin-top: 6px !important; padding-bottom: 0 !important; }
+.aplpage.pw-adhkar .aplpage__hint { margin-top: 10px !important; }
+/* the page ends 11px above the nav bar (924) instead of keeping the launcher's deeper bottom margin:
+   the adhkar page needs that height for 27 sections, and the hint still clears the bar. */
+.aplpage.has-abrar-bars.pw-adhkar { padding-bottom: 96px !important; }
 
 /* ---------- the two bars around a launcher page (§16.8) ---------- */
 .ab-bar { position: fixed !important; z-index: 71; }
@@ -216,6 +225,13 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 /* Owner decision 11 Dec 2026: the Mushaf keeps its cream paper (Quran text reads on light paper, dark glass
    would strain the eye) but the launcher's green frame is the launcher's identity, not Abrar's. */
 .mq { --mq-stroke: rgba(255, 255, 255, .16) !important; }
+
+/* v1.40: the Mushaf header names the page and puts the surah list and the reading options in reach */
+.mq__eyebrow { font-size: 28px; font-weight: 600; line-height: 1.2; color: #C7CDD8; }
+.mq-read-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex: none; padding: 0 6px 10px; }
+.mq-read-head__acts { display: flex; align-items: center; gap: 12px; }
+.mq__button--ghost { font-size: 28px; font-weight: 600; color: #FFFFFF; padding: 12px 22px; border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); white-space: nowrap; }
 .mq__card, .mq__head, .mq__footer, .mq__brand { border-color: rgba(255, 255, 255, .16) !important; }
 
 /* the tasbih window's own edge, same rule as every other card: white at most .18 */

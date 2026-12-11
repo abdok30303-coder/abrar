@@ -373,3 +373,30 @@ APL.countText = function (n, ar, en, arPlural) {
     var noun = APL.lang === "ar" ? ((arPlural && n >= 3 && n <= 10) ? arPlural : ar) : en;
     return "\u200F" + num + " " + noun;
 };
+
+/* v1.40 §16.49: a countdown is a digit and its own unit stuck together, a dot between blocks:
+   «01 ساعة · 32 دقيقة · 00 ثانية» on one line. Bare digits («00 32 01») read as 32 hours, so
+   the unit never leaves its digit. One builder for Home, the prayer page and anywhere else. */
+APL.countParts = function (ms) {
+    var t = Math.max(0, Math.floor((ms || 0) / 1000));
+    return [Math.floor(t / 3600), Math.floor((t % 3600) / 60), t % 60];
+};
+APL.countBlocks = function (ms, cls) {
+    var box = document.createElement("div"), p = APL.countParts(ms), i, b, d, u, dot;
+    var units = [APL.t("hour"), APL.t("minute"), APL.t("second")];
+    box.className = "ab-count" + (cls ? " " + cls : "");
+    box.setAttribute("dir", APL.lang === "ar" ? "rtl" : "ltr");
+    box._d = [];
+    for (i = 0; i < 3; i++) {
+        if (i) { dot = document.createElement("i"); dot.className = "ab-count__dot"; box.appendChild(dot); }
+        b = document.createElement("div"); b.className = "ab-count__b";
+        d = document.createElement("b"); d.className = "ab-count__d"; d.textContent = (p[i] < 10 ? "0" : "") + p[i];
+        u = document.createElement("span"); u.className = "ab-count__u"; u.textContent = units[i];
+        b.appendChild(d); b.appendChild(u); box.appendChild(b); box._d.push(d);
+    }
+    box._set = function (v) {
+        var q = APL.countParts(v), k;
+        for (k = 0; k < 3; k++) box._d[k].textContent = (q[k] < 10 ? "0" : "") + q[k];
+    };
+    return box;
+};

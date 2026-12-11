@@ -370,30 +370,57 @@
         });
         return wrap;
     }
+    /* v1.40 §16.52: two zones, not one flat grid of 27 equal tiles. «كل يوم» keeps the five daily
+       sections as large cards with their pictogram; «لمناسبة» is the rest as a compact list, four to a
+       row, so the whole screen is read at three metres with no scrollbar and nothing under the bottom bar. */
+    function adhSec(title, note) {
+        var s = el("div", "adh-sec");
+        var t = el("div", "adh-sec__t"); t.textContent = title; s.appendChild(t);
+        if (note) { var n = el("div", "adh-sec__n"); n.textContent = note; s.appendChild(n); }
+        return s;
+    }
+    function adhkarRow(grid, tab, name, n) {
+        var pr = adhkarTabProgress(tab), total = pr.total || n;
+        var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total)
+            : (APL.countText ? APL.countText(total, "ذكر", "adhkar") : dg(total));
+        var t = el("div", "adh-row" + (total && pr.done >= total ? " is-done" : ""),
+            '<div class="adh-row__name">' + name + '</div><div class="adh-row__n">' + label + '</div>');
+        var run = function () { openSibhaFor(tab); };
+        t.addEventListener("click", run);
+        tiles.push({ el: t, run: run });
+        grid.appendChild(t);
+    }
     function buildAdhkarHome() {
         bodyEl.innerHTML = "";
         tiles = [];
         var ar = APL.lang === "ar";
-        titleEl.textContent = ar ? "الأدعية والأذكار" : TX("Du'as & Adhkar");
-        subEl.textContent = "";
-        bodyEl.appendChild(buildAdhkarWeek());
-        var grid = el("div", "adhh-grid");
         var QI = { morning: "sunrise", evening: "moon", afterprayer: "prayerRug", sleep: "zzz", dua: "mushaf" };
+        /* c0 «أذكار الاستيقاظ» and c10 «أذكار النوم» are folded into the quick «أذكار النوم والاستيقاظ»
+           list (35): all 24 sleep texts and all 3 waking texts live there, so the tiles would repeat them. */
+        var lib = [];
+        (APL.adhkarLib || []).forEach(function (c, k) { if (k !== 0 && k !== 10) lib.push(k); });
+        titleEl.textContent = ar ? ("الأذكار · " + dg(ADH_TABS.length + lib.length) + " قسمًا")
+            : ("Adhkar · " + dg(ADH_TABS.length + lib.length) + " " + TX("sections"));
+        subEl.textContent = "";
+        var zone = el("div", "adh-zone");
+        zone.appendChild(buildAdhkarWeek());
+        var daily = el("div", "adh-daily");
         ADH_TABS.forEach(function (tb) {
-            adhkarCatTile(grid, tb, adhkarTabName(tb, ar), QI[tb] || "book", ((APL.adhkar && APL.adhkar[tb]) || []).length);
+            adhkarCatTile(daily, tb, adhkarTabName(tb, ar), QI[tb] || "book", ((APL.adhkar && APL.adhkar[tb]) || []).length);
         });
-        (APL.adhkarLib || []).forEach(function (c, k) {
-            /* c0 «أذكار الاستيقاظ» and c10 «أذكار النوم» are folded into the quick «أذكار النوم والاستيقاظ»
-               list (35): all 24 sleep texts and all 3 waking texts live there, so the tiles would repeat them. */
-            if (k === 0 || k === 10) return;
-            adhkarCatTile(grid, "c" + k, LT(c, 0, 1), ADHH_CAT_ICONS[k] || "book", ((APL.adhkar && APL.adhkar["c" + k]) || []).length);
+        var libTotal = 0, grid = el("div", "adh-grid");
+        lib.forEach(function (k) {
+            var list = (APL.adhkar && APL.adhkar["c" + k]) || [];
+            libTotal += list.length;
+            adhkarRow(grid, "c" + k, LT(APL.adhkarLib[k], 0, 1), list.length);
         });
-        /* the strip takes its 76px and the grid scrolls inside what is left, so adding the strip can never cut
-           the last row off the screen (the A8 lesson: a banner that eats height pushes a row out of view) */
-        var gw = el("div", "adhh-scroll");
-        gw.style.cssText = "flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; -ms-overflow-style:none;";
-        gw.appendChild(grid);
-        bodyEl.appendChild(gw);
+        zone.appendChild(adhSec(ar ? "كل يوم" : TX("Every day"), ""));
+        zone.appendChild(daily);
+        zone.appendChild(adhSec(ar ? "لمناسبة" : TX("For an occasion"),
+            (APL.countText ? APL.countText(lib.length, "قسمًا", "sections") : dg(lib.length)) + " · " +
+            (APL.countText ? APL.countText(libTotal, "ذكر", "adhkar") : dg(libTotal))));
+        zone.appendChild(grid);
+        bodyEl.appendChild(zone);
         fitAdhkarTiles();
         /* the bundled UI font can land after the first layout; measure again once it is in */
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
@@ -1856,7 +1883,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         card.appendChild(sub);
         var foot = el("div", "pp2-next__foot");
         foot.appendChild(el("div", "pp2-next__cap", L("متبقي على الأذان", "Time to the adhan")));
-        foot.appendChild(el("div", "pp2-next__count ab-num", n ? pp2Clock(n.ms) : ""));
+        foot.appendChild(APL.countBlocks(n ? n.ms : 0, "ab-count--sm pp2-next__count"));
         card.appendChild(foot);
         var run = function () { mainReturn = focusIndex; openAdjust(); };
         card.addEventListener("click", run);
@@ -3047,6 +3074,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function render() {
         if (openFlag) bars(mode === "riyad-home" ? "hadith" : (mode.indexOf("adhkar") === 0 ? "adhkar" : "prayer"));
+        /* v1.40: the adhkar page fits 27 sections on one screen, so it takes a tighter top and bottom rhythm
+           than the prayer page (the header line is one line and there is no sub-title to clear). */
+        if (root) root.classList.toggle("pw-adhkar", mode === "adhkar-home");
         var keep = Math.min(focusIndex, 999);
         if (hintEl) hintEl.style.cssText = "";   /* the wisdom page enlarges its own hint line */
         /* v8.9.98: a background load can grow the adhkar list under the reader, so remember the dhikr

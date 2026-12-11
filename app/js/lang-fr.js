@@ -11,6 +11,12 @@
    « Red{n} » est volontairement laissé en anglais.
    ============================================================ */
 window.APL_LANG_FR = {
+ "Every day": "Chaque jour",
+ "For an occasion": "Selon l'occasion",
+ "sections": "sections",
+ "Surah list": "Liste des sourates",
+ "Reading options": "Options de lecture",
+ "The Mushaf": "Le Mushaf",
  "Icon reset": "Icône réinitialisée",
  "Choose from Launcher Icons": "Choisir parmi les icônes du lanceur",
  "Choose from USB / Storage": "Choisir depuis USB / stockage",
@@ -1446,6 +1452,7 @@ window.APL_LANG_FR = {
  "Apply": "Appliquer",
  "hour": "heure",
  "minute": "minute",
+ "second": "seconde",
  "Sun": "dim.",
  "Mon": "lun.",
  "Tue": "mar.",

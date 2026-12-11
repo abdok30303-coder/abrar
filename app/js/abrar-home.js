@@ -262,7 +262,8 @@
                 : "--:--");
         line.appendChild(refs.adhan);
         main.appendChild(line);
-        refs.count = el("div", "ah-hero__count", m.next ? hms(m.left) : "--:--:--");
+        refs.count = APL.countBlocks(m.next ? m.left : 0, "ah-hero__count");
+        if (!m.next) { for (var ci = 0; ci < 3; ci++) refs.count._d[ci].textContent = "--"; }
         main.appendChild(refs.count);
         /* v1.30: when no month is saved and there is no network the times are worked out on the TV.
            Say so, so a minute's difference from the online day reads as a source, not as an error. */
@@ -485,7 +486,7 @@
         if (refs.heroPct && model) refs.heroPct.textContent = L("مضى ", "Elapsed ") + pctText(model.pct) + L(" من الوقت", " of the time");
         if (refs.count && model && model.next) {
             var left = model.next.at - new global.Date().getTime();
-            refs.count.textContent = left > 0 ? hms(left) : arN("00:00:00");
+            if (refs.count._set) refs.count._set(left > 0 ? left : 0);
             if (left <= 0) { render(); return; }   /* the prayer arrived: rebuild on the next one */
         }
         /* the wisdom library loads a section at a time: keep trying while the card is empty */

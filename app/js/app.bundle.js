@@ -1503,6 +1503,7 @@ window.APL_LANG_AR = {
     "Apply": "تطبيق",
     "hour": "ساعة",
     "minute": "دقيقة",
+    "second": "ثانية",
     "{n} hours left": "باقٍ {n} ساعة",
     "now": "الآن",
     "in {n} min": "بعد {n} دقيقة",
@@ -2828,6 +2829,12 @@ window.APL_LANG_AR_EXTRA = {
    « Red{n} » est volontairement laissé en anglais.
    ============================================================ */
 window.APL_LANG_FR = {
+ "Every day": "Chaque jour",
+ "For an occasion": "Selon l'occasion",
+ "sections": "sections",
+ "Surah list": "Liste des sourates",
+ "Reading options": "Options de lecture",
+ "The Mushaf": "Le Mushaf",
  "Icon reset": "Icône réinitialisée",
  "Choose from Launcher Icons": "Choisir parmi les icônes du lanceur",
  "Choose from USB / Storage": "Choisir depuis USB / stockage",
@@ -4263,6 +4270,7 @@ window.APL_LANG_FR = {
  "Apply": "Appliquer",
  "hour": "heure",
  "minute": "minute",
+ "second": "seconde",
  "Sun": "dim.",
  "Mon": "lun.",
  "Tue": "mar.",
@@ -7018,6 +7026,33 @@ APL.countText = function (n, ar, en, arPlural) {
        A caller that knows the plural passes it; the rest keep the old single form. */
     var noun = APL.lang === "ar" ? ((arPlural && n >= 3 && n <= 10) ? arPlural : ar) : en;
     return "\u200F" + num + " " + noun;
+};
+
+/* v1.40 §16.49: a countdown is a digit and its own unit stuck together, a dot between blocks:
+   «01 ساعة · 32 دقيقة · 00 ثانية» on one line. Bare digits («00 32 01») read as 32 hours, so
+   the unit never leaves its digit. One builder for Home, the prayer page and anywhere else. */
+APL.countParts = function (ms) {
+    var t = Math.max(0, Math.floor((ms || 0) / 1000));
+    return [Math.floor(t / 3600), Math.floor((t % 3600) / 60), t % 60];
+};
+APL.countBlocks = function (ms, cls) {
+    var box = document.createElement("div"), p = APL.countParts(ms), i, b, d, u, dot;
+    var units = [APL.t("hour"), APL.t("minute"), APL.t("second")];
+    box.className = "ab-count" + (cls ? " " + cls : "");
+    box.setAttribute("dir", APL.lang === "ar" ? "rtl" : "ltr");
+    box._d = [];
+    for (i = 0; i < 3; i++) {
+        if (i) { dot = document.createElement("i"); dot.className = "ab-count__dot"; box.appendChild(dot); }
+        b = document.createElement("div"); b.className = "ab-count__b";
+        d = document.createElement("b"); d.className = "ab-count__d"; d.textContent = (p[i] < 10 ? "0" : "") + p[i];
+        u = document.createElement("span"); u.className = "ab-count__u"; u.textContent = units[i];
+        b.appendChild(d); b.appendChild(u); box.appendChild(b); box._d.push(d);
+    }
+    box._set = function (v) {
+        var q = APL.countParts(v), k;
+        for (k = 0; k < 3; k++) box._d[k].textContent = (q[k] < 10 ? "0" : "") + q[k];
+    };
+    return box;
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/i18n.js"]=1;
@@ -21513,30 +21548,57 @@ window.APL_KEYS = {
         });
         return wrap;
     }
+    /* v1.40 §16.52: two zones, not one flat grid of 27 equal tiles. «كل يوم» keeps the five daily
+       sections as large cards with their pictogram; «لمناسبة» is the rest as a compact list, four to a
+       row, so the whole screen is read at three metres with no scrollbar and nothing under the bottom bar. */
+    function adhSec(title, note) {
+        var s = el("div", "adh-sec");
+        var t = el("div", "adh-sec__t"); t.textContent = title; s.appendChild(t);
+        if (note) { var n = el("div", "adh-sec__n"); n.textContent = note; s.appendChild(n); }
+        return s;
+    }
+    function adhkarRow(grid, tab, name, n) {
+        var pr = adhkarTabProgress(tab), total = pr.total || n;
+        var label = pr.done ? dg(pr.done) + (APL.lang === "ar" ? " من " : " / ") + dg(total)
+            : (APL.countText ? APL.countText(total, "ذكر", "adhkar") : dg(total));
+        var t = el("div", "adh-row" + (total && pr.done >= total ? " is-done" : ""),
+            '<div class="adh-row__name">' + name + '</div><div class="adh-row__n">' + label + '</div>');
+        var run = function () { openSibhaFor(tab); };
+        t.addEventListener("click", run);
+        tiles.push({ el: t, run: run });
+        grid.appendChild(t);
+    }
     function buildAdhkarHome() {
         bodyEl.innerHTML = "";
         tiles = [];
         var ar = APL.lang === "ar";
-        titleEl.textContent = ar ? "الأدعية والأذكار" : TX("Du'as & Adhkar");
-        subEl.textContent = "";
-        bodyEl.appendChild(buildAdhkarWeek());
-        var grid = el("div", "adhh-grid");
         var QI = { morning: "sunrise", evening: "moon", afterprayer: "prayerRug", sleep: "zzz", dua: "mushaf" };
+        /* c0 «أذكار الاستيقاظ» and c10 «أذكار النوم» are folded into the quick «أذكار النوم والاستيقاظ»
+           list (35): all 24 sleep texts and all 3 waking texts live there, so the tiles would repeat them. */
+        var lib = [];
+        (APL.adhkarLib || []).forEach(function (c, k) { if (k !== 0 && k !== 10) lib.push(k); });
+        titleEl.textContent = ar ? ("الأذكار · " + dg(ADH_TABS.length + lib.length) + " قسمًا")
+            : ("Adhkar · " + dg(ADH_TABS.length + lib.length) + " " + TX("sections"));
+        subEl.textContent = "";
+        var zone = el("div", "adh-zone");
+        zone.appendChild(buildAdhkarWeek());
+        var daily = el("div", "adh-daily");
         ADH_TABS.forEach(function (tb) {
-            adhkarCatTile(grid, tb, adhkarTabName(tb, ar), QI[tb] || "book", ((APL.adhkar && APL.adhkar[tb]) || []).length);
+            adhkarCatTile(daily, tb, adhkarTabName(tb, ar), QI[tb] || "book", ((APL.adhkar && APL.adhkar[tb]) || []).length);
         });
-        (APL.adhkarLib || []).forEach(function (c, k) {
-            /* c0 «أذكار الاستيقاظ» and c10 «أذكار النوم» are folded into the quick «أذكار النوم والاستيقاظ»
-               list (35): all 24 sleep texts and all 3 waking texts live there, so the tiles would repeat them. */
-            if (k === 0 || k === 10) return;
-            adhkarCatTile(grid, "c" + k, LT(c, 0, 1), ADHH_CAT_ICONS[k] || "book", ((APL.adhkar && APL.adhkar["c" + k]) || []).length);
+        var libTotal = 0, grid = el("div", "adh-grid");
+        lib.forEach(function (k) {
+            var list = (APL.adhkar && APL.adhkar["c" + k]) || [];
+            libTotal += list.length;
+            adhkarRow(grid, "c" + k, LT(APL.adhkarLib[k], 0, 1), list.length);
         });
-        /* the strip takes its 76px and the grid scrolls inside what is left, so adding the strip can never cut
-           the last row off the screen (the A8 lesson: a banner that eats height pushes a row out of view) */
-        var gw = el("div", "adhh-scroll");
-        gw.style.cssText = "flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; -ms-overflow-style:none;";
-        gw.appendChild(grid);
-        bodyEl.appendChild(gw);
+        zone.appendChild(adhSec(ar ? "كل يوم" : TX("Every day"), ""));
+        zone.appendChild(daily);
+        zone.appendChild(adhSec(ar ? "لمناسبة" : TX("For an occasion"),
+            (APL.countText ? APL.countText(lib.length, "قسمًا", "sections") : dg(lib.length)) + " · " +
+            (APL.countText ? APL.countText(libTotal, "ذكر", "adhkar") : dg(libTotal))));
+        zone.appendChild(grid);
+        bodyEl.appendChild(zone);
         fitAdhkarTiles();
         /* the bundled UI font can land after the first layout; measure again once it is in */
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
@@ -22999,7 +23061,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         card.appendChild(sub);
         var foot = el("div", "pp2-next__foot");
         foot.appendChild(el("div", "pp2-next__cap", L("متبقي على الأذان", "Time to the adhan")));
-        foot.appendChild(el("div", "pp2-next__count ab-num", n ? pp2Clock(n.ms) : ""));
+        foot.appendChild(APL.countBlocks(n ? n.ms : 0, "ab-count--sm pp2-next__count"));
         card.appendChild(foot);
         var run = function () { mainReturn = focusIndex; openAdjust(); };
         card.addEventListener("click", run);
@@ -24190,6 +24252,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function render() {
         if (openFlag) bars(mode === "riyad-home" ? "hadith" : (mode.indexOf("adhkar") === 0 ? "adhkar" : "prayer"));
+        /* v1.40: the adhkar page fits 27 sections on one screen, so it takes a tighter top and bottom rhythm
+           than the prayer page (the header line is one line and there is no sub-title to clear). */
+        if (root) root.classList.toggle("pw-adhkar", mode === "adhkar-home");
         var keep = Math.min(focusIndex, 999);
         if (hintEl) hintEl.style.cssText = "";   /* the wisdom page enlarges its own hint line */
         /* v8.9.98: a background load can grow the adhkar list under the reader, so remember the dhikr
@@ -35933,6 +35998,15 @@ window.APL_DEVICES = [
             verse.appendChild(el("span", "mq__ayah-number", " \uFD3E" + ayaNum(info.ayah) + "\uFD3F "));
             flow.appendChild(verse); flow.appendChild(document.createTextNode(" "));
         }
+        /* v1.40: whoever sits down must know where he is and how to reach the options without hunting in the
+           side menu. The page name, then the surah list and the reading options, on the line above the paper. */
+        var readHead = el("div", "mq-read-head");
+        readHead.appendChild(el("div", "mq__eyebrow", Q("المصحف", "The Mushaf")));
+        var rActs = el("div", "mq-read-head__acts");
+        rActs.appendChild(button(Q("قائمة السور", "Surah list"), "head-surahs", function () { setSide(false); tfPick = false; returnTo = null; show("surahs"); }, "mq__button--ghost"));
+        rActs.appendChild(button(Q("خيارات القراءة", "Reading options"), "head-options", function () { setSide(true); focusID("font-larger"); }, "mq__button--ghost"));
+        readHead.appendChild(rActs);
+        main.appendChild(readHead);
         main.appendChild(readBody);
         var progress = el("div", "mq__progress"), fill = el("i", ""); fill.style.width = (page/604*100).toFixed(2) + "%"; progress.appendChild(fill); main.appendChild(progress);
         var stat = el("div", "mq__reading-stat");
@@ -40961,7 +41035,8 @@ window.APL_DEVICES = [
                 : "--:--");
         line.appendChild(refs.adhan);
         main.appendChild(line);
-        refs.count = el("div", "ah-hero__count", m.next ? hms(m.left) : "--:--:--");
+        refs.count = APL.countBlocks(m.next ? m.left : 0, "ah-hero__count");
+        if (!m.next) { for (var ci = 0; ci < 3; ci++) refs.count._d[ci].textContent = "--"; }
         main.appendChild(refs.count);
         /* v1.30: when no month is saved and there is no network the times are worked out on the TV.
            Say so, so a minute's difference from the online day reads as a source, not as an error. */
@@ -41184,7 +41259,7 @@ window.APL_DEVICES = [
         if (refs.heroPct && model) refs.heroPct.textContent = L("مضى ", "Elapsed ") + pctText(model.pct) + L(" من الوقت", " of the time");
         if (refs.count && model && model.next) {
             var left = model.next.at - new global.Date().getTime();
-            refs.count.textContent = left > 0 ? hms(left) : arN("00:00:00");
+            if (refs.count._set) refs.count._set(left > 0 ? left : 0);
             if (left <= 0) { render(); return; }   /* the prayer arrived: rebuild on the next one */
         }
         /* the wisdom library loads a section at a time: keep trying while the card is empty */
@@ -41351,10 +41426,13 @@ window.APL_DEVICES = [
             var parts = {};
             new Intl.DateTimeFormat("en-US", {
                 timeZone: tz, hour12: false, year: "numeric", month: "2-digit", day: "2-digit",
-                hour: "2-digit", minute: "2-digit"
+                hour: "2-digit", minute: "2-digit", second: "2-digit"
             }).formatToParts(d).forEach(function (x) { parts[x.type] = x.value; });
-            var asUTC = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour % 24, +parts.minute);
-            var diff = Math.round((asUTC - d.getTime()) / 60000);
+            /* v1.41: the zone's wall clock was cut to the minute while "now" kept its seconds, so in the
+               second half of any minute the difference rounded down by one: Makkah read «UTC+2:59».
+               Both sides are whole seconds now, and the zone offset is a whole number of minutes. */
+            var asUTC = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour % 24, +parts.minute, +parts.second);
+            var diff = Math.round((asUTC - Math.floor(d.getTime() / 1000) * 1000) / 60000);
             var sign = diff < 0 ? "-" : "+";
             var a = Math.abs(diff);
             return "UTC" + sign + Math.floor(a / 60) + (a % 60 ? ":" + ("0" + (a % 60)).slice(-2) : "");

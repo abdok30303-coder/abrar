@@ -79,10 +79,13 @@
             var parts = {};
             new Intl.DateTimeFormat("en-US", {
                 timeZone: tz, hour12: false, year: "numeric", month: "2-digit", day: "2-digit",
-                hour: "2-digit", minute: "2-digit"
+                hour: "2-digit", minute: "2-digit", second: "2-digit"
             }).formatToParts(d).forEach(function (x) { parts[x.type] = x.value; });
-            var asUTC = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour % 24, +parts.minute);
-            var diff = Math.round((asUTC - d.getTime()) / 60000);
+            /* v1.41: the zone's wall clock was cut to the minute while "now" kept its seconds, so in the
+               second half of any minute the difference rounded down by one: Makkah read «UTC+2:59».
+               Both sides are whole seconds now, and the zone offset is a whole number of minutes. */
+            var asUTC = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour % 24, +parts.minute, +parts.second);
+            var diff = Math.round((asUTC - Math.floor(d.getTime() / 1000) * 1000) / 60000);
             var sign = diff < 0 ? "-" : "+";
             var a = Math.abs(diff);
             return "UTC" + sign + Math.floor(a / 60) + (a % 60 ? ":" + ("0" + (a % 60)).slice(-2) : "");
