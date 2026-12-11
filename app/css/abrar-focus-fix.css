@@ -24,3 +24,26 @@
     outline-offset: 3px !important;
     box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #F5C842 !important;
 }
+
+/* ---- v1.41, the reading paper --------------------------------------------------------------
+   The Mushaf page is a surface, not an action: it must not carry the gold ring. The ring belongs
+   to the buttons around it («قائمة السور», «خيارات القراءة»), so focus reads as a target, and the
+   page keeps a plain white hairline like every other card (§16.48). */
+.mq .mq__paper,
+.mq__paper.is-focused,
+.mq__paper.mq__focus.is-focused,
+.mq__paper:focus {
+    outline: none !important;
+    box-shadow: none !important;
+    border-color: rgba(255, 255, 255, .22) !important;
+}
+
+/* the eyebrow over the reading page names the screen; grey on the dark band read as absent */
+.mq__eyebrow { color: #FFFFFF !important; font-weight: 600 !important; }
+
+/* the paper is content: neutral cream, not amber. The old sepia (#e6d2a8) and the paper tone
+   (#f3ead3) both pulled the page towards gold, and gold is an indicator in this app, never a surface. */
+.mq__paper.is-paper { background: #F7F4EC !important; color: #23201A !important; }
+.mq__paper.is-paper.is-sepia { background: #F4F0E6 !important; color: #23201A !important; }
+.mq__paper.is-paper .mq__surah-title,
+.mq__paper.is-paper.is-sepia .mq__surah-title { background: rgba(35, 32, 26, .06) !important; color: #23201A !important; border-color: rgba(35, 32, 26, .18) !important; }
