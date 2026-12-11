@@ -7197,6 +7197,11 @@ APL.countBlocks = function (ms, cls) {
             var show = !(lead && k < 2);
             var lab = APL.unitLabel(p[k], KEYS[k]);
             box._d[k].textContent = lab.digit ? ((p[k] < 10 ? "0" : "") + p[k]) : "";
+            /* v1.41: when the word carries the count («ساعتان») it is the number, so it takes the
+               number's weight and size. An empty digit cell with a small grey word beside it read as
+               a caption, not as a block. */
+            box._d[k].style.display = lab.digit ? "" : "none";
+            box._b[k].className = "ab-count__b" + (lab.digit ? "" : " is-word");
             if (box._u && box._u[k]) box._u[k].textContent = lab.text;
             box._b[k].style.display = show ? "" : "none";
             box._sep[k].style.display = (show && !first) ? "" : "none";

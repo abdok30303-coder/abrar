@@ -110,10 +110,14 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ab-count__u { font-size: 32px; font-weight: 600; line-height: 1; color: #C7CDD8; white-space: nowrap; }
 /* v1.41: a middle dot between the blocks, as the design file says - the 2px rule read as a pipe character */
 .ab-count__sep { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .34); align-self: center; flex: 0 0 7px; }
+/* v1.41: Arabic one and two are written as one word («ساعة», «ساعتان»), so that word is the number:
+   same size, same weight, same white. Nothing else changes in the row. */
+.ab-count__b.is-word .ab-count__u { font-size: 120px; font-weight: 700; line-height: 1; color: #FFFFFF; }
 .ab-count--sm { gap: 24px; }
 .ab-count--sm .ab-count__b { gap: 6px; }
 .ab-count--sm .ab-count__d { font-size: 96px; letter-spacing: -1px; }
 .ab-count--sm .ab-count__u { font-size: 28px; }
+.ab-count--sm .ab-count__b.is-word .ab-count__u { font-size: 96px; letter-spacing: -1px; }
 .ab-count--sm .ab-count__sep { width: 6px; height: 6px; flex: 0 0 6px; }
 .ah-hero__side { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; }
 

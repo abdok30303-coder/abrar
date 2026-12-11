@@ -39,6 +39,27 @@ chk(ar, 32, 's', 'ثانية', true);
 chk(ar, 5, 's', 'ثوانٍ', true);
 chk(ar, 2, 's', 'ثانيتان', false);
 chk(ar, 0, 's', 'ثانية', true);
+/* the full matrix the owner asked for: three bands on three units in three languages */
+var AR_EXPECT = {
+    h: { 1: 'ساعة', 2: 'ساعتان', 3: 'ساعات', 10: 'ساعات', 11: 'ساعة', 99: 'ساعة' },
+    m: { 1: 'دقيقة', 2: 'دقيقتان', 3: 'دقائق', 10: 'دقائق', 11: 'دقيقة', 99: 'دقيقة' },
+    s: { 1: 'ثانية', 2: 'ثانيتان', 3: 'ثوانٍ', 10: 'ثوانٍ', 11: 'ثانية', 99: 'ثانية' }
+};
+Object.keys(AR_EXPECT).forEach(function (k) {
+    Object.keys(AR_EXPECT[k]).forEach(function (n) {
+        var num = Number(n);
+        chk(ar, num, k, AR_EXPECT[k][n], num !== 1 && num !== 2);
+    });
+});
+var FR_EXPECT = { h: ['heure', 'heures'], m: ['minute', 'minutes'], s: ['seconde', 'secondes'] };
+var EN_EXPECT = { h: ['hour', 'hours'], m: ['minute', 'minutes'], s: ['second', 'seconds'] };
+[['fr', fr, FR_EXPECT], ['en', en, EN_EXPECT]].forEach(function (row) {
+    Object.keys(row[2]).forEach(function (k) {
+        [1, 2, 3, 10, 11, 99].forEach(function (n) {
+            chk(row[1], n, k, n === 1 ? row[2][k][0] : row[2][k][1], true);
+        });
+    });
+});
 chk(fr, 1, 'm', 'minute', true);
 chk(fr, 26, 's', 'secondes', true);
 chk(fr, 2, 'h', 'heures', true);
@@ -47,4 +68,4 @@ chk(en, 6, 'h', 'hours', true);
 /* the two blocks the owner saw in one shot: «6 ساعة · 45 دقيقة · 32 ثانية» must read «6 ساعات» */
 var line = [ar(6, 'h'), ar(45, 'm'), ar(32, 's')].map(function (r) { return r.text; }).join(' · ');
 if (line !== 'ساعات · دقيقة · ثانية') throw Error('countdown line reads ' + line);
-console.log('PASS: Arabic one/dual/plural/tamyiz on hours, minutes and seconds, plus French and English plurals');
+console.log('PASS: Arabic one/dual/plural/tamyiz and the French and English plural on all three units (1, 2, 3, 10, 11, 99)');
