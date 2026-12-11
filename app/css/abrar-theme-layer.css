@@ -129,7 +129,7 @@
 .pp2-daybtn--now { flex: 0 0 200px; border-color: rgba(255, 255, 255, .30); color: #FFFFFF; }
 
 /* review: the times are 36px, not 38 */
-.pp2-row__time { font-size: 44px; font-weight: 700; }
+.pp2-row__time { font-size: 48px; font-weight: 700; }   /* v1.43 (D17) */
 .pp2-row.is-next-wait { background: rgba(255, 255, 255, .10); border: 1.5px solid rgba(255, 255, 255, .40); }
 .pp2-row.is-now { background: rgba(255, 255, 255, .16); border: 2px solid rgba(255, 255, 255, .90); }
 .pp2-row__wait { font-size: 32px; font-weight: 600; color: #FFFFFF; }
