@@ -769,7 +769,12 @@
                 };
             })(i, info.surah, info.ayah, info.name, split.body);
             verse.appendChild(document.createTextNode(split.body));
-            verse.appendChild(el("span", "mq__ayah-number", " \uFD3E" + ayaNum(info.ayah) + "\uFD3F "));
+            /* design row 31: on the paper page the mark was gold and the number inside it gold too, 1.85:1.
+               The mark stays gold; the digits get their own span so they can be dark (10.9:1). */
+            var anEl = el("span", "mq__ayah-number", " \uFD3E");
+            anEl.appendChild(el("span", "mq__ayah-digits", ayaNum(info.ayah)));
+            anEl.appendChild(document.createTextNode("\uFD3F "));
+            verse.appendChild(anEl);
             flow.appendChild(verse); flow.appendChild(document.createTextNode(" "));
         }
         /* v1.40: whoever sits down must know where he is and how to reach the options without hunting in the

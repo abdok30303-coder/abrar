@@ -1,8 +1,8 @@
 {
- "version": "0.2.34",
+ "version": "0.2.35",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.34: forty-five labels on the adhkar, hadith and radio screens were cut mid-letter - their reserved height was shorter than their own line box. Every one now has a 1.45 line box, a whole-multiple height and an ellipsis where it stops, and a test keeps it that way.",
+ "notes": "v0.2.35: on the paper page the ayah mark stays gold but its number is now dark (1.75:1 -> 11.5:1), and the surah note is darker on paper and sepia (7.4:1 and 7.4:1).",
  "custom": true,
  "scripts": [
     "js/errlog.js",
