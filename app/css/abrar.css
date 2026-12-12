@@ -114,15 +114,15 @@ body::after {
        wallpaper every frame and the text keeps its contrast. Small chips keep their blur. */
     .ab-card:not(.ab-card--gold) {
         -webkit-backdrop-filter: none; backdrop-filter: none;
-        background: linear-gradient(180deg, rgba(16, 20, 30, .60), rgba(11, 14, 21, .56)), var(--ab-glass);
+        background: linear-gradient(180deg, rgba(30, 36, 50, .22), rgba(24, 29, 41, .20)), var(--ab-glass);
     }
     .ab-card--inner {
         -webkit-backdrop-filter: none; backdrop-filter: none;
-        background: linear-gradient(180deg, rgba(16, 20, 30, .50), rgba(11, 14, 21, .46)), var(--ab-glass-2);
+        background: linear-gradient(180deg, rgba(30, 36, 50, .16), rgba(24, 29, 41, .14)), var(--ab-glass-2);
     }
     .ab-card--gold {
         -webkit-backdrop-filter: none; backdrop-filter: none;
-        background: linear-gradient(180deg, rgba(16, 20, 30, .58), rgba(11, 14, 21, .54)), linear-gradient(180deg, rgba(212, 175, 55, .14), rgba(212, 175, 55, .07));
+        background: linear-gradient(180deg, rgba(30, 36, 50, .20), rgba(24, 29, 41, .18)), linear-gradient(180deg, rgba(212, 175, 55, .14), rgba(212, 175, 55, .07));
     }
 }
 
