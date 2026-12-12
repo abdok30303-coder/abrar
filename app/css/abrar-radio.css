@@ -187,3 +187,23 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
     outline-offset: 3px !important;
     box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #F5C842 !important;
 }
+
+/* design row 21: the named favourites button. A long press was the only way in, and a TV remote says
+   nothing about holding a key. 28px text on a 72px target, the same shape as the other row actions,
+   and it carries the state in its own label instead of a badge. */
+.ard__fav {
+    margin-top: 16px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 600;
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .05);
+    cursor: default;
+}
+.ard__fav.is-on { border-color: rgba(255, 255, 255, .38); background: rgba(255, 255, 255, .10); }
+.ard__fav.is-focused { box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .92); }

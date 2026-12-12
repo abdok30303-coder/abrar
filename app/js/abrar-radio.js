@@ -190,6 +190,20 @@
         ctr.appendChild(tbtn(rtl ? I_PREV : I_NEXT, L("التالي", "Next"), function () { step(1); }));
         c.appendChild(ctr);
 
+        /* design row 21: adding a station to the favourites was reachable only by holding OK, and a TV
+           remote gives no hint that a press can be held - a rule the design system states plainly: no
+           action may exist on the long press alone. The named button does it in one press and says which
+           way it will go; the hold stays as the shortcut for whoever already knows it. */
+        /* only when there is a station to act on: a button that does nothing is worse than no button */
+        if (curId()) {
+            var favOn = favList().indexOf(curId()) >= 0;
+            var favBtn = el("div", "ard__fav" + (favOn ? " is-on" : ""), favOn ? L("إزالة من المفضلة", "Remove from favourites") : L("أضف للمفضلة", "Add to favourites"));
+            var favRun = function () { var id2 = curId(); if (id2) toggleFav(id2); };
+            favBtn.addEventListener("click", favRun);
+            reg(favBtn, favRun);
+            c.appendChild(favBtn);
+        }
+
         /* the kids episode lists keep their «from the beginning» row */
         if (o && ep) {
             var rb = el("div", "ard__restart", L("من الأول", "From the beginning"));

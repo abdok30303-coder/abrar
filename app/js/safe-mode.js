@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.33:  الراديو بقى فيه زرار باسمه «أضف للمفضلة / إزالة من المفضلة» — الإضافة كانت متاحة بالضغط المطوّل بس، والريموت مابيقولش إن فيه ضغطة بتتطوّل. الضغط المطوّل فضل اختصار.",
                 "✔ 0.2.32:  سلم الخطوط وتباعد الحروف: وقت الأذان بقى الرقم البطل الوحيد (١٢٠)، والعدّاد الصغير في الصلاة ٥٦، وعنوان الصفحة قاعدة واحدة ٤٨/٧٠٠ بدل ست قواعد متعارضة، والمواقيت ٤٨، وأسهم الروابط ٣٦، والثمانية مواضع اللي كان فيها تباعد حروف رجعت صفر.",
                 "✔ 0.2.32:  الرئيسية بقت على أرضية ٢٨px: التاريخ الهجري و«ص/م» والتاريخ الميلادي وتلميح ملء الشاشة وتسميات التيلات كلهم ٢٨ (كانوا ٢٠–٢٤)، وساعة الشريط العلوي ٥٦.",
                 "✔ 0.2.31:  شريط الحروف في الراديو اتشال (كان مكرر مع البحث ومقطوع عند «ع»)، وشارة «محفوظ تلقائيًا» اتشالت من عنوان الإعدادات، وسطر «لا توجد حسابات محفوظة» مبقى يظهر وهو فاضي.",
@@ -132,6 +133,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.33:  The radio has a named «Add to favourites / Remove from favourites» button - adding a station was reachable only by holding OK, and a remote says nothing about holding a key. The long press stays as a shortcut.",
                 "✔ 0.2.32:  The type scale and letter-spacing: the adhan time is the screen's one 120px hero, the prayer countdown is 56px, the page title is a single 48px/700 rule instead of six competing ones, the times are 48px, the link arrows 36px, and the eight places that still spaced Arabic letters are back to 0.",
                 "✔ 0.2.32:  The Home Screen now holds the 28px floor: the Hijri date, the AM/PM mark, the Gregorian date, the full-screen hint and every tile label are 28px (they were 20-24), and the top bar clock is 56px.",
                 "✔ 0.2.31:  The radio's letter strip is gone (it duplicated search and stopped at «ع»), the «محفوظ تلقائيًا» chip is off the Settings title, and the calculators no longer print an empty «لا توجد حسابات محفوظة» line.",
