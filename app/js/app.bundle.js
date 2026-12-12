@@ -31098,7 +31098,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function currentID() { var c = nav && nav.current(); return c ? c._qid : ""; }
     function refreshNav(focus) {
         if (!nav || !root) return;
-        var items = Array.prototype.slice.call(root.querySelectorAll(".mq__focus")).filter(function (n) { return n.offsetWidth > 0 || n.offsetHeight > 0; }), i;
+        /* Hidden drawer controls still have layout boxes. Do not offer them to the remote. */
+        var items = Array.prototype.slice.call(root.querySelectorAll(".mq__focus")).filter(function (n) {
+            return (n.offsetWidth > 0 || n.offsetHeight > 0) &&
+                !((view === "read" || view === "tafsir") && !side && sideEl && sideEl.contains(n));
+        }), i;
         nav.setTiles(items);
         for (i = 0; i < items.length; i++) if (items[i]._qid === focus) { nav.focus(i); break; }
     }
@@ -31213,7 +31217,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         rememberScroll(); view = name; clearMain(); activeMenu(); lastContent = "";
         side = false; root.classList.remove("mq--side"); if (name === "read" || name === "tafsir") lastSide = "";
         document.body.classList.toggle("has-mushaf-read", name === "read" || name === "surahs" || name === "juz");   /* v8.7.80: the Mushaf page and the surah list block the screen saver / Mihrab (class name kept) */
-        root.classList.toggle("mq--read", name === "read" || name === "tafsir");   /* v7.1.0/v8.4.1: full screen reader for Mushaf and books */
+        root.classList.toggle("mq--read", name === "read" || name === "tafsir");
+        applySideInline();   /* v7.1.0/v8.4.1: full screen reader for Mushaf and books */
         if (name !== "read" && name !== "tafsir" && brandTitle) { brandTitle.textContent = T("المصحف الشريف"); brandSub.textContent = T("رواية حفص عن عاصم"); brandWird.textContent = ""; }
         if (name === "read") renderReader();
         else if (name === "surahs" || name === "juz") renderIndex(name);
@@ -31350,8 +31355,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function applySideInline() {
         if (!sideEl) return;
         try {
-            sideEl.style.visibility = side ? "visible" : "hidden";
-            sideEl.style.transform = side ? "none" : "translateX(calc(100% + 20px))";
+            var drawer = view === "read" || view === "tafsir";
+            sideEl.style.visibility = drawer ? (side ? "visible" : "hidden") : "";
+            sideEl.style.transform = drawer ? (side ? "none" : "translateX(calc(100% + 20px))") : "";
             /* 12 Dec 2026 (owner, on the fixed shot): the drawer's grip stayed on the paper's edge as a thin
                strip after the drawer moved off screen. It goes with the drawer. */
             if (sideHandle) sideHandle.style.visibility = side ? "visible" : "hidden";
@@ -31361,8 +31367,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (!root || (view !== "read" && view !== "tafsir")) return;
         side = !!on; root.classList.toggle("mq--side", side);
         applySideInline();
-        if (side) focusID(focus || lastSide || (view === "tafsir" ? "menu-tafsir" : "menu-search"));
-        else focusID(view === "tafsir" ? "tafsir-body" : "reading");
+        refreshNav(side ? (focus || lastSide || (view === "tafsir" ? "menu-tafsir" : "menu-search"))
+            : (view === "tafsir" ? "tafsir-body" : "reading"));
     }
 
     /* v8.7.28: the verse frame is hidden by default; it shows only while the viewer moves down verse by verse and hides again about 2.5 s after the last move.
