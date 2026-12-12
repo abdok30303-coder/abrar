@@ -78,7 +78,7 @@
         /* «مكة المكرمة» -> «مكة»: the note is one small phrase beside the clock, not a second city name */
         var short = String(n).split(/\s+/)[0] || n;
         if (!n) return "";
-        return L(" \u00b7 \u0628\u062a\u0648\u0642\u064a\u062a " + short, " \u00b7 " + short + " time");
+        return L(" \u2022 \u0628\u062a\u0648\u0642\u064a\u062a " + short, " \u2022 " + short + " time");
     }
 
     function parts() {
