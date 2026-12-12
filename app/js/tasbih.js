@@ -77,6 +77,31 @@
         "body.tb-modal .aplpage__title,body.tb-modal .aplpage__sub{visibility:hidden}";
 
     var box, headT, headS, body, foot, handler, handlerUp, st;
+    /* 12 Dec 2026 (owner): a temporary measuring screen for the counter, under ?diag=1 ONLY.
+       He presses OK on his own TV and photographs two numbers: the presses the remote really sent
+       (raw) and the presses the counter recorded (counted), plus the last six gaps between recorded
+       presses in milliseconds. That tells us whether presses are lost on the way in or on the way
+       through, without guessing. It changes nothing else: no counting, no timing, no layout. */
+    var DIAG = /[?&]diag=1/.test(String((global.location && global.location.search) || ""));
+    var diag = { raw: 0, counted: 0, gaps: [], lastAt: 0, el: null, at: 0 };
+    function diagText() {
+        var g = diag.gaps.map(function (v) { return v + "ms"; }).join("  ");
+        return "DIAG · raw " + diag.raw + " · counted " + diag.counted + (g ? " · gaps " + g : " · gaps —");
+    }
+    function diagDraw() {
+        if (!diag.el) return;
+        diag.el.textContent = diagText();
+        diag.el.setAttribute("data-diag", "raw=" + diag.raw + ";counted=" + diag.counted + ";gaps=" + diag.gaps.join(","));
+    }
+    function diagRaw() { if (!DIAG) return; diag.raw++; diag.at = Date.now(); diagDraw(); }
+    function diagCounted() {
+        if (!DIAG) return;
+        diag.counted++;
+        var now = Date.now();
+        if (diag.lastAt) { diag.gaps.push(now - diag.lastAt); if (diag.gaps.length > 6) diag.gaps.shift(); }
+        diag.lastAt = now;
+        diagDraw();
+    }
     function ensureCss() { if (document.getElementById("tb-css")) return; var s = el("style"); s.id = "tb-css"; s.appendChild(document.createTextNode(CSS)); document.head.appendChild(s); }
     function setFocus(i) {
         var l = st.items; if (!l.length) return;
@@ -629,6 +654,7 @@
                by direction (CH flips it too, handled above) */
             if (c === K.ENTER) {
                 if (e.repeat) return; /* a held OK opens the virtue view; it does not rapid-count */
+                diagRaw();            /* ?diag=1 only: one press arrived from the remote */
                 /* 12 Dec 2026 (Claude, on the code): a Samsung remote does not always send keyup, and the
                    count was recorded on RELEASE - so on such a remote OK never counted at all, and every
                    press only armed the virtue timer. A fresh OK press while one is still "down" means the
@@ -692,9 +718,18 @@
         handlerUp = function (e) {
             if (e.keyCode !== APL.KEY.ENTER || !st) return;
             clearTimeout(st.holdT);
-            if (st.okDown) { st.okDown = false; if (st.kind === "count") pressBead(); }   /* a short press: count one */
+            if (st.okDown) { st.okDown = false; if (st.kind === "count") { diagCounted(); pressBead(); } }   /* a short press: count one */
         };
         document.addEventListener("keyup", handlerUp, true);
+        if (DIAG) {
+            diag.el = document.createElement("div");
+            diag.el.className = "tb-diag";
+            diag.el.style.cssText = "position:fixed;left:24px;bottom:24px;z-index:9999;padding:10px 14px;" +
+                "border-radius:10px;background:#0A0F1A;color:#F5C842;font:600 22px/1.35 monospace;" +
+                "direction:ltr;text-align:left;pointer-events:none;max-width:900px";
+            box.appendChild(diag.el);
+            diagDraw();
+        }
         box.addEventListener("click", function (ev) { var t = ev.target, host = t.closest ? (t.closest(".tb-row") || t.closest(".tb-btn")) : t, i = st.items.indexOf(host); if (i >= 0) { setFocus(i); onKey({ keyCode: APL.KEY.ENTER, preventDefault: function () {}, stopPropagation: function () {} }); } });
         /* it opens DIRECTLY on the counter, no style or options page first: the stored
            dhikr resumes when it is still in today's list; a finished adhkar item (or a dhikr from the
