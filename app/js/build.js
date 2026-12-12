@@ -85,6 +85,7 @@ window.APL_BUILD = {
     "js/quran-audio.js",
     "js/abrar-chrome.js",
     "js/session-resume.js",
+    "js/abrar-drawer.js",
     "js/abrar-home.js",
     "js/abrar-settings.js",
     "js/abrar-khatma.js",

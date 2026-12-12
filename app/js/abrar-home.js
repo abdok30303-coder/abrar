@@ -27,8 +27,8 @@
      8. the cards that repeated the nav bar (Mushaf / Adhkar / Radio) are gone;
         the card is an action («متابعة من حيث توقفت»), not a shortcut.
 
-   The old launcher grid is still there underneath: the menu button closes this
-   screen and shows it, so nothing that used to be reachable is lost.
+   v0.2.46: there is no launcher grid underneath any more. The menu button opens
+   Abrar's own side drawer (js/abrar-drawer.js).
    No sensor is read anywhere.
    ============================================================ */
 (function (global) {
@@ -250,6 +250,12 @@
         return out;
     }
 
+    /* v0.2.46: the drawer is a screen of its own (js/abrar-drawer.js); the Home Screen only opens it */
+    function openMenu(from) {
+        try { if (APL.abrarDrawer) { APL.abrarDrawer.open(from); return; } } catch (e) {}
+        if (APL.toast) APL.toast(L("القائمة مش متاحة", "The menu is not available"), true);
+    }
+
     /* ---------- top bar ---------- */
     function buildTop() {
         var bar = el("div", "ah-top");
@@ -257,8 +263,10 @@
         var menu = el("div", "ah-ico", SVG.menu + '<span class="ah-ico__t">' + L("خيارات", "Options") + "</span>");
         menu.setAttribute("role", "button");
         menu.setAttribute("aria-label", L("القائمة", "Menu"));
-        menu.addEventListener("click", function () { close(); });
-        reg(menu, function () { close(); });
+        /* v0.2.46 (owner 12 Dec 2026): this used to close the Home Screen and show the launcher's desktop
+           behind it. That desktop is gone, so the button opens Abrar's own side drawer. */
+        menu.addEventListener("click", function () { openMenu(menu); });
+        reg(menu, function () { openMenu(menu); });
         left.appendChild(menu);
 
         var center = el("div", "ah-top__center");

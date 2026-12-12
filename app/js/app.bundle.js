@@ -35965,6 +35965,123 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/session-resume.js"]=1;
+/* === js/abrar-drawer.js === */
+/* ============================================================
+   abrar-drawer.js — the Home Screen's side drawer (v0.2.46, owner 12 Dec 2026).
+
+   The «خيارات» button used to close Abrar's Home Screen and show the launcher's desktop behind it.
+   That desktop is gone, so the button is a door now: it slides a drawer in from the side with the
+   app's own entries, the first of them «الحكمة» - the wisdom screen the owner asked to be reachable
+   from the Home Screen's drawer.
+
+   Keys, the same as the mushaf's drawer: Back or LEFT closes it and puts the focus back where it was,
+   UP/DOWN move between the rows, OK runs the row.
+   ============================================================ */
+(function (global) {
+    "use strict";
+
+    var APL = global.APL;
+    if (!APL || !APL.Nav) return;
+
+    var root = null, panel = null, nav = null, rows = [], openFlag = false, returnTo = null, items = null;
+
+    function el(tag, cls, html) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (html !== undefined) e.innerHTML = html;
+        return e;
+    }
+    function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
+
+    /* the entries. One list, in one place, so adding a row later is one line and no new screen. */
+    function list() {
+        if (items) return items;
+        items = [];
+        if (APL.prayerPage && APL.prayerPage.openHekam) {
+            items.push({
+                key: "hekam",
+                label: L("الحكمة", "Wisdom"),
+                icon: "adhkar",
+                run: function () {
+                    close();
+                    try { APL.prayerPage.open(); APL.prayerPage.openHekam(); } catch (e) {}
+                }
+            });
+        }
+        return items;
+    }
+
+    function build() {
+        root = el("div", "ah-drawer");
+        root.setAttribute("role", "dialog");
+        root.setAttribute("aria-label", L("القائمة", "Menu"));
+        panel = el("div", "ah-drawer__panel");
+        panel.appendChild(el("div", "ah-drawer__head", "<span>" + L("القائمة", "Menu") + "</span>"));
+        var box = el("div", "ah-drawer__rows");
+        panel.appendChild(box);
+        root.appendChild(panel);
+        document.body.appendChild(root);
+        nav = new APL.Nav({
+            onSelect: function (i) { var r = rows[i]; if (r && r._run) r._run(); },
+            onBack: function () { close(); return true; }
+        });
+        /* built once, filled on every open: the rows depend on which screens this build has */
+        root._box = box;
+    }
+
+    function fill() {
+        var box = root._box;
+        box.textContent = "";
+        rows = [];
+        list().forEach(function (it) {
+            var row = el("div", "ah-drawer__row");
+            row.setAttribute("role", "button");
+            row.setAttribute("tabindex", "0");
+            row.appendChild(el("span", "ah-drawer__label", it.label));
+            var ico = el("span", "ah-drawer__ico");
+            /* the same icon set the Home Screen's own bar uses, so the drawer cannot drift to a second one */
+            try {
+                var set = APL.navIcons || {};
+                ico.innerHTML = set[it.icon] || (APL.icon ? APL.icon(it.icon, 34, 1.9) : "");
+            } catch (e) {}
+            row.appendChild(ico);
+            row._run = it.run;
+            box.appendChild(row);
+            rows.push(row);
+        });
+        nav.setTiles(rows);
+    }
+
+    function open(from) {
+        if (!root) build();
+        returnTo = from || document.activeElement;
+        fill();
+        openFlag = true;
+        root.classList.add("is-open");
+        document.body.classList.add("has-ah-drawer");
+        APL.pushNav(nav);
+        if (rows.length) nav.focus(0);
+    }
+
+    function close() {
+        if (!openFlag) return;
+        openFlag = false;
+        root.classList.remove("is-open");
+        document.body.classList.remove("has-ah-drawer");
+        APL.popNav(nav);
+        try { if (returnTo && returnTo.focus) returnTo.focus(); } catch (e) {}
+    }
+
+    APL.abrarDrawer = {
+        open: open,
+        close: close,
+        isOpen: function () { return openFlag; },
+        /* a screen that opens over the Home Screen takes the drawer with it */
+        dismiss: function () { close(); }
+    };
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-drawer.js"]=1;
 /* === js/abrar-home.js === */
 /* ============================================================
    abrar-home.js — the Home screen of design system v1.2.
@@ -35995,8 +36112,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
      8. the cards that repeated the nav bar (Mushaf / Adhkar / Radio) are gone;
         the card is an action («متابعة من حيث توقفت»), not a shortcut.
 
-   The old launcher grid is still there underneath: the menu button closes this
-   screen and shows it, so nothing that used to be reachable is lost.
+   v0.2.46: there is no launcher grid underneath any more. The menu button opens
+   Abrar's own side drawer (js/abrar-drawer.js).
    No sensor is read anywhere.
    ============================================================ */
 (function (global) {
@@ -36218,6 +36335,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return out;
     }
 
+    /* v0.2.46: the drawer is a screen of its own (js/abrar-drawer.js); the Home Screen only opens it */
+    function openMenu(from) {
+        try { if (APL.abrarDrawer) { APL.abrarDrawer.open(from); return; } } catch (e) {}
+        if (APL.toast) APL.toast(L("القائمة مش متاحة", "The menu is not available"), true);
+    }
+
     /* ---------- top bar ---------- */
     function buildTop() {
         var bar = el("div", "ah-top");
@@ -36225,8 +36348,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var menu = el("div", "ah-ico", SVG.menu + '<span class="ah-ico__t">' + L("خيارات", "Options") + "</span>");
         menu.setAttribute("role", "button");
         menu.setAttribute("aria-label", L("القائمة", "Menu"));
-        menu.addEventListener("click", function () { close(); });
-        reg(menu, function () { close(); });
+        /* v0.2.46 (owner 12 Dec 2026): this used to close the Home Screen and show the launcher's desktop
+           behind it. That desktop is gone, so the button opens Abrar's own side drawer. */
+        menu.addEventListener("click", function () { openMenu(menu); });
+        reg(menu, function () { openMenu(menu); });
         left.appendChild(menu);
 
         var center = el("div", "ah-top__center");
