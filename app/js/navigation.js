@@ -690,11 +690,15 @@
             e.preventDefault();
             try {
                 if (e.keyCode === KEY.RED) {
-                    /* the same thing the Back key does: the screen on top handles RETURN as "one step back" */
+                    /* Back's own call. The panel reads the press first: two reds open it, and on the Home
+                       Screen red is only counted - it does not close the app the way Back does. */
                     var tRed = top();
                     markBack();
-                    if (tRed && tRed.handleKey) tRed.handleKey({ keyCode: KEY.RETURN, timeStamp: e.timeStamp || 0,
-                        preventDefault: function () {}, stopPropagation: function () {}, stopImmediatePropagation: function () {} });
+                    var redAct = function () {
+                        if (tRed && tRed.handleKey) tRed.handleKey({ keyCode: KEY.RETURN, timeStamp: e.timeStamp || 0,
+                            preventDefault: function () {}, stopPropagation: function () {}, stopImmediatePropagation: function () {} });
+                    };
+                    if (!(global.APL.diagScreen && global.APL.diagScreen.redPress())) redAct();
                 } else if (e.keyCode === KEY.GREEN) {
                     if (global.APL && global.APL.abrarHome && global.APL.abrarHome.open) global.APL.abrarHome.open();
                 } else if (e.keyCode === KEY.YELLOW) {

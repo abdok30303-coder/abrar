@@ -730,18 +730,9 @@
         APL.popNav(nav);
     }
 
-    /* v1.46 (main 12 Dec 2026): the diagnostic screen could only be opened with ?debug=1, #diag or a
-       localStorage key - none of which a TV remote can do. The 0 key toggles it from the Home Screen; the
-       old ways keep working, this is an addition. Nothing else uses the number keys since the shortcuts
-       were removed, and the handler only answers while the Home Screen is the screen in front. */
-    if (APL.addHotkey) {
-        APL.addHotkey(function (code) {
-            if (code !== 48 && code !== 96) return false;     /* 0 and numpad 0 */
-            if (!openFlag || !APL.diagScreen) return false;
-            try { APL.diagScreen.toggle(); } catch (e) { return false; }
-            return true;
-        });
-    }
+    /* main 12 Dec 2026, 19:45: the panel had a key of its own - 0 - and the owner's remote has no such
+       key, so it could never open on his set. The opener now lives in abrar-diag-screen.js, next to the red
+       key it reads: two red presses. ?debug=1, #diag and APL.diagScreen.show() still open it. */
 
     APL.navIcons = SVG;          /* v8.9.122: every screen's bar reads the icons from here */
     APL.abrarHome = {

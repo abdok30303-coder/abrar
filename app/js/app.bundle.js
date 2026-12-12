@@ -18994,11 +18994,15 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             e.preventDefault();
             try {
                 if (e.keyCode === KEY.RED) {
-                    /* the same thing the Back key does: the screen on top handles RETURN as "one step back" */
+                    /* Back's own call. The panel reads the press first: two reds open it, and on the Home
+                       Screen red is only counted - it does not close the app the way Back does. */
                     var tRed = top();
                     markBack();
-                    if (tRed && tRed.handleKey) tRed.handleKey({ keyCode: KEY.RETURN, timeStamp: e.timeStamp || 0,
-                        preventDefault: function () {}, stopPropagation: function () {}, stopImmediatePropagation: function () {} });
+                    var redAct = function () {
+                        if (tRed && tRed.handleKey) tRed.handleKey({ keyCode: KEY.RETURN, timeStamp: e.timeStamp || 0,
+                            preventDefault: function () {}, stopPropagation: function () {}, stopImmediatePropagation: function () {} });
+                    };
+                    if (!(global.APL.diagScreen && global.APL.diagScreen.redPress())) redAct();
                 } else if (e.keyCode === KEY.GREEN) {
                     if (global.APL && global.APL.abrarHome && global.APL.abrarHome.open) global.APL.abrarHome.open();
                 } else if (e.keyCode === KEY.YELLOW) {
@@ -37308,18 +37312,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         APL.popNav(nav);
     }
 
-    /* v1.46 (main 12 Dec 2026): the diagnostic screen could only be opened with ?debug=1, #diag or a
-       localStorage key - none of which a TV remote can do. The 0 key toggles it from the Home Screen; the
-       old ways keep working, this is an addition. Nothing else uses the number keys since the shortcuts
-       were removed, and the handler only answers while the Home Screen is the screen in front. */
-    if (APL.addHotkey) {
-        APL.addHotkey(function (code) {
-            if (code !== 48 && code !== 96) return false;     /* 0 and numpad 0 */
-            if (!openFlag || !APL.diagScreen) return false;
-            try { APL.diagScreen.toggle(); } catch (e) { return false; }
-            return true;
-        });
-    }
+    /* main 12 Dec 2026, 19:45: the panel had a key of its own - 0 - and the owner's remote has no such
+       key, so it could never open on his set. The opener now lives in abrar-diag-screen.js, next to the red
+       key it reads: two red presses. ?debug=1, #diag and APL.diagScreen.show() still open it. */
 
     APL.navIcons = SVG;          /* v8.9.122: every screen's bar reads the icons from here */
     APL.abrarHome = {
@@ -39118,7 +39113,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         h.textContent = "Abrar — viewport measured on this screen";
         h.style.cssText = "font-size:40px;font-weight:700;color:#FFFFFF;margin-bottom:6px";
         var sub = d.createElement("div");
-        sub.textContent = "0 starts measurement. Back returns to the app; 0 shows results. *First frame callback with visible content; TV paint may follow.";
+        sub.textContent = "Red twice starts measuring. Back returns to the app; red twice again shows the results. *First frame callback with visible content; TV paint may follow.";
         sub.style.cssText = "font-size:30px;color:#9AA3B2;margin-bottom:20px";
         box.appendChild(h);
         box.appendChild(sub);
@@ -39133,7 +39128,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var keyBound = false;
     function onKey(e) {
         var k = e && (e.keyCode || e.which);
-        if (k === 10009 || k === 27 || k === 48 || k === 96) { hide(); e.preventDefault(); e.stopPropagation(); }
+        if (k === 10009 || k === 27 || k === 403 || k === 48 || k === 96) { hide(); e.preventDefault(); e.stopPropagation(); }
         else if (k === 38 || k === 40) { box.scrollTop += k === 38 ? -180 : 180; e.preventDefault(); e.stopPropagation(); }
     }
 
@@ -39600,6 +39595,25 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         for (i = 0; i < rows.length; i++) if (rows[i][0] !== "VERDICT") body.appendChild(row(rows[i][0], rows[i][1], rows[i][2]));
     }
 
+    /* ---------- the opener: two red presses ----------
+       main, 12 Dec 19:45: the owner's remote has no 0 key, and the panel opened with 0, so it could never
+       open on his set. Red is on every Samsung remote: the first press is only counted, and a second one
+       within RED_WINDOW opens the panel. On the Home Screen that first press does nothing at all - there is
+       no step to go back to, and red must not close the app (main, 12 Dec 19:53: no timer, no delay, exit
+       stays on the Back key). On any other screen red is one step back exactly as before, and the panel is
+       opened from the Home Screen. */
+    var RED_WINDOW = 2000, lastRed = 0;
+
+    function redPress() {
+        var now = nowMs(), double = lastRed && (now - lastRed) < RED_WINDOW;
+        lastRed = now;
+        if (double) {
+            if (box && box.style.display === "block") hide(); else show();
+            return true;
+        }
+        return String(visibleView()).toLowerCase() === "home";
+    }
+
     function show() {
         if (!armed) { armed = true; global.addEventListener("keydown", noteInput, true); }
         if (!box) build();
@@ -39613,6 +39627,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function hide() {
+        lastRed = 0;              /* the press that closed it must not count as half of the next double */
         if (watch) { global.clearInterval(watch); watch = null; }
         stopPerf();
         if (box) box.style.display = "none";
@@ -39630,6 +39645,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     APL.diagScreen = { show: show, hide: hide, read: read, wrapKey: recordKey, noteOpen: observeOpen,
+        redPress: redPress,
         samples: function () { return { opens: openTotals, handlers: handlerTotals }; },
         /* HARNESS ONLY: a headless browser stops handing out animation frames once the page settles
            (measured: one frame in three seconds against 187 timer ticks), so the picture of this panel
