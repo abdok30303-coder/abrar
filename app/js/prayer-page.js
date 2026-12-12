@@ -419,7 +419,7 @@
         paintRail();
         global.setTimeout(paintRail, 120);
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
-        hintEl.textContent = ar ? "موافق: فتح القسم · رجوع" : TX("OK: open the section · Back");
+        hintEl.textContent = ar ? "OK: فتح القسم · رجوع" : TX("OK: open the section · Back");
     }
     function openSibhaFor(tab) {
         var go = function () { if (APL.tasbih) APL.tasbih.open(null, { tab: tab }); };
@@ -552,7 +552,7 @@
         tsFit(box);
         tiles.push({ el: box, run: tsCount, hold: function () { openDhikrInfo("tasbih", adhkarTab, tsIdx); } });
         box.addEventListener("click", tsCount);
-        hintEl.textContent = ar ? "موافق: عدّ · موافق مطوّلاً: فائدة الذكر · ◄ ► التالي والسابق · رجوع" : TX("OK: count · Hold OK: virtue · ◄ ► next / previous · Back");
+        hintEl.textContent = ar ? "OK: عدّ · OK مطوّلاً: فائدة الذكر · ◄ ► التالي والسابق · رجوع" : TX("OK: count · Hold OK: virtue · ◄ ► next / previous · Back");
     }
 
 
@@ -617,7 +617,7 @@ function __quranSpans(t) {
         bodyEl.appendChild(box);
         tiles.push({ el: box, run: function () { dhikrInfoBack(); } });
         box.addEventListener("click", dhikrInfoBack);
-        hintEl.textContent = ar ? "رجوع أو موافق للعودة" : TX("Back or OK to return");
+        hintEl.textContent = ar ? "رجوع أو OK للعودة" : TX("Back or OK to return");
     }
     function dhikrInfoBack() {
         mode = infoFrom === "tasbih" ? "tasbih" : "adhkar-home";   /* v8.9.98: Back from a dhikr info returns to the category grid, never the removed reader */
@@ -745,7 +745,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
 
         bodyEl.appendChild(list);
-        hintEl.textContent = APL.t("OK: count dhikr") + " · " + (APL.lang === "ar" ? "موافق مطوّلاً: فائدة الذكر" : TX("Hold OK: virtue")) + " · " + (APL.lang === "ar" ? "◄ ► تبديل القائمة" : TX("◄ / ► switch list")) + " · " + APL.t("Back to return");
+        hintEl.textContent = APL.t("OK: count dhikr") + " · " + (APL.lang === "ar" ? "OK مطوّلاً: فائدة الذكر" : TX("Hold OK: virtue")) + " · " + (APL.lang === "ar" ? "◄ ► تبديل القائمة" : TX("◄ / ► switch list")) + " · " + APL.t("Back to return");
     }
 
     /* v8.7.90: the whole adhkar library, by category */
@@ -770,7 +770,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             list.appendChild(row);
         });
         bodyEl.appendChild(list);
-        hintEl.textContent = ar ? "موافق: فتح الفئة · رجوع" : TX("OK: open category · Back");
+        hintEl.textContent = ar ? "OK: فتح الفئة · رجوع" : TX("OK: open category · Back");
     }
 
     /* ---------- Hekam & Mawaez - Kalem Tayeb (v8.5.0) ---------- */
@@ -901,7 +901,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var ar = APL.lang === "ar";
         titleEl.textContent = ar ? "رياض الصالحين" : TX("Riyad as-Salihin");
         subEl.textContent = "";
-        hintEl.textContent = ar ? "موافق: فتح الباب · رجوع" : TX("OK: open a door · Back");
+        hintEl.textContent = ar ? "OK: فتح الباب · رجوع" : TX("OK: open a door · Back");
         hintEl.style.cssText = "font-size:26px;opacity:.95;color:#f0dcae;letter-spacing:.2px";
         if (!APL.riyad) {
             bodyEl.appendChild(el("div", "aplx-row", '<div class="aplx-row__main"><span class="aplx-row__label">' + L("جارٍ التحميل…", "Loading…") + '</span></div>'));
@@ -950,7 +950,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var ar = APL.lang === "ar";
         titleEl.textContent = ar ? "حكم ومواعظ" : TX("Wisdom & Sermons");
         subEl.textContent = "";
-        hintEl.textContent = ar ? "موافق: فتح القسم أو حكمة عشوائية · رجوع" : TX("OK: open a section or a random wisdom · Back");
+        hintEl.textContent = ar ? "OK: فتح القسم أو حكمة عشوائية · رجوع" : TX("OK: open a section or a random wisdom · Back");
         hintEl.style.cssText = "font-size:26px;opacity:.95;color:#f0dcae;letter-spacing:.2px";
         if (!APL.hikam) {
             bodyEl.appendChild(el("div", "aplx-row", '<div class="aplx-row__main"><span class="aplx-row__label">' + L("جارٍ التحميل…", "Loading…") + '</span></div>'));
@@ -1794,7 +1794,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var rs = radioState(), alertsOn = p().alertsOn(), pauseOn = sys.pref("radioDuringAlert") !== false;
         icons.appendChild(actBtn("radio", APL.t("Radio") + (rs.playing ? " · LIVE" : (rs.starting ? " …" : "")), rs.playing || rs.starting, function () { openStations(); }, function () { toggleRadio(); }, function () {
             /* v8.7.70: OK opens the radio options; hold OK plays the radio (the last chosen station); hold OK again stops it */
-            var h = APL.lang === "ar" ? "موافق: خيارات الإذاعة · موافق مطوّلاً: تشغيل الإذاعة · مطوّلاً مرة أخرى: إيقافها" : TX("OK: radio options \u00B7 Hold OK: play the radio \u00B7 Hold OK again: stop it");
+            var h = APL.lang === "ar" ? "OK: خيارات الإذاعة · OK مطوّلاً: تشغيل الإذاعة · مطوّلاً مرة أخرى: إيقافها" : TX("OK: radio options \u00B7 Hold OK: play the radio \u00B7 Hold OK again: stop it");
             return rs.failed ? (rs.note + " · " + h) : h;   /* v8.9.x: a stream that cannot play says why, on the hint line */
         }));
         /* v1.2.116: Surat Al-Kahf and the Eid takbeer, played from the APL-Audio folder on the TV (not inside the package) */

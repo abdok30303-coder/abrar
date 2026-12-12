@@ -273,7 +273,7 @@
         box.classList.add("rd-list");
         st.h1.textContent = nameOf(doorOf(st.di)) || T("باب", "Door");
         st.hs.textContent = APL.countText ? APL.countText(items.length, "حديثًا", "hadiths") : (dg(items.length) + " " + T("حديثًا", "hadiths"));
-        st.foot.textContent = T("موافق: فتح الحديث · ▲▼ التنقل · رجوع للأبواب", "OK: open the hadith · Up Down: move · Back: the doors");
+        st.foot.textContent = T("OK: فتح الحديث · ▲▼ التنقل · رجوع للأبواب", "OK: open the hadith · Up Down: move · Back: the doors");
         st.col.className = "rd-col rd-col--wide";
         st.col.innerHTML = "";
         var rows = el("div", "rd-rows");
@@ -282,7 +282,7 @@
         items.forEach(function (it, j) {
             var r = el("div", "rd-row"), prev = j ? items[j - 1] : null, newBab = !prev || prev.bab !== it.bab;
             r.innerHTML = '<span class="rd-row__n">' + dg(it.id) + '</span><span class="rd-row__w"><span class="rd-row__b">' + esc(bodyOf(it)) + '</span>' +
-                '<span class="rd-row__s">' + esc(newBab ? (it.bab || "") : T("موافق للقراءة", "OK to read")) + '</span></span>';
+                '<span class="rd-row__s">' + esc(newBab ? (it.bab || "") : T("OK للقراءة", "OK to read")) + '</span></span>';
             rows.appendChild(r);
             st.focusEls.push(r);
         });

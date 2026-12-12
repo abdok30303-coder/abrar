@@ -281,7 +281,7 @@
         for (i = 0; i < idx.length; i++) { if (idx[i].count > 0) { if (r < idx[i].count) { sec = idx[i]; break; } r -= idx[i].count; } }
         st.rand = true; st.gi = 0; st.g = RAND_G; st.secs = [sec]; st.items = null;
         st.headT.textContent = T(RAND_G.ar, RAND_G.en); st.headS.textContent = "";
-        if (st.foot) st.foot.textContent = T("موافق / ▶ حكمة عشوائية أخرى · زر القناة أو ◀ تغيير الشكل · رجوع", "OK / Right: another random wisdom · CH or Left: change look · Back");
+        if (st.foot) st.foot.textContent = T("OK / ▶ حكمة عشوائية أخرى · زر القناة أو ◀ تغيير الشكل · رجوع", "OK / Right: another random wisdom · CH or Left: change look · Back");
         useSection(0, 0, function (ok) {
             if (st !== keep) return;
             if (!ok) { if ((tries || 0) < 3) openRandom((tries || 0) + 1); else st.text.textContent = T("تعذّر تحميل القسم", "Could not read this section"); return; }
@@ -292,7 +292,7 @@
 
     function openGroup(gi) {
         st.rand = false;
-        if (st.foot) st.foot.textContent = T("موافق / ▶ التالي · زر القناة أو ◀ تغيير الشكل · ▲▼ قسم · رجوع", "OK / Right: next · CH or Left: change look · Up Down: section · Back");
+        if (st.foot) st.foot.textContent = T("OK / ▶ التالي · زر القناة أو ◀ تغيير الشكل · ▲▼ قسم · رجوع", "OK / Right: next · CH or Left: change look · Up Down: section · Back");
         var g = GROUPS[(gi + GROUPS.length) % GROUPS.length], idx = secIndex, byId = {}, secs = [], i;
         for (i = 0; i < idx.length; i++) byId[idx[i].id] = idx[i];
         for (i = 0; i < g.secs.length; i++) if (byId[g.secs[i]] && byId[g.secs[i]].count) secs.push(byId[g.secs[i]]);
@@ -354,7 +354,7 @@
         stage.appendChild(niche); stage.appendChild(bk); stage.appendChild(col);
         box.insertBefore(pat, box.firstChild);
         var foot = el("div", "hk-foot");
-        foot.textContent = T("موافق / ▶ التالي · زر القناة أو ◀ تغيير الشكل · ▲▼ قسم · رجوع", "OK / Right: next · CH or Left: change look · Up Down: section · Back");
+        foot.textContent = T("OK / ▶ التالي · زر القناة أو ◀ تغيير الشكل · ▲▼ قسم · رجوع", "OK / Right: next · CH or Left: change look · Up Down: section · Back");
         box.appendChild(head); box.appendChild(stage); box.appendChild(foot); st.foot = foot;
         st.headT = h1; st.headS = sp; st.text = tx; st.src = src; st.bodyEl = bodyEl; st.medal = medal; st.ico = ico;
         document.body.appendChild(box); document.body.classList.add("hk-modal");

@@ -1,8 +1,8 @@
 {
- "version": "0.2.29",
+ "version": "0.2.30",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.29: the app really does come back to the screen the reader was on - the guard that decides whether a page is already open mistook the Home Screen for one, so every cold start gave up (and dropped the record) without restoring anything.",
+ "notes": "v0.2.30: the hint line names the remote's centre button OK everywhere - the adhkar screens said «موافق» while the rest of the app said OK.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

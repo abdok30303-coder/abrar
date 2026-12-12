@@ -19185,7 +19185,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         paintRail();
         global.setTimeout(paintRail, 120);
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
-        hintEl.textContent = ar ? "موافق: فتح القسم · رجوع" : TX("OK: open the section · Back");
+        hintEl.textContent = ar ? "OK: فتح القسم · رجوع" : TX("OK: open the section · Back");
     }
     function openSibhaFor(tab) {
         var go = function () { if (APL.tasbih) APL.tasbih.open(null, { tab: tab }); };
@@ -19318,7 +19318,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         tsFit(box);
         tiles.push({ el: box, run: tsCount, hold: function () { openDhikrInfo("tasbih", adhkarTab, tsIdx); } });
         box.addEventListener("click", tsCount);
-        hintEl.textContent = ar ? "موافق: عدّ · موافق مطوّلاً: فائدة الذكر · ◄ ► التالي والسابق · رجوع" : TX("OK: count · Hold OK: virtue · ◄ ► next / previous · Back");
+        hintEl.textContent = ar ? "OK: عدّ · OK مطوّلاً: فائدة الذكر · ◄ ► التالي والسابق · رجوع" : TX("OK: count · Hold OK: virtue · ◄ ► next / previous · Back");
     }
 
 
@@ -19383,7 +19383,7 @@ function __quranSpans(t) {
         bodyEl.appendChild(box);
         tiles.push({ el: box, run: function () { dhikrInfoBack(); } });
         box.addEventListener("click", dhikrInfoBack);
-        hintEl.textContent = ar ? "رجوع أو موافق للعودة" : TX("Back or OK to return");
+        hintEl.textContent = ar ? "رجوع أو OK للعودة" : TX("Back or OK to return");
     }
     function dhikrInfoBack() {
         mode = infoFrom === "tasbih" ? "tasbih" : "adhkar-home";   /* v8.9.98: Back from a dhikr info returns to the category grid, never the removed reader */
@@ -19511,7 +19511,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
 
         bodyEl.appendChild(list);
-        hintEl.textContent = APL.t("OK: count dhikr") + " · " + (APL.lang === "ar" ? "موافق مطوّلاً: فائدة الذكر" : TX("Hold OK: virtue")) + " · " + (APL.lang === "ar" ? "◄ ► تبديل القائمة" : TX("◄ / ► switch list")) + " · " + APL.t("Back to return");
+        hintEl.textContent = APL.t("OK: count dhikr") + " · " + (APL.lang === "ar" ? "OK مطوّلاً: فائدة الذكر" : TX("Hold OK: virtue")) + " · " + (APL.lang === "ar" ? "◄ ► تبديل القائمة" : TX("◄ / ► switch list")) + " · " + APL.t("Back to return");
     }
 
     /* v8.7.90: the whole adhkar library, by category */
@@ -19536,7 +19536,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             list.appendChild(row);
         });
         bodyEl.appendChild(list);
-        hintEl.textContent = ar ? "موافق: فتح الفئة · رجوع" : TX("OK: open category · Back");
+        hintEl.textContent = ar ? "OK: فتح الفئة · رجوع" : TX("OK: open category · Back");
     }
 
     /* ---------- Hekam & Mawaez - Kalem Tayeb (v8.5.0) ---------- */
@@ -19667,7 +19667,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var ar = APL.lang === "ar";
         titleEl.textContent = ar ? "رياض الصالحين" : TX("Riyad as-Salihin");
         subEl.textContent = "";
-        hintEl.textContent = ar ? "موافق: فتح الباب · رجوع" : TX("OK: open a door · Back");
+        hintEl.textContent = ar ? "OK: فتح الباب · رجوع" : TX("OK: open a door · Back");
         hintEl.style.cssText = "font-size:26px;opacity:.95;color:#f0dcae;letter-spacing:.2px";
         if (!APL.riyad) {
             bodyEl.appendChild(el("div", "aplx-row", '<div class="aplx-row__main"><span class="aplx-row__label">' + L("جارٍ التحميل…", "Loading…") + '</span></div>'));
@@ -19716,7 +19716,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var ar = APL.lang === "ar";
         titleEl.textContent = ar ? "حكم ومواعظ" : TX("Wisdom & Sermons");
         subEl.textContent = "";
-        hintEl.textContent = ar ? "موافق: فتح القسم أو حكمة عشوائية · رجوع" : TX("OK: open a section or a random wisdom · Back");
+        hintEl.textContent = ar ? "OK: فتح القسم أو حكمة عشوائية · رجوع" : TX("OK: open a section or a random wisdom · Back");
         hintEl.style.cssText = "font-size:26px;opacity:.95;color:#f0dcae;letter-spacing:.2px";
         if (!APL.hikam) {
             bodyEl.appendChild(el("div", "aplx-row", '<div class="aplx-row__main"><span class="aplx-row__label">' + L("جارٍ التحميل…", "Loading…") + '</span></div>'));
@@ -20560,7 +20560,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var rs = radioState(), alertsOn = p().alertsOn(), pauseOn = sys.pref("radioDuringAlert") !== false;
         icons.appendChild(actBtn("radio", APL.t("Radio") + (rs.playing ? " · LIVE" : (rs.starting ? " …" : "")), rs.playing || rs.starting, function () { openStations(); }, function () { toggleRadio(); }, function () {
             /* v8.7.70: OK opens the radio options; hold OK plays the radio (the last chosen station); hold OK again stops it */
-            var h = APL.lang === "ar" ? "موافق: خيارات الإذاعة · موافق مطوّلاً: تشغيل الإذاعة · مطوّلاً مرة أخرى: إيقافها" : TX("OK: radio options \u00B7 Hold OK: play the radio \u00B7 Hold OK again: stop it");
+            var h = APL.lang === "ar" ? "OK: خيارات الإذاعة · OK مطوّلاً: تشغيل الإذاعة · مطوّلاً مرة أخرى: إيقافها" : TX("OK: radio options \u00B7 Hold OK: play the radio \u00B7 Hold OK again: stop it");
             return rs.failed ? (rs.note + " · " + h) : h;   /* v8.9.x: a stream that cannot play says why, on the hint line */
         }));
         /* v1.2.116: Surat Al-Kahf and the Eid takbeer, played from the APL-Audio folder on the TV (not inside the package) */
@@ -28199,6 +28199,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.30:  تلميح الريموت بقى بيسمّي زرار المنتصف OK في كل الشاشات — الأذكار كانت بتقول «موافق» والباقي بيقول OK، فبقى للزرار اسم واحد.",
                 "✔ 0.2.29:  التطبيق بقى فعلًا بيرجع للشاشة اللي كنت فيها بعد ما التلفزيون يقفل الويب فيو. الحارس اللي بيقول «فيه صفحة مفتوحة؟» كان بيحسب الشاشة الرئيسية نفسها صفحة مفتوحة، فكل تشغيل كان بيستسلم ويمسح التسجيلة من غير ما يفتح حاجة.",
                 "✔ 0.2.28:  أيقونة المعلومات في الحسابات بقت معلّمة كزخرفة لقارئ الشاشة، وفيه اختبار بيمشي على تسع شاشات ويفشل لو أي صورة على الشاشة ملهاش alt.",
                 "✔ 0.2.17:  مؤشر واحد بس على الشاشة (كان ممكن يكون تلاتة في نفس الوقت)، والأزرار الملوّنة الأربعة بقت شغالة في كل الشاشات: أحمر رجوع خطوة، أخضر الرئيسية، أصفر السبحة، أزرق شاشة بتشرح أزرار الريموت.",
@@ -28214,6 +28215,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.30:  The hint line names the remote's centre button OK on every screen - the adhkar screens said «موافق» while the rest of the app said OK, so one button had two names.",
                 "✔ 0.2.29:  The app really does come back to the screen the reader was on when the TV tears the webview down. The guard that asks \"is a page already open?\" counted the Home Screen itself as one, so every cold start gave up and dropped the record without restoring anything.",
                 "✔ 0.2.28:  The info mark beside the calculators' note is marked as decoration for screen readers, and a new test walks nine screens and fails if any image on screen has no alt.",
                 "✔ 0.2.17:  One cursor on the screen, never three - and the four colour keys now work everywhere: red one step back, green the Home Screen, yellow the tasbih, blue a short screen that explains the remote.",
@@ -30853,7 +30855,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var progress = el("div", "mq__progress"), fill = el("i", ""); fill.style.width = (page/604*100).toFixed(2) + "%"; progress.appendChild(fill); main.appendChild(progress);
         var stat = el("div", "mq__reading-stat");
         /* v8.9.122: the page line moved into the surah header. In the footer it was the smallest text in the app (14px). */
-        stat.appendChild(el("span", "mq__stat-hint", Q("موافق: تفسير السعدي · اليمين واليسار يقلّبان الصفحات · رجوع", "OK: tafsir · the left and right buttons turn the pages · Back")));
+        stat.appendChild(el("span", "mq__stat-hint", Q("OK: تفسير السعدي · اليمين واليسار يقلّبان الصفحات · رجوع", "OK: tafsir · the left and right buttons turn the pages · Back")));
         main.appendChild(stat);
         applyLook();      /* needs the text and the final size of the area: auto-fit happens here */
         var token = generation, currentBody = readBody;

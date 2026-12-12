@@ -417,7 +417,7 @@
                 setTimeout(function () { inn.style.transition = "transform " + Math.max(6, Math.round(over / 40)) + "s linear"; inn.style.transform = "translateY(" + (-over) + "px)"; }, 1600);
             }
         }
-        foot0(T("موافق: تسبيحة · مطوّل موافق: الفضل · فوق وتحت: الذكر · الأصفر: تصفير · رجوع", "OK: count · hold OK: virtue · Up Down: dhikr · Yellow: reset · Back"));
+        foot0(T("OK: تسبيحة · مطوّل OK: الفضل · فوق وتحت: الذكر · الأصفر: تصفير · رجوع", "OK: count · hold OK: virtue · Up Down: dhikr · Yellow: reset · Back"));
     }
     /* long-press (OK held) opens the dhikr's virtue. Virtues come only from the
        app's own vetted adhkar-info table (a named hadith or none) or the engine's dhikr fields. */
