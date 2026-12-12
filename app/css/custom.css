@@ -6538,13 +6538,23 @@ body.big-text .abc__d { font-size: calc(28px * 1.15); }
 body.font-150 .abc__d { font-size: calc(28px * 1.35); }
 
 /* 13 Dec 2026 (owner): the listening page is built with web sizes - 16px on a 1920 screen is unreadable from
-   three metres. Scaling the whole page was measured and reverted: it clips the pills and the ayah text. So only
-   the text that is read grows here, and the layout stays exactly as it is. 24px, not 28: the pills sit in one
-   horizontal row, and 28 crowds them. */
-.quran-audio-screen .qa-pill-txt { font-size: 24px; }
-.quran-audio-screen .qa-reciter-item { font-size: 24px; }
-.quran-audio-screen .qa-badge { font-size: 18px; line-height: 22px; }
-.quran-audio-screen .qa-vol-p { font-size: 18px; }
+   three metres. Scaling the whole page was measured and reverted: it clips the pills and the ayah text. So the text
+   that is read is lifted to the 28px floor here, and it follows the text-size setting. */
+.quran-audio-screen .qa-pill-txt { font-size: 28px; }
+.quran-audio-screen .qa-reciter-item { font-size: 28px; }
+.quran-audio-screen .qa-badge { font-size: 28px; line-height: 32px; }
+.quran-audio-screen .qa-vol-p { font-size: 28px; }
+.quran-audio-screen .qa-tafsir-main { font-size: 28px; }
+.quran-audio-screen .qa-btn--tah .qa-tah-t { font-size: 28px; }
+.quran-audio-screen .qa-vol-s { font-size: 28px; }
+/* the tafsir line under the title was clamped to 3 lines; at the floor that hides text, so it flows */
+.quran-audio-screen .qa-tafsir-main { -webkit-line-clamp: unset; display: block; overflow: visible; }
+body.big-text .quran-audio-screen .qa-pill-txt, body.big-text .quran-audio-screen .qa-reciter-item,
+body.big-text .quran-audio-screen .qa-tafsir-main, body.big-text .quran-audio-screen .qa-btn--tah .qa-tah-t,
+body.big-text .quran-audio-screen .qa-vol-s { font-size: calc(28px * 1.15); }
+body.font-150 .quran-audio-screen .qa-pill-txt, body.font-150 .quran-audio-screen .qa-reciter-item,
+body.font-150 .quran-audio-screen .qa-tafsir-main, body.font-150 .quran-audio-screen .qa-btn--tah .qa-tah-t,
+body.font-150 .quran-audio-screen .qa-vol-s { font-size: calc(28px * 1.15); }
 
 /* Interface text size (Settings > Text size) in the hadith reader: the row number, the hadith body and the
    "OK للقراءة" line. The body keeps its three-line clamp - it is a preview and OK opens the full hadith - and the
