@@ -1,8 +1,8 @@
 {
- "version": "0.2.26",
+ "version": "0.2.27",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.26: the Arabic-digit pass stopped rewriting text that was already converted - it was re-writing every digit-bearing text node about 25 times a second for ever (measured on the radio's 128 station names), which is now zero.",
+ "notes": "v0.2.27: the prayer page's day line is the app's own date on every day (weekday and full date, never an ISO string) with 220x76 previous/next buttons and a 180x72 way back to today, and the radio's focus order runs play, volume, the letter grid, the stations, with the category rail last.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

@@ -113,6 +113,25 @@
         }
         return day + " " + (APL.lang === "fr" ? MON_FR[mon - 1] : MON_EN[mon - 1]) + " " + year;
     }
+    /* design round 28 (Muse 26): a day that is not today needs the same line every other screen prints -
+       «السبت • ١٢ ديسمبر ٢٠٢٦» - from one place, so the prayer page can never show «أمس» once and a raw
+       ISO date on the next press. */
+    var DAY_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+    var DAY_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    var DAY_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+    function dayLine(iso) {
+        var d = null;
+        try {
+            var q = String(iso || "").split("-");
+            if (q.length === 3) d = new Date(Number(q[0]), Number(q[1]) - 1, Number(q[2]));
+        } catch (e) { d = null; }
+        if (!d || isNaN(d.getTime())) return "";
+        var wd = d.getDay(), day = d.getDate(), mon = d.getMonth() + 1, year = d.getFullYear();
+        if (APL.lang === "ar") return DAY_AR[wd] + " \u2022 " + barNum(day + "\u00A0" + MON_AR[mon - 1] + "\u00A0" + year);
+        return (APL.lang === "fr" ? DAY_FR : DAY_EN)[wd] + " \u2022 " + day + " " +
+            (APL.lang === "fr" ? MON_FR : MON_EN)[mon - 1] + " " + year;
+    }
+
     function barHijri() {
         var s = "";
         try { if (APL.prayer && APL.prayer.hijri) s = APL.prayer.hijri() || ""; } catch (e) { s = ""; }
@@ -234,7 +253,7 @@
             global.setTimeout(preloadRiyad, 3000);
         }
     } catch (e) { global.setTimeout(preloadTasbih, 2500); global.setTimeout(preloadRiyad, 3000); }
-    APL.abrarChrome = { topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts };
+    APL.abrarChrome = { topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine };
 })(window);
 
 /* ============================================================

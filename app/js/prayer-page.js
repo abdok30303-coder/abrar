@@ -1958,7 +1958,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         card.appendChild(head);
         var d = pp2Day(), nx = d.nx, list = [];
         var dayIso = pp2DayIso();
-        if (ppDayOff) head.replaceChild(el("span", "pp2-times__city", pp2DayName(dayIso)), head.lastChild);
+        /* design round 28 (Muse 26): the date line is the source of truth and it changes with every press.
+           It used to appear only after stepping off today, and then as «أمس» on one press and a raw ISO
+           date on the next. It is the app's own line now, «السبت • ١٢ ديسمبر ٢٠٢٦», on every day. */
+        head.replaceChild(el("span", "pp2-times__day", pp2DayLine(dayIso)), head.lastChild);
         try { list = p().list(dayIso); } catch (e) { list = p().list(); }
         var nowMs0 = new Date().getTime();
         /* v1.41: «الآن» belongs to ONE row — the last prayer that has come in. Before this every prayer
@@ -2011,19 +2014,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            (pointing the wrong way) however it was typed. */
         var prev = el("div", "pp2-daybtn");
         var pa = el("span", "pp2-arrow", arRow ? "\u203a" : "\u2039"); pa.dir = "ltr";
-        prev.appendChild(pa); prev.appendChild(el("span", "", L("امبارح", "Yesterday")));
+        prev.appendChild(pa); prev.appendChild(el("span", "", L("اليوم السابق", "Previous day")));
         prev.addEventListener("click", function () { pp2SetDay(ppDayOff - 1); });
         tiles.push({ el: prev, run: function () { pp2SetDay(ppDayOff - 1); } });
         foot.appendChild(prev);
         var next = el("div", "pp2-daybtn");
-        next.appendChild(el("span", "", L("بكرة", "Tomorrow")));
+        next.appendChild(el("span", "", L("اليوم التالي", "Next day")));
         var na = el("span", "pp2-arrow", arRow ? "\u2039" : "\u203a"); na.dir = "ltr";
         next.appendChild(na);
         next.addEventListener("click", function () { pp2SetDay(ppDayOff + 1); });
         tiles.push({ el: next, run: function () { pp2SetDay(ppDayOff + 1); } });
         foot.appendChild(next);
         if (ppDayOff) {
-            var back = el("div", "pp2-daybtn pp2-daybtn--now", L("الآن", "Now"));
+            var back = el("div", "pp2-daybtn pp2-daybtn--back", L("العودة لليوم", "Back to today"));
             back.addEventListener("click", function () { pp2SetDay(0); });
             tiles.push({ el: back, run: function () { pp2SetDay(0); } });
             foot.appendChild(back);
@@ -2031,11 +2034,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         card.appendChild(foot);
         return card;
     }
-    function pp2DayName(iso) {
-        var tk = pp2Day().day;
-        if (iso === tk) return L("اليوم", "Today");
-        if (iso === pp2Shift(tk, 1)) return L("غدًا", "Tomorrow");
-        if (iso === pp2Shift(tk, -1)) return L("أمس", "Yesterday");
+    /* one formatter for the day, shared with the top bar (abrar-chrome's dayLine), so the prayer page cannot
+       print «أمس» here and an ISO date there. The fallback keeps the screen readable without the bar module. */
+    function pp2DayLine(iso) {
+        try {
+            if (APL.abrarChrome && APL.abrarChrome.dayLine) { var s1 = APL.abrarChrome.dayLine(iso); if (s1) return s1; }
+        } catch (e) {}
         return String(iso || "");
     }
 

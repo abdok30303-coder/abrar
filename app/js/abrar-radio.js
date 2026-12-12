@@ -38,6 +38,8 @@
     }
     function S() { return APL.radioStations; }
     function R() { return APL.radio; }
+    /* round 28: where the category rail sits in the focus order, and the tile UP returns to from it */
+    var railFrom = -1, railTo = -1, railReturn = 0;
     function reg(node, run, extra) {
         var t = { el: node, run: run }, k;
         if (extra) for (k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) t[k] = extra[k];
@@ -375,8 +377,19 @@
         right.appendChild(cardPlayer());
         right.appendChild(cardVolume());
         var left = el("div", "ard__left");
+        /* design round 28 (Muse 26): the focus order follows the reading order - play, volume, the letter
+           grid, the stations - and the category rail is the LAST stop, not a step between volume and the
+           list. The rail is built first because it sits above the list on screen, so its tiles are cut out
+           and put back at the end. */
+        var railAt = tiles.length;
         left.appendChild(railCard());
+        var railTiles = tiles.splice(railAt);
+        var listAt = tiles.length;
         left.appendChild(listCard());
+        var listTiles = tiles.splice(listAt);
+        railFrom = tiles.length;
+        tiles = tiles.concat(listTiles, railTiles);
+        railTo = tiles.length - 1;
         wrap.appendChild(right);
         wrap.appendChild(left);
         inner.appendChild(wrap);
@@ -390,6 +403,15 @@
             onLongPress: function (i) { if (tiles[i] && tiles[i].hold) tiles[i].hold(); },
             onKey: function (code) {
                 var t = tiles[nav.index];
+                /* wherever the reader is before the rail is where UP from the rail goes back to */
+                if (railFrom > 0 && nav.index < railFrom) railReturn = nav.index;
+                /* design round 28 (Muse 26): the rail is the last stop in the order, so UP from it must not
+                   walk back through the whole list - it returns to the tile the reader came from. */
+                if (code === APL.KEY.UP && railFrom > 0 && nav.index >= railFrom && nav.index <= railTo) {
+                    nav.focus(Math.max(0, Math.min(railReturn, railFrom - 1)));
+                    if (APL.sound) APL.sound.tick();
+                    return true;
+                }
                 if (!t || !t.vol) return false;
                 if (code === APL.KEY.RIGHT) { setVol(vol() - 2); return true; }
                 if (code === APL.KEY.LEFT) { setVol(vol() + 2); return true; }

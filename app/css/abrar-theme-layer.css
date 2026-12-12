@@ -129,11 +129,14 @@
 .pp2-row { flex: 1 1 0; min-height: 74px; margin-bottom: 0; }
 .pp2-times .pp2-row + .pp2-row { margin-top: 8px; }
 .pp2-days { display: flex; gap: 12px; margin-top: 14px; }
-.pp2-daybtn { flex: 1 1 0; height: 64px; border-radius: 14px; box-sizing: border-box;
+/* design round 28 (Muse 26): the two day buttons are explicit targets, 220x76, and the way back to today
+   is a 180x72 pill that only appears when the day on screen is not today. */
+.pp2-daybtn { flex: 0 0 220px; width: 220px; height: 76px; border-radius: 16px; box-sizing: border-box;
               background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .14);
               font-size: 28px; font-weight: 600; color: #FFFFFF;
               display: flex; align-items: center; justify-content: center; }
-.pp2-daybtn--now { flex: 0 0 200px; border-color: rgba(255, 255, 255, .30); color: #FFFFFF; }
+.pp2-daybtn--back { flex: 0 0 180px; width: 180px; height: 72px; border-color: rgba(255, 255, 255, .30); color: #FFFFFF; }
+.pp2-times__day { font-size: 28px; font-weight: 600; color: #FFFFFF; white-space: nowrap; }
 
 /* review: the times are 36px, not 38 */
 .pp2-row__time { font-size: 48px; font-weight: 700; }   /* v1.43 (D17) */

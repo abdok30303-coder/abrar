@@ -3646,6 +3646,10 @@ window.APL_LANG_FR = {
     "of today's tasks": "des tâches du jour",
     "Tasks reset automatically after midnight": "Les tâches se réinitialisent automatiquement après minuit",
     "Yesterday": "Hier",
+    /* round 28: the prayer page's day buttons and the way back to today */
+    "Previous day": "Jour pr\u00e9c\u00e9dent",
+    "Next day": "Jour suivant",
+    "Back to today": "Revenir \u00e0 aujourd\u2019hui",
     "خيارات": "Options",
     "أذان ": "Adhan ",
     "غدًا": "Demain",

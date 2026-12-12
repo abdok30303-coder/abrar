@@ -6466,6 +6466,10 @@ window.APL_LANG_FR = {
     "of today's tasks": "des tâches du jour",
     "Tasks reset automatically after midnight": "Les tâches se réinitialisent automatiquement après minuit",
     "Yesterday": "Hier",
+    /* round 28: the prayer page's day buttons and the way back to today */
+    "Previous day": "Jour pr\u00e9c\u00e9dent",
+    "Next day": "Jour suivant",
+    "Back to today": "Revenir \u00e0 aujourd\u2019hui",
     "خيارات": "Options",
     "أذان ": "Adhan ",
     "غدًا": "Demain",
@@ -20720,7 +20724,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         card.appendChild(head);
         var d = pp2Day(), nx = d.nx, list = [];
         var dayIso = pp2DayIso();
-        if (ppDayOff) head.replaceChild(el("span", "pp2-times__city", pp2DayName(dayIso)), head.lastChild);
+        /* design round 28 (Muse 26): the date line is the source of truth and it changes with every press.
+           It used to appear only after stepping off today, and then as «أمس» on one press and a raw ISO
+           date on the next. It is the app's own line now, «السبت • ١٢ ديسمبر ٢٠٢٦», on every day. */
+        head.replaceChild(el("span", "pp2-times__day", pp2DayLine(dayIso)), head.lastChild);
         try { list = p().list(dayIso); } catch (e) { list = p().list(); }
         var nowMs0 = new Date().getTime();
         /* v1.41: «الآن» belongs to ONE row — the last prayer that has come in. Before this every prayer
@@ -20773,19 +20780,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            (pointing the wrong way) however it was typed. */
         var prev = el("div", "pp2-daybtn");
         var pa = el("span", "pp2-arrow", arRow ? "\u203a" : "\u2039"); pa.dir = "ltr";
-        prev.appendChild(pa); prev.appendChild(el("span", "", L("امبارح", "Yesterday")));
+        prev.appendChild(pa); prev.appendChild(el("span", "", L("اليوم السابق", "Previous day")));
         prev.addEventListener("click", function () { pp2SetDay(ppDayOff - 1); });
         tiles.push({ el: prev, run: function () { pp2SetDay(ppDayOff - 1); } });
         foot.appendChild(prev);
         var next = el("div", "pp2-daybtn");
-        next.appendChild(el("span", "", L("بكرة", "Tomorrow")));
+        next.appendChild(el("span", "", L("اليوم التالي", "Next day")));
         var na = el("span", "pp2-arrow", arRow ? "\u2039" : "\u203a"); na.dir = "ltr";
         next.appendChild(na);
         next.addEventListener("click", function () { pp2SetDay(ppDayOff + 1); });
         tiles.push({ el: next, run: function () { pp2SetDay(ppDayOff + 1); } });
         foot.appendChild(next);
         if (ppDayOff) {
-            var back = el("div", "pp2-daybtn pp2-daybtn--now", L("الآن", "Now"));
+            var back = el("div", "pp2-daybtn pp2-daybtn--back", L("العودة لليوم", "Back to today"));
             back.addEventListener("click", function () { pp2SetDay(0); });
             tiles.push({ el: back, run: function () { pp2SetDay(0); } });
             foot.appendChild(back);
@@ -20793,11 +20800,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         card.appendChild(foot);
         return card;
     }
-    function pp2DayName(iso) {
-        var tk = pp2Day().day;
-        if (iso === tk) return L("اليوم", "Today");
-        if (iso === pp2Shift(tk, 1)) return L("غدًا", "Tomorrow");
-        if (iso === pp2Shift(tk, -1)) return L("أمس", "Yesterday");
+    /* one formatter for the day, shared with the top bar (abrar-chrome's dayLine), so the prayer page cannot
+       print «أمس» here and an ISO date there. The fallback keeps the screen readable without the bar module. */
+    function pp2DayLine(iso) {
+        try {
+            if (APL.abrarChrome && APL.abrarChrome.dayLine) { var s1 = APL.abrarChrome.dayLine(iso); if (s1) return s1; }
+        } catch (e) {}
         return String(iso || "");
     }
 
@@ -28191,7 +28199,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
-                "✔ 0.2.26:  تحويل الأرقام للعربي بقى مش بيعيد كتابة نص متحوّل أصلاً — كان بيكتب ١٢٨ اسم محطة ~٢٥ مرة في الثانية على الفاضي، والرقم ده بقى صفر.",
+                "✔ 0.2.27:  سطر تاريخ الصلاة بقى بيتغيّر مع كل ضغطة بصيغة التطبيق «السبت • ١٢ ديسمبر ٢٠٢٦» (مفيش ISO ومفيش «أمس»)، مع زرّين ٢٢٠×٧٦ للتنقّل وزر ١٨٠×٧٢ للرجوع لليوم؛ وترتيب فوكس الراديو بقى تشغيل ← حجم الصوت ← شبكة الحروف ← المحطات ← التصنيفات آخرًا.",
                 "✔ 0.2.17:  مؤشر واحد بس على الشاشة (كان ممكن يكون تلاتة في نفس الوقت)، والأزرار الملوّنة الأربعة بقت شغالة في كل الشاشات: أحمر رجوع خطوة، أخضر الرئيسية، أصفر السبحة، أزرق شاشة بتشرح أزرار الريموت.",
                 "✔ 0.2.16:  شبكة الأذكار رجعت لعرض المحتوى ١٧٦٠ (أربع كروت ٤٢٢ و٢٤ بينهم)، وفيها مؤشر تمرير على الشمال بيقول إن فيه صفوف تحت.",
                 "✔ 0.2.15:  المصحف بيفتح في ٢٢٠ مللي بدل ٣٩٠ — ملف النص بيتقرأ في نفس وقت بناء شاشة القراءة، مش بعده.",
@@ -28205,7 +28213,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
-                "✔ 0.2.26:  The Arabic-digit pass stopped rewriting text that was already converted - it was re-writing every digit-bearing text node about 25 times a second for ever (measured on the radio's 128 station names), and that is zero now.",
+                "✔ 0.2.27:  The prayer page's day line changes with every press in the app's own format (weekday and full date, never an ISO string), with 220x76 previous/next buttons and a 180x72 way back to today; the radio focus order is play, volume, the letter grid, the stations, with the category rail last.",
                 "✔ 0.2.17:  One cursor on the screen, never three - and the four colour keys now work everywhere: red one step back, green the Home Screen, yellow the tasbih, blue a short screen that explains the remote.",
                 "✔ 0.2.16:  The adhkar grid is back to the 1760 content width (four 422 cards with 24 between them), and a rail on the left shows there are rows below the fold.",
                 "✔ 0.2.15:  The Mushaf opens in 220ms instead of 390 - the text file is read while the reader is being built, not after it.",
@@ -35335,6 +35343,25 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         return day + " " + (APL.lang === "fr" ? MON_FR[mon - 1] : MON_EN[mon - 1]) + " " + year;
     }
+    /* design round 28 (Muse 26): a day that is not today needs the same line every other screen prints -
+       «السبت • ١٢ ديسمبر ٢٠٢٦» - from one place, so the prayer page can never show «أمس» once and a raw
+       ISO date on the next press. */
+    var DAY_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+    var DAY_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    var DAY_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+    function dayLine(iso) {
+        var d = null;
+        try {
+            var q = String(iso || "").split("-");
+            if (q.length === 3) d = new Date(Number(q[0]), Number(q[1]) - 1, Number(q[2]));
+        } catch (e) { d = null; }
+        if (!d || isNaN(d.getTime())) return "";
+        var wd = d.getDay(), day = d.getDate(), mon = d.getMonth() + 1, year = d.getFullYear();
+        if (APL.lang === "ar") return DAY_AR[wd] + " \u2022 " + barNum(day + "\u00A0" + MON_AR[mon - 1] + "\u00A0" + year);
+        return (APL.lang === "fr" ? DAY_FR : DAY_EN)[wd] + " \u2022 " + day + " " +
+            (APL.lang === "fr" ? MON_FR : MON_EN)[mon - 1] + " " + year;
+    }
+
     function barHijri() {
         var s = "";
         try { if (APL.prayer && APL.prayer.hijri) s = APL.prayer.hijri() || ""; } catch (e) { s = ""; }
@@ -35456,7 +35483,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             global.setTimeout(preloadRiyad, 3000);
         }
     } catch (e) { global.setTimeout(preloadTasbih, 2500); global.setTimeout(preloadRiyad, 3000); }
-    APL.abrarChrome = { topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts };
+    APL.abrarChrome = { topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine };
 })(window);
 
 /* ============================================================
@@ -37452,6 +37479,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function S() { return APL.radioStations; }
     function R() { return APL.radio; }
+    /* round 28: where the category rail sits in the focus order, and the tile UP returns to from it */
+    var railFrom = -1, railTo = -1, railReturn = 0;
     function reg(node, run, extra) {
         var t = { el: node, run: run }, k;
         if (extra) for (k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) t[k] = extra[k];
@@ -37789,8 +37818,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         right.appendChild(cardPlayer());
         right.appendChild(cardVolume());
         var left = el("div", "ard__left");
+        /* design round 28 (Muse 26): the focus order follows the reading order - play, volume, the letter
+           grid, the stations - and the category rail is the LAST stop, not a step between volume and the
+           list. The rail is built first because it sits above the list on screen, so its tiles are cut out
+           and put back at the end. */
+        var railAt = tiles.length;
         left.appendChild(railCard());
+        var railTiles = tiles.splice(railAt);
+        var listAt = tiles.length;
         left.appendChild(listCard());
+        var listTiles = tiles.splice(listAt);
+        railFrom = tiles.length;
+        tiles = tiles.concat(listTiles, railTiles);
+        railTo = tiles.length - 1;
         wrap.appendChild(right);
         wrap.appendChild(left);
         inner.appendChild(wrap);
@@ -37804,6 +37844,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             onLongPress: function (i) { if (tiles[i] && tiles[i].hold) tiles[i].hold(); },
             onKey: function (code) {
                 var t = tiles[nav.index];
+                /* wherever the reader is before the rail is where UP from the rail goes back to */
+                if (railFrom > 0 && nav.index < railFrom) railReturn = nav.index;
+                /* design round 28 (Muse 26): the rail is the last stop in the order, so UP from it must not
+                   walk back through the whole list - it returns to the tile the reader came from. */
+                if (code === APL.KEY.UP && railFrom > 0 && nav.index >= railFrom && nav.index <= railTo) {
+                    nav.focus(Math.max(0, Math.min(railReturn, railFrom - 1)));
+                    if (APL.sound) APL.sound.tick();
+                    return true;
+                }
                 if (!t || !t.vol) return false;
                 if (code === APL.KEY.RIGHT) { setVol(vol() - 2); return true; }
                 if (code === APL.KEY.LEFT) { setVol(vol() + 2); return true; }
