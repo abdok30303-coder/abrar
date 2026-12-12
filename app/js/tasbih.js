@@ -820,4 +820,12 @@
     /* redPress: the tasbih reads red first, so two reds open the measuring box and one is still «back»
        (it closes this window after the double-press window, which is the only cost of the gesture) */
     APL.tasbih = { open: open, close: close, redPress: redPress };
+    /* 12 Dec 2026 (design agent's report: «قارئ السبحة بيفتح فوق شاشة الحديث»): the tasbih was the one full
+       screen missing from the one-screen register (js/navigation.js), so a screen opened on top of it - the
+       hadith, the mushaf, the calculators - never closed it, and it stayed painted over the new screen.
+       Registered here, every screen's open() closes it through APL.closeScreens. The tasbih itself does not
+       close the page it was opened from: it is a reader over that page, and Back returns to it. */
+    if (APL.registerScreen) {
+        APL.registerScreen("tasbih", { open: open, close: close, isOpen: function () { return !!box; } });
+    }
 })(window);

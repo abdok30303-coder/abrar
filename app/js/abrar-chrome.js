@@ -382,7 +382,25 @@
             global.setTimeout(preloadRiyad, 3000);
         }
     } catch (e) { global.setTimeout(preloadTasbih, 2500); global.setTimeout(preloadRiyad, 3000); }
-    APL.abrarChrome = { topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine };
+    /* 12 Dec 2026 (owner): a button in the shared top bar was reachable by a mouse and by nothing else -
+       the remote's arrows never landed on it, on any screen that carries this bar. The owner's rule: every
+       top-bar control that DOES something is a tile the remote can reach, and it comes LAST in the list, so
+       walking the screen does not start on the bar. A screen calls this with its own tile list and its root
+       just before setTiles. */
+    function withBarTiles(list, root) {
+        try {
+            if (!root) return list;
+            var btns = root.querySelectorAll(".ah-top .ah-ico[role=button]");
+            for (var i = 0; i < btns.length; i++) {
+                (function (b) {
+                    list.push({ el: b, run: function () { try { b.click(); } catch (e) {} } });
+                })(btns[i]);
+            }
+        } catch (e) {}
+        return list;
+    }
+    APL.abrarChrome = { topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine,
+                        withBarTiles: withBarTiles };
 })(window);
 
 /* ============================================================

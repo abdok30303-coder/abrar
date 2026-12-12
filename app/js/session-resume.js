@@ -34,7 +34,11 @@
         mushaf: function () { if (APL.quran && APL.quran.open) APL.quran.open(); },
         adhkar: function () { if (APL.prayerPage && APL.prayerPage.openAdhkar) APL.prayerPage.openAdhkar(); },
         hadith: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); },
-        tasbih: function () { if (APL.openTasbih) APL.openTasbih(); },
+        /* 13 Dec 2026 (owner, measured twice on a clean profile): the tasbih reader was recorded and
+           restored, so a cold start came up with the reader already open over the Home Screen, and it
+           stayed there when the viewer changed screens. A reader is not a place to come back to: it is
+           opened by a press and closed by Back. It is out of the list, and js/tasbih.js is in the
+           one-screen register now, so another screen closes it. */
         radio: function () { if (APL.abrarRadio && APL.abrarRadio.open) APL.abrarRadio.open(); },
         calc: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); },
         settings: function () { if (APL.abrarSettings && APL.abrarSettings.open) APL.abrarSettings.open(); }

@@ -34839,7 +34839,25 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             global.setTimeout(preloadRiyad, 3000);
         }
     } catch (e) { global.setTimeout(preloadTasbih, 2500); global.setTimeout(preloadRiyad, 3000); }
-    APL.abrarChrome = { topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine };
+    /* 12 Dec 2026 (owner): a button in the shared top bar was reachable by a mouse and by nothing else -
+       the remote's arrows never landed on it, on any screen that carries this bar. The owner's rule: every
+       top-bar control that DOES something is a tile the remote can reach, and it comes LAST in the list, so
+       walking the screen does not start on the bar. A screen calls this with its own tile list and its root
+       just before setTiles. */
+    function withBarTiles(list, root) {
+        try {
+            if (!root) return list;
+            var btns = root.querySelectorAll(".ah-top .ah-ico[role=button]");
+            for (var i = 0; i < btns.length; i++) {
+                (function (b) {
+                    list.push({ el: b, run: function () { try { b.click(); } catch (e) {} } });
+                })(btns[i]);
+            }
+        } catch (e) {}
+        return list;
+    }
+    APL.abrarChrome = { topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine,
+                        withBarTiles: withBarTiles };
 })(window);
 
 /* ============================================================
@@ -34988,7 +35006,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         mushaf: function () { if (APL.quran && APL.quran.open) APL.quran.open(); },
         adhkar: function () { if (APL.prayerPage && APL.prayerPage.openAdhkar) APL.prayerPage.openAdhkar(); },
         hadith: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); },
-        tasbih: function () { if (APL.openTasbih) APL.openTasbih(); },
+        /* 13 Dec 2026 (owner, measured twice on a clean profile): the tasbih reader was recorded and
+           restored, so a cold start came up with the reader already open over the Home Screen, and it
+           stayed there when the viewer changed screens. A reader is not a place to come back to: it is
+           opened by a press and closed by Back. It is out of the list, and js/tasbih.js is in the
+           one-screen register now, so another screen closes it. */
         radio: function () { if (APL.abrarRadio && APL.abrarRadio.open) APL.abrarRadio.open(); },
         calc: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); },
         settings: function () { if (APL.abrarSettings && APL.abrarSettings.open) APL.abrarSettings.open(); }
@@ -37028,6 +37050,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         inner.appendChild(wrap);
         inner.appendChild(blocks());
         buildNavBar();
+        if (APL.abrarChrome && APL.abrarChrome.withBarTiles) APL.abrarChrome.withBarTiles(tiles, inner);
         nav.setTiles(tiles.map(function (t) { return t.el; }), true);
         nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
     }
@@ -37237,6 +37260,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         CARDS.forEach(function (c) { grid.appendChild(cardEl(c)); });
         inner.appendChild(grid);
         buildNavBar();
+        if (APL.abrarChrome && APL.abrarChrome.withBarTiles) APL.abrarChrome.withBarTiles(tiles, inner);
         nav.setTiles(tiles.map(function (t) { return t.el; }), true);
         nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
     }
@@ -37824,6 +37848,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         buildNavBar();
         scrollToPlaying();
         if (!nav) return;
+        if (APL.abrarChrome && APL.abrarChrome.withBarTiles) APL.abrarChrome.withBarTiles(tiles, inner);
         nav.setTiles(tiles.map(function (t) { return t.el; }), true);
         nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
         rendered = true;

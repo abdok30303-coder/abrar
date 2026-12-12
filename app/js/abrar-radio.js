@@ -544,6 +544,7 @@
         buildNavBar();
         scrollToPlaying();
         if (!nav) return;
+        if (APL.abrarChrome && APL.abrarChrome.withBarTiles) APL.abrarChrome.withBarTiles(tiles, inner);
         nav.setTiles(tiles.map(function (t) { return t.el; }), true);
         nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
         rendered = true;
