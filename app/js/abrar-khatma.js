@@ -93,21 +93,14 @@
         var dayWord = function (n) { return plural(n, L("يوم", "day"), L("يومان", "two days"), L("أيام", "days"), L("يومًا", "days")); };
         var row = el("div", "abk__blocks");
 
-        var b1 = el("div", "ab-card abk__blk");
-        b1.appendChild(el("div", "abk__blklab", L("ختمات سابقة", "Previous khatmas")));
-        b1.appendChild(el("div", "abk__blkval", done ? plural(done, L("ختمة", "khatma"), L("ختمتان", "two"), L("ختمات", "khatmas"), L("ختمة", "khatmas")) : L("لم تُختم بعد", "None yet")));
-
+        /* owner decision 11 Dec 00:13: three blocks on one row became one. The streak is the one kept:
+           it carries two facts (the record and the run in progress), where «ختمات سابقة» repeated the
+           khatma count and «تذكير الورد» printed a fixed time that belongs in Settings. */
         var b2 = el("div", "ab-card abk__blk");
         b2.appendChild(el("div", "abk__blklab", L("أطول سلسلة", "Longest streak")));
         b2.appendChild(el("div", "abk__blkval", best ? dayWord(best) : L("لا توجد سلسلة بعد", "None yet")));
-        /* the current run sits under the record, so a reader who broke a long run sees both numbers */
         b2.appendChild(el("div", "abk__blknote", L("الحالية: ", "Now: ") + (streak ? dayWord(streak) : L("لا شيء", "none"))));
-
-        var b3 = el("div", "ab-card abk__blk");
-        b3.appendChild(el("div", "abk__blklab", L("تذكير الورد", "Daily reminder")));
-        b3.appendChild(el("div", "abk__blkval", L("بعد المغرب", "After Maghrib")));
-
-        row.appendChild(b1); row.appendChild(b2); row.appendChild(b3);
+        row.appendChild(b2);
         return row;
     }
 
@@ -149,7 +142,7 @@
         var card = el("div", "ab-card abk__card abk__card--where");
 
         card.appendChild(el("div", "abk__title", L("أنت في", "You are at")));
-        card.appendChild(el("div", "abk__lab", L("الصفحة الحالية", "Current page")));
+        /* owner decision 11 Dec 00:13: the number sits under the label or the label goes - it goes. */
         /* v1.43 (D19): the screen said «١ من ٦٠٤» beside «لم تُختم بعد» and «٠٪». Nothing has been read yet,
            so the position is zero and every number on the screen agrees. Once a page is read it is the page. */
         var done = 0;

@@ -4291,7 +4291,6 @@ window.APL_LANG_FR = {
  "minute": "minute",
  "second": "seconde",
  "Pick a section": "Choisissez une section",
- "OK: tafsir · the left and right buttons turn the pages · Back": "OK : tafsir · les boutons gauche et droite tournent les pages · Retour",
  "OK: open the section · Back": "OK : ouvrir la section · Retour",
  "Sun": "dim.",
  "Mon": "lun.",
@@ -6553,15 +6552,12 @@ window.APL_LANG_FR = {
     "page": "page",
     "pages": "pages",
     "two days": "deux jours",
-    "Previous khatmas": "Khatmas pr\u00e9c\u00e9dentes",
     "khatma": "khatma",
     "two": "deux",
     "khatmas": "khatmas",
     "None yet": "Aucune pour l'instant",
     "Longest streak": "Plus longue s\u00e9rie",
     "Now: ": "Maintenant : ",
-    "Daily reminder": "Rappel quotidien",
-    "After Maghrib": "Apr\u00e8s le Maghrib",
     "Today's share": "Part du jour",
     "Read today": "Lu aujourd'hui",
     "Expected completion": "Fin pr\u00e9vue",
@@ -28197,6 +28193,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.38:  الرئيسية بقت خمس صلوات (الشروق راح لشاشة الصلاة)، وشاشة الختمة فيها بلوك إحصاء واحد بدل تلاتة ومن غير لابل «الصفحة الحالية»، والمصحف من غير سطر التعليم الرمادي تحت النص.",
                 "✔ 0.2.37:  لون واحد للنص الثانوي: اللونين الشاذين وأربع لبلات بيضاء ٧٢٪ بقوا نفس #C7CDD8 اللي باقي الشاشات بتستخدمه.",
                 "✔ 0.2.36:  صندوق السطر بقى على قد النص: 1.45 للعربي اللي فيه علامة، و1.75 للنص القرآني كامل التشكيل — فالعنوان وعدّاد الأذكار وعدّاد الحديث وفوتر الإعدادات وآية اليوم مبقوش يقصّوا التشكيل.",
                 "✔ 0.2.35:  في صفحة الورق، علامة الآية فضلت ذهبية لكن رقمها بقى غامق — كان 1.75:1 وبقى 11.5:1 — وملاحظة السورة بقت أغمق (7.4:1).",
@@ -28221,6 +28218,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.38:  The Home row is the five prayers (sunrise moved to the Prayer screen), the khatma screen keeps one stat block and loses the «الصفحة الحالية» label, and the mushaf has no grey instruction line under the text.",
                 "✔ 0.2.37:  One colour for the secondary text - the two stray ones and four white-at-72% labels are now the same #C7CDD8 the rest of the app uses.",
                 "✔ 0.2.36:  The line box follows the text: 1.45 for Arabic with a mark, 1.75 for fully vocalised Quran text - the title, the dhikr count, the hadith count, the settings footer and the verse of the day stop cutting their diacritics.",
                 "✔ 0.2.35:  On the paper page the ayah mark stays gold but its number is now dark - 1.75:1 became 11.5:1 - and the surah note is darker (7.4:1).",
@@ -30874,7 +30872,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var progress = el("div", "mq__progress"), fill = el("i", ""); fill.style.width = (page/604*100).toFixed(2) + "%"; progress.appendChild(fill); main.appendChild(progress);
         var stat = el("div", "mq__reading-stat");
         /* v8.9.122: the page line moved into the surah header. In the footer it was the smallest text in the app (14px). */
-        stat.appendChild(el("span", "mq__stat-hint", Q("OK: تفسير السعدي · اليمين واليسار يقلّبان الصفحات · رجوع", "OK: tafsir · the left and right buttons turn the pages · Back")));
+        /* owner decision 11 Dec 01:10: no grey instruction line under the reading text - the reading
+           screen is for reading, and the remote help screen says all of it once. */
         main.appendChild(stat);
         applyLook();      /* needs the text and the final size of the area: auto-fit happens here */
         var token = generation, currentBody = readBody;
@@ -31332,7 +31331,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var stat = el("div", "mq__reading-stat");
         var statMain = el("span", "mq__stat-main", Q("تفسير السعدي · سورة ", "Tafsir al-Saadi · Surah ") + SN(name) + " (" + dg(tfSurah) + Q(" من ١١٤", " of 114") + ")");
         stat.appendChild(statMain);
-        stat.appendChild(el("span", "mq__stat-hint", T("▲▼ للتمرير · ◄ التالية · السابقة ► · ► الأدوات")));
         main.appendChild(stat);
         tfLook();
         var token = generation, mine = tfBody, n = tfSurah;
@@ -36063,7 +36061,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var m = model || buildModel();
         var card = el("div", "ab-card ah-times");
         var row = el("div", "ah-times__row");
-        (m.rows || []).forEach(function (r) {
+        /* owner decision 11 Dec 03:09: the Home row is the five prayers. Sunrise is not one of them and
+           stays on the Prayer screen, where the whole day is laid out. */
+        (m.rows || []).filter(function (r) { return !/^sunrise$/.test(String(r.key || "")); }).forEach(function (r) {
             var st = (APL.prayerState && APL.prayerState.stateOf) ? APL.prayerState.stateOf(m.st, r) : "";
             var next = !!(m.next && r.at && r.at.getTime() === m.next.at);
             var chip = el("div", "ah-t" + (next ? " is-next" : "") + (st ? " is-" + st : ""));
@@ -37094,21 +37094,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var dayWord = function (n) { return plural(n, L("يوم", "day"), L("يومان", "two days"), L("أيام", "days"), L("يومًا", "days")); };
         var row = el("div", "abk__blocks");
 
-        var b1 = el("div", "ab-card abk__blk");
-        b1.appendChild(el("div", "abk__blklab", L("ختمات سابقة", "Previous khatmas")));
-        b1.appendChild(el("div", "abk__blkval", done ? plural(done, L("ختمة", "khatma"), L("ختمتان", "two"), L("ختمات", "khatmas"), L("ختمة", "khatmas")) : L("لم تُختم بعد", "None yet")));
-
+        /* owner decision 11 Dec 00:13: three blocks on one row became one. The streak is the one kept:
+           it carries two facts (the record and the run in progress), where «ختمات سابقة» repeated the
+           khatma count and «تذكير الورد» printed a fixed time that belongs in Settings. */
         var b2 = el("div", "ab-card abk__blk");
         b2.appendChild(el("div", "abk__blklab", L("أطول سلسلة", "Longest streak")));
         b2.appendChild(el("div", "abk__blkval", best ? dayWord(best) : L("لا توجد سلسلة بعد", "None yet")));
-        /* the current run sits under the record, so a reader who broke a long run sees both numbers */
         b2.appendChild(el("div", "abk__blknote", L("الحالية: ", "Now: ") + (streak ? dayWord(streak) : L("لا شيء", "none"))));
-
-        var b3 = el("div", "ab-card abk__blk");
-        b3.appendChild(el("div", "abk__blklab", L("تذكير الورد", "Daily reminder")));
-        b3.appendChild(el("div", "abk__blkval", L("بعد المغرب", "After Maghrib")));
-
-        row.appendChild(b1); row.appendChild(b2); row.appendChild(b3);
+        row.appendChild(b2);
         return row;
     }
 
@@ -37150,7 +37143,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var card = el("div", "ab-card abk__card abk__card--where");
 
         card.appendChild(el("div", "abk__title", L("أنت في", "You are at")));
-        card.appendChild(el("div", "abk__lab", L("الصفحة الحالية", "Current page")));
+        /* owner decision 11 Dec 00:13: the number sits under the label or the label goes - it goes. */
         /* v1.43 (D19): the screen said «١ من ٦٠٤» beside «لم تُختم بعد» and «٠٪». Nothing has been read yet,
            so the position is zero and every number on the screen agrees. Once a page is read it is the page. */
         var done = 0;

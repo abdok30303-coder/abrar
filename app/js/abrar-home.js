@@ -342,7 +342,9 @@
         var m = model || buildModel();
         var card = el("div", "ab-card ah-times");
         var row = el("div", "ah-times__row");
-        (m.rows || []).forEach(function (r) {
+        /* owner decision 11 Dec 03:09: the Home row is the five prayers. Sunrise is not one of them and
+           stays on the Prayer screen, where the whole day is laid out. */
+        (m.rows || []).filter(function (r) { return !/^sunrise$/.test(String(r.key || "")); }).forEach(function (r) {
             var st = (APL.prayerState && APL.prayerState.stateOf) ? APL.prayerState.stateOf(m.st, r) : "";
             var next = !!(m.next && r.at && r.at.getTime() === m.next.at);
             var chip = el("div", "ah-t" + (next ? " is-next" : "") + (st ? " is-" + st : ""));

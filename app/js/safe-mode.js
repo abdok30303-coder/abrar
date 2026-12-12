@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.38:  الرئيسية بقت خمس صلوات (الشروق راح لشاشة الصلاة)، وشاشة الختمة فيها بلوك إحصاء واحد بدل تلاتة ومن غير لابل «الصفحة الحالية»، والمصحف من غير سطر التعليم الرمادي تحت النص.",
                 "✔ 0.2.37:  لون واحد للنص الثانوي: اللونين الشاذين وأربع لبلات بيضاء ٧٢٪ بقوا نفس #C7CDD8 اللي باقي الشاشات بتستخدمه.",
                 "✔ 0.2.36:  صندوق السطر بقى على قد النص: 1.45 للعربي اللي فيه علامة، و1.75 للنص القرآني كامل التشكيل — فالعنوان وعدّاد الأذكار وعدّاد الحديث وفوتر الإعدادات وآية اليوم مبقوش يقصّوا التشكيل.",
                 "✔ 0.2.35:  في صفحة الورق، علامة الآية فضلت ذهبية لكن رقمها بقى غامق — كان 1.75:1 وبقى 11.5:1 — وملاحظة السورة بقت أغمق (7.4:1).",
@@ -137,6 +138,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.38:  The Home row is the five prayers (sunrise moved to the Prayer screen), the khatma screen keeps one stat block and loses the «الصفحة الحالية» label, and the mushaf has no grey instruction line under the text.",
                 "✔ 0.2.37:  One colour for the secondary text - the two stray ones and four white-at-72% labels are now the same #C7CDD8 the rest of the app uses.",
                 "✔ 0.2.36:  The line box follows the text: 1.45 for Arabic with a mark, 1.75 for fully vocalised Quran text - the title, the dhikr count, the hadith count, the settings footer and the verse of the day stop cutting their diacritics.",
                 "✔ 0.2.35:  On the paper page the ayah mark stays gold but its number is now dark - 1.75:1 became 11.5:1 - and the surah note is darker (7.4:1).",

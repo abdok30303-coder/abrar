@@ -798,7 +798,8 @@
         var progress = el("div", "mq__progress"), fill = el("i", ""); fill.style.width = (page/604*100).toFixed(2) + "%"; progress.appendChild(fill); main.appendChild(progress);
         var stat = el("div", "mq__reading-stat");
         /* v8.9.122: the page line moved into the surah header. In the footer it was the smallest text in the app (14px). */
-        stat.appendChild(el("span", "mq__stat-hint", Q("OK: تفسير السعدي · اليمين واليسار يقلّبان الصفحات · رجوع", "OK: tafsir · the left and right buttons turn the pages · Back")));
+        /* owner decision 11 Dec 01:10: no grey instruction line under the reading text - the reading
+           screen is for reading, and the remote help screen says all of it once. */
         main.appendChild(stat);
         applyLook();      /* needs the text and the final size of the area: auto-fit happens here */
         var token = generation, currentBody = readBody;
@@ -1256,7 +1257,6 @@
         var stat = el("div", "mq__reading-stat");
         var statMain = el("span", "mq__stat-main", Q("تفسير السعدي · سورة ", "Tafsir al-Saadi · Surah ") + SN(name) + " (" + dg(tfSurah) + Q(" من ١١٤", " of 114") + ")");
         stat.appendChild(statMain);
-        stat.appendChild(el("span", "mq__stat-hint", T("▲▼ للتمرير · ◄ التالية · السابقة ► · ► الأدوات")));
         main.appendChild(stat);
         tfLook();
         var token = generation, mine = tfBody, n = tfSurah;
