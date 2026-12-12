@@ -36,6 +36,7 @@ var PROBE = [
     '  ];',
     '  function heap() { try { return performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576 * 10) / 10 : -1; } catch (e) { return -1; } }',
     '  function nodes() { return document.getElementsByTagName("*").length; }',
+    '  function allClosed() { for (var i = 0; i < SCREENS.length; i++) { try { if (SCREENS[i][3]()) return false; } catch (e) {} } return true; }',
     '  var tries = 0;',
     '  (function waitHome() {',
     '    var ok = false; try { ok = !!(APL.abrarHome && APL.abrarHome.isOpen && APL.abrarHome.isOpen()); } catch (e) {}',
@@ -52,6 +53,9 @@ var PROBE = [
     '        (function settle() {',
     '          var n = nodes();',
     '          if (n === prev) same++; else { same = 0; prev = n; }',
+    /* 12 Dec 2026: a screen can stop adding nodes while it is still open (the sample then counts its DOM
+       as growth on the next cycle). The sample is taken only when every screen reports closed as well. */
+    '          if (!allClosed()) same = 0;',
     '          if (same < 2 && guard++ < 40) { setTimeout(settle, 40); return; }',
     '          c++; si = 0; samples.push({ cycle: c, heap: heap(), nodes: nodes() }); setTimeout(step, 40);',
     '        })();',

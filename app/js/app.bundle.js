@@ -36236,7 +36236,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     try { if (APL.prayerPage && APL.prayerPage.openCity) APL.prayerPage.openCity(); } catch (e) {}
                 }
             },
-            { label: L("المنطقة الزمنية", "Time zone"), value: tzLabel },
+            /* 12 Dec 2026 (measured): this row took the cursor and OK did nothing at all - no sound, no
+               change, no message. It is a read-out, so its OK now says where the value comes from. */
+            { label: L("المنطقة الزمنية", "Time zone"), value: tzLabel,
+              note: L("المنطقة الزمنية تتبع المدينة · غيّر المدينة لتغييرها", "The time zone follows the city - change the city to change it") },
             {
                 label: L("تحديد الموقع تلقائيًا", "Set location automatically"),
                 value: function () { return pref("prayerAuto") === true ? L("مفعّل", "On") : L("مطفأ", "Off"); },
@@ -36327,7 +36330,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                to be shown. The full text of the licence is in app/LICENSES.md inside the package. */
             {
                 label: L("ترجمة القرآن الإنجليزية", "English Quran translation"),
-                value: function () { return "Talal Itani · ClearQuran.com · CC BY-ND 4.0"; }
+                value: function () { return "Talal Itani · ClearQuran.com · CC BY-ND 4.0"; },
+                note: L("النص الكامل للترخيص داخل التطبيق في LICENSES.md", "The full licence text ships in LICENSES.md inside the app")
             }
         ];
     }
@@ -36482,6 +36486,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     render(null, focusIndex);
                 };
                 sw.addEventListener("click", run);
+            } else if (r.note) {
+                /* a read-out row still takes the cursor (so the arrows walk the section), but OK used to be
+                   completely silent on it. It now says its note - the same toast every other message uses. */
+                run = function () { say(r.note); };
             } else if (r.action) {
                 act.appendChild(el("span", "abset__btn", r.action));
                 run = function () { r.run(); render(null, focusIndex); };
