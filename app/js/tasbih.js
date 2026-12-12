@@ -670,7 +670,7 @@
         document.body.appendChild(box); document.body.classList.add("tb-modal");
         /* §16.8: the same two bars on every screen. Decorative here: the tasbih keeps its own remote
            mapping (OK counts, arrows change the dhikr), so they are not added to any tile list. */
-        try { if (APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "tasbih", back: function () { close(); }, page: box }); } catch (e0) {} handler = onKey; document.addEventListener("keydown", handler, true);
+        try { if (APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "tasbih", back: function () { close(); }, page: box }); } catch (e0) {} handler = APL.diagScreen ? APL.diagScreen.wrapKey(onKey, "Tasbih") : onKey; document.addEventListener("keydown", handler, true);
         handlerUp = function (e) {
             if (e.keyCode !== APL.KEY.ENTER || !st) return;
             clearTimeout(st.holdT);

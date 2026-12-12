@@ -729,7 +729,7 @@
         loadNisab(); px = null; fetchPrices(function () { if (st && st.kind === "num" && st.hintEl && /^(gp|sp|pp)$/.test(curId())) st.hintEl.textContent = priceHint(curId()); });
         box = el("div", "zk-box apl-gbox"); var head = el("div", "zk-head"); headT = el("h1"); headS = el("p"); head.appendChild(headT); head.appendChild(headS);
         body = el("div", "zk-body"); foot = el("div", "zk-foot"); box.appendChild(head); box.appendChild(body); box.appendChild(foot);
-        document.body.appendChild(box); handler = onKey; document.addEventListener("keydown", handler, true);
+        document.body.appendChild(box); handler = APL.diagScreen ? APL.diagScreen.wrapKey(onKey, "Zakat") : onKey; document.addEventListener("keydown", handler, true);
         box.addEventListener("click", function (ev) { var t = ev.target, i = st.items.indexOf(t.closest ? (t.closest(".zk-row") || t.closest(".zk-btn")) : t); if (i >= 0) { setFocus(i); onKey({ keyCode: APL.KEY.ENTER, preventDefault: function () {}, stopPropagation: function () {} }); } });
         show("cur");
     }

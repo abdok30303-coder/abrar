@@ -631,7 +631,7 @@
         body = el("div", "mw-body"); foot = el("div", "mw-foot");
         box.appendChild(head); box.appendChild(body); box.appendChild(foot);
         document.body.appendChild(box);
-        handler = onKey; document.addEventListener("keydown", handler, true);
+        handler = APL.diagScreen ? APL.diagScreen.wrapKey(onKey, "Inheritance") : onKey; document.addEventListener("keydown", handler, true);
         /* mouse / touch support for the preview */
         box.addEventListener("click", function (ev) { var t = ev.target, i = st.items.indexOf(t.closest ? (t.closest(".mw-row") || t.closest(".mw-btn")) : t); if (i >= 0) { setFocus(st.items, i); onKey({ keyCode: APL.KEY.ENTER, preventDefault: function () {}, stopPropagation: function () {} }); } });
         st.fi = 0; st.amountDone = false; show(21);

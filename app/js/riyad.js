@@ -539,7 +539,7 @@
             box.appendChild(head); box.appendChild(stage); box.appendChild(foot);
             st.col = col; st.foot = foot;
             document.body.appendChild(box); document.body.classList.add("rd-modal");
-            handler = onKey; document.addEventListener("keydown", handler, true);
+            handler = APL.diagScreen ? APL.diagScreen.wrapKey(onKey, "Hadith reader") : onKey; document.addEventListener("keydown", handler, true);
             upHandler = onKeyUp; document.addEventListener("keyup", upHandler, true);
             if (startHi || startHi === 0) { paintRead(); } else { paintList(); }
         });

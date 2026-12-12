@@ -750,11 +750,12 @@
             h.textContent = APL.lang === "ar" ? (titleAr || "تعذر فتح الشاشة") : (titleEn || "Abrar could not open this screen");
             d.appendChild(h);
             if (detail) {
-                var p = document.createElement("div");
-                p.style.cssText = "margin-top:26px;font-size:22px;opacity:.6;max-width:1200px;overflow-wrap:anywhere;direction:inherit";
-                p.textContent = String(detail).slice(0, 300);
-                d.appendChild(p);
+                try { if (global.console && global.console.warn) global.console.warn("Abrar screen error:", String(detail)); } catch (eD) {}
             }
+            var hint = document.createElement("p");
+            hint.style.cssText = "margin-top:26px;font-size:22px";
+            hint.textContent = APL.lang === "ar" ? "حاول فتح الشاشة مرة أخرى." : (APL.tx ? APL.tx("Try opening the screen again.") : "Try opening the screen again.");
+            d.appendChild(hint);
             var v = document.createElement("div");
             v.style.cssText = "margin-top:34px;font-size:20px;opacity:.45;direction:ltr";
             var version = (global.APL_UPDATE && global.APL_UPDATE.installed) || "";

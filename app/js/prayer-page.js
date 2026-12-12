@@ -267,6 +267,7 @@
         mode = "adhkar-home";
         focusIndex = adhLastFocus;
         render();
+        if (APL.diagScreen) APL.diagScreen.noteOpen(root, "Adhkar");
     }
     /* v8.9.99: one pictogram per section, matching what the section is for (thin gold line, no text, no cross or other faith's marks).
        Order follows APL.adhkarLib: waking, toilet, wudu, clothing, home, mosque, adhan, prayer, Eid, night recitation, sleep,
@@ -944,6 +945,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         mode = "riyad-home";
         focusIndex = 0;
         render();
+        if (APL.diagScreen) APL.diagScreen.noteOpen(root, "Hadith");
     }
     function openRiyadDoor(di) {
         if (!APL.riyad) return;

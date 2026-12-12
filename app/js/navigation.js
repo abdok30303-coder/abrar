@@ -469,7 +469,7 @@
             case KEY.ESC:
             case KEY.BACKSPACE:
                 if (global.APL.sound && global.APL.sound.back) global.APL.sound.back();
-                this.onBack();
+                this.onBack(code);
                 break;
             default: return;
         }
@@ -657,7 +657,7 @@
         return how;
     }
 
-    global.addEventListener("keydown", function (e) {
+    function navKeyDown(e) {
         /* The EXIT key leaves the app from any screen, before anything else can take the key. */
         if (e.keyCode === KEY.EXIT) {
             e.preventDefault();
@@ -736,6 +736,12 @@
         /* a menu that closes with a 220-300 ms animation is still in the document on the next frame, so the
            ring can land on it and leave with it. One more check after the animation's own time. */
         global.setTimeout(ringBack, 420);
+    }
+    var timedNavKey = null;
+    global.addEventListener("keydown", function (e) {
+        var diag = global.APL.diagScreen;
+        if (diag && !timedNavKey) timedNavKey = diag.wrapKey(navKeyDown, "remote");
+        return (timedNavKey || navKeyDown)(e);
     }, false);
 
     global.addEventListener("keyup", function (e) {

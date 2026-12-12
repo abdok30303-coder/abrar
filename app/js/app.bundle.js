@@ -6335,9 +6335,10 @@ window.APL_LANG_FR = {
  "Move onto a letter to filter, then pick a station and press OK": "Placez-vous sur une lettre pour filtrer, puis choisissez une station et appuyez sur OK",
  "Non-Arabic stations": "Stations non arabes",
  "No prayer times for this day. Try another day or check the connection.": "Aucun horaire de prière pour ce jour. Essayez un autre jour ou vérifiez la connexion.",
+ "Try opening the screen again.": "Essayez d’ouvrir à nouveau cet écran.",
  "Close error message": "Fermer le message d’erreur",
  "Close · OK or Back": "Fermer · OK ou Retour",
- "One step back · stays on the Home Screen if already there": "Revient en arrière · reste sur l’accueil si vous y êtes déjà",
+ "One step back · on the Home Screen it closes the app": "Revient en arrière · ferme l’application depuis l’accueil",
  "Non-Arabic stations · On": "Stations non arabes · Activé",
  "There are no adhkar in this section": "Cette section ne contient aucune invocation",
  "No hadith chapters to show": "Aucun chapitre de hadiths à afficher",
@@ -8029,11 +8030,12 @@ APL.countBlocks = function (ms, cls) {
             h.textContent = APL.lang === "ar" ? (titleAr || "تعذر فتح الشاشة") : (titleEn || "Abrar could not open this screen");
             d.appendChild(h);
             if (detail) {
-                var p = document.createElement("div");
-                p.style.cssText = "margin-top:26px;font-size:22px;opacity:.6;max-width:1200px;overflow-wrap:anywhere;direction:inherit";
-                p.textContent = String(detail).slice(0, 300);
-                d.appendChild(p);
+                try { if (global.console && global.console.warn) global.console.warn("Abrar screen error:", String(detail)); } catch (eD) {}
             }
+            var hint = document.createElement("p");
+            hint.style.cssText = "margin-top:26px;font-size:22px";
+            hint.textContent = APL.lang === "ar" ? "حاول فتح الشاشة مرة أخرى." : (APL.tx ? APL.tx("Try opening the screen again.") : "Try opening the screen again.");
+            d.appendChild(hint);
             var v = document.createElement("div");
             v.style.cssText = "margin-top:34px;font-size:20px;opacity:.45;direction:ltr";
             var version = (global.APL_UPDATE && global.APL_UPDATE.installed) || "";
@@ -18771,7 +18773,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             case KEY.ESC:
             case KEY.BACKSPACE:
                 if (global.APL.sound && global.APL.sound.back) global.APL.sound.back();
-                this.onBack();
+                this.onBack(code);
                 break;
             default: return;
         }
@@ -18959,7 +18961,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         return how;
     }
 
-    global.addEventListener("keydown", function (e) {
+    function navKeyDown(e) {
         /* The EXIT key leaves the app from any screen, before anything else can take the key. */
         if (e.keyCode === KEY.EXIT) {
             e.preventDefault();
@@ -19038,6 +19040,12 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         /* a menu that closes with a 220-300 ms animation is still in the document on the next frame, so the
            ring can land on it and leave with it. One more check after the animation's own time. */
         global.setTimeout(ringBack, 420);
+    }
+    var timedNavKey = null;
+    global.addEventListener("keydown", function (e) {
+        var diag = global.APL.diagScreen;
+        if (diag && !timedNavKey) timedNavKey = diag.wrapKey(navKeyDown, "remote");
+        return (timedNavKey || navKeyDown)(e);
     }, false);
 
     global.addEventListener("keyup", function (e) {
@@ -19496,6 +19504,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         mode = "adhkar-home";
         focusIndex = adhLastFocus;
         render();
+        if (APL.diagScreen) APL.diagScreen.noteOpen(root, "Adhkar");
     }
     /* v8.9.99: one pictogram per section, matching what the section is for (thin gold line, no text, no cross or other faith's marks).
        Order follows APL.adhkarLib: waking, toilet, wudu, clothing, home, mosque, adhan, prayer, Eid, night recitation, sleep,
@@ -20173,6 +20182,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         mode = "riyad-home";
         focusIndex = 0;
         render();
+        if (APL.diagScreen) APL.diagScreen.noteOpen(root, "Hadith");
     }
     function openRiyadDoor(di) {
         if (!APL.riyad) return;
@@ -28968,7 +28978,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return [
             [L("▲ ▼ ◄ ►", "Up / Down / Left / Right"), L("تحريك المؤشر بين العناصر", "Move the cursor between items")],
             [L("OK", "OK"), L("فتح العنصر المحدد · الضغط المطوّل على آية يشغّل تلاوتها", "Open the selected item · hold OK on a verse to play its recitation")],
-            [L("رجوع", "Back"), L("خطوة للخلف · وفي الرئيسية تبقى فيها", "One step back · stays on the Home Screen if already there")],
+            [L("رجوع", "Back"), L("خطوة للخلف · ومن الرئيسية يقفل التطبيق", "One step back · on the Home Screen it closes the app")],
             [L("الأحمر", "Red"), L("رجوع خطوة (زي زر رجوع)", "Back one step (same as Back)")],
             [L("الأخضر", "Green"), L("الرئيسية من أي شاشة", "The Home Screen, from anywhere")],
             [L("الأصفر", "Yellow"), L("السبحة", "The tasbih")],
@@ -36904,8 +36914,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         reg(card, run);
         return card;
     }
-    /* v1.14 §16.1: the times are Latin, the counters are Arabic-Indic */
-    function arN(x) { return String(x); }   /* interface digits are Latin (owner) */
+    /* Draw numeric labels in the selected digit style before they are inserted. */
+    function arN(x) { return APL.digits ? APL.digits(String(x)) : String(x); }
     /* «74%»: Latin digits and a Latin percent sign inside an LTR isolate, so the sign stays
        attached to its number and never jumps to the other side of it in the RTL line. */
     /* French puts a space before the sign («75 %»); Arabic and English do not. The isolate keeps the pair
@@ -37225,7 +37235,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         document.body.appendChild(root);
         nav = new APL.Nav({
             onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
-            onBack: function () { /* the Home screen is the bottom of the stack */ }
+            onBack: function (code) { if (code === APL.KEY.RETURN && APL.exitApp) APL.exitApp(); }
         });
         global.addEventListener("resize", fit);
     }
@@ -39084,10 +39094,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             "border-bottom:1px solid rgba(255,255,255,.10)";
         var a = d.createElement("span");
         a.textContent = label;
-        a.style.cssText = "color:#9AA3B2;font-size:28px;font-family:monospace;white-space:nowrap";
+        a.style.cssText = "color:#9AA3B2;font-size:32px;font-family:monospace;white-space:nowrap";
         var b = d.createElement("span");
         b.textContent = value;
-        b.style.cssText = "color:" + (strong ? "#F5C842" : "#FFFFFF") + ";font-size:30px;font-weight:600;" +
+        b.style.cssText = "color:" + (strong ? "#F5C842" : "#FFFFFF") + ";font-size:34px;font-weight:600;" +
             "font-family:monospace;direction:ltr;text-align:left";
         line.appendChild(a);
         line.appendChild(b);
@@ -39098,15 +39108,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var d = global.document;
         box = d.createElement("div");
         box.setAttribute("data-abrar-diag", "1");
+        /* the numbers on this panel are measurements, not interface copy: Latin digits whatever the
+           digit setting is, so the counts and times cannot be misread */
+        box.setAttribute("data-latin", "1");
         box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;" +
             "background:#05080E;color:#FFF;direction:ltr;padding:26px 60px;box-sizing:border-box;" +
-            "overflow:hidden;font-family:monospace";
+            "overflow:auto;font-family:monospace";
         var h = d.createElement("div");
         h.textContent = "Abrar — viewport measured on this screen";
-        h.style.cssText = "font-size:34px;font-weight:700;color:#FFFFFF;margin-bottom:6px";
+        h.style.cssText = "font-size:40px;font-weight:700;color:#FFFFFF;margin-bottom:6px";
         var sub = d.createElement("div");
-        sub.textContent = "Back closes this screen.";
-        sub.style.cssText = "font-size:26px;color:#9AA3B2;margin-bottom:20px";
+        sub.textContent = "0 starts measurement. Back returns to the app; 0 shows results. *First frame callback with visible content; TV paint may follow.";
+        sub.style.cssText = "font-size:30px;color:#9AA3B2;margin-bottom:20px";
         box.appendChild(h);
         box.appendChild(sub);
         body = d.createElement("div");
@@ -39120,7 +39133,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var keyBound = false;
     function onKey(e) {
         var k = e && (e.keyCode || e.which);
-        if (k === 10009 || k === 27) { hide(); e.preventDefault(); e.stopPropagation(); }
+        if (k === 10009 || k === 27 || k === 48 || k === 96) { hide(); e.preventDefault(); e.stopPropagation(); }
+        else if (k === 38 || k === 40) { box.scrollTop += k === 38 ? -180 : 180; e.preventDefault(); e.stopPropagation(); }
     }
 
     /* ---------- performance, measured on this set ----------
@@ -39177,6 +39191,108 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* what the screen was showing when a frame went over budget - a duration with no subject is
        not a finding the owner can act on */
+    var armed = false, inputAt = 0, handlerTotals = {}, openTotals = {}, pending = [];
+    var measuredRoots = ".ab-screen.is-open,.ab-prayer.is-open,.mq.is-open,.quran-audio-screen.is-open,.tb-box,.rd-box,.zk-box,.mw-box,.qd-box,#abrar-fatal";
+    function nowMs() { return global.performance.now(); }
+    function noteInput(e) {
+        var k = e.keyCode;
+        if (!armed || (box && box.style.display === "block") || k === 48 || k === 96) return;
+        var n = nowMs(), t = e.timeStamp;
+        inputAt = (t > 0 && t <= n && n - t < 1500) ? t : n;
+    }
+    function accumulate(map, name, ms) {
+        var r = map[name] || (map[name] = { n: 0, sum: 0, max: 0 });
+        r.n++; r.sum += ms; r.max = Math.max(r.max, ms);
+    }
+    function viewLabel(el) {
+        if (!el || !el.classList) return "Home";
+        if (el.classList.contains("ab-prayer")) {
+            if (el.classList.contains("pw-adhkar")) return "Adhkar";
+            return /رياض الصالحين|Riyad/i.test((el.querySelector("h1") || {}).textContent || "") ? "Hadith" : "Prayer";
+        }
+        var c = el.className;
+        if (/\bmq\b/.test(c)) return "Mushaf";
+        if (/quran-audio-screen/.test(c)) return "Listening";
+        if (/\btb-box\b/.test(c)) return "Tasbih";
+        if (/\brd-box\b/.test(c)) return "Hadith reader";
+        if (/\bzk-box\b/.test(c)) return "Zakat";
+        if (/\bmw-box\b/.test(c)) return "Inheritance";
+        if (/\bqd-box\b/.test(c)) return "Prayer / expiation tool";
+        return screenName(el);
+    }
+    function visibleView() {
+        var all = global.document.querySelectorAll(measuredRoots), best = null, max = -Infinity;
+        for (var i = 0; i < all.length; i++) {
+            var st = global.getComputedStyle(all[i]);
+            if (st.visibility !== "visible" || st.display === "none" || Number(st.opacity) === 0) continue;
+            var z = Number(st.zIndex) || 0;
+            if (z >= max) { max = z; best = all[i]; }
+        }
+        return viewLabel(best);
+    }
+    /* one wrapper per handler: some screens call open() again without closing first, and the app
+       relied on the browser ignoring a second addEventListener of the SAME function. A new wrapper
+       every call would have counted that handler twice and run it twice. */
+    var wrappers = typeof global.WeakMap === "function" ? new global.WeakMap() : null;
+    function recordKey(handler, label) {
+        if (wrappers && handler) {
+            var hit = wrappers.get(handler);
+            if (hit) return hit;
+            var made = timer(handler, label);
+            wrappers.set(handler, made);
+            return made;
+        }
+        return timer(handler, label);
+    }
+    function timer(handler, label) {
+        return function (e) {
+            if (!armed || !e || !e.type || (box && box.style.display === "block") || e.keyCode === 48 || e.keyCode === 96) return handler.apply(this, arguments);
+            var name = label || visibleView();
+            var t = nowMs();
+            try { return handler.apply(this, arguments); }
+            finally {
+                var k = { 13: "OK", 37: "Left", 38: "Up", 39: "Right", 40: "Down", 10009: "Back" }[e.keyCode] || String(e.keyCode);
+                accumulate(handlerTotals, name + " / " + k + (e.type === "keyup" ? " up" : ""), nowMs() - t);
+            }
+        };
+    }
+    function observeOpen(el, label) {
+        if (!armed || !inputAt || !el || !global.requestAnimationFrame || pending.indexOf(el) >= 0) return;
+        var t = inputAt;
+        if (nowMs() - t > 1500) return;
+        /* one input, one open: the same element can be reported again by a second mutation in the
+           same burst, and counting it twice turns one open into two */
+        if (el.__diagInputAt === t) return;
+        el.__diagInputAt = t;
+        pending.push(el);
+        function check() {
+            var st = global.getComputedStyle(el), r = el.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0 && st.visibility === "visible" && st.display !== "none" && Number(st.opacity) > 0) {
+                accumulate(openTotals, label || viewLabel(el), nowMs() - t);
+            } else if (el.isConnected && nowMs() - t < 1500) { global.requestAnimationFrame(check); return; }
+            var at = pending.indexOf(el);
+            if (at >= 0) pending.splice(at, 1);
+        }
+        global.requestAnimationFrame(check);
+    }
+    function measurements() {
+        var d = global.document, table = d.createElement("div");
+        table.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:54px;margin-bottom:20px";
+        function col(title, data, limit) {
+            var el = d.createElement("section"), h = d.createElement("h2");
+            h.style.cssText = "margin:0 0 6px;font-size:30px"; h.textContent = title; el.appendChild(h);
+            var keys = Object.keys(data);
+            if (!keys.length) el.appendChild(row("No samples yet", "-", false));
+            keys.slice(-limit).forEach(function (key) {
+                var r = data[key]; el.appendChild(row(key, r2(r.sum / r.n) + " / " + r2(r.max) + " ms · " + r.n, true));
+            });
+            table.appendChild(el);
+        }
+        col("Open: input to first visible frame*", openTotals, 12);
+        col("Key handler: average / max · count", handlerTotals, 12);
+        return table;
+    }
+
     function whereNow() {
         try {
             if (APL.diagScreen && APL.diagScreen.isOpen()) return "diag screen";
@@ -39252,26 +39368,48 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             openObserver = new global.MutationObserver(function (list) {
                 for (var i = 0; i < list.length; i++) {
                     var t = list[i].target;
+                    if (list[i].type === "childList") {
+                        for (var j = 0; armed && j < list[i].addedNodes.length; j++) {
+                            var node = list[i].addedNodes[j];
+                            if (node.matches && node.matches(measuredRoots)) observeOpen(node);
+                        }
+                        continue;
+                    }
                     if (!t || !t.classList || !t.classList.contains("is-open")) continue;
                     var cls = String(list[i].oldValue || "");
                     if (cls.indexOf("is-open") > -1) continue;      /* it was already open */
+                    if (t.matches && t.matches(measuredRoots)) observeOpen(t);
                     openCount++;
                     lastOpen = { el: t, name: screenName(t), at: (global.performance && global.performance.now) ? global.performance.now() : Date.now(),
                                  showScreen: typeof APL.showScreen === "function" };
                 }
             });
-            openObserver.observe(global.document.body, { attributes: true, attributeFilter: ["class"], attributeValue: true, subtree: true });
+            openObserver.observe(global.document.body, { attributes: true, attributeFilter: ["class"], attributeOldValue: true, subtree: true, childList: true });
         } catch (e) { openObserver = null; }
     }
 
     /* every screen that carries .is-open right now, read back from the browser: a screen that is open
        and still invisible is the fault itself, whichever path put the class there */
+    function coveredByPage(el, z) {
+        var roots = global.document.querySelectorAll(measuredRoots);
+        for (var i = 0; i < roots.length; i++) {
+            if (roots[i] === el) continue;
+            var cs = global.getComputedStyle(roots[i]), r = roots[i].getBoundingClientRect();
+            if (cs.visibility !== "visible" || cs.display === "none" || Number(cs.opacity) === 0) continue;
+            if (r.width > 0 && r.height > 0 && (Number(cs.zIndex) || 0) >= z) return true;
+        }
+        return false;
+    }
     function stuckScreens() {
         var d = global.document, out = [], all = d.querySelectorAll(".ab-screen"), i, cs;
         for (i = 0; i < all.length; i++) {
             if (String(all[i].className).indexOf("is-open") === -1) continue;
             cs = global.getComputedStyle(all[i]);
-            if (cs.opacity === "0" || cs.visibility === "hidden" || cs.display === "none") out.push(screenName(all[i]));
+            if (!(cs.opacity === "0" || cs.visibility === "hidden" || cs.display === "none")) continue;
+            /* a screen with a visible page sitting above it is covered, not stuck: the Home Screen carries
+               .is-open behind every page, and calling that a fault would put a warning on a healthy set */
+            if (coveredByPage(all[i], Number(cs.zIndex) || 0)) continue;
+            out.push(screenName(all[i]));
         }
         return out;
     }
@@ -39280,7 +39418,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (!lastOpen || !lastOpen.el || !lastOpen.el.parentNode) return null;
         var cs = global.getComputedStyle(lastOpen.el);
         var now = (global.performance && global.performance.now) ? global.performance.now() : Date.now();
-        return { name: lastOpen.name, age: (now - lastOpen.at) / 1000, showScreen: lastOpen.showScreen,
+        return { name: viewLabel(lastOpen.el) || lastOpen.name, age: (now - lastOpen.at) / 1000, showScreen: lastOpen.showScreen,
                  opacity: cs.opacity, visibility: cs.visibility, zIndex: cs.zIndex, display: cs.display,
                  cls: String(lastOpen.el.className || "") };
     }
@@ -39291,14 +39429,38 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             "padding:2px 0;border-bottom:1px solid rgba(255,255,255,.10)";
         var a = d.createElement("span");
         a.textContent = label;
-        a.style.cssText = "color:#C7CDD8;font-size:30px;font-family:monospace;white-space:nowrap";
+        a.style.cssText = "color:#C7CDD8;font-size:34px;font-family:monospace;white-space:nowrap";
         var b = d.createElement("span");
         b.textContent = value;
-        b.style.cssText = "color:" + (strong ? "#F5C842" : "#FFFFFF") + ";font-size:46px;font-weight:700;" +
+        b.style.cssText = "color:" + (strong ? "#F5C842" : "#FFFFFF") + ";font-size:52px;font-weight:700;" +
             "font-family:monospace;direction:ltr;text-align:left";
         line.appendChild(a);
         line.appendChild(b);
         return line;
+    }
+
+    /* main, 12 Dec 19:37: «خلي worst frame و frames over 50ms في أعلى البانل - دول اللي بيقولوا إن كان
+       فيه تجميد ولا لأ، مش الـFPS». They sit first, at 64px, above everything else. */
+    function headline() {
+        var d = global.document, wrap = d.createElement("div");
+        wrap.style.cssText = "margin:0 0 18px;padding:0 0 8px;border-bottom:1px solid rgba(255,255,255,.18)";
+        var p = perfNumbers(), idle = p.seen === 0;
+        function big(label, value, warn) {
+            var line = d.createElement("div");
+            line.style.cssText = "display:flex;justify-content:space-between;align-items:baseline;gap:40px;padding:2px 0";
+            var a2 = d.createElement("span");
+            a2.textContent = label;
+            a2.style.cssText = "color:#C7CDD8;font-size:34px;font-family:monospace;white-space:nowrap";
+            var b2 = d.createElement("span");
+            b2.textContent = value;
+            b2.style.cssText = "color:" + (warn ? "#F5C842" : "#FFFFFF") + ";font-size:64px;font-weight:700;" +
+                "font-family:monospace;direction:ltr";
+            line.appendChild(a2); line.appendChild(b2); wrap.appendChild(line);
+        }
+        big("worst frame, 10s", idle ? "no frames" : ((Math.round(p.worst) || 0) + " ms"), !idle && p.worst > 50);
+        big("frames over 50ms, 10s", idle ? "no frames" : String(p.over50), !idle && p.over50 > 0);
+        big("FPS (last second)", idle ? "browser idle" : String(p.fps), !idle && p.fps < 30);
+        return wrap;
     }
 
     /* the block the owner photographs: six numbers, nothing else */
@@ -39320,9 +39482,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             box2.appendChild(bigRow("its state now", "opacity " + lo.opacity + " · " + lo.visibility + " · z " + lo.zIndex, lo.opacity === "0" || lo.visibility === "hidden"));
             box2.appendChild(bigRow("APL.showScreen at that call", lo.showScreen ? "defined" : "MISSING - old path", !lo.showScreen));
         }
-        box2.appendChild(bigRow("FPS (last second)", idle ? "no frames - browser idle" : String(p.fps), !idle && p.fps < 30));
-        box2.appendChild(bigRow("worst frame, 10s", idle ? "-" : ((Math.round(p.worst) || 0) + " ms"), !idle && p.worst > 50));
-        box2.appendChild(bigRow("frames over 50ms, 10s", idle ? "-" : String(p.over50), !idle && p.over50 > 0));
         box2.appendChild(bigRow("backdrop-filter", g.count + " · " + Math.round(g.screens * 100) + "% of screen", g.screens > 1));
         box2.appendChild(bigRow("DOM elements", String(nodes), false));
         if (!p.last3.length) {
@@ -39337,7 +39496,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function read() {
         var d = global.document, out = [];
-        var inner = d.querySelector(".ab-screen__inner");
+        /* the canvas of a screen that is actually on the glass: behind an open page the first
+           .ab-screen__inner in the document belongs to a hidden screen and measures 0 x 0, which read
+           as "MISMATCH" on a set that was fine */
+        var inner = null, cands = d.querySelectorAll(".ab-screen__inner");
+        for (var ci = 0; ci < cands.length; ci++) {
+            if (cands[ci].getBoundingClientRect().width > 0) { inner = cands[ci]; break; }
+        }
         var cs = inner ? global.getComputedStyle(inner) : null;
         var rect = inner ? inner.getBoundingClientRect() : null;
         var meta = d.querySelector('meta[name="viewport"]');
@@ -39387,7 +39552,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            either the browser scaled it (meta honoured, --ab-s = 1) or the transform did
            (meta ignored, --ab-s < 1). Two scales would show a canvas smaller than the
            viewport, and that is the case worth chasing. */
-        var verdict = "no .ab-screen__inner on screen yet";
+        var verdict = "no visible screen canvas behind this panel";
         if (rect && global.innerWidth) {
             var ratio = rect.width / global.innerWidth;
             if (ratio > 0.98 && ratio < 1.02) verdict = "SCALED ONCE - the canvas fills the viewport";
@@ -39427,6 +39592,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* Order matters on a short display: the verdict and the ladder are what a person reads,
            the numbers are evidence. Both sit above the fold; the numbers may run off. */
         var rows = read(), i;
+        try { body.appendChild(headline()); } catch (eH) { lastErr = String(eH && eH.message); }
+        if (armed) body.appendChild(measurements());
         try { body.appendChild(perfBlock()); } catch (eP) { lastErr = String(eP && eP.message); }
         for (i = 0; i < rows.length; i++) if (rows[i][0] === "VERDICT") body.appendChild(row(rows[i][0], rows[i][1], rows[i][2]));
         body.appendChild(ladder());
@@ -39434,7 +39601,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function show() {
+        if (!armed) { armed = true; global.addEventListener("keydown", noteInput, true); }
         if (!box) build();
+        if (!keyBound) { global.document.addEventListener("keydown", onKey, true); keyBound = true; }
         box.style.display = "block";
         watchOpens();
         startPerf();
@@ -39460,7 +39629,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return false;
     }
 
-    APL.diagScreen = { show: show, hide: hide, read: read,
+    APL.diagScreen = { show: show, hide: hide, read: read, wrapKey: recordKey, noteOpen: observeOpen,
+        samples: function () { return { opens: openTotals, handlers: handlerTotals }; },
         /* HARNESS ONLY: a headless browser stops handing out animation frames once the page settles
            (measured: one frame in three seconds against 187 timer ticks), so the picture of this panel
            has to be fed. Nothing in the app calls this. */

@@ -336,8 +336,8 @@
         reg(card, run);
         return card;
     }
-    /* v1.14 §16.1: the times are Latin, the counters are Arabic-Indic */
-    function arN(x) { return String(x); }   /* interface digits are Latin (owner) */
+    /* Draw numeric labels in the selected digit style before they are inserted. */
+    function arN(x) { return APL.digits ? APL.digits(String(x)) : String(x); }
     /* «74%»: Latin digits and a Latin percent sign inside an LTR isolate, so the sign stays
        attached to its number and never jumps to the other side of it in the RTL line. */
     /* French puts a space before the sign («75 %»); Arabic and English do not. The isolate keeps the pair
@@ -657,7 +657,7 @@
         document.body.appendChild(root);
         nav = new APL.Nav({
             onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
-            onBack: function () { /* the Home screen is the bottom of the stack */ }
+            onBack: function (code) { if (code === APL.KEY.RETURN && APL.exitApp) APL.exitApp(); }
         });
         global.addEventListener("resize", fit);
     }

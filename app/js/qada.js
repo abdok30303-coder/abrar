@@ -787,7 +787,7 @@
         mode = m; st = { kind: "menu", items: [], f: 0, v: {}, done: done };
         box = el("div", "qd-box apl-gbox"); var head = el("div", "qd-head"); headT = el("h1"); headS = el("p"); head.appendChild(headT); head.appendChild(headS);
         body = el("div", "qd-body"); foot = el("div", "qd-foot"); box.appendChild(head); box.appendChild(body); box.appendChild(foot);
-        document.body.appendChild(box); handler = onKey; document.addEventListener("keydown", handler, true);
+        document.body.appendChild(box); handler = APL.diagScreen ? APL.diagScreen.wrapKey(onKey, "Prayer / expiation tool") : onKey; document.addEventListener("keydown", handler, true);
         box.addEventListener("click", function (ev) { var t = ev.target, host = t.closest ? (t.closest(".qd-row") || t.closest(".qd-btn") || t.closest(".qd-c")) : t, i = st.items.indexOf(host); if (i >= 0) { if (st.kind === "week") cellFocus(i); else setFocus(i); onKey({ keyCode: APL.KEY.ENTER, preventDefault: function () {}, stopPropagation: function () {} }); } });
         if (mode === "track") autoRun(); else if (autoGet().on) { if (APL.trackStore) autoRun(); else APL.lazyLoad("js/track-store.js", function (ok) { if (ok && box && st && st.kind === "menu") { autoRun(); show("menu", st.f); } }); }
         show("menu");
