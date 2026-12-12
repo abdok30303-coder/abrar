@@ -172,6 +172,26 @@
         if (tiles.length) this.focus(i);
     };
 
+    /* design round 25 (Muse 15): ONE function puts the ring on the screen, and it takes the ring off
+       everything else first. The Home Screen runs several Nav instances of its own (the prayer card, the
+       shelf, the radio tiles) and a page opens its own on top of them, so "remove the previous tile" left
+       two or three rings in the DOM at once - one of them on a tile nobody can see. The cursor is the only
+       thing telling a viewer where OK goes, so a second ring is a lie about where the press lands. */
+    function setFocus(el) {
+        if (!el) return;
+        /* the sweep is best-effort: the unit tests drive this file with a stub document that has no
+           querySelectorAll, and a screen with one ring is still correct there */
+        try {
+            if (document.querySelectorAll) {
+                var all = document.querySelectorAll(".is-focused");
+                for (var i = 0; i < all.length; i++) if (all[i] !== el) all[i].classList.remove("is-focused");
+            }
+        } catch (e) {}
+        el.classList.add("is-focused");
+    }
+    global.APL_setFocus = setFocus;
+    if (global.APL) global.APL.setFocus = setFocus;
+
     Nav.prototype.current = function () { return this.tiles[this.index] || null; };
 
     Nav.prototype.focus = function (i) {
@@ -180,7 +200,7 @@
         if (prev) prev.classList.remove("is-focused");
         this.index = i;
         var el = this.tiles[i];
-        el.classList.add("is-focused");
+        setFocus(el);
         /* v8.9.108 (Voice Guide): move the DOM focus with the visual one so a screen reader follows. tabindex=-1 once (not in the Tab
            order, so nothing else changes); preventScroll keeps the scrolling below the only scroller; never steals focus from a text
            field being typed in; the key handler preventDefaults OK/arrows, so a focused element adds no native click. */
@@ -436,6 +456,27 @@
         // Typing in a field (a profile's name): the keys go to the field
         var ae = document.activeElement;
         if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return;
+        /* design round 25 (Muse 15): the four colour keys did nothing at all. One meaning on every
+           screen: red is back one step, green is the Home Screen, yellow is the tasbih, blue is the
+           short «أزرار الريموت» screen. */
+        if (e.keyCode === KEY.RED || e.keyCode === KEY.GREEN || e.keyCode === KEY.YELLOW || e.keyCode === KEY.BLUE) {
+            e.preventDefault();
+            try {
+                if (e.keyCode === KEY.RED) {
+                    /* the same thing the Back key does: the screen on top handles RETURN as "one step back" */
+                    var tRed = top();
+                    if (tRed && tRed.handleKey) tRed.handleKey({ keyCode: KEY.RETURN, timeStamp: e.timeStamp || 0,
+                        preventDefault: function () {}, stopPropagation: function () {}, stopImmediatePropagation: function () {} });
+                } else if (e.keyCode === KEY.GREEN) {
+                    if (global.APL && global.APL.abrarHome && global.APL.abrarHome.open) global.APL.abrarHome.open();
+                } else if (e.keyCode === KEY.YELLOW) {
+                    if (global.APL && global.APL.openTasbih) global.APL.openTasbih();
+                } else if (global.APL && global.APL.remoteHelp) {
+                    global.APL.remoteHelp.open();
+                }
+            } catch (eC) {}
+            return;
+        }
         // OK keeps its own tracking: the long press. Settings and Prayer
         // have deterministic list/grid handlers; let their physical arrows
         // through even when the TV reports a rapid synthetic key-up/key-down.

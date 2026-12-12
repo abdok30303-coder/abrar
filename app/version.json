@@ -1,8 +1,8 @@
 {
- "version": "0.2.16",
+ "version": "0.2.17",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.16: the adhkar grid is 1760 wide again (four cards of 422 with 24 between them) and the page shows a scroll rail, so the rows below the fold are visible as such.",
+ "notes": "v0.2.17: one cursor on the screen, never three (one setFocus owns the ring), and the four colour keys work everywhere: red back, green Home, yellow tasbih, blue a short screen explaining the remote.",
  "custom": true,
  "scripts": [
     "js/errlog.js",
@@ -75,6 +75,7 @@
     "js/ux-extras.js",
     "js/kid-lock.js",
     "js/safe-mode.js",
+    "js/remote-help.js",
     "js/kid-limits.js",
     "js/ambient.js",
     "js/wall-tint.js",

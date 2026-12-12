@@ -1,6 +1,6 @@
-/* Build manifest for Abrar v0.2.16 */
+/* Build manifest for Abrar v0.2.17 */
 window.APL_BUILD = {
-  "version": "0.2.16",
+  "version": "0.2.17",
   "custom": true,
   "scripts": [
     "js/errlog.js",
@@ -73,6 +73,7 @@ window.APL_BUILD = {
     "js/ux-extras.js",
     "js/kid-lock.js",
     "js/safe-mode.js",
+    "js/remote-help.js",
     "js/kid-limits.js",
     "js/ambient.js",
     "js/wall-tint.js",

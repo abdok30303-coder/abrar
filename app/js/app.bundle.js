@@ -18313,6 +18313,26 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (tiles.length) this.focus(i);
     };
 
+    /* design round 25 (Muse 15): ONE function puts the ring on the screen, and it takes the ring off
+       everything else first. The Home Screen runs several Nav instances of its own (the prayer card, the
+       shelf, the radio tiles) and a page opens its own on top of them, so "remove the previous tile" left
+       two or three rings in the DOM at once - one of them on a tile nobody can see. The cursor is the only
+       thing telling a viewer where OK goes, so a second ring is a lie about where the press lands. */
+    function setFocus(el) {
+        if (!el) return;
+        /* the sweep is best-effort: the unit tests drive this file with a stub document that has no
+           querySelectorAll, and a screen with one ring is still correct there */
+        try {
+            if (document.querySelectorAll) {
+                var all = document.querySelectorAll(".is-focused");
+                for (var i = 0; i < all.length; i++) if (all[i] !== el) all[i].classList.remove("is-focused");
+            }
+        } catch (e) {}
+        el.classList.add("is-focused");
+    }
+    global.APL_setFocus = setFocus;
+    if (global.APL) global.APL.setFocus = setFocus;
+
     Nav.prototype.current = function () { return this.tiles[this.index] || null; };
 
     Nav.prototype.focus = function (i) {
@@ -18321,7 +18341,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (prev) prev.classList.remove("is-focused");
         this.index = i;
         var el = this.tiles[i];
-        el.classList.add("is-focused");
+        setFocus(el);
         /* v8.9.108 (Voice Guide): move the DOM focus with the visual one so a screen reader follows. tabindex=-1 once (not in the Tab
            order, so nothing else changes); preventScroll keeps the scrolling below the only scroller; never steals focus from a text
            field being typed in; the key handler preventDefaults OK/arrows, so a focused element adds no native click. */
@@ -18577,6 +18597,27 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         // Typing in a field (a profile's name): the keys go to the field
         var ae = document.activeElement;
         if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return;
+        /* design round 25 (Muse 15): the four colour keys did nothing at all. One meaning on every
+           screen: red is back one step, green is the Home Screen, yellow is the tasbih, blue is the
+           short «أزرار الريموت» screen. */
+        if (e.keyCode === KEY.RED || e.keyCode === KEY.GREEN || e.keyCode === KEY.YELLOW || e.keyCode === KEY.BLUE) {
+            e.preventDefault();
+            try {
+                if (e.keyCode === KEY.RED) {
+                    /* the same thing the Back key does: the screen on top handles RETURN as "one step back" */
+                    var tRed = top();
+                    if (tRed && tRed.handleKey) tRed.handleKey({ keyCode: KEY.RETURN, timeStamp: e.timeStamp || 0,
+                        preventDefault: function () {}, stopPropagation: function () {}, stopImmediatePropagation: function () {} });
+                } else if (e.keyCode === KEY.GREEN) {
+                    if (global.APL && global.APL.abrarHome && global.APL.abrarHome.open) global.APL.abrarHome.open();
+                } else if (e.keyCode === KEY.YELLOW) {
+                    if (global.APL && global.APL.openTasbih) global.APL.openTasbih();
+                } else if (global.APL && global.APL.remoteHelp) {
+                    global.APL.remoteHelp.open();
+                }
+            } catch (eC) {}
+            return;
+        }
         // OK keeps its own tracking: the long press. Settings and Prayer
         // have deterministic list/grid handlers; let their physical arrows
         // through even when the TV reports a rapid synthetic key-up/key-down.
@@ -28066,6 +28107,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.17:  مؤشر واحد بس على الشاشة (كان ممكن يكون تلاتة في نفس الوقت)، والأزرار الملوّنة الأربعة بقت شغالة في كل الشاشات: أحمر رجوع خطوة، أخضر الرئيسية، أصفر السبحة، أزرق شاشة بتشرح أزرار الريموت.",
                 "✔ 0.2.16:  شبكة الأذكار رجعت لعرض المحتوى ١٧٦٠ (أربع كروت ٤٢٢ و٢٤ بينهم)، وفيها مؤشر تمرير على الشمال بيقول إن فيه صفوف تحت.",
                 "✔ 0.2.15:  المصحف بيفتح في ٢٢٠ مللي بدل ٣٩٠ — ملف النص بيتقرأ في نفس وقت بناء شاشة القراءة، مش بعده.",
                 "✔ 0.2.14:  أول ضغطة على «السبحة» بقت أسرع (321 مللي ← 160) لأن ملفاتها بتتحمّل والتلفزيون على الرئيسية، وفهرس المصحف بيتجاب في وقت الخمول فـ«المصحف» بيلاقيه جاهز.",
@@ -28078,6 +28120,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.17:  One cursor on the screen, never three - and the four colour keys now work everywhere: red one step back, green the Home Screen, yellow the tasbih, blue a short screen that explains the remote.",
                 "✔ 0.2.16:  The adhkar grid is back to the 1760 content width (four 422 cards with 24 between them), and a rail on the left shows there are rows below the fold.",
                 "✔ 0.2.15:  The Mushaf opens in 220ms instead of 390 - the text file is read while the reader is being built, not after it.",
                 "✔ 0.2.14:  The first press on «السبحة» is faster (321ms -> 160ms) because its files load while the TV sits on the Home Screen, and the mushaf index is fetched on an idle callback so «المصحف» usually finds it ready.",
@@ -28130,6 +28173,94 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/safe-mode.js"]=1;
+/* === js/remote-help.js === */
+/* ============================================================
+   js/remote-help.js — «أزرار الريموت»: one short screen that says what each key does.
+
+   Design round 25 (Muse 15): the four colour keys on a Samsung remote did nothing. They now have
+   one meaning on every screen - red back one step, green the Home Screen, yellow the tasbih, blue
+   this help - and blue is the only one that needed a screen to explain itself. It is a short list,
+   not a permanent bar: OK or Back closes it.
+   ============================================================ */
+(function (global) {
+    "use strict";
+    var APL = global.APL;
+    if (!APL) return;
+
+    var open = false, root = null, nav = null;
+
+    function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
+    function el(tag, cls, html) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (html !== undefined) e.innerHTML = html;
+        return e;
+    }
+
+    /* what the app actually does with each key - not what a TV manual says */
+    function rows() {
+        return [
+            [L("▲ ▼ ◄ ►", "Up / Down / Left / Right"), L("تحريك المؤشر بين العناصر", "Move the cursor between items")],
+            [L("OK", "OK"), L("فتح العنصر المحدد · الضغط المطوّل على آية يشغّل تلاوتها", "Open the selected item · hold OK on a verse to play its recitation")],
+            [L("رجوع", "Back"), L("خطوة للخلف · ومن الرئيسية يقفل التطبيق", "One step back · on the Home Screen it closes the app")],
+            [L("الأحمر", "Red"), L("رجوع خطوة (زي زر رجوع)", "Back one step (same as Back)")],
+            [L("الأخضر", "Green"), L("الرئيسية من أي شاشة", "The Home Screen, from anywhere")],
+            [L("الأصفر", "Yellow"), L("السبحة", "The tasbih")],
+            [L("الأزرق", "Blue"), L("الشاشة دي", "This screen")],
+            [L("خروج", "Exit"), L("يقفل أبرار ويرجّع التلفزيون للقناة", "Closes Abrar and puts the TV back on the channel")]
+        ];
+    }
+
+    function build() {
+        root = el("section", "ab-screen abhelp");
+        root.setAttribute("role", "main");
+        var inner = el("div", "ab-screen__inner abhelp__inner");
+        if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar({ back: function () { close(); } }));
+        var head = el("div", "abhelp__head");
+        head.appendChild(el("h1", "abhelp__title", L("أزرار الريموت", "Remote buttons")));
+        inner.appendChild(head);
+        var list = el("div", "abhelp__list");
+        rows().forEach(function (r) {
+            var row = el("div", "abhelp__row");
+            row.appendChild(el("span", "abhelp__k", r[0]));
+            row.appendChild(el("span", "abhelp__d", r[1]));
+            list.appendChild(row);
+        });
+        inner.appendChild(list);
+        inner.appendChild(el("div", "abhelp__hint", L("OK أو رجوع للإغلاق", "OK or Back to close")));
+        root.appendChild(inner);
+        document.body.appendChild(root);
+        nav = new APL.Nav({
+            rows: true,
+            onKey: function (code) {
+                if (code === APL.KEY.RETURN || code === APL.KEY.ESC || code === APL.KEY.BACKSPACE) { close(); return true; }
+                return true;   /* nothing else on this screen does anything */
+            }
+        });
+        nav.setTiles([]);
+    }
+
+    function show() {
+        if (open) return;
+        build();
+        open = true;
+        root.classList.add("is-open");
+        document.body.classList.add("has-abrar-home");
+        APL.pushNav(nav);
+    }
+    function close() {
+        if (!open) return;
+        open = false;
+        try { APL.popNav(nav); } catch (e) {}
+        document.body.classList.remove("has-abrar-home");
+        if (root && root.parentNode) root.parentNode.removeChild(root);
+        root = null; nav = null;
+    }
+
+    APL.remoteHelp = { open: show, close: close, isOpen: function () { return open; } };
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/remote-help.js"]=1;
 /* === js/kid-limits.js === */
 /* ============================================================
    kid-limits.js (v3.4.0) - CHILD PROFILE follow-up: allowed apps, daily time limit,
