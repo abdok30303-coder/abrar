@@ -284,10 +284,14 @@
         if (badgeTxt) mid.appendChild(el("span", "ah-top__tz", badgeTxt));
         if (p.clock && p.hijri) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
         if (p.hijri) mid.appendChild(el("span", "ah-top__date", p.hijri));
-        var estChip = el("span", "ah-top__est", L("بدون اتصال \u00b7 الأوقات تقديرية", "Offline \u00b7 approx.")   /* English runs ~200px longer than Arabic; the full sentence is on the prayer screen */);
-        mid.appendChild(estChip);
-        hookNet();
-        syncEst();
+        /* 12 Dec 2026 (owner): a help screen is not a prayer time. «بدون اتصال · الأوقات تقديرية»
+           has nothing to qualify on a screen that only explains keys, so the caller can leave it out. */
+        if (!(opts && opts.hideEst)) {
+            var estChip = el("span", "ah-top__est", L("بدون اتصال \u00b7 الأوقات تقديرية", "Offline \u00b7 approx.")   /* English runs ~200px longer than Arabic; the full sentence is on the prayer screen */);
+            mid.appendChild(estChip);
+            hookNet();
+            syncEst();
+        }
         bar.appendChild(mid);
 
         var left = el("div", "ah-top__side");

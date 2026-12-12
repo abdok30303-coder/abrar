@@ -40,6 +40,20 @@
                 }
             });
         }
+        /* 12 Dec 2026 (owner, via the design agent's entry audit): «أزرار الريموت» had ONE way in -
+           the blue key - and nothing on screen said so. A screen that explains the remote is no use
+           hidden behind a key nobody knows, so it gets a row here, beside «الحكمة». */
+        if (APL.remoteHelp && APL.remoteHelp.open) {
+            items.push({
+                key: "remote-help",
+                label: L("أزرار الريموت", "Remote buttons"),
+                icon: "remote",
+                run: function () {
+                    close();
+                    try { APL.remoteHelp.open(); } catch (e) {}
+                }
+            });
+        }
         return items;
     }
 
