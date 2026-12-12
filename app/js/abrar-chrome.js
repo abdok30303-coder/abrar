@@ -285,12 +285,22 @@
         return bar;
     }
 
-    /* «12:14 م» -> { num: "12:14", period: "م" }. The period is the last space-separated token, so «AM»/«PM»
-       and the Arabic «ص»/«م» all split the same way. */
+    /* «12:14 م» -> { num: "12:14", period: "م" }. The period is the last space-separated token of the TIME,
+       so «AM»/«PM» and the Arabic «ص»/«م» all split the same way.
+
+       12 Dec 2026 (Claude's review): the bar started carrying «١١:٤٢ ص · بتوقيت مكة» and the last token of
+       that whole string is «مكة», so the bar printed «١١:٤٢ ص · بتوقيت» and the period read «مكة» - the
+       badge we added broke the clock. Everything after the «·» separator belongs to the badge, not to the
+       time, and the period is read from what is left. The same fix covers 24-hour, which has no period. */
     function clockParts(s) {
-        var t = String(s == null ? "" : s).trim(), i = t.lastIndexOf(" ");
+        var t = String(s == null ? "" : s);
+        t = t.split("\u00B7")[0].trim();          /* «11:42 ص · بتوقيت مكة» -> «11:42 ص» */
+        var i = t.lastIndexOf(" ");
         if (i < 0) return { num: t, period: "" };
-        return { num: t.slice(0, i).trim(), period: t.slice(i + 1).trim() };
+        var last = t.slice(i + 1).trim();
+        /* only a period token is a period: a stray word (a city, a badge) stays with the number */
+        if (!/^(ص|م|AM|PM|am|pm)$/.test(last)) return { num: t, period: "" };
+        return { num: t.slice(0, i).trim(), period: last };
     }
 
     /* D15: the tasbih screen is not in the bundle - it is loaded on demand (js/tasbih.js, with its engine),
@@ -299,11 +309,18 @@
        used by every entry, loads it first and then opens it. */
     function openTasbih() {
         if (APL.tasbih) { APL.tasbih.open(); return true; }
-        if (!APL.lazyLoad) return false;
+        if (!APL.lazyLoad) { tasbihFail(); return false; }
         APL.lazyLoad("js/tasbih-engine.js", function () {
-            APL.lazyLoad("js/tasbih.js", function (ok) { if (ok && APL.tasbih) APL.tasbih.open(); });
+            APL.lazyLoad("js/tasbih.js", function (ok) {
+                if (ok && APL.tasbih) APL.tasbih.open(); else tasbihFail();
+            });
         });
         return true;
+    }
+    /* Claude's review, 12 Dec 2026 (item 5): a lazy module that never arrives used to leave the press
+       with nothing at all - the same silent dead tap as the calculators. A failed load says so. */
+    function tasbihFail() {
+        if (APL.toast) APL.toast(L("تعذّر فتح هذه الصفحة", "Couldn't open this page"), true);
     }
     APL.openTasbih = openTasbih;
 
