@@ -12,7 +12,7 @@ caller script, serves it, calibrates the chrome offset, captures, and keeps the 
 viewport is exactly 1920x1080.
 
 Usage:
-  python3 tools/shot.py OUT.png [--probe FILE.js] [--hash '#ar'] [--settle MS] [--seed]
+  python3 tools/shot.py OUT.png [--probe FILE.js] [--hash '#ar'] [--settle MS] [--seed] [--lang ar] [--city makkah]
 """
 import os, re, shutil, socket, subprocess, sys, tempfile, threading, http.server, functools
 
@@ -41,7 +41,7 @@ PROBE = """
 """
 
 
-def build_site(probe_js, seed):
+def build_site(probe_js, seed, prefs_js=""):
     tmp = tempfile.mkdtemp(prefix="shot-")
     site = os.path.join(tmp, "site")
     shutil.copytree(os.path.join(ROOT, "app"), site)
@@ -51,6 +51,8 @@ def build_site(probe_js, seed):
         s = s.replace("<script src=\"js/build.js\">",
                       "<script>try{localStorage.setItem(\"apl.newsSeen\"," + build_version() + ");localStorage.setItem('apl.newsSeenEver','1');}catch(e){}</script>"
                       "<script src=\"js/build.js\">", 1)
+    if prefs_js:
+        s = s.replace('<script src="js/build.js">', prefs_js + '<script src="js/build.js">', 1)
     s = s.replace("</body>", "<script src=\"shot-probe.js\"></script></body>", 1)
     open(idx, "w", encoding="utf-8").write(s)
     open(os.path.join(site, "shot-probe.js"), "w", encoding="utf-8").write(probe_js)
@@ -90,7 +92,14 @@ def main():
     settle = int(a[a.index("--settle") + 1]) if "--settle" in a else 1800
     seed = "--seed" in a
     probe_js = PROBE.replace("SETTLE", str(settle)) % probe
-    tmp, site = build_site(probe_js, seed)
+    prefs = {}
+    if "--lang" in a:
+        prefs["language"] = a[a.index("--lang") + 1]
+    if "--city" in a:
+        prefs["prayerCity"] = a[a.index("--city") + 1]
+    prefs_js = ("<script>try{localStorage.setItem(\"apl.prefs\",JSON.stringify(" + repr(prefs).replace("'", '"') + "));"
+                "localStorage.setItem(\"apl.firstrun.city\",\"" + prefs.get("prayerCity", "") + "\");}catch(e){}</script>") if prefs else ""
+    tmp, site = build_site(probe_js, seed, prefs_js)
     httpd, url = serve(site)
     if "--hash" in a:
         url += a[a.index("--hash") + 1]
