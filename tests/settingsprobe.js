@@ -138,7 +138,7 @@ window.addEventListener("load", function () {
            12 Dec 2026 added «المحراب الحي» at the top of Appearance - it opens the Mihrab's own screen.
            It sits FIRST in the section on purpose: this probe presses RIGHT on a section's last row and
            expects a value to change, and an action row would navigate away instead. */
-        if (total !== 20) why.push("rows=" + total);
+        if (total !== 21) why.push("rows=" + total);   /* 12 Dec 2026: Appearance gained «شكل الحكم» */
         at("done");
         document.title = (why.length ? "SET-FAIL " : "SET-OK ") +
             "sections=" + names.length + " rows=" + counts.join("/") +

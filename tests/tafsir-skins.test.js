@@ -10,5 +10,5 @@ if(/\.mq__tf-orn\s*\{[^}]*rotate\(45deg\)/.test(css)) throw Error('diamond ornam
 /* 12 Dec 2026: LEFT is the previous wisdom; the look is CH and a held LEFT (the 6-button remote has no CH) */
 if(hk.indexOf('c === 427 || c === 428) { var dsk')<0) throw Error('CH must change the wisdom look');
 if(hk.indexOf('c === K.LEFT) step(-1)')<0) throw Error('LEFT must be the previous wisdom');
-if(hk.indexOf('c === K.LEFT && e.repeat)')<0) throw Error('a held LEFT must change the look');
+if(hk.indexOf('c === K.LEFT && e.repeat)')>=0) throw Error('a held LEFT must not change the look');
 console.log('ok');

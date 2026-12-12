@@ -284,7 +284,7 @@
         for (i = 0; i < idx.length; i++) { if (idx[i].count > 0) { if (r < idx[i].count) { sec = idx[i]; break; } r -= idx[i].count; } }
         st.rand = true; st.gi = 0; st.g = RAND_G; st.secs = [sec]; st.items = null;
         st.headT.textContent = T(RAND_G.ar, RAND_G.en); st.headS.textContent = "";
-        if (st.foot) st.foot.textContent = T("OK / ▶ حكمة عشوائية أخرى · ◀ السابقة · مطوّل ◀ الشكل · رجوع", "OK / Right: another random wisdom · Left: previous · hold Left: change look · Back");
+        if (st.foot) st.foot.textContent = T("OK / ▶ حكمة عشوائية أخرى · ◀ السابقة · ▲▼ قسم · رجوع", "OK / Right: another random wisdom · Left: previous · Up Down: section · Back");
         useSection(0, 0, function (ok) {
             if (st !== keep) return;
             if (!ok) { if ((tries || 0) < 3) openRandom((tries || 0) + 1); else st.text.textContent = T("تعذّر تحميل القسم", "Could not read this section"); return; }
@@ -295,7 +295,7 @@
 
     function openGroup(gi) {
         st.rand = false;
-        if (st.foot) st.foot.textContent = T("OK / ▶ التالي · ◀ السابق · مطوّل ◀ الشكل · ▲▼ قسم · رجوع", "OK / Right: next · Left: previous · hold Left: change look · Up Down: section · Back");
+        if (st.foot) st.foot.textContent = T("OK / ▶ التالي · ◀ السابق · ▲▼ قسم · رجوع", "OK / Right: next · Left: previous · Up Down: section · Back");
         var g = GROUPS[(gi + GROUPS.length) % GROUPS.length], idx = secIndex, byId = {}, secs = [], i;
         for (i = 0; i < idx.length; i++) byId[idx[i].id] = idx[i];
         for (i = 0; i < g.secs.length; i++) if (byId[g.secs[i]] && byId[g.secs[i]].count) secs.push(byId[g.secs[i]]);
@@ -320,7 +320,6 @@
         e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
         if (!st) return;
         var now = Date.now();
-        if (c === K.LEFT && e.repeat) { var sk2 = SKINS[(SKINS.indexOf(st.skin) + 1) % SKINS.length]; st.skin = sk2; putSkin(sk2); if (st.items) paint(); return; }   /* held LEFT: the look */
         if (e.repeat && st._lk === c && now - st._lt < 220) return;   /* a held key moves at a readable pace */
         st._lk = c; st._lt = now;
         if (c === K.RETURN || c === K.ESC || c === K.BACKSPACE) { close(); return; }
@@ -328,7 +327,10 @@
         /* 12 Dec 2026 (Claude, on the code): LEFT changed the LOOK, and on a 6-button remote there is no CH
            key to change it back - so a viewer pressing LEFT as "previous" (or as "go back") had to press it
            three more times to get the look he had, and the previous wisdom had no key at all. LEFT is the
-           previous wisdom now, and the look moves to a HELD left (the CH keys still work where they exist). */
+           previous wisdom and RIGHT the next one, with no hidden gesture on either.
+           12 Dec 2026 (owner): the look is a SETTING, not a gesture - one held LEFT meant "clear the counter"
+           on the tasbih and "change the look" here, and the owner asked for one meaning per gesture. The look
+           lives in Settings > Appearance now; the CH keys still change it where the remote has them. */
         if (c === K.ENTER || c === K.RIGHT) step(1);
         else if (c === K.LEFT) step(-1);
         else if (c === 427 || c === 428) { var dsk = (c === 428) ? SKINS.length - 1 : 1; st.skin = SKINS[(SKINS.indexOf(st.skin) + dsk) % SKINS.length]; putSkin(st.skin); if (st.items) paint(); }
@@ -363,7 +365,7 @@
         stage.appendChild(niche); stage.appendChild(bk); stage.appendChild(col);
         box.insertBefore(pat, box.firstChild);
         var foot = el("div", "hk-foot");
-        foot.textContent = T("OK / ▶ التالي · ◀ السابق · مطوّل ◀ الشكل · ▲▼ قسم · رجوع", "OK / Right: next · Left: previous · hold Left: change look · Up Down: section · Back");
+        foot.textContent = T("OK / ▶ التالي · ◀ السابق · ▲▼ قسم · رجوع", "OK / Right: next · Left: previous · Up Down: section · Back");
         box.appendChild(head); box.appendChild(stage); box.appendChild(foot); st.foot = foot;
         st.headT = h1; st.headS = sp; st.text = tx; st.src = src; st.bodyEl = bodyEl; st.medal = medal; st.ico = ico;
         document.body.appendChild(box); document.body.classList.add("hk-modal");
@@ -399,5 +401,14 @@
         if (secIndex) { go(secIndex); return; }
         loadJSON("data/hekam/sections.json", function (e, d) { if (!e && d && d.length) { secIndex = d; go(d); } });
     }
-    APL.hikam = { open: open, close: close, groups: GROUPS, counts: counts };
+    /* the look as a named value, so Settings can show it and save it: the four are the reader's four designs */
+    var SKIN_NAME = { majlis: ["مجلس", "Majlis"], minbar: ["منبر", "Minbar"], mushaf: ["مصحف", "Mushaf"], lawha: ["لوحة", "Panel"] };
+    function skinName(v) { var n = SKIN_NAME[v] || SKIN_NAME[SKINS[0]]; return APL.lang === "ar" ? n[0] : n[1]; }
+    function skinNext() {
+        var v = SKINS[(SKINS.indexOf(getSkin()) + 1) % SKINS.length];
+        putSkin(v);
+        return v;
+    }
+    APL.hikam = { open: open, close: close, groups: GROUPS, counts: counts,
+                  skin: getSkin, setSkin: putSkin, skinName: skinName, skinNext: skinNext };
 })(window);

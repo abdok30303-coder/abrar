@@ -31,7 +31,9 @@ var listKeys = block(st, "if (i < ROW0) {", "if (!inRows()) return false;");
 assert.ok(/if \(i !== secIdx\) \{ secIdx = i; render\(i, i\); \}/.test(listKeys),
     "OK on a section must set the section and draw its panel");
 assert.ok(/code === down && i === ROW0 - 1/.test(listKeys), "Down on the last section is not handled");
-assert.ok(/nav\.focus\(SEC_COUNT \+ 8\)/.test(listKeys),
+/* 12 Dec 2026 (measured defect): the fixed index only pointed at the bar when the open section had no
+   rows - it landed inside the rows, on a different tile per section. The bar starts after the rows. */
+assert.ok(/nav\.focus\(ROW0 \+ rowCount\(\) \+ \(navItems\(\)\.length - 1\)\)/.test(listKeys),
     "Down on the last section must land on the page's own entry in the bar (the ninth)");
 
 /* ---------- 3: home focus stations ---------- */

@@ -6374,7 +6374,7 @@ window.APL_LANG_FR = {
  "Reading…": "Lecture…",
  "Source: ": "Source : ",
  "From: ": "Extrait de : ",
- "OK / Right: next · Left: previous · hold Left: change look · Up Down: section · Back": "OK / Droite : suivant · Gauche : précédent · maintenir Gauche : changer l'aspect · Haut Bas : section · Retour",
+ "OK / Right: next · Left: previous · Up Down: section · Back": "OK / Droite : suivant · Gauche : précédent · Haut Bas : section · Retour",
  "Translation of the meaning": "Traduction du sens",
  "This section is not in this package": "Cette section n'est pas dans ce paquet",
  "Could not read this section": "Impossible de lire cette section",
@@ -6400,7 +6400,9 @@ window.APL_LANG_FR = {
  "Imam Ibn Hazm": "L'imam Ibn Hazm",
  "Al-Albani": "Al-Albani",
  "OK: open a section or a random wisdom · Back": "OK : ouvrir une section ou une sagesse aléatoire · Retour",
- "OK / Right: another random wisdom · Left: previous · hold Left: change look · Back": "OK / Droite : une autre sagesse aléatoire · Gauche : précédent · maintenir Gauche : changer l'aspect · Retour",
+ /* the four looks of the wisdom screen, named in Settings > Appearance */
+ "Majlis": "Majlis", "Minbar": "Minbar", "Mushaf": "Mushaf", "Panel": "Panneau",
+ "OK / Right: another random wisdom · Left: previous · Up Down: section · Back": "OK / Droite : une autre sagesse aléatoire · Gauche : précédent · Haut Bas : section · Retour",
  " texts": " textes",
  " hadiths": " hadiths",
  "no hadiths yet": "aucun hadith pour l'instant",
@@ -36369,6 +36371,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 value: function () { return pref("reduceMotion") === true ? L("مفعّل", "On") : L("مطفأ", "Off"); },
                 sw: { on: function () { return pref("reduceMotion") === true; }, set: function (v) { setPref("reduceMotion", v); } }
             },
+            /* 12 Dec 2026 (owner): the look of the wisdom screen was a held LEFT, and a held LEFT means
+               «clear the counter» on the tasbih - one gesture, two meanings. The look is a setting, and
+               this is its row: it shows the current one and «تغيير» walks the four designs and saves. */
+            {
+                label: L("شكل الحكم", "Wisdom look"),
+                value: function () { try { return APL.hikam ? APL.hikam.skinName(APL.hikam.skin()) : ""; } catch (e) { return ""; } },
+                action: L("تغيير", "Change"),
+                run: function () { try { if (APL.hikam) APL.hikam.skinNext(); } catch (e) {} }
+            },
             {
                 label: L("تعتيم ليلي", "Night dimming"),
                 value: function () { return pref("nightDim") !== false ? L("مفعّل", "On") : L("مطفأ", "Off"); },
@@ -36530,8 +36541,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                sections with the arrows used to rebuild the panel on every step - six rebuilds of the same
                content while the cursor crossed the list, and the flicker that came with them. */
             if (code === down && i === ROW0 - 1) {
-                /* the way out of the list is the page's own entry in the bar below, not its first item */
-                nav.focus(SEC_COUNT + 8);
+                /* the way out of the list is the page's own entry in the bar below, not its first item.
+                   12 Dec 2026 (Claude, on the code): the index was a fixed SEC_COUNT + 8, which is only
+                   right when the open section has no rows - with rows it landed inside them, on a different
+                   tile for every section and never on «الإعدادات». The bar starts after the rows, and its
+                   own entry is the last of its nine items. */
+                nav.focus(ROW0 + rowCount() + (navItems().length - 1));
                 if (APL.sound) APL.sound.tick();
                 return true;
             }
