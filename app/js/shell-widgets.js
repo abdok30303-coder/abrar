@@ -389,6 +389,11 @@
         document.addEventListener("visibilitychange", function () { if (!document.hidden) applyTheme(); });
         /* v8.7.57: with a saved list of apps, the Home Screen is drawn at once from it, then the screen's real answer
            replaces it (rebuilt only when an app was installed or removed). With no saved list: as before. */
+        /* 13 Dec 2026 (owner): the boot watchdog in diag.js reads APL_BOOT_OK, and it was only set when the app-list
+           promise resolved. Measured: the Home screen was open at 3s and APL_BOOT_OK was still false at 24s, so a
+           slow or failing app list alone put "Abrar could not start" over a working app after 20s. The shell being
+           up is what that flag means, so it is set here, before the list is waited on. */
+        global.APL_BOOT_OK = true;
         var cachedList = APL.cachedApps ? APL.cachedApps() : null;
         var fromCache = !!(cachedList && cachedList.length);
         var realList = APL.loadApps();
