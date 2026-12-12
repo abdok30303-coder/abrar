@@ -65,7 +65,10 @@ setTimeout(function () {
     var p0 = pageOf(fields.p0), p1 = pageOf(fields.p1), p2 = pageOf(fields.p2), p3 = pageOf(fields.p3);
     if (p0 !== 1) finish(1, "FAIL quran paging: the reader did not open at page 1: " + (fields.p0 || "nothing"));
     if (p1 !== 2) finish(1, "FAIL quran paging: LEFT did not turn to page 2: " + (fields.p1 || "nothing"));
-    if (p2 !== 1) finish(1, "FAIL quran paging: RIGHT did not turn back to page 1: " + (fields.p2 || "nothing"));
-    if (p3 !== 1) finish(1, "FAIL quran paging: RIGHT at page 1 went somewhere: " + (fields.p3 || "nothing"));
+    if (p2 !== 1) finish(1, "FAIL quran paging: UP did not turn back to page 1: " + (fields.p2 || "nothing"));
+    if (p3 !== 1) finish(1, "FAIL quran paging: UP at page 1 went somewhere: " + (fields.p3 || "nothing"));
+    /* v0.2.46: RIGHT is the side drawer's door again (the launcher's read-view keys), and with the strip above
+       the paper gone it is the only way in from the remote. */
+    if (!/mq--side/.test(fields.p4 || "")) finish(1, "FAIL quran paging: RIGHT did not open the side drawer: " + (fields.p4 || "nothing"));
     finish(0, "ok   quran paging: " + log.replace(/\s+/g, " ").trim());
 }, 1500);

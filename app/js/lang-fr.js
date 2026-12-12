@@ -14,8 +14,6 @@ window.APL_LANG_FR = {
  "Abrar's private folder": "Dossier privé d'Abrar",
  "Every day": "Chaque jour",
  "sections": "sections",
- "Surah list": "Liste des sourates",
- "Reading options": "Options de lecture",
  "The Mushaf": "Le Mushaf",
  "Icon reset": "Icône réinitialisée",
  "Choose from Launcher Icons": "Choisir parmi les icônes du lanceur",
