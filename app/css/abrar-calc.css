@@ -59,9 +59,22 @@ html[dir="rtl"] .abc__inner { direction: rtl; }
     border-radius: 16px; padding: 14px 34px;
     background: rgba(255, 255, 255, .05);
 }
-.abc__card.is-focused, .abc__card:focus {
-    outline: 4px solid #F5C842; outline-offset: 3px;
-    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #F5C842;
+/* 12 Dec 2026 (client photo, then Muse's measured spec): this rule was the one winning the cascade, and
+   it drew TWO frames - a gold outline and a second gold shadow at 7px, with the card's own 2px border
+   inside them. One mechanism: the shadow pair, 3px dark belt then gold at 8px, no outline, border
+   transparent at focus with its thickness kept so nothing shifts. */
+html body .ab-screen .abc__card.is-focused,
+html body .ab-screen .abc__card:focus,
+html body .abc__card.is-focused,
+html body .abc__card:focus {
+    /* !important AND the full path: abrar-focus-fix.css sets the outline mechanism on
+       `html body .ab-screen .is-focused` with !important, so a two-class selector loses to it however
+       late it is. Measured: outline stayed 4px through the first three attempts. */
+    outline: none !important;
+    outline-width: 0 !important;
+    outline-offset: 0 !important;
+    border-color: transparent !important;
+    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 8px #F5C842 !important;
 }
 /* v1.41: «ابدأ» stays quiet. The card is the action and the ring already says where the cursor is;
    a second gold fill inside the same card was a second cursor. It only ever lit on the focused card,

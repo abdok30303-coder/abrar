@@ -26,10 +26,10 @@
 .ab-screen .abk__btn1:focus,
 .ab-screen .abk__btn2:focus,
 .ab-screen .ab-row.is-focused,
-.ab-screen .ab-card.is-focused,
-.ab-screen .ab-card:focus,
-.ab-screen button.is-focused:not(.ab-nav-item),
-.ab-screen [tabindex].is-focused:not(.ab-nav-item) {
+.ab-screen .ab-card:not(.abc__card).is-focused,
+.ab-screen .ab-card:not(.abc__card):focus,
+.ab-screen button.is-focused:not(.ab-nav-item):not(.abc__card),
+.ab-screen [tabindex].is-focused:not(.ab-nav-item):not(.abc__card) {
     outline: 4px solid #F5C842 !important;
     outline-offset: 3px !important;
     /* 12 Dec 2026 (client photo of the calculators): the second gold shadow ring at 7px read as a second
@@ -145,7 +145,7 @@ html[dir="ltr"] body .adh-card__n { line-height: 1.25 !important; padding-bottom
 html body .is-focused,
 html body .ab-screen .is-focused,
 html body .aplpage .is-focused,
-html body .ab-card.is-focused,
+html body .ab-card:not(.abc__card).is-focused,
 html body .adh-card.is-focused,
 html body .pp2-next.is-focused,
 html body .pp2-row.is-focused,

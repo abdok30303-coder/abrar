@@ -165,7 +165,9 @@
     function stamp() {
         var at = 0;
         try { at = parseInt(global.localStorage.getItem("apl.prayer.syncedAt"), 10) || 0; } catch (e) { at = 0; }
-        if (!at) return L("آخر تحديث للموقع: لم يُحدَّث بعد", "Last location update: not yet");
+        /* 12 Dec 2026 (Claude): «آخر تحديث للموقع: لم يُحدَّث بعد» told the reader nothing he could act
+           on. With no update yet the line is not printed at all; the version line stays. */
+        if (!at) return "";
         var d = new Date(at);
         var hh = d.getHours(), mm = d.getMinutes();
         var h12 = hh % 12; if (!h12) h12 = 12;
@@ -404,7 +406,8 @@
         });
 
         var foot = el("div", "abset__foot");
-        foot.appendChild(el("div", "abset__f1", stamp()));
+        var st = stamp();
+        if (st) foot.appendChild(el("div", "abset__f1", st));
         foot.appendChild(el("div", "abset__f2", L("أبرار · إصدار ", "Abrar · version ") + version()));
         panelEl.appendChild(foot);
     }

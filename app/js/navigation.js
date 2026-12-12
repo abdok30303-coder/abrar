@@ -381,7 +381,10 @@
            screen carries such a tile today (home 13, prayer 18, quran 25, settings 20, calc 13 tiles - 0
            zero-rect, 0 offsetParent null), so this is insurance, not a fix. */
         return { l: r.left, r: r.right, t: r.top, b: r.bottom, x: r.left + r.width / 2, y: r.top + r.height / 2,
-                 hidden: (r.width === 0 && r.height === 0) || el.offsetParent === null };
+                 /* a tile with either side at zero has no visible centre, so it must never win "nearest
+                    neighbour" - measured: none on the five screens, this is the guard for the day one
+                    appears (Arena's report) */
+                 hidden: (r.width <= 0 || r.height <= 0) || el.offsetParent === null };
     }
     /* Distance between position p and the interval [a, b] (0 if p is inside). */
     function gap(p, a, b) { return p < a ? a - p : (p > b ? p - b : 0); }

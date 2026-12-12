@@ -3681,7 +3681,6 @@ window.APL_LANG_FR = {
        They go through the translator now, and these are the pairs it needed. Fragments keep their leading or
        trailing space on purpose: they are concatenated with a number or a name. */
     "Last location update: ": "Derni\u00e8re mise \u00e0 jour de la position : ",
-    "Last location update: not yet": "Derni\u00e8re mise \u00e0 jour de la position : pas encore",
     "today ": "aujourd'hui ",
     "Change": "Changer",
     "Set location automatically": "D\u00e9finir la position automatiquement",

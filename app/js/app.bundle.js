@@ -6532,7 +6532,6 @@ window.APL_LANG_FR = {
        They go through the translator now, and these are the pairs it needed. Fragments keep their leading or
        trailing space on purpose: they are concatenated with a number or a name. */
     "Last location update: ": "Derni\u00e8re mise \u00e0 jour de la position : ",
-    "Last location update: not yet": "Derni\u00e8re mise \u00e0 jour de la position : pas encore",
     "today ": "aujourd'hui ",
     "Change": "Changer",
     "Set location automatically": "D\u00e9finir la position automatiquement",
@@ -18603,7 +18602,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
            screen carries such a tile today (home 13, prayer 18, quran 25, settings 20, calc 13 tiles - 0
            zero-rect, 0 offsetParent null), so this is insurance, not a fix. */
         return { l: r.left, r: r.right, t: r.top, b: r.bottom, x: r.left + r.width / 2, y: r.top + r.height / 2,
-                 hidden: (r.width === 0 && r.height === 0) || el.offsetParent === null };
+                 /* a tile with either side at zero has no visible centre, so it must never win "nearest
+                    neighbour" - measured: none on the five screens, this is the guard for the day one
+                    appears (Arena's report) */
+                 hidden: (r.width <= 0 || r.height <= 0) || el.offsetParent === null };
     }
     /* Distance between position p and the interval [a, b] (0 if p is inside). */
     function gap(p, a, b) { return p < a ? a - p : (p > b ? p - b : 0); }
@@ -37297,7 +37299,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function stamp() {
         var at = 0;
         try { at = parseInt(global.localStorage.getItem("apl.prayer.syncedAt"), 10) || 0; } catch (e) { at = 0; }
-        if (!at) return L("آخر تحديث للموقع: لم يُحدَّث بعد", "Last location update: not yet");
+        /* 12 Dec 2026 (Claude): «آخر تحديث للموقع: لم يُحدَّث بعد» told the reader nothing he could act
+           on. With no update yet the line is not printed at all; the version line stays. */
+        if (!at) return "";
         var d = new Date(at);
         var hh = d.getHours(), mm = d.getMinutes();
         var h12 = hh % 12; if (!h12) h12 = 12;
@@ -37536,7 +37540,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
 
         var foot = el("div", "abset__foot");
-        foot.appendChild(el("div", "abset__f1", stamp()));
+        var st = stamp();
+        if (st) foot.appendChild(el("div", "abset__f1", st));
         foot.appendChild(el("div", "abset__f2", L("أبرار · إصدار ", "Abrar · version ") + version()));
         panelEl.appendChild(foot);
     }
