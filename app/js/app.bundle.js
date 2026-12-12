@@ -18471,10 +18471,13 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                here with every other key. The viewer typed a name and the app was closed over him until
                EXIT. Back leaves the field; so do the vertical arrows, except on a number field, where up
                and down are how the value changes. Letters and digits still go to the field. */
+            /* 12 Dec 2026 (measured, and it cost the viewer his typing): the vertical arrows blurred a
+               text field on purpose, and a field that blurs is a field that closes - the profile name box
+               saves/closes 250 ms after blur, so an arrow thrown the prompt away mid-name. Only Back
+               leaves a field now; the arrows do nothing inside it, which is what a text field should do
+               with up and down anyway. */
             var k = e.keyCode;
             var leaves = (k === KEY.RETURN || k === KEY.ESC);
-            var isNum = String(ae.type || "").toLowerCase() === "number";
-            if (!leaves && (k === KEY.UP || k === KEY.DOWN) && !isNum) leaves = true;
             if (leaves) {
                 try { ae.blur(); } catch (eBlur) {}
                 e.preventDefault();
