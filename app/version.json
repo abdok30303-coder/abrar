@@ -1,8 +1,8 @@
 {
- "version": "0.2.23",
+ "version": "0.2.24",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.23: the radio screen builds itself while the TV is idle, so the first press no longer pays a ~51ms main-thread block (measured: 51ms of long tasks before, 0 after) with the same 128 stations, the same focus and the same scroll as before.",
+ "notes": "v0.2.24: the tasbih opens with the cursor on the counter instead of the «السبحة» tile that opened it, and a new test checks the first focus of ten screens - one ring, on the screen's own content, never on the bottom bar.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

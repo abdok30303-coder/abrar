@@ -81,7 +81,14 @@
     function setFocus(i) {
         var l = st.items; if (!l.length) return;
         st.f = Math.max(0, Math.min(l.length - 1, i));
-        for (var j = 0; j < l.length; j++) l[j].classList.toggle("is-focused", j === st.f);
+        /* design round 25 (Muse 22): the screen used to light its own row and leave every other ring
+           where it was - the Home Screen's bottom bar kept its ring on «السبحة», which is the tile that
+           opened this window, so the cursor sat at y=935 on the bar and OK re-opened the same tab
+           instead of counting. The ring now goes through the one setter (round 26), which takes it off
+           everything else first, so the only ring on screen is the counter. */
+        var target = l[st.f];
+        if (global.APL && global.APL.setFocus) global.APL.setFocus(target);
+        else for (var j = 0; j < l.length; j++) l[j].classList.toggle("is-focused", j === st.f);
         var e = l[st.f], host = e.parentNode;
         if (host && host.classList.contains("tb-list")) { var er = e.getBoundingClientRect(), hr = host.getBoundingClientRect(); if (er.top < hr.top) host.scrollTop -= hr.top - er.top + 6; else if (er.bottom > hr.bottom) host.scrollTop += er.bottom - hr.bottom + 6; }
     }
@@ -385,6 +392,7 @@
         wrap.appendChild(txt);
         wrap.appendChild(refs.col);
         body.appendChild(wrap);
+        st.countEl = wrap;
         box.classList.add("tb-scene-black");
         st.refs = refs;
         for (var bi = 0; bi < refs.slots.length; bi++) { refs.slots[bi].v = (bi + n) % refs.cfg.beads.length; refs.slots[bi].img.src = IMG + refs.cfg.beads[refs.slots[bi].v]; }
@@ -456,6 +464,11 @@
         headS.textContent = T("سبحة رقمية بالخرز · عدّاد اليوم · بلا إنترنت", "A beaded digital tasbih · today's count · offline");
         if (kind === "count") drawCount(); else if (kind === "fadl") drawFadl();
         setFocus(f0 !== undefined ? f0 : (st.f0 || 0));
+        /* design round 25 (Muse 22): the count screen has no rows in st.items, so setFocus() above returned
+           at once and the window opened with the ring still on the Home Screen behind it - the «السبحة» tile
+           at y=935. The counter is this screen's one primary action, so the ring goes on it, through the one
+           setter so the Home's ring comes off first. */
+        if (kind === "count" && st.countEl && global.APL && global.APL.setFocus) global.APL.setFocus(st.countEl);
     }
 
     function cycleDhikr(dir, stay) {
