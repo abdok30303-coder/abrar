@@ -116,7 +116,7 @@
             else if (a.icon) art.innerHTML = '<img alt="" src="' + a.icon + '">';
             else art.textContent = initial(a.name);
             t.appendChild(art);
-            t._run = function () { close(); if (APL.launchById) APL.launchById(a.id); };
+            t._run = function () { close(); if (a && a.run) a.run(); };
             recentRow.appendChild(t); tiles.push(t);
         });
         nav.setTiles(tiles);

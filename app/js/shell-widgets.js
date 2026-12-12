@@ -13,18 +13,12 @@
     "use strict";
 
     var APL = global.APL;
-    var DOCK_SIZE = 6;           // apps per row, dock included: Settings › Home Screen › Apps per Row (5 to 7)
-    var DOCK_TOP = 807;          // dock position in the shelf state (sizes(): higher with bigger tiles)
     var GRID_DOCK_TOP = 64;      // dock position once the grid has moved up
     var ROWS_TOP = 1076;         // top of the 2nd row inside .home
     var FULL_SHIFT = 430;        // shift that moves the dock off the screen
 
     var apps = [];          // apps shown (hidden apps excluded)
     var allApps = [];       // all apps, including Settings and Sources
-    var tiles = [];
-    var nav = null;
-    var mode = "shelf";
-    var bgActive = null;
     var dom = {};
 
     function $(id) { return document.getElementById(id); }
@@ -36,26 +30,8 @@
        checks for it before it touches one. */
     function cacheDom() {
         dom.body = document.body;
-        dom.bgA = $("bgA");
-        dom.bgB = $("bgB");
-        dom.bgBlur = $("bgBlur");
-        dom.home = $("home");
-        dom.dock = document.querySelector(".dock");
-        dom.row0 = $("row0");
-        dom.rows = $("rows");
-        dom.hint = $("hint");
-        dom.shelfInfo = $("shelfInfo");
-        dom.shelfTitle = $("shelfTitle");
-        dom.shelfMeta = $("shelfMeta");
-        if (dom.shelfInfo) {
-            var open = document.createElement("div");                      // "OK to open", in full screen (openHint)
-            open.className = "shelfinfo__open";
-            open.textContent = APL.t("OK to Open");
-            dom.shelfInfo.appendChild(open);
-        }
         dom.toast = $("toast");
         dom.boot = $("boot");
-        bgActive = dom.bgA;
     }
 
     /* ---------- colours ---------- */
@@ -67,906 +43,110 @@
                parseInt(h.substr(4,2),16) + "," + a + ")";
     }
 
-    /* Top Shelf artwork: the app's image, otherwise an abstract
-       tvOS-style wallpaper tinted with the app's colour. */
-    /* Dominant colour: the one sampled from the Tizen icon, otherwise the accent. */
-    function brandColour(app) { return app.edge || app.accent || "#3a4a8a"; }
 
     /* Settings › Appearance › Top Shelf › Otherwise › Black: a plain dark background behind every app,
        its own artwork included (the launcher's own Settings and Sources keep their large icon). What the
-       apps show (What You're Watching, What's Popular) has its own switches. */
-    function black() { return APL.sys.pref("shelfArt") === "black"; }
-    function artOf(app) { return black() ? null : app.bg; }
-    function plain(app) { return black() && !app.shelfHtml; }
 
     /* Home wallpapers are a real screen-wide mode. When enabled they take priority
        over every app's packaged shelf picture, so Change Wallpaper Now is visible
-       immediately on any focused tile. Turn Home Wallpapers off to restore app art. */
-    function wallpaperFor() {
-        return (APL.wallpapers && APL.wallpapers.current) ? APL.wallpapers.current() : null;
-    }
-    function backdropFor(app) {
-        var wall = wallpaperFor();
-        if (wall) return "#000 center / cover no-repeat url('" + String(wall).replace(/'/g, "%27") + "')";
-        var bg = artOf(app);
-        if (bg) return "#000 center / cover no-repeat url('" + String(bg).replace(/'/g, "%27") + "')";
-        if (plain(app)) return "#07080c";
-        // No artwork yet (genart.js draws it once): a glow in the app's colour on a dark background.
-        var a = brandColour(app);
-        return "radial-gradient(60% 70% at 50% 44%, " + rgba(a, 0.42) + ", rgba(0,0,0,0) 70%)," +
-               "radial-gradient(110% 80% at 50% 115%, " + rgba(a, 0.22) + ", rgba(0,0,0,0) 60%)," +
-               "#07080c";
-    }
 
     /* ---------- dynamic backdrops (app-art.js) ---------- */
     /* The title a service is showing right now: the storefront's trending list for the
        screen's country (JustWatch, no key needed), one poster per app. Settings ›
-       Appearance › Dynamic Backdrops turns it off, and every app gets its artwork back. */
-    function backdropPick(app) {
-        if (!APL.appArt || !APL.appArt.pick) return null;
-        /* Opt-in, and on every app once it is on: streaming services, the media
-           players, the channels - anything the catalogue has a title for. It
-           used to spare apps with artwork or a shelf of their own, which left
-           the setting doing nothing on most of the wall; those shelves are
-           handed over instead (see startBackdrops). */
-        if (APL.sys.pref("cleanFrameBackdrops") !== true) return null;
-        /* A fallback, never a replacement: an app with a Top Shelf of its own -
-           What You're Watching, What's Popular (TMDB), Plex, Spotify, and the
-           players' Continue Watching (Stremio, Nuvio, Hot Player, APL TV) - keeps
-           it, and the catalogue only fills in where there is nothing else. */
-        if (APL.live && APL.live.hasSource && APL.live.hasSource(app)) return null;
-        /* Only a real streaming service, and only one the catalogue can name:
-           Settings, TizenTube, Sources, Smart Hub, folders and TV inputs keep
-           their own artwork. */
-        if (!app || app.virtual || app.folder) return null;
-        if (APL.appArt.known && !APL.appArt.known(app)) return null;
-        try { return APL.appArt.pick(app); } catch (e) { return null; }
-    }
 
-    /* Title and year under the poster, where the Top Shelf puts its own. */
-    function posterInfo(pick) {
-        if (!pick || !pick.title) { shelfInfo(null); return; }
-        var meta = [];
-        if (pick.year) meta.push(String(pick.year));
-        if (pick.kind) meta.push(pick.kind);
-        shelfInfo({ poster: true, title: pick.title, meta: meta.join(" · ") });
-    }
 
-    /* Logo + name in the centre, like the provided artwork (sharp Tizen icon, never blurred). */
-    function brandCard(app) {
-        var card = document.createElement("div");
-        card.className = "brandcard";
-        var custom = getCustomIcons()[app.id];
-        if (custom) {
-            app.tile = custom;
-            app.customTile = true;
-        }
-        if (app.shelfHtml && !app.customTile) {
-            card.innerHTML = app.shelfHtml;               // Settings, Sources: large tvOS icon
-        } else if (app.tile && app.customTile) {
-            var img = document.createElement("img");
-            img.className = "brandcard__icon";
-            img.style.borderRadius = "24px";
-            img.alt = "";
-            img.src = app.tile;
-            card.appendChild(img);
-        } else if (app.icon) {
-            var img = document.createElement("img");
-            img.className = "brandcard__icon";
-            img.alt = "";
-            img.onerror = function () {
-                if (!img._vetro) { img._vetro = true; img.src = vetroIcon(app.id); return; }
-                img.remove();
-            };
-            img.src = app.icon;
-            card.appendChild(img);
-        }
-        var name = document.createElement("div");
-        name.className = "brandcard__name";
-        name.textContent = app.name;
-        card.appendChild(name);
-        return card;
-    }
 
     /* Grid background, as on tvOS: the Top Shelf image, frozen and blurred.
        It is drawn ONCE into a tiny canvas (the blur costs nothing),
        which the screen stretches: no blur is recomputed while navigating. */
     var blurCanvas = null, blurToken = 0;
-    function blurLayer() {
-        if (blurCanvas) return blurCanvas;
-        blurCanvas = document.createElement("canvas");
-        var ctx = blurCanvas.getContext("2d");
-        var filters = ctx && "filter" in ctx;
-        blurCanvas.width = filters ? 192 : 64;          // without filters: smaller = softer
-        blurCanvas.height = filters ? 108 : 36;
-        blurCanvas._filters = filters;
-        blurCanvas.className = "bgblur__canvas";
-        if (!dom.bgBlur) return;
-        dom.bgBlur.appendChild(blurCanvas);
-        return blurCanvas;
-    }
-    function setBlur(src, app) {
-        if (!dom.bgBlur) return;
-        var token = ++blurToken;
-        if (!src) {
-            dom.bgBlur.style.background = backdropFor(app);
-            if (blurCanvas) blurCanvas.style.opacity = "0";
-            return;
-        }
-        var img = new Image();
-        /* onload is not the whole bitmap. Drawing then left the blurred backdrop
-           half filled, and the Control Center sometimes showed that banded blur
-           of the app's backdrop instead of the picture. */
-        var painted = false;
-        function paintBlur() {
-            if (painted) return;
-            painted = true;
-            if (token !== blurToken) return;              // another image was requested in the meantime
-            var c = blurLayer(), ctx = c.getContext("2d"), w = c.width, h = c.height;
-            var m = c._filters ? 14 : 0;                  // margin: no dark edge from the blur
-            ctx.clearRect(0, 0, w, h);
-            if (c._filters) ctx.filter = "blur(5px) saturate(150%)";
-            // "cover": the image fills the canvas without being distorted
-            var r = Math.max((w + 2 * m) / img.naturalWidth, (h + 2 * m) / img.naturalHeight);
-            var dw = img.naturalWidth * r, dh = img.naturalHeight * r;
-            ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-            c.style.opacity = "1";
-            dom.bgBlur.style.background = "#05060a";
-        }
-        img.onload = function () {
-            if (img.decode) img.decode().then(paintBlur, paintBlur);
-            else paintBlur();
-            global.setTimeout(paintBlur, 400);            // a decode that never settles
-        };
-        /* cgn-407: a failed image must also hide the canvas, or the previous app's blurred art stays over the new backdrop */
-        img.onerror = function () { if (token === blurToken) { dom.bgBlur.style.background = backdropFor(app); if (blurCanvas) blurCanvas.style.opacity = "0"; } };
-        img.src = src;
-    }
 
     /* The blurred background is only prepared when entering the grid: computing it on
        every move in the dock was what made navigation stutter. */
     var blurWanted = null;
-    /* glass: the picture for the frosted dock, when it differs from the grid's (see frost). */
-    function wantBlur(src, app, glass) {
-        frost(glass === undefined ? src : glass);
-        blurWanted = { src: src, app: app };
-        if (mode === "grid") flushBlur();
-    }
     /* Liquid Glass with no live blur: the dock shows a soft copy of the picture behind it (the sheets
        are soft already), lined up with it (layout), so the
        picture looks frosted through the glass. A static image, drawn once when the picture changes.
        Not the small copy of live content: enlarged 6 times without a blur, it showed as big pixels in
        the dock (seen on the M8); the dock is then clear glass over the picture. */
     var frostSrc, frostToken = 0;
-    function frost(src) {
-        if (!dom.dock || src === frostSrc) return;           // the same picture: nothing to repaint
-        frostSrc = src;
-        var token = ++frostToken;
-        // Swapped once decoded: the dock never flashes to the bare tint while the picture loads
-        whenDecoded(src, function (im) {
-            if (token !== frostToken) return;                 // another picture was asked for in the meantime
-            var resolved = "";
-            if (src) {
-                try {
-                    resolved = (im && im.src) || (new URL(src, document.baseURI || window.location.href).href);
-                } catch (e) {
-                    resolved = (im && im.src) || src;
-                }
-            }
-            dom.dock.style.setProperty("--glass-img", resolved ? 'url("' + String(resolved).replace(/"/g, "%22") + '")' : "none");
-        });
-    }
-    function flushBlur() {
-        if (!blurWanted) return;
-        var b = blurWanted;
-        blurWanted = null;
-        setBlur(b.src, b.app);
-    }
 
-    /* An image is only shown once decoded: the fade starts without a hitch. */
-    function whenDecoded(src, then) {
-        if (!src) { then(); return; }
-        var im = new Image();
-        im.src = src;
-        /* The decoded element is handed on: the glass bakes its pane from this
-           very bitmap (APL.glass.prepare(src, done, im)) instead of fetching the
-           file again, which is what made the dock trail the picture. */
-        var done = function () { then(im); };
-        if (im.decode) im.decode().then(done, done);
-        else { im.onload = done; im.onerror = done; }
-    }
 
     /* The picture itself, as an <img> that is decoded before it is shown. As a
        CSS background on a full-screen layer the browser painted the file as it
        decoded, so a backdrop filled in a line at a time from the top - every
        time the row was scrolled, not only on the first pass. An <img> whose
        decode has finished is painted whole. The layer keeps its own colour
-       underneath and the glass reads the picture from the element (glass.js). */
-    function showPicture(layer, url, then) {
-        var pic = layer.querySelector("img:not(.brandcard__icon)");   // the brand card's logo is not the backdrop
-        if (pic && pic.getAttribute("src") === url && pic.complete && pic.naturalWidth) {
-            if (then) then(pic);                                 // the same picture, already decoded
-            return;
-        }
-        if (pic) pic.parentNode.removeChild(pic);
-        pic = document.createElement("img");
-        pic.alt = "";
-        pic.decoding = "async";
-        pic.src = url;
-        layer.appendChild(pic);
-        function done() { if (then) then(pic); }
-        if (pic.decode) pic.decode().then(done, done);
-        else { pic.onload = done; pic.onerror = done; }
-    }
 
     /* Drawing a full-screen image takes 100 ms on the M8, whatever the effect: the dock
        backgrounds stay ready in invisible layers, and switching between them redraws nothing. */
     var layers = {};
-    function layerFor(app) {
-        if (layers[app.id]) return layers[app.id];
-        var l = document.createElement("div");
-        l.className = "bg";
-        /* The user-selected wallpaper is an image too: this keeps the same
-           decode-before-fade behaviour as app artwork and makes the swap instant. */
-        var image = wallpaperFor() || artOf(app);
-        l.style.background = image ? "#000" : backdropFor(app);
-        if (!image && !plain(app)) l.appendChild(brandCard(app));
-        l.dataset.app = app.id;
-        if (!dom.bgA || !dom.bgA.parentNode) return null;
-        dom.bgA.parentNode.insertBefore(l, dom.bgA);
-        layers[app.id] = l;
-        return l;
-    }
-    /* After a change of order or artwork: layers to rebuild (the one on screen goes after the fade). */
-    function dropLayers() {
-        Object.keys(layers).forEach(function (id) {
-            var l = layers[id];
-            if (l === bgActive) l._stale = true; else l.parentNode.removeChild(l);
-        });
-        layers = {};
-    }
-    function showLayer(next, app) {
-        next.dataset.app = app.id;
-        if (next === bgActive) return;
-        if (artOf(app) && !wallpaperFor()) motion(next); else next.classList.remove("is-motion");
-        fadeTo(next);
-    }
     /* Crossfade without a dip to black (two half-faded pictures over black): of the two layers, the
        upper one in the page does the fading and the lower one stays whole underneath. The new one fades
        in over the old one, or appears at once under it while the old one fades out. Nothing moves and
        the stacking never changes: only the opacity, so no full-screen repaint (100 ms on the M8). */
     var FADE_MS = 300;
-    function fadeTo(next) {
-        var old = bgActive;
-        /* The new picture slides in as it fades, whichever way round the two
-           layers stack, so a change never pops - not for a new app, not for the
-           next title after ten seconds, not while stepping through the row. */
-        if (!next.classList.contains("is-motion")) {
-            next.classList.remove("is-slide");
-            void next.offsetWidth;                                  // restart the animation
-            next.classList.add("is-slide");
-            global.setTimeout(function () { next.classList.remove("is-slide"); }, 500);
-        }
-        clearTimeout(next._out);
-        clearTimeout(old._out);
-        bgActive = next;
-        /* The element itself, not only its id: several layers can carry the
-           same app, and the glass has to slice the one that was faded in. */
-        document.body.__bgLive = next;
-        /* Name the app whose backdrop is live. Two layers keep is-active while
-           they cross over, so "the first active layer" can still be the one
-           leaving, and the glass would slice the show before last. */
-        if (next.dataset && next.dataset.app) document.body.setAttribute("data-bg-app", next.dataset.app);
-        if (old.compareDocumentPosition(next) & global.Node.DOCUMENT_POSITION_FOLLOWING) {
-            next.classList.add("is-active");                     // above: fades in over the old one
-            old._out = setTimeout(function () { hideLayer(old); }, FADE_MS + 50);
-        } else {
-            next.classList.add("is-instant", "is-active");       // below: whole at once, under the old one
-            void next.offsetWidth;
-            next.classList.remove("is-instant");
-            hideLayer(old);                                       // the old one fades out over it
-        }
-        /* Whatever path was taken, one backdrop is on screen when the fade is
-           over. A poster that never got hidden - the show of the app just left,
-           under a channel with no show of its own - is cleared here. */
-        setTimeout(function () {
-            var list = document.querySelectorAll(".bg.is-active"), i;
-            for (i = 0; i < list.length; i++) {
-                if (list[i] !== bgActive) hideLayer(list[i]);
-            }
-        }, FADE_MS + 120);
-    }
-    function hideLayer(l) {
-        if (l === bgActive) return;                               // shown again in the meantime
-        l.classList.remove("is-active");
-        if (l._stale) setTimeout(function () { if (l !== bgActive && l.parentNode) l.parentNode.removeChild(l); }, FADE_MS + 50);
-    }
 
     var backdropToken = 0;
 
     /* Wallpapers are global scenery, not app artwork. Keeping one decoded
        full-screen image in the two base layers prevents six or more copies of
-       the same 1920x1080 bitmap being decoded while moving across the dock. */
-    function setWallpaperBackdrop(app, wall, force) {
-        stopRotate();
-        /* Moving along the dock normally changes only title/glass metadata: do
-           not allocate another blur request or touch a full-screen bitmap. */
-        var hasImg = bgActive && bgActive.querySelector && bgActive.querySelector("img");
-        if (!force && hasImg && bgActive.dataset && bgActive.dataset.wallpaper === wall) {
-            bgActive.dataset.app = app.id;
-            refreshGlass();
-            return;
-        }
-        wantBlur(wall, app, wall);
-        /* App-art cache layers may each hold an FHD bitmap from before wallpapers
-           were enabled. Retire them now; wallpaper mode owns only bgA and bgB. */
-        if ((!bgActive.dataset || !bgActive.dataset.wallpaper) && Object.keys(layers).length) dropLayers();
-        /* cgn-408: a poster layer is not in `layers`, so dropLayers never retires it. Mark it stale here or the
-           layer that was on screen keeps a full-screen decoded image in the page for good. */
-        if (bgActive.dataset && bgActive.dataset.poster) bgActive._stale = true;
-        var token = ++backdropToken;
-        whenDecoded(wall, function (decoded) {
-            if (token !== backdropToken) return;
-            var next;
-            if (bgActive === dom.bgA) next = dom.bgB;
-            else if (bgActive === dom.bgB) next = dom.bgA;
-            else next = dom.bgA; // leave a cached app-art layer for the fade-out
-            next.innerHTML = "";
-            next.style.background = "#000";
-            next.dataset.app = app.id;
-            next.dataset.wallpaper = wall;
-            delete next.dataset.poster;
-            showPicture(next, wall, function (pic) {
-                if (token !== backdropToken) return;
-                if (APL.glass && APL.glass.prepare) APL.glass.prepare(wall, null, pic);
-                showLayer(next, app);
-                refreshGlass();
-            });
-        });
-    }
 
-    function setBackdrop(app, force) {
-        /* Nothing changes the backdrop under the Control Center, a drawer,
-           search or Settings: the picture stays still while they are up. */
-        if (!force && overlayOpen()) return;
-        /* A picture still being prepared for the app we just left must not land
-           now. Its fallback fires half a second later and paints the old show
-           over the new one - the flash that goes new, previous, new. */
-        /* Only the app in focus owns the backdrop. A catalogue for the app we
-           just left answers later, and showing its picture here put the previous
-           show back over the new one: the flash that goes new, previous, new. */
-        if (!force && apps.length && apps[nav.index] && apps[nav.index] !== app) return;
-        backdropToken++;
-        var wall = wallpaperFor();
-        if (wall) { setWallpaperBackdrop(app, wall, force); return; }
-        // Dynamic posters must not overwrite an explicit wallpaper selection.
-        var pick = backdropPick(app);
-        if (pick && pick.url) { setPoster(app, pick, force); return; }
-        if (bgActive.dataset.poster) bgActive._stale = true;      // removed once it has faded out
-        stopRotate();
-        var image = artOf(app);
-        wantBlur(image && (image === app.bg ? app.bgBlur || app.bg : image), app, image && (image === app.bg ? app.bgBlur || null : image));
-        var token = ++backdropToken;
-        if (apps.indexOf(app) < DOCK_SIZE) {
-            /* The picture is decoded before its layer is shown. A cover
-               background resolves its percentages against the loaded image, so a
-               layer shown first paints at the top of the box and snaps to centre
-               when the file lands - the picture that "loads from the top" the
-               first time an app is visited. */
-            var dockLayer = layerFor(app);
-            if (!image) {
-                if (token !== backdropToken) return;
-                showLayer(dockLayer, app);
-                refreshGlass();
-                return;
-            }
-            showPicture(dockLayer, image, function (pic) {
-                if (token !== backdropToken) return;
-                if (APL.glass && APL.glass.prepare) APL.glass.prepare(image, null, pic);
-                showLayer(dockLayer, app);
-                refreshGlass();
-            });
-            return;
-        }
-        // A forced repaint is used by Change Wallpaper Now. Do not discard it
-        // merely because the focused app is the same.
-        if (!force && bgActive.dataset.app === app.id) return;
-        whenDecoded(image, function () {
-            if (token !== backdropToken) return;          // another app was selected in the meantime
-            var next = (bgActive === dom.bgA) ? dom.bgB : dom.bgA;
-            next.innerHTML = "";
-            next.style.background = image ? "#000" : backdropFor(app);
-            if (!image && !plain(app)) next.appendChild(brandCard(app));
-            if (!image) { showLayer(next, app); refreshGlass(); return; }
-            showPicture(next, image, function () {
-                if (token !== backdropToken) return;
-                showLayer(next, app);
-                refreshGlass();
-            });
-        });
-    }
 
     /* 10 s on the same app: the next title it carries takes over, like the Top
        Shelf's own rotation. Only apps with a catalogue of their own advance
        (app-art.js says no otherwise), so a channel never slides on to a rival. */
     var ROTATE_MS = 10000, rotTimer = null, rotN = 0;
-    function stopRotate() { clearTimeout(rotTimer); rotTimer = null; }
-    /* The backdrop is left alone while something is over it: the Control Center,
-       a drawer, search, Settings, profiles. */
-    function overlayOpen() {
-        return /(^| )has-(cc|sources|search|settings|profiles|wdg)( |$)/.test(document.body.className);
-    }
-    function startRotate(app) {
-        stopRotate();
-        if (!APL.appArt || !APL.appArt.next) return;
-        rotTimer = setTimeout(function () {
-            rotTimer = null;
-            if (apps[nav.index] !== app || mode === "grid" || overlayOpen()) { startRotate(app); return; }
-            var pick = null;
-            try { pick = APL.appArt.next(app, ++rotN); } catch (e) {}
-            if (pick && pick.url) { setPoster(app, pick); return; }
-            startRotate(app);                    // nothing else to show: keep the timer alive
-        }, ROTATE_MS);
-    }
 
     /* A poster, in the dock and in the grid alike. A fresh layer each time: the picture
        changes with the title, so there is nothing to keep per app. The one before it is
-       marked stale and goes once the crossfade is over. */
-    function setPoster(app, pick, force) {
-        /* A late swap (a bake finishing after the focus moved on, the focus
-           coming back from an overlay) must not repaint the picture while the
-           Control Center or a drawer is over it. */
-        if (!force && overlayOpen()) return;
-        var token = ++backdropToken;
-        /* The picture AND the glass over it change together: the image is decoded
-           and the pane baked before either is shown, so the dock, the pill and the
-           Control Center cross at the same moment as the backdrop. */
-        var apply = function () {
-            if (token !== backdropToken) return;
-            if (bgActive.dataset.poster && bgActive.dataset.poster !== pick.url) bgActive._stale = true;
-            wantBlur(pick.url, app, pick.url);
-            var next;
-            if (apps.indexOf(app) < DOCK_SIZE) {
-                next = document.createElement("div");
-                next.className = "bg";
-                if (dom.bgA && dom.bgA.parentNode) dom.bgA.parentNode.insertBefore(next, dom.bgA);
-            } else {
-                next = (bgActive === dom.bgA) ? dom.bgB : dom.bgA;
-                next.innerHTML = "";
-            }
-            next.dataset.app = app.id;
-            next.dataset.poster = pick.url;
-            /* The picture is an <img> now (showPicture): a CSS background painted
-               itself in as it decoded, which is the poster that arrived a line at
-               a time from the top on every pass along the row. The layer is shown
-               once that image's own decode is done. */
-            showPicture(next, pick.url, function () {
-                if (token !== backdropToken) {   /* v8.9.97: a fresh dock layer nobody will show must not stay in the page */
-                    if (next !== dom.bgA && next !== dom.bgB && next.parentNode) next.parentNode.removeChild(next);
-                    return;
-                }
-                showLayer(next, app);
-                /* The picture is on screen: the glass must re-read the scene now.
-                   Painting alone kept the pane baked for the app's own artwork when
-                   the poster had not been baked yet, so the dock and every Control
-                   Center tile carried that blurred app backdrop instead of the
-                   picture behind them - worst on a first scroll through the apps. */
-                if (APL.glass && APL.glass.refresh) APL.glass.refresh();
-                if (APL.glass && APL.glass.paint) APL.glass.paint();
-            });
-            /* The next title's pane is made while this one is on screen, so the
-               ten-second change lands on a slice that is already rendered. */
-            if (APL.glass && APL.glass.prefetch) {
-                var coming = null;
-                try { coming = APL.appArt.next(app, rotN + 1); } catch (e) {}
-                if (coming && coming.url) APL.glass.prefetch(coming.url);
-            }
-            posterInfo(pick);
-            startRotate(app);
-        };
-        whenDecoded(pick.url, function (im) {
-            /* Baked from the element that is about to be shown, so the picture and
-               the pane land together rather than the pane a second later. */
-            if (APL.glass && APL.glass.prepare) APL.glass.prepare(pick.url, apply, im); else apply();
-        });
-    }
 
     /* The frosted panes follow the layer that is on screen. Refreshing before the
        new layer was shown made the glass read the OLD one: moving to an app with
-       no picture (Settings) left the previous film baked in the dock and the pill. */
-    function refreshGlass() {
-        if (APL.glass && APL.glass.refresh) APL.glass.refresh();
-        if (APL.glass && APL.glass.paint) APL.glass.paint();
-    }
 
-    /* An app's real icon, served by Vetro (fallback when the Tizen path can't be read). */
-    function vetroIcon() { return ""; }   /* Abrar reads no app icons from anywhere */
 
     /* Slow camera move over the Top Shelf image, like Apple TV's animated backgrounds.
        Off by default: at rest on the M8 it takes more than one core by itself (135%, versus
        16% without it), and the images change every 9 s, so it never stops. */
     var motionN = 0;
-    function motion(layer) {
-        layer.classList.remove("is-motion", "is-motion-a", "is-motion-b");
-        if (!APL.sys.pref("bgMotion") || document.body.classList.contains("night")) return;
-        void layer.offsetWidth;
-        layer.classList.add("is-motion", (++motionN % 2) ? "is-motion-a" : "is-motion-b");
-    }
 
-    /* ---------- tiles ---------- */
-    function letter(name) {
-        var el = document.createElement("div");
-        el.className = "tile__letter";
-        el.textContent = (name || "?").trim().charAt(0).toUpperCase();
-        return el;
-    }
 
-    /* A Tizen icon is often a square with a background: its edge colour
-       is extended over the whole tile for a full-bleed tvOS look. */
-    function bleedIconColour(img, card, app) {
-        try {
-            var c = document.createElement("canvas");
-            c.width = c.height = 8;
-            var ctx = c.getContext("2d");
-            ctx.drawImage(img, 0, 0, 8, 8);
-            var d = ctx.getImageData(0, 0, 1, 1).data;
-            if (d[3] > 200) {
-                card.style.background = "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";
-                app.edge = "#" + [d[0], d[1], d[2]].map(function (v) { return ("0" + v.toString(16)).slice(-2); }).join("");
-                if (card.parentNode) ringGlow(card.parentNode, app.edge);
-                // The background shown for this app takes its icon's real colour.
-                /* Never over a poster: the layer carrying the film from the catalogue
-                   has this app's id too, and repainting it here put the app's own
-                   picture back over the film - the backdrop that seemed to reload
-                   itself on the first pass along the dock. */
-                if (bgActive && bgActive.dataset.app === app.id && !bgActive.dataset.poster) bgActive.style.background = backdropFor(app);
-            }
-        } catch (e) { /* image from another origin: keep the default colour */ }
-    }
 
-    function makeTile(app, row) {
-        var tile = document.createElement("div");
-        tile.className = "tile";
-        tile.dataset.row = row;
 
-        var card = document.createElement("div");
-        card.className = "tile__card";
 
-        var custom = getCustomIcons()[app.id];
-        if (custom) {
-            app.tile = custom;
-            app.customTile = true;
-        }
-
-        if (app.tileHtml && !app.customTile) {
-            card.innerHTML = app.tileHtml;
-        } else if (app.tile) {
-            // inline style: a url() inside a CSS variable would be resolved from css/
-            card.style.background = "#111 center / cover no-repeat url('" + String(app.tile).replace(/'/g, "%27") + "')";
-        } else if (app.icon) {
-            // No logo in the catalog: the app's real, sharp icon, until
-            // genart.js makes its tile.
-            card.style.background = app.accent || "linear-gradient(160deg, #3b3f4a 0%, #1b1d23 100%)";
-            card.classList.add("tile__card--icon");
-            var img = document.createElement("img");
-            img.className = "tile__icon" + (app.autoIcon ? " tile__icon--app" : "");
-            img.alt = "";
-            img.onload = function () { bleedIconColour(img, card, app); };
-            img.onerror = function () {
-                if (!img._vetro) { img._vetro = true; img.src = vetroIcon(app.id); return; }
-                card.removeChild(img); card.appendChild(letter(app.name));
-            };
-            img.src = app.icon;
-            card.appendChild(img);
-        } else {
-            card.style.background = app.accent || "#2a2a2e";
-            card.appendChild(letter(app.name));
-        }
-
-        var label = document.createElement("div");
-        label.className = "tile__label";
-        label.textContent = app.name;
-
-        tile.appendChild(card);
-        tile.appendChild(label);
-        ringGlow(tile, app.edge || app.accent);
-        return tile;
-    }
-
-    /* v1.2.91: the focus ring's halo takes the app's own colour (one CSS variable on the icon, nothing animated).
-       Dark colours are lifted towards white so the halo stays visible; a gradient or a name is ignored. */
-    function ringGlow(tile, colour) {
-        try {
-            var m = /^#([0-9a-f]{6})$/i.exec(colour || "");
-            if (!m) return;
-            var r = parseInt(m[1].substr(0, 2), 16), g = parseInt(m[1].substr(2, 2), 16), b = parseInt(m[1].substr(4, 2), 16);
-            if (r * 0.3 + g * 0.59 + b * 0.11 < 90) { r = Math.round((r + 255) / 2); g = Math.round((g + 255) / 2); b = Math.round((b + 255) / 2); }
-            tile.style.setProperty("--ring-glow", "rgba(" + r + "," + g + "," + b + ",0.6)");
-            tile.style.setProperty("--ring-solid", "rgb(" + r + "," + g + "," + b + ")");       // Settings > Home Screen > Focus Ring Colour: App colour
-        } catch (e) {}
-    }
-
-    /* ---------- states ---------- */
-    function setMode(m) {
-        mode = m;
-        dom.body.classList.remove("mode-shelf", "mode-grid", "mode-full");
-        dom.body.classList.add("mode-" + m);
-        layout();
-        if (dom.shelfInfo && nav) openHint();
-    }
 
     /* Apps per row: the tiles share the dock's width (1750 px inside its padding, 50 px gaps) and keep
        their 5:3 shape; the dock sits flush at the bottom edge (1032), and the rows start below
-       it as before. CSS reads the result from variables on <html>. */
-    var TILE_H = 150, DOCK_BOTTOM = 1038;   /* v8.7.83: 42px under the dock = the 42px at its sides (was 48) */
-    function sizes() {
-        var n = APL.sys.pref("appsPerRow");
-        n = n === 5 || n === 7 ? n : 6;
-        var w = Math.round((1750 - (n - 1) * 50) / n), h = Math.round(w * 0.6), dockH = h + 75;
-        DOCK_SIZE = n; TILE_H = h; DOCK_TOP = DOCK_BOTTOM - dockH;
-        ROWS_TOP = DOCK_BOTTOM + 44;
-        var s = document.documentElement.style;
-        s.setProperty("--cols", n);
-        s.setProperty("--tile-w", w + "px");
-        s.setProperty("--tile-h", h + "px");
-        s.setProperty("--dock-top", DOCK_TOP + "px");
-        s.setProperty("--dock-h", dockH + "px");
-        s.setProperty("--rows-top", ROWS_TOP + "px");
-    }
-    sizes();
-
-    /* v8.7.85: focusing a tile in the rows below the dock made the browser scroll the page itself (body.scrollTop 188), and it stayed scrolled after the
-       focus came back, so the dock sat higher than the bottom margin. The stage never scrolls: the page is pinned back to 0 on every scroll and layout. */
-    function pinScroll() {
-        try {
-            var b = document.body, h = document.documentElement;
-            if (b && (b.scrollTop || b.scrollLeft)) { b.scrollTop = 0; b.scrollLeft = 0; }
-            if (h && (h.scrollTop || h.scrollLeft)) { h.scrollTop = 0; h.scrollLeft = 0; }
-        } catch (e) {}
-    }
-    document.addEventListener("scroll", pinScroll, true);
-    window.setInterval(pinScroll, 1000);
-    function layout() {
-        var y = 0;
-        if (mode === "full") {
-            y = FULL_SHIFT;
-        } else if (mode === "grid") {
-            y = -(DOCK_TOP - GRID_DOCK_TOP);
-            // Scroll if the selected row goes off the screen.
-            var el = nav && nav.current();
-            if (el && el.dataset.row !== "0") {
-                var visibleTop = ROWS_TOP + el.offsetTop + y;
-                var limit = 1080 - (TILE_H + 80);    // icon + name + bottom margin
-                if (visibleTop > limit) y -= (visibleTop - limit);
-            }
-        }
-        pinScroll();
-        if (dom.home) dom.home.style.transform = "translate3d(0, " + y + "px, 0)";
-        if (dom.dock) dom.dock.style.setProperty("--glass-y", -(DOCK_TOP + y) + "px");   // the frosted copy stays lined up
-    }
 
     /* ---------- live Top Shelf ---------- */
     var liveTimer = null;
 
-    /* The artwork is loaded before being shown: an image that can't be found is skipped
-       (on to the next item) instead of leaving a black screen. */
-    var liveSeq = 0;                                      /* cgn-409: only the newest request may show its item */
-    function setLiveBackdrop(app, item, n, items, tries, seq) {
-        if (seq === undefined) seq = ++liveSeq;
-        if (item.bad) { if (items && (tries || 0) < items.length) setLiveBackdrop(app, items[(n + 1) % items.length], (n + 1) % items.length, items, (tries || 0) + 1, seq); return; }
-        if (item.ok) { if (seq === liveSeq) swapLive(app, item, n); return; }
-        var im = new Image();
-        function shown() { item.ok = true; if (seq === liveSeq && apps[nav.index] === app && mode !== "grid") swapLive(app, item, n); }
-        im.onload = function () { if (im.decode) im.decode().then(shown, shown); else shown(); };
-        im.onerror = function () { item.bad = true; if (apps[nav.index] === app) setLiveBackdrop(app, item, n, items, tries, seq); };
-        im.src = item.bg;
-    }
     var liveShown = null;                                 // the Top Shelf item on screen: in full screen, OK opens it if it can
-    function openable(app) {
-        var shown = mode === "full" && liveShown && liveShown.app === app && bgActive.dataset.app === liveShown.tag ? liveShown.item : null;
-        return shown && shown.link && APL.launchDeepLink ? shown : null;
-    }
-    /* Full screen on an item that opens directly: say so under its title. */
-    function openHint() {
-        if (dom.shelfInfo) dom.shelfInfo.classList.toggle("can-open", !!openable(apps[nav.index]));
-    }
-    function swapLive(app, item, n) {
-        var tag = app.id + "#" + n;
-        liveShown = { app: app, item: item, tag: tag };
-        if (bgActive.dataset.app === tag) return;
-        var next = (bgActive === dom.bgA) ? dom.bgB : dom.bgA;
-        next.innerHTML = "";
-        next.dataset.app = tag;
-        motion(next);
-        wantBlur(item.bgSmall || null, app, null);
-        /* The same rule as a poster (setPoster): the Top Shelf picture from
-           TMDB, Plex or YouTube is an <img> revealed once its decode is done, so
-           it can never be painted a band at a time. */
-        showPicture(next, item.bg, function (pic) {
-            if (bgActive === next) return;                 // already on screen
-            /* The pane is ready before the picture is faded in, so the dock,
-               the pill and the Control Center change with the backdrop instead
-               of a second behind it - the poster of the last app under a new
-               one. A pane that cannot be made answers at once, so nothing is
-               ever held back by glass. */
-            var go = function () {
-                if (bgActive === next) return;
-                fadeTo(next);
-                refreshGlass();
-                shelfInfo(item);
-            };
-            if (APL.glass && APL.glass.prepare) APL.glass.prepare(item.bg, go, pic); else go();
-        });
-    }
 
-    /* Title and rating of the Top Shelf film or series (videos and games have none). */
-    function shelfInfo(item) {
-        /* A film or a series has a type; a video, an album or a game says where it
-           comes from ("TizenTube", "Top albums"): that is what goes under the
-           title, so What You're Watching names what it is showing on every app
-           and not only on the film ones. */
-        var has = !!(item && (item.type || item.poster || (item.title && item.sub)));
-        if (dom.shelfInfo) dom.shelfInfo.classList.toggle("is-visible", has);
-        if (!has) return;
-        if (dom.shelfTitle) dom.shelfTitle.textContent = item.title;
-        if (dom.shelfMeta) dom.shelfMeta.textContent = item.meta !== undefined ? item.meta
-            : (item.type ? APL.live.metaOf(item) : (item.sub || ""));
-        openHint();
-    }
 
     /* The pane for the title that comes next is baked while this one is on
        screen: the twenty-second change then lands on a slice that is already
-       made, instead of the dock finishing a bake after the picture changed. */
-    function warmNext(items, i) {
-        if (!APL.glass || !APL.glass.prefetch || !items || !items.length) return;
-        var item = items[i % items.length];
-        if (item && item.bg) APL.glass.prefetch(item.bg);
-    }
 
     /* A new full-screen image costs 100 ms: as rarely as possible, and never while navigating. */
     var LIVE_ROTATE_MS = 20000;
-    function stopLive() {
-        clearTimeout(liveTimer); APL.timers.cancel("live-rotate");      // v1.2.101: shared timer (js/timers.js)
-        liveTimer = null;
-    }
 
     /* New sources found (Smart Hub rows read late): the app in the dock starts over with them. */
-    APL.onLiveSources = function () {
-        var app = apps[nav.index];
-        if (app && mode !== "grid" && nav.index < DOCK_SIZE) startLive(app);
-    };
 
     /* The panes of the apps either side are baked while this one is on screen:
        stepping along the row never waits for one, which was the last place a
-       pane could still arrive a moment after the picture it belongs to. */
-    function warmNear(i) {
-        if (!APL.glass || !APL.glass.prefetch) return;
-        [-1, 1].forEach(function (d) {
-            var app = apps[i + d];
-            if (!app) return;
-            var pick = null;
-            try { pick = backdropPick(app); } catch (e) {}
-            if (pick && pick.url) { APL.glass.prefetch(pick.url); return; }
-            var art = artOf(app);
-            if (art) APL.glass.prefetch(art);
-        });
-    }
     /* v1.2.91: the artwork two icons away is read from the package a little later, when the screen is idle, so
        it is ready for the next presses. Plain images (no blur made), at most 6 kept, only for the dock, never in the
        light mode. */
     var farImgs = {}, farKeys = [], farTimer = null;
-    function warmFar(i) {
-        clearTimeout(farTimer);
-        if (document.body.classList.contains("perf")) return;
-        farTimer = setTimeout(function () {
-            [-2, 2].forEach(function (d) {
-                var j = i + d, app = apps[j];
-                if (!app || j < 0 || j >= DOCK_SIZE) return;
-                var art = null;
-                try { art = artOf(app); } catch (e) {}
-                if (!art || farImgs[art]) return;
-                var im = new Image();
-                im.src = art;
-                farImgs[art] = im; farKeys.push(art);
-                if (farKeys.length > 6) delete farImgs[farKeys.shift()];
-            });
-        }, 450);
-    }
-    /* After a short pause on the app, its current content is loaded. */
-    function startLive(app) {
-        stopLive();
-        if (!APL.live || !APL.live.hasSource(app)) return;
-        liveTimer = setTimeout(function () {
-            APL.live.itemsNow(app).then(function (items) {
-                if (!items || !items.length || apps[nav.index] !== app) return;
-                if (APL.widgets && APL.widgets.isShowing()) return;   // hidden by the cards: nothing to draw
-                var n = 0;
-                setLiveBackdrop(app, items[0], 0, items, 0);
-                warmNext(items, 1);
-                APL.timers.every("live-rotate", LIVE_ROTATE_MS, function () {
-                    if (mode === "grid" || document.hidden) return;   // paused under the grid / behind another app
-                    if (apps[nav.index] !== app) { stopLive(); return; }
-                    n = (n + 1) % items.length;
-                    setLiveBackdrop(app, items[n], n, items, 0);
-                    warmNext(items, n + 1);
-                });
-            });
-        }, 650);
-    }
 
     var bgTimer = null, lastFocus = 0;
-    function onFocus(i, el) {
-        lastFocus = i;
-        rotN = 0;
-        var app = apps[i], inDock = el.dataset.row === "0", fromGrid = mode === "grid";
-        if (!inDock) stopRotate();
-        if (mode !== "full") setMode(inDock ? "shelf" : "grid");
-        else layout();
-        if (APL.widgets) APL.widgets.show(inDock ? app : null, fromGrid);
-        if (!inDock) flushBlur();
-        // In the grid, as on tvOS: the Top Shelf artwork freezes and becomes
-        // the blurred background; it no longer changes from one app to the next (and nothing to decode).
-        if (!inDock) { clearTimeout(bgTimer); return; }
-        var live = APL.live && APL.live.hasSource(app);
-        if (dom.hint) dom.hint.classList.toggle("is-visible", (!!artOf(app) || live) && APL.sys.pref("showHint"));
-        warmNear(i);                                   // either side, before it is asked for
-        warmFar(i);
-        if (live && bgActive.dataset.app && bgActive.dataset.app.indexOf(app.id + "#") === 0) return;   // already shown
-        /* Its own artwork is already the layer on screen (after a change of the
-           Dynamic Backdrops setting, for one). The shelf picture still has to
-           start, or the shelf stays empty until the focus leaves and returns. */
-        if (bgActive.dataset.app === app.id) { if (live) startLive(app); return; }
-        shelfInfo(null);
-        // Full-screen artwork changed a fraction of a second after the focus: when
-        // scrolling fast, a large image isn't decoded on every press.
-        clearTimeout(bgTimer);
-        var swap = function () { setBackdrop(app); startLive(app); };
-        if (!bgActive.dataset.app) swap(); else bgTimer = setTimeout(swap, 170);
-    }
 
-    function launch(i) {
-        var el = tiles[i];
-        el.classList.add("is-pressed");
-        setTimeout(function () { el.classList.remove("is-pressed"); }, 160);
-        if (!apps[i].virtual || apps[i].web) APL.sys.profiles.noteLaunch(apps[i].id);   // profile history
-        if (apps[i].web && APL.sys.PREVIEW) { toast(APL.t("Preview: on your TV, “{name}” would open in Internet ({url})", { name: apps[i].name, url: apps[i].url.replace(/^https:\/\/|\/$/g, "") })); return; }
-        if (apps[i].virtual) { apps[i].run(); return; }
-        if (APL.sys.PREVIEW) { toast(APL.t("Preview: on your TV, “{name}” would open now", { name: apps[i].name })); return; }
-        showVeil();
-        var id = apps[i].id;
-        // Your own item, enlarged with ▲ (Plex's Continue Watching, a Spotify mix): straight to it.
-        // From the dock, OK opens the app as usual.
-        var shown = openable(apps[i]);
-        if (shown) {
-            APL.launchDeepLink(id, shown.link).catch(function () { APL.launchApp(id).catch(function (err) { hideVeil(); toast(err.message || APL.t("Couldn't open the app")); }); });
-            return;
-        }
-        APL.launchApp(id).catch(function (err) { hideVeil(); toast(err.message || APL.t("Couldn't open the app")); });
-    }
 
     /* When an app opens: the screen dims right away, the app appears over it.
        The veil goes away on returning Home, or by itself if the app couldn't open. */
     var veilTimer = null, veilHeldUntil = 0;
-    function showVeil() {
-        var v = $("veil");
-        if (!v) { v = document.createElement("div"); v.id = "veil"; v.className = "veil"; document.body.appendChild(v); }
-        v.classList.add("is-on");
-        clearTimeout(veilTimer);
-        veilTimer = setTimeout(hideVeil, Math.max(5000, veilHeldUntil - Date.now()));
-    }
-    function hideVeil() {
-        if (Date.now() < veilHeldUntil) return;
-        clearTimeout(veilTimer);
-        var v = $("veil");
-        if (v) {
-            v.style.transition = "none";
-            v.classList.remove("is-on");
-            setTimeout(function () { if (v) v.style.transition = ""; }, 50);
-        }
-    }
     /* TizenTube from cold: the launcher comes back to the front while TizenBrew restarts (instead
        of the Samsung home screen) and stays black until then. */
-    APL.holdVeil = function (ms) { veilHeldUntil = Date.now() + ms; showVeil(); };
 
     /* TizenTube replaces Samsung's YouTube app: that one must be closed first,
        otherwise TizenTube can get stuck or give way to Samsung's YouTube (same
@@ -1030,7 +210,7 @@
        shared timer made every job wait a full period after the launcher came back to the front). Only the jobs
        that are cheap and safe to run now are run (never the screen saver, wallpapers or Control Center jobs). */
     var lastRefreshHome = 0, refreshSoon = 0;
-    /* v1.99.0 FIX: this function was called APL.refreshHome, but a second APL.refreshHome (reload of the app list,
+    /* v1.99.0 FIX: this function used to be the home-screen refresh, but a second one (reload of the app list,
        further down) replaced it, so on Home / coming back the prayer and task cards waited for their 15 s tick.
        It is now APL.refreshWidgets and every return path calls it: the cards are redrawn at once (< 1 s). */
     APL.refreshWidgets = function (force) {
@@ -1088,117 +268,14 @@
         APL.timers.every("audioBadge", 3000, tickAudioBadge);   /* shared timer: skipped while another app is in front */
     }
 
-    function render() {
-        var keep = nav && nav.index >= 0 ? apps[nav.index] && apps[nav.index].id : null;
-        dropLayers();
-        allApps.forEach(function (a) { if (a.folder && APL.folders.byId(a.folder)) a.tileHtml = APL.folders.tileHtml(APL.folders.byId(a.folder)); });
-        apps = allApps.filter(function (a) {
-            if (APL.sys.pref("hiddenApps").indexOf(a.id) !== -1 || APL.folders.holding(a.id)) return false;
-            return !a.folder || APL.folders.byId(a.folder);
-        });
-        /* The dock keeps the order the person chose; the rows below put the apps opened the most
-           from APL first (launch-stats.js). Not while the Home Screen is being edited: there the
-           app has to stay where it is dropped. */
-        if (APL.stats && APL.sys.pref("statsOrder") !== false && !editing) {
-            apps = APL.stats.smartOrder(apps, DOCK_SIZE);
-        }
-        if (!dom.row0 || !dom.rows) return;   /* v0.2.46: there is no apps row on this page any more */
-        dom.row0.innerHTML = "";
-        dom.rows.innerHTML = "";
-        tiles = apps.map(function (app, i) {
-            var row = i < DOCK_SIZE ? 0 : 1 + Math.floor((i - DOCK_SIZE) / DOCK_SIZE);
-            var t = makeTile(app, row);
-            (row === 0 ? dom.row0 : dom.rows).appendChild(t);
-            return t;
-        });
-        if (!nav) createNav();
-        // Same app as before; if it has gone (deleted, hidden), the same position.
-        var want = nav && nav.index >= 0 ? Math.min(nav.index, apps.length - 1) : homeIndex();
-        for (var i = 0; i < apps.length; i++) if (apps[i].id === keep) want = i;
-        bgActive.dataset.app = "";
-        nav.setTiles(tiles);
-        nav.focus(want);
-    }
 
     /* v1.2.92: ▲/▼ held for more than a second in the grid jump two rows at a time instead of one (the rows have
-       DOCK_SIZE icons each). A normal press, or a short hold, still moves one row: that is the Nav's own move. */
+
     var vStart = 0, vLast = 0;
-    function fastRows(code) {
-        var now = Date.now(), K = APL.KEY;
-        if (now - vLast > 450) vStart = now;
-        vLast = now;
-        if (now - vStart < 1000 || !nav || nav.index < DOCK_SIZE) return false;
-        var down = code === K.DOWN, t = nav.index + (down ? 2 : -2) * DOCK_SIZE;
-        if (down && t > apps.length - 1) return false;
-        if (!down && t < DOCK_SIZE) return false;
-        nav.focus(t);
-        return true;
-    }
 
-    /* v1.2.91: where the selection rests on the Home Screen: the middle icon of the first row (the dock). */
-    function homeIndex() {
-        var n = Math.min(DOCK_SIZE, apps.length);
-        return n > 0 ? Math.floor(n / 2) : 0;
-    }
 
-    function homeAtRest() {
-        function open(o, f) { try { return !!(o && o[f] && o[f]()); } catch (e) { return false; } }
-        return !(editing || open(APL.abrarSettings, "isOpen") || open(APL.controlCenter, "isOpen") ||
-            open(APL.sources, "isOpen") || open(APL.profilesUI, "isOpen") || open(APL.prayerPage, "isOpen") || open(APL.quranAudio, "isOpen") ||
-            open(APL.tasksPage, "isOpen") || open(APL.backup, "isOpen") || open(APL.contextMenu, "isOpen") ||
-            open(APL.screensaver, "isActive"));
-    }
 
-    /* Coming back to the launcher after an app: the remote is already on the middle icon of the first row. */
-    function focusHomeRest() {
-        if (!nav || !apps.length || !homeAtRest()) return;
-        try { if (APL.widgets && APL.widgets.leaveCards) APL.widgets.leaveCards(); } catch (e) {}
-        if (mode === "full") setMode("shelf");
-        var mid = homeIndex();
-        if (nav.index !== mid) nav.focus(mid);
-    }
 
-    function createNav() {
-        var K = APL.KEY;
-        nav = new APL.Nav({
-            onFocus: onFocus,
-            onSelect: function (i) { launch(i); },
-            onLongPress: function (i, el) { if (!editing) openAppMenu(i, el); },
-            // The tile reacts as soon as it's pressed: the remote's delay no longer shows
-            onHoldStart: function (i) { if (tiles[i]) tiles[i].classList.add("is-pressed"); },
-            onHoldCancel: function (i) { if (tiles[i]) tiles[i].classList.remove("is-pressed"); },
-            onEdge: function (dir) {
-                // ▲ from the dock: the "Continue Watching" cards if the app has any…
-                if (dir === "up" && mode === "shelf" && APL.widgets && (!APL.lightMode || APL.lightMode.cards()) && APL.widgets.focusCards()) return;
-                // … otherwise full screen (only if the app has artwork)
-                var a = apps[nav.index];
-                if (dir === "up" && mode === "shelf") {
-                    if (a.bg || (APL.live && APL.live.hasSource(a))) setMode("full");
-                }
-                // ▼ from the dock: transition into the grid (lift curtain)
-                if (dir === "down" && mode === "shelf" && apps.length > DOCK_SIZE) {
-                    var target = Math.min(nav.index + DOCK_SIZE, apps.length - 1);
-                    nav.focus(target);
-                }
-            },
-            onKey: function (code) {
-                if (editing) return editKey(code);
-                if (mode === "grid" && (code === K.UP || code === K.DOWN) && fastRows(code)) return true;
-                if (mode !== "full") return false;
-                // In full screen: ◀ ▶ change app, ▼ / Back return, OK opens, ▲ Search (search.js).
-                if (code === K.DOWN || code === K.RETURN || code === K.ESC || code === K.BACKSPACE) { setMode("shelf"); return true; }
-                return false;
-            },
-            onBack: function () {
-                // Already on the resting tile (middle of the first row): stay there. Exiting left a black screen.
-                // v8.7.54: already on the first row (the shelf): Back opens the Control Center straight away, in one press.
-                if (mode === "shelf" && !editing && APL.controlCenter && APL.controlCenter.open && !APL.controlCenter.isOpen()) { APL.controlCenter.open(); return; }
-                var h = homeIndex();
-                if (nav.index !== h) { nav.focus(h); }
-            }
-        });
-        nav.attach();
-    }
 
     function asset(p) { return global.APL_ASSET ? global.APL_ASSET(p) : p; }
 
@@ -1307,7 +384,6 @@
         APL.sys.onPref("focusFx", function (v) { document.body.classList.toggle("no-focus-fx", v === false); });
         applyTheme();
         APL.sys.onPref("appearance", applyTheme);
-        APL.sys.onPref("appsPerRow", function () { sizes(); render(); layout(); });
         APL.sys.profiles.onChange(applyTheme);
         APL.timers.every("theme", 60000, applyTheme);   // v1.2.100: shared timer; skipped while hidden
         document.addEventListener("visibilitychange", function () { if (!document.hidden) applyTheme(); });
@@ -1318,26 +394,10 @@
         var realList = APL.loadApps();
         (fromCache ? Promise.resolve(cachedList) : realList).then(function (list) {
             if (global.APL_MARK) global.APL_MARK("shell:apps");
-            /* v0.2.1 (AI round 5, Gemini): the shelf is not on the critical path. Measured, the boot spent
-               100-170 ms building a launcher grid, dock and artwork that the Home Screen covers the moment
-               it opens - the user never sees it. It is still built, just after the Home Screen's first
-               frame, and it stays the fallback: with no Home Screen to hand it to, it is built here as
-               before. The list the shelf is drawn from is kept in shelfList so a fresh enumeration that
-               arrives before the draw is the one it uses. */
-            var shelfList = list, shelfDrawn = false;
-            var drawShelf = function () {
-                if (shelfDrawn) return;
-                shelfDrawn = true;
-                buildList(shelfList);
-                setTimeout(preloadDock, 400);
-                // Then a background search for missing artwork (new apps included)
-                showCcHint();
-                render();
-                if (global.APL_MARK) global.APL_MARK("shell:shelf");
-            };
-            global.APL_SHELF_DRAWN = function () { return shelfDrawn; };
-            if (APL.abrarHome) global.APL_DRAW_SHELF = drawShelf;   // the Home Screen calls it after its first frame
-            else drawShelf();                                       // nothing else to show: the shelf is the screen
+            /* v0.2.46: there is no shelf to draw. The list is still built, because the rest of the shell
+               (and the profiles screen) reads it, but nothing is painted and no tile is made. */
+            buildList(list);
+            global.APL_SHELF_DRAWN = function () { return true; };
             global.APL_BOOT_OK = true;          // the version (installed or updated) starts fine
             try { global.APL_READY_MS = Math.round(global.performance.now()); } catch (e) {}   // v1.2.101: for the Error Report
             /* v8.7.16: the last 5 start-up times (load = the code is in, ready = the Home Screen is up), shown in Settings > Performance */
@@ -1368,13 +428,7 @@
                 } else if (ids(fresh) !== ids(cachedList)) {
                     /* v0.2.1: the list is kept up to date either way; the DOM is only touched when the
                        shelf has actually been drawn, so a fresh read cannot pull the build forward. */
-                    shelfList = fresh;
-                    if (shelfDrawn) {
-                        var focused = apps[nav.index] && apps[nav.index].id;
-                        buildList(fresh);
-                        render();
-                        for (var i = 0; i < apps.length; i++) if (apps[i].id === focused) { nav.focus(i); break; }
-                    }
+                    buildList(fresh);
                 }
             } catch (eFresh) {}
             if (requestedAction()) runAction(requestedAction());
@@ -1400,12 +454,7 @@
         function again() {
             clearTimeout(pkgTimer);
             pkgTimer = setTimeout(function () {
-                APL.loadApps().then(function (list) {
-                    var focused = apps[nav.index] && apps[nav.index].id;
-                    buildList(list);
-                    render();
-                    for (var i = 0; i < apps.length; i++) if (apps[i].id === focused) { nav.focus(i); break; }
-                });
+                APL.loadApps().then(function (list) { buildList(list); });
             }, 1500);
         }
         try { pm.setPackageInfoEventListener({ oninstalled: again, onupdated: again, onuninstalled: again }); } catch (e) {}
@@ -1448,343 +497,48 @@
     /* ---------- Custom App Icons (choose from launcher or USB/storage) ---------- */
 
     var customIconsRaw = null, customIconsMap = null;
-    function getCustomIcons() {
-        /* v8.8.2: parse once per change, not once per tile in every render() (custom icons can
-           hold big data URLs, and render() asks for the map once per app). */
-        try {
-            var rawNow = global.localStorage.getItem("apl.customIcons") || "{}";
-            if (customIconsMap && rawNow === customIconsRaw) return customIconsMap;
-            var m = JSON.parse(rawNow) || {};
-            for (var k in m) { if (typeof m[k] === "string") m[k] = m[k].replace(/images\/apps\/prayer-tile(-mosque)?\.png$/, "images/apps/prayer-tile$1.webp"); }
-            customIconsRaw = rawNow; customIconsMap = m;
-            return m;
-        } catch (e) { return {}; }
-    }
-    function setCustomIcon(id, val) {
-        var map = getCustomIcons(), had = Object.prototype.hasOwnProperty.call(map, id), old = map[id];
-        if (val) map[id] = val; else delete map[id];
-        /* v8.8.2: a custom icon can be a whole base64 picture, which can cross the localStorage
-           quota. The write used to fail silently inside an empty catch while the caller still
-           toasted "Icon updated". Verify the write and say so when it did not land. */
-        try {
-            var raw = JSON.stringify(map);
-            global.localStorage.setItem("apl.customIcons", raw);
-            if (global.localStorage.getItem("apl.customIcons") === raw) { customIconsRaw = raw; customIconsMap = map; return true; }
-        } catch (e) {}
-        if (had) map[id] = old; else delete map[id];   /* v8.9.97: the write failed, so the live cache must not keep the new icon */
-        return false;
-    }
-    function resetAppIcon(app) {
-        /* cgn-413: setCustomIcon returns false and rolls the map back when the write fails (v8.9.97),
-           so do not claim the icon was reset when it is still there. */
-        if (!setCustomIcon(app.id, null)) { toast(APL.t("Icon could not be saved - storage is full"), false); return; }
-        delete app.customTile;
-        APL.refreshHome();
-        toast(APL.t("Icon reset"), true);
-    }
 
-    function chooseAppIcon(app) {
-        var hasCustom = !!getCustomIcons()[app.id];
-        var btns = [
-            { label: APL.t("Choose from Launcher Icons"), run: function () { pickLauncherTile(app); } },
-            { label: APL.t("Choose from USB / Storage"), run: function () { pickUsbImage(app); } }
-        ];
-        if (hasCustom) {
-            btns.push({ label: APL.t("Reset Icon"), destructive: true, run: function () { resetAppIcon(app); } });
-        }
-        btns.push({ label: APL.t("Cancel") });
-        APL.alert({
-            title: APL.t("Change Icon"),
-            message: app.name,
-            buttons: btns,
-            focus: 0
-        });
-    }
 
-    function pickUsbImage(app) {
-        var inp = document.createElement("input");
-        inp.type = "file";
-        inp.accept = "image/*";
-        inp.style.display = "none";
-        document.body.appendChild(inp);
-        inp.onchange = function () {
-            var file = inp.files && inp.files[0];
-            if (!file) { if (inp.parentNode) inp.parentNode.removeChild(inp); return; }
-            var reader = new FileReader();
-            reader.onload = function (ev) {
-                var img = new Image();
-                img.onload = function () {
-                    try {
-                        var cvs = document.createElement("canvas");
-                        cvs.width = 400; cvs.height = 225;
-                        var ctx = cvs.getContext("2d");
-                        ctx.fillStyle = "#11141c";
-                        ctx.fillRect(0, 0, 400, 225);
-                        var scale = Math.max(400 / img.width, 225 / img.height);
-                        var x = (400 - img.width * scale) / 2;
-                        var y = (225 - img.height * scale) / 2;
-                        ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
-                        var url = cvs.toDataURL("image/webp", 0.92);
-                        if (!url || url.length < 50) url = cvs.toDataURL("image/png");
-                        if (!setCustomIcon(app.id, url)) { toast(APL.t("Icon could not be saved - storage is full"), false); return; }
-                        app.tile = url;
-                        app.customTile = true;
-                        delete app.tileHtml;
-                        APL.refreshHome();
-                        toast(APL.t("Icon updated"), true);
-                    } catch (e) {
-                        toast(APL.t("Couldn't read the image"));
-                    }
-                    if (inp.parentNode) inp.parentNode.removeChild(inp);
-                };
-                img.onerror = function () {
-                    toast(APL.t("Couldn't read the image"));
-                    if (inp.parentNode) inp.parentNode.removeChild(inp);
-                };
-                img.src = ev.target.result;
-            };
-            /* cgn-413: a failed read used to leave the hidden input in the page and say nothing */
-            reader.onerror = function () {
-                toast(APL.t("Couldn't read the image"));
-                if (inp.parentNode) inp.parentNode.removeChild(inp);
-            };
-            reader.readAsDataURL(file);
-        };
-        inp.click();
-    }
 
     /* ---------- "hold OK" menu (as on tvOS) ---------- */
     var PROTECTED = /^(vetrotvapp|Abrar\.|APLauncher\.|xvvl3S1bvH\.|com\.samsung\.|org\.tizen\.|samsung\.)/i;   // xvvl3S1bvH: TizenBrew
 
-    function openAppMenu(i, el) {
-        var app = apps[i];
-        if (!app) return;
-        var anchor = el.querySelector(".tile__card") || el;
-        var items = [{ label: APL.t("Edit Home Screen"), icon: "grid", run: function () { startEdit(app.id); } }];
-        if (app.folder) {
-            items.unshift({ label: APL.t("Rename"), icon: "grid", run: function () { APL.folders.askName(app.folder); } });
-            items.push({ label: APL.t("Delete Folder"), icon: "trash", destructive: true, run: function () { confirmDeleteFolder(app); } });
-            APL.contextMenu.open(anchor, items);
-            return;
-        }
-        items.push({ label: APL.t("Move to Folder"), icon: "grid", run: function () { chooseFolder(app, anchor); } });
-        items.push({ label: APL.t("Change Icon"), icon: "photo", run: function () { chooseAppIcon(app); } });
-        if (getCustomIcons()[app.id]) {
-            items.push({ label: APL.t("Reset Icon"), icon: "trash", run: function () { resetAppIcon(app); } });
-        }
-        if (app.id !== "apl.settings") {
-            items.push({ label: APL.t("Hide App"), icon: "eyeOff", run: function () { hideApp(app); } });
-        }
-        if (!app.virtual && !PROTECTED.test(app.id)) {
-            items.push({ label: APL.t("Delete App"), icon: "trash", destructive: true, run: function () { confirmDelete(app); } });
-        }
-        APL.contextMenu.open(el.querySelector(".tile__card") || el, items);
-    }
 
-    function chooseFolder(app, anchor) {
-        var items = APL.folders.all().map(function (f) {
-            return { label: f.name, icon: "grid", run: function () { APL.folders.addTo(f.id, app.id); APL.foldersChanged(); toast(APL.t("“{app}” is in “{folder}”", { app: app.name, folder: f.name }), true); } };
-        });
-        items.push({ label: APL.t("New Folder"), icon: "grid", run: function () {
-            var at = allApps.indexOf(app), f = APL.folders.create(app.id);
-            allApps.splice(at, 0, APL.folders.asApp(f));
-            APL.foldersChanged();
-            toast(APL.t("“{name}” created: hold OK on it to rename it", { name: f.name }), true);
-        } });
-        APL.contextMenu.open(anchor, items);
-    }
 
     /* After a folder change: the Home Screen follows, and the layout is kept. */
-    APL.foldersChanged = function () {
-        allApps = allApps.filter(function (a) { return !a.folder || APL.folders.byId(a.folder); });
-        saveOrder();
-        render();
-    };
 
     /* Open an app as the Home Screen knows it (folder, App Switcher…). */
-    APL.openApp = function (app) {
-        if (app.virtual) { app.run(); return; }
-        APL.sys.profiles.noteLaunch(app.id);
-        showVeil();
-        APL.launchApp(app.id).catch(function (err) { hideVeil(); toast(err.message || APL.t("Couldn't open the app")); });
-    };
-    APL.makeTile = makeTile;
 
-    function hideApp(app) {
-        var hidden = APL.sys.pref("hiddenApps").slice();
-        if (hidden.indexOf(app.id) === -1) hidden.push(app.id);
-        APL.sys.setPref("hiddenApps", hidden);
-        render();
-        toast(APL.t("“{name}” is hidden — Settings › Apps to show it again", { name: app.name }));
-    }
 
-    /* v8.9.108 (audit): deleting a folder asks first, in the same box as deleting an app (Cancel is the default). destroy() itself is unchanged. */
-    function confirmDeleteFolder(app) {
-        APL.alert({
-            title: APL.t("Delete “{name}”?", { name: app.name }),
-            message: APL.t("Its apps go back to the Home Screen. The folder, its name and its order are lost."),
-            buttons: [
-                { label: APL.t("Delete"), destructive: true, run: function () {
-                    APL.folders.destroy(app.folder);
-                    APL.foldersChanged();
-                    toast(APL.t("Folder deleted: its apps are back on the Home Screen"), true);
-                } },
-                { label: APL.t("Cancel") }
-            ],
-            focus: 1
-        });
-    }
 
-    function confirmDelete(app) {
-        APL.alert({
-            title: APL.t("Delete “{name}”?", { name: app.name }),
-            message: APL.t("The app and its data will be deleted from the screen. You can reinstall it from the App Store."),
-            buttons: [
-                { label: APL.t("Delete"), destructive: true, run: function () { deleteApp(app); } },
-                { label: APL.t("Cancel") }
-            ],
-            focus: 1                       // "Cancel" by default: no deleting by mistake
-        });
-    }
 
-    function dropApp(id) {
-        allApps = allApps.filter(function (a) { return a.id !== id; });
-        saveOrder();
-        render();
-    }
 
     /* Deletion through Vetro (it refuses system and protected apps), then
        a real check in the list of installed apps. */
-    function deleteApp(app) {
-        if (APL.sys.PREVIEW) { dropApp(app.id); toast(APL.t("“{name}” was deleted (preview)", { name: app.name })); return; }
-        toast(APL.t("Deleting “{name}”…", { name: app.name }));
-        APL.sys.vetroPost("/components/action", { appId: app.id, action: "uninstall" }).catch(function () {});
-        var tries = 0;
-        (function check() {
-            setTimeout(function () {
-                APL.isInstalled(app.id).then(function (still) {
-                    if (!still) { dropApp(app.id); toast(APL.t("“{name}” was deleted", { name: app.name })); return; }
-                    if (++tries < 8) { check(); return; }
-                    toast(APL.t("Couldn't delete “{name}” (system app, or Vetro stopped). You can hide it.", { name: app.name }));
-                }, function () {   /* v8.9.97: a rejected check retries, then says so */
-                    if (++tries < 8) { check(); return; }
-                    toast(APL.t("Couldn't delete “{name}” (system app, or Vetro stopped). You can hide it.", { name: app.name }));
-                });
-            }, 2500);
-        })();
-    }
 
     /* ---------- Edit Home Screen: the app jiggles, the arrows move it ---------- */
     var editing = null;
 
-    function markMoving() {
-        tiles.forEach(function (t, k) { t.classList.toggle("is-moving", !!editing && apps[k].id === editing); });
-    }
 
-    function startEdit(id) {
-        editing = id;
-        document.body.classList.add("is-editing");
-        markMoving();
-        toast(APL.t("Move the app with the arrows, then press OK"), true);
-    }
 
-    function endEdit() {
-        editing = null;
-        document.body.classList.remove("is-editing");
-        markMoving();
-        saveOrder();
-    }
 
-    function editKey(code) {
-        var K = APL.KEY;
-        if (code === K.ENTER || code === K.RETURN || code === K.ESC || code === K.BACKSPACE) {
-            endEdit();
-            if (APL.sound) APL.sound.select();
-            return true;
-        }
-        var step = { 37: -1, 39: 1, 38: -DOCK_SIZE, 40: DOCK_SIZE }[code];   // follows Settings > Apps per Row (5-7), not a fixed 6
-        if (!step) return true;                        // other keys ignored while editing
-        var i = -1;
-        for (var k = 0; k < apps.length; k++) if (apps[k].id === editing) i = k;
-        var j = i + step;
-        if (code === K.DOWN && j >= apps.length && i < apps.length - 1) j = apps.length - 1;
-        if (i < 0 || j < 0 || j >= apps.length) { if (APL.sound) APL.sound.edge(); return true; }
-        var visible = apps.slice();
-        visible.splice(j, 0, visible.splice(i, 1)[0]);
-        var hidden = allApps.filter(function (a) { return visible.indexOf(a) === -1; });
-        allApps = visible.concat(hidden);
-        render();
-        markMoving();
-        if (APL.sound) APL.sound.tick();
-        return true;
-    }
 
     /* Home button: closes whatever is open and goes back to the 1st app.
        Returns false if already on the Home Screen (2nd press = Control Center). */
-    APL.goHome = function () {
-        var closed = false;
-        if (APL.refreshWidgets) { APL.refreshWidgets(true); setTimeout(function () { APL.refreshWidgets(true); }, 150); setTimeout(function () { APL.refreshWidgets(true); }, 700); }        // v1.99.0: at once, not after 60 ms through the wrong function
-        if (APL.screensaver && APL.screensaver.isActive()) { APL.screensaver.stop(); closed = true; }
-        if (APL.alert && APL.alert.isOpen && APL.alert.isOpen()) { APL.alert.close(); closed = true; }
-        if (APL.contextMenu && APL.contextMenu.isOpen()) { APL.contextMenu.close(); closed = true; }
-        if (APL.prayerPage && APL.prayerPage.isOpen()) { APL.prayerPage.close(); closed = true; }
-        if (APL.quranAudio && APL.quranAudio.isOpen()) { APL.quranAudio.close(); closed = true; }
-        if (APL.tasksPage && APL.tasksPage.isOpen()) { APL.tasksPage.close(); closed = true; }
-        if (APL.backup && APL.backup.isOpen()) { APL.backup.close(); closed = true; }
-        if (APL.prayerPage && APL.prayerPage.isBlackout && APL.prayerPage.isBlackout()) { APL.prayerPage.leaveBlackout(); closed = true; }
-        if (APL.sources && APL.sources.isOpen()) { APL.sources.close(); closed = true; }
-        if (APL.profilesUI && APL.profilesUI.isOpen()) { APL.profilesUI.close(); closed = true; }
-        if (APL.abrarSettings && APL.abrarSettings.isOpen()) { APL.abrarSettings.close(); closed = true; }
-        if (APL.controlCenter && APL.controlCenter.isOpen()) { APL.controlCenter.close(); closed = true; }
-        if (APL.widgets && APL.widgets.leaveCards()) closed = true;
-        if (editing) { endEdit(); closed = true; }
-        if (mode === "full") { setMode("shelf"); closed = true; }
-        if (nav && apps.length && nav.index !== homeIndex()) { nav.focus(homeIndex()); closed = true; }
-        return closed;
-    };
 
     /* Open an app from elsewhere (a profile's recent apps) */
-    APL.launchById = function (id) {
-        for (var i = 0; i < apps.length; i++) if (apps[i].id === id) { nav.focus(i); launch(i); return; }
-        APL.sys.profiles.noteLaunch(id);
-        APL.launchApp(id).catch(function (err) { toast(err.message || APL.t("Couldn't open the app")); });
-    };
 
     /* Profile change: its layout and its hidden apps */
     APL.sys.profiles.onChange(function () {
         if (!defaultOrder.length) return;
         var keep = allApps;
         allApps = applySavedOrder(defaultOrder.filter(function (d) { return keep.indexOf(d) !== -1; }));
-        nav.index = -1;                       // v1.2.91: back to the middle of the first row
-        render();
     });
 
     /* The list again, the focus kept: an input pinned or unpinned in Sources. */
-    APL.refreshHome = function () {
-        APL.loadApps().then(function (list) {
-            var focused = apps[nav.index] && apps[nav.index].id;
-            buildList(list);
-            render();
-            for (var i = 0; i < apps.length; i++) if (apps[i].id === focused) { nav.focus(i); break; }
-        });
-    };
 
-    APL.refreshArt = function () { if (APL.autoArt) APL.autoArt.refresh(allApps, render); };
-    // render() too: Black changes no made background, yet every layer must be redrawn
-    APL.restyleArt = function () { if (APL.autoArt) APL.autoArt.restyle(allApps, render); render(); };
 
-    APL.resetHomeOrder = function () {
-        APL.sys.setPref("appOrder", []);
-        allApps = applySavedOrder(defaultOrder.filter(function (d) {
-            return allApps.some(function (a) { return a.id === d.id; });
-        }));
-        render();
-    };
 
-    /* Dock backgrounds prepared in advance: the Top Shelf changes without a hitch. */
-    function preloadDock() {
-        apps.slice(0, DOCK_SIZE).forEach(layerFor);
-    }
 
     /* Appearance: light, dark, or following the sun (sunrise and sunset from the prayer times (France maths as fallback)). */
     function isNight(d) {
@@ -1807,13 +561,14 @@
         if (!isFinite(half)) return false;                 /* polar day: the sun does not set */
         return h < noon - half || h > noon + half;
     }
+
     function applyTheme() {
         var a = APL.sys.pref("appearance");
         var light = a === "light" || (a === "auto" && !isNight(new Date()));
         document.body.classList.toggle("theme-light", light);
         if (APL.overlay) APL.overlay.setTheme(light);
         // Generated backgrounds exist for both themes: the other one, already made
-        if (APL.genArt && allApps && APL.genArt.retheme(allApps)) render();
+        if (APL.genArt && allApps) APL.genArt.retheme(allApps);
     }
 
     /* Performance mode: no real-time blur or glass (which made the screen lag). */
@@ -1823,20 +578,11 @@
         document.body.classList.toggle("rich-fx", !light && !!APL.sys.pref("richFx"));
     }
 
-    /* Tip shown on the first start-ups. */
-    function showCcHint() {
-        var n = APL.sys.pref("ccHintCount");
-        if (n >= 3) return;
-        APL.sys.setPref("ccHintCount", n + 1);
-        setTimeout(function () {
-            toast(APL.t("Tip: ⏯ opens Control Center, and Home twice shows open apps"));
-        }, 2500);
-    }
 
     /* Home button (sent here by Vetro): if already on the Home Screen for a while,
        another press opens / closes Control Center, like the TV button on Apple TV. */
     var lastShown = Date.now(), hiddenAt = 0;
-    /* v8.9.89: heartbeat for the start-up log (Settings > Performance): tells a cold start from a reload */
+    /* the alive heartbeat (system.js reads apl.alive to tell a power cut from a reload) */
     function beat(h) { try { global.localStorage.setItem("apl.alive", JSON.stringify({ t: Date.now(), h: h ? 1 : 0 })); } catch (e) {} }
     /* v8.9.121: how long the screen was off before this start, read BEFORE the first heartbeat overwrites it. system.js uses
        it to tell a power cut (put the picture mode back) from a reload or a short trip to an app (leave everything alone). */
@@ -1848,23 +594,9 @@
     setInterval(function () { if (!document.hidden) beat(false); }, 30000);
     document.addEventListener("visibilitychange", function () {
         // An app opens over the Home Screen: coming back, it is at rest again, not still in full screen
-        if (document.hidden) {
-            if (mode === "full") setMode("shelf");
-            stopLive();
-            hiddenAt = Date.now();
-            beat(true);
-            return;
-        }
-        // v1.2.91: back from an app (hidden for 2 s or more): the selection is on the middle of the first row
-        if (hiddenAt && Date.now() - hiddenAt >= 2000) { try { focusHomeRest(); } catch (e) {} }
+        if (document.hidden) { hiddenAt = Date.now(); beat(true); return; }
         lastShown = Date.now();
         beat(false);
-        try { var cur = apps[nav.index]; if (cur && mode !== "grid" && nav.index < DOCK_SIZE) startLive(cur); } catch (e) {}
-        hideVeil();
-        try {
-            var act = apps[nav.index] || apps[0];
-            if (act) setBackdrop(act, false);
-        } catch (e) {}
     });
     var lastHome = 0;
     /* The native Control Center (overlay/) asks for a launcher page: Settings, Connection… */
@@ -1891,9 +623,6 @@
         else if (action === "connexions") APL.abrarSettings.open();
         else if (action.indexOf("open:") === 0) openById(action.substr(5));   // "Alexa, turn on…"
     }
-    function openById(id) {
-        for (var i = 0; i < allApps.length; i++) if (allApps[i].id === id) { APL.goHome(); APL.openApp(allApps[i]); return; }
-    }
     global.addEventListener("appcontrol", function () {
         var action = requestedAction();
         if (action) { lastShown = Date.now(); runAction(action); return; }
@@ -1916,10 +645,14 @@
         setTimeout(function () { toast(APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en), true); }, delay || 1800);
     };
     APL.allApps = function () { return allApps; };
-    APL.reloadApps = function () { render(); };
-    APL.openSources = function () {
-        if (APL.sources) APL.sources.open();
-    };
+    /* v0.2.46: the two entry points the rest of the shell still asks for. There is no grid to go back to,
+       so «home» is Abrar's own Home Screen, and an id opens that screen through its own run(). */
+    APL.goHome = function () { if (APL.abrarHome && APL.abrarHome.open) APL.abrarHome.open(); };
+    function openById(id) {
+        var i, a;
+        for (i = 0; i < allApps.length; i++) if (allApps[i].id === id) { a = allApps[i]; break; }
+        if (a && a.run) a.run();
+    }
 
     /* Channel Up / Channel Down open Abrar Settings (Settings › Remote and Devices › Channel Up / Down).
        These keys are only seen if Samsung hands them to the app: on many screens the system keeps
@@ -1939,19 +672,6 @@
         if (code === K.BLUE) { APL.goHome(); return true; }
         return false;
     });
-
-    /* A new wallpaper always repaints the visible shelf. This deliberately also
-       covers apps with their own artwork; wallpapers are the active user choice. */
-    if (APL.wallpapers && APL.wallpapers.onChange) {
-        APL.wallpapers.onChange(function () {
-            var app = apps[nav && nav.index];
-            // The manual control lives inside Settings. Repaint beneath that
-            // overlay now, so the selected wallpaper is already visible the
-            // instant Settings closes.
-            if (!app) return;
-            setBackdrop(app, true);
-        });
-    }
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
     else boot();

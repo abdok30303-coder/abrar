@@ -32,7 +32,6 @@
         var list = shown().filter(function (x) { return x !== id; });
         if (list.length === shown().length) list.push(id);
         sys.setPref("shownSystemApps", list);
-        if (APL.refreshHome) APL.refreshHome();
         render();
     }
 

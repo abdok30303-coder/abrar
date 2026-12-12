@@ -163,7 +163,7 @@
     } catch (e) {}
 
     /* v1.2.115: run one job now (its next run is a full period from now). The launcher uses it when it comes back
-       to the front (APL.refreshHome): the prayer card and the task card show the right time at once instead of
+       to the front (the widgets refresh): the prayer card and the task card show the right time at once instead of
        waiting for their next tick. Only the jobs named by the caller; the others keep waiting as before. */
     function runNow(name) {
         var j = jobs[name];

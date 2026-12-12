@@ -173,10 +173,9 @@
     /* Turned on: fetch now. Turned off: the screen's own icons come back at once. */
     function wire() {
         if (!sys() || !sys().onPref) { setTimeout(wire, 500); return; }
-        sys().onPref("onlineIcons", function () {
-            if (on()) { if (APL.refreshArt) APL.refreshArt(); }
-            else if (APL.refreshHome) APL.refreshHome();
-        });
+        /* v0.2.46: there is no launcher grid or shelf to repaint any more; the preference is still kept,
+           so a screen that draws icons for itself reads it directly. */
+        sys().onPref("onlineIcons", function () {});
     }
     wire();
 })(window);
