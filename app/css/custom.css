@@ -6510,7 +6510,10 @@ body.reduce-motion .adh-card, body.perf .adh-card { animation: none !important; 
 /* 13 Dec 2026 (owner): 9 of 15 names still ran over their "N حديثًا" line - a fixed row height cannot hold a
    name that wraps to two lines at 28px. The row follows its content and 210px is the floor. */
 .adhh-grid { grid-auto-rows: auto; }
-.adhh-tile { min-height: 210px; height: auto; }
+.adhh-tile { min-height: 0; height: auto; padding: 4px 6px 6px; }
+/* the icon block gives back 12px per row so the third row of doors fits the 550px the grid has between the top bar
+   and the hint line - the name (28px, two lines, 81px) is untouched. */
+.adhh-ico { height: 36px; margin-bottom: 2px; }
 
 /* design row 39: the Quran text is fully vocalised, and full diacritics need 1.486em of line box
    (71.32px at 48px) - 1.34em cut 7px off it. 1.75 leaves 12.7px of headroom. The mushaf page itself
