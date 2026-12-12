@@ -143,11 +143,14 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 /* 12 Dec 2026 (owner): the strip is back above the list as a working filter. It was a 44px chip in a
    narrow vertical column that stopped at «ع»; on a TV it is now a wrapping row of 56x56 chips, 34px
    letters, 10px gap - a remote can reach and read it, and only letters that have a station are drawn. */
-.ard__letters { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 4px 12px; }
+.ard__letters { display: flex; flex-wrap: nowrap; gap: 8px; padding: 0 0 10px; }
+/* the strip is 21 chips of 60 + gaps in a 1760 column: it fits one row, and a letter is never wider than
+   its chip because the label is one character */
+.ard__lt--all { width: auto; padding: 0 26px; }
 .ard__lt {
-    width: 56px; height: 56px; box-sizing: border-box; flex: none; border-radius: 16px;
+    width: 60px; height: 57px; box-sizing: border-box; flex: none; border-radius: 18px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 34px; font-weight: 700; color: #FFFFFF;
+    font-size: 24px; font-weight: 600; color: #FFFFFF;
     background: rgba(255, 255, 255, .06);
     border: 1.5px solid rgba(255, 255, 255, .12);
 }
@@ -253,3 +256,25 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 }
 .ard__rname, .ard__rsub { line-height: 1.45; }
 
+
+
+/* 12 Dec 2026 (owner: «زي اللانشر بالظبط»): one wide column - the listening line, the two buttons, the
+   one-row letter strip, the flat station list, the key hint. The launcher's stations screen has no
+   category rail and no player column; the original radio is the button above the strip. */
+.ard__wrap--one { flex-direction: column; gap: 0; top: 168px; height: 700px; }
+.ard__top { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 0 0 10px; }
+.ard__top .ard__listen { margin: 0; text-align: right; }
+.ard__btns { display: flex; flex-direction: row; gap: 8px; }
+.ard__btn {
+    height: 57px; box-sizing: border-box; flex: none; border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 600; color: #FFFFFF;
+    background: rgba(255, 255, 255, .07); border: 1.5px solid rgba(255, 255, 255, .12);
+}
+.ard__btn--orig { width: 346px; }
+.ard__btn--lang { width: 253px; }
+.ard__btn.is-on { background: rgba(48, 209, 88, .30); border-color: transparent; }
+.ard__btn.is-focused, .ard__btn:focus { background: #FFFFFF; color: #111; border-color: transparent; outline: none; }
+.ard__list--flat { width: 100%; height: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 14px; }
+.ard__rfav { flex: none; color: #F5C842; font-size: 26px; padding: 0 10px; }
+.ard__hint { padding: 10px 0 0; font-size: 21px; line-height: 1.5; color: #8E97A6; text-align: center; }

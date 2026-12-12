@@ -38295,6 +38295,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function R() { return APL.radio; }
     /* round 28: where the category rail sits in the focus order, and the tile UP returns to from it */
     var railFrom = -1, railTo = -1, railReturn = 0;
+    /* 12 Dec 2026: the station rows are refilled in place when the letter changes on focus, so the strip
+       keeps the focus and the 128 rows are not rebuilt with the whole screen */
+    var listBody = null, listRowStart = -1, listCountEl = null, langOnly = false;
     function reg(node, run, extra) {
         var t = { el: node, run: run }, k;
         if (extra) for (k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) t[k] = extra[k];
@@ -38329,16 +38332,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     /* the category's stations, before the letter filter - the letter strip is built from this, so the
        strip never depends on what is currently filtered */
+    /* 12 Dec 2026 (owner: «زي اللانشر بالظبط»): one flat list, the whole station table in the data file's
+       own order - the launcher has no category rail and neither does this screen now. The category field
+       stays in radio-stations.js, untouched, in case the client wants it back. */
     function catItems() {
-        var out = [], i, f;
-        if (cat === FAV) {
-            f = favList();
-            for (i = 0; i < f.length; i++) { var st = S().get(f[i]); if (st) out.push(st); }
-            return out;
-        }
         var all = (S() && S().list) || [];
-        for (i = 0; i < all.length; i++) if (all[i].cat === cat) out.push(all[i]);
-        return out;
+        return all.slice();
     }
     var AR_ORDER = "\u0627\u0628\u062a\u062b\u062c\u062d\u062e\u062f\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063a\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064a";
     /* every letter that actually has a station here, in the alphabet's order: a strip with a dead letter
@@ -38357,7 +38356,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function items() {
         var base = catItems(), out = [], i;
-        for (i = 0; i < base.length; i++) if (!letter || firstLetter(base[i]) === letter) out.push(base[i]);
+        for (i = 0; i < base.length; i++) {
+            if (langOnly && base[i].cat !== "translation") continue;
+            if (letter && firstLetter(base[i]) !== letter) continue;
+            out.push(base[i]);
+        }
         return out;
     }
     /* «أحمد الطرابلسي - رواية قالون عن نافع» is one station name; the part after the dash is its riwaya,
@@ -38563,62 +38566,66 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return c;
     }
 
-    function listCard() {
-        var c = el("div", "ab-card ard__list");
-        var all = items(), i, cur = curId();
-        var list = all;
-        var head = el("div", "ard__lhead");
-        /* panel 22 (12 Dec 2026): the title used to repeat the selected tab in .ard__cat - the same words
-           twice on one screen. It names what the list holds now; the tab row already names the category.
-           Owner's wording: «الإذاعات» and the number, never «القنوات» (a channel reads as television). */
-        head.appendChild(el("span", "ard__ltitle", cat === FAV ? L("المفضلة", "Favourites") : L("الإذاعات", "Stations")));
-        /* design row 37: the count takes the Arabic plural - 3-10 «إذاعات», 11 and up «إذاعةً» - and the fix is
-           in the generator, not in one string, because the number changes */
-        var nSt = list.length;
-        head.appendChild(el("span", "ard__lcount", "· " + num(nSt)));
-        c.appendChild(head);
+    /* the station rows of the current filter: shared by the first build and the in-place refill */
+    function fillRows(body, list, cur) {
+        var i, o, sn, on, row, main, sid, run;
+        while (body.firstChild) body.removeChild(body.firstChild);
+        if (!list.length) {
+            body.appendChild(el("div", "ard__empty", cat === FAV ? L("لا توجد إذاعات في المفضلة — اضغط OK مطوّلاً على أي إذاعة لإضافتها", "No favourites yet - hold OK on a station to add it") : L("لا توجد إذاعات في هذا التصنيف", "No stations in this category")));
+            return;
+        }
+        for (i = 0; i < list.length; i++) {
+            o = list[i]; sn = splitName(o); on = o.id === cur;
+            row = el("div", "ard__row" + (on ? " is-playing" : ""));
+            main = el("div", "ard__rmain");
+            main.appendChild(el("div", "ard__rname", sn.name));
+            if (sn.sub) main.appendChild(el("div", "ard__rsub", sn.sub));
+            row.appendChild(main);
+            if (favList().indexOf(o.id) >= 0) row.appendChild(el("span", "ard__rfav", "\u2605"));
+            if (on) row.appendChild(el("span", "ard__rdot"));
+            sid = o.id;
+            run = (function (id) { return function () { pick(id); }; })(sid);
+            row.addEventListener("click", run);
+            reg(row, run, { sid: sid, hold: (function (id) { return function () { toggleFav(id); }; })(sid) });
+            body.appendChild(row);
+        }
+    }
+    /* the letter changed while the remote was on the strip: swap the rows under it, leave the focus alone */
+    function refillRows(chipIdx) {
+        if (!listBody || listRowStart < 0) return;
+        var list = items();
+        if (tiles.length > listRowStart) tiles.length = listRowStart;
+        fillRows(listBody, list, curId());
+        if (listCountEl) listCountEl.textContent = "· " + num(list.length);
+        listBody.scrollTop = 0;
+        if (nav) { nav.setTiles(tiles.map(function (t) { return t.el; }), true); nav.focus(chipIdx); }
+    }
 
-        /* 12 Dec 2026 (owner): the letter strip is back - it is part of the launcher's radio screen the
-           client compares against - but as a working filter, not the old one that stopped at «ع»: every
-           letter of the alphabet that has a station here is on it, «كل» clears it, and a letter with no
-           stations is not drawn at all. */
+    function listCard() {
+        var c = el("div", "ard__list ard__list--flat");
+        /* 12 Dec 2026 (owner): the strip is one row across the screen, the launcher's own shape - a letter
+           that has no station here is never drawn, and «كل» clears the filter. */
         var catAll = catItems(), letters = lettersFor(catAll);
         var strip = el("div", "ard__letters");
-        var allChip = el("span", "ard__lt" + (letter === "" ? " is-on" : ""), L("كل", "All"));
+        var allChip = el("span", "ard__lt ard__lt--all" + (letter === "" ? " is-on" : ""), L("كل", "All"));
         var allRun = function () { if (letter !== "") { letter = ""; render(0); } };
         allChip.addEventListener("click", allRun);
-        reg(allChip, allRun);
+        reg(allChip, allRun, { chip: true, letter: "" });
         strip.appendChild(allChip);
         letters.forEach(function (ch) {
             var chip = el("span", "ard__lt" + (letter === ch ? " is-on" : ""), ch);
             var run = function () { letter = (letter === ch ? "" : ch); render(0); };
             chip.addEventListener("click", run);
-            reg(chip, run);
+            reg(chip, run, { chip: true, letter: ch });
             strip.appendChild(chip);
         });
         c.appendChild(strip);
 
-        var wrapRow = el("div", "ard__lwrap");
         var body = el("div", "ard__lbody");
-        wrapRow.appendChild(body);
-        if (!list.length) {
-            body.appendChild(el("div", "ard__empty", cat === FAV ? L("لا توجد إذاعات في المفضلة — اضغط OK مطوّلاً على أي إذاعة لإضافتها", "No favourites yet - hold OK on a station to add it") : L("لا توجد إذاعات في هذا التصنيف", "No stations in this category")));
-        }
-        for (i = 0; i < list.length; i++) {
-            var o = list[i], sn = splitName(o), on = o.id === cur;
-            var row = el("div", "ard__row" + (on ? " is-playing" : ""));
-            var main = el("div", "ard__rmain");
-            main.appendChild(el("div", "ard__rname", sn.name));
-            if (sn.sub) main.appendChild(el("div", "ard__rsub", sn.sub));
-            row.appendChild(main);
-            if (on) row.appendChild(el("span", "ard__rdot"));
-            var sid = o.id;
-            var run = function () { pick(sid); };
-            row.addEventListener("click", run);
-            reg(row, run, { sid: sid, hold: function () { toggleFav(sid); } });
-            body.appendChild(row);
-        }
-        c.appendChild(wrapRow);
+        c.appendChild(body);
+        listBody = body;
+        listRowStart = tiles.length;
+        fillRows(body, items(), curId());
         return c;
     }
 
@@ -38679,6 +38686,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
         nav = new APL.Nav({
             onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
+            /* 12 Dec 2026 (owner): the launcher filters the stations the moment the remote lands on a letter -
+               no OK. The strip keeps the focus; only the rows under it change. */
+            onFocus: function (i) {
+                var t = tiles[i];
+                if (!t || !t.chip || t.letter === letter) return;
+                letter = t.letter;
+                var k;
+                for (k = 0; k < tiles.length; k++) if (tiles[k].chip) tiles[k].el.classList.toggle("is-on", tiles[k].letter === letter);
+                refillRows(i);
+            },
             onBack: function () { close(); },
             canHold: function (i) { return !!(tiles[i] && tiles[i].hold); },
             onLongPress: function (i) { if (tiles[i] && tiles[i].hold) tiles[i].hold(); },
@@ -38721,15 +38738,31 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var bar = inner.querySelector(".ah-nav");
         if (wrap) wrap.parentNode.removeChild(wrap);
         if (bar) bar.parentNode.removeChild(bar);
-        wrap = el("div", "ard__wrap");
-        var right = el("div", "ard__right");
-        right.appendChild(cardPlayer());
-        right.appendChild(cardVolume());
-        var left = el("div", "ard__left");
-        left.appendChild(railCard());
-        left.appendChild(listCard());
-        wrap.appendChild(right);
-        wrap.appendChild(left);
+        wrap = el("div", "ard__wrap ard__wrap--one");
+        var top = el("div", "ard__top");
+        /* the launcher's own line, always on screen: «ساعات سماع القرآن اليوم … · وهذا الشهر …», counted from
+           the app's own listening clock (APL.listenTime) - not a fixed string, and not hidden at zero */
+        var t = null;
+        try { if (APL.listenTime && APL.listenTime.totals) t = APL.listenTime.totals(); } catch (e) {}
+        if (t) top.appendChild(el("div", "ard__listen", L("ساعات سماع القرآن اليوم ", "Quran listening today ") + hmWords(t.day) + " \u00b7 " + L("وهذا الشهر ", "this month ") + hmWords(t.month)));
+        var btns = el("div", "ard__btns");
+        var origBtn = el("div", "ard__btn ard__btn--orig" + (curId() ? "" : " is-on"), L("الإذاعة الأصلية · القاهرة", "Original radio · Cairo"));
+        var origRun = function () { pick(""); };
+        origBtn.addEventListener("click", origRun);
+        reg(origBtn, origRun);
+        btns.appendChild(origBtn);
+        if (S() && S().cats && S().cats.translation) {
+            var langBtn = el("div", "ard__btn ard__btn--lang", L("إذاعات بلغات أخرى", "Non-Arabic stations"));
+            var langRun = function () { langOnly = !langOnly; letter = ""; render(0); };
+            langBtn.addEventListener("click", langRun);
+            reg(langBtn, langRun);
+            btns.appendChild(langBtn);
+        }
+        top.appendChild(btns);
+        wrap.appendChild(top);
+        wrap.appendChild(listCard());
+        wrap.appendChild(el("div", "ard__hint", L("الأسهم للتنقل · الحروف تصفّي فورًا · OK للاختيار · اضغط OK مطوّل للمفضلة ★ · رجوع للإلغاء",
+                                                  "Arrows move · letters filter at once · OK to choose · hold OK for favourite ★ · Back to cancel")));
         inner.appendChild(wrap);
         buildNavBar();
         scrollToPlaying();
