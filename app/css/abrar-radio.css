@@ -63,7 +63,7 @@ html[dir="rtl"] .ard__inner { direction: rtl; }
 }
 .ard__listen {
     margin-top: 26px; padding-top: 0; text-align: center;
-    font-size: 28px; line-height: 1.32; font-weight: 500; color: #C7CDD8;
+    font-size: 28px; line-height: 1.45; font-weight: 500; color: #C7CDD8;
     font-variant-numeric: tabular-nums;
 }
 /* number+unit stick together (8px), blocks stand apart (20+20 = 40px) around the dot */
@@ -146,11 +146,15 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 .ard__letters { display: flex; flex-wrap: nowrap; gap: 8px; padding: 0 0 4px; }
 /* the strip is 21 chips of 60 + gaps in a 1760 column: it fits one row, and a letter is never wider than
    its chip because the label is one character */
-.ard__lt--all { width: auto; padding: 0 26px; }
+/* 13 Dec 2026 (measured): the «الجميع» chip needs 67px of text at 28px and its width:auto lost to the
+   60px rule that comes after it in the file, so the word was clipped. Two classes, no !important. */
+.ard .ard__lt--all { width: auto; min-width: 60px; padding: 0 26px; }
 .ard__lt {
-    width: 60px; height: 57px; box-sizing: border-box; flex: none; border-radius: 18px;
+    /* 13 Dec 2026 (measured sweep): the letter chips were the one row that needed layout, not only type -
+       28px inside 57px would clip, so the chip grows with the text (72px). */
+    width: 60px; height: 72px; box-sizing: border-box; flex: none; border-radius: 18px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 24px; font-weight: 600; color: #FFFFFF;
+    font-size: 28px; font-weight: 600; color: #FFFFFF;
     background: rgba(255, 255, 255, .06);
     border: 1.5px solid rgba(255, 255, 255, .12);
 }
@@ -178,7 +182,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 .ard__row.is-playing { background: rgba(255, 255, 255, .10); border-color: rgba(255, 255, 255, .30); }
 .ard__rmain { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; }
 .ard__rname {
-    font-size: 26px; font-weight: 600; color: #FFFFFF;
+    font-size: 28px; font-weight: 600; color: #FFFFFF;
     /* the flat list row is 1732 wide and one line tall, so the name is one line with an ellipsis as the
        safety net - the two-line clamp existed for the old 386px column */
     line-height: 1.4;
@@ -188,7 +192,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
     min-width: 0;
 }
 .ard__rsub {
-    font-size: 22px; font-weight: 500; color: #C7CDD8;
+    font-size: 28px; font-weight: 500; color: #C7CDD8;
     line-height: 1.4;
     white-space: nowrap;
     overflow: hidden;
@@ -263,12 +267,12 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
    first station row sits at y=359, ours sat at 409. Nothing changes shape; only heights and gaps. */
 .ard__wrap--one { flex-direction: column; gap: 0; top: 156px; height: 752px; }
 .ard__top { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0 0 4px; }
-.ard__top .ard__listen { margin: 0; text-align: right; font-size: 22px; line-height: 1.35; }
+.ard__top .ard__listen { margin: 0; text-align: right; font-size: 28px; line-height: 1.45; }
 .ard__btns { display: flex; flex-direction: row; gap: 8px; }
 .ard__btn {
     height: 57px; box-sizing: border-box; flex: none; border-radius: 18px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 26px; font-weight: 600; color: #FFFFFF;
+    font-size: 28px; font-weight: 600; color: #FFFFFF;
     background: rgba(255, 255, 255, .07); border: 1.5px solid rgba(255, 255, 255, .12);
 }
 .ard__btn--orig { width: 346px; }
