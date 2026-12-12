@@ -124,7 +124,11 @@
         try { if (p() && p().reload) p().reload(); } catch (e) {}
     }
     function school() { return parseInt(pref("prayerSchool"), 10) === 1; }
+    /* 12 Dec 2026 (measured): the English strings went straight to the screen, so the French interface
+       showed "Automatic" and "Middle of the night" in English. They go through APL.tx now, which is the
+       one translator every other English string in the app already uses. */
     var HL = [["تلقائي", "Automatic"], ["منتصف الليل", "Middle of the night"], ["سُبع الليل", "One seventh"], ["حسب الزاوية", "Angle based"]];
+    function hlText(row) { return APL.lang === "ar" ? row[0] : (APL.tx ? APL.tx(row[1]) : row[1]); }
     function hlIdx() { var n = parseInt(pref("prayerHighLat"), 10); return (n >= 1 && n <= 3) ? n : 0; }
     function langLabel() {
         var v = pref("language");
@@ -207,7 +211,7 @@
             },
             {
                 label: L("قاعدة العروض العالية", "High-latitude rule"),
-                value: function () { var h = HL[hlIdx()]; return APL.lang === "ar" ? h[0] : h[1]; },
+                value: function () { return hlText(HL[hlIdx()]); },
                 action: L("تغيير", "Change"), run: function () { setPref("prayerHighLat", String((hlIdx() + 1) % 4)); reloadTimes(); }
             }
         ];
@@ -351,7 +355,11 @@
 
     /* DIAGNOSTIC ONLY: ?toggles=on draws the first two switches in their ON colour so the state
        can be photographed without a remote. It changes no setting and touches nothing else. */
-    var SHOW_ON = /[?&]toggles=on/.test(String((global.location && global.location.search) || ""));
+    /* 12 Dec 2026 (Claude, on the code): a ?toggles=on query drew two switches in their ON colour, which
+       photographs as a setting that is not set. It is a photographing aid, so it now needs the
+       diagnostic panel's own flag as well - one query parameter alone cannot fake a state on screen. */
+    var SHOW_ON = /[?&]toggles=on/.test(String((global.location && global.location.search) || "")) &&
+                  /[?&]diag=1/.test(String((global.location && global.location.search) || ""));
     var onShown = 0;
     function switchEl(on, set) {
         if (SHOW_ON && onShown < 2) { onShown++; on = true; }
@@ -433,7 +441,7 @@
             { ar: "السبحة", icon: "beads", en: "Tasbih", run: function () { if (APL.openTasbih) APL.openTasbih(); } },
             { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
             { ar: "الراديو", icon: "radio", en: "Radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
-            { ar: "الحسابات", icon: "calc", en: "Calculators", run: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },
+            { ar: "الحسابات", icon: "calc", en: "Tools", run: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },
             { ar: "الإعدادات", icon: "settings", en: "Settings", run: function () {} }
         ];
         return NAV;
