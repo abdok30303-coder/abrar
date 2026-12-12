@@ -93,7 +93,7 @@
         ["quran", "maher_shakhashero", "ماهر شخاشيرو", "Maher Shakhashero"],
         ["quran", "mohammed_ayyub", "1 محمد أيوب", "Mohammed Ayyub 1"],
         ["quran", "ayyoub2", "2 محمد أيوب", "Mohammed Ayyub 2"],
-        ["quran", "refaat_mp3islam", "محمد رفعت (إذاعة mp3islam)", "Mohammad Refaat (mp3islam radio)"],
+        ["quran", "refaat_mp3islam", "محمد رفعت (إذاعة إم بي ثري إسلام)", "Mohammad Refaat (mp3islam radio)"],
         ["quran", "mohammad_altablaway", "محمد الطبلاوي", "Mohammad Al-Tablaway"],
         ["quran", "mohammed_allohaidan", "محمد اللحيدان", "Mohammed Al-Lohaidan"],
         ["quran", "mohammed_jibreel", "محمد جبريل", "Mohammed Jibreel"],

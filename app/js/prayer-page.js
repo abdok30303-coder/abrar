@@ -413,7 +413,9 @@
             tiles = [{ el: ph, run: function () { close(); } }];
             var later = function () {
                 adhTimer = 0;
-                try { if (openFlag && mode === "adhkar-home") render(); }   /* adhBuildNow is still true, so this build runs */
+                try {
+                    if (openFlag && mode === "adhkar-home") { focusIndex = adhLastFocus; render(); }
+                }
                 finally { adhBuildNow = false; }                            /* a throw must not leave the flag stuck on */
             };
             adhCancelBuild(); adhBuildNow = true;
@@ -470,6 +472,10 @@
         hintEl.textContent = ar ? "OK: فتح القسم · رجوع" : TX("OK: open the section · Back");
     }
     function openSibhaFor(tab) {
+        if (!APL.adhkar || !APL.adhkar[tab] || !APL.adhkar[tab].length) {
+            if (APL.toast) APL.toast(L("لا توجد أذكار في هذا القسم", "There are no adhkar in this section"));
+            return;
+        }
         var go = function () { if (APL.tasbih) APL.tasbih.open(null, { tab: tab }); };
         if (APL.tasbih) { go(); return; }
         if (!APL.lazyLoad) return;
@@ -974,7 +980,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         tiles = [];
         var ar = APL.lang === "ar";
         var gw = el("div", "adhh-scroll"), grid = el("div", "adhh-grid adhh-grid--hk");
-        APL.riyad.doors().forEach(function (d) {
+        var doors = APL.riyad.doors();
+        if (!doors.length) {
+            var empty = el("div", "aplx-row", L("لا توجد أبواب حديث للعرض", "No hadith chapters to show"));
+            empty.setAttribute("role", "status");
+            bodyEl.appendChild(empty);
+            return;
+        }
+        doors.forEach(function (d) {
             var n = APL.riyad.count(d.id);
             var t = el("div", "adhh-tile",
                 '<div class="adhh-ico">' + APL.riyad.icon(d.id) + '</div>' +
@@ -3163,7 +3176,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         nav = new APL.Nav({
             onFocus: function (i) {
                 focusIndex = i;
-                if (mode === "adhkar-home" && i < tiles.length) adhLastFocus = i;   /* a section, not a bar item */
+                /* The loading row is a real focus target, but must not overwrite the last section. */
+                if (mode === "adhkar-home" && tiles[i] && tiles[i].el.classList.contains("adh-card")) adhLastFocus = i;
                 if (mode === "stations") stationsFocus(i);
                 /* v8.7.66: a tile with a hint (the Radio tile) shows it in the footer while focused */
                 if (mode === "main" && hintEl) {

@@ -526,8 +526,11 @@
         reg(origBtn, origRun);
         btns.appendChild(origBtn);
         if (S() && S().cats && S().cats.translation) {
-            var langBtn = el("div", "ard__btn ard__btn--lang", L("إذاعات بلغات أخرى", "Non-Arabic stations"));
-            var langRun = function () { langOnly = !langOnly; letter = ""; render(0); };
+            var langBtn = el("div", "ard__btn ard__btn--lang" + (langOnly ? " is-on" : ""),
+                langOnly ? L("إذاعات بلغات أخرى · مفعّل", "Non-Arabic stations · On") : L("إذاعات بلغات أخرى", "Non-Arabic stations"));
+            langBtn.setAttribute("aria-pressed", langOnly ? "true" : "false");
+            var langIndex = tiles.length;
+            var langRun = function () { langOnly = !langOnly; letter = ""; render(langIndex); };
             langBtn.addEventListener("click", langRun);
             reg(langBtn, langRun);
             btns.appendChild(langBtn);
