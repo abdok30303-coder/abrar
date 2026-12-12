@@ -330,9 +330,12 @@
                     }
                     /* the list moved under the ring: every cached box is stale from here */
                     if (scroller.scrollTop !== scrollWas) this.invalidateGeometry();
-                } else if (typeof el.scrollIntoViewIfNeeded === "function") {
-                    el.scrollIntoViewIfNeeded(false);
                 } else if (typeof el.scrollIntoView === "function") {
+                    /* 12 Dec 2026 (Gemini, on the code): scrollIntoViewIfNeeded is a Blink legacy method, not
+                       a standard. The standard call with block/inline "nearest" scrolls the least amount
+                       needed, which is what the fallback wanted. Measured on the built app: the focused
+                       tile's top on the Settings list walks 354,432,510,588,666,744,822,936 - identical
+                       before and after the change; the Qur'an grid does not move at all (283 throughout). */
                     el.scrollIntoView({ block: "nearest", inline: "nearest" });
                 }
             }
