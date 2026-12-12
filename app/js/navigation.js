@@ -213,6 +213,24 @@
         } catch (e) {}
     }
 
+    /* round 22: is a full-screen page covering the Home Screen right now? The Home widgets used to keep
+       rebuilding behind it - the status panel re-rendered every second and the wisdom widget re-measured
+       every 2.5s - which is work nobody can see and frames the page on top can lose on a TV. One query,
+       used by the Home timers to stand down. */
+    function homeCovered() {
+        try {
+            var d = global.document;
+            if (!d || !d.querySelectorAll) return false;
+            /* the Home Screen is itself an .ab-screen, so it is excluded by identity, not by class */
+            var homeRoot = global.APL && global.APL.abrarHome && global.APL.abrarHome.root ? global.APL.abrarHome.root() : null;
+            var open = d.querySelectorAll(".aplpage.is-open, .ab-screen.is-open, .mq.is-open, .cc.is-open");
+            for (var i = 0; i < open.length; i++) if (open[i] !== homeRoot) return true;
+            return false;
+        } catch (e) { return false; }
+    }
+    global.APL_homeCovered = homeCovered;
+    if (global.APL) global.APL.homeCovered = homeCovered;
+
     global.APL_setFocus = setFocus;
     if (global.APL) global.APL.setFocus = setFocus;
 

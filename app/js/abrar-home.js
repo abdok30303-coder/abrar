@@ -519,11 +519,17 @@
         if (refs.clock) refs.clock.textContent = clockText();
         if (refs.city) refs.city.textContent = cityName();
         if (refs.date) {
-            /* the tick rebuilds the three boxes; assigning textContent would flatten them back into one word */
-            refs.date.textContent = "";
-            String(dateText()).split(/[\s\u00A0]+/).forEach(function (w) {
-                if (w) refs.date.appendChild(el("span", "ah-top__dateword", w));
-            });
+            /* the tick rebuilds the three boxes; assigning textContent would flatten them back into one word.
+               round 22: only when the words actually changed - the date changes once a day, and rebuilding
+               it every second was four DOM writes a second nobody could see. */
+            var dtx = String(dateText());
+            if (refs.date._dtx !== dtx) {
+                refs.date._dtx = dtx;
+                refs.date.textContent = "";
+                dtx.split(/[\s\u00A0]+/).forEach(function (w) {
+                    if (w) refs.date.appendChild(el("span", "ah-top__dateword", w));
+                });
+            }
         }
         if (refs.hijri) refs.hijri.textContent = hijriText();
         if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
@@ -609,6 +615,9 @@
         if (ticker) clearInterval(ticker);
         ticker = setInterval(function () {
             if (!openFlag || document.hidden) return;
+            /* round 22: a full-screen page covers the Home Screen - its own bar carries the clock, so the
+               Home behind it has nothing to update. One query a second replaces four DOM writes a second. */
+            if (APL.homeCovered && APL.homeCovered()) return;
             update();
         }, 1000);
         /* the times can change under the screen (a new day, a new city) */
@@ -633,6 +642,9 @@
         toggle: function () { if (openFlag) close(); else open(); },
         isOpen: function () { return openFlag; },
         refresh: function () { if (openFlag) render(); },
+        /* round 22: the Home screen is itself an .ab-screen, so "is a page covering Home" has to be able to
+           tell the two apart. This is the Home's own root, and nothing else counts as covering it. */
+        root: function () { return root; },
         _model: function () { return buildModel(); }
     };
 

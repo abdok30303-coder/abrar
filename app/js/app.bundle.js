@@ -8974,6 +8974,9 @@ APL.countBlocks = function (ms, cls) {
     /* the widgets next to it can change size (prayer card, tasks): look again every few seconds, only when they moved */
     /* claude-9a M5: the shared timer instead of a private interval (it already skips while hidden, like the check below did) */
     APL.timers.every("hekam-fit", 2500, function () {
+        /* round 22: the same stand-down - re-measuring the wisdom widget behind a full-screen page only
+           moved styles nobody could see. */
+        if (APL.homeCovered && APL.homeCovered()) return;
         try {
             if (lastFitH && hadithBox && hadithBox.parentNode && !document.hidden) placeHadithUnderWisdom();
             if (!lastFit || !lastFit[0] || !lastFit[0].parentNode || document.hidden) return;
@@ -9146,6 +9149,9 @@ APL.countBlocks = function (ms, cls) {
         cntArmed = true;
         APL.timers.every("sx-count", 1000, function () {
             if (!document.body.classList.contains("sx-unified")) return;
+            /* round 22: a page over the Home Screen hides this panel - rebuilding it every second was
+               invisible work (and DOM churn) behind the mushaf, the adhkar and the settings screens. */
+            if (APL.homeCovered && APL.homeCovered()) return;
             updateCount();
         });
     }
@@ -18353,6 +18359,24 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             if (global.document && global.document.body) global.document.body.classList.remove("apl-back");
         } catch (e) {}
     }
+
+    /* round 22: is a full-screen page covering the Home Screen right now? The Home widgets used to keep
+       rebuilding behind it - the status panel re-rendered every second and the wisdom widget re-measured
+       every 2.5s - which is work nobody can see and frames the page on top can lose on a TV. One query,
+       used by the Home timers to stand down. */
+    function homeCovered() {
+        try {
+            var d = global.document;
+            if (!d || !d.querySelectorAll) return false;
+            /* the Home Screen is itself an .ab-screen, so it is excluded by identity, not by class */
+            var homeRoot = global.APL && global.APL.abrarHome && global.APL.abrarHome.root ? global.APL.abrarHome.root() : null;
+            var open = d.querySelectorAll(".aplpage.is-open, .ab-screen.is-open, .mq.is-open, .cc.is-open");
+            for (var i = 0; i < open.length; i++) if (open[i] !== homeRoot) return true;
+            return false;
+        } catch (e) { return false; }
+    }
+    global.APL_homeCovered = homeCovered;
+    if (global.APL) global.APL.homeCovered = homeCovered;
 
     global.APL_setFocus = setFocus;
     if (global.APL) global.APL.setFocus = setFocus;
@@ -28162,7 +28186,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
-                "✔ 0.2.21:  عنوان الإعدادات بقى بوكس ٦٤px من y=١٨٠ زي أي شاشة تانية، والقشرة التانية (.ab-screen: الإعدادات، الختمة، الحاسبة، الراديو، المهام) بقت بتاخد نفس الحركة ٢٠٠ms و٢٨px بتاعة .aplpage.",
+                "✔ 0.2.22:  الرئيسية بقت تبطّل شغل وهي متغطية بصفحة — سطر التاريخ مش بيتبني غير لما يتغيّر، والعداد مش بيرسم تحت المصحف، فالصفحة اللي فوق بتاخد الفريمات.",
                 "✔ 0.2.17:  مؤشر واحد بس على الشاشة (كان ممكن يكون تلاتة في نفس الوقت)، والأزرار الملوّنة الأربعة بقت شغالة في كل الشاشات: أحمر رجوع خطوة، أخضر الرئيسية، أصفر السبحة، أزرق شاشة بتشرح أزرار الريموت.",
                 "✔ 0.2.16:  شبكة الأذكار رجعت لعرض المحتوى ١٧٦٠ (أربع كروت ٤٢٢ و٢٤ بينهم)، وفيها مؤشر تمرير على الشمال بيقول إن فيه صفوف تحت.",
                 "✔ 0.2.15:  المصحف بيفتح في ٢٢٠ مللي بدل ٣٩٠ — ملف النص بيتقرأ في نفس وقت بناء شاشة القراءة، مش بعده.",
@@ -28176,7 +28200,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
-                "✔ 0.2.21:  The settings title is a 64px box starting at y=180 like every other screen, and the second page shell (.ab-screen: settings, khatma, calc, radio, tasks) takes the same 200ms and 28px move as .aplpage.",
+                "✔ 0.2.22:  The Home Screen stops working while a page covers it - the date line is only rebuilt when it changes and the countdown no longer repaints behind the mushaf, so the page on top gets the frames.",
                 "✔ 0.2.17:  One cursor on the screen, never three - and the four colour keys now work everywhere: red one step back, green the Home Screen, yellow the tasbih, blue a short screen that explains the remote.",
                 "✔ 0.2.16:  The adhkar grid is back to the 1760 content width (four 422 cards with 24 between them), and a rail on the left shows there are rows below the fold.",
                 "✔ 0.2.15:  The Mushaf opens in 220ms instead of 390 - the text file is read while the reader is being built, not after it.",
@@ -36150,11 +36174,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (refs.clock) refs.clock.textContent = clockText();
         if (refs.city) refs.city.textContent = cityName();
         if (refs.date) {
-            /* the tick rebuilds the three boxes; assigning textContent would flatten them back into one word */
-            refs.date.textContent = "";
-            String(dateText()).split(/[\s\u00A0]+/).forEach(function (w) {
-                if (w) refs.date.appendChild(el("span", "ah-top__dateword", w));
-            });
+            /* the tick rebuilds the three boxes; assigning textContent would flatten them back into one word.
+               round 22: only when the words actually changed - the date changes once a day, and rebuilding
+               it every second was four DOM writes a second nobody could see. */
+            var dtx = String(dateText());
+            if (refs.date._dtx !== dtx) {
+                refs.date._dtx = dtx;
+                refs.date.textContent = "";
+                dtx.split(/[\s\u00A0]+/).forEach(function (w) {
+                    if (w) refs.date.appendChild(el("span", "ah-top__dateword", w));
+                });
+            }
         }
         if (refs.hijri) refs.hijri.textContent = hijriText();
         if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
@@ -36240,6 +36270,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (ticker) clearInterval(ticker);
         ticker = setInterval(function () {
             if (!openFlag || document.hidden) return;
+            /* round 22: a full-screen page covers the Home Screen - its own bar carries the clock, so the
+               Home behind it has nothing to update. One query a second replaces four DOM writes a second. */
+            if (APL.homeCovered && APL.homeCovered()) return;
             update();
         }, 1000);
         /* the times can change under the screen (a new day, a new city) */
@@ -36264,6 +36297,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         toggle: function () { if (openFlag) close(); else open(); },
         isOpen: function () { return openFlag; },
         refresh: function () { if (openFlag) render(); },
+        /* round 22: the Home screen is itself an .ab-screen, so "is a page covering Home" has to be able to
+           tell the two apart. This is the Home's own root, and nothing else counts as covering it. */
+        root: function () { return root; },
         _model: function () { return buildModel(); }
     };
 

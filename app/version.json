@@ -1,8 +1,8 @@
 {
- "version": "0.2.21",
+ "version": "0.2.22",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.21: the settings title box starts at y=180 like every other screen and is 64px with 40px/700 type, and the second page shell (.ab-screen: settings, khatma, calc, radio, tasks) takes the same 200ms and 28px move as .aplpage.",
+ "notes": "v0.2.22: the Home Screen stops working while a page covers it - the date line is only rebuilt when it changes and the countdown no longer repaints behind the mushaf, so a page on top gets the frames instead.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

@@ -658,6 +658,9 @@
     /* the widgets next to it can change size (prayer card, tasks): look again every few seconds, only when they moved */
     /* claude-9a M5: the shared timer instead of a private interval (it already skips while hidden, like the check below did) */
     APL.timers.every("hekam-fit", 2500, function () {
+        /* round 22: the same stand-down - re-measuring the wisdom widget behind a full-screen page only
+           moved styles nobody could see. */
+        if (APL.homeCovered && APL.homeCovered()) return;
         try {
             if (lastFitH && hadithBox && hadithBox.parentNode && !document.hidden) placeHadithUnderWisdom();
             if (!lastFit || !lastFit[0] || !lastFit[0].parentNode || document.hidden) return;
@@ -830,6 +833,9 @@
         cntArmed = true;
         APL.timers.every("sx-count", 1000, function () {
             if (!document.body.classList.contains("sx-unified")) return;
+            /* round 22: a page over the Home Screen hides this panel - rebuilding it every second was
+               invisible work (and DOM churn) behind the mushaf, the adhkar and the settings screens. */
+            if (APL.homeCovered && APL.homeCovered()) return;
             updateCount();
         });
     }
