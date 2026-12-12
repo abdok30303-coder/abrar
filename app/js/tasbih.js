@@ -77,7 +77,11 @@
         "body.tb-modal .aplpage__title,body.tb-modal .aplpage__sub{visibility:hidden}";
 
     var box, headT, headS, body, foot, handler, handlerUp, st;
-    /* 12 Dec 2026 (owner): a temporary measuring screen for the counter, under ?diag=1 ONLY.
+    /* TEMPORARY - REMOVE WHEN THE TWO PHOTOGRAPHS ARRIVE (owner's instruction, 12 Dec 2026): once he has
+       sent the two screenshots of this box, the red handler goes off the tasbih entirely (red returns to
+       the app) and the whole measuring box is deleted: DIAG, diag, diagBox, diagOff, diagToggle, redPress,
+       diagRaw, diagCounted, diagDraw, diagText, the two hooks and the APL.tasbih export entry.
+       12 Dec 2026 (owner): a temporary measuring screen for the counter, under ?diag=1 ONLY.
        He presses OK on his own TV and photographs two numbers: the presses the remote really sent
        (raw) and the presses the counter recorded (counted), plus the last six gaps between recorded
        presses in milliseconds. That tells us whether presses are lost on the way in or on the way
