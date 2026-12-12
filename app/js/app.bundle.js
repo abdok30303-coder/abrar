@@ -18709,6 +18709,13 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     function top() {
         while (stack.length > 1) {
             var n = stack[stack.length - 1], live = false, real = false;
+            /* 12 Dec 2026 (Gemini): a nav whose screen is no longer rendered is a dead nav - it keeps
+               taking the remote's keys and can put the ring back on a screen nobody can see. Measured
+               after opening and closing the adhkar and the hadith: the stack stayed at 2 with one screen
+               open. offsetParent is null for anything display:none, and it costs one property read. */
+            try {
+                if (n && n.root && n.root.offsetParent === null) { stack.pop(); continue; }
+            } catch (eHidden) {}
             if (!n || !n.tiles || !n.tiles.length) break;
             for (var i = 0; i < n.tiles.length; i++) {
                 var tl0 = n.tiles[i];
@@ -18878,7 +18885,23 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         }
         // Typing in a field (a profile's name): the keys go to the field
         var ae = document.activeElement;
-        if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return;
+        if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) {
+            /* 12 Dec 2026 (Claude #24, Gemini, Arena - three independent reports): there is no pointer on
+               a television, so the remote's back key is the only way out of a field, and it was swallowed
+               here with every other key. The viewer typed a name and the app was closed over him until
+               EXIT. Back leaves the field; so do the vertical arrows, except on a number field, where up
+               and down are how the value changes. Letters and digits still go to the field. */
+            var k = e.keyCode;
+            var leaves = (k === KEY.RETURN || k === KEY.ESC);
+            var isNum = String(ae.type || "").toLowerCase() === "number";
+            if (!leaves && (k === KEY.UP || k === KEY.DOWN) && !isNum) leaves = true;
+            if (leaves) {
+                try { ae.blur(); } catch (eBlur) {}
+                e.preventDefault();
+                return;
+            }
+            return;
+        }
         /* design round 25 (Muse 15): the four colour keys did nothing at all. One meaning on every
            screen: red is back one step, green is the Home Screen, yellow is the tasbih, blue is the
            short «أزرار الريموت» screen. */
@@ -18973,6 +18996,8 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     global.APL.KEY = KEY;
     global.APL.pushNav = pushNav;
     global.APL.popNav = popNav;
+    /* the stack size, so "one Nav per open screen" is a number that can be measured instead of believed */
+    global.APL.navStackSize = function () { top(); return stack.length; };
     global.APL.topNav = top;
     global.APL.exitApp = exitApp;
     global.APL.keyAccel = keyAccel;
@@ -19014,14 +19039,22 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             if (home && home !== root) home.style.display = "none";
         } catch (eH) {}
         try {
+            /* 12 Dec 2026 (Gemini): forcing one reflow between the class and the inline state is what makes
+               the swap land on Chromium 85 without having to disable the transition for good. */
+            void root.offsetHeight;
             /* the transition is what left the screen at its old state: with it on, the computed opacity
                stayed 0 and visibility hidden for as long as the screen was open. The open state is not
-               animated - it is applied. */
+               animated - it is applied - but the transition is put back on the next frame, because a
+               screen that keeps transition:none also kills every animation inside it (a sub-window, a
+               menu) and fights the apl-back class. */
             root.style.transition = "none";
             root.style.opacity = "1";
             root.style.visibility = "visible";
             root.style.transform = "none";
             root.style.pointerEvents = "auto";
+            if (global.requestAnimationFrame) {
+                global.requestAnimationFrame(function () { try { root.style.transition = ""; } catch (eT) {} });
+            }
         } catch (e2) {}
         return root;
     };
@@ -19029,6 +19062,15 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (!root) return root;
         global.APL.invalidateNavGeometry();
         try { root.classList.remove("is-open"); } catch (e) {}
+        try {
+            /* 12 Dec 2026 (Gemini): a screen that closes without popNav leaves its Nav on the stack - it keeps
+               taking the remote's keys and putting the ring back on a screen nobody can see. Measured this
+               morning: ten tiles, none of them in the document, taking every key. The root cause is a close
+               path that forgets popNav, so hideScreen pops it here whatever the caller did. */
+            for (var si = stack.length - 1; si >= 0; si--) {
+                if (stack[si] && stack[si].root === root) popNav(stack[si]);
+            }
+        } catch (ePop) {}
         try {
             if (!anyScreenOpen()) {
                 var home = homeScreenEl();
