@@ -40,6 +40,7 @@
 
     function T(s, p) { try { return APL.t(s, p); } catch (e) { return s; } }
     function say(m) { try { if (APL.toast) APL.toast(m, true); } catch (e) {} }
+    function sayErr(m) { try { if (APL.toast) APL.toast(m, true, "error"); } catch (e) {} }
     function enabled() { return sys.pref("prayerAuto") === true; }   /* v8.7.28: OFF unless the viewer turns it on */
     function load() {
         try { var o = JSON.parse(global.localStorage.getItem(KEY) || "null"); return (o && typeof o === "object") ? o : {}; } catch (e) { return {}; }
@@ -314,9 +315,9 @@
         var c = curCity(), nm = c ? nameOf(c) : out.name;
         if (out.changed) { say(T("Location set automatically: {name}", { name: out.name })); return; }
         if (!force) return;
-        if (out.status === "conflict") say(T("The Internet address and the screen's settings disagree, so nothing was changed. Choose the city yourself."));
-        else if (out.status === "offline") say(T("Could not reach the internet to detect the location."));
-        else if (out.status === "nozone") say(T("Could not tell the time zone of this place. Choose the city yourself."));
+        if (out.status === "conflict") sayErr(T("The Internet address and the screen's settings disagree, so nothing was changed. Choose the city yourself."));
+        else if (out.status === "offline") sayErr(T("Could not reach the internet to detect the location."));
+        else if (out.status === "nozone") sayErr(T("Could not tell the time zone of this place. Choose the city yourself."));
         else say(T("Your location: {name}", { name: nm }));
     }
 

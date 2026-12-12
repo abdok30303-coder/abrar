@@ -111,7 +111,7 @@
             try {
                 r.play().then(function () { if (openFlag) render(nav && nav.index); },
                     function (e) {
-                        toast((e && e.message) || L("الراديو يحتاج إنترنت", "The radio needs the internet"));
+                        try { APL.toast((e && e.message) || L("الراديو يحتاج إنترنت", "The radio needs the internet"), false, "error"); } catch (e2) {}
                         if (openFlag) render(nav && nav.index);
                     });
             } catch (e2) {}

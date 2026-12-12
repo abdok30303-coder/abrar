@@ -990,9 +990,15 @@
 
     /* ---------- misc ---------- */
     /* info = secondary message, hidden when "Do Not Disturb" is on */
-    function toast(msg, info) {
+    function toast(msg, info, state) {
+        /* design (12 Dec 2026): a failure is not an "info" message. It carries its own state, it is
+           never hidden by Do Not Disturb, and its colour is a measured token, never a bare red. */
+        if (state === "error" || state === "warn") info = false;
         if (info && APL.sys.pref("dnd")) return;
         dom.toast.textContent = APL.enx ? APL.enx(msg) : msg;
+        dom.toast.classList.remove("is-error", "is-warn");
+        if (state === "error") dom.toast.classList.add("is-error");
+        else if (state === "warn") dom.toast.classList.add("is-warn");
         dom.toast.classList.add("is-visible");
         clearTimeout(toast._t);
         toast._t = setTimeout(function () { dom.toast.classList.remove("is-visible"); }, 2600);

@@ -247,7 +247,7 @@
     var curObj = "";          /* blob url the player is using now */
     var playBlobFor = "";     /* the real url of the ayah that plays from a blob */
     var playGuard = null;
-    function toastErr(m) { if (APL.toast) APL.toast(m, true); }
+    function toastErr(m) { if (APL.toast) APL.toast(m, true, "error"); }
     var mushafActive = false; /* a recitation started from the Mushaf is running */
     var mushafCb = null;      /* (surah, ayah, active) => the Mushaf follows the recited ayah */
 

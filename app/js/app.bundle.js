@@ -14461,6 +14461,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 
     function T(s, p) { try { return APL.t(s, p); } catch (e) { return s; } }
     function say(m) { try { if (APL.toast) APL.toast(m, true); } catch (e) {} }
+    function sayErr(m) { try { if (APL.toast) APL.toast(m, true, "error"); } catch (e) {} }
     function enabled() { return sys.pref("prayerAuto") === true; }   /* v8.7.28: OFF unless the viewer turns it on */
     function load() {
         try { var o = JSON.parse(global.localStorage.getItem(KEY) || "null"); return (o && typeof o === "object") ? o : {}; } catch (e) { return {}; }
@@ -14735,9 +14736,9 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var c = curCity(), nm = c ? nameOf(c) : out.name;
         if (out.changed) { say(T("Location set automatically: {name}", { name: out.name })); return; }
         if (!force) return;
-        if (out.status === "conflict") say(T("The Internet address and the screen's settings disagree, so nothing was changed. Choose the city yourself."));
-        else if (out.status === "offline") say(T("Could not reach the internet to detect the location."));
-        else if (out.status === "nozone") say(T("Could not tell the time zone of this place. Choose the city yourself."));
+        if (out.status === "conflict") sayErr(T("The Internet address and the screen's settings disagree, so nothing was changed. Choose the city yourself."));
+        else if (out.status === "offline") sayErr(T("Could not reach the internet to detect the location."));
+        else if (out.status === "nozone") sayErr(T("Could not tell the time zone of this place. Choose the city yourself."));
         else say(T("Your location: {name}", { name: nm }));
     }
 
@@ -25759,9 +25760,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* ---------- misc ---------- */
     /* info = secondary message, hidden when "Do Not Disturb" is on */
-    function toast(msg, info) {
+    function toast(msg, info, state) {
+        /* design (12 Dec 2026): a failure is not an "info" message. It carries its own state, it is
+           never hidden by Do Not Disturb, and its colour is a measured token, never a bare red. */
+        if (state === "error" || state === "warn") info = false;
         if (info && APL.sys.pref("dnd")) return;
         dom.toast.textContent = APL.enx ? APL.enx(msg) : msg;
+        dom.toast.classList.remove("is-error", "is-warn");
+        if (state === "error") dom.toast.classList.add("is-error");
+        else if (state === "warn") dom.toast.classList.add("is-warn");
         dom.toast.classList.add("is-visible");
         clearTimeout(toast._t);
         toast._t = setTimeout(function () { dom.toast.classList.remove("is-visible"); }, 2600);
@@ -28193,6 +28200,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.44:  رسالة الفشل بقى ليها حالة خاصة — مش بتتخفي لما «عدم الإزعاج» شغال، ولونها مقيس (خطأ 10.06 · تحذير 12.49) مش أحمر عشوائي.",
                 "✔ 0.2.43:  زرار الصلاة بقى 76px زي باقي أزرار التطبيق، وإطارات الزجاج في التطبيق كله بقت ٣ مستويات بدل ٨.",
                 "✔ 0.2.42:  كل ثيم في المصحف بقى بيرسم أرضيته: السيبيا كريمي دافي مش كهرماني (8.71:1)، وsoft وhi-contrast رجعوا يبانوا. وكل أزرار التطبيق بارتفاع واحد 76px.",
                 "✔ 0.2.41:  رقم الآية في ورق المصحف بقى ذهبي غامق بـ8.24:1 بدل الذهبي الفاتح اللي كان 1.85:1، وكل ثيم بقى له رقمه المقيس.",
@@ -28223,6 +28231,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.44:  A failure message has its own state now - it is never hidden by Do Not Disturb, and its colour is a measured token (error 10.06, warning 12.49), not a bare red.",
                 "✔ 0.2.43:  The prayer page's buttons are 76px like every other button in the app, and the glass frames are three levels instead of eight.",
                 "✔ 0.2.42:  Every mushaf theme paints its own ground again - sepia is a warm cream, not amber (8.71:1), and soft and hi-contrast are visible again. Every button is one height, 76px.",
                 "✔ 0.2.41:  The ayah number on the paper page is a dark gold at 8.24:1 instead of gold at 1.85:1, and every mushaf theme now has its own measured value.",
@@ -32454,7 +32463,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var curObj = "";          /* blob url the player is using now */
     var playBlobFor = "";     /* the real url of the ayah that plays from a blob */
     var playGuard = null;
-    function toastErr(m) { if (APL.toast) APL.toast(m, true); }
+    function toastErr(m) { if (APL.toast) APL.toast(m, true, "error"); }
     var mushafActive = false; /* a recitation started from the Mushaf is running */
     var mushafCb = null;      /* (surah, ayah, active) => the Mushaf follows the recited ayah */
 
@@ -37590,7 +37599,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             try {
                 r.play().then(function () { if (openFlag) render(nav && nav.index); },
                     function (e) {
-                        toast((e && e.message) || L("الراديو يحتاج إنترنت", "The radio needs the internet"));
+                        try { APL.toast((e && e.message) || L("الراديو يحتاج إنترنت", "The radio needs the internet"), false, "error"); } catch (e2) {}
                         if (openFlag) render(nav && nav.index);
                     });
             } catch (e2) {}

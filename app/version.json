@@ -1,8 +1,8 @@
 {
- "version": "0.2.43",
+ "version": "0.2.44",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.43: the prayer page's two action buttons are 76px like every other button in the app, and the glass frames across the app are three levels instead of eight.",
+ "notes": "v0.2.44: a failure message now has its own state - it is never hidden by Do Not Disturb and it is not a bare red: the error, warning and success colours are measured tokens (10.06 / 12.49 / 15.73).",
  "custom": true,
  "scripts": [
     "js/errlog.js",

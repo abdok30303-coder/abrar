@@ -1,3 +1,20 @@
+/* ---------- state language (design, 12 Dec 2026) ------------------------------------------------
+   Three states, same geometry (1px frame, same alphas), and every state always carries text.
+   Grounds are the measured composites of the tint over the app background #070B12, so the ratios
+   below are what the screen actually paints, not a value read off a CSS line:
+     ok    #FFFFFF on rgba(255,255,255,.10) over #070B12   15.73:1
+     error #FFB4A8 on #2a1619  (rgba(255,90,70,.14) over)   10.06:1
+     warn  #FFE0A3 on #242218  (rgba(245,200,66,.12) over)  12.49:1
+   Applied only where a real failure path exists: radio stream, location update, settings save,
+   recitation start. No state is invented to give the colour a job. */
+:root {
+    --ab-state-ok-fg: #FFFFFF;   --ab-state-ok-bg: rgba(255, 255, 255, .10);
+    --ab-state-err-fg: #FFB4A8;  --ab-state-err-bg: #2a1619;
+    --ab-state-warn-fg: #FFE0A3; --ab-state-warn-bg: #242218;
+}
+.toast.is-error.is-error { background: var(--ab-state-err-bg); color: var(--ab-state-err-fg); border: 1px solid rgba(255, 180, 168, .45); }
+.toast.is-warn.is-warn { background: var(--ab-state-warn-bg); color: var(--ab-state-warn-fg); border: 1px solid rgba(255, 224, 163, .45); }
+
 /* ============================================================
    custom.css — the pages this build adds (prayer, radio, weather,
    backups), the black screen, the status extras, and the Arabic
