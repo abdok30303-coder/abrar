@@ -5687,7 +5687,7 @@ window.APL_LANG_FR = {
  "Page ": "Page ",
  " · Juz ": " · Juz ",
  " · Page ": " · Page ",
- "✓ Off": "✓ désactivé",
+ "✕ Off": "✕ Désactivé",
  " · Hafs": " · Hafs",
  "Today's portion: ": "Portion du jour : ",
  " pages": " pages",
@@ -6439,7 +6439,6 @@ window.APL_LANG_FR = {
     "Not started": "Pas commencée",
     "In progress": "En cours",
     "✓ On": "✓ activé",
-    "✓ Off": "✓ désactivé",
     "✓ set": "✓ réglé",
     "Zakat on money, gold and livestock": "Zakât sur l'argent, l'or et le bétail",
     "Shares of an estate between heirs": "Partage d'une succession entre héritiers",
@@ -6615,6 +6614,10 @@ window.APL_LANG_FR = {
     "Last third of the night": "Dernier tiers de la nuit",
     "Now - until Fajr ": "Maintenant - jusqu'\u00e0 l'aube ",
     "Starts ": "Commence ",
+    /* 12 Dec 2026: panel items 6, 7 and 8 */
+    "Prayer settings": "R\u00e9glages de la pri\u00e8re",
+    "Start reading": "Commencer la lecture",
+    "From the first page": "Depuis la premi\u00e8re page",
     " \u00b7 midnight ": " \u00b7 minuit ",
 };
 
@@ -21040,13 +21043,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var right = el("div", "pp2__right");
         right.appendChild(pp2Next());
         var btns = el("div", "pp2__btns");
-        btns.appendChild(pp2BtnState(L("تنبيه الأذان", "Adhan alert") + " · " + (p().alertsOn() ? L("✓ مفعّل", "✓ On") : L("✓ مطفأ", "✓ Off")), p().alertsOn(), function () {
+        btns.appendChild(pp2BtnState(L("تنبيه الأذان", "Adhan alert") + " · " + (p().alertsOn() ? L("✓ مفعّل", "✓ On") : L("✕ معطّل", "✕ Off")), p().alertsOn(), function () {
             var on = !p().alertsOn();
             p().setAlerts(on);
             if (APL.toast) APL.toast(on ? L("تم تشغيل تنبيه الأذان", "Adhan alert on") : L("تم إيقاف تنبيه الأذان", "Adhan alert off"), true);
             render();
         }));
-        btns.appendChild(pp2Btn(L("تنبيه الإقامة", "Iqama alert") + " \u00b7 " + (pp2IqamaSet() ? L("\u2713 \u0645\u0636\u0628\u0648\u0637", "\u2713 set") : L("\u0645\u0642\u0641\u0648\u0644", "Off")), false, function () { mainReturn = focusIndex; openAdjust(); }));
+        btns.appendChild(pp2Btn(L("تنبيه الإقامة", "Iqama alert") + " \u00b7 " + (pp2IqamaSet() ? L("\u2713 \u0645\u0636\u0628\u0648\u0637", "\u2713 set") : L("\u2715 \u0645\u0639\u0637\u0651\u0644", "\u2715 Off")), false, function () { mainReturn = focusIndex; openAdjust(); }));
         right.appendChild(btns);
         /* panel 11 (12 Dec 2026): the night line was loose text stuck between the rows, with no title and
            no container, so it read as a stray sentence. It is a small card now: a title, then the time. */
@@ -21061,8 +21064,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         toolsCard.addEventListener("click", toolsRun);
         tiles.push({ el: toolsCard, run: toolsRun });
         links.appendChild(toolsCard);
-        var setCard = el("div", "ab-card pp2-link", '<span>' + L("\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a", "Settings") + '</span><span class="pp2-link__arrow" dir="ltr">' + deeper + '</span>');
-        var setRun = function () { if (APL.abrarSettings) APL.abrarSettings.open(); };
+        /* panel 7 (12 Dec 2026): «الإعدادات» here and «الإعدادات» in the bottom bar were two doors to the
+           same room, and the bar also has «خيارات». This one says what it is for and opens the section it
+           names, so the three are no longer the same word three times. */
+        var setCard = el("div", "ab-card pp2-link", '<span>' + L("\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0635\u0644\u0627\u0629", "Prayer settings") + '</span><span class="pp2-link__arrow" dir="ltr">' + deeper + '</span>');
+        var setRun = function () { if (APL.abrarSettings) APL.abrarSettings.open(1); };   /* 1 = «طريقة حساب المواقيت» */
         setCard.addEventListener("click", setRun);
         tiles.push({ el: setCard, run: setRun });
         links.appendChild(setCard);
@@ -36575,11 +36581,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function buildAction() {
         var card = el("div", "ab-card ah-go");
         var txt = el("div", "ah-go__txt");
-        txt.appendChild(el("div", "ah-go__t", L("متابعة من حيث توقفت", "Continue where you left off")));
         var page = 1, juz = 0;
         try { if (APL.khatma) { page = (APL.khatma.state() || {}).page || 1; juz = APL.khatma.juzOf ? APL.khatma.juzOf(page) : 0; } } catch (e) {}
-        txt.appendChild(el("div", "ah-go__s",
-            L("صفحة ", "Page ") + page + (juz ? L(" · الجزء ", " · Juz ") + juz : "")));
+        /* panel 8 (12 Dec 2026): «متابعة من حيث توقفت» over «صفحة ١ · الجزء ١» is a promise to continue
+           something that was never started. Before the first page is read the card says what pressing it
+           actually does; the «page/juz» line only appears once there is a page to go back to. */
+        var started = page > 1;
+        txt.appendChild(el("div", "ah-go__t", started
+            ? L("متابعة من حيث توقفت", "Continue where you left off")
+            : L("ابدأ القراءة", "Start reading")));
+        txt.appendChild(el("div", "ah-go__s", started
+            ? (L("صفحة ", "Page ") + page + (juz ? L(" · الجزء ", " · Juz ") + juz : ""))
+            : L("من أول المصحف", "From the first page")));
         card.appendChild(el("div", "ah-go__ic", SVG.book));
         card.appendChild(txt);
         /* v0.2.1 (design round 6, Muse): the card says «متابعة من حيث توقفت» and it used to open the

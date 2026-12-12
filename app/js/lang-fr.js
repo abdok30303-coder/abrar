@@ -2836,7 +2836,7 @@ window.APL_LANG_FR = {
  "Page ": "Page ",
  " · Juz ": " · Juz ",
  " · Page ": " · Page ",
- "✓ Off": "✓ désactivé",
+ "✕ Off": "✕ Désactivé",
  " · Hafs": " · Hafs",
  "Today's portion: ": "Portion du jour : ",
  " pages": " pages",
@@ -3588,7 +3588,6 @@ window.APL_LANG_FR = {
     "Not started": "Pas commencée",
     "In progress": "En cours",
     "✓ On": "✓ activé",
-    "✓ Off": "✓ désactivé",
     "✓ set": "✓ réglé",
     "Zakat on money, gold and livestock": "Zakât sur l'argent, l'or et le bétail",
     "Shares of an estate between heirs": "Partage d'une succession entre héritiers",
@@ -3764,5 +3763,9 @@ window.APL_LANG_FR = {
     "Last third of the night": "Dernier tiers de la nuit",
     "Now - until Fajr ": "Maintenant - jusqu'\u00e0 l'aube ",
     "Starts ": "Commence ",
+    /* 12 Dec 2026: panel items 6, 7 and 8 */
+    "Prayer settings": "R\u00e9glages de la pri\u00e8re",
+    "Start reading": "Commencer la lecture",
+    "From the first page": "Depuis la premi\u00e8re page",
     " \u00b7 midnight ": " \u00b7 minuit ",
 };

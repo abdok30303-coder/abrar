@@ -489,11 +489,18 @@
     function buildAction() {
         var card = el("div", "ab-card ah-go");
         var txt = el("div", "ah-go__txt");
-        txt.appendChild(el("div", "ah-go__t", L("متابعة من حيث توقفت", "Continue where you left off")));
         var page = 1, juz = 0;
         try { if (APL.khatma) { page = (APL.khatma.state() || {}).page || 1; juz = APL.khatma.juzOf ? APL.khatma.juzOf(page) : 0; } } catch (e) {}
-        txt.appendChild(el("div", "ah-go__s",
-            L("صفحة ", "Page ") + page + (juz ? L(" · الجزء ", " · Juz ") + juz : "")));
+        /* panel 8 (12 Dec 2026): «متابعة من حيث توقفت» over «صفحة ١ · الجزء ١» is a promise to continue
+           something that was never started. Before the first page is read the card says what pressing it
+           actually does; the «page/juz» line only appears once there is a page to go back to. */
+        var started = page > 1;
+        txt.appendChild(el("div", "ah-go__t", started
+            ? L("متابعة من حيث توقفت", "Continue where you left off")
+            : L("ابدأ القراءة", "Start reading")));
+        txt.appendChild(el("div", "ah-go__s", started
+            ? (L("صفحة ", "Page ") + page + (juz ? L(" · الجزء ", " · Juz ") + juz : ""))
+            : L("من أول المصحف", "From the first page")));
         card.appendChild(el("div", "ah-go__ic", SVG.book));
         card.appendChild(txt);
         /* v0.2.1 (design round 6, Muse): the card says «متابعة من حيث توقفت» and it used to open the

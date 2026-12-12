@@ -2107,13 +2107,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var right = el("div", "pp2__right");
         right.appendChild(pp2Next());
         var btns = el("div", "pp2__btns");
-        btns.appendChild(pp2BtnState(L("تنبيه الأذان", "Adhan alert") + " · " + (p().alertsOn() ? L("✓ مفعّل", "✓ On") : L("✓ مطفأ", "✓ Off")), p().alertsOn(), function () {
+        btns.appendChild(pp2BtnState(L("تنبيه الأذان", "Adhan alert") + " · " + (p().alertsOn() ? L("✓ مفعّل", "✓ On") : L("✕ معطّل", "✕ Off")), p().alertsOn(), function () {
             var on = !p().alertsOn();
             p().setAlerts(on);
             if (APL.toast) APL.toast(on ? L("تم تشغيل تنبيه الأذان", "Adhan alert on") : L("تم إيقاف تنبيه الأذان", "Adhan alert off"), true);
             render();
         }));
-        btns.appendChild(pp2Btn(L("تنبيه الإقامة", "Iqama alert") + " \u00b7 " + (pp2IqamaSet() ? L("\u2713 \u0645\u0636\u0628\u0648\u0637", "\u2713 set") : L("\u0645\u0642\u0641\u0648\u0644", "Off")), false, function () { mainReturn = focusIndex; openAdjust(); }));
+        btns.appendChild(pp2Btn(L("تنبيه الإقامة", "Iqama alert") + " \u00b7 " + (pp2IqamaSet() ? L("\u2713 \u0645\u0636\u0628\u0648\u0637", "\u2713 set") : L("\u2715 \u0645\u0639\u0637\u0651\u0644", "\u2715 Off")), false, function () { mainReturn = focusIndex; openAdjust(); }));
         right.appendChild(btns);
         /* panel 11 (12 Dec 2026): the night line was loose text stuck between the rows, with no title and
            no container, so it read as a stray sentence. It is a small card now: a title, then the time. */
@@ -2128,8 +2128,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         toolsCard.addEventListener("click", toolsRun);
         tiles.push({ el: toolsCard, run: toolsRun });
         links.appendChild(toolsCard);
-        var setCard = el("div", "ab-card pp2-link", '<span>' + L("\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a", "Settings") + '</span><span class="pp2-link__arrow" dir="ltr">' + deeper + '</span>');
-        var setRun = function () { if (APL.abrarSettings) APL.abrarSettings.open(); };
+        /* panel 7 (12 Dec 2026): «الإعدادات» here and «الإعدادات» in the bottom bar were two doors to the
+           same room, and the bar also has «خيارات». This one says what it is for and opens the section it
+           names, so the three are no longer the same word three times. */
+        var setCard = el("div", "ab-card pp2-link", '<span>' + L("\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0635\u0644\u0627\u0629", "Prayer settings") + '</span><span class="pp2-link__arrow" dir="ltr">' + deeper + '</span>');
+        var setRun = function () { if (APL.abrarSettings) APL.abrarSettings.open(1); };   /* 1 = «طريقة حساب المواقيت» */
         setCard.addEventListener("click", setRun);
         tiles.push({ el: setCard, run: setRun });
         links.appendChild(setCard);
