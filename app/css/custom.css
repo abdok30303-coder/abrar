@@ -1679,7 +1679,7 @@ html[dir="ltr"] .mq__surah-note { direction: ltr; }
 .mq__paper.is-paper .mq__ayah.is-target { background: rgba(122,84,16,.20); box-shadow: 0 2px 0 #7a5410; }
 .mq__paper.is-paper.is-focused { border-color: #7a5410; box-shadow: inset 0 0 0 2px rgba(122,84,16,.35); }
 /* v8.7.66 - more eye-comfortable page looks for the Mushaf (and the tafsir): Sepia, Soft and Night. Paper is the default; Green is the old dark page. */
-.mq__paper.is-paper.is-sepia { --mq-ayah-num: #4A3A20; background: #e6d2a8; color: #3a2813; border-color: rgba(110,75,30,.45); }   /* sepia needs its own value: #5A4610 is 6.10:1 here, #4A3A20 is 7.38:1 */
+.mq__paper.is-paper.is-sepia { --mq-ayah-num: #4A3A20; background: #F0E4CE; color: #3a2813; border-color: rgba(110,75,30,.45); }   /* sepia needs its own value: #5A4610 is 6.10:1 here, #4A3A20 is 7.38:1 */
 .mq__paper.is-paper.is-sepia .mq__ayah-number { color: var(--mq-ayah-num, #4A3A20); }   /* was gold at 1.42:1 */
 .mq__paper.is-paper.is-sepia .mq__ayah-digits { color: var(--mq-ayah-num, #5A4610); }   /* 6.10:1 on the sepia page */
 .mq__paper.is-paper.is-sepia .mq__surah-title { background: rgba(110,70,20,.13); color: #3a2813; border-color: rgba(110,70,20,.4); }
@@ -1689,13 +1689,13 @@ html[dir="ltr"] .mq__surah-note { direction: ltr; }
 .mq__paper.is-paper.is-soft { --mq-ayah-num: #2c5136; background: #dde6dc; color: #243228; border-color: rgba(50,80,60,.32); }   /* soft keeps its green world: #3f6a4a is 4.87:1 on its own ground, #2c5136 is 7.03:1 */
 .mq__paper.is-paper.is-soft .mq__ayah-number { color: var(--mq-ayah-num, #2c5136); }   /* was 4.87:1 */
 .mq__paper.is-paper.is-soft .mq__surah-title { background: rgba(50,90,60,.10); color: #243228; border-color: rgba(50,90,60,.32); }
-.mq__paper.is-paper.is-soft .mq__surah-note { color: #496354; }
+.mq__paper.is-paper.is-soft .mq__surah-note { color: #2c5136; }   /* measured on the built page: #496354 was 5.14:1 on the soft ground, #2c5136 is 7.03:1 */
 .mq__paper.is-paper.is-soft .mq__basmala { color: #243228; }
 .mq__paper.is-paper.is-soft .mq__ayah.is-target { background: rgba(50,90,60,.20); box-shadow: 0 2px 0 #3f6a4a; }
 .mq__paper.is-night { --mq-ayah-num: #d9b45a; background: #0a0b0e; color: #d2c8b0; border-color: rgba(255,255,255,.12); }   /* #b98a3a was 6.33:1 on the night ground; #d9b45a is 9.96:1 */
 .mq__paper.is-night .mq__ayah-number { color: var(--mq-ayah-num, #d9b45a); }
 .mq__paper.is-night .mq__surah-title { background: rgba(185,138,58,.10); color: #dccfa8; border-color: rgba(185,138,58,.32); }
-.mq__paper.is-night .mq__surah-note { color: #8f8670; }
+.mq__paper.is-night .mq__surah-note { color: #a89e86; }   /* measured on the built page: #8f8670 was 5.45:1 on the night ground, #a89e86 is 7.40:1 */
 .mq__paper.is-night .mq__basmala { color: #d2c8b0; }
 .mq__paper.is-night .mq__ayah.is-target { background: rgba(185,138,58,.20); box-shadow: 0 2px 0 #b98a3a; }
 body.big-text .mq__menu span, body.big-text .mq__index-name { font-size: 1.15em; }

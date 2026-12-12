@@ -28193,6 +28193,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.42:  كل ثيم في المصحف بقى بيرسم أرضيته: السيبيا كريمي دافي مش كهرماني (8.71:1)، وsoft وhi-contrast رجعوا يبانوا. وكل أزرار التطبيق بارتفاع واحد 76px.",
                 "✔ 0.2.41:  رقم الآية في ورق المصحف بقى ذهبي غامق بـ8.24:1 بدل الذهبي الفاتح اللي كان 1.85:1، وكل ثيم بقى له رقمه المقيس.",
                 "✔ 0.2.40:  سطر التاريخ في الشريط العلوي بقى كتلتين — عنصر واحد للهجري وعنصر واحد للميلادي بينهم نقطة، و«هـ» بمسافة.",
                 "✔ 0.2.39:  أسماء القرّاء في الراديو بقت بتلفّ على سطرين بدل ما تتقص (الـnowrap كان السبب)، والمصحف بيستنى خطه بدل ما يعيد الترتيب، وخطوط الواجهة مابتبدّلش في نص الرسم.",
@@ -28221,6 +28222,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.42:  Every mushaf theme paints its own ground again - sepia is a warm cream, not amber (8.71:1), and soft and hi-contrast are visible again. Every button is one height, 76px.",
                 "✔ 0.2.41:  The ayah number on the paper page is a dark gold at 8.24:1 instead of gold at 1.85:1, and every mushaf theme now has its own measured value.",
                 "✔ 0.2.40:  The top bar date is two blocks - one element for the Hijri line and one for the Gregorian, separated by a single dot, with «هـ» spaced.",
                 "✔ 0.2.39:  Reader names in the radio wrap to two lines instead of being cut (nowrap was the cause), the mushaf waits for its own face instead of reflowing, and the UI faces never swap mid-paint.",

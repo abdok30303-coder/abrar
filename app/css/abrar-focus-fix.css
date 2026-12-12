@@ -49,7 +49,13 @@
 /* the paper is content: neutral cream, not amber. The old sepia (#e6d2a8) and the paper tone
    (#f3ead3) both pulled the page towards gold, and gold is an indicator in this app, never a surface. */
 .mq__paper.is-paper { background: #F7F4EC !important; color: #23201A !important; }
-.mq__paper.is-paper.is-sepia { background: #F4F0E6 !important; color: #23201A !important; }
+/* owner, 12 Dec 2026: a theme the user can pick must paint its own ground, or the theme switcher is broken.
+   The rule this block was protecting still holds - gold is an indicator, never a surface - so every
+   ground below is a desaturated warm cream, not amber: sepia #F0E4CE (chroma 12.2, dE2000 6.75 from the
+   paper ground), soft #DDE6DC, hi-contrast #FFFFFF. None of them reads as metal or gloss. */
+.mq__paper.is-paper.is-sepia { background: #F0E4CE !important; color: #23201A !important; }
+.mq__paper.is-paper.is-soft { background: #DDE6DC !important; color: #23201A !important; }
+.hi-contrast .mq__paper.is-paper { background: #FFFFFF !important; color: #000000 !important; }
 .mq__paper.is-paper .mq__surah-title,
 .mq__paper.is-paper.is-sepia .mq__surah-title { background: rgba(35, 32, 26, .06) !important; color: #23201A !important; border-color: rgba(35, 32, 26, .18) !important; }
 
