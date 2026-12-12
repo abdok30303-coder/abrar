@@ -24830,19 +24830,33 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function $(id) { return document.getElementById(id); }
 
+    /* v1.46 (owner 12 Dec 2026): "امسح الحجات دي تمامًا من التطبيق". The launcher's furniture - the dock
+       tiles in #row0, the rows under them, the "Press ▲ for full screen" hint and the shelf title - is no
+       longer in index.html, because on a screen that loads the scripts slowly it painted for the first
+       seconds of the boot. The code below still asks for those nodes, so one that the page no longer
+       carries is made here and never attached: a node outside the document cannot draw a pixel, and
+       querySelectorAll over the page finds nothing. */
+    function pick(id) {
+        var n = $(id);
+        if (n) return n;
+        n = document.createElement("div");
+        n.id = id;
+        n.className = id;
+        return n;
+    }
     function cacheDom() {
         dom.body = document.body;
         dom.bgA = $("bgA");
         dom.bgB = $("bgB");
         dom.bgBlur = $("bgBlur");
-        dom.home = $("home");
-        dom.dock = document.querySelector(".dock");
-        dom.row0 = $("row0");
-        dom.rows = $("rows");
-        dom.hint = $("hint");
-        dom.shelfInfo = $("shelfInfo");
-        dom.shelfTitle = $("shelfTitle");
-        dom.shelfMeta = $("shelfMeta");
+        dom.home = pick("home");
+        dom.dock = document.querySelector(".dock") || pick("dock");
+        dom.row0 = pick("row0");
+        dom.rows = pick("rows");
+        dom.hint = pick("hint");
+        dom.shelfInfo = pick("shelfInfo");
+        dom.shelfTitle = pick("shelfTitle");
+        dom.shelfMeta = pick("shelfMeta");
         var open = document.createElement("div");                          // "OK to open", in full screen (openHint)
         open.className = "shelfinfo__open";
         open.textContent = APL.t("OK to Open");
@@ -26093,7 +26107,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function boot() {
         if (global.APL_MARK) global.APL_MARK("shell:boot");
         cacheDom();
-        dom.hint.querySelector(".hint__text").textContent = APL.t("Press ▲ for full screen");   // index.html only has the English text
+        if (dom.hint.querySelector(".hint__text")) dom.hint.querySelector(".hint__text").textContent = APL.t("Press ▲ for full screen");   // index.html only has the English text
         startClock();
         /* v8.9.108 (audit B29): if a settings file could not be read, say so once instead of silently showing defaults. */
         try {

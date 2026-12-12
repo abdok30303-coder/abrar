@@ -71,23 +71,12 @@
         <span class="status__avatar" aria-hidden="true"></span>
     </div>
 
-    <!-- The Top Shelf film or series: title and rating -->
-    <div id="shelfInfo" class="shelfinfo">
-        <div id="shelfTitle" class="shelfinfo__title"></div>
-        <div id="shelfMeta" class="shelfinfo__meta"></div>
-    </div>
-
-    <!-- "Press ▲ for full screen" (launcher.js puts in the translated text) -->
-    <div id="hint" class="hint">
-        <span class="hint__chevron" aria-hidden="true"></span>
-        <span class="hint__text">Press ▲ for full screen</span>
-    </div>
-
-    <!-- Home Screen: dock (top row) + the rows below -->
-    <main id="home" class="home">
-        <div class="dock"><div id="row0" class="row0"></div></div>
-        <div id="rows" class="rows"></div>
-    </main>
+    <!-- v1.46 (owner 12 Dec 2026): the launcher's own furniture is gone from this page. The tiles in
+         #row0, the rows below them and the "Press ▲ for full screen" hint are the launcher app's,
+         not Abrar's: on a screen whose boot is slow they painted for the first seconds and the
+         owner asked for them gone entirely, not hidden. A node that is not in the document cannot
+         draw a pixel. The code that still expects them makes its own stand-ins and leaves them
+         out of the document (js/shell-widgets.js, cacheDom). -->
 
     <div id="toast" class="toast" aria-live="polite"></div>
     <div id="boot" class="boot"><div class="boot__name">أبرار</div><div class="boot__bar"></div></div>
