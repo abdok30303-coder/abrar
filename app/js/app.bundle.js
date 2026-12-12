@@ -19025,6 +19025,30 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     }
     /* the home screen carries is-open too, so it must not count as "another screen is open" -
        measured: with the plain query the home stayed display:none after BACK and the set went blank */
+    /* 12 Dec 2026 (client: «خلي المصحف يفتح بشاشة كاملة زي صلاة لانشر»): the home must be gone whenever
+       anything else owns the screen - an .ab-screen, or one of the launcher's own windows, which announce
+       themselves with a body class (has-quran for the mushaf, tb-modal for the tasbih, has-settings,
+       has-cc, has-search, the blackout and the mihrab). Measured: after BACK from the mushaf the home
+       stayed display:none, because the mushaf's close path never called hideScreen - so the rule cannot
+       hang on the callers any more; it is read off the body and re-applied whenever that changes. */
+    var HOME_AWAY = /(^|\s)(has-quran|has-aplpage|has-settings|has-cc|has-search|has-blackout|blackout-active|mihrab-active|screensaver-active|tb-modal)(\s|$)/;
+    function syncHome() {
+        try {
+            var home = homeScreenEl();
+            if (!home) return;
+            var away = HOME_AWAY.test(String(global.document.body.className || "")) ||
+                       !!global.document.querySelector(".ab-screen.is-open:not(.ab-screen--home)");
+            var want = away ? "none" : "";
+            if (home.style.display !== want) home.style.display = want;
+        } catch (eSync) {}
+    }
+    global.APL.syncHome = syncHome;
+    try {
+        if (global.MutationObserver && global.document.body) {
+            new global.MutationObserver(syncHome).observe(global.document.body, { attributes: true, attributeFilter: ["class"] });
+        }
+    } catch (eObs) {}
+
     function anyScreenOpen() {
         try {
             var all = global.document.querySelectorAll(".ab-screen.is-open"), home = homeScreenEl(), i;
@@ -19036,10 +19060,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (!root) return root;
         global.APL.invalidateNavGeometry();
         try { root.classList.add("is-open"); } catch (e) {}
-        try {
-            var home = homeScreenEl();
-            if (home && home !== root) home.style.display = "none";
-        } catch (eH) {}
+        try { syncHome(); } catch (eH) {}
         try {
             /* 12 Dec 2026 (Gemini): forcing one reflow between the class and the inline state is what makes
                the swap land on Chromium 85 without having to disable the transition for good. */
@@ -19073,12 +19094,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 if (stack[si] && stack[si].root === root) popNav(stack[si]);
             }
         } catch (ePop) {}
-        try {
-            if (!anyScreenOpen()) {
-                var home = homeScreenEl();
-                if (home) home.style.display = "";
-            }
-        } catch (eH2) {}
+        try { syncHome(); } catch (eH2) {}
         try {
             root.style.transition = "";
             root.style.opacity = "";
