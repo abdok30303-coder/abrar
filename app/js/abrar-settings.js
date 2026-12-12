@@ -545,7 +545,14 @@
                 focusIndex = i;
             },
             onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
-            onBack: function () { close(); }
+            /* 12 Dec 2026 (measured): Back from inside a section's rows closed the whole Settings screen -
+               the viewer lost the section he was in and had to open Settings again. It is one step back
+               now: rows -> the section list -> (from the list) the screen itself. */
+            onBack: function () {
+                if (inRows()) { nav.focus(secIdx); if (APL.sound) APL.sound.back(); return true; }
+                close();
+                return true;
+            }
         });
         global.addEventListener("resize", fit);
     }
