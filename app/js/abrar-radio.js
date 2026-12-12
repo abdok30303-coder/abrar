@@ -50,6 +50,15 @@
         return node;
     }
     function toast(m) { try { APL.toast(m, true); } catch (e) {} }
+    /* 12 Dec 2026 (owner): Back removes a filter before it leaves the screen - the hint under the list
+       says «رجوع للإلغاء», so a Back press must not close the radio while a filter is on. */
+    function filterOn() { return !!(letter || langOnly); }
+    function clearFilters() {
+        letter = ""; langOnly = false;
+        var i, at = -1;
+        for (i = 0; i < tiles.length; i++) if (tiles[i] && tiles[i].chip) { at = i; break; }
+        render(at > 0 ? at : 0);
+    }
     function curId() { try { return sys.pref("radioStation") || ""; } catch (e) { return ""; } }
     function rs() { try { return (R() && R().state()) || {}; } catch (e) { return {}; } }
     function isPlaying() { var s = rs(); return !!s.playing || !!(R() && R().isPlaying && R().isPlaying()); }
@@ -457,7 +466,7 @@
                 for (k = 0; k < tiles.length; k++) if (tiles[k].chip) tiles[k].el.classList.toggle("is-on", tiles[k].letter === letter);
                 refillRows(i);
             },
-            onBack: function () { close(); },
+            onBack: function () { if (filterOn()) clearFilters(); else close(); },
             canHold: function (i) { return !!(tiles[i] && tiles[i].hold); },
             onLongPress: function (i) { if (tiles[i] && tiles[i].hold) tiles[i].hold(); },
             onKey: function (code) {
