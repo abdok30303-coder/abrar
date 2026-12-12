@@ -15,7 +15,7 @@
        column is a fixed 156px, at least 16px from the value (v1.20.2)
      - every on/off row is a switch plus its state word, never a bare word
      - the time zone row only displays: it follows the chosen city (v1.21.3)
-     - one status chip for the screen («محفوظ تلقائيًا»); every change is
+     - the owner's 11 December decision took the «محفوظ تلقائيًا» chip off the head: every change is
        written the moment it is made, so there is no save button to press
      - the footer is two 22px lines, and the version is read from the manifest
        as one whole number
@@ -513,7 +513,6 @@
         if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar({ back: function () { close(); } }));
         var head = el("div", "abset__head");
         head.appendChild(el("h1", "abset__title", L("الإعدادات", "Settings")));
-        head.appendChild(el("span", "abset__chip", L("محفوظ تلقائيًا", "Saved automatically")));
         inner.appendChild(head);
 
         listEl = el("div", "abset__list");
