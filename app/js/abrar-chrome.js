@@ -8,6 +8,9 @@
    same moment never prints two ways.
    ============================================================ */
 (function (global) {
+    /* a space that cannot collapse between Arabic-Indic digits */
+    function nbsp(t) { return String(t).replace(/[\s\u00A0]+/g, "\u00A0"); }
+
     "use strict";
     var APL = global.APL;
     if (!APL) return;
@@ -166,13 +169,11 @@
         /* v1.41: the date is three spans, not one string. With Arabic-Indic digits the space between «11»
            and «ديسمبر» collapsed in the bar and the date read as one word; separate boxes with a real gap
            cannot collapse, and the order stays right-to-left inside the flex row. */
-        if (p.date) {
-            var dwrap = el("span", "ah-top__date ah-top__date--parts");
-            String(p.date).split(/[\s\u00A0]+/).forEach(function (w) {
-                if (w) dwrap.appendChild(el("span", "ah-top__dateword", w));
-            });
-            mid.appendChild(dwrap);
-        }
+        /* design row 33: ONE element per date block. v1.41 split the date into three boxes because a
+           space next to Arabic-Indic digits collapsed and the date read as one word; a non-breaking
+           space in one text node fixes the same thing without three elements that shift differently
+           from the hijri line beside them. */
+        if (p.date) mid.appendChild(el("span", "ah-top__date", nbsp(String(p.date))));
         if (p.date) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
         /* The clock is number then period, and in RTL that pair flips on its own: the weak number is laid
            LTR and the Arabic «م» jumps to its right, so the bar read «م 12:14». Two spans in an RTL flex box

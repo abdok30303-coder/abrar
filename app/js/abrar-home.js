@@ -232,10 +232,8 @@
         refs.clock = el("span", "ah-top__clock", clockText());
         /* v1.41: three boxes with a gap, like the shared bar: one string collapsed its spaces next to
            Arabic-Indic digits and the date read as one word («١١ديسمبر٢٠٢٦»). */
-        refs.date = el("span", "ah-top__date ah-top__date--parts");
-        String(dateText()).split(/[\s\u00A0]+/).forEach(function (w) {
-            if (w) refs.date.appendChild(el("span", "ah-top__dateword", w));
-        });
+        /* design row 33: one element, non-breaking spaces (see abrar-chrome.js) */
+        refs.date = el("span", "ah-top__date", String(dateText()).replace(/[\s\u00A0]+/g, "\u00A0"));
         refs.hijri = el("span", "ah-top__date", hijriText());
         center.appendChild(refs.city);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
@@ -527,10 +525,7 @@
             var dtx = String(dateText());
             if (refs.date._dtx !== dtx) {
                 refs.date._dtx = dtx;
-                refs.date.textContent = "";
-                dtx.split(/[\s\u00A0]+/).forEach(function (w) {
-                    if (w) refs.date.appendChild(el("span", "ah-top__dateword", w));
-                });
+                refs.date.textContent = String(dtx).replace(/[\s\u00A0]+/g, "\u00A0");
             }
         }
         if (refs.hijri) refs.hijri.textContent = hijriText();

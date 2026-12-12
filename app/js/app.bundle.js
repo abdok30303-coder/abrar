@@ -28193,6 +28193,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.40:  سطر التاريخ في الشريط العلوي بقى كتلتين — عنصر واحد للهجري وعنصر واحد للميلادي بينهم نقطة، و«هـ» بمسافة.",
                 "✔ 0.2.39:  أسماء القرّاء في الراديو بقت بتلفّ على سطرين بدل ما تتقص (الـnowrap كان السبب)، والمصحف بيستنى خطه بدل ما يعيد الترتيب، وخطوط الواجهة مابتبدّلش في نص الرسم.",
                 "✔ 0.2.38:  الرئيسية بقت خمس صلوات (الشروق راح لشاشة الصلاة)، وشاشة الختمة فيها بلوك إحصاء واحد بدل تلاتة ومن غير لابل «الصفحة الحالية»، والمصحف من غير سطر التعليم الرمادي تحت النص.",
                 "✔ 0.2.37:  لون واحد للنص الثانوي: اللونين الشاذين وأربع لبلات بيضاء ٧٢٪ بقوا نفس #C7CDD8 اللي باقي الشاشات بتستخدمه.",
@@ -28219,6 +28220,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.40:  The top bar date is two blocks - one element for the Hijri line and one for the Gregorian, separated by a single dot, with «هـ» spaced.",
                 "✔ 0.2.39:  Reader names in the radio wrap to two lines instead of being cut (nowrap was the cause), the mushaf waits for its own face instead of reflowing, and the UI faces never swap mid-paint.",
                 "✔ 0.2.38:  The Home row is the five prayers (sunrise moved to the Prayer screen), the khatma screen keeps one stat block and loses the «الصفحة الحالية» label, and the mushaf has no grey instruction line under the text.",
                 "✔ 0.2.37:  One colour for the secondary text - the two stray ones and four white-at-72% labels are now the same #C7CDD8 the rest of the app uses.",
@@ -35261,6 +35263,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
    same moment never prints two ways.
    ============================================================ */
 (function (global) {
+    /* a space that cannot collapse between Arabic-Indic digits */
+    function nbsp(t) { return String(t).replace(/[\s\u00A0]+/g, "\u00A0"); }
+
     "use strict";
     var APL = global.APL;
     if (!APL) return;
@@ -35419,13 +35424,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* v1.41: the date is three spans, not one string. With Arabic-Indic digits the space between «11»
            and «ديسمبر» collapsed in the bar and the date read as one word; separate boxes with a real gap
            cannot collapse, and the order stays right-to-left inside the flex row. */
-        if (p.date) {
-            var dwrap = el("span", "ah-top__date ah-top__date--parts");
-            String(p.date).split(/[\s\u00A0]+/).forEach(function (w) {
-                if (w) dwrap.appendChild(el("span", "ah-top__dateword", w));
-            });
-            mid.appendChild(dwrap);
-        }
+        /* design row 33: ONE element per date block. v1.41 split the date into three boxes because a
+           space next to Arabic-Indic digits collapsed and the date read as one word; a non-breaking
+           space in one text node fixes the same thing without three elements that shift differently
+           from the hijri line beside them. */
+        if (p.date) mid.appendChild(el("span", "ah-top__date", nbsp(String(p.date))));
         if (p.date) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
         /* The clock is number then period, and in RTL that pair flips on its own: the weak number is laid
            LTR and the Arabic «م» jumps to its right, so the bar read «م 12:14». Two spans in an RTL flex box
@@ -35953,10 +35956,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         refs.clock = el("span", "ah-top__clock", clockText());
         /* v1.41: three boxes with a gap, like the shared bar: one string collapsed its spaces next to
            Arabic-Indic digits and the date read as one word («١١ديسمبر٢٠٢٦»). */
-        refs.date = el("span", "ah-top__date ah-top__date--parts");
-        String(dateText()).split(/[\s\u00A0]+/).forEach(function (w) {
-            if (w) refs.date.appendChild(el("span", "ah-top__dateword", w));
-        });
+        /* design row 33: one element, non-breaking spaces (see abrar-chrome.js) */
+        refs.date = el("span", "ah-top__date", String(dateText()).replace(/[\s\u00A0]+/g, "\u00A0"));
         refs.hijri = el("span", "ah-top__date", hijriText());
         center.appendChild(refs.city);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
@@ -36248,10 +36249,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var dtx = String(dateText());
             if (refs.date._dtx !== dtx) {
                 refs.date._dtx = dtx;
-                refs.date.textContent = "";
-                dtx.split(/[\s\u00A0]+/).forEach(function (w) {
-                    if (w) refs.date.appendChild(el("span", "ah-top__dateword", w));
-                });
+                refs.date.textContent = String(dtx).replace(/[\s\u00A0]+/g, "\u00A0");
             }
         }
         if (refs.hijri) refs.hijri.textContent = hijriText();
