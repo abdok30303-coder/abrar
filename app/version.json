@@ -1,8 +1,8 @@
 {
- "version": "0.2.38",
+ "version": "0.2.39",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.38: three owner decisions from 11 December - the Home row is the five prayers (sunrise moved to the Prayer screen), the khatma screen keeps one stat block and loses the «الصفحة الحالية» label, and the mushaf has no grey instruction line under the text.",
+ "notes": "v0.2.39: reader names in the radio wrap to two lines instead of being cut (nowrap was the cause), the mushaf waits for its own face instead of reflowing, and the UI faces never swap mid-paint.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

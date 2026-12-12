@@ -11,13 +11,13 @@
      mode-grid  : focus further down  -> grid moved up, blurred background
      mode-full  : ▲ from the dock     -> full-screen artwork, UI hidden
    ============================================================ */
-@font-face { font-family: "SF Pro Display"; font-weight: 400; font-display: swap;
+@font-face { font-family: "SF Pro Display"; font-weight: 400; font-display: optional;
     src: local("SF Pro Display"), url("../fonts/SFPRODISPLAYREGULAR.OTF") format("opentype"); }
 
-@font-face { font-family: "SF Pro Display"; font-weight: 500; font-display: swap;
+@font-face { font-family: "SF Pro Display"; font-weight: 500; font-display: optional;
     src: local("SF Pro Display Medium"), url("../fonts/SFPRODISPLAYMEDIUM.OTF") format("opentype"); }
 
-@font-face { font-family: "SF Pro Display"; font-weight: 700; font-display: swap;
+@font-face { font-family: "SF Pro Display"; font-weight: 700; font-display: optional;
     src: local("SF Pro Display Bold"), url("../fonts/SFPRODISPLAYBOLD.OTF") format("opentype"); }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }

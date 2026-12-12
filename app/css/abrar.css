@@ -14,12 +14,12 @@
    - No functional text under 22px.
    ============================================================ */
 
-@font-face { font-family: "Plex Arabic"; src: url("../fonts/ibm-plex-arabic-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Plex Arabic"; src: url("../fonts/ibm-plex-arabic-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Plex Arabic"; src: url("../fonts/ibm-plex-arabic-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "Plex Sans"; src: url("../fonts/ibm-plex-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Plex Sans"; src: url("../fonts/ibm-plex-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Plex Sans"; src: url("../fonts/ibm-plex-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Plex Arabic"; src: url("../fonts/ibm-plex-arabic-500.woff2") format("woff2"); font-weight: 500; font-display: optional; }
+@font-face { font-family: "Plex Arabic"; src: url("../fonts/ibm-plex-arabic-600.woff2") format("woff2"); font-weight: 600; font-display: optional; }
+@font-face { font-family: "Plex Arabic"; src: url("../fonts/ibm-plex-arabic-700.woff2") format("woff2"); font-weight: 700; font-display: optional; }
+@font-face { font-family: "Plex Sans"; src: url("../fonts/ibm-plex-500.woff2") format("woff2"); font-weight: 500; font-display: optional; }
+@font-face { font-family: "Plex Sans"; src: url("../fonts/ibm-plex-600.woff2") format("woff2"); font-weight: 600; font-display: optional; }
+@font-face { font-family: "Plex Sans"; src: url("../fonts/ibm-plex-700.woff2") format("woff2"); font-weight: 700; font-display: optional; }
 
 :root {
     /* backgrounds */
