@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أبرار | مواقيت الصلاة والمصحف على شاشة سامسونج · Abrar</title>
+<meta name="description" content="Abrar: a free prayer and Quran app for Samsung TVs (Tizen 6.5+). Prayer times and adhan, offline Mushaf with tafsir, radio, adhkar, tasbih and calculators. أبرار: تطبيق صلاة ومصحف لشاشات سامسونج.">
+<meta property="og:title" content="أبرار · Abrar">
+<meta property="og:description" content="Prayer times, the Mushaf, radio and adhkar on your Samsung TV. No account, no ads.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="fonts.css">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'IBM Plex Sans Arabic',Tajawal,"Segoe UI",system-ui,sans-serif;font-size:19px;line-height:1.8;color:#fff;background:#070B12;
+ background-image:radial-gradient(circle at 85% -5%,rgba(212,175,55,.16) 0,rgba(212,175,55,0) 45%),radial-gradient(circle at 5% 40%,rgba(38,90,140,.20) 0,rgba(38,90,140,0) 55%),linear-gradient(180deg,#0A1020 0%,#070B12 45%,#05070C 100%);
+ background-attachment:fixed}
+a{color:#F5C842}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+.glass{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);border-radius:28px;box-shadow:0 12px 32px rgba(0,0,0,.35);position:relative}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%)}}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 40%);pointer-events:none}
+.gold{border-color:rgba(212,175,55,.55);background:linear-gradient(180deg,rgba(212,175,55,.14),rgba(212,175,55,.06));box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 46px rgba(212,175,55,.14)}
+header.top{position:sticky;top:10px;z-index:20;margin:14px 0 0;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:22px;background:rgba(7,11,18,.78)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:1.3rem;color:#fff;text-decoration:none}
+.brand img{width:44px;height:44px;border-radius:12px}
+nav.links{display:flex;gap:20px;align-items:center}
+nav.links a{color:#C7CDD8;text-decoration:none;font-weight:500}
+nav.links a:hover{color:#F5C842}
+button.lang{white-space:nowrap;font:inherit;font-weight:600;color:#fff;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.2);border-radius:14px;padding:6px 16px;cursor:pointer}
+button.lang:hover,.btn:focus-visible,button.lang:focus-visible,a:focus-visible{outline:3px solid #F5C842;outline-offset:3px}
+.hero{text-align:center;padding:56px 0 28px}
+.hero .icon{width:112px;height:112px;border-radius:28px;box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 60px rgba(212,175,55,.2)}
+h1{font-size:2.7rem;line-height:1.3;margin:.5em 0 .3em;font-weight:700;background:linear-gradient(180deg,#F7E08A 0%,#D4AF37 60%,#A8842A 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#C7CDD8;max-width:720px;margin:0 auto 26px;font-size:1.12rem}
+.btns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.btn{display:inline-block;font-weight:700;padding:14px 30px;border-radius:18px;text-decoration:none;background:linear-gradient(180deg,#E8C95A 0%,#C9A227 100%);color:#1A1405;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.btn.alt{background:rgba(255,255,255,.07);color:#fff;border:1.5px solid rgba(255,255,255,.2);box-shadow:none}
+.btn.alt:hover{border-color:#F5C842;color:#F5C842}
+.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px;padding:0;list-style:none}
+.badges li{padding:4px 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#C7CDD8;font-size:.95rem}
+.frame{padding:12px;margin:38px auto 0}
+.frame img{display:block;width:100%;height:auto;border-radius:20px}
+section{padding:40px 0}
+h2{font-size:2rem;margin:0 0 6px;color:#F5C842;font-weight:700;display:flex;align-items:center;gap:12px}
+h2 svg{flex:none;width:28px;height:28px}
+.lead{color:#C7CDD8;max-width:760px;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+.card{padding:24px}
+.card h3{margin:0 0 6px;font-size:1.3rem;color:#fff;position:relative}
+.card p{margin:0;color:#C7CDD8;position:relative}
+.intro{font-size:1.25rem;text-align:center;max-width:820px;margin:0 auto;padding:26px 30px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:20px}
+.shot{padding:10px;margin:0}
+.shot img{display:block;width:100%;height:auto;border-radius:18px}
+.shot figcaption{padding:12px 10px 6px;color:#C7CDD8;position:relative}
+.shot figcaption b{color:#fff;font-size:1.1rem}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:14px}
+.steps li{counter-increment:s;padding:20px 24px 20px 24px;display:flex;gap:18px;align-items:flex-start}
+.steps li::after{content:counter(s);order:-1;flex:none;width:44px;height:44px;border-radius:14px;background:linear-gradient(180deg,#E8C95A,#C9A227);color:#1A1405;font-weight:700;display:grid;place-items:center;position:relative}
+.steps li>div{position:relative}
+code{background:rgba(255,255,255,.1);padding:2px 9px;border-radius:8px;direction:ltr;unicode-bidi:isolate;font-size:.92em}
+.note{padding:18px 24px;margin-top:18px;color:#C7CDD8}
+details{padding:0;margin-bottom:12px}
+summary{cursor:pointer;padding:18px 24px;font-weight:600;font-size:1.15rem;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"\203A";position:absolute;inset-inline-end:24px;transform:rotate(90deg);color:#F5C842;font-size:1.6rem;line-height:1}
+details[open] summary::after{transform:rotate(-90deg)}
+details p{margin:0;padding:0 24px 20px;color:#C7CDD8;position:relative}
+footer{border-top:1px solid rgba(255,255,255,.12);color:#C7CDD8;padding:28px 0 50px;font-size:.98rem;margin-top:20px}
+footer p{margin:.3em 0}
+[data-l]{display:none}
+html[lang=ar] [data-l=ar],html[lang=en] [data-l=en]{display:revert}
+html[lang=ar] [data-l=ar].blk,html[lang=en] [data-l=en].blk{display:block}
+html[lang=en] body{font-family:'IBM Plex Sans Arabic',"Segoe UI",system-ui,sans-serif}
+html[lang=ar] .shot figcaption [data-l=ar],html[lang=en] .shot figcaption [data-l=en]{display:block}
+@media (max-width:760px){
+ .shots{grid-template-columns:1fr}
+ body{font-size:18px}
+ h1{font-size:2rem}
+ h2{font-size:1.6rem}
+ nav.links a.hide-m{display:none}
+ .hero{padding-top:36px}
+ .steps li{padding:16px}
+ .brand span{font-size:1.15rem}
+ header.top{padding:8px 12px}
+ button.lang{padding:6px 12px;font-size:.9rem}
+ nav.links{gap:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top glass">
+<a class="brand" href="#top"><img src="icon.png" alt=""><span data-l="ar">أبرار</span><span data-l="en">Abrar</span></a>
+<nav class="links">
+<a class="hide-m" href="#features"><span data-l="ar">المميزات</span><span data-l="en">Features</span></a>
+<a class="hide-m" href="#screens"><span data-l="ar">الشاشات</span><span data-l="en">Screens</span></a>
+<a href="#install"><span data-l="ar">التثبيت</span><span data-l="en">Install</span></a>
+<a class="hide-m" href="#faq"><span data-l="ar">أسئلة</span><span data-l="en">FAQ</span></a>
+<button class="lang" onclick="tg()" aria-label="Language">English / عربي</button>
+</nav>
+</header>
+
+<div class="hero" id="top">
+<img class="icon" src="icon.png" alt="أبرار · Abrar">
+<h1 data-l="ar">مواقيت الصلاة والمصحف، على شاشة تلفزيونك.</h1>
+<h1 data-l="en">Prayer times and the Mushaf, on your TV screen.</h1>
+<p class="sub" data-l="ar"><b>أبرار</b> (Abrar) تطبيق صلاة وقرآن لشاشات سامسونج: مواقيت الصلاة والأذان، مصحف حفص بالتفسير، إذاعة وتلاوات، أذكار وسبحة، وحاسبات الميراث والزكاة. تطبيق عادي، من غير حساب ولا إعلانات ولا تتبّع.</p>
+<p class="sub" data-l="en"><b>Abrar</b> is a prayer and Quran app for Samsung TVs: prayer times and the adhan, the Hafs Mushaf with tafsir, radio and recitations, adhkar and a tasbih, and inheritance and zakat calculators. An ordinary app, with no account, no ads and no tracking.</p>
+<div class="btns">
+<a class="btn" href="https://github.com/abdok30303-coder/abrar/releases"><span data-l="ar">تحميل التطبيق</span><span data-l="en">Download the app</span></a>
+<a class="btn alt" href="#install"><span data-l="ar">طريقة التثبيت</span><span data-l="en">How to install</span></a>
+</div>
+<ul class="badges">
+<li data-l="ar">مجاني ومفتوح المصدر</li><li data-l="en">Free and open source</li>
+<li data-l="ar">Tizen 6.5 فأحدث</li><li data-l="en">Tizen 6.5 and newer</li>
+<li data-l="ar">عربي · English · Français</li><li data-l="en">Arabic · English · French</li>
+<li data-l="ar">يعمل بالريموت فقط</li><li data-l="en">Remote-only control</li>
+</ul>
+<div class="glass gold frame"><img src="screenshots/home.jpg" width="1600" height="900" alt="Abrar home screen: next prayer countdown, the five prayer times and the verse of the day"></div>
+</div>
+
+<section>
+<p class="glass intro" data-l="ar">التلفزيون هو الشاشة التي تجتمع حولها الأسرة، وأبرار بيخلّي مواقيت الصلاة والمصحف والأذكار على نفس الشاشة، بخط كبير مقروء من بعيد.</p>
+<p class="glass intro" data-l="en">The TV is the screen the whole family gathers around. Abrar puts prayer times, the Mushaf and the adhkar on that same screen, in large type you can read from the sofa.</p>
+</section>
+
+<section id="features">
+<h2><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="#F5C842" stroke-width="2"><rect x="6" y="6" width="16" height="16"/><rect x="6" y="6" width="16" height="16" transform="rotate(45 14 14)"/></g></svg><span data-l="ar">المميزات</span><span data-l="en">Features</span></h2>
+<p class="lead" data-l="ar">كل ميزة هنا موجودة فعلًا في التطبيق.</p>
+<p class="lead" data-l="en">Every feature listed here is in the app today.</p>
+<div class="grid">
+<div class="glass card"><h3 data-l="ar">مواقيت الصلاة والأذان</h3><h3 data-l="en">Prayer times and adhan</h3><p data-l="ar">المواقيت بتتحسب على التلفزيون نفسه. أذان بملء الشاشة، وتنبيه منفصل لكل صلاة، وعدّاد للصلاة القادمة. التنبيهات بتشتغل حتى والتطبيق مقفول.</p><p data-l="en">Times are calculated on the TV itself. A full-screen adhan, a separate alert for each prayer, and a countdown to the next prayer. Alerts fire even when the app is closed.</p></div>
+<div class="glass card"><h3 data-l="ar">مصحف كامل</h3><h3 data-l="en">The full Mushaf</h3><p data-l="ar">مصحف حفص كامل بالتشكيل جوه التطبيق، مع التفسير وترجمة إنجليزية بدون إنترنت. تقدر تختار القارئ، وتتابع ختمتك بخطة يومية.</p><p data-l="en">The complete Hafs Mushaf with tashkeel inside the app, with tafsir and an English translation, offline. Choose a reciter and follow your khatma with a daily plan.</p></div>
+<div class="glass card"><h3 data-l="ar">التحفيظ</h3><h3 data-l="en">Memorisation</h3><p data-l="ar">نظام تحفيظ داخل التطبيق لمراجعة ما حفظته.</p><p data-l="en">A memorisation (tahfeez) system built into the app, to review what you have learned.</p></div>
+<div class="glass card"><h3 data-l="ar">إذاعة وأناشيد</h3><h3 data-l="en">Radio and nasheeds</h3><p data-l="ar">حوالي ١٧٠ محطة إذاعية (من MP3Quran) وأناشيد وحزم أصوات للتنبيهات.</p><p data-l="en">About 170 radio stations (from MP3Quran), nasheeds and sound packs for alerts.</p></div>
+<div class="glass card"><h3 data-l="ar">أذكار وسبحة</h3><h3 data-l="en">Adhkar and tasbih</h3><p data-l="ar">أذكار الصباح والمساء بمصادرها، ومكتبة الأذكار الكاملة، وسبحة رقمية بالعدّاد.</p><p data-l="en">Morning and evening adhkar with their sources, the full adhkar library, and a digital tasbih with a counter.</p></div>
+<div class="glass card"><h3 data-l="ar">التقويم الهجري</h3><h3 data-l="en">Hijri calendar</h3><p data-l="ar">التاريخ الهجري على الشاشة الرئيسية، وتقويم شهري، ومتابعة إعلان بداية الشهر.</p><p data-l="en">The Hijri date on the home screen, a monthly calendar, and the official month-start announcement.</p></div>
+<div class="glass card"><h3 data-l="ar">رمضان والعيدان</h3><h3 data-l="en">Ramadan and the two Eids</h3><p data-l="ar">السحور والإفطار، وعدّاد الصيام، وتذكير ليلة القدر، ومدفع رمضان، وشاشات للعيدين.</p><p data-l="en">Suhoor and iftar times, a fasting countdown, Laylat al-Qadr reminders, the Ramadan cannon, and Eid screens.</p></div>
+<div class="glass card"><h3 data-l="ar">الحديث</h3><h3 data-l="en">Hadith</h3><p data-l="ar">حديث اليوم، وتصفّح رياض الصالحين، ولكل حديث مصدره وراويه ورقمه.</p><p data-l="en">The hadith of the day and Riyad as-Salihin to browse, each hadith with its source, narrator and number.</p></div>
+<div class="glass card"><h3 data-l="ar">حاسبات شرعية</h3><h3 data-l="en">Calculators</h3><p data-l="ar">الميراث، والزكاة، وقضاء الصلوات، والكفارة، ومتابعة الصلوات.</p><p data-l="en">Inheritance (fara'id), zakat, qada of missed prayers, kaffara, and prayer tracking.</p></div>
+<div class="glass card"><h3 data-l="ar">مظهر زجاجي</h3><h3 data-l="en">A frosted-glass look</h3><p data-l="ar">زجاج ضبابي على كل صفحة، وخلفيات جاهزة، وودجات للشاشة الرئيسية. الخط كبير وواضح.</p><p data-l="en">Frosted glass on every page, bundled wallpapers and home widgets. Large, clear type.</p></div>
+</div>
+</section>
+
+<section>
+<h2><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="#F5C842" stroke-width="2"><rect x="6" y="6" width="16" height="16"/><rect x="6" y="6" width="16" height="16" transform="rotate(45 14 14)"/></g></svg><span data-l="ar">تطبيق عادي، مش لانشر</span><span data-l="en">An ordinary app, not a launcher</span></h2>
+<div class="grid">
+<div class="glass card"><h3 data-l="ar">من غير صلاحيات خاصة</h3><h3 data-l="en">No special access</h3><p data-l="ar">من غير روت ولا فيترو ولا تغيير لشاشة التلفزيون الرئيسية. بتفتحه من قايمة Apps زي أي تطبيق.</p><p data-l="en">No root, no Vetro, and the TV's home screen is left alone. You open it from the Apps list like any other app.</p></div>
+<div class="glass card"><h3 data-l="ar">خصوصية</h3><h3 data-l="en">Private by design</h3><p data-l="ar">من غير حساب، ومن غير إعلانات، ومن غير تتبّع.</p><p data-l="en">No account, no ads, no telemetry.</p></div>
+<div class="glass card"><h3 data-l="ar">صفحاته هو</h3><h3 data-l="en">Its own pages</h3><p data-l="ar">الشاشة الرئيسية بتعرض صفحات أبرار بس: الصلاة، المصحف، التلاوات، الراديو، الأذكار، السبحة، المهام، الختمة، والإعدادات.</p><p data-l="en">The home screen shows Abrar's own pages only: prayer, Mushaf, listening, radio, adhkar, tasbih, tasks, khatma and settings.</p></div>
+</div>
+</section>
+
+<section id="screens">
+<h2><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="#F5C842" stroke-width="2"><rect x="6" y="6" width="16" height="16"/><rect x="6" y="6" width="16" height="16" transform="rotate(45 14 14)"/></g></svg><span data-l="ar">الشاشات</span><span data-l="en">Screens</span></h2>
+<p class="lead" data-l="ar">صور التصميم المعتمد للشاشات، بقياس ١٩٢٠×١٠٨٠.</p>
+<p class="lead" data-l="en">The approved screen designs, at 1920 by 1080.</p>
+<div class="shots">
+<figure class="glass shot"><img loading="lazy" src="screenshots/prayer.jpg" width="1600" height="900" alt="Prayer page"><figcaption><b data-l="ar">الصلاة</b><b data-l="en">Prayer</b><span data-l="ar">مواقيت اليوم، الصلاة الحالية، وتنبيه الأذان والإقامة.</span><span data-l="en">Today's times, the current prayer, and the adhan and iqama alerts.</span></figcaption></figure>
+<figure class="glass shot"><img loading="lazy" src="screenshots/mushaf.jpg" width="1600" height="900" alt="Mushaf page"><figcaption><b data-l="ar">المصحف</b><b data-l="en">Mushaf</b><span data-l="ar">صفحة المصحف مع التشغيل وخيارات القراءة.</span><span data-l="en">The Mushaf page with playback and reading options.</span></figcaption></figure>
+<figure class="glass shot"><img loading="lazy" src="screenshots/radio.jpg" width="1600" height="900" alt="Radio page"><figcaption><b data-l="ar">الراديو</b><b data-l="en">Radio</b><span data-l="ar">محطات القرآن الكريم، تلاوات وترجمات معاني.</span><span data-l="en">Quran stations, recitations and translations of the meanings.</span></figcaption></figure>
+<figure class="glass shot"><img loading="lazy" src="screenshots/adhkar.jpg" width="1600" height="900" alt="Adhkar page"><figcaption><b data-l="ar">الأذكار</b><b data-l="en">Adhkar</b><span data-l="ar">أذكار الصباح والمساء وباقي الأقسام.</span><span data-l="en">Morning and evening adhkar and the other sections.</span></figcaption></figure>
+<figure class="glass shot"><img loading="lazy" src="screenshots/calculators.jpg" width="1600" height="900" alt="Calculators page"><figcaption><b data-l="ar">الحسابات</b><b data-l="en">Calculators</b><span data-l="ar">الميراث والزكاة وقضاء الصلوات والكفارة.</span><span data-l="en">Inheritance, zakat, qada of prayers and kaffara.</span></figcaption></figure>
+<figure class="glass shot"><img loading="lazy" src="screenshots/hadith.jpg" width="1600" height="900" alt="Hadith page"><figcaption><b data-l="ar">الحديث</b><b data-l="en">Hadith</b><span data-l="ar">حديث اليوم وكتب رياض الصالحين.</span><span data-l="en">The hadith of the day and the books of Riyad as-Salihin.</span></figcaption></figure>
+<figure class="glass shot"><img loading="lazy" src="screenshots/tasbih.jpg" width="1600" height="900" alt="Tasbih page"><figcaption><b data-l="ar">السبحة</b><b data-l="en">Tasbih</b><span data-l="ar">عدّاد بالريموت وقايمة أذكار.</span><span data-l="en">A remote-driven counter and a list of dhikr.</span></figcaption></figure>
+<figure class="glass shot"><img loading="lazy" src="screenshots/khatma.jpg" width="1600" height="900" alt="Khatma page"><figcaption><b data-l="ar">الختمة</b><b data-l="en">Khatma</b><span data-l="ar">الورد اليومي والصفحة الحالية وتنبيه الورد.</span><span data-l="en">The daily portion, the current page and the portion reminder.</span></figcaption></figure>
+<figure class="glass shot"><img loading="lazy" src="screenshots/tasks.jpg" width="1600" height="900" alt="Tasks page"><figcaption><b data-l="ar">المهام</b><b data-l="en">Tasks</b><span data-l="ar">مهام يومية مرتبطة بالصلاة.</span><span data-l="en">Daily tasks tied to the prayers.</span></figcaption></figure>
+</div>
+</section>
+
+<section id="install">
+<h2><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="#F5C842" stroke-width="2"><rect x="6" y="6" width="16" height="16"/><rect x="6" y="6" width="16" height="16" transform="rotate(45 14 14)"/></g></svg><span data-l="ar">التثبيت</span><span data-l="en">Install</span></h2>
+<p class="lead" data-l="ar">يشتغل على شاشات سامسونج بنظام Tizen 6.5 فأحدث. التثبيت الحالي بوضع المطوّر.</p>
+<p class="lead" data-l="en">Works on Samsung TVs running Tizen 6.5 or newer. For now it installs in developer mode.</p>
+<ol class="steps">
+<li class="glass"><div data-l="ar">على التلفزيون: افتح <b>Apps</b> واكتب <code>12345</code>، وفعّل <b>Developer mode</b>، واكتب عنوان IP بتاع الكمبيوتر، وأعد تشغيل الشاشة. اكتب عنوان IP بتاع الشاشة عندك.</div><div data-l="en">On the TV: open <b>Apps</b>, type <code>12345</code>, turn <b>Developer mode</b> on, enter your computer's IP address, then restart the TV. Note the TV's own IP address.</div></li>
+<li class="glass"><div data-l="ar">على الكمبيوتر: ثبّت Tizen Studio، أو أداة <code>sdb</code>، واتصل بالشاشة بالأمر <code>sdb connect &lt;tv-ip&gt;</code>.</div><div data-l="en">On the computer: install Tizen Studio or the <code>sdb</code> tool, then connect with <code>sdb connect &lt;tv-ip&gt;</code>.</div></li>
+<li class="glass"><div data-l="ar">نزّل أحدث ملف <code>.wgt</code> من صفحة الإصدارات، وثبّته بالأمر <code>sdb install abrar-vX.Y.Z.wgt</code> (غيّر الاسم لاسم الملف اللي نزّلته).</div><div data-l="en">Download the latest <code>.wgt</code> from the Releases page and install it with <code>sdb install abrar-vX.Y.Z.wgt</code> (use the name of the file you downloaded).</div></li>
+<li class="glass"><div data-l="ar">افتح <b>أبرار</b> من قايمة Apps على الشاشة.</div><div data-l="en">Open <b>Abrar</b> from the TV's Apps list.</div></li>
+</ol>
+<p class="glass note" data-l="ar">التثبيت بوضع المطوّر على مسؤوليتك، وممكن يأثر على الدعم في بعض الشاشات. تقدر تقفل وضع المطوّر بعد التثبيت.</p>
+<p class="glass note" data-l="en">Developer-mode installs are at your own risk and can affect support on some TVs. You can turn developer mode off after installing.</p>
+</section>
+
+<section id="faq">
+<h2><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="#F5C842" stroke-width="2"><rect x="6" y="6" width="16" height="16"/><rect x="6" y="6" width="16" height="16" transform="rotate(45 14 14)"/></g></svg><span data-l="ar">أسئلة شائعة</span><span data-l="en">FAQ</span></h2>
+<details class="glass"><summary><span data-l="ar">هل هو مجاني فعلًا؟</span><span data-l="en">Is it really free?</span></summary><p data-l="ar">أيوه. مجاني ومفتوح المصدر بترخيص MIT، من غير حساب ولا اشتراك.</p><p data-l="en">Yes. Free and open source under the MIT license, with no account and no subscription.</p></details>
+<details class="glass"><summary><span data-l="ar">هل هو رسمي من سامسونج؟</span><span data-l="en">Is it official from Samsung?</span></summary><p data-l="ar">لا، مشروع مستقل غير تابع لسامسونج.</p><p data-l="en">No. It is an independent project, not affiliated with Samsung.</p></details>
+<details class="glass"><summary><span data-l="ar">إيه الفرق بينه وبين صلاة لانشر؟</span><span data-l="en">How is it different from Salah Launcher?</span></summary><p data-l="ar">أبرار مبني على نفس كود صلاة لانشر ومعاه نفس مميزاته الإسلامية، لكنه تطبيق عادي: من غير روت ولا فيترو ولا طبقة فوق HDMI ولا تحديث ذاتي، وشاشته الرئيسية بتعرض صفحات أبرار بس.</p><p data-l="en">Abrar is built on the same code as Salah Launcher and carries its Islamic features, but it is an ordinary app: no root, no Vetro, no HDMI layer, no self-update, and its home screen shows Abrar's own pages only.</p></details>
+<details class="glass"><summary><span data-l="ar">هل يحتاج إنترنت؟</span><span data-l="en">Does it need internet?</span></summary><p data-l="ar">المواقيت والمصحف والتفسير والترجمة الإنجليزية بيشتغلوا بدون إنترنت. الإذاعة والتلاوات وأسعار الذهب والفضة في حاسبة الزكاة بتحتاج اتصال.</p><p data-l="en">Prayer times, the Mushaf, tafsir and the English translation work offline. Radio, recitations and the gold and silver prices in the zakat calculator need a connection.</p></details>
+<details class="glass"><summary><span data-l="ar">اللغات المتاحة؟</span><span data-l="en">Which languages?</span></summary><p data-l="ar">الواجهة عربية أولًا، وفيه إنجليزي وفرنسي.</p><p data-l="en">The interface is Arabic first, with English and French.</p></details>
+<details class="glass"><summary><span data-l="ar">شاشتي أقدم من Tizen 6.5؟</span><span data-l="en">My TV is older than Tizen 6.5?</span></summary><p data-l="ar">التطبيق مبني لشاشات Tizen 6.5 فأحدث.</p><p data-l="en">The app is built for Tizen 6.5 and newer TVs.</p></details>
+</section>
+
+<footer>
+<p data-l="ar">أبرار مشروع مجاني ومفتوح المصدر بترخيص MIT، وغير تابع لسامسونج. مبني على <a href="https://github.com/abdok30303-coder/apl-plus-musalla">صلاة لانشر</a>، المبني على APL Launcher من Knikt. الشكر الكامل للمصادر في <a href="https://github.com/abdok30303-coder/abrar/blob/main/NOTICE.md">NOTICE</a>.</p>
+<p data-l="en">Abrar is a free, open-source project under the MIT license, not affiliated with Samsung. Built on <a href="https://github.com/abdok30303-coder/apl-plus-musalla">Salah Launcher</a>, which is derived from Knikt's APL Launcher. Full credits are in <a href="https://github.com/abdok30303-coder/abrar/blob/main/NOTICE.md">NOTICE</a>.</p>
+<p><a href="https://github.com/abdok30303-coder/abrar">GitHub</a></p>
+</footer>
+</div>
+<script>
+function tg(){var h=document.documentElement,en=h.lang==='ar';h.lang=en?'en':'ar';h.dir=en?'ltr':'rtl';try{localStorage.setItem('abrar-lang',h.lang)}catch(e){}}
+(function(){var l;try{l=localStorage.getItem('abrar-lang')}catch(e){}var q=/[?&]lang=(ar|en)/.exec(location.search);if(q)l=q[1];if(l==='en'||(!l&&!/^ar/i.test(navigator.language||''))){document.documentElement.lang='en';document.documentElement.dir='ltr'}})();
+</script>
+</body>
+</html>
