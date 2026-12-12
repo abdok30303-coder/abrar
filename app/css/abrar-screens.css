@@ -290,12 +290,15 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
 }
 .ah-drawer.is-open { display: block; }
 .ah-drawer__panel {
-    position: absolute; top: 8px; bottom: 8px; right: 8px; width: 348px;
+    /* 12 Dec 2026 (owner): the drawer opens from the LEFT, the side the «خيارات» button is on, and it is
+       wide enough for a 28px label with its icon (480px). It used to slide in from the right, away from
+       the button that opened it. */
+    position: absolute; top: 8px; bottom: 8px; left: 8px; right: auto; width: 480px;
     display: flex; flex-direction: column; padding: 18px 14px;
     background: linear-gradient(180deg, #0E1526 0%, #0A1020 55%, #070B12 100%);
     border: 1px solid rgba(255, 255, 255, .1); border-radius: 22px;
     box-shadow: 0 18px 48px rgba(0, 0, 0, .55);
-    transform: translateX(calc(100% + 24px)); transition: transform 190ms ease;
+    transform: translateX(calc(-100% - 24px)); transition: transform 190ms ease;
 }
 .ah-drawer.is-open .ah-drawer__panel { transform: none; }
 .reduce-motion .ah-drawer__panel, .perf .ah-drawer__panel { transition: none; }
@@ -314,7 +317,8 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
 .ah-drawer__ico { display: flex; align-items: center; color: #C7CDD8; }
 .ah-drawer__ico svg { width: 34px; height: 34px; }
 .ah-drawer__row.is-focused {
+    /* the app's one ring, not an inner hairline: the drawer's focused row had no ring the eye could find */
     background: rgba(245, 200, 66, .16); color: #FFFFFF;
-    box-shadow: inset 0 0 0 2px #F5C842;
+    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus);
 }
 .ah-drawer__row.is-focused .ah-drawer__ico { color: #F5C842; }

@@ -35415,9 +35415,27 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         for (var i = 0; i < a.length; i++) if (tileKey(a[i]) === k) return i;
         return -1;
     }
+    /* 12 Dec 2026 (measured): js/home-status.js rebuilds its rows on its own schedule, and every rebuild
+       ended in nav.focus() - so a drawer or a page opened on top of Home lost its ring about a second
+       after it appeared (measured on the adhkar page and on the «خيارات» drawer: the ring was on the right
+       tile at 400 ms and back on Home's hero at 1600 ms). Home's own nav may only hold the ring while Home
+       is the screen on top. */
+    function homeOnTop() {
+        try { return !APL.topNav || APL.topNav() === nav; } catch (e) { return true; }
+    }
+    /* the ring of whatever screen is on top of Home, kept across a Home rebuild: setTiles() takes the ring
+       off the document and puts it on a Home tile, so a covered Home hands it straight back */
+    function heldRing() { try { return homeOnTop() ? null : document.querySelector(".is-focused"); } catch (e) { return null; } }
+    function restoreRing(held) {
+        if (!held || !nav) return;
+        try { if (held.isConnected && nav.setFocus) nav.setFocus(held); } catch (e) {}
+    }
+    function dropRingIfCovered() { restoreRing(heldRing()); }
     function applyTiles(keepKey, keepIdx) {
         if (!nav) return;
+        var held = heldRing();
         nav.setTiles(allTiles().map(function (t) { return t.el; }), true);
+        if (held) { restoreRing(held); return; }
         var byKey = indexOfKey(keepKey);
         var want = byKey >= 0 ? byKey : Math.min(typeof keepIdx === "number" ? keepIdx : 0, Math.max(0, allTiles().length - 1));
         nav.focus(want);
@@ -35830,7 +35848,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                restored by the tile's KEY first and only falls back to the index */
             nav.setTiles(allTiles().map(function (t) { return t.el; }), true);
             var byKey = indexOfKey(keepKey);
+            /* the 60 s rebuild must not take the ring from a screen on top of Home */
+            var heldRing60 = heldRing();
             nav.focus(byKey >= 0 ? byKey : Math.min(keep, allTiles().length - 1));
+            restoreRing(heldRing60);
             /* 12 Dec 2026 (focus bug the owner could feel): the async prayer refresh can land while the
                screen root is still out of the document, so the ring is put on a tile that is not on
                screen - the class is there, nothing is drawn, and no key brings it back. After the rebuild
@@ -35860,6 +35881,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function reassertRing() {
         try {
             if (!openFlag || !nav || !nav.tiles || !nav.tiles.length) return;
+            /* 12 Dec 2026 (measured): this ran 420 and 900 ms after Home opened and asked only «does a
+               Home tile carry the ring?» - so a drawer or a page opened on top of Home in that window had
+               its ring taken back to Home's hero, and the viewer saw a screen with no cursor. The question
+               is only about a Home that is really on top. */
+            if (APL.topNav && APL.topNav() !== nav) return;
             if (homeRingVisible()) return;
             nav.focus(Math.min(nav.index >= 0 ? nav.index : primaryIdx, nav.tiles.length - 1));
         } catch (e) {}

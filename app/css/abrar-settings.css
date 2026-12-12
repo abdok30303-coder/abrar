@@ -68,12 +68,15 @@ html[dir="ltr"] .abset__chev svg { transform: scaleX(-1); }
    hid its own title. The open state keeps the white surface; the ring alone says where the cursor is. */
 .abset__sec.is-sel.is-focused, .abset__sec.is-sel:focus {
     background: rgba(255, 255, 255, .12);
-    border-color: rgba(255, 255, 255, .16);
+    /* 12 Dec 2026 (design agent, and the rule the cards already follow): the edge goes transparent under
+       the ring, so the gold is the only line the eye has to read */
+    border-color: transparent;
 }
 .abset__sec.is-sel.is-focused .abset__secn, .abset__sec.is-sel:focus .abset__secn,
 .abset__sec.is-sel.is-focused .abset__chev, .abset__sec.is-sel:focus .abset__chev { color: #FFFFFF; }
 .abset__sec.is-focused, .abset__sec:focus {
     outline: none; box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus); transition: none;
+    border-color: transparent;
 }
 
 /* ---------- the details panel ---------- */
