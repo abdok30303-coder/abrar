@@ -38,20 +38,25 @@ function load(lang, fixedMs) {
 }
 function pad(n) { return (n < 10 ? "0" : "") + n; }
 
+/* 12 Dec 2026 (owner: a test that fails with the machine's load is not a test): section 2 used the real
+   clock, so a slow run that crossed a task's own minute could flip the order and fail. Every section now
+   runs on a fixed clock, the same way section 3 always did. */
+var CLOCK2 = new Date(2026, 5, 10, 14, 30, 0, 0).getTime();   /* Wednesday 10 June 2026, 14:30 local */
+
 /* ---- 1. the time is shown with the half of the day it was saved in ---- */
-var T = load("ar");
+var T = load("ar", CLOCK2);
 assert.strictEqual(T.hhmm("09:00"), "9:00 ص", "09:00 is nine in the morning");
 assert.strictEqual(T.hhmm("21:00"), "9:00 م", "21:00 is nine at night");
 assert.strictEqual(T.hhmm("00:50"), "12:50 ص", "00:50 is twelve fifty in the morning");
 assert.strictEqual(T.hhmm("12:00"), "12:00 م", "12:00 is noon");
 assert.strictEqual(T.hhmm("9:00"), "9:00 ص", "a time saved without a leading zero reads the same way");
-var E = load("en");
+var E = load("en", CLOCK2);
 assert.strictEqual(E.hhmm("09:00"), "9:00 AM", "and in English: AM");
 assert.strictEqual(E.hhmm("21:00"), "9:00 PM", "and in English: PM");
 console.log("ok   09:00 shows as 9:00 in the morning, 21:00 as 9:00 at night");
 
 /* ---- 2. the six tasks the manager's screen had: three Friday reminders and three daily ones ---- */
-var now = new Date();
+var now = new Date(CLOCK2);
 function at(h, m) { return new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0); }
 var later = function (h, m) { var d = at(h, m); return d.getTime() > now.getTime() ? d : new Date(d.getTime() + 86400000); };
 var t1 = later(21, 0), t2 = later(22, 0), t3 = later(11, 17), t4 = later(18, 0), t5 = later(20, 25), t6 = later(0, 50);

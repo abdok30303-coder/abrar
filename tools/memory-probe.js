@@ -44,7 +44,19 @@ var PROBE = [
     '    var c = 0, si = 0;',
     '    function step() {',
     '      if (c >= CYCLES) { done(); return; }',
-    '      if (si >= SCREENS.length) { c++; si = 0; samples.push({ cycle: c, heap: heap(), nodes: nodes() }); setTimeout(step, 60); return; }',
+    /* 12 Dec 2026 (owner: "الاختبار اللي بيفشل حسب الحمل مش اختبار"): the cycle sample is taken only
+       when the node count has stopped moving - two reads 40 ms apart that agree - so a screen still
+       giving its DOM back under a loaded machine is not counted as growth. A fixed 60 ms was the flake. */
+    '      if (si >= SCREENS.length) {',
+    '        var prev = -1, same = 0, guard = 0;',
+    '        (function settle() {',
+    '          var n = nodes();',
+    '          if (n === prev) same++; else { same = 0; prev = n; }',
+    '          if (same < 2 && guard++ < 40) { setTimeout(settle, 40); return; }',
+    '          c++; si = 0; samples.push({ cycle: c, heap: heap(), nodes: nodes() }); setTimeout(step, 40);',
+    '        })();',
+    '        return;',
+    '      }',
     '      var s = SCREENS[si++];',
     '      try { s[1](); } catch (e1) {}',
     '      /* v0.2.46: the screen used to be closed 60 ms after it was asked to open, and a screen that',

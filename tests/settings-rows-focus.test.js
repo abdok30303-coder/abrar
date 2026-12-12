@@ -46,12 +46,15 @@ setTimeout(function () {
     var dom = "";
     try {
         dom = cp.execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
-            "--window-size=1920,1080", "--virtual-time-budget=45000", "--user-data-dir=" + path.join(dir, "prof"),
+            "--window-size=1920,1080", "--virtual-time-budget=120000", "--user-data-dir=" + path.join(dir, "prof"),
             "--dump-dom", "http://127.0.0.1:" + port + "/index.html"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 90000 });
     } catch (e) { finish(1, "FAIL settings rows: the browser did not return a page: " + (e && e.message)); }
 
     var m = /<title>([^<]*)<\/title>/.exec(dom);
     var title = m ? m[1] : "";
+    /* 12 Dec 2026 (owner: a test that fails with the machine's load is not a test): the probe writes the
+       step it is on into the title, so a stall says where it stalled instead of "never finished", and
+       the virtual-time budget is the same 120 s the memory probe uses. */
     if (title.indexOf("SET-OK") !== 0) finish(1, "FAIL settings rows: " + (title || "the probe never finished"));
     finish(0, "ok   settings rows: " + title);
 }, 1500);

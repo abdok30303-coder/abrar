@@ -19,6 +19,11 @@ window.addEventListener("load", function () {
         fire(code);
         await pause(code === ENTER ? 200 : 0);
     }
+    /* 12 Dec 2026 (owner: a test that fails with the machine's load is not a test): every phase writes
+       where it is into the title first, so a stall reports the step it stalled on instead of
+       "the probe never finished", and the wait below is a state, not a duration. */
+    var step = "start";
+    function at(name) { step = name; document.title = "SET-STEP " + name; }
     function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
     function rows() { return all(".abset .abset__row"); }
     function rowEl() { return document.querySelector(".abset .abset__row.is-focused"); }
@@ -47,6 +52,7 @@ window.addEventListener("load", function () {
 
     async function run() {
         var why = [], counts = [];
+        at("open");
         if (!window.APL || !APL.abrarSettings) { document.title = "SET-FAIL no-settings"; return; }
         try { APL.abrarSettings.open(0); } catch (e) { document.title = "SET-FAIL open:" + ((e && e.message) || e); return; }
         var names = secNames();
@@ -55,6 +61,7 @@ window.addEventListener("load", function () {
 
         /* pass 1: each section, the rows inside it, and the way back out */
         for (var s = 0; s < 7; s++) {
+            at("pass1-sec" + s);
             if (secIdx() !== s) why.push("sec" + s + ":cursor=" + secIdx());
             await key(ENTER);
             var r = rows();
@@ -79,6 +86,7 @@ window.addEventListener("load", function () {
         }
 
         /* the ring on a row: measured, not read off a picture */
+        at("ring");
         await goTo(5);
         await key(ENTER);
         var rr = rowEl(), cs = rr ? getComputedStyle(rr) : null;
@@ -94,6 +102,7 @@ window.addEventListener("load", function () {
         var changed = 0;
         for (var s2 = 5; s2 >= 0; s2--) {
             if (s2 === 2) continue;
+            at("pass2-sec" + s2);
             if (!(await goTo(s2))) { why.push("goto" + s2); continue; }
             await key(ENTER);
             var r2 = rows();
@@ -113,6 +122,7 @@ window.addEventListener("load", function () {
            It sits FIRST in the section on purpose: this probe presses RIGHT on a section's last row and
            expects a value to change, and an action row would navigate away instead. */
         if (total !== 20) why.push("rows=" + total);
+        at("done");
         document.title = (why.length ? "SET-FAIL " : "SET-OK ") +
             "sections=" + names.length + " rows=" + counts.join("/") +
             " ring=" + ring + " changed=" + changed + "/5" +
