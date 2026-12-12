@@ -1,9 +1,16 @@
 # Platform namespaces the app touches, frozen 2026-12-12 (round 55) against the Tizen 5.0 target.
 # A new namespace fails tests/tizen5-api-guard.test.js until its minimum version is checked and the
 # call is behind an existence check with a 5.0 fallback. b2bapis is banned outright.
-tizen.application
-tizen.time
-tizen.tvinputdevice
-webapis.avplay
-webapis.network
-webapis.productinfo
+#
+# Minimum version, taken from the vendor reference on 12 Dec 2026 - NOT from memory.
+# Format: namespace<TAB>min version<TAB>source
+#   docs.tizen.org  https://docs.stg.tizen.org/application/web/api/latest/device_api/tv/tizen/<name>.html
+#   samsung         https://developer.samsung.com/smarttv/develop/api-references/samsung-product-api-references/<name>-api.html
+#
+# namespace		min		source
+tizen.application	1.0		docs.tizen.org (members range 1.0-4.0; getCurrentApplication 2.0)
+tizen.time		1.0		docs.tizen.org (members range 1.0-2.3; the two change listeners are 2.3)
+tizen.tvinputdevice	2.3		docs.tizen.org (members 2.3-2.4; registerKey and getSupportedKeys 2.3)
+webapis.productinfo	2.3		samsung (members 2.3-4.0; getSystemConfig and getRealModel 2.3)
+webapis.network		PENDING		not fetched yet - do not treat as verified
+webapis.avplay		2.3 base, PER-METHOD CHECK OPEN	samsung AVPlay page lists behaviour gated "since tizen version 6.0" and 7.0; the app reaches AVPlay through a variable so a static scan cannot see which methods it calls

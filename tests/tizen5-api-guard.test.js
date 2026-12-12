@@ -14,8 +14,9 @@
 var fs = require("fs"), path = require("path"), assert = require("assert");
 var dir = path.join(__dirname, "..", "app", "js");
 var known = fs.readFileSync(path.join(__dirname, "tizen5-api.known.txt"), "utf8")
-    .split("\n").map(function (l) { return l.trim(); })
-    .filter(function (l) { return l && l.charAt(0) !== "#"; });
+    .split("\n")
+    .map(function (l) { return l.split("\t")[0].trim(); })
+    .filter(function (l) { return /^(tizen|webapis|b2bapis)\.[a-zA-Z]+$/.test(l); });
 var knownSet = {};
 known.forEach(function (k) { knownSet[k] = 1; });
 
