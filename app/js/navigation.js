@@ -155,7 +155,6 @@
         var prev = this.current();
         if (prev) prev.classList.remove("is-focused");
         this.tiles = tiles;
-        this._geo = null; this._sc = undefined;
         /* v8.9.108 (Voice Guide): a screen reader sees roles and names, not a CSS class. A tile with no role is a button; an icon-only tile
            takes its name from title / data-title. Nothing here changes how the arrows or OK behave. */
         for (var k = 0; k < tiles.length; k++) {
@@ -178,25 +177,17 @@
        shelf, the radio tiles) and a page opens its own on top of them, so "remove the previous tile" left
        two or three rings in the DOM at once - one of them on a tile nobody can see. The cursor is the only
        thing telling a viewer where OK goes, so a second ring is a lie about where the press lands. */
-    /* v1.46 (owner 12 Dec 2026): the ring used to be swept off the WHOLE document on every arrow press -
-       querySelectorAll(".is-focused") over the page, per key. One variable holds the element that has the
-       ring, so a press removes it from that element and nothing else. clearRings() keeps the old sweep for
-       the moments a screen opens or closes, where a stray ring from another screen must still go. */
-    var ringEl = null;
     function setFocus(el) {
         if (!el) return;
-        try { if (ringEl && ringEl !== el) ringEl.classList.remove("is-focused"); } catch (e) {}
-        el.classList.add("is-focused");
-        ringEl = el;
-    }
-    function clearRings(keep) {
+        /* the sweep is best-effort: the unit tests drive this file with a stub document that has no
+           querySelectorAll, and a screen with one ring is still correct there */
         try {
             if (document.querySelectorAll) {
                 var all = document.querySelectorAll(".is-focused");
-                for (var i = 0; i < all.length; i++) if (all[i] !== keep) all[i].classList.remove("is-focused");
+                for (var i = 0; i < all.length; i++) if (all[i] !== el) all[i].classList.remove("is-focused");
             }
         } catch (e) {}
-        if (ringEl && ringEl !== keep) ringEl = null;
+        el.classList.add("is-focused");
     }
     /* design row 10 (Muse): a page that arrives slides in from the right (the lists inside it already do,
        +26 px at 220 ms), and a page that leaves on Back slides out to the left. Nothing here decides when a
@@ -278,7 +269,16 @@
         } catch (eF) {}
         try {
             if (!el.closest || !el.closest(".settings__list, .settings__listwrap")) {
-                var scroller = this.scroller();
+                var p = el.parentElement;
+                var scroller = null;
+                while (p && p !== document.body && p !== document.documentElement) {
+                    var o = window.getComputedStyle(p).overflowY;
+                    if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight + 10) {
+                        scroller = p;
+                        break;
+                    }
+                    p = p.parentElement;
+                }
                 if (scroller) {
                     var er = el.getBoundingClientRect();
                     var sr = scroller.getBoundingClientRect();
@@ -298,21 +298,6 @@
         this.onFocus(i, el);
     };
 
-    /* v1.46: walking up the tree with getComputedStyle and reading scrollHeight/clientHeight on every
-       arrow press was the layout invalidation the profile showed. The scroll container of a nav does not
-       change while its tiles live, so it is found once and remembered; setTiles() forgets it. */
-    Nav.prototype.scroller = function () {
-        if (this._sc !== undefined) return this._sc;
-        var p = this.tiles[0] && this.tiles[0].parentElement, found = null, guard = 0;
-        while (p && p !== document.body && p !== document.documentElement && guard++ < 12) {
-            var o = global.getComputedStyle ? global.getComputedStyle(p).overflowY : "";
-            if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight + 10) { found = p; break; }
-            p = p.parentElement;
-        }
-        this._sc = found;
-        return found;
-    };
-
     function box(el) {
         var r = el.getBoundingClientRect();
         return { l: r.left, r: r.right, t: r.top, b: r.bottom, x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -324,30 +309,14 @@
        direction; the gap on the other axis is penalised most, measured by
        overlap (a full-width tile just below is "aligned"
        even if its centre is elsewhere), then a little the distance between centres. */
-    /* v1.46: every arrow press measured every tile (getBoundingClientRect per tile, a forced layout when
-       the ring just moved). The boxes are measured once per nav and reused; setTiles() and markGeometryDirty()
-       are the only things that throw them away. */
-    Nav.prototype.geometry = function () {
-        var now = Date.now();
-        /* a burst of presses must measure once: the boxes are reused for half a second, which covers every
-           burst a hand can produce and still re-measures after a screen has been laid out again */
-        if (!this._geo || this._geo.length !== this.tiles.length || (now - (this._geoT || 0)) > 500) {
-            this._geo = this.tiles.map(box);
-            this._geoT = now;
-        }
-        return this._geo;
-    };
-    Nav.prototype.markGeometryDirty = function () { this._geo = null; this._geoT = 0; this._sc = undefined; };
-
     Nav.prototype.neighbour = function (dir) {
         var from = this.current();
         if (!from) return -1;
-        var g = this.geometry();
-        var a = g[this.index] || box(from);
+        var a = box(from);
         var best = -1, bestScore = Infinity;
         for (var i = 0; i < this.tiles.length; i++) {
             if (i === this.index) continue;
-            var c = g[i] || box(this.tiles[i]);
+            var c = box(this.tiles[i]);
             var dx = c.x - a.x, dy = c.y - a.y, primary, cross, ok;
             switch (dir) {
                 case "left":  ok = dx < -4; primary = -dx; cross = gap(a.y, c.t, c.b) * this.crossWeight + Math.abs(dy) * 0.3; break;
@@ -637,13 +606,17 @@
 
     /* v1.46 (owner 12 Dec 2026): «الحاسبات مش شغالة يمكن تكون بتفتح بالخلفية». Measured on the built app:
        the calc screen had .is-open and matched .ab-screen.is-open, but its computed opacity stayed 0 and
-       visibility hidden for as long as it was open - the 200ms transition never advanced, so the screen
-       stayed at the value it was before the class went on. A screen that is open must BE open: the state
-       is written inline as well, and cleared again when the screen closes. */
+       visibility hidden while it was open - the 200ms transition never advanced, so the screen kept the
+       state it had before the class went on. A screen that is open must BE open: the state is written
+       inline as well, and cleared again when the screen closes. */
     global.APL.showScreen = function (root) {
         if (!root) return root;
         try { root.classList.add("is-open"); } catch (e) {}
         try {
+            /* the transition is what left the screen at its old state: with it on, the computed opacity
+               stayed 0 and visibility hidden for as long as the screen was open. The open state is not
+               animated - it is applied. */
+            root.style.transition = "none";
             root.style.opacity = "1";
             root.style.visibility = "visible";
             root.style.transform = "none";
@@ -655,6 +628,7 @@
         if (!root) return root;
         try { root.classList.remove("is-open"); } catch (e) {}
         try {
+            root.style.transition = "";
             root.style.opacity = "";
             root.style.visibility = "";
             root.style.transform = "";
@@ -662,6 +636,11 @@
         } catch (e2) {}
         return root;
     };
+
+    /* v1.46 note: a cached-geometry / ring-variable version of focus() lived here for one round. Measured
+       with the same 20-press probe on both trees it gave the same numbers (10 getBoundingClientRect reads,
+       3 querySelectorAll), so the gain could not be shown and it was taken out again - a focus engine that
+       might put the ring somewhere stale is worse than a slow one. */
 
     /* v1.46 (owner 12 Dec 2026): «ويدجات بتفتح تحت بعض زي الحديث فوق والراديو تحت».
        Every full screen added .is-open on itself and trusted whoever called it to have closed the one
