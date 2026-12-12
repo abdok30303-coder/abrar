@@ -485,14 +485,25 @@
                 hideMean(); return;
             }
             /* a long hadith is read by scrolling first: down at the end, or up at the top, moves to the next hadith */
-            if (c === K.RIGHT) { st.hi = st.hi >= last ? 0 : st.hi + 1; paintRead(); }
+            if (c === K.RIGHT) {
+                /* 13 Dec 2026 (owner's decision, the same as the tasbih): the short meaning moved off OK to a
+                   held RIGHT, because OK's action was recorded on keyup - and his remote never sends keyup,
+                   so a tap never moved on. A repeat of RIGHT opens the meaning; a single press is the next
+                   hadith, exactly as before. */
+                if (e.repeat) { showMean(); return; }
+                st.hi = st.hi >= last ? 0 : st.hi + 1; paintRead();
+            }
             else if (c === K.LEFT) { st.hi = st.hi <= 0 ? last : st.hi - 1; paintRead(); }
             else if (c === K.ENTER || c === 34) {
-                /* v8.9.119: a tap moves on (or scrolls) on keyup; a hold of 650 ms opens the short meaning instead */
+                /* 13 Dec 2026: the tap acts on the PRESS now (keyup never arrives on his set). A press less
+                   than 100 ms after the one before it is the remote's autorepeat and is dropped. */
                 if (st.mean) { hideMean(); return; }
                 if (e.repeat) return;
-                st._enterPending = true; st._held = false;
-                st._hold = setTimeout(function () { if (!st) return; st._hold = null; st._held = true; showMean(); }, 650);
+                if (st._lastTapAt && now - st._lastTapAt < 100) return;
+                st._lastTapAt = now;
+                if (scrollText(1)) return;
+                st.hi = st.hi >= last ? 0 : st.hi + 1;
+                paintRead();
                 return;
             }
             else if (c === K.DOWN) {
@@ -512,13 +523,10 @@
         var K = APL.KEY;
         if (e.keyCode !== K.ENTER && e.keyCode !== 34) return;
         if (st._hold) { clearTimeout(st._hold); st._hold = null; }
-        if (!st._enterPending) return;
+        /* 13 Dec 2026: the tap is handled on the press now - nothing is left to do on release except drop
+           the old flags a remote that does send keyup might still set. */
         st._enterPending = false;
-        if (st._held) { st._held = false; return; }   /* the hold already opened the meaning */
-        if (st.view !== "read") { if (st.focusEls && st.focusEls.length) { st.hi = st.fi; paintRead(); } return; }
-        if (scrollText(1)) return;
-        st.hi = st.hi >= st.items.length - 1 ? 0 : st.hi + 1;
-        paintRead();
+        st._held = false;
     }
 
     function openDoor(di, startHi) {
