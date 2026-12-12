@@ -38615,13 +38615,22 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var catAll = catItems(), letters = lettersFor(catAll);
         var strip = el("div", "ard__letters");
         var allChip = el("span", "ard__lt ard__lt--all" + (letter === "" ? " is-on" : ""), L("الجميع", "All"));
-        var allRun = function () { if (letter !== "") { letter = ""; render(0); } };
+        /* 12 Dec 2026 (owner): OK on a letter that is already filtering must NOT clear the filter - it drops
+           into the list under it. Clearing is «الجميع» or Back, never a second OK on the same letter. */
+        var allRun = function () {
+            if (letter !== "") { letter = ""; render(0); return; }
+            if (nav && listRowStart >= 0 && tiles[listRowStart]) nav.focus(listRowStart);
+        };
         allChip.addEventListener("click", allRun);
         reg(allChip, allRun, { chip: true, letter: "" });
         strip.appendChild(allChip);
         letters.forEach(function (ch) {
             var chip = el("span", "ard__lt" + (letter === ch ? " is-on" : ""), ch);
-            var run = function () { letter = (letter === ch ? "" : ch); render(0); };
+            var run = function () {
+                if (letter !== ch) { letter = ch; render(0); return; }
+                /* the same letter again: keep the filter and move the cursor to its first station */
+                if (nav && listRowStart >= 0 && tiles[listRowStart]) nav.focus(listRowStart);
+            };
             chip.addEventListener("click", run);
             reg(chip, run, { chip: true, letter: ch });
             strip.appendChild(chip);
