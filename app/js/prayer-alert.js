@@ -111,6 +111,13 @@
             alarmLaunchKey = "";
             try { if (APL.adhanScreen && APL.adhanScreen.done) APL.adhanScreen.done("audio-end"); } catch (e5) {}
         }
+        /* the alert that was due while this one had the speaker: it plays now, a moment after the silence,
+           so the two sounds are never one on top of the other */
+        if (heldAlert) {
+            var h = heldAlert;
+            heldAlert = null;
+            setTimeout(function () { try { play(h.key); } catch (e6) {} }, 700);
+        }
     }
     function pauseAudioPack() {
         var pPack = (!APL.audioPack || !APL.audioPack.isPlaying || !APL.audioPack.isPlaying())
@@ -232,9 +239,31 @@
         return Promise.resolve(APL.bgAudio.install()).then(function () { return APL.bgAudio.available(); }, function () { return false; });
     }
 
+    /* 12 Dec 2026 (owner, from his phone): at the prayer minute the TV played the task chime and then the
+       adhan. The prayer alert owns the speaker: it takes it at once, and an alert that is due in the same
+       moment is HELD in one slot and played when the prayer alert ends. Held, never dropped - his words:
+       «أي تنبيه تاني مستحق في نفس اللحظة يتأجّل لحد ما تنبيه الصلاة يخلص - ميتلغيش». */
+    var heldAlert = null;
+    function prayerPriority(key) { return isPrayerAlert(key) || key === "cannon"; }
+    function stopPlaying() {
+        try { if (el) { el.pause(); try { el.currentTime = 0; } catch (e0) {} } } catch (e1) {}
+        clearTimeout(resumeTimer);
+        resumeTimer = null;
+        playingKey = "";
+    }
+
     function play(key) {
         var rawKey = key;
         var validKey = (rawKey === "maghrib_ramadan") ? "maghrib_ramadan" : (FILES[key] ? key : "isha");
+        /* priority, before anything is paused or started */
+        if (prayerPriority(validKey)) {
+            if (playingKey && !prayerPriority(playingKey)) heldAlert = { key: playingKey, at: Date.now() };
+            stopPlaying();
+        } else if (playingKey && prayerPriority(playingKey)) {
+            heldAlert = { key: validKey, at: Date.now() };
+            diag({ heldAlert: heldAlert });
+            return;
+        }
         wasPlaying = sourcesPlaying();   /* v8.9.136: recorded before anything is paused, for the diagnostic line */
         var pauseRad = sys.pref("radioDuringAlert") !== false;
         var isMagRam = (validKey === "maghrib_ramadan");
@@ -636,6 +665,9 @@
             return APL.bgAudio.playAlertIn(k, seconds || 8, volume(), sys.pref("radioDuringAlert") !== false);
         },
         isPlaying: function () { return !!playingKey; },
+        /* for the measurement only: which alert has the speaker, and which one is being held for it */
+        _state: function () { return { playing: playingKey, held: heldAlert && heldAlert.key }; },
+        _finish: finish,
         _isPrayerAlert: isPrayerAlert,     /* v8.9.136: tested on its own: a prayer alert resumes nothing */
         _sourcesPlaying: sourcesPlaying,
         alarmSync: alarmSync, clearAlarms: clearAlarms, alarmPlay: alarmPlay, alertFromLaunch: alertFromLaunch,
