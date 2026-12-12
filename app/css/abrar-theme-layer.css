@@ -427,8 +427,6 @@ body.has-abrar-home .tile { display: none !important; }
    fourth row sits whole below it (the grid's own fade says "more"), so no tile is ever cut in half. */
 .adhh-grid--hk { grid-auto-rows: 163px !important; }
 .adhh-grid--hk .adhh-tile { padding: 6px 6px 8px !important; }
-.adhh-grid--hk .adhh-ico { height: 34px !important; margin-bottom: 2px !important; }
-.adhh-grid--hk .adhh-ico svg { width: 34px !important; height: 34px !important; }
 /* the type is already 28px from the identity block above (the 28px floor); only the line box tightens */
 .adhh-grid--hk .adhh-name { line-height: 1.25 !important; }
 .adhh-grid--hk .adhh-n { margin-top: 2px !important; }
