@@ -18349,6 +18349,8 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var prev = this.current();
         if (prev) prev.classList.remove("is-focused");
         this.tiles = tiles;
+        this.invalidateGeometry();
+        clearRings();
         /* v8.9.108 (Voice Guide): a screen reader sees roles and names, not a CSS class. A tile with no role is a button; an icon-only tile
            takes its name from title / data-title. Nothing here changes how the arrows or OK behave. */
         for (var k = 0; k < tiles.length; k++) {
@@ -18371,18 +18373,28 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        shelf, the radio tiles) and a page opens its own on top of them, so "remove the previous tile" left
        two or three rings in the DOM at once - one of them on a tile nobody can see. The cursor is the only
        thing telling a viewer where OK goes, so a second ring is a lie about where the press lands. */
+    /* v1.46 (owner 12 Dec 2026): the ring was swept off the whole document on every press -
+       querySelectorAll(".is-focused") over the page, per key. One variable holds the element that carries
+       the ring, so a press removes it from that element and nothing else. The old sweep is still there for
+       the moments a screen opens or closes (clearRings), where a stray ring from another screen must go. */
+    var ringEl = null;
     function setFocus(el) {
         if (!el) return;
-        /* the sweep is best-effort: the unit tests drive this file with a stub document that has no
-           querySelectorAll, and a screen with one ring is still correct there */
-        try {
-            if (document.querySelectorAll) {
-                var all = document.querySelectorAll(".is-focused");
-                for (var i = 0; i < all.length; i++) if (all[i] !== el) all[i].classList.remove("is-focused");
-            }
-        } catch (e) {}
+        if (!ringEl || ringEl === el) {
+            /* first ring of this screen, or the same element again: one sweep, not one per press */
+            try {
+                if (document.querySelectorAll) {
+                    var all = document.querySelectorAll(".is-focused");
+                    for (var i = 0; i < all.length; i++) if (all[i] !== el) all[i].classList.remove("is-focused");
+                }
+            } catch (e) {}
+        } else {
+            try { ringEl.classList.remove("is-focused"); } catch (e2) {}
+        }
         el.classList.add("is-focused");
+        ringEl = el;
     }
+    function clearRings() { ringEl = null; }
     /* design row 10 (Muse): a page that arrives slides in from the right (the lists inside it already do,
        +26 px at 220 ms), and a page that leaves on Back slides out to the left. Nothing here decides when a
        screen closes - the Back key marks the next 300 ms so the page on its way out animates the other way,
@@ -18463,17 +18475,9 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         } catch (eF) {}
         try {
             if (!el.closest || !el.closest(".settings__list, .settings__listwrap")) {
-                var p = el.parentElement;
-                var scroller = null;
-                while (p && p !== document.body && p !== document.documentElement) {
-                    var o = window.getComputedStyle(p).overflowY;
-                    if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight + 10) {
-                        scroller = p;
-                        break;
-                    }
-                    p = p.parentElement;
-                }
+                var scroller = this.scroller();
                 if (scroller) {
+                    var scrollWas = scroller.scrollTop;
                     var er = el.getBoundingClientRect();
                     var sr = scroller.getBoundingClientRect();
                     var pad = parseInt(scroller.getAttribute("data-scrollpad"), 10) || 50;   // v8.7.67: a list whose tiles have a caption below can ask for more margin
@@ -18482,6 +18486,8 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                     } else if (er.bottom > sr.bottom - pad) {
                         scroller.scrollTop += (er.bottom - (sr.bottom - pad));
                     }
+                    /* the list moved under the ring: every cached box is stale from here */
+                    if (scroller.scrollTop !== scrollWas) this.invalidateGeometry();
                 } else if (typeof el.scrollIntoViewIfNeeded === "function") {
                     el.scrollIntoViewIfNeeded(false);
                 } else if (typeof el.scrollIntoView === "function") {
@@ -18490,6 +18496,29 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             }
         } catch (e) {}
         this.onFocus(i, el);
+    };
+
+    /* v1.46 (owner 12 Dec 2026): neighbour() measured every tile on every press - one
+       getBoundingClientRect per tile, a forced layout each time (measured: 10 reads per press on the Home
+       Screen, 10 tiles). The boxes are measured once per nav and reused. They are thrown away when the
+       tiles are replaced, when a screen opens or closes, when the window is resized, and when the list
+       under the ring actually scrolled - a stale box would put the ring in the wrong place, so every one
+       of those cases invalidates instead of guessing. */
+    Nav.prototype.geometry = function () {
+        if (!this._geo || this._geo.length !== this.tiles.length) this._geo = this.tiles.map(box);
+        return this._geo;
+    };
+    Nav.prototype.invalidateGeometry = function () { this._geo = null; this._sc = undefined; };
+    Nav.prototype.scroller = function () {
+        if (this._sc !== undefined) return this._sc;
+        var p = this.tiles[0] && this.tiles[0].parentElement, found = null, guard = 0;
+        while (p && p !== document.body && p !== document.documentElement && guard++ < 12) {
+            var o = window.getComputedStyle(p).overflowY;
+            if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight + 10) { found = p; break; }
+            p = p.parentElement;
+        }
+        this._sc = found;
+        return found;
     };
 
     function box(el) {
@@ -18506,11 +18535,12 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     Nav.prototype.neighbour = function (dir) {
         var from = this.current();
         if (!from) return -1;
-        var a = box(from);
+        var g = this.geometry();
+        var a = g[this.index] || box(from);
         var best = -1, bestScore = Infinity;
         for (var i = 0; i < this.tiles.length; i++) {
             if (i === this.index) continue;
-            var c = box(this.tiles[i]);
+            var c = g[i] || box(this.tiles[i]);
             var dx = c.x - a.x, dy = c.y - a.y, primary, cross, ok;
             switch (dir) {
                 case "left":  ok = dx < -4; primary = -dx; cross = gap(a.y, c.t, c.b) * this.crossWeight + Math.abs(dy) * 0.3; break;
@@ -18803,8 +18833,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        visibility hidden while it was open - the 200ms transition never advanced, so the screen kept the
        state it had before the class went on. A screen that is open must BE open: the state is written
        inline as well, and cleared again when the screen closes. */
+    global.APL.invalidateNavGeometry = function () {
+        try { for (var i = 0; i < stack.length; i++) if (stack[i].invalidateGeometry) stack[i].invalidateGeometry(); } catch (e) {}
+        clearRings();
+    };
+    try { global.addEventListener("resize", function () { global.APL.invalidateNavGeometry(); }); } catch (eR) {}
     global.APL.showScreen = function (root) {
         if (!root) return root;
+        global.APL.invalidateNavGeometry();
         try { root.classList.add("is-open"); } catch (e) {}
         try {
             /* the transition is what left the screen at its old state: with it on, the computed opacity
@@ -18820,6 +18856,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     };
     global.APL.hideScreen = function (root) {
         if (!root) return root;
+        global.APL.invalidateNavGeometry();
         try { root.classList.remove("is-open"); } catch (e) {}
         try {
             root.style.transition = "";
@@ -38288,6 +38325,30 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (p) out.push(["Tizen", (p.getVersion ? p.getVersion() : "?") + "  " + (p.getRealModel ? p.getRealModel() : p.getModel()), false]);
         } catch (e) {}
         out.push(["build", (global.APL_BUILD && global.APL_BUILD.version) || "?", false]);
+
+        /* v1.46 (AI panel, 12 Dec 2026): the panel counted 166 flex-gap rules, 3 aspect-ratio and 10
+           inset-inline - all newer than the oldest engine this app may meet. If the screen's engine is
+           older, every one of those gaps is zero and the layout is not the layout we look at. So the screen
+           measures it instead of assuming: a real two-span flex row with gap:20px, and CSS.supports for the
+           two properties. Big type, because this is read from three metres. */
+        try {
+            var box = d.createElement("div");
+            /* direction:ltr on purpose - the page is RTL, and in RTL the second flex item sits to the LEFT
+               of the first, which would read as a negative gap. */
+            box.style.cssText = "position:absolute;left:-9999px;top:0;display:flex;gap:20px;visibility:hidden;direction:ltr";
+            var s1 = d.createElement("div"), s2 = d.createElement("div");
+            s1.style.cssText = "width:20px;height:20px;flex:none"; s2.style.cssText = "width:20px;height:20px;flex:none";
+            box.appendChild(s1); box.appendChild(s2); d.body.appendChild(box);
+            var gap = Math.round(s2.getBoundingClientRect().left - s1.getBoundingClientRect().right);
+            d.body.removeChild(box);
+            out.push(["flex gap (20 asked)", "gap=" + gap + (gap === 20 ? "  OK" : "  BROKEN - every gap on this screen is 0"), true]);
+        } catch (eGap) { out.push(["flex gap", "could not measure", true]); }
+        try {
+            var sup = global.CSS && global.CSS.supports;
+            out.push(["CSS.supports aspect-ratio", sup ? String(sup("aspect-ratio", "1")) : "(no CSS.supports)", true]);
+            out.push(["CSS.supports inset-inline", sup ? String(sup("inset-inline", "0")) : "(no CSS.supports)", true]);
+        } catch (eSup) {}
+        out.push(["userAgent", String((global.navigator && global.navigator.userAgent) || "?"), false]);
 
         /* The verdict line. One scale means the canvas measures exactly the viewport:
            either the browser scaled it (meta honoured, --ab-s = 1) or the transform did

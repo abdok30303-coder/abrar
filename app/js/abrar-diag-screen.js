@@ -83,6 +83,30 @@
         } catch (e) {}
         out.push(["build", (global.APL_BUILD && global.APL_BUILD.version) || "?", false]);
 
+        /* v1.46 (AI panel, 12 Dec 2026): the panel counted 166 flex-gap rules, 3 aspect-ratio and 10
+           inset-inline - all newer than the oldest engine this app may meet. If the screen's engine is
+           older, every one of those gaps is zero and the layout is not the layout we look at. So the screen
+           measures it instead of assuming: a real two-span flex row with gap:20px, and CSS.supports for the
+           two properties. Big type, because this is read from three metres. */
+        try {
+            var box = d.createElement("div");
+            /* direction:ltr on purpose - the page is RTL, and in RTL the second flex item sits to the LEFT
+               of the first, which would read as a negative gap. */
+            box.style.cssText = "position:absolute;left:-9999px;top:0;display:flex;gap:20px;visibility:hidden;direction:ltr";
+            var s1 = d.createElement("div"), s2 = d.createElement("div");
+            s1.style.cssText = "width:20px;height:20px;flex:none"; s2.style.cssText = "width:20px;height:20px;flex:none";
+            box.appendChild(s1); box.appendChild(s2); d.body.appendChild(box);
+            var gap = Math.round(s2.getBoundingClientRect().left - s1.getBoundingClientRect().right);
+            d.body.removeChild(box);
+            out.push(["flex gap (20 asked)", "gap=" + gap + (gap === 20 ? "  OK" : "  BROKEN - every gap on this screen is 0"), true]);
+        } catch (eGap) { out.push(["flex gap", "could not measure", true]); }
+        try {
+            var sup = global.CSS && global.CSS.supports;
+            out.push(["CSS.supports aspect-ratio", sup ? String(sup("aspect-ratio", "1")) : "(no CSS.supports)", true]);
+            out.push(["CSS.supports inset-inline", sup ? String(sup("inset-inline", "0")) : "(no CSS.supports)", true]);
+        } catch (eSup) {}
+        out.push(["userAgent", String((global.navigator && global.navigator.userAgent) || "?"), false]);
+
         /* The verdict line. One scale means the canvas measures exactly the viewport:
            either the browser scaled it (meta honoured, --ab-s = 1) or the transform did
            (meta ignored, --ab-s < 1). Two scales would show a canvas smaller than the
