@@ -30774,6 +30774,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { p = JSON.parse(global.localStorage.getItem(STORE) || "{}"); } catch (e) {}
         if (!p || typeof p !== "object") p = {};
         if (SIZES.indexOf(p.font) < 0) p.font = 42;
+        /* 12 Dec 2026: the four spacing steps changed from [2.55,2.7,2.9,3.2] to the launcher's
+           [2.0,2.2,2.5,2.8]. A saved index is migrated once to the nearest new step, so nobody's page
+           silently jumps two steps: 2.55->2.5 (2), 2.7->2.8 (3), 2.9->2.8 (3), 3.2->2.8 (3). */
+        if (p.lhV !== 2) {
+            if (typeof p.lh === "number" && p.lh >= 0 && p.lh < 4) p.lh = [2, 3, 3, 3][p.lh];
+            p.lhV = 2;
+        }
         if (typeof p.lh !== "number" || p.lh < 0 || p.lh >= LH.length) p.lh = 0;
         p.fit = p.fit !== false;      /* v7.2.0: the whole page fits the screen (auto font size) unless the size was set by hand */
         /* v8.7.66: five looks. The paper page is the default; the green one stays as an option. Someone who had chosen the
