@@ -166,7 +166,7 @@ body::after {
     /* 12 Dec 2026 (owner): a box-shadow ring follows border-radius on Chromium 85 (Tizen 6.5); an outline
        is painted as a hard rectangle there. 3px gold + a 28px halo. */
     outline: none !important;
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px #F5C842, 0 0 28px rgba(245,200,66,.35) !important;
+    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
     outline-offset: 0 !important;
     /* v0.2.1 (design round 6, Muse): the dark belt. The ring lands on white cards, on the paper theme
        and on bright wallpapers, where a gold line on its own has nothing to separate it from the

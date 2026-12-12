@@ -70,8 +70,8 @@ html[dir="rtl"] .abk__inner { direction: rtl; }
     border: 1.5px solid rgba(255, 255, 255, .16);   /* v1.28: the secondary button is a grey edge, never gold */
 }
 .abk__btn1.is-focused, .abk__btn2.is-focused, .abk__btn1:focus, .abk__btn2:focus {
-    outline: none; box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px #F5C842, 0 0 28px rgba(245,200,66,.35); transition: box-shadow 140ms ease;
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px #F5C842, 0 0 28px rgba(245,200,66,.35);
+    outline: none; box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus); transition: none;
+    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus);
 }
 .abset__nav { top: 924px; }
 

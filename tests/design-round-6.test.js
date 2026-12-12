@@ -62,13 +62,13 @@ var ring = block(css, ":focus, .focused, [data-focused=\"true\"] {", "}");
 /* 12 Dec 2026 (owner, «التحديد بيبان بشكل مربع ذهبي ودا مش مدرن»): the ring is a box-shadow, not an outline -
    Chromium 85 (Tizen 6.5) paints an outline as a hard rectangle that ignores border-radius. The width is still
    3px gold, and no outline may be drawn on top of it. */
-/* 12 Dec 2026 (owner, second review): one recipe for every ring - a 2px dark belt under a 5px gold ring
-   and a 28px halo. The belt is what makes gold readable on the cream paper (1.26:1 against it, 12.06:1
-   against the belt). No scale, and the transition is on the shadow only. */
+/* 12 Dec 2026 (owner, final recipe): 2px dark belt + 5px gold ring, from the token, nothing else -
+   no halo (it repainted and got clipped), no scale, no transition. Any rule that paints after this one
+   and replaces the shadow fails here. */
+assert.ok(/0 0 0 2px #0A0F1A/.test(ring), "the dark belt under the ring is missing");
 assert.ok(/0 0 0 5px (#F5C842|var\(--ab-focus\))/.test(ring), "the gold ring width changed");
 assert.ok(/outline: none/.test(ring), "the outline is still drawn beside the ring");
-assert.ok(/0 0 28px rgba\(245,\s*200,\s*66,\s*\.35\)/.test(ring), "the halo is missing from the ring");
-assert.ok(/0 0 0 2px #0A0F1A/.test(ring), "the dark belt under the ring is missing");
+assert.ok(!/0 0 28px/.test(ring), "the halo is back on the ring");
 assert.ok(!/scale\(/.test(ring), "a focused element is scaled");
 
 console.log("design-round-6: ok");

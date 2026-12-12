@@ -47,8 +47,8 @@
     /* 12 Dec 2026 (owner): a box-shadow ring, not an outline - Chromium 85 (Tizen 6.5) draws an outline as a
        hard rectangle that ignores border-radius. Cards and rows take the ring and the halo, never a scale. */
     outline: none;
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px #F5C842, 0 0 28px rgba(245,200,66,.35);
-    transition: box-shadow 140ms ease;
+    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus);
+    transition: none;
 }
 /* small controls may grow; big cards and rows never do */
 /* 12 Dec 2026 (owner): no scale on a focused element - the ring and the halo are the mark. */
@@ -175,7 +175,7 @@
 .adhh-tile.is-focused {
     background: rgba(255, 255, 255, .10) !important;
     border-color: rgba(255, 255, 255, .16) !important;
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px #F5C842, 0 0 28px rgba(245,200,66,.35) !important;
+    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
 }
 /* the week strip: the current day is a raised surface, not a gold one */
 .adhh-day.on { border-color: rgba(255, 255, 255, .30) !important; background: rgba(255, 255, 255, .10) !important; }
@@ -307,7 +307,7 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
     /* 12 Dec 2026 (owner): the paper carries the same ring as every other target. This rule used to paint
        `box-shadow: none` to kill a lime inset line from custom.css - it now paints the ring instead, so the
        focused paper is marked like everything else. */
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px #F5C842, 0 0 28px rgba(245,200,66,.35) !important;
+    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
     border-color: rgba(255, 255, 255, .16) !important;
 }
 
