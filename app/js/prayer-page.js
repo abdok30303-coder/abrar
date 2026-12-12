@@ -1749,6 +1749,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         hintEl.textContent = "◀ ▶ " + APL.t("change by one minute") + " (" + APL.t("Iqama: 0 = off") + ")" + " · OK " + APL.t("Reset") + " · " + APL.t("Back to return");
     }
 
+    function nightBlock() {
+        var n = null;
+        try { n = p().night ? p().night() : null; } catch (e) { n = null; }
+        if (!n) return null;
+        var box = el("div", "pp2-note pp2-note--box" + (n.inLastThird ? " is-on" : ""));
+        box.appendChild(el("div", "pp2-note__t", L("الثلث الأخير من الليل", "Last third of the night")));
+        var v = n.inLastThird
+            ? L("الآن — حتى الفجر ", "Now - until Fajr ") + p().hhmm(n.fajrHM)
+            : L("يبدأ ", "Starts ") + p().hhmm(n.lastThirdHM) + L(" · منتصف الليل ", " · midnight ") + p().hhmm(n.midnightHM);
+        box.appendChild(el("div", "pp2-note__v", v));
+        return box;
+    }
+
     function nightText() {
         var n = null;
         try { n = p().night ? p().night() : null; } catch (e) { n = null; }
@@ -2102,8 +2115,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }));
         btns.appendChild(pp2Btn(L("تنبيه الإقامة", "Iqama alert") + " \u00b7 " + (pp2IqamaSet() ? L("\u2713 \u0645\u0636\u0628\u0648\u0637", "\u2713 set") : L("\u0645\u0642\u0641\u0648\u0644", "Off")), false, function () { mainReturn = focusIndex; openAdjust(); }));
         right.appendChild(btns);
-        var nl = nightText();
-        if (nl) right.appendChild(el("div", "pp2-note" + (nl.on ? " is-on" : ""), nl.text));
+        /* panel 11 (12 Dec 2026): the night line was loose text stuck between the rows, with no title and
+           no container, so it read as a stray sentence. It is a small card now: a title, then the time. */
+        var nb = nightBlock();
+        if (nb) right.appendChild(nb);
         var links = el("div", "pp2__links");
         /* v1.44 (D40): the «go deeper» chevron points along the reading direction, so English and French
            take U+203A and only Arabic keeps U+2039. */

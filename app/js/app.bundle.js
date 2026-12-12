@@ -20677,6 +20677,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         hintEl.textContent = "◀ ▶ " + APL.t("change by one minute") + " (" + APL.t("Iqama: 0 = off") + ")" + " · OK " + APL.t("Reset") + " · " + APL.t("Back to return");
     }
 
+    function nightBlock() {
+        var n = null;
+        try { n = p().night ? p().night() : null; } catch (e) { n = null; }
+        if (!n) return null;
+        var box = el("div", "pp2-note pp2-note--box" + (n.inLastThird ? " is-on" : ""));
+        box.appendChild(el("div", "pp2-note__t", L("الثلث الأخير من الليل", "Last third of the night")));
+        var v = n.inLastThird
+            ? L("الآن — حتى الفجر ", "Now - until Fajr ") + p().hhmm(n.fajrHM)
+            : L("يبدأ ", "Starts ") + p().hhmm(n.lastThirdHM) + L(" · منتصف الليل ", " · midnight ") + p().hhmm(n.midnightHM);
+        box.appendChild(el("div", "pp2-note__v", v));
+        return box;
+    }
+
     function nightText() {
         var n = null;
         try { n = p().night ? p().night() : null; } catch (e) { n = null; }
@@ -21030,8 +21043,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }));
         btns.appendChild(pp2Btn(L("تنبيه الإقامة", "Iqama alert") + " \u00b7 " + (pp2IqamaSet() ? L("\u2713 \u0645\u0636\u0628\u0648\u0637", "\u2713 set") : L("\u0645\u0642\u0641\u0648\u0644", "Off")), false, function () { mainReturn = focusIndex; openAdjust(); }));
         right.appendChild(btns);
-        var nl = nightText();
-        if (nl) right.appendChild(el("div", "pp2-note" + (nl.on ? " is-on" : ""), nl.text));
+        /* panel 11 (12 Dec 2026): the night line was loose text stuck between the rows, with no title and
+           no container, so it read as a stray sentence. It is a small card now: a title, then the time. */
+        var nb = nightBlock();
+        if (nb) right.appendChild(nb);
         var links = el("div", "pp2__links");
         /* v1.44 (D40): the «go deeper» chevron points along the reading direction, so English and French
            take U+203A and only Arabic keeps U+2039. */
@@ -36227,9 +36242,42 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* «مضى 75% من الوقت» / «Elapsed 75% of the time» / «75 % du temps écoulé»: French puts the share first
        and needs the thin space before the sign, so the line is built per language instead of glued from two
        fragments. */
-    function elapsedLine(pct) {
-        if (APL.lang === "fr") return pct + " " + L("من الوقت", "du temps écoulé");
-        return L("مضى ", "Elapsed ") + pct + L(" من الوقت", " of the time");
+    /* owner, 12 Dec 10:59: «كلمة مضي ٧٨٪ من الوقت المفروض يظهر الوقت الي مضى بدلها». The share said how
+       far along the window was; it never said how long the user had been in it. The line carries the
+       elapsed time now - «مضى ساعتان و٣٤ دقيقة» - with Arabic's own forms for one, two and 3..10
+       (ساعتان has no numeral), and Latin digits left to the digit helper. */
+    function elapsedLine(ms) {
+        var total = Math.max(0, Math.round((Number(ms) || 0) / 60000)), h = Math.floor(total / 60), mi = total % 60;
+        var dg = APL.digits ? function (n) { return APL.digits(String(n)); } : function (n) { return String(n); };
+        if (APL.lang === "fr") {
+            if (!total) return "Écoulé : moins d'une minute";
+            return "Écoulé : " + (h ? h + " h " : "") + (mi ? mi + " min" : "").trim();
+        }
+        if (APL.lang === "en") {
+            if (!total) return "Elapsed: less than a minute";
+            return "Elapsed: " + (h ? h + "h " : "") + (mi ? mi + "m" : "").trim();
+        }
+        if (!total) return "مضى أقل من دقيقة";
+        var pl = (APL.cityClock && APL.cityClock.plural) ? APL.cityClock.plural : null;
+        function noun(n, one, two, few, many) {
+            if (n === 1) return one;
+            if (n === 2) return two;
+            return dg(n) + " " + (pl ? pl(n, one, two, few, many) : many);
+        }
+        var out = [];
+        if (h) out.push(noun(h, "ساعة واحدة", "ساعتان", "ساعات", "ساعة"));
+        if (mi) out.push(noun(mi, "دقيقة واحدة", "دقيقتان", "دقائق", "دقيقة"));
+        return "مضى " + out.join(" و");
+    }
+    /* the window the hero counts down: prayer-state already knows where it started */
+    function elapsedMs(m) {
+        try {
+            /* the window the counter runs in: span is the whole prayer window, left is what is left of it,
+               so what has passed is the difference. Both numbers come from prayer-state, the same source as
+               the strip's fill and the countdown, so the three can never disagree. */
+            if (m && m.st && m.st.span > 0 && typeof m.st.left === "number") return Math.max(0, m.st.span - m.st.left);
+        } catch (e) {}
+        return 0;
     }
     function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
 
@@ -36358,7 +36406,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         refs.heroFill.style.width = Math.round(m.pct) + "%";
         track.appendChild(refs.heroFill);
         side.appendChild(track);
-        refs.heroPct = el("div", "ah-hero__pct", elapsedLine(pctText(m.pct)));
+        refs.heroPct = el("div", "ah-hero__pct", elapsedLine(elapsedMs(m)));
         side.appendChild(refs.heroPct);
 
         card.appendChild(main);
@@ -36596,7 +36644,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         if (refs.hijri) refs.hijri.textContent = hijriText();
         if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
-        if (refs.heroPct && model) refs.heroPct.textContent = elapsedLine(pctText(model.pct));
+        if (refs.heroPct && model) refs.heroPct.textContent = elapsedLine(elapsedMs(model));
         if (refs.count && model && model.next) {
             var left = model.next.at - new global.Date().getTime();
             if (refs.count._set) refs.count._set(left > 0 ? left : 0);
