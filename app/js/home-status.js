@@ -429,6 +429,10 @@
                    Home (0 x 0), and a tile nobody can see is a cursor that lands on nothing - measured
                    before this guard: the ring sat on an invisible row at the end of the list. */
                 var b = n.getBoundingClientRect();
+                /* 12 Dec 2026 (design agent): the row kept tabindex="0" while the box was hidden, so every
+                   screen carried two zero-area rows in the browser's focus order - the invisible stops the
+                   owner could feel. A row that is not on screen is out of that order. */
+                n.setAttribute("tabindex", (!b.width || !b.height) ? "-1" : "0");
                 if (!b.width || !b.height) return;
                 var id = n.getAttribute("data-hsrow");
                 list.push({ el: n, key: "hs-" + id, run: function () { if (n._hsRun) n._hsRun(); } });
