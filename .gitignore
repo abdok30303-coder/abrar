@@ -4,5 +4,5 @@ __pycache__/
 releases/*-legacy.wgt
 .preview/
 releases/*.part*
-releases/abrar-v0.2.44.wgt
-releases/abrar-v0.2.44.wgt.sha256
+releases/*.wgt
+releases/*.wgt.sha256
