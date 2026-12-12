@@ -28383,19 +28383,34 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             open(APL.screensaver, "isActive") || open(APL.alert, "isOpen") ||
             !!document.querySelector(".mq.is-open"));
     }
+    /* v1.46 (owner 12 Dec 2026): the client saw this panel on every boot. The version was written to
+       localStorage before the panel was shown, so on a screen where that write does not stick - or where
+       the running version differs from the one written - it came back every time. The answer is kept in
+       two places now: localStorage and the app's own preferences (which are mirrored to IndexedDB), and
+       either one matching the running version counts as seen. */
+    function newsSeen(v) {
+        var ls = "";
+        try { ls = global.localStorage.getItem("apl.newsSeen") || ""; } catch (e) {}
+        if (ls === v) return true;
+        try { if (APL.sys && APL.sys.pref && APL.sys.pref("newsSeen") === v) return true; } catch (e2) {}
+        return false;
+    }
+    function newsMark(v) {
+        try { global.localStorage.setItem("apl.newsSeen", v); } catch (e) {}
+        try { if (APL.sys && APL.sys.setPref) APL.sys.setPref("newsSeen", v); } catch (e2) {}
+    }
     function newsOnce() {
-        var v = (global.APL_BUILD && global.APL_BUILD.version) || "", k = "apl.newsSeen", tries = 0;
-        try { if (!v || global.localStorage.getItem(k) === v) return; } catch (e) { return; }
+        var v = (global.APL_BUILD && global.APL_BUILD.version) || "", tries = 0;
+        if (!v) return;
+        if (newsSeen(v)) return;
         function attempt() {
             if (global.APL_SAFE) return;
             if (document.hidden || !homeIsBare()) {
                 if (++tries < 120) global.setTimeout(attempt, 5000);
                 return;
             }
-            try {
-                global.localStorage.setItem(k, v);
-                if (global.localStorage.getItem("apl.newsSeenEver") !== "1") { global.localStorage.setItem("apl.newsSeenEver", "1"); }
-            } catch (e) { return; }
+            newsMark(v);
+            try { if (global.localStorage.getItem("apl.newsSeenEver") !== "1") global.localStorage.setItem("apl.newsSeenEver", "1"); } catch (e) {}
             showNews();
         }
         global.setTimeout(attempt, 8000);
