@@ -298,8 +298,9 @@
     var topFocusIdx = 0; // 0=search (right), 1=reciter (center), 2=surah (left)
     var modalFocusIdx = 0;
     /* v8.9.9: long-press OK on a reciter row toggles its favorite */
-    var lpTimer = null, lpItem = -1, lpFired = false;
+    var lpTimer = null, lpItem = -1, lpFired = false, pickTimer = null;
     function lpCancel() { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
+    function pickCancel() { if (pickTimer) { clearTimeout(pickTimer); pickTimer = null; } }
 
     /* Helpers */
     function pad3(n) {
@@ -2340,14 +2341,28 @@
             return;
         }
 
-        /* v8.9.9 reciter picker: OK activates on key-UP; holding OK 600ms toggles the favorite instead */
+        /* v8.9.9 reciter picker: OK activates on key-UP; holding OK 600ms toggles the favorite instead.
+           The owner's remote sends no keyup, so a press alone never chose a reciter (measured: one OK
+           keydown left the picker open with 43 rows and the current reciter unchanged). The press now
+           chooses on its own after 420ms unless a repeat arrives first, which marks a hold and leaves the
+           600ms favorite timer to do its work. A remote that does send keyup still chooses on the keyup. */
         if (activeModal === "reciter") {
             var lpEnter = (code === 13 || code === 65385 || code === 29443 || code === (K && K.ENTER));
             if (lpEnter) {
-                if (!e.repeat) {
+                if (e.repeat) {
+                    pickCancel();
+                } else {
                     lpCancel();
+                    pickCancel();
                     lpFired = false;
                     lpItem = modalFocusIdx;
+                    pickTimer = setTimeout(function () {
+                        pickTimer = null;
+                        if (lpFired) return;
+                        var rows = modalContent.querySelectorAll(".qa-reciter-item");
+                        if (rows && rows[lpItem]) rows[lpItem].click();
+                        lpItem = -1;
+                    }, 420);
                     lpTimer = setTimeout(function () {
                         lpTimer = null;
                         lpFired = true;
@@ -2432,9 +2447,10 @@
     function onKeyUp(e) {
         if (!isOpen) return;
         var code = e.keyCode;
-        if (activeModal !== "reciter") { lpCancel(); return; }
+        if (activeModal !== "reciter") { lpCancel(); pickCancel(); return; }
         var lpEnter = (code === 13 || code === 65385 || code === 29443 || code === (K && K.ENTER));
         if (!lpEnter) return;
+        pickCancel();
         if (lpTimer) {
             lpCancel();
             if (!lpFired && lpItem >= 0) {
