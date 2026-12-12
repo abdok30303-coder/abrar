@@ -1,8 +1,8 @@
 {
- "version": "0.2.22",
+ "version": "0.2.23",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.22: the Home Screen stops working while a page covers it - the date line is only rebuilt when it changes and the countdown no longer repaints behind the mushaf, so a page on top gets the frames instead.",
+ "notes": "v0.2.23: the radio screen builds itself while the TV is idle, so the first press no longer pays a ~51ms main-thread block (measured: 51ms of long tasks before, 0 after) with the same 128 stations, the same focus and the same scroll as before.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

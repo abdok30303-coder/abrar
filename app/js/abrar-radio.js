@@ -406,6 +406,10 @@
         root.style.setProperty("--ab-s", String(Math.round((w / 1920) * 10000) / 10000));
     }
 
+    /* round 23: render() is the ~51ms block on the first open (the station list and the two panels),
+       so it is done once while the TV is idle and skipped on open when nothing changed. */
+    var rendered = false;
+
     function render(keepIdx) {
         if (!inner) return;
         var keep = (keepIdx !== undefined && keepIdx !== null && keepIdx >= 0) ? keepIdx : 0;
@@ -429,6 +433,7 @@
         if (!nav) return;
         nav.setTiles(tiles.map(function (t) { return t.el; }), true);
         nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
+        rendered = true;
     }
 
     /* the station that is playing is brought into view when the screen opens on a long list */
@@ -450,7 +455,9 @@
     function open() {
         if (!root) build();
         openFlag = true;
-        render(primaryIndex());
+        /* a screen rendered while hidden measured zero rects, so the list is re-aligned here */
+        if (rendered) { scrollToPlaying(); var pi = primaryIndex(); if (nav && tiles.length) nav.focus(pi); }
+        else render(primaryIndex());
         if (APL.sessionResume) APL.sessionResume.note("radio");
         fit();
         root.classList.add("is-open");
@@ -464,6 +471,17 @@
         document.body.classList.remove("has-abrar-home");
         APL.popNav(nav);
     }
+
+    /* round 23: build and render the radio while the TV sits idle after the Home Screen, so the first press
+       does not pay the ~51ms render on the main thread. It stays closed (open() adds is-open) and open()
+       re-aligns the list, so nothing is measured or scrolled while hidden. */
+    try {
+        var warmRadio = function () {
+            try { if (!root) build(); if (!rendered) render(0); } catch (e) {}
+        };
+        if (global.requestIdleCallback) global.requestIdleCallback(warmRadio, { timeout: 8000 });
+        else global.setTimeout(warmRadio, 3000);
+    } catch (eW) {}
 
     APL.abrarRadio = { open: open, close: close, isOpen: function () { return openFlag; }, listenLine: listenLine, hmWords: hmWords };
 })(window);

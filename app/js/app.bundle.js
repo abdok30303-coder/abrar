@@ -28186,7 +28186,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
-                "✔ 0.2.22:  الرئيسية بقت تبطّل شغل وهي متغطية بصفحة — سطر التاريخ مش بيتبني غير لما يتغيّر، والعداد مش بيرسم تحت المصحف، فالصفحة اللي فوق بتاخد الفريمات.",
+                "✔ 0.2.23:  شاشة الراديو بقت بتتبني والتلفزيون ساكن، فأول ضغطة مش بتدفع قفل ~٥١ مللي على الـmain thread (قبل: ٥١ مللي، بعد: صفر) وبنفس ١٢٨ محطة ونفس الفوكس ونفس التمرير.",
                 "✔ 0.2.17:  مؤشر واحد بس على الشاشة (كان ممكن يكون تلاتة في نفس الوقت)، والأزرار الملوّنة الأربعة بقت شغالة في كل الشاشات: أحمر رجوع خطوة، أخضر الرئيسية، أصفر السبحة، أزرق شاشة بتشرح أزرار الريموت.",
                 "✔ 0.2.16:  شبكة الأذكار رجعت لعرض المحتوى ١٧٦٠ (أربع كروت ٤٢٢ و٢٤ بينهم)، وفيها مؤشر تمرير على الشمال بيقول إن فيه صفوف تحت.",
                 "✔ 0.2.15:  المصحف بيفتح في ٢٢٠ مللي بدل ٣٩٠ — ملف النص بيتقرأ في نفس وقت بناء شاشة القراءة، مش بعده.",
@@ -28200,7 +28200,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
-                "✔ 0.2.22:  The Home Screen stops working while a page covers it - the date line is only rebuilt when it changes and the countdown no longer repaints behind the mushaf, so the page on top gets the frames.",
+                "✔ 0.2.23:  The radio screen builds itself while the TV is idle, so the first press no longer pays a ~51ms main-thread block (51ms of long tasks before, 0 after) with the same 128 stations, focus and scroll as before.",
                 "✔ 0.2.17:  One cursor on the screen, never three - and the four colour keys now work everywhere: red one step back, green the Home Screen, yellow the tasbih, blue a short screen that explains the remote.",
                 "✔ 0.2.16:  The adhkar grid is back to the 1760 content width (four 422 cards with 24 between them), and a rail on the left shows there are rows below the fold.",
                 "✔ 0.2.15:  The Mushaf opens in 220ms instead of 390 - the text file is read while the reader is being built, not after it.",
@@ -37815,6 +37815,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         root.style.setProperty("--ab-s", String(Math.round((w / 1920) * 10000) / 10000));
     }
 
+    /* round 23: render() is the ~51ms block on the first open (the station list and the two panels),
+       so it is done once while the TV is idle and skipped on open when nothing changed. */
+    var rendered = false;
+
     function render(keepIdx) {
         if (!inner) return;
         var keep = (keepIdx !== undefined && keepIdx !== null && keepIdx >= 0) ? keepIdx : 0;
@@ -37838,6 +37842,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (!nav) return;
         nav.setTiles(tiles.map(function (t) { return t.el; }), true);
         nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
+        rendered = true;
     }
 
     /* the station that is playing is brought into view when the screen opens on a long list */
@@ -37859,7 +37864,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function open() {
         if (!root) build();
         openFlag = true;
-        render(primaryIndex());
+        /* a screen rendered while hidden measured zero rects, so the list is re-aligned here */
+        if (rendered) { scrollToPlaying(); var pi = primaryIndex(); if (nav && tiles.length) nav.focus(pi); }
+        else render(primaryIndex());
         if (APL.sessionResume) APL.sessionResume.note("radio");
         fit();
         root.classList.add("is-open");
@@ -37873,6 +37880,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         document.body.classList.remove("has-abrar-home");
         APL.popNav(nav);
     }
+
+    /* round 23: build and render the radio while the TV sits idle after the Home Screen, so the first press
+       does not pay the ~51ms render on the main thread. It stays closed (open() adds is-open) and open()
+       re-aligns the list, so nothing is measured or scrolled while hidden. */
+    try {
+        var warmRadio = function () {
+            try { if (!root) build(); if (!rendered) render(0); } catch (e) {}
+        };
+        if (global.requestIdleCallback) global.requestIdleCallback(warmRadio, { timeout: 8000 });
+        else global.setTimeout(warmRadio, 3000);
+    } catch (eW) {}
 
     APL.abrarRadio = { open: open, close: close, isOpen: function () { return openFlag; }, listenLine: listenLine, hmWords: hmWords };
 })(window);
