@@ -653,9 +653,19 @@
                 if (sDelta >= 0 && sDelta < GRACE_MS && lastFired !== sStamp) {
                     (function (taskObj, dueStamp, hhmmSnz) {
                         markFired(dueStamp);
-                        if (APL.toast) APL.toast(APL.t("Task time: {title}", { title: taskObj.title }) + " — " + hhmmText(hhmmSnz));
-                        if (sys.pref("taskAlerts") !== false && APL.prayerAlert) APL.prayerAlert.play("task");
-                        notify();
+                        /* 12 Dec 2026 (owner): in the prayer's minute the card is what shows - the sound
+                           belongs to the prayer alone. The card waits for the adhan to end so it is not
+                           hidden under it, and it is never dropped. */
+                        var cardSnz = function () {
+                            if (APL.toast) APL.toast(APL.t("Task time: {title}", { title: taskObj.title }) + " — " + hhmmText(hhmmSnz));
+                            notify();
+                        };
+                        if (APL.prayerAlert && APL.prayerAlert.isPrayerBusy && APL.prayerAlert.isPrayerBusy()) {
+                            APL.prayerAlert.afterPrayerAlert(cardSnz);
+                        } else {
+                            cardSnz();
+                            if (sys.pref("taskAlerts") !== false && APL.prayerAlert) APL.prayerAlert.play("task");
+                        }
                     })(t, sStamp, pad(sw.getHours()) + ":" + pad(sw.getMinutes()));
                     return;
                 }
@@ -676,11 +686,18 @@
                     var triggerLocal = function (skipSound) {
                         if (lastFired === dueStamp) return;
                         markFired(dueStamp);
-                        if (APL.toast) APL.toast(APL.t("Task time: {title}", { title: taskObj.title }) + " — " + hhmmText(taskObj.rel ? taskTime(taskObj, todayKey()) : taskObj.time));
-                        if (!skipSound && sys.pref("taskAlerts") !== false && APL.prayerAlert) {
-                            APL.prayerAlert.play("task");
+                        var cardDue = function () {
+                            if (APL.toast) APL.toast(APL.t("Task time: {title}", { title: taskObj.title }) + " — " + hhmmText(taskObj.rel ? taskTime(taskObj, todayKey()) : taskObj.time));
+                            notify();
+                        };
+                        if (APL.prayerAlert && APL.prayerAlert.isPrayerBusy && APL.prayerAlert.isPrayerBusy()) {
+                            APL.prayerAlert.afterPrayerAlert(cardDue);   /* card, no sound, never dropped */
+                        } else {
+                            cardDue();
+                            if (!skipSound && sys.pref("taskAlerts") !== false && APL.prayerAlert) {
+                                APL.prayerAlert.play("task");
+                            }
                         }
-                        notify();
                     };
                     if (APL.bgAudio && APL.bgAudio.lastFired) {
                         APL.bgAudio.lastFired().then(function (lf) {

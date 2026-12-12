@@ -12649,13 +12649,16 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             alarmLaunchKey = "";
             try { if (APL.adhanScreen && APL.adhanScreen.done) APL.adhanScreen.done("audio-end"); } catch (e5) {}
         }
-        /* the alert that was due while this one had the speaker: it plays now, a moment after the silence,
-           so the two sounds are never one on top of the other */
-        if (heldAlert) {
-            var h = heldAlert;
-            heldAlert = null;
-            setTimeout(function () { try { play(h.key); } catch (e6) {} }, 700);
+        /* the cards that waited for the prayer alert: shown now, so a task due in the prayer's minute is
+           never hidden under the adhan */
+        if (afterQueue.length) {
+            var q = afterQueue.slice();
+            afterQueue = [];
+            setTimeout(function () {
+                q.forEach(function (fn) { try { fn(); } catch (e6) {} });
+            }, 600);
         }
+        heldAlert = null;   /* the diagnostic slot is cleared with the alert that owned it */
     }
     function pauseAudioPack() {
         var pPack = (!APL.audioPack || !APL.audioPack.isPlaying || !APL.audioPack.isPlaying())
@@ -12778,11 +12781,20 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     }
 
     /* 12 Dec 2026 (owner, from his phone): at the prayer minute the TV played the task chime and then the
-       adhan. The prayer alert owns the speaker: it takes it at once, and an alert that is due in the same
-       moment is HELD in one slot and played when the prayer alert ends. Held, never dropped - his words:
-       «أي تنبيه تاني مستحق في نفس اللحظة يتأجّل لحد ما تنبيه الصلاة يخلص - ميتلغيش». */
-    var heldAlert = null;
+       adhan. His decision, in his words: «عاوزين بس يظهر صوت تنبيه الصلاة» - in the prayer's minute there is
+       ONE sound, the prayer's. Any other alert that lands in that minute loses its SOUND and keeps its card;
+       it is shown after the prayer alert ends so the card is never hidden under the adhan. Nothing is
+       cancelled and no alert is muted outside that minute. */
+    var heldAlert = null;          /* kept for the diagnostic: the alert whose sound the prayer took */
+    var afterQueue = [];           /* cards waiting for the prayer alert to end */
     function prayerPriority(key) { return isPrayerAlert(key) || key === "cannon"; }
+    function prayerBusy() { return !!playingKey && prayerPriority(playingKey); }
+    /* show a card now, or - while the prayer alert owns the speaker - the moment it ends */
+    function afterPrayerAlert(fn) {
+        if (typeof fn !== "function") return;
+        if (prayerBusy()) { afterQueue.push(fn); return; }
+        fn();
+    }
     function stopPlaying() {
         try { if (el) { el.pause(); try { el.currentTime = 0; } catch (e0) {} } } catch (e1) {}
         clearTimeout(resumeTimer);
@@ -12797,9 +12809,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (prayerPriority(validKey)) {
             if (playingKey && !prayerPriority(playingKey)) heldAlert = { key: playingKey, at: Date.now() };
             stopPlaying();
-        } else if (playingKey && prayerPriority(playingKey)) {
-            heldAlert = { key: validKey, at: Date.now() };
-            diag({ heldAlert: heldAlert });
+        } else if (prayerBusy()) {
+            /* the prayer's minute: this alert keeps its card and loses its sound */
+            heldAlert = { key: validKey, at: Date.now(), silent: true };
+            diag({ silentAlert: heldAlert });
             return;
         }
         wasPlaying = sourcesPlaying();   /* v8.9.136: recorded before anything is paused, for the diagnostic line */
@@ -13203,9 +13216,12 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             return APL.bgAudio.playAlertIn(k, seconds || 8, volume(), sys.pref("radioDuringAlert") !== false);
         },
         isPlaying: function () { return !!playingKey; },
-        /* for the measurement only: which alert has the speaker, and which one is being held for it */
-        _state: function () { return { playing: playingKey, held: heldAlert && heldAlert.key }; },
+        /* for the measurement only: which alert has the speaker, and which one lost its sound to it */
+        _state: function () { return { playing: playingKey, held: heldAlert && heldAlert.key, waiting: afterQueue.length }; },
         _finish: finish,
+        /* a card that must not be hidden under the prayer alert asks for this: it runs now, or when the
+           prayer alert ends. tasks.js uses it so a task due in the prayer's minute still shows. */
+        isPrayerBusy: prayerBusy, afterPrayerAlert: afterPrayerAlert,
         _isPrayerAlert: isPrayerAlert,     /* v8.9.136: tested on its own: a prayer alert resumes nothing */
         _sourcesPlaying: sourcesPlaying,
         alarmSync: alarmSync, clearAlarms: clearAlarms, alarmPlay: alarmPlay, alertFromLaunch: alertFromLaunch,
@@ -16094,9 +16110,19 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 if (sDelta >= 0 && sDelta < GRACE_MS && lastFired !== sStamp) {
                     (function (taskObj, dueStamp, hhmmSnz) {
                         markFired(dueStamp);
-                        if (APL.toast) APL.toast(APL.t("Task time: {title}", { title: taskObj.title }) + " — " + hhmmText(hhmmSnz));
-                        if (sys.pref("taskAlerts") !== false && APL.prayerAlert) APL.prayerAlert.play("task");
-                        notify();
+                        /* 12 Dec 2026 (owner): in the prayer's minute the card is what shows - the sound
+                           belongs to the prayer alone. The card waits for the adhan to end so it is not
+                           hidden under it, and it is never dropped. */
+                        var cardSnz = function () {
+                            if (APL.toast) APL.toast(APL.t("Task time: {title}", { title: taskObj.title }) + " — " + hhmmText(hhmmSnz));
+                            notify();
+                        };
+                        if (APL.prayerAlert && APL.prayerAlert.isPrayerBusy && APL.prayerAlert.isPrayerBusy()) {
+                            APL.prayerAlert.afterPrayerAlert(cardSnz);
+                        } else {
+                            cardSnz();
+                            if (sys.pref("taskAlerts") !== false && APL.prayerAlert) APL.prayerAlert.play("task");
+                        }
                     })(t, sStamp, pad(sw.getHours()) + ":" + pad(sw.getMinutes()));
                     return;
                 }
@@ -16117,11 +16143,18 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                     var triggerLocal = function (skipSound) {
                         if (lastFired === dueStamp) return;
                         markFired(dueStamp);
-                        if (APL.toast) APL.toast(APL.t("Task time: {title}", { title: taskObj.title }) + " — " + hhmmText(taskObj.rel ? taskTime(taskObj, todayKey()) : taskObj.time));
-                        if (!skipSound && sys.pref("taskAlerts") !== false && APL.prayerAlert) {
-                            APL.prayerAlert.play("task");
+                        var cardDue = function () {
+                            if (APL.toast) APL.toast(APL.t("Task time: {title}", { title: taskObj.title }) + " — " + hhmmText(taskObj.rel ? taskTime(taskObj, todayKey()) : taskObj.time));
+                            notify();
+                        };
+                        if (APL.prayerAlert && APL.prayerAlert.isPrayerBusy && APL.prayerAlert.isPrayerBusy()) {
+                            APL.prayerAlert.afterPrayerAlert(cardDue);   /* card, no sound, never dropped */
+                        } else {
+                            cardDue();
+                            if (!skipSound && sys.pref("taskAlerts") !== false && APL.prayerAlert) {
+                                APL.prayerAlert.play("task");
+                            }
                         }
-                        notify();
                     };
                     if (APL.bgAudio && APL.bgAudio.lastFired) {
                         APL.bgAudio.lastFired().then(function (lf) {
