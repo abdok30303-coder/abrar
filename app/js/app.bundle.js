@@ -38507,6 +38507,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* the listening time in full words: «00 ساعة · 00 دقيقة», never «0 س 00 د» (the owner's rule on numbers) */
     /* Each block is number+unit as ONE unit (the unit 8px from its number) and the blocks are separated by
        40px and a dot, so the grouping is visible from the spacing and not only from the order. */
+    /* 12 Dec 2026 (owner): the listening line on this screen is the launcher's own format - «٠ س ٠٠ د» -
+       while the words formatter below stays for the player card's line */
+    function hmShort(ms) {
+        var m = Math.max(0, Math.round((Number(ms) || 0) / 60000)), h = Math.floor(m / 60), mm = m % 60;
+        var txt = h + " " + L("س", "h") + " " + (mm < 10 ? "0" : "") + mm + " " + L("د", "m");
+        return APL.digits ? APL.digits(txt) : txt;
+    }
     function hmWords(ms) {
         var m = Math.max(0, Math.round((Number(ms) || 0) / 60000)), h = Math.floor(m / 60), mm = m % 60;
         /* plural() returns the bare word for 0 and for 11 and up — that is how the line came out
@@ -38607,7 +38614,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            that has no station here is never drawn, and «كل» clears the filter. */
         var catAll = catItems(), letters = lettersFor(catAll);
         var strip = el("div", "ard__letters");
-        var allChip = el("span", "ard__lt ard__lt--all" + (letter === "" ? " is-on" : ""), L("كل", "All"));
+        var allChip = el("span", "ard__lt ard__lt--all" + (letter === "" ? " is-on" : ""), L("الجميع", "All"));
         var allRun = function () { if (letter !== "") { letter = ""; render(0); } };
         allChip.addEventListener("click", allRun);
         reg(allChip, allRun, { chip: true, letter: "" });
@@ -38739,12 +38746,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (wrap) wrap.parentNode.removeChild(wrap);
         if (bar) bar.parentNode.removeChild(bar);
         wrap = el("div", "ard__wrap ard__wrap--one");
+        wrap.appendChild(el("div", "ard__title", L("إذاعات القرآن الكريم", "Holy Quran Radio")));
         var top = el("div", "ard__top");
         /* the launcher's own line, always on screen: «ساعات سماع القرآن اليوم … · وهذا الشهر …», counted from
            the app's own listening clock (APL.listenTime) - not a fixed string, and not hidden at zero */
         var t = null;
         try { if (APL.listenTime && APL.listenTime.totals) t = APL.listenTime.totals(); } catch (e) {}
-        if (t) top.appendChild(el("div", "ard__listen", L("ساعات سماع القرآن اليوم ", "Quran listening today ") + hmWords(t.day) + " \u00b7 " + L("وهذا الشهر ", "this month ") + hmWords(t.month)));
+        if (t) top.appendChild(el("div", "ard__listen", L("ساعات سماع القرآن اليوم ", "Quran listening today ") + hmShort(t.day) + " \u00b7 " + L("وهذا الشهر ", "this month ") + hmShort(t.month)));
         var btns = el("div", "ard__btns");
         var origBtn = el("div", "ard__btn ard__btn--orig" + (curId() ? "" : " is-on"), L("الإذاعة الأصلية · القاهرة", "Original radio · Cairo"));
         var origRun = function () { pick(""); };
