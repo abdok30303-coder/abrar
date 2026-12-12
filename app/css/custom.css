@@ -4697,7 +4697,9 @@ body.qa-modal-on .qa-widget-slot { display: none !important; }
 .qa-widget-slot .sx-occ { display: none !important; }
 .qa-modal-box.is-open { background: rgba(4, 6, 12, 0.94) !important; } /* v8.9.113: opaque dim - it fades over the live listening screen */
 .qa-modal-inner.qa-modal-inner--rec {
-    width: 53%; max-width: 768px; max-height: 50vh; padding: 17px 22px; border-radius: 22px;
+    /* 13 Dec 2026 (owner): the picker took 978x886 of a 1920x1080 screen - half the width for the viewer who needs
+       the bigger text most. 73% of 1920 = 1402, capped at 1400, and 89vh of the height. */
+    width: 73%; max-width: 1400px; max-height: 89vh; padding: 17px 22px; border-radius: 22px;
     isolation: isolate;
     background: rgba(16, 20, 32, 0.97) !important;   /* v8.9.113: solid - the 43-reciter list scrolls over the live player */
     border: 1px solid rgba(255, 255, 255, 0.30) !important;
@@ -4712,7 +4714,7 @@ body.qa-modal-on .qa-widget-slot { display: none !important; }
 .qa-modal-inner--rec .qa-ab-meta, .qa-modal-inner--rec .qa-reciter-count { font-size: 12px; }
 .qa-modal-inner--rec .qa-modal-x { font-size: 13px; padding: 4px 10px; }
 .qa-modal-inner--rec .qa-active-banner { padding: 7px 14px; }
-.qa-modal-inner--rec .qa-reciter-grid { max-height: 27vh; gap: 7px; padding: 5px 3px 14px; }
+.qa-modal-inner--rec .qa-reciter-grid { max-height: 68vh; gap: 7px; padding: 5px 3px 14px; }   /* the list fills the taller modal */
 .qa-modal-inner--rec .qa-reciter-item { padding: 8px 12px; border-radius: 10px; }
 .qa-modal-inner--rec .qa-rec-name, .qa-modal-inner--rec .qa-reciter-item.is-focused .qa-rec-name { font-size: 15px !important; }
 .qa-modal-inner--rec .qa-item-num, .qa-modal-inner--rec .qa-rec-info { font-size: 11px; }
@@ -5452,10 +5454,18 @@ body.sx-unified:not(.quran-audio-active) .status .hc__time { font-size: 116px; }
 html[dir] body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-pc--tasks .tk4__row--empty .tk4__title:before { content: none; margin: 0; }
 
 /* v8.9.9: bigger reciter picker, bigger names, more rows visible. Scoped to the reciter modal only. */
+/* 13 Dec 2026 (owner): the picker took 978x886 of a 1920x1080 screen. The cause was its box, not the inner: the
+   page's own transform makes the page the containing block for the fixed modal box, and the box was measured at
+   1304x581 - smaller than the 1254x850 inner it holds, which cut the header off the top. The box takes the whole
+   screen here, and the inner is stated in pixels. */
+/* the page's translateZ(0) made the page (and the card inside it) the containing block for the fixed modal box,
+   so the box was 1304x581 while the picker inside it is 850 tall - the header was cut off the top. Without the
+   transform the box is fixed to the screen itself. */
+.quran-audio-screen.is-open { transform: none; }
 .qa-modal-inner--reciter {
-    width: 78% !important;
-    max-width: 1240px !important;
-    max-height: 82vh !important;
+    width: 1400px !important;
+    max-width: 1400px !important;
+    max-height: 960px !important;
     padding: 24px 30px !important;
 }
 .qa-modal-inner--reciter .qa-modal-header h3 { font-size: 28px !important; }
