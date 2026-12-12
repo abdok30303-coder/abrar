@@ -340,6 +340,30 @@
         var brand = el("div", "ah-brand", "<span>" + L("أبرار", "Abrar") + "</span>");
         bar.appendChild(brand); bar.appendChild(center); bar.appendChild(left);
         inner.appendChild(bar);
+
+        /* 13 Dec 2026 (owner): the radio keeps playing when the viewer leaves its screen - that is what a
+           radio should do - but the Home Screen said nothing about it, so the viewer thought he had stopped
+           it. A line under the bar says it is on and OK stops it; it is a tile, so the remote can reach it.
+           State comes from the same call the control centre reads (APL.radio.isPlaying). */
+        refs.radioPill = el("div", "ab-card ah-radio-on");
+        refs.radioPill.appendChild(el("span", "ah-radio-on__t", L("الراديو: قيد التشغيل", "Radio: playing")));
+        refs.radioPill.appendChild(el("span", "ah-radio-on__k", L("OK للإيقاف", "OK to stop")));
+        refs.radioPill.style.cssText = "display:none;position:absolute;top:104px;right:80px;left:80px;" +
+            "height:56px;align-items:center;justify-content:space-between;padding:0 26px;border-radius:16px;" +
+            "background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.45);font-size:28px;font-weight:600;color:#F5C842";
+        inner.appendChild(refs.radioPill);
+        var radioRun = function () { try { if (APL.radio && APL.radio.stop) APL.radio.stop(); } catch (eR) {} };
+        refs.radioPill.addEventListener("click", radioRun);
+        reg(refs.radioPill, radioRun);
+        syncRadioPill();
+    }
+
+    /* the pill follows the radio: shown while it is really playing, hidden when it is not */
+    function syncRadioPill() {
+        if (!refs || !refs.radioPill) return;
+        var on = false;
+        try { on = !!(APL.radio && APL.radio.isPlaying && APL.radio.isPlaying()); } catch (e) { on = false; }
+        refs.radioPill.style.display = on ? "flex" : "none";
     }
 
     /* ---------- the hero: one counter for the screen ---------- */
@@ -806,6 +830,7 @@
             /* round 22: a full-screen page covers the Home Screen - its own bar carries the clock, so the
                Home behind it has nothing to update. One query a second replaces four DOM writes a second. */
             if (APL.homeCovered && APL.homeCovered()) return;
+            syncRadioPill();
             update();
         }, 1000);
         /* the times can change under the screen (a new day, a new city) */
