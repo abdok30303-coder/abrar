@@ -166,19 +166,18 @@ body::after {
     /* 12 Dec 2026 (owner): a box-shadow ring follows border-radius on Chromium 85 (Tizen 6.5); an outline
        is painted as a hard rectangle there. 3px gold + a 28px halo. */
     outline: none !important;
-    box-shadow: 0 0 0 3px var(--ab-focus), 0 0 28px rgba(245, 200, 66, .35) !important;
+    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px #F5C842, 0 0 28px rgba(245,200,66,.35) !important;
     outline-offset: 0 !important;
     /* v0.2.1 (design round 6, Muse): the dark belt. The ring lands on white cards, on the paper theme
        and on bright wallpapers, where a gold line on its own has nothing to separate it from the
        surface behind it. Base rule, not a per-screen style: every focused element carries it, and the
        soft gold halo sits outside it. The ring's own size (4px, offset 3px, no scale on cards) is the
        owner's recorded decision and is not touched here. */
-    box-shadow: 0 0 0 3px rgba(4, 7, 12, .92), 0 0 0 12px rgba(245, 200, 66, .18);
-    transition: outline-color var(--ab-t-focus) var(--ab-ease), box-shadow var(--ab-t-focus) var(--ab-ease);
+    /* the dark belt is part of the one ring declaration above; a second box-shadow here overwrote it */
+    transition: box-shadow var(--ab-t-focus) var(--ab-ease);
 }
 /* small controls may grow a little; large cards and rows never do */
 .ab-btn:focus, .ab-chip:focus, .ab-nav-item:focus, .ab-btn.focused, .ab-chip.focused, .ab-nav-item.focused {
-    transform: scale(1.025);
     transition: transform var(--ab-t-focus) var(--ab-ease), outline-color var(--ab-t-focus) var(--ab-ease);
 }
 .ab-card:focus, .ab-row:focus, .ab-card.focused, .ab-row.focused { transform: none; }

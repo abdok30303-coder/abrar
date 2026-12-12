@@ -157,7 +157,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 .ard__lt.is-on { color: #1A1405; background: #F5C842; border-color: transparent; }
 .ard .ard__lt.is-focused, .ard .ard__lt:focus {
     color: #1A1405; background: #F5C842; border-color: transparent;
-    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #F5C842;
+    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px #F5C842, 0 0 28px rgba(245,200,66,.35);
 }
 .ard__lbody { flex: 1; padding: 8px 2px 8px 2px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 8px; padding: 2px 6px 2px 2px; }
 .ard__lbody::-webkit-scrollbar { width: 0; }
@@ -204,9 +204,9 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 .ard .ard__volrow.is-focused, .ard .ard__volrow:focus,
 .ard .ard__restart.is-focused, .ard .ard__restart:focus,
 .ard .ah-nav__item.is-focused, .ard .ah-nav__item:focus {
-    outline: none !important; box-shadow: 0 0 0 3px #F5C842, 0 0 28px rgba(245,200,66,.35) !important;
+    outline: none !important; box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px #F5C842, 0 0 28px rgba(245,200,66,.35) !important;
     outline-offset: 3px !important;
-    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #F5C842 !important;
+    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px #F5C842, 0 0 28px rgba(245,200,66,.35) !important;
 }
 
 /* design row 21: the named favourites button. A long press was the only way in, and a TV remote says

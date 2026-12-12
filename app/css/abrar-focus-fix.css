@@ -34,7 +34,7 @@
        where an outline is drawn as a hard rectangle. 3px gold ring + a 28px soft halo, nothing else. */
     outline: none !important;
     outline-offset: 0 !important;
-    box-shadow: 0 0 0 3px #F5C842, 0 0 28px rgba(245,200,66,.35) !important;
+    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px #F5C842, 0 0 28px rgba(245,200,66,.35) !important;
 }
 
 /* ---- v1.41, the reading paper --------------------------------------------------------------
@@ -47,9 +47,7 @@
 .mq__paper:focus {
     /* v1.43 (D11): the paper carries the same ring as every other target. The v1.41 note said a
        surface, not an action - the review says the ring is the app's one focus mark, so it is here. */
-    outline: none !important; box-shadow: 0 0 0 3px #F5C842 !important;
-    outline-offset: 3px !important;
-    box-shadow: none !important;
+    outline: none !important; box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px #F5C842, 0 0 28px rgba(245,200,66,.35) !important;
     border-color: rgba(255, 255, 255, .16) !important;
 }
 
@@ -96,9 +94,7 @@ html body .mq__paper.mq__focus.is-focused,
 html body .mq__paper:focus {
     /* v1.43 (D11): the paper carries the same ring as every other target. The v1.41 note said a
        surface, not an action - the review says the ring is the app's one focus mark, so it is here. */
-    outline: none !important; box-shadow: 0 0 0 3px #F5C842 !important;
-    outline-offset: 3px !important;
-    box-shadow: none !important;
+    outline: none !important; box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px #F5C842, 0 0 28px rgba(245,200,66,.35) !important;
     border-color: rgba(255, 255, 255, .16) !important;
 }
 
@@ -152,9 +148,9 @@ html body .pp2-daybtn.is-focused,
 html body .pp2-link.is-focused,
 html body .pp2-btn.is-focused,
 html body .ah-times__cell.is-focused {
-    outline: none !important; box-shadow: 0 0 0 3px #F5C842 !important;
+    outline: none !important; box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px #F5C842, 0 0 28px rgba(245,200,66,.35) !important;
     outline-offset: 3px !important;
-    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #F5C842 !important;
+    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px #F5C842, 0 0 28px rgba(245,200,66,.35) !important;
 }
 
 /* ... except the reading paper, which is a surface and not an action (kept after the ring rule) */
@@ -164,9 +160,7 @@ html body .mq__paper.mq__focus.is-focused,
 html body .mq__paper:focus {
     /* v1.43 (D11): the paper carries the same ring as every other target. The v1.41 note said a
        surface, not an action - the review says the ring is the app's one focus mark, so it is here. */
-    outline: none !important; box-shadow: 0 0 0 3px #F5C842 !important;
-    outline-offset: 3px !important;
-    box-shadow: none !important;
+    outline: none !important; box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px #F5C842, 0 0 28px rgba(245,200,66,.35) !important;
 }
 
 /* ---- v1.41: the palette renders as designed ------------------------------------------------
