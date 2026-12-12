@@ -48,4 +48,36 @@ var all = ["custom.css", "abrar-radio.css", "abrar-theme-layer.css"].map(functio
               new RegExp(sel.replace(/\./g, "\\.") + "[^{]*\\{[^}]*line-height\\s*:\\s*1\\.45").test(all),
         sel + " lost its 1.45 line height");
 });
+
+/* ---- round 39: the ratio depends on what is in the text, not on one global number ----
+   1.2 for Latin or digits with no diacritics, 1.45 for Arabic text with a mark or two, 1.75 for fully
+   vocalised Quran text, 2.55 for the mushaf page (measured: it clips nothing). Every declaration of
+   line-height on these selectors must meet its floor - wherever it is written - so a later rule cannot
+   quietly take a screen back under it. */
+var RATIOS = [
+    [".aplpage__title", 1.45, "Arabic title with a mark"],
+    [".adh-card__c", 1.45, "the dhikr count, with tanwin"],
+    [".adhh-n", 1.45, "the hadith count"],
+    [".abset__f1", 1.75, "the settings footer carries a full vocalised date"],
+    [".sx-ayah__t", 1.75, "Quran text, fully vocalised"]
+];
+var best = {};   /* selector -> the largest line-height ratio any rule gives it */
+fs.readdirSync(dir).forEach(function (f) {
+    if (!/\.css$/.test(f)) return;
+    var src = fs.readFileSync(path.join(dir, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    RATIOS.forEach(function (row) {
+        var sel = row[0].replace(/\./g, "\\.");
+        var re = new RegExp("(^|[},])\\s*([^{}]*" + sel + "[^{}]*)\\{([^{}]*)\\}", "g"), m;
+        while ((m = re.exec(src))) {
+            var lh = /line-height\s*:\s*([\d.]+)\b/.exec(m[3]);
+            if (lh) best[row[0]] = Math.max(best[row[0]] || 0, parseFloat(lh[1]));
+        }
+    });
+});
+var missing = RATIOS.filter(function (row) { return !(best[row[0]] >= row[1]); }).map(function (row) {
+    return row[0] + " best " + (best[row[0]] || "none") + " < " + row[1] + " (" + row[2] + ")";
+});
+assert.deepStrictEqual(missing, [], "line-height floor missing: " + missing.join(" | "));
+
+
 console.log("text-line-box: ok");

@@ -137,7 +137,7 @@ html[dir="ltr"] .abset__chev svg { transform: scaleX(-1); }
 .abset__foot {
     margin-top: auto; padding: 14px 2px 6px;
 }
-.abset__f1, .abset__f2 { font-size: 28px; font-weight: 500; line-height: 1.5; color: #C7CDD8; }
+.abset__f1, .abset__f2 { font-size: 28px; font-weight: 500; line-height: 1.75; color: #C7CDD8; }   /* design row 39: the footer carries a full vocalised date */
 
 /* ---------- the nav bar ---------- */
 .abset__nav { top: 924px; }

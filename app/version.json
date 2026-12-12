@@ -1,8 +1,8 @@
 {
- "version": "0.2.35",
+ "version": "0.2.36",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.35: on the paper page the ayah mark stays gold but its number is now dark (1.75:1 -> 11.5:1), and the surah note is darker on paper and sepia (7.4:1 and 7.4:1).",
+ "notes": "v0.2.36: the line box now follows the text - 1.45 for Arabic with a mark, 1.75 for fully vocalised Quran text - so the title, the dhikr count, the hadith count, the settings footer and the verse of the day stop cutting their diacritics.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

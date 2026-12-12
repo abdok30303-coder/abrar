@@ -267,7 +267,7 @@ html[dir="rtl"] .tb-textcol::after { content: "اضغط للعدّ"; }
 .tb-box { border-color: rgba(255, 255, 255, .16) !important; }
 
 /* the adhkar tile now carries two numbers on one line; it wraps to two lines rather than shrinking */
-.adhh-n { font-size: 28px !important; line-height: 1.4 !important; }
+.adhh-n { font-size: 28px !important; line-height: 1.45 !important; }   /* design row 39 */
 
 /* The gold ring on the Mushaf page is the focus ring (design system: gold 4px, 3px gap) - correct. The lime
    line inside it was the launcher's own focused border on top of the ring: focus is the ring only. */

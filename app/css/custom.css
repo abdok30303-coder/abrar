@@ -156,7 +156,7 @@ html[dir="rtl"] .statusx { right: auto; left: 40px; flex-direction: column; }
 /* design row 21: ONE rule for the page title. Five declarations of it lived in this file and in
    abrar-theme-layer.css (all 40px, the later ones quietly winning), which is why two reviews measured
    two different sizes on the same screen. 48px/700 is the spec value. */
-.aplpage__title { font-size: 48px; font-weight: 700; line-height: 1.15; }
+.aplpage__title { font-size: 48px; font-weight: 700; line-height: 1.45; }   /* design row 39: 1.15 clipped 13px of diacritics */
 .aplpage__sub { font-size: 20px; font-weight: 500; color: var(--aplx-ink-2); max-width: 1080px; line-height: 1.45; }
 .aplpage__body {
     flex: 1;
@@ -1936,7 +1936,7 @@ body.big-text .mq--read .mq__paper { line-height: inherit; }
 /* ===== v8.6.3: Prayer page spacious, full-screen spread layout: 100% scroll-free ===== */
 .aplpage--glass { padding: 28px 50px 20px; }
 .aplpage--glass .aplpage__head { gap: 18px; margin-bottom: 2px; }
-.aplpage--glass .aplpage__title { line-height: 1.15; }
+.aplpage--glass .aplpage__title { line-height: 1.45; }
 .aplpage--glass .aplpage__sub { font-size: 18px; line-height: 1.35; opacity: 0.82; }
 .aplpage--glass .aplpage__body {
     margin-top: 10px;
@@ -5772,7 +5772,7 @@ body.qa-night-on .qa-widget-slot::after { content: ""; position: absolute; top: 
 .adh-card__ico { flex: none; display: flex; color: #C7CDD8; }
 .adh-card__w { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 0; flex: 1; }
 .adh-card__n { font-size: 32px; font-weight: 600; line-height: 1.12; color: #FFFFFF; white-space: normal; overflow-wrap: normal; word-break: normal; }
-.adh-card__c { font-size: 28px; font-weight: 600; line-height: 1.1; color: #C7CDD8; }
+.adh-card__c { font-size: 28px; font-weight: 600; line-height: 1.45; color: #C7CDD8; }   /* design row 39: the tanwin was cut at 1.1 */
 .adh-card.is-done { border-color: rgba(61, 220, 132, .55); }
 .adh-card.is-done .adh-card__c { color: #3DDC84; }
 .adh-card.is-focused { background: rgba(255, 255, 255, .10); border-color: rgba(255, 255, 255, .16);
@@ -6470,3 +6470,8 @@ body.reduce-motion .adh-card, body.perf .adh-card { animation: none !important; 
    that is the price of reading a name instead of guessing it. */
 .adhh-grid { grid-auto-rows: 210px; }
 .adhh-tile { min-height: 0; }
+
+/* design row 39: the Quran text is fully vocalised, and full diacritics need 1.486em of line box
+   (71.32px at 48px) - 1.34em cut 7px off it. 1.75 leaves 12.7px of headroom. The mushaf page itself
+   stays at 2.55: it is measured, and it clips nothing. */
+.sx-ayah__t { line-height: 1.75; }
