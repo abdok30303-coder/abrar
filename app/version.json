@@ -1,8 +1,8 @@
 {
- "version": "0.2.30",
+ "version": "0.2.31",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.30: the hint line names the remote's centre button OK everywhere - the adhkar screens said «موافق» while the rest of the app said OK.",
+ "notes": "v0.2.31: the three 11 December decisions land - the radio's letter strip is gone, the Settings «محفوظ تلقائيًا» chip is gone, and the calculators no longer print an empty «لا توجد حسابات محفوظة» line.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

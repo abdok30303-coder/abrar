@@ -126,8 +126,9 @@
         CARDS.forEach(function (c) { grid.appendChild(cardEl(c)); });
         inner.appendChild(grid);
 
-        var foot = el("div", "abc__foot", L("لا توجد حسابات محفوظة", "No saved calculations"));
-        inner.appendChild(foot);
+        /* the owner's 11 December decision: an empty «لا توجد حسابات محفوظة» line is not information.
+           There is no saved-calculations list in the app yet, so the line is not built at all; when one
+           arrives it brings its own empty state. */
 
         buildNavBar();
         root.appendChild(inner);
@@ -157,7 +158,7 @@
         if (bar) bar.parentNode.removeChild(bar);
         grid = el("div", "abc__grid");
         CARDS.forEach(function (c) { grid.appendChild(cardEl(c)); });
-        inner.insertBefore(grid, inner.querySelector(".abc__foot"));
+        inner.appendChild(grid);
         buildNavBar();
         nav.setTiles(tiles.map(function (t) { return t.el; }), true);
         nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);

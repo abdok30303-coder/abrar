@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.31:  شريط الحروف في الراديو اتشال (كان مكرر مع البحث ومقطوع عند «ع»)، وشارة «محفوظ تلقائيًا» اتشالت من عنوان الإعدادات، وسطر «لا توجد حسابات محفوظة» مبقى يظهر وهو فاضي.",
                 "✔ 0.2.30:  تلميح الريموت بقى بيسمّي زرار المنتصف OK في كل الشاشات — الأذكار كانت بتقول «موافق» والباقي بيقول OK، فبقى للزرار اسم واحد.",
                 "✔ 0.2.29:  التطبيق بقى فعلًا بيرجع للشاشة اللي كنت فيها بعد ما التلفزيون يقفل الويب فيو. الحارس اللي بيقول «فيه صفحة مفتوحة؟» كان بيحسب الشاشة الرئيسية نفسها صفحة مفتوحة، فكل تشغيل كان بيستسلم ويمسح التسجيلة من غير ما يفتح حاجة.",
                 "✔ 0.2.28:  أيقونة المعلومات في الحسابات بقت معلّمة كزخرفة لقارئ الشاشة، وفيه اختبار بيمشي على تسع شاشات ويفشل لو أي صورة على الشاشة ملهاش alt.",
@@ -129,6 +130,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.31:  The radio's letter strip is gone (it duplicated search and stopped at «ع»), the «محفوظ تلقائيًا» chip is off the Settings title, and the calculators no longer print an empty «لا توجد حسابات محفوظة» line.",
                 "✔ 0.2.30:  The hint line names the remote's centre button OK on every screen - the adhkar screens said «موافق» while the rest of the app said OK, so one button had two names.",
                 "✔ 0.2.29:  The app really does come back to the screen the reader was on when the TV tears the webview down. The guard that asks \"is a page already open?\" counted the Home Screen itself as one, so every cold start gave up and dropped the record without restoring anything.",
                 "✔ 0.2.28:  The info mark beside the calculators' note is marked as decoration for screen readers, and a new test walks nine screens and fails if any image on screen has no alt.",

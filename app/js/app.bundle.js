@@ -6519,7 +6519,6 @@ window.APL_LANG_FR = {
     "Reduce motion": "R\u00e9duire les animations",
     "Night dimming": "Veilleuse nocturne",
     "Abrar \u00b7 version ": "Abrar \u00b7 version ",
-    "Saved automatically": "Enregistr\u00e9 automatiquement",
     "Options": "Options",
     "Adhan ": "Adhan ",
     "Times calculated on this TV": "Horaires calcul\u00e9s sur ce t\u00e9l\u00e9viseur",
@@ -6533,7 +6532,6 @@ window.APL_LANG_FR = {
     "Continue where you left off": "Reprendre o\u00f9 vous en \u00e9tiez",
     "Calculators": "Calculatrices",
     "A calculation, not a religious ruling": "Un calcul, pas une d\u00e9cision religieuse",
-    "No saved calculations": "Aucun calcul enregistr\u00e9",
     "Original radio \u00b7 Cairo": "Radio originale \u00b7 Le Caire",
     "The radio needs the internet": "La radio a besoin d'Internet",
     "Starting\u2026": "D\u00e9marrage\u2026",
@@ -28199,6 +28197,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.31:  شريط الحروف في الراديو اتشال (كان مكرر مع البحث ومقطوع عند «ع»)، وشارة «محفوظ تلقائيًا» اتشالت من عنوان الإعدادات، وسطر «لا توجد حسابات محفوظة» مبقى يظهر وهو فاضي.",
                 "✔ 0.2.30:  تلميح الريموت بقى بيسمّي زرار المنتصف OK في كل الشاشات — الأذكار كانت بتقول «موافق» والباقي بيقول OK، فبقى للزرار اسم واحد.",
                 "✔ 0.2.29:  التطبيق بقى فعلًا بيرجع للشاشة اللي كنت فيها بعد ما التلفزيون يقفل الويب فيو. الحارس اللي بيقول «فيه صفحة مفتوحة؟» كان بيحسب الشاشة الرئيسية نفسها صفحة مفتوحة، فكل تشغيل كان بيستسلم ويمسح التسجيلة من غير ما يفتح حاجة.",
                 "✔ 0.2.28:  أيقونة المعلومات في الحسابات بقت معلّمة كزخرفة لقارئ الشاشة، وفيه اختبار بيمشي على تسع شاشات ويفشل لو أي صورة على الشاشة ملهاش alt.",
@@ -28215,6 +28214,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.31:  The radio's letter strip is gone (it duplicated search and stopped at «ع»), the «محفوظ تلقائيًا» chip is off the Settings title, and the calculators no longer print an empty «لا توجد حسابات محفوظة» line.",
                 "✔ 0.2.30:  The hint line names the remote's centre button OK on every screen - the adhkar screens said «موافق» while the rest of the app said OK, so one button had two names.",
                 "✔ 0.2.29:  The app really does come back to the screen the reader was on when the TV tears the webview down. The guard that asks \"is a page already open?\" counted the Home Screen itself as one, so every cold start gave up and dropped the record without restoring anything.",
                 "✔ 0.2.28:  The info mark beside the calculators' note is marked as decoration for screen readers, and a new test walks nine screens and fails if any image on screen has no alt.",
@@ -36407,7 +36407,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        column is a fixed 156px, at least 16px from the value (v1.20.2)
      - every on/off row is a switch plus its state word, never a bare word
      - the time zone row only displays: it follows the chosen city (v1.21.3)
-     - one status chip for the screen («محفوظ تلقائيًا»); every change is
+     - the owner's 11 December decision took the «محفوظ تلقائيًا» chip off the head: every change is
        written the moment it is made, so there is no save button to press
      - the footer is two 22px lines, and the version is read from the manifest
        as one whole number
@@ -36905,7 +36905,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar({ back: function () { close(); } }));
         var head = el("div", "abset__head");
         head.appendChild(el("h1", "abset__title", L("الإعدادات", "Settings")));
-        head.appendChild(el("span", "abset__chip", L("محفوظ تلقائيًا", "Saved automatically")));
         inner.appendChild(head);
 
         listEl = el("div", "abset__list");
@@ -37389,8 +37388,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         CARDS.forEach(function (c) { grid.appendChild(cardEl(c)); });
         inner.appendChild(grid);
 
-        var foot = el("div", "abc__foot", L("لا توجد حسابات محفوظة", "No saved calculations"));
-        inner.appendChild(foot);
+        /* the owner's 11 December decision: an empty «لا توجد حسابات محفوظة» line is not information.
+           There is no saved-calculations list in the app yet, so the line is not built at all; when one
+           arrives it brings its own empty state. */
 
         buildNavBar();
         root.appendChild(inner);
@@ -37420,7 +37420,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (bar) bar.parentNode.removeChild(bar);
         grid = el("div", "abc__grid");
         CARDS.forEach(function (c) { grid.appendChild(cardEl(c)); });
-        inner.insertBefore(grid, inner.querySelector(".abc__foot"));
+        inner.appendChild(grid);
         buildNavBar();
         nav.setTiles(tiles.map(function (t) { return t.el; }), true);
         nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
@@ -37532,20 +37532,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             return c;
         }
         return c.toUpperCase();
-    }
-    function lettersOf(list) {
-        var seen = {}, out = [], i, k;
-        for (i = 0; i < list.length; i++) {
-            k = firstLetter(list[i]);
-            if (k && !seen[k]) { seen[k] = 1; out.push(k); }
-        }
-        var order = APL.lang === "ar" ? AR_ORDER : "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        /* only real letters get a button: a station whose name starts with a digit was producing a «1» and a
-           «2» group, and a group button that is not a letter is a button nobody reads. Those stations stay
-           reachable through «≡» (all). */
-        out = out.filter(function (ch) { return order.indexOf(ch) >= 0; });
-        out.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
-        return out;
     }
     function items() {
         var out = [], i, all;
@@ -37750,35 +37736,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function listCard() {
         var c = el("div", "ab-card ard__list");
         var all = items(), i, cur = curId();
-        var lts = all.length > 30 ? lettersOf(all) : [];
         var list = all;
         var head = el("div", "ard__lhead");
         head.appendChild(el("span", "ard__ltitle", cat === FAV ? L("المفضلة", "Favourites") : catName(cat)));
         head.appendChild(el("span", "ard__lcount", num(list.length) + " " + L("إذاعة", "stations")));
-        if (letter) head.appendChild(el("span", "ard__lcount", L("حرف ", "letter ") + letter));
         c.appendChild(head);
 
         var wrapRow = el("div", "ard__lwrap");
-        if (lts.length) {
-            var col = el("div", "ard__lcol");
-            var allBtn = el("div", "ard__lt" + (letter ? "" : " is-on"), "\u2261");
-            /* The bare alef (ا) renders as a vertical bar and reads as the digit 1 on a TV at 3 m,
-               so it is shown with its hamza. Group keys stay the real first letter. */
-            var LT_DISP = { "\u0627": "\u0623" };
-            var mk = function (ch) {
-                var it = el("div", "ard__lt" + (letter === ch ? " is-on" : ""), LT_DISP[ch] || ch);
-                var run = function () { letter = ch; render(0); };
-                it.addEventListener("click", run);
-                reg(it, run);
-                return it;
-            };
-            var runAll = function () { letter = ""; render(0); };
-            allBtn.addEventListener("click", runAll);
-            reg(allBtn, runAll);
-            col.appendChild(allBtn);
-            for (i = 0; i < lts.length; i++) col.appendChild(mk(lts[i]));
-            wrapRow.appendChild(col);
-        }
+        /* the letter index (أ ب ت ...) is gone: the owner's 11 December decision took it out - it
+           duplicated the search, stopped at «ع» on this list, and a TV remote cannot drive a
+           28-letter strip. The list itself and the category rail stay. */
         var body = el("div", "ard__lbody");
         wrapRow.appendChild(body);
         if (!list.length) {
