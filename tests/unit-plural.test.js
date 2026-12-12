@@ -51,6 +51,21 @@ Object.keys(AR_EXPECT).forEach(function (k) {
         chk(ar, num, k, AR_EXPECT[k][n], num !== 1 && num !== 2);
     });
 });
+/* v1.46 (owner 12 Dec 2026): in the countdown the digit is never dropped - «ساعة» alone read as a
+   caption. The counter form (padded) keeps the singular noun after one and two: «01 ساعة», «02 ساعة». */
+function chkP(fn, n, key, text) {
+    var r = fn(n, key, true);
+    if (r.text !== text) throw Error('counter ' + key + ' ' + n + ': expected «' + text + '», got «' + r.text + '»');
+    if (r.digit !== true) throw Error('counter ' + key + ' ' + n + ': the digit must be shown');
+}
+chkP(ar, 1, 'h', 'ساعة');
+chkP(ar, 2, 'h', 'ساعة');
+chkP(ar, 3, 'h', 'ساعات');
+chkP(ar, 10, 'm', 'دقائق');
+chkP(ar, 11, 's', 'ثانية');
+chkP(ar, 0, 's', 'ثانية');
+var cnt = [ar(1, 'h', true), ar(2, 'm', true), ar(3, 's', true)].map(function (r) { return r.text; }).join(' · ');
+if (cnt !== 'ساعة · دقيقة · ثوانٍ') throw Error('counter words read ' + cnt);
 var FR_EXPECT = { h: ['heure', 'heures'], m: ['minute', 'minutes'], s: ['seconde', 'secondes'] };
 var EN_EXPECT = { h: ['hour', 'hours'], m: ['minute', 'minutes'], s: ['second', 'seconds'] };
 [['fr', fr, FR_EXPECT], ['en', en, EN_EXPECT]].forEach(function (row) {

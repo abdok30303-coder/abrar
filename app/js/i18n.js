@@ -437,8 +437,11 @@ APL.unitLabel = function (n, key, padded) {
            nothing beside it and looked like a caption. It always keeps its digit now: «01 ساعة».
            A two-digit counter keeps the singular noun after one and two («01 ساعة», «02 ساعة») because
            «02 ساعتان» is not written Arabic; three to ten still take the plural («05 ساعات»). */
-        if (padded && (v === 1 || v === 2)) w = U.ar[0];
-        return { digit: true, text: w };
+        if (padded) {
+            if (v === 1 || v === 2) w = U.ar[0];
+            return { digit: true, text: w };
+        }
+        return { digit: v !== 1 && v !== 2, text: w };
     }
     /* E11 (11 Dec): the counters print a two-digit number («01»), and «01 hour» is not English. A caller that
        pads its digits passes padded=true and gets the plural; a caller that prints a bare 1 keeps «1 hour». */

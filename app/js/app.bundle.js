@@ -7048,8 +7048,11 @@ APL.unitLabel = function (n, key, padded) {
            nothing beside it and looked like a caption. It always keeps its digit now: «01 ساعة».
            A two-digit counter keeps the singular noun after one and two («01 ساعة», «02 ساعة») because
            «02 ساعتان» is not written Arabic; three to ten still take the plural («05 ساعات»). */
-        if (padded && (v === 1 || v === 2)) w = U.ar[0];
-        return { digit: true, text: w };
+        if (padded) {
+            if (v === 1 || v === 2) w = U.ar[0];
+            return { digit: true, text: w };
+        }
+        return { digit: v !== 1 && v !== 2, text: w };
     }
     /* E11 (11 Dec): the counters print a two-digit number («01»), and «01 hour» is not English. A caller that
        pads its digits passes padded=true and gets the plural; a caller that prints a bare 1 keeps «1 hour». */
@@ -13963,6 +13966,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        Cached in storage; offline, or before the first fetch, the saved copy and then the crescent estimate are used. */
     var FEED_URL = "https://raw.githubusercontent.com/abdok30303-coder/abrar/main/feed/hijri-announced.json";
     var FEED_KEY = "apl.hijri.feed", FEED_EVERY = 12 * 3600 * 1000, FEED_RETRY = 3600 * 1000;
+    /* v1.46 (main 12 Dec 2026): feed/hijri-announced.json is not in the repository yet, so every launch got a
+       404 and the failed fetch was retried every hour. A 404 means "there is no such file", not "try again in
+       an hour": it is remembered and not asked for again for a week, and it never reaches the log as a fault. */
+    var FEED_ABSENT = 7 * 24 * 3600 * 1000;
     var feedMem = null, feedBusy = false;
     function feedSanitize(txt) {
         var j = null, out = {}, n = 0, cc, k, m, d;
@@ -13988,11 +13995,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     }
     function feedLoad() {
         if (feedMem) return feedMem;
-        var o = { at: 0, tried: 0, upd: "", n: 0, data: {} };
+        var o = { at: 0, tried: 0, upd: "", n: 0, absent: 0, data: {} };
         try {
             var s = JSON.parse(global.localStorage.getItem(FEED_KEY) || "null");
             if (s && typeof s === "object") {
-                o.at = +s.at || 0; o.tried = +s.tried || 0; o.upd = typeof s.upd === "string" ? s.upd : ""; o.n = +s.n || 0;
+                o.at = +s.at || 0; o.tried = +s.tried || 0; o.upd = typeof s.upd === "string" ? s.upd : ""; o.n = +s.n || 0; o.absent = +s.absent || 0;
                 var chk = feedSanitize(JSON.stringify({ updated: o.upd, countries: s.iso || {} }));
                 if (chk) o.data = chk.data;
             }
@@ -14001,7 +14008,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         return o;
     }
     function feedSave(o, iso) {
-        try { global.localStorage.setItem(FEED_KEY, JSON.stringify({ at: o.at, tried: o.tried, upd: o.upd, n: o.n, iso: iso })); } catch (e) {}
+        try { global.localStorage.setItem(FEED_KEY, JSON.stringify({ at: o.at, tried: o.tried, upd: o.upd, n: o.n, absent: o.absent, iso: iso })); } catch (e) {}
     }
     var feedIso = {};
     /* The country whose announcements are followed: the one picked in Settings, else Egypt for the Egyptian calendar, else the country of the city. */
@@ -14020,7 +14027,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     function feedUpdate(force, done) {
         var o = feedLoad(), now = Date.now();
         if (feedBusy) { if (done) done(false, "busy"); return; }
-        if (!force && (now - o.at < FEED_EVERY || now - o.tried < FEED_RETRY)) { if (done) done(true, "fresh"); return; }
+        if (!force && (now - o.at < FEED_EVERY || now - o.tried < (o.absent ? FEED_ABSENT : FEED_RETRY))) { if (done) done(true, "fresh"); return; }
         feedBusy = true;
         function fin(ok, why, parsed) {
             feedBusy = false;
@@ -14034,7 +14041,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                     cache = { sig: "", data: null }; version++;
                     try { APL.sys && APL.sys.setPref("hijriFeedStamp", o.at); } catch (e) {}
                 }
-            } else feedSave(o, isoOf2(o.data));
+            } else { o.absent = (why === "absent") ? o.tried : 0; feedSave(o, isoOf2(o.data)); }
             if (done) done(ok, why);
         }
         try {
@@ -14045,6 +14052,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             var off = function () { if (APL.netBusy) APL.netBusy(false); };
             x.onload = function () {
                 off();
+                if (x.status === 404) { fin(false, "absent"); return; }   /* the file does not exist: do not ask again for a week */
                 var p = (x.status === 200 && x.responseText && x.responseText.length < 200000) ? feedSanitize(x.responseText) : null;
                 if (p) fin(true, "ok", p); else fin(false, "bad");
             };
