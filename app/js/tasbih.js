@@ -484,6 +484,21 @@
         ix = (ix + dir + L.length) % L.length;
         st.data.style = L[ix]; persist(); show("count");
     }
+    /* 12 Dec 2026 (owner): ONE place paints the counter face. advanceBeads() rebuilds the strand's DOM, so a
+       reference captured before it points at a node that is no longer on screen - the face was being written
+       into the old node and the reader saw a number two or three behind the count. Every paint queries the
+       live document, so whatever is on screen right now is what gets the number. */
+    function paintCount() {
+        if (!st || !st.data) return;
+        var d = cur();
+        if (!d) return;
+        var n = E().displayCount(E().todayOf(st.data, st.data.dhikr), d.target), done = E().complete(n, d.target);
+        var numEl = document.querySelector(".tb-num"), ofEl = document.querySelector(".tb-of"), dias = document.querySelector(".tb-dias"), j;
+        if (numEl) numEl.textContent = dg(n);
+        if (ofEl) ofEl.textContent = (done && d.target === 100) ? T("مائة اليوم", "A HUNDRED TODAY") : (done ? T("أتممت الجولة", "ROUND DONE") : T("من ", "OF ") + dg(d.target));
+        if (dias) { var ds = dias.childNodes, dia = E().diamonds(n, d.target); for (j = 0; j < ds.length; j++) ds[j].classList.toggle("on", dia[j]); }
+    }
+
     function pressBead() {
         /* a press during the completion pause means "another round of the same dhikr": cancel the
            pending automatic switch */
@@ -498,11 +513,17 @@
         persist();
         var d = cur(), n = r.display, done = r.complete;
         /* the number answers the press at once - the bead movement is what waits its turn */
-        var numNow = body.querySelector(".tb-num"), ofNow = body.querySelector(".tb-of"), diasNow = body.querySelector(".tb-dias");
-        if (numNow) numNow.textContent = dg(n);
-        if (ofNow) ofNow.textContent = (done && d.target === 100) ? T("مائة اليوم", "A HUNDRED TODAY") : (done ? T("أتممت الجولة", "ROUND DONE") : T("من ", "OF ") + dg(d.target));
-        if (diasNow) { var dsNow = diasNow.childNodes, diaNow = r.diamonds, jNow; for (jNow = 0; jNow < dsNow.length; jNow++) dsNow[jNow].classList.toggle("on", diaNow[jNow]); }
-        if (st.falling) { st.qCount = (st.qCount || 0) + 1; return; }
+        paintCount();
+        if (st.falling) {
+            st.qCount = (st.qCount || 0) + 1;
+            /* the face keeps up while the queue drains, and paints once more when it is empty */
+            if (!st.paintT) st.paintT = setInterval(function () {
+                if (!st) return;
+                paintCount();
+                if (!st.qCount) { clearInterval(st.paintT); st.paintT = null; paintCount(); }
+            }, 120);
+            return;
+        }
         st.falling = true;
         /* one queued movement: the number, the diamonds, the ring and the strand all catch up to the count
            that was already stored, then the next queued step follows at the same 230ms rhythm */
@@ -513,14 +534,14 @@
             if (refs.cfg.tassel) updateEnd(refs, dd.target - nn);
             if (APL.sound && APL.sound.tick) APL.sound.tick();
             if (!global.__TB_FREEZE_LOOP) { advanceBeads(refs); placeRing(refs, nn, dd.target, false); }
+            paintCount();
             st.falling = true;
             setTimeout(function () {
                 if (!st || st.refs !== refs) return;
                 st.falling = false;
                 if (st.qCount > 0) { drainQueue(refs); return; }
                 /* the queue is empty: the face is put on the live number one last time */
-                var lastEl = body.querySelector(".tb-num");
-                if (lastEl) lastEl.textContent = dg(E().displayCount(E().todayOf(st.data, st.data.dhikr), cur().target));
+                paintCount();
             }, 230);
         }
         /* phase 1: the lowest uncounted bead DETACHES and FALLS through the cord zone
