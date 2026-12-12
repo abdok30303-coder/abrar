@@ -150,6 +150,23 @@
 .pp2-row.is-next-wait { background: rgba(255, 255, 255, .10); border: 1.5px solid rgba(255, 255, 255, .16); }
 .pp2-row.is-now { background: rgba(255, 255, 255, .16); border: 2px solid rgba(255, 255, 255, .16); }
 .pp2-row__wait { font-size: 32px; font-weight: 600; color: #FFFFFF; }
+
+/* Interface text size (Settings > Text size) on the Prayer screen: the rows are 94px tall and the time column
+   is flexible, so names, times and the notes grow inside them. The 120px hero number and the buttons keep their
+   size - they are already the biggest thing on the screen and a button is not read text. */
+body.big-text .pp2-row__name, body.big-text .pp2-row__wait { font-size: calc(32px * 1.15); }
+body.font-150 .pp2-row__name, body.font-150 .pp2-row__wait { font-size: calc(32px * 1.35); }
+/* the time's real size is the 48px from the row rule below, not the 38px in the base block */
+body.big-text .pp2-row__time { font-size: calc(48px * 1.15); }
+body.font-150 .pp2-row__time { font-size: calc(48px * 1.35); }
+body.big-text .pp2-times__title { font-size: calc(32px * 1.15); }
+body.font-150 .pp2-times__title { font-size: calc(32px * 1.35); }
+body.big-text .pp2-times__city, body.big-text .pp2-note__t, body.big-text .pp2-next__cap,
+body.big-text .pp2-next__suf, body.big-text .pp2-next__sub { font-size: calc(28px * 1.15); }
+body.font-150 .pp2-times__city, body.font-150 .pp2-note__t, body.font-150 .pp2-next__cap,
+body.font-150 .pp2-next__suf, body.font-150 .pp2-next__sub { font-size: calc(28px * 1.35); }
+body.big-text .pp2-note__v { font-size: calc(30px * 1.15); }
+body.font-150 .pp2-note__v { font-size: calc(30px * 1.35); }
 .ab-chip--now { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .30); font-weight: 700; font-size: 28px; }
 
 /* ---------- the adhkar grid: the identity layer on the launcher's own tiles ----------
