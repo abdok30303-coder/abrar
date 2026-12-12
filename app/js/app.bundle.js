@@ -30607,7 +30607,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var opened = false, view = "read", target = -1, returnTo = null, generation = 0;
     var query = "", matches = [], previousQuery = "", resultPage = 0;
     var field = null, resultList = null, resultCount = null, pager = null, readBody = null;
-    var SIZES = [26, 30, 34, 38, 42, 48, 54, 60, 66, 72], LH = [2.55, 2.7, 2.9, 3.2]   /* v8.9.121: Amiri Quran's ink height is 2.50em, so 2.0/2.2/2.5 let one line's marks touch the letters below. Measured, not taste: the lowest step now clears the ink */, lastFlip = 0, lastContent = "";   /* v7.0.3: sizes up to 72, 4 line spacings, paper theme */
+    var SIZES = [26, 30, 34, 38, 42, 48, 54, 60, 66, 72], LH = [2.0, 2.2, 2.5, 2.8]   /* 12 Dec 2026: back to the launcher's own four steps at the client's word («زي اللانشر بالحرف»). The measured mark-to-letter gap at the lowest step is in the ledger */, lastFlip = 0, lastContent = "";   /* v7.0.3: sizes up to 72, 4 line spacings, paper theme */
     /* v7.1.0: text colour of the page (dark theme / paper theme palettes, same order, 6 each) */
     /* v8.7.22: English text for strings that were written in Arabic only */
     var QEN = {
