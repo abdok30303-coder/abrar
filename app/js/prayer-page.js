@@ -372,6 +372,7 @@
         tiles.push({ el: t, run: run });
         grid.appendChild(t);
     }
+    var adhScroll = null;
     function buildAdhkarHome() {
         bodyEl.innerHTML = "";
         tiles = [];
@@ -398,6 +399,25 @@
         });
         zone.appendChild(grid);
         bodyEl.appendChild(zone);
+        /* design round 25 (Muse 15): three rows of sections sit below the fold and nothing said so. One
+           rail on the left, one neutral handle; it moves with the page and hides when there is nothing
+           to scroll. */
+        if (adhScroll) { try { adhScroll.parentNode.removeChild(adhScroll); } catch (eSC) {} adhScroll = null; }
+        var rail = el("div", "adh-scroll"), handle = el("div", "adh-scroll__h");
+        rail.appendChild(handle);
+        document.body.appendChild(rail);
+        adhScroll = rail;
+        var paintRail = function () {
+            var max = bodyEl.scrollHeight - bodyEl.clientHeight;
+            var on = max > 40;
+            rail.classList.toggle("is-on", on);
+            if (!on) return;
+            var t = Math.round((bodyEl.scrollTop / max) * 208);
+            handle.style.transform = "translateY(" + t + "px)";
+        };
+        bodyEl.addEventListener("scroll", paintRail);
+        paintRail();
+        global.setTimeout(paintRail, 120);
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
         hintEl.textContent = ar ? "موافق: فتح القسم · رجوع" : TX("OK: open the section · Back");
     }

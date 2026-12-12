@@ -1,8 +1,8 @@
 {
- "version": "0.2.15",
+ "version": "0.2.16",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.15: the Mushaf opens in 220ms instead of 390 - the text file is read while the reader is being built, not after.",
+ "notes": "v0.2.16: the adhkar grid is 1760 wide again (four cards of 422 with 24 between them) and the page shows a scroll rail, so the rows below the fold are visible as such.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

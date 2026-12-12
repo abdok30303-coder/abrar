@@ -5762,7 +5762,10 @@ body.qa-night-on .qa-widget-slot::after { content: ""; position: absolute; top: 
 /* v1.41: the adhkar page is one grid, four to a row, every section a card with its pictogram and its count.
    27 sections fit one screen at three metres with nothing under the bottom bar. */
 .adh-zone { display: flex; flex-direction: column; gap: 10px; flex: none; }
-.adh-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 116px; gap: 10px 10px; flex: none; }
+/* design round 25 (Muse 15): four cards of 422 with 24 between them = 1760, the content column, and the
+   grid is centred in the page body so it starts at x=80 like every other screen. `1fr` columns took their
+   width from the body (1808), which put the fourth card 23px outside the column. */
+.adh-grid { display: grid; grid-template-columns: repeat(4, 422px); grid-auto-rows: 116px; gap: 24px; flex: none; width: 1760px; margin: 0 auto; }
 .adh-card { display: flex; align-items: center; gap: 14px; height: 100%; padding: 0 18px; border-radius: 18px;
     background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); box-sizing: border-box; }
 .adh-card__ico { flex: none; display: flex; color: #C7CDD8; }
@@ -6383,4 +6386,18 @@ body.txt-mauve .mq__paper.is-paper .mq__basmala {
     background-clip: border-box !important;
     -webkit-text-fill-color: #23201A !important;
     color: #23201A !important;
+}
+
+/* design round 25 (Muse 15): the adhkar page hides three rows below the fold and had no way to say so.
+   A 6px rail on the left at x=52, a neutral handle (never gold - gold means the focused element), 344
+   long, travelling 208 as the page scrolls. */
+.adh-scroll {
+    position: fixed; left: 52px; top: 180px; width: 6px; height: 552px;
+    border-radius: 3px; background: rgba(199, 205, 216, .14);
+    opacity: 0; transition: opacity 180ms ease; pointer-events: none; z-index: 63;
+}
+.adh-scroll.is-on { opacity: 1; }
+.adh-scroll__h {
+    width: 6px; height: 344px; border-radius: 3px; background: #C7CDD8;
+    transition: transform 120ms linear;
 }
