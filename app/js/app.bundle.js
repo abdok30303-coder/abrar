@@ -7893,22 +7893,64 @@ APL.countBlocks = function (ms, cls) {
        goes out 350 ms after the last key press, one at a time. */
     var tvTimers = {}, tvWriting = {};
     /* ---------- navigation sounds (synthesized, no file) ---------- */
-    var actx = null;
-    function blip(freq, dur, vol) {
-        if (!pref("uiSounds")) return;
-        try {
-            if (!actx) { var AC = global.AudioContext || global.webkitAudioContext; if (!AC) return; actx = new AC(); }
-            if (actx.state === "suspended" && actx.resume) actx.resume();
-            // A few milliseconds in and out: a sound that starts or stops at full level is a snap in the
-            // speakers ("like breaking plastic", Reddit, on an S93F), on top of the TV's own key sound
-            var t = actx.currentTime + 0.005, o = actx.createOscillator(), g = actx.createGain();
-            o.type = "sine"; o.frequency.setValueAtTime(freq, t);
+    var actx = null, warmTimer = 0, warmedContext = null;
+    function soundContext() {
+        if (actx && actx.state !== "closed") return actx;
+        var AC = global.AudioContext || global.webkitAudioContext;
+        actx = AC ? new AC() : null;
+        return actx;
+    }
+    function soundTone(ctx, freq, dur, vol) {
+        var t = ctx.currentTime + 0.005, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(freq, t);
+        if (vol) {
+            /* A few milliseconds in and out so the tone does not snap at full level. */
             g.gain.setValueAtTime(0.0001, t);
             g.gain.linearRampToValueAtTime(vol, t + 0.006);
             g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
             g.gain.linearRampToValueAtTime(0, t + dur + 0.01);
-            o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.03);
+        } else g.gain.value = 0;
+        o.connect(g); g.connect(ctx.destination);
+        o.onended = function () { o.disconnect(); g.disconnect(); };
+        o.start(t); o.stop(t + dur + 0.03);
+    }
+    function unlockSound(ctx) {
+        if (ctx.state === "suspended" && ctx.resume) {
+            var resuming = ctx.resume();
+            if (resuming && resuming.catch) resuming.catch(function () {});
+        }
+    }
+    function warmSound() {
+        warmTimer = 0;
+        if (!pref("uiSounds") || document.hidden) return;
+        try {
+            var ctx = soundContext();
+            if (!ctx) return;
+            /* Chromium may leave a pre-created context suspended until a user gesture. */
+            if (!global.navigator.userActivation || global.navigator.userActivation.hasBeenActive) unlockSound(ctx);
+            if (warmedContext !== ctx) { soundTone(ctx, 1250, 1, 0); warmedContext = ctx; }
         } catch (e) {}
+    }
+    function warmSoundAfterPaint() {
+        if (warmTimer) return;
+        function queueWarm() { if (!warmTimer) warmTimer = global.setTimeout(warmSound, 0); }
+        if (global.requestAnimationFrame) global.requestAnimationFrame(queueWarm);
+        else queueWarm();
+    }
+    function blip(freq, dur, vol) {
+        if (!pref("uiSounds")) return;
+        function play() {
+            if (!pref("uiSounds") || document.hidden) return;
+            try {
+                var ctx = soundContext();
+                if (!ctx) return;
+                unlockSound(ctx);
+                soundTone(ctx, freq, dur, vol);
+            } catch (e) {}
+        }
+        /* Even when a key arrives before the warm-up or after a TV suspend, finish the key first. */
+        if (!actx || actx.state !== "running") global.setTimeout(play, 0);
+        else play();
     }
     /* Interface sounds: the three wav files (launcher/sounds/navigate.wav, click.wav, back.wav)
        were never in this package, so every start-up asked for them and got three 404s. The
@@ -7921,6 +7963,8 @@ APL.countBlocks = function (ms, cls) {
         edge: function () { blip(420, 0.05, 0.05); }
     };
     if (global.document) {
+        if (document.readyState === "complete") warmSoundAfterPaint();
+        else global.addEventListener("load", warmSoundAfterPaint, { once: true });
         document.addEventListener("visibilitychange", function () {
             // Release WebAudio session immediately when another app or HDMI comes in front
             try {
