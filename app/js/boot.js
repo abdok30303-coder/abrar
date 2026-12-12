@@ -75,7 +75,11 @@
         var done = global.APL_BUNDLE_DONE || {};
         (function next() {
             while (i < list.length && done[list[i]]) i++;   /* already ran inside the half-loaded bundle: do not run again */
-            if (i >= list.length) return;
+            if (i >= list.length) {
+                try { global.APL_BOOT_SCRIPTS = { loaded: list.length, total: list.length, bundle: false }; } catch (eB) {}
+                try { global.__APL_BOOT_OK = true; } catch (eO) {}
+                return;
+            }
             var s = document.createElement("script"), src = list[i++], once = false, timer = 0;
             function step(ok, why) {
                 if (once) return; once = true;
@@ -99,6 +103,8 @@
         /* v1.2.101: time from the start of the page to the end of the bundle (shown in Settings > Performance > Error Report) */
         b.onload = function () {
             try { global.APL_BOOT_MS = Math.round(global.performance.now()); } catch (e) {}
+            try { global.APL_BOOT_SCRIPTS = { loaded: list.length, total: list.length, bundle: true }; } catch (eB) {}
+            try { global.__APL_BOOT_OK = true; } catch (eO) {}
             /* cgn-18: a bundle that loads but throws before its end marker leaves a half-started
                launcher with no recovery - onload fires either way, so check the marker. */
             if (!global.APL_BUNDLE_END) {
