@@ -59,8 +59,11 @@ assert.ok(/if \(pendingAyah !== null\) \{ target = pendingAyah;/.test(q),
 /* ---------- 4: the ring keeps its size, the belt is a base rule ---------- */
 var css = read("app/css/abrar.css");
 var ring = block(css, ":focus, .focused, [data-focused=\"true\"] {", "}");
-assert.ok(/outline: 4px solid var\(--ab-focus\)/.test(ring), "the ring width changed");
-assert.ok(/outline-offset: 3px/.test(ring), "the ring offset changed");
-assert.ok(/box-shadow: 0 0 0 3px rgba\(4, 7, 12, \.92\)/.test(ring), "the dark belt is not on the base rule");
+/* 12 Dec 2026 (owner, «التحديد بيبان بشكل مربع ذهبي ودا مش مدرن»): the ring is a box-shadow, not an outline -
+   Chromium 85 (Tizen 6.5) paints an outline as a hard rectangle that ignores border-radius. The width is still
+   3px gold, and no outline may be drawn on top of it. */
+assert.ok(/box-shadow: 0 0 0 3px var\(--ab-focus\)/.test(ring), "the gold ring width changed");
+assert.ok(/outline: none/.test(ring), "the outline is still drawn beside the ring");
+assert.ok(/0 0 28px rgba\(245, 200, 66, \.35\)/.test(ring), "the halo is missing from the ring");
 
 console.log("design-round-6: ok");

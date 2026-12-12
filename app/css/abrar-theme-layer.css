@@ -44,11 +44,14 @@
 /* ---------- 6. focus: one ring, no scale on cards and rows ---------- */
 .aplpage .is-focused, .rd-box .is-focused, .tb-box .is-focused, .hk-box .is-focused,
 .aplpage .aplx-card.is-focused, .rd-box .aplx-card.is-focused {
-    outline: 4px solid #F5C842;
-    outline-offset: 3px;
+    /* 12 Dec 2026 (owner): a box-shadow ring, not an outline - Chromium 85 (Tizen 6.5) draws an outline as a
+       hard rectangle that ignores border-radius. Cards and rows take the ring and the halo, never a scale. */
+    outline: none;
+    box-shadow: 0 0 0 3px #F5C842, 0 0 28px rgba(245, 200, 66, .35);
+    transition: transform 140ms ease, box-shadow 140ms ease;
 }
 /* small controls may grow; big cards and rows never do */
-.aplpage .aplx-badge.is-focused, .aplpage button.is-focused { transform: scale(1.04); }
+.aplpage .aplx-badge.is-focused, .aplpage button.is-focused { transform: scale(1.025); }
 
 /* ---------- selected state: gold, one per screen ---------- */
 .aplpage .aplx-card.is-sel,

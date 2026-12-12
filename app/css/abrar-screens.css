@@ -241,12 +241,12 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
 .ah-hero.is-focused, .ah-times.is-focused, .ah-wis.is-focused, .ah-go.is-focused,
 .ah-hero:focus, .ah-times:focus, .ah-wis:focus, .ah-go:focus,
 .ah-ico.is-focused, .ah-ico:focus {
-    outline: 4px solid #F5C842; outline-offset: 3px;
+    outline: none; box-shadow: 0 0 0 3px #F5C842, 0 0 28px rgba(245,200,66,.35); transition: transform 140ms ease, box-shadow 140ms ease;
     box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
 }
 .ah-nav__item.is-focused, .ah-nav__item:focus {
-    outline: 4px solid #F5C842; outline-offset: 3px;
-    transform: scale(1.04);
+    outline: none; box-shadow: 0 0 0 3px #F5C842, 0 0 28px rgba(245,200,66,.35); transition: transform 140ms ease, box-shadow 140ms ease;
+    transform: scale(1.025);
     transition: transform 180ms cubic-bezier(.2, 0, .2, 1);
 }
 
