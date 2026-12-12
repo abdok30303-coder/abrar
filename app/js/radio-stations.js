@@ -16,7 +16,10 @@
         ["kids", "kids_kalila", "كليلة ودمنة", "Kalila wa-Dimna"],
         ["kids", "kids_bedtime_en", "قصص ما قبل النوم للأطفال (بالإنجليزية)", "Kids Bedtime Stories (live, English)"],
         ["quran", "ahmad_alhawashi", "أحمد الحواشي", "Ahmad Al-Hawashi"],
-        ["quran", "ahmed_altrabulsi", "أحمد الطرابلسي", "Ahmed Al-trabulsi"],
+        /* panel 18 (12 Dec 2026): «أحمد الطرابلسي» and «أحمد الطرابلسي - رواية قالون عن نافع» are the same
+           reciter in two riwayas, and the plain one carried no riwaya line - so the list read as the same
+           name twice. Both name their riwaya now, which is what tells them apart. */
+        ["quran", "ahmed_altrabulsi", "أحمد الطرابلسي - رواية حفص عن عاصم", "Ahmed Al-trabulsi - Rewayat Hafs A'n Asim"],
         ["quran", "ahmad_khader_altarabulsi", "أحمد الطرابلسي - رواية قالون عن نافع", "Ahmad Khader Al-Tarabulsi - Rewayat Qalon A'n Nafi'"],
         ["quran", "ahmad_alajmy", "أحمد بن علي العجمي", "Ahmad Al-Ajmy"],
         ["quran", "ahmad_shaheen", "أحمد خليل شاهين", "Ahmad Shaheen"],
