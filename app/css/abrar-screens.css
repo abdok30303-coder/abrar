@@ -18,7 +18,11 @@
     position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 45;
     opacity: 0; visibility: hidden; pointer-events: none;
     background: linear-gradient(180deg, #0A1020 0%, #070B12 45%, #05070C 100%);
-    transition: opacity 280ms cubic-bezier(.2, 0, .2, 1);
+    /* design row 10 (Muse): this is the second page shell - .ab-screen - and it had its own move (a 280ms
+       fade, no direction) while .aplpage had another. One transition on both shells: 200ms, 28px, in from
+       the right and back out to the left. The .aplpage half lives in custom.css; keep the numbers equal. */
+    transform: translateX(28px);
+    transition: opacity 200ms ease, transform 200ms ease, visibility 200ms ease;
     /* v1.41: Arabic only. With it unconditional, English and French inherited a right-to-left layout:
        the header read «AM 5:25», the date «2026 December 11», and every sentence built from two pieces
        came out reversed. The document's dir is set by i18n, so this is the one switch. */
@@ -30,7 +34,8 @@ html[dir="rtl"] .ab-screen { direction: rtl; }
         radial-gradient(circle 900px at 88% 6%, rgba(212, 175, 55, .14) 0%, rgba(212, 175, 55, 0) 65%),
         radial-gradient(circle 1100px at 8% 96%, rgba(38, 90, 140, .18) 0%, rgba(38, 90, 140, 0) 70%);
 }
-.ab-screen.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+.ab-screen.is-open { opacity: 1; visibility: visible; pointer-events: auto; transform: none; animation: none !important; }
+body.apl-back .ab-screen { transform: translateX(-28px); }
 .ab-screen__inner {
     position: absolute; top: 0; right: 0; width: 1920px; height: 1080px;
     transform: scale(var(--ab-s, 1)); transform-origin: top right;

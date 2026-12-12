@@ -19,9 +19,14 @@ html[dir="rtl"] .abset__inner { direction: rtl; }
     display: flex; align-items: center; justify-content: space-between;
     box-sizing: border-box;
 }
+/* design row 10 (Muse): the title box starts at y=180, the content start, like .aplpage__title on every
+   other screen - it was centred in the 76px head, which put its box at 196. Same 64px box as the other
+   shell so an Arabic title with descenders is never clipped: the box starts at 180, the glyphs sit where
+   they already sat. */
 .abset__title {
     margin: 0; font-size: 40px; font-weight: 700; line-height: 1.1; color: #FFFFFF;
     font-family: "Plex Arabic", "APL Tajawal", sans-serif;
+    align-self: flex-start; min-height: 64px; display: flex; align-items: center;
 }
 .abset__chip {
     font-size: 28px; font-weight: 600; color: #9BEFC0;

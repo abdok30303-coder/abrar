@@ -1,8 +1,8 @@
 {
- "version": "0.2.20",
+ "version": "0.2.21",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.20: one move for every screen - 200ms covering the fade and a 28px slide in from the right, back out to the left, with the 240ms page animation removed and the duplicate 60px list keyframes gone; the adhkar cards take the same list move.",
+ "notes": "v0.2.21: the settings title box starts at y=180 like every other screen and is 64px with 40px/700 type, and the second page shell (.ab-screen: settings, khatma, calc, radio, tasks) takes the same 200ms and 28px move as .aplpage.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

@@ -113,7 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
-                "✔ 0.2.20:  حركة واحدة لكل شاشة — ٢٠٠ مللي بتشيل التلاشي والانزلاق ٢٨px من اليمين، والرجوع من الشمال، والأنيميشن ٢٤٠ مللي القديم اتشال، وكروت الأذكار بقى ليها نفس حركة القوائم.",
+                "✔ 0.2.21:  عنوان الإعدادات بقى بوكس ٦٤px من y=١٨٠ زي أي شاشة تانية، والقشرة التانية (.ab-screen: الإعدادات، الختمة، الحاسبة، الراديو، المهام) بقت بتاخد نفس الحركة ٢٠٠ms و٢٨px بتاعة .aplpage.",
                 "✔ 0.2.17:  مؤشر واحد بس على الشاشة (كان ممكن يكون تلاتة في نفس الوقت)، والأزرار الملوّنة الأربعة بقت شغالة في كل الشاشات: أحمر رجوع خطوة، أخضر الرئيسية، أصفر السبحة، أزرق شاشة بتشرح أزرار الريموت.",
                 "✔ 0.2.16:  شبكة الأذكار رجعت لعرض المحتوى ١٧٦٠ (أربع كروت ٤٢٢ و٢٤ بينهم)، وفيها مؤشر تمرير على الشمال بيقول إن فيه صفوف تحت.",
                 "✔ 0.2.15:  المصحف بيفتح في ٢٢٠ مللي بدل ٣٩٠ — ملف النص بيتقرأ في نفس وقت بناء شاشة القراءة، مش بعده.",
@@ -127,7 +127,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
-                "✔ 0.2.20:  One move for every screen - 200ms carries the fade and a 28px slide in from the right, back out to the left, the old 240ms page animation is gone, and the adhkar cards take the same list move.",
+                "✔ 0.2.21:  The settings title is a 64px box starting at y=180 like every other screen, and the second page shell (.ab-screen: settings, khatma, calc, radio, tasks) takes the same 200ms and 28px move as .aplpage.",
                 "✔ 0.2.17:  One cursor on the screen, never three - and the four colour keys now work everywhere: red one step back, green the Home Screen, yellow the tasbih, blue a short screen that explains the remote.",
                 "✔ 0.2.16:  The adhkar grid is back to the 1760 content width (four 422 cards with 24 between them), and a rail on the left shows there are rows below the fold.",
                 "✔ 0.2.15:  The Mushaf opens in 220ms instead of 390 - the text file is read while the reader is being built, not after it.",
