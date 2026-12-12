@@ -162,5 +162,9 @@ window.APL_BUILD = {
     "images/wallpapers/wp22-masjid-aqsa.webp",
     "images/wallpapers/wp23-masjid-nabawi.webp"
   ],
-  "bundle": "js/app.bundle.js"
+  "bundle": "js/app.bundle.js",
+  /* 0.2.46 (perf): the 89 modules also live inside the bundle and are no longer shipped as separate files
+     (tools/bundle-only.txt). The bundle is the only copy on the TV, so a half-loaded one has nothing to fall
+     back to - boot.js says so on the screen instead of asking for 89 files that are not in the package. */
+  "separate": false
 };

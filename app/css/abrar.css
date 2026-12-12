@@ -107,9 +107,23 @@ body::after {
     box-shadow: 0 16px 40px rgba(0, 0, 0, .45);   /* owner, 12 Dec 2026: no gold blur - the frame is the indicator, the glow only muddied its edge on a TV */
 }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-    .ab-card:not(.ab-card--gold) { -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%); }
-    .ab-card--inner { -webkit-backdrop-filter: blur(16px) saturate(130%); backdrop-filter: blur(16px) saturate(130%); }
-    .ab-card--gold { -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+    /* 0.2.46 (perf): a live backdrop blur on a surface this size is the most expensive paint on the
+       screen. Measured on the Home Screen (CPU x6): 15 cards carrying 3.58M px2 of blurred backdrop
+       cost 4 dropped frames per 14 arrow presses; with the blur off it is 0. The look is painted
+       instead with a dark scrim under the sheen the card already has, so nothing samples the
+       wallpaper every frame and the text keeps its contrast. Small chips keep their blur. */
+    .ab-card:not(.ab-card--gold) {
+        -webkit-backdrop-filter: none; backdrop-filter: none;
+        background: linear-gradient(180deg, rgba(16, 20, 30, .60), rgba(11, 14, 21, .56)), var(--ab-glass);
+    }
+    .ab-card--inner {
+        -webkit-backdrop-filter: none; backdrop-filter: none;
+        background: linear-gradient(180deg, rgba(16, 20, 30, .50), rgba(11, 14, 21, .46)), var(--ab-glass-2);
+    }
+    .ab-card--gold {
+        -webkit-backdrop-filter: none; backdrop-filter: none;
+        background: linear-gradient(180deg, rgba(16, 20, 30, .58), rgba(11, 14, 21, .54)), linear-gradient(180deg, rgba(212, 175, 55, .14), rgba(212, 175, 55, .07));
+    }
 }
 
 /* ---------- bars ---------- */

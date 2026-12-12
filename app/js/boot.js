@@ -72,6 +72,9 @@
     }
     function separate() {
         if (separate.started) return; separate.started = true;   /* never twice */
+        /* 0.2.46 (perf): the separate files are no longer shipped - the bundle is the only copy.
+           With nothing to fall back to, say so on the screen instead of leaving a black TV. */
+        if (!list.length || BUILD.separate === false) { bootError("js/app.bundle.js", "did not run to its end"); return; }
         var done = global.APL_BUNDLE_DONE || {};
         (function next() {
             while (i < list.length && done[list[i]]) i++;   /* already ran inside the half-loaded bundle: do not run again */

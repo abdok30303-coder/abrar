@@ -62,9 +62,22 @@ EXCLUDE_PATHS = set()          # nothing under a subdirectory is excluded today
 EXCLUDE_PREFIX = ("js/_p_",)   # local scratch files, never tracked
 
 
+# 0.2.46 (perf): the 89 modules that are also inside js/app.bundle.js. They stay in the repo - they are the
+# source the bundle is built from, and js/build.js keeps listing all 89 - but they are not shipped as separate
+# files: the bundle is the only copy on the TV. 736 -> 648 files, the JS in the package 6.4MB -> 3.76MB.
+BUNDLE_ONLY = set()
+try:
+    for _ln in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bundle-only.txt"), encoding="utf-8"):
+        _ln = _ln.strip()
+        if _ln and not _ln.startswith("#"):
+            BUNDLE_ONLY.add(_ln)
+except IOError:
+    pass
+
+
 def _skip(rel):
     base = os.path.basename(rel)
-    return (rel in EXCLUDE_NAMES or base in EXCLUDE_NAMES or rel in EXCLUDE_PATHS
+    return (rel in EXCLUDE_NAMES or base in EXCLUDE_NAMES or rel in EXCLUDE_PATHS or rel in BUNDLE_ONLY
             or os.path.splitext(base)[1].lower() in EXCLUDE_EXT
             or any(rel.startswith(pf) for pf in EXCLUDE_PREFIX))
 
