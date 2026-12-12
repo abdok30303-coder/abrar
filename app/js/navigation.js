@@ -476,6 +476,15 @@
     function popNav(nav) {
         var i = stack.indexOf(nav);
         if (i !== -1) stack.splice(i, 1);
+        /* 12 Dec 2026: a closed page keeps its DOM, so its ring stayed on a tile nobody can see - the screen
+           underneath then looked dead until the next arrow press. Measured: after RETURN from the Prayer page
+           the only open screen was the Home, and the ring was still on the prayer page's hero (862x411,
+           offsetParent not null, because the page is hidden by its own opacity/transform). The ring comes off
+           the closed nav's tiles here; the focusGuard below then puts it on whatever is now on top. */
+        try {
+            var tks = (nav && nav.tiles) || [];
+            for (var k = 0; k < tks.length; k++) { if (tks[k] && tks[k].classList) tks[k].classList.remove("is-focused"); }
+        } catch (eC) {}
         try { if (global.APL && global.APL.lifecycle) global.APL.lifecycle.navClosed(nav); } catch (e) {}
 
         var ret = nav ? nav.__ret : null;
