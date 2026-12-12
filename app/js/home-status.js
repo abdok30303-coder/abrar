@@ -34,27 +34,35 @@
         line.innerHTML = r.html;
         /* Chromium < 105 has no :has(): mark rows that hold the prayer widget (replaces .statusx__row:has(.pw)) */
         try { if (line.querySelector(".pw")) line.className += " statusx__row--haspw"; } catch (eHp) {}
+        /* 12 Dec 2026 (owner): these rows answered a mouse click and nothing else - no tabindex, no role,
+           so the remote's arrows stepped straight over them and OK never opened them. They are Home tiles
+           now (registered at the end of paint()), and they carry the row's id so the cursor can be put
+           back on the same row after a repaint. */
         if (id === "weather") {
-            line.style.cursor = "pointer";
-            line.addEventListener("click", function () {
+            line._hsRun = function () {
                 if (APL.prayerPage && typeof APL.prayerPage.openWeather === "function") {
                     APL.prayerPage.open();
                     APL.prayerPage.openWeather();
                 }
-            });
+            };
         } else if (id === "prayer") {
-            line.style.cursor = "pointer";
-            line.addEventListener("click", function () {
+            line._hsRun = function () {
                 if (APL.prayerPage) APL.prayerPage.open();
-            });
+            };
         } else if (id === "hekam") {
-            line.style.cursor = "pointer";
-            line.addEventListener("click", function () {
+            line._hsRun = function () {
                 if (APL.prayerPage && APL.prayerPage.openHekam) {
                     APL.prayerPage.open();
                     APL.prayerPage.openHekam();
                 }
-            });
+            };
+        }
+        if (line._hsRun) {
+            line.style.cursor = "pointer";
+            line.setAttribute("tabindex", "0");
+            line.setAttribute("role", "button");
+            line.setAttribute("data-hsrow", id);
+            line.addEventListener("click", function () { line._hsRun(); });
         }
         return line;
     }
@@ -408,6 +416,25 @@
         ids.forEach(function (id) { var line = makeLine(id); if (line) box.appendChild(line); });
         /* v8.9.9: over the Quran player the clock sits inside the weather cell, right under the weather */
         qaClock();
+        registerTiles();
+    }
+
+    /* the rows that do something become Home tiles, held by key so a repaint cannot lose the cursor */
+    function registerTiles() {
+        try {
+            if (!box || !APL.abrarHome || !APL.abrarHome.setExtraTiles) return;
+            var list = [];
+            [].slice.call(box.querySelectorAll("[data-hsrow]")).forEach(function (n) {
+                /* only a row that is really on screen becomes a tile: the box is hidden in the normal
+                   Home (0 x 0), and a tile nobody can see is a cursor that lands on nothing - measured
+                   before this guard: the ring sat on an invisible row at the end of the list. */
+                var b = n.getBoundingClientRect();
+                if (!b.width || !b.height) return;
+                var id = n.getAttribute("data-hsrow");
+                list.push({ el: n, key: "hs-" + id, run: function () { if (n._hsRun) n._hsRun(); } });
+            });
+            APL.abrarHome.setExtraTiles(list);
+        } catch (e) {}
     }
     var clockNode = null;   /* v8.9.86: the one clock element, remembered so a lost one can always be put back */
     function qaClock() {

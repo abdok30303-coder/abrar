@@ -201,6 +201,40 @@
     }
     function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
 
+    /* 12 Dec 2026 (owner): the status rows (weather, prayer, tasks) and the two floating cards (wisdom,
+       hadith) are part of the Home Screen and were click-only - the remote could not reach them at all.
+       They arrive from js/home-status.js after this screen has been built, so they are kept here and
+       appended to the Home's tiles. They are held by KEY, and the cursor is restored by key: a repaint
+       that rebuilds a row, or the 60 s refresh, puts the ring back on the same row - never on whatever
+       happens to sit at the same index. */
+    var extraTiles = [];
+    function allTiles() { return tiles.concat(extraTiles); }
+    function tileKey(t) {
+        if (!t) return "";
+        if (t.key) return t.key;
+        try { return (t.el && t.el.getAttribute && (t.el.getAttribute("data-hsrow") || t.el.id)) || ""; } catch (e) { return ""; }
+    }
+    function indexOfKey(k) {
+        if (!k) return -1;
+        var a = allTiles();
+        for (var i = 0; i < a.length; i++) if (tileKey(a[i]) === k) return i;
+        return -1;
+    }
+    function applyTiles(keepKey, keepIdx) {
+        if (!nav) return;
+        nav.setTiles(allTiles().map(function (t) { return t.el; }), true);
+        var byKey = indexOfKey(keepKey);
+        var want = byKey >= 0 ? byKey : Math.min(typeof keepIdx === "number" ? keepIdx : 0, Math.max(0, allTiles().length - 1));
+        nav.focus(want);
+    }
+    /* js/home-status.js calls this every time it rebuilds its rows */
+    function setExtraTiles(list) {
+        var keepKey = nav && nav.index >= 0 ? tileKey(allTiles()[nav.index]) : "";
+        var keepIdx = nav ? nav.index : 0;
+        extraTiles = (list || []).filter(function (t) { return t && t.el; });
+        applyTiles(keepKey, keepIdx);
+    }
+
     /* ---------- the day model: the previous prayer and the next one ----------
        The times bar used to run from Isha to Asr with Fajr as the next prayer,
        which reads as nonsense on screen. The model walks the lists of the day
@@ -582,6 +616,7 @@
     function render() {
         if (!inner) return;
         var keep = (nav && nav.index >= 0) ? nav.index : primaryIdx;
+        var keepKey = (nav && nav.index >= 0) ? tileKey(allTiles()[nav.index]) : "";
         model = buildModel();
         inner.innerHTML = "";
         tiles = [];
@@ -596,8 +631,11 @@
         inner.appendChild(buildAction());
         buildNavBar();
         if (nav) {
-            nav.setTiles(tiles.map(function (t) { return t.el; }), true);
-            nav.focus(Math.min(keep, tiles.length - 1));
+            /* the status rows are rebuilt by js/home-status.js on its own schedule, so the cursor is
+               restored by the tile's KEY first and only falls back to the index */
+            nav.setTiles(allTiles().map(function (t) { return t.el; }), true);
+            var byKey = indexOfKey(keepKey);
+            nav.focus(byKey >= 0 ? byKey : Math.min(keep, allTiles().length - 1));
             /* 12 Dec 2026 (focus bug the owner could feel): the async prayer refresh can land while the
                screen root is still out of the document, so the ring is put on a tile that is not on
                screen - the class is there, nothing is drawn, and no key brings it back. After the rebuild
@@ -664,7 +702,7 @@
         root.appendChild(inner);
         document.body.appendChild(root);
         nav = new APL.Nav({
-            onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
+            onSelect: function (i) { var t = allTiles()[i]; if (t && t.run) t.run(); },
             onBack: function (code) { if (code === APL.KEY.RETURN && APL.exitApp) APL.exitApp(); }
         });
         global.addEventListener("resize", fit);
@@ -744,6 +782,9 @@
 
     APL.navIcons = SVG;          /* v8.9.122: every screen's bar reads the icons from here */
     APL.abrarHome = {
+        /* js/home-status.js registers its rows and cards here: they become Home tiles and the cursor
+           survives their repaint by key */
+        setExtraTiles: setExtraTiles,
         navIcons: SVG,          /* v8.9.122: the nine bar icons live in one place; every screen's bar draws them */
         open: open,
         close: close,
