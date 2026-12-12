@@ -1674,7 +1674,7 @@
         var pendingData = load();
         if (APL.tip) APL.tip("tipAyahHold", "تلميح: اضغط OK مطولاً على الصفحة لتشغيل تلاوة الآية", "Tip: hold OK on the page to play the recitation of the verse", 3000);
         savedScroll = !page && prefs.page === APL.khatma.state().page ? Number(prefs.scroll) || 0 : 0;
-        build(); APL.pushNav(nav); root.classList.add("is-open"); document.body.classList.add("has-quran");
+        build(); APL.pushNav(nav); (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open")); document.body.classList.add("has-quran");
 
         if (APL.quranAudio && APL.quranAudio.onMushaf) APL.quranAudio.onMushaf(followRecitation);
         header(T("المصحف الشريف"), T("بنفتح النص المحلي…"), T("النص موجود جوّه الحزمة؛ مش محتاج إنترنت"));

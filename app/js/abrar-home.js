@@ -552,7 +552,10 @@
     }
 
     function build() {
-        root = el("section", "ab-screen");
+        /* v1.46 (owner 12 Dec 2026): «الحاسبات مش شغالة يمكن تكون بتفتح بالخلفية». Every screen is z-index
+           45, so which one is on top came down to DOM order and a re-render could put the Home back over a
+           page. The Home Screen is the base layer now and every page sits above it by number, not by order. */
+        root = el("section", "ab-screen ab-screen--home");
         root.setAttribute("role", "main");
         inner = el("div", "ab-screen__inner");
         root.appendChild(inner);
@@ -573,7 +576,7 @@
         if (global.APL_MARK) global.APL_MARK("home:render");
         if (first && nav) nav.focus(primaryIdx);
         fit();
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         /* two frames after the class goes on is the first frame the user can actually see */
         if (global.APL_MARK && global.requestAnimationFrame) {
             global.requestAnimationFrame(function () {
@@ -626,7 +629,7 @@
         openFlag = false;
         if (ticker) { clearInterval(ticker); ticker = null; }
         if (open.timer) { clearInterval(open.timer); open.timer = null; }
-        root.classList.remove("is-open");
+        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-abrar-home");
         APL.popNav(nav);
     }

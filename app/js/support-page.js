@@ -64,7 +64,7 @@
     function open() {
         if (!root) build();
         openFlag = true;
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-aplpage");
         APL.pushNav(nav);
     }
@@ -72,7 +72,7 @@
     function close() {
         if (!openFlag) return;
         openFlag = false;
-        root.classList.remove("is-open");
+        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-aplpage");
         APL.popNav(nav);
     }

@@ -228,14 +228,14 @@
         if (P.isKid && P.isKid()) { try { APL.toast(APL.t("Child profile is locked"), true); } catch (e) {} return; }   // v1.99.0
         if (!root) buildDom();
         render();
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-profiles");
         APL.pushNav(nav);
         isOpen = true;
     }
     function close() {
         if (!isOpen) return;
-        root.classList.remove("is-open");
+        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-profiles");
         APL.popNav(nav);
         isOpen = false;

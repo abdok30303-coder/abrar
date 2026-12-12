@@ -244,7 +244,7 @@
         if (!root) buildDom();
         if (openFlag) return;
         openFlag = true;
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-aplpage");
         APL.pushNav(nav);
         bars("adhkar");
@@ -3158,7 +3158,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         openFlag = true;
         if (bodyEl) bodyEl.scrollTop = 0;
         render();
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-aplpage");
         APL.pushNav(nav);
         if (p()) p().refresh().then(function () { if (openFlag && mode === "main") render(); });
@@ -3178,7 +3178,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         leaveBlackout();
         openFlag = false;
         clearInterval(tickTimer);
-        root.classList.remove("is-open");
+        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-aplpage");
         barsOn = false;
         try { if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars(); } catch (e) {}

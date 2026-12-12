@@ -18349,6 +18349,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var prev = this.current();
         if (prev) prev.classList.remove("is-focused");
         this.tiles = tiles;
+        this._geo = null; this._sc = undefined;
         /* v8.9.108 (Voice Guide): a screen reader sees roles and names, not a CSS class. A tile with no role is a button; an icon-only tile
            takes its name from title / data-title. Nothing here changes how the arrows or OK behave. */
         for (var k = 0; k < tiles.length; k++) {
@@ -18371,17 +18372,25 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        shelf, the radio tiles) and a page opens its own on top of them, so "remove the previous tile" left
        two or three rings in the DOM at once - one of them on a tile nobody can see. The cursor is the only
        thing telling a viewer where OK goes, so a second ring is a lie about where the press lands. */
+    /* v1.46 (owner 12 Dec 2026): the ring used to be swept off the WHOLE document on every arrow press -
+       querySelectorAll(".is-focused") over the page, per key. One variable holds the element that has the
+       ring, so a press removes it from that element and nothing else. clearRings() keeps the old sweep for
+       the moments a screen opens or closes, where a stray ring from another screen must still go. */
+    var ringEl = null;
     function setFocus(el) {
         if (!el) return;
-        /* the sweep is best-effort: the unit tests drive this file with a stub document that has no
-           querySelectorAll, and a screen with one ring is still correct there */
+        try { if (ringEl && ringEl !== el) ringEl.classList.remove("is-focused"); } catch (e) {}
+        el.classList.add("is-focused");
+        ringEl = el;
+    }
+    function clearRings(keep) {
         try {
             if (document.querySelectorAll) {
                 var all = document.querySelectorAll(".is-focused");
-                for (var i = 0; i < all.length; i++) if (all[i] !== el) all[i].classList.remove("is-focused");
+                for (var i = 0; i < all.length; i++) if (all[i] !== keep) all[i].classList.remove("is-focused");
             }
         } catch (e) {}
-        el.classList.add("is-focused");
+        if (ringEl && ringEl !== keep) ringEl = null;
     }
     /* design row 10 (Muse): a page that arrives slides in from the right (the lists inside it already do,
        +26 px at 220 ms), and a page that leaves on Back slides out to the left. Nothing here decides when a
@@ -18463,16 +18472,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         } catch (eF) {}
         try {
             if (!el.closest || !el.closest(".settings__list, .settings__listwrap")) {
-                var p = el.parentElement;
-                var scroller = null;
-                while (p && p !== document.body && p !== document.documentElement) {
-                    var o = window.getComputedStyle(p).overflowY;
-                    if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight + 10) {
-                        scroller = p;
-                        break;
-                    }
-                    p = p.parentElement;
-                }
+                var scroller = this.scroller();
                 if (scroller) {
                     var er = el.getBoundingClientRect();
                     var sr = scroller.getBoundingClientRect();
@@ -18492,6 +18492,21 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         this.onFocus(i, el);
     };
 
+    /* v1.46: walking up the tree with getComputedStyle and reading scrollHeight/clientHeight on every
+       arrow press was the layout invalidation the profile showed. The scroll container of a nav does not
+       change while its tiles live, so it is found once and remembered; setTiles() forgets it. */
+    Nav.prototype.scroller = function () {
+        if (this._sc !== undefined) return this._sc;
+        var p = this.tiles[0] && this.tiles[0].parentElement, found = null, guard = 0;
+        while (p && p !== document.body && p !== document.documentElement && guard++ < 12) {
+            var o = global.getComputedStyle ? global.getComputedStyle(p).overflowY : "";
+            if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight + 10) { found = p; break; }
+            p = p.parentElement;
+        }
+        this._sc = found;
+        return found;
+    };
+
     function box(el) {
         var r = el.getBoundingClientRect();
         return { l: r.left, r: r.right, t: r.top, b: r.bottom, x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -18503,14 +18518,30 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        direction; the gap on the other axis is penalised most, measured by
        overlap (a full-width tile just below is "aligned"
        even if its centre is elsewhere), then a little the distance between centres. */
+    /* v1.46: every arrow press measured every tile (getBoundingClientRect per tile, a forced layout when
+       the ring just moved). The boxes are measured once per nav and reused; setTiles() and markGeometryDirty()
+       are the only things that throw them away. */
+    Nav.prototype.geometry = function () {
+        var now = Date.now();
+        /* a burst of presses must measure once: the boxes are reused for half a second, which covers every
+           burst a hand can produce and still re-measures after a screen has been laid out again */
+        if (!this._geo || this._geo.length !== this.tiles.length || (now - (this._geoT || 0)) > 500) {
+            this._geo = this.tiles.map(box);
+            this._geoT = now;
+        }
+        return this._geo;
+    };
+    Nav.prototype.markGeometryDirty = function () { this._geo = null; this._geoT = 0; this._sc = undefined; };
+
     Nav.prototype.neighbour = function (dir) {
         var from = this.current();
         if (!from) return -1;
-        var a = box(from);
+        var g = this.geometry();
+        var a = g[this.index] || box(from);
         var best = -1, bestScore = Infinity;
         for (var i = 0; i < this.tiles.length; i++) {
             if (i === this.index) continue;
-            var c = box(this.tiles[i]);
+            var c = g[i] || box(this.tiles[i]);
             var dx = c.x - a.x, dy = c.y - a.y, primary, cross, ok;
             switch (dir) {
                 case "left":  ok = dx < -4; primary = -dx; cross = gap(a.y, c.t, c.b) * this.crossWeight + Math.abs(dy) * 0.3; break;
@@ -18798,6 +18829,34 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     global.APL.keyAccel = keyAccel;
     global.APL.addHotkey = function (fn) { hotkeys.push(fn); };
 
+    /* v1.46 (owner 12 Dec 2026): «الحاسبات مش شغالة يمكن تكون بتفتح بالخلفية». Measured on the built app:
+       the calc screen had .is-open and matched .ab-screen.is-open, but its computed opacity stayed 0 and
+       visibility hidden for as long as it was open - the 200ms transition never advanced, so the screen
+       stayed at the value it was before the class went on. A screen that is open must BE open: the state
+       is written inline as well, and cleared again when the screen closes. */
+    global.APL.showScreen = function (root) {
+        if (!root) return root;
+        try { root.classList.add("is-open"); } catch (e) {}
+        try {
+            root.style.opacity = "1";
+            root.style.visibility = "visible";
+            root.style.transform = "none";
+            root.style.pointerEvents = "auto";
+        } catch (e2) {}
+        return root;
+    };
+    global.APL.hideScreen = function (root) {
+        if (!root) return root;
+        try { root.classList.remove("is-open"); } catch (e) {}
+        try {
+            root.style.opacity = "";
+            root.style.visibility = "";
+            root.style.transform = "";
+            root.style.pointerEvents = "";
+        } catch (e2) {}
+        return root;
+    };
+
     /* v1.46 (owner 12 Dec 2026): «ويدجات بتفتح تحت بعض زي الحديث فوق والراديو تحت».
        Every full screen added .is-open on itself and trusted whoever called it to have closed the one
        before. Opening from the bar, a widget, a menu or a remote key could leave two open at once, and
@@ -19080,7 +19139,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (!root) buildDom();
         if (openFlag) return;
         openFlag = true;
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-aplpage");
         APL.pushNav(nav);
         bars("adhkar");
@@ -21994,7 +22053,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         openFlag = true;
         if (bodyEl) bodyEl.scrollTop = 0;
         render();
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-aplpage");
         APL.pushNav(nav);
         if (p()) p().refresh().then(function () { if (openFlag && mode === "main") render(); });
@@ -22014,7 +22073,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         leaveBlackout();
         openFlag = false;
         clearInterval(tickTimer);
-        root.classList.remove("is-open");
+        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-aplpage");
         barsOn = false;
         try { if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars(); } catch (e) {}
@@ -22925,7 +22984,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         focusIndex = 0;
         openFlag = true;
         render();
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-aplpage");
         APL.pushNav(nav);
         clearInterval(tickTimer);
@@ -22939,7 +22998,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (APL.contextMenu && APL.contextMenu.isOpen()) APL.contextMenu.close();
         openFlag = false;
         clearInterval(tickTimer);
-        root.classList.remove("is-open");
+        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-aplpage");
         APL.popNav(nav);
     }
@@ -23416,14 +23475,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         openFlag = true;
         if (bodyEl) bodyEl.scrollTop = 0;
         render();
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-aplpage");
         APL.pushNav(nav);
     }
     function close() {
         if (!openFlag) return;
         openFlag = false;
-        root.classList.remove("is-open");
+        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-aplpage");
         APL.popNav(nav);
     }
@@ -23540,14 +23599,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         openFlag = true;
         render();
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-aplpage");
         APL.pushNav(nav);
     }
     function close() {
         if (!openFlag) return;
         openFlag = false;
-        root.classList.remove("is-open");
+        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-aplpage");
         APL.popNav(nav);
     }
@@ -23623,7 +23682,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function open() {
         if (!root) build();
         openFlag = true;
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-aplpage");
         APL.pushNav(nav);
     }
@@ -23631,7 +23690,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function close() {
         if (!openFlag) return;
         openFlag = false;
-        root.classList.remove("is-open");
+        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-aplpage");
         APL.popNav(nav);
     }
@@ -24193,14 +24252,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (P.isKid && P.isKid()) { try { APL.toast(APL.t("Child profile is locked"), true); } catch (e) {} return; }   // v1.99.0
         if (!root) buildDom();
         render();
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-profiles");
         APL.pushNav(nav);
         isOpen = true;
     }
     function close() {
         if (!isOpen) return;
-        root.classList.remove("is-open");
+        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-profiles");
         APL.popNav(nav);
         isOpen = false;
@@ -28491,7 +28550,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (open) return;
         build();
         open = true;
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
     }
@@ -29309,13 +29368,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { if (APL.abrarSettings && APL.abrarSettings.close) APL.abrarSettings.close(); } catch (e) {}
         if (!root) build();
         if (page) goTo(page, true);
-        open = true; root.classList.add("is-open");
+        open = true; (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         APL.pushNav(nav); paint();
     }
     function close() {
         if (!open) return;      /* claude-10a L28: a second close() must not pop the nav twice */
         open = false;
-        if (root) root.classList.remove("is-open");
+        if (root) (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         APL.popNav(nav);
         save();
     }
@@ -31885,7 +31944,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var pendingData = load();
         if (APL.tip) APL.tip("tipAyahHold", "تلميح: اضغط OK مطولاً على الصفحة لتشغيل تلاوة الآية", "Tip: hold OK on the page to play the recitation of the verse", 3000);
         savedScroll = !page && prefs.page === APL.khatma.state().page ? Number(prefs.scroll) || 0 : 0;
-        build(); APL.pushNav(nav); root.classList.add("is-open"); document.body.classList.add("has-quran");
+        build(); APL.pushNav(nav); (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open")); document.body.classList.add("has-quran");
 
         if (APL.quranAudio && APL.quranAudio.onMushaf) APL.quranAudio.onMushaf(followRecitation);
         header(T("المصحف الشريف"), T("بنفتح النص المحلي…"), T("النص موجود جوّه الحزمة؛ مش محتاج إنترنت"));
@@ -36458,7 +36517,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function build() {
-        root = el("section", "ab-screen");
+        /* v1.46 (owner 12 Dec 2026): «الحاسبات مش شغالة يمكن تكون بتفتح بالخلفية». Every screen is z-index
+           45, so which one is on top came down to DOM order and a re-render could put the Home back over a
+           page. The Home Screen is the base layer now and every page sits above it by number, not by order. */
+        root = el("section", "ab-screen ab-screen--home");
         root.setAttribute("role", "main");
         inner = el("div", "ab-screen__inner");
         root.appendChild(inner);
@@ -36479,7 +36541,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (global.APL_MARK) global.APL_MARK("home:render");
         if (first && nav) nav.focus(primaryIdx);
         fit();
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         /* two frames after the class goes on is the first frame the user can actually see */
         if (global.APL_MARK && global.requestAnimationFrame) {
             global.requestAnimationFrame(function () {
@@ -36532,7 +36594,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         openFlag = false;
         if (ticker) { clearInterval(ticker); ticker = null; }
         if (open.timer) { clearInterval(open.timer); open.timer = null; }
-        root.classList.remove("is-open");
+        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-abrar-home");
         APL.popNav(nav);
     }
@@ -37161,7 +37223,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         focusIndex = secIdx;
         render(secIdx, secIdx);
         fit();
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
     }
@@ -37169,7 +37231,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function close() {
         if (!openFlag) return;
         openFlag = false;
-        root.classList.remove("is-open");
+        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-abrar-home");
         APL.popNav(nav);
     }
@@ -37441,14 +37503,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         openFlag = true;
         render(primaryIndex());
         fit();
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
     }
     function close() {
         if (!openFlag) return;
         openFlag = false;
-        root.classList.remove("is-open");
+        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-abrar-home");
         APL.popNav(nav);
     }
@@ -37632,14 +37694,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         render(0);
         if (APL.sessionResume) APL.sessionResume.note("calc");
         fit();
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
     }
     function close() {
         if (!openFlag) return;
         openFlag = false;
-        root.classList.remove("is-open");
+        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-abrar-home");
         APL.popNav(nav);
     }
@@ -38133,14 +38195,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         else render(primaryIndex());
         if (APL.sessionResume) APL.sessionResume.note("radio");
         fit();
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
     }
     function close() {
         if (!openFlag) return;
         openFlag = false;
-        root.classList.remove("is-open");
+        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-abrar-home");
         APL.popNav(nav);
     }

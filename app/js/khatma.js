@@ -240,13 +240,13 @@
         try { if (APL.abrarSettings && APL.abrarSettings.close) APL.abrarSettings.close(); } catch (e) {}
         if (!root) build();
         if (page) goTo(page, true);
-        open = true; root.classList.add("is-open");
+        open = true; (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         APL.pushNav(nav); paint();
     }
     function close() {
         if (!open) return;      /* claude-10a L28: a second close() must not pop the nav twice */
         open = false;
-        if (root) root.classList.remove("is-open");
+        if (root) (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         APL.popNav(nav);
         save();
     }

@@ -68,7 +68,7 @@
         if (open) return;
         build();
         open = true;
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
     }

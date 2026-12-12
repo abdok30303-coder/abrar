@@ -172,14 +172,14 @@
         render(0);
         if (APL.sessionResume) APL.sessionResume.note("calc");
         fit();
-        root.classList.add("is-open");
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
     }
     function close() {
         if (!openFlag) return;
         openFlag = false;
-        root.classList.remove("is-open");
+        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-abrar-home");
         APL.popNav(nav);
     }
