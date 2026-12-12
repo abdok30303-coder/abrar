@@ -36,10 +36,10 @@
     border-radius: 32px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
 }
-.aplpage .aplx-card__label { font-size: 22px; font-weight: 600; color: #C7CDD8; letter-spacing: .3px; }
+.aplpage .aplx-card__label { font-size: 28px; font-weight: 600; color: #C7CDD8; letter-spacing: .3px; }
 .aplpage .aplx-card__value { font-size: 30px; font-weight: 600; color: #FFFFFF; }
 .aplpage .aplx-card__note { font-size: 28px; font-weight: 500; color: #C7CDD8; }
-.aplx-badge { border-radius: 14px; height: 44px; font-size: 22px; font-weight: 600; }
+.aplx-badge { border-radius: 14px; height: 44px; font-size: 28px; font-weight: 600; }
 
 /* ---------- 6. focus: one ring, no scale on cards and rows ---------- */
 .aplpage .is-focused, .rd-box .is-focused, .tb-box .is-focused, .hk-box .is-focused,
@@ -225,8 +225,8 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
     background: linear-gradient(180deg, #0A1020 0%, #070B12 45%, #05070C 100%) !important;
 }
 .tb-head h1 { color: #FFFFFF !important; font-size: 48px !important; font-weight: 700 !important; font-family: "Plex Arabic", "APL Arabic", sans-serif !important; }
-.tb-head p { color: #C7CDD8 !important; font-size: 22px !important; opacity: 1 !important; }
-.tb-foot, .tb-foot * { font-size: 22px !important; color: #C7CDD8 !important; }
+.tb-head p { color: #C7CDD8 !important; font-size: 28px !important; opacity: 1 !important; }
+.tb-foot, .tb-foot * { font-size: 28px !important; color: #C7CDD8 !important; }
 .tb-count { color: #FFFFFF !important; }
 /* the tasbih has ONE hero number on screen, so it is the gold one (§16.28) */
 .tb-box .tb-num { color: #F5C842 !important; }
@@ -243,10 +243,10 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 .tb-countwrap { background: linear-gradient(180deg, #0B1220 0%, #070B12 55%, #05070C 100%) !important; }
 .tb-textcol { padding: 0 140px !important; }
 .tb-num { color: #F5C842 !important; }
-.tb-of { font-size: 22px !important; color: #C7CDD8 !important; }
-.tb-textcol::after { content: "Press to count"; display: block; margin-top: 16px; font-size: 22px; color: #8A93A3; }
+.tb-of { font-size: 28px !important; color: #C7CDD8 !important; }
+.tb-textcol::after { content: "Press to count"; display: block; margin-top: 16px; font-size: 28px; color: #8A93A3; }
 html[dir="rtl"] .tb-textcol::after { content: "اضغط للعدّ"; }
-.tb-foot { font-size: 22px !important; color: #C7CDD8 !important; opacity: .92 !important; }
+.tb-foot { font-size: 28px !important; color: #C7CDD8 !important; opacity: .92 !important; }
 
 /* Owner decision 11 Dec 2026: the Mushaf keeps its cream paper (Quran text reads on light paper, dark glass
    would strain the eye) but the launcher's green frame is the launcher's identity, not Abrar's. */

@@ -139,7 +139,7 @@ body.has-abrar-home #skyB { opacity: 0; }
     border: 1.5px solid transparent;   /* v1.43 (D10): §16.28 - gold is the action, never a card frame */
 }
 .ah-t__head { display: flex; align-items: center; gap: 8px; }
-.ah-t__st { font-size: 24px; font-weight: 600; line-height: 1.1; color: #C7CDD8; min-height: 26px; }
+.ah-t__st { font-size: 28px; font-weight: 600; line-height: 1.1; color: #C7CDD8; min-height: 26px; }
 .ah-t__st.is-wait { font-size: 28px; font-weight: 600; color: #FFFFFF; }
 .ah-t__n { font-size: 32px; font-weight: 600; line-height: 1.1; color: #FFFFFF; }
 .ah-t__v { display: flex; align-items: baseline; gap: 8px; color: #FFFFFF; font-variant-numeric: tabular-nums; }
@@ -202,7 +202,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-nav__item {
     flex: 1 1 0; min-width: 0; height: 72px; border-radius: 16px;
     display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 8px; box-sizing: border-box;
-    font-size: 24px; white-space: nowrap; flex: 1 1 0; min-width: 0; font-weight: 600; color: #FFFFFF;
+    font-size: 28px; white-space: nowrap; flex: 1 1 0; min-width: 0; font-weight: 600; color: #FFFFFF;
 }
 .ah-nav__item svg { width: 40px; height: 40px; flex: none; }   /* v8.9.122: the file asks for a 40px icon with the 28px label */
 .ah-nav__item span { flex: none; letter-spacing: 0; font-size: 28px; }
@@ -225,7 +225,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 }
 
 /* v1.30: the offline source note under the hero's counter — a quiet line, never gold */
-.ah-hero__calc { font-size: 22px; font-weight: 500; color: #C7CDD8; margin-top: 10px; }
+.ah-hero__calc { font-size: 28px; font-weight: 500; color: #C7CDD8; margin-top: 10px; }
 
 /* v1.41: the prayer page was a fixed 720px column, so its last row of doors sat under the nav bar on a
    1080 screen. It takes the height it needs now and sits closer together, and the whole page clears the bar. */

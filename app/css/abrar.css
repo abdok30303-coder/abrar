@@ -72,8 +72,8 @@ body, button, input, select, textarea { font-weight: 500; }
 .ab-h2 { font-size: 32px; font-weight: 600; line-height: 1.25; }
 .ab-card-title { font-size: 30px; font-weight: 600; line-height: 1.3; }
 .ab-body { font-size: 28px; font-weight: 500; line-height: 1.45; }
-.ab-body-2 { font-size: 24px; font-weight: 500; line-height: 1.45; }
-.ab-label { font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: .3px; color: var(--ab-text-3); }
+.ab-body-2 { font-size: 28px; font-weight: 500; line-height: 1.45; }
+.ab-label { font-size: 28px; font-weight: 600; line-height: 1.3; letter-spacing: .3px; color: var(--ab-text-3); }
 
 /* ---------- background: one gradient, two glows, nothing else ---------- */
 body::before {
@@ -128,14 +128,14 @@ body::after {
 .ab-navbar .ab-nav-item {
     width: 240px; height: 72px; border-radius: 16px;
     display: flex; align-items: center; justify-content: center; gap: 12px;
-    font-size: 22px; font-weight: 600; color: var(--ab-text-2);
+    font-size: 28px; font-weight: 600; color: var(--ab-text-2);
 }
 .ab-navbar .ab-nav-item[aria-current="page"] { color: var(--ab-on-gold); background: var(--ab-gold-btn); }
 .ab-brand { display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; }
 .ab-brand__star { color: var(--ab-gold); font-size: 30px; line-height: 1; }
 
 /* ---------- chips ---------- */
-.ab-chip { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; font-size: 22px; font-weight: 600; }
+.ab-chip { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; font-size: 28px; font-weight: 600; }
 .ab-chip--gold { color: var(--ab-gold-light); background: rgba(212, 175, 55, .14); border: 1px solid rgba(212, 175, 55, .45); }
 .ab-chip--ok { color: var(--ab-ok); background: rgba(61, 220, 132, .14); border: 1px solid rgba(61, 220, 132, .45); }
 .ab-chip--warn { color: var(--ab-warn); background: rgba(255, 176, 32, .14); border: 1px solid rgba(255, 176, 32, .50); }
