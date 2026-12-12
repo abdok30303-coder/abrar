@@ -19535,18 +19535,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         try { parts.push(JSON.stringify(adhkarCounts)); } catch (e) { parts.push("?"); }
         return parts.join("|");
     }
-    var adhHomeZone = null, adhHomeTiles = null, adhHomeScroll = 0, adhHomeZoneScroll = 0, adhHomeBuiltKey = "";
     var adhBuildNow = false;   /* 12 Dec 2026: the grid is built after the screen's first frame, not inside the press */
+    var adhRaf = 0, adhTimer = 0;
+    function adhCancelBuild() {                      /* a fast out-and-back must not leave two builds queued */
+        if (adhRaf) { try { global.cancelAnimationFrame(adhRaf); } catch (e) {} adhRaf = 0; }
+        if (adhTimer) { try { global.clearTimeout(adhTimer); } catch (e2) {} adhTimer = 0; }
+        adhBuildNow = false;
+    }
     function buildAdhkarHome() {
-        var key = adhkarHomeKey();
-        if (adhHomeBuiltKey === key && adhHomeZone) {
-            bodyEl.innerHTML = "";                  /* the grid comes back as the same nodes, not a rebuild */
-            bodyEl.appendChild(adhHomeZone);
-            tiles = adhHomeTiles || [];
-            bodyEl.scrollTop = adhHomeScroll;
-            adhHomeZone.scrollTop = adhHomeZoneScroll;   /* the grid's own scroller, where the reader actually is */
-            return;
-        }
         if (!adhBuildNow) {
             /* (c) first frame first: the header and one static line go up now, the 27 cards after the next frame,
                so the press paints instead of freezing. No spinner - a spinner is its own animation. */
@@ -19558,15 +19554,21 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 : (TX("Adhkar") + " · " + dg(ADH_TABS.length + libN) + " " + TX("sections"));
             subEl.textContent = ar0 ? "اختار القسم" : TX("Pick a section");
             hintEl.textContent = "";
-            bodyEl.appendChild(el("p", "aplpage__hint", ar0 ? "جارٍ فتح الأذكار…" : TX("Opening the adhkar…")));
-            adhBuildNow = true;
+            var ph = el("p", "aplpage__hint", ar0 ? "جارٍ فتح الأذكار…" : TX("Opening the adhkar…"));
+            bodyEl.appendChild(ph);
+            /* the ring sits on the waiting line, not on the bar behind, and OK on it leaves the screen -
+               a remote that does nothing is worse than the wait it is covering */
+            tiles = [{ el: ph, run: function () { close(); } }];
             var later = function () {
-                if (openFlag && mode === "adhkar-home") render();   /* adhBuildNow is still true, so this build runs */
-                adhBuildNow = false;
+                adhTimer = 0;
+                try { if (openFlag && mode === "adhkar-home") render(); }   /* adhBuildNow is still true, so this build runs */
+                finally { adhBuildNow = false; }                            /* a throw must not leave the flag stuck on */
             };
-            if (global.requestAnimationFrame) global.requestAnimationFrame(function () { global.setTimeout(later, 0); });
-            else global.setTimeout(later, 0);
-            return true;                       /* nothing to focus yet - render() stops before the nav step */
+            adhCancelBuild(); adhBuildNow = true;
+            if (global.requestAnimationFrame) {
+                adhRaf = global.requestAnimationFrame(function () { adhRaf = 0; adhTimer = global.setTimeout(later, 0); });
+            } else adhTimer = global.setTimeout(later, 0);
+            return false;                      /* let render() put the ring on that line */
         }
         bodyEl.innerHTML = "";
         tiles = [];
@@ -19602,8 +19604,6 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         document.body.appendChild(rail);
         adhScroll = rail;
         var paintRail = function () {
-            adhHomeScroll = bodyEl.scrollTop;       /* remembered for the next open */
-            if (zone) adhHomeZoneScroll = zone.scrollTop;
             var max = bodyEl.scrollHeight - bodyEl.clientHeight;
             var on = max > 40;
             rail.classList.toggle("is-on", on);
@@ -19616,7 +19616,6 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         global.setTimeout(paintRail, 120);
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
         hintEl.textContent = ar ? "OK: فتح القسم · رجوع" : TX("OK: open the section · Back");
-        adhHomeZone = zone; adhHomeTiles = tiles; adhHomeBuiltKey = key;
     }
     function openSibhaFor(tab) {
         var go = function () { if (APL.tasbih) APL.tasbih.open(null, { tab: tab }); };
@@ -22430,6 +22429,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function close() {
         if (!openFlag) return;
+        adhCancelBuild();
         leaveBlackout();
         openFlag = false;
         clearInterval(tickTimer);
