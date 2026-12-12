@@ -1,6 +1,6 @@
-/* Build manifest for Abrar v0.2.28 */
+/* Build manifest for Abrar v0.2.29 */
 window.APL_BUILD = {
-  "version": "0.2.28",
+  "version": "0.2.29",
   "custom": true,
   "scripts": [
     "js/errlog.js",

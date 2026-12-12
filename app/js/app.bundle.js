@@ -28199,6 +28199,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.29:  التطبيق بقى فعلًا بيرجع للشاشة اللي كنت فيها بعد ما التلفزيون يقفل الويب فيو. الحارس اللي بيقول «فيه صفحة مفتوحة؟» كان بيحسب الشاشة الرئيسية نفسها صفحة مفتوحة، فكل تشغيل كان بيستسلم ويمسح التسجيلة من غير ما يفتح حاجة.",
                 "✔ 0.2.28:  أيقونة المعلومات في الحسابات بقت معلّمة كزخرفة لقارئ الشاشة، وفيه اختبار بيمشي على تسع شاشات ويفشل لو أي صورة على الشاشة ملهاش alt.",
                 "✔ 0.2.17:  مؤشر واحد بس على الشاشة (كان ممكن يكون تلاتة في نفس الوقت)، والأزرار الملوّنة الأربعة بقت شغالة في كل الشاشات: أحمر رجوع خطوة، أخضر الرئيسية، أصفر السبحة، أزرق شاشة بتشرح أزرار الريموت.",
                 "✔ 0.2.16:  شبكة الأذكار رجعت لعرض المحتوى ١٧٦٠ (أربع كروت ٤٢٢ و٢٤ بينهم)، وفيها مؤشر تمرير على الشمال بيقول إن فيه صفوف تحت.",
@@ -28213,6 +28214,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.29:  The app really does come back to the screen the reader was on when the TV tears the webview down. The guard that asks \"is a page already open?\" counted the Home Screen itself as one, so every cold start gave up and dropped the record without restoring anything.",
                 "✔ 0.2.28:  The info mark beside the calculators' note is marked as decoration for screen readers, and a new test walks nine screens and fails if any image on screen has no alt.",
                 "✔ 0.2.17:  One cursor on the screen, never three - and the four colour keys now work everywhere: red one step back, green the Home Screen, yellow the tasbih, blue a short screen that explains the remote.",
                 "✔ 0.2.16:  The adhkar grid is back to the 1760 content width (four 422 cards with 24 between them), and a rail on the left shows there are rows below the fold.",
@@ -35657,19 +35659,30 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return v.s;
     }
 
-    /* something is already on the glass: the adhan card, a page the app was launched for, a modal */
+    /* something is already on the glass: the adhan overlay, a page the app was launched for, a modal.
+       Round 31: the Home Screen is itself a `.ab-screen`, so it is excluded by identity - the same rule
+       navigation.js uses in homeCovered(). Matching it by class made every cold start look busy, which
+       ate the record and restored nothing. The two other guards this used to carry (APL_ADHAN_OPEN and a
+       `.adhan-card`) do not exist anywhere in the app; the adhan overlay is `.adh.is-on`, and
+       APL.adhanScreen.isOpen() is the call the overlay itself exposes. */
     function busy() {
+        var d = global.document;
         try {
-            if (global.APL_ADHAN_OPEN) return true;
-            return !!global.document.querySelector(".mq.is-open, .aplpage.is-open, .abset.is-open, .adhan-card, .ab-screen.is-open:not(.ab-home)");
+            if (global.APL && global.APL.adhanScreen && global.APL.adhanScreen.isOpen && global.APL.adhanScreen.isOpen()) return true;
+            if (!d || !d.querySelectorAll) return false;
+            if (d.querySelector && d.querySelector(".adh.is-on")) return true;
+            var homeRoot = global.APL && global.APL.abrarHome && global.APL.abrarHome.root ? global.APL.abrarHome.root() : null;
+            var open = d.querySelectorAll(".aplpage.is-open, .ab-screen.is-open, .mq.is-open, .cc.is-open");
+            for (var i = 0; i < open.length; i++) if (open[i] !== homeRoot) return true;
+            return false;
         } catch (e) { return false; }
     }
 
     function resume() {
         var id = saved();
         if (!id) return false;
-        forget();                      /* one shot, whether or not the open below works */
-        if (busy()) return false;
+        if (busy()) return false;      /* nothing to restore over: keep the record for the next start */
+        forget();                      /* one shot from here, whether or not the open below works */
         try {
             SCREENS[id]();
             return true;

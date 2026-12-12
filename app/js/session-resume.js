@@ -59,19 +59,30 @@
         return v.s;
     }
 
-    /* something is already on the glass: the adhan card, a page the app was launched for, a modal */
+    /* something is already on the glass: the adhan overlay, a page the app was launched for, a modal.
+       Round 31: the Home Screen is itself a `.ab-screen`, so it is excluded by identity - the same rule
+       navigation.js uses in homeCovered(). Matching it by class made every cold start look busy, which
+       ate the record and restored nothing. The two other guards this used to carry (APL_ADHAN_OPEN and a
+       `.adhan-card`) do not exist anywhere in the app; the adhan overlay is `.adh.is-on`, and
+       APL.adhanScreen.isOpen() is the call the overlay itself exposes. */
     function busy() {
+        var d = global.document;
         try {
-            if (global.APL_ADHAN_OPEN) return true;
-            return !!global.document.querySelector(".mq.is-open, .aplpage.is-open, .abset.is-open, .adhan-card, .ab-screen.is-open:not(.ab-home)");
+            if (global.APL && global.APL.adhanScreen && global.APL.adhanScreen.isOpen && global.APL.adhanScreen.isOpen()) return true;
+            if (!d || !d.querySelectorAll) return false;
+            if (d.querySelector && d.querySelector(".adh.is-on")) return true;
+            var homeRoot = global.APL && global.APL.abrarHome && global.APL.abrarHome.root ? global.APL.abrarHome.root() : null;
+            var open = d.querySelectorAll(".aplpage.is-open, .ab-screen.is-open, .mq.is-open, .cc.is-open");
+            for (var i = 0; i < open.length; i++) if (open[i] !== homeRoot) return true;
+            return false;
         } catch (e) { return false; }
     }
 
     function resume() {
         var id = saved();
         if (!id) return false;
-        forget();                      /* one shot, whether or not the open below works */
-        if (busy()) return false;
+        if (busy()) return false;      /* nothing to restore over: keep the record for the next start */
+        forget();                      /* one shot from here, whether or not the open below works */
         try {
             SCREENS[id]();
             return true;
