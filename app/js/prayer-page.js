@@ -1850,7 +1850,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         mid.appendChild(el("div", "pp2-next__name", n ? n.name : L("جارٍ التحميل", "Loading")));
         var tm = el("div", "pp2-next__time ab-num");
         var parts = pp2TimeParts(n ? n.time : "");
-        tm.appendChild(el("span", "pp2-next__num", parts.h));
+        /* 12 Dec 2026: the big time was written in Latin and converted by the numerals pass a frame later -
+           measured on the built page: «3:19» for the first ~120ms, then «٣:١٩». It is born in the chosen set. */
+        tm.appendChild(el("span", "pp2-next__num", dg(parts.h)));
         if (parts.suf) tm.appendChild(el("span", "pp2-next__suf", parts.suf));
         mid.appendChild(tm);
         card.appendChild(mid);
