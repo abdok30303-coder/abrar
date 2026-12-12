@@ -399,18 +399,18 @@ body.has-abrar-home .tile { display: none !important; }
    ============================================================ */
 .mq__side { --mq-green: #F5C842; }
 .mq__side .mq__menu.is-active {
-    background: rgba(245, 200, 66, .12) !important;
-    color: #F5C842 !important;
-    border-color: rgba(245, 200, 66, .38) !important;
+    background: rgba(245, 200, 66, .12);
+    color: #F5C842;
+    border-color: rgba(245, 200, 66, .38);
 }
 .mq__side .mq__menu.is-focused,
 .mq__side .mq__button.is-focused {
     /* the ring sits inside the row: the drawer scrolls, and an 8px outer ring on the first or last row would
        be cut by the panel's own edge. Same gold, same 2px weight as the app's focus ring. */
-    background: rgba(245, 200, 66, .16) !important;
-    color: #FFFFFF !important;
+    background: rgba(245, 200, 66, .16);
+    color: #FFFFFF;
     box-shadow: inset 0 0 0 2px #F5C842 !important;
 }
-.mq__side .mq__button--green { background: rgba(245, 200, 66, .1) !important; color: #F5C842 !important; }
-.mq__side .mq__emblem { color: #F5C842 !important; border-color: rgba(245, 200, 66, .34) !important; background: rgba(245, 200, 66, .07) !important; }
-.mq__side .mq__focus.is-focused { box-shadow: inset 0 0 0 2px #F5C842 !important; border-color: rgba(245, 200, 66, .34) !important; }
+.mq__side .mq__button--green { background: rgba(245, 200, 66, .1); color: #F5C842; }
+.mq__side .mq__emblem { color: #F5C842; border-color: rgba(245, 200, 66, .34); background: rgba(245, 200, 66, .07); }
+.mq__side .mq__focus.is-focused { box-shadow: inset 0 0 0 2px #F5C842 !important; border-color: rgba(245, 200, 66, .34); }
