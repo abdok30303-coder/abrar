@@ -259,6 +259,8 @@
     }
     var barsOn = false;
     function openAdhkar(tab) {
+        /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
+        if (APL.closeScreens) APL.closeScreens("prayer");
         ensureOpen();
         mainReturn = focusIndex;
         mode = "adhkar-home";
@@ -2730,6 +2732,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return cur ? (APL.lang === "ar" ? cur.ar : (cur.en || cur.ar)) : "";
     }
     function openStations() {
+        /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
+        if (APL.closeScreens) APL.closeScreens("prayer");
         /* v0.1.0: the Radio is its own design-system screen (abrar-radio.js, §16.6). This launcher list
            stays below it as the fallback for a build without that module. */
         if (APL.abrarRadio && APL.abrarRadio.open) { APL.abrarRadio.open(); return; }
@@ -3147,6 +3151,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function open() {
+        /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
+        if (APL.closeScreens) APL.closeScreens("prayer");
         if (!root) buildDom();
         mode = "main";
         openFlag = true;
@@ -3336,4 +3342,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     if (APL.radio) APL.radio.onChange(function () { if (openFlag && mode === "main") render(); });
     if (APL.audioPack) APL.audioPack.onChange(function () { if (openFlag && mode === "main") render(); });
     sys.onPref("clockFormat", function () { if (openFlag) render(); });
+    /* v1.46: this screen is in the one-screen register (js/navigation.js) */
+    if (APL.registerScreen) APL.registerScreen("prayer", APL.prayerPage);
 })(window);

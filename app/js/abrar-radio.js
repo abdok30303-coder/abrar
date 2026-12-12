@@ -461,6 +461,8 @@
     }
 
     function open() {
+        /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
+        if (APL.closeScreens) APL.closeScreens("radio");
         if (!root) build();
         openFlag = true;
         /* a screen rendered while hidden measured zero rects, so the list is re-aligned here */
@@ -492,4 +494,6 @@
     } catch (eW) {}
 
     APL.abrarRadio = { open: open, close: close, isOpen: function () { return openFlag; }, listenLine: listenLine, hmWords: hmWords };
+    /* v1.46: this screen is in the one-screen register (js/navigation.js) */
+    if (APL.registerScreen) APL.registerScreen("radio", APL.abrarRadio);
 })(window);

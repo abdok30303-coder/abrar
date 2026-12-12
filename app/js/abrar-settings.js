@@ -559,6 +559,8 @@
     }
 
     function open(sec) {
+        /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
+        if (APL.closeScreens) APL.closeScreens("settings");
         if (!root) build();
         openFlag = true;
         if (APL.sessionResume) APL.sessionResume.note("settings");
@@ -584,4 +586,6 @@
         close: close,
         isOpen: function () { return openFlag; }
     };
+    /* v1.46: this screen is in the one-screen register (js/navigation.js) */
+    if (APL.registerScreen) APL.registerScreen("settings", APL.abrarSettings);
 })(window);

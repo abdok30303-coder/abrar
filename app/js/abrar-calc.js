@@ -165,6 +165,8 @@
     }
 
     function open() {
+        /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
+        if (APL.closeScreens) APL.closeScreens("calc");
         if (!root) build();
         openFlag = true;
         render(0);
@@ -193,4 +195,6 @@
         if (global.requestIdleCallback) global.requestIdleCallback(warm, { timeout: 8000 });
         else global.setTimeout(warm, 3000);
     } catch (e2) { global.setTimeout(function () { try { if (!root) build(); } catch (e3) {} }, 3000); }
+    /* v1.46: this screen is in the one-screen register (js/navigation.js) */
+    if (APL.registerScreen) APL.registerScreen("calc", APL.abrarCalc);
 })(window);

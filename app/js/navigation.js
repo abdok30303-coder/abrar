@@ -604,4 +604,36 @@
     global.APL.keyAccel = keyAccel;
     global.APL.addHotkey = function (fn) { hotkeys.push(fn); };
 
+    /* v1.46 (owner 12 Dec 2026): «ويدجات بتفتح تحت بعض زي الحديث فوق والراديو تحت».
+       Every full screen added .is-open on itself and trusted whoever called it to have closed the one
+       before. Opening from the bar, a widget, a menu or a remote key could leave two open at once, and
+       the one underneath stayed painted. One register, and one call that closes everything except the
+       screen that is opening - called at the top of each screen's own open(). */
+    global.APL.screens = global.APL.screens || [];
+    global.APL.registerScreen = function (name, api) {
+        if (!name || !api) return api;
+        for (var i = 0; i < global.APL.screens.length; i++) {
+            if (global.APL.screens[i].name === name) { global.APL.screens[i].api = api; return api; }
+        }
+        global.APL.screens.push({ name: name, api: api });
+        return api;
+    };
+    global.APL.screenIsOpen = function (name) {
+        var list = global.APL.screens;
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].name !== name) continue;
+            try { return !!(list[i].api && list[i].api.isOpen && list[i].api.isOpen()); } catch (e) { return false; }
+        }
+        return false;
+    };
+    global.APL.closeScreens = function (except) {
+        var list = global.APL.screens, closed = 0, i, a;
+        for (i = 0; i < list.length; i++) {
+            if (list[i].name === except) continue;
+            a = list[i].api;
+            try { if (a && a.close && a.isOpen && a.isOpen()) { a.close(); closed++; } } catch (e) {}
+        }
+        return closed;
+    };
+
 })(window);

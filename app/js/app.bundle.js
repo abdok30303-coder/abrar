@@ -18798,6 +18798,38 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     global.APL.keyAccel = keyAccel;
     global.APL.addHotkey = function (fn) { hotkeys.push(fn); };
 
+    /* v1.46 (owner 12 Dec 2026): «ويدجات بتفتح تحت بعض زي الحديث فوق والراديو تحت».
+       Every full screen added .is-open on itself and trusted whoever called it to have closed the one
+       before. Opening from the bar, a widget, a menu or a remote key could leave two open at once, and
+       the one underneath stayed painted. One register, and one call that closes everything except the
+       screen that is opening - called at the top of each screen's own open(). */
+    global.APL.screens = global.APL.screens || [];
+    global.APL.registerScreen = function (name, api) {
+        if (!name || !api) return api;
+        for (var i = 0; i < global.APL.screens.length; i++) {
+            if (global.APL.screens[i].name === name) { global.APL.screens[i].api = api; return api; }
+        }
+        global.APL.screens.push({ name: name, api: api });
+        return api;
+    };
+    global.APL.screenIsOpen = function (name) {
+        var list = global.APL.screens;
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].name !== name) continue;
+            try { return !!(list[i].api && list[i].api.isOpen && list[i].api.isOpen()); } catch (e) { return false; }
+        }
+        return false;
+    };
+    global.APL.closeScreens = function (except) {
+        var list = global.APL.screens, closed = 0, i, a;
+        for (i = 0; i < list.length; i++) {
+            if (list[i].name === except) continue;
+            a = list[i].api;
+            try { if (a && a.close && a.isOpen && a.isOpen()) { a.close(); closed++; } } catch (e) {}
+        }
+        return closed;
+    };
+
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/navigation.js"]=1;
@@ -19063,6 +19095,8 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     }
     var barsOn = false;
     function openAdhkar(tab) {
+        /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
+        if (APL.closeScreens) APL.closeScreens("prayer");
         ensureOpen();
         mainReturn = focusIndex;
         mode = "adhkar-home";
@@ -21534,6 +21568,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return cur ? (APL.lang === "ar" ? cur.ar : (cur.en || cur.ar)) : "";
     }
     function openStations() {
+        /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
+        if (APL.closeScreens) APL.closeScreens("prayer");
         /* v0.1.0: the Radio is its own design-system screen (abrar-radio.js, §16.6). This launcher list
            stays below it as the fallback for a build without that module. */
         if (APL.abrarRadio && APL.abrarRadio.open) { APL.abrarRadio.open(); return; }
@@ -21951,6 +21987,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function open() {
+        /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
+        if (APL.closeScreens) APL.closeScreens("prayer");
         if (!root) buildDom();
         mode = "main";
         openFlag = true;
@@ -22140,6 +22178,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     if (APL.radio) APL.radio.onChange(function () { if (openFlag && mode === "main") render(); });
     if (APL.audioPack) APL.audioPack.onChange(function () { if (openFlag && mode === "main") render(); });
     sys.onPref("clockFormat", function () { if (openFlag) render(); });
+    /* v1.46: this screen is in the one-screen register (js/navigation.js) */
+    if (APL.registerScreen) APL.registerScreen("prayer", APL.prayerPage);
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/prayer-page.js"]=1;
@@ -22873,6 +22913,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function open(initialMode) {
+        /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
+        if (APL.closeScreens) APL.closeScreens("tasks");
         if (!root) buildDom();
         if (initialMode === "add") {
             initDraft(null);
@@ -22911,6 +22953,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     if (tApi()) tApi().onChange(function () { if (openFlag && mode === "main") render(); });
     sys.onPref("clockFormat", function () { if (openFlag) render(); });
+    /* v1.46: this screen is in the one-screen register (js/navigation.js) */
+    if (APL.registerScreen) APL.registerScreen("tasks", APL.tasksPage);
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/tasks-page.js"]=1;
@@ -31814,6 +31858,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return false;
     }
     function open(page, mode) {
+        /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
+        if (APL.closeScreens) APL.closeScreens("quran");
         try { if (APL.abrarSettings && APL.abrarSettings.close) APL.abrarSettings.close(); } catch (e) {}
         if (page) APL.khatma.goTo(page, true);
         if (opened) { if (data) { target = -1; returnTo = null; show(mode || "read"); } return; }
@@ -31878,6 +31924,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     APL.quran = {
         open: open, close: close,
+        isOpen: function () { return !!(root && root.classList && root.classList.contains("is-open")); },
         /* v1.44 (D41): the one place that knows the English surah names. Home's «verse of the day»
            reference and anything else that needs a surah name in English reads it from here, so there
            is one list and not a second copy. Arabic comes back unchanged. It takes a NUMBER as well as
@@ -31914,6 +31961,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             verses: data ? data.have : 0, juzLoaded: Object.keys(juzHave).length, searchLoaded: !!(data && data.search), indexed: !!index, results: matches.length, resultPage: resultPage,
             matchedIndices: matches.slice(), query: query, source: "https://tanzil.net/", riwaya: "حفص عن عاصم" }; }
     };
+    /* v1.46: this screen is in the one-screen register (js/navigation.js) */
+    if (APL.registerScreen) APL.registerScreen("quran", APL.quran);
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/quran.js"]=1;
@@ -37044,6 +37093,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function open(sec) {
+        /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
+        if (APL.closeScreens) APL.closeScreens("settings");
         if (!root) build();
         openFlag = true;
         if (APL.sessionResume) APL.sessionResume.note("settings");
@@ -37069,6 +37120,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         close: close,
         isOpen: function () { return openFlag; }
     };
+    /* v1.46: this screen is in the one-screen register (js/navigation.js) */
+    if (APL.registerScreen) APL.registerScreen("settings", APL.abrarSettings);
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-settings.js"]=1;
@@ -37513,6 +37566,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function open() {
+        /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
+        if (APL.closeScreens) APL.closeScreens("calc");
         if (!root) build();
         openFlag = true;
         render(0);
@@ -37541,6 +37596,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (global.requestIdleCallback) global.requestIdleCallback(warm, { timeout: 8000 });
         else global.setTimeout(warm, 3000);
     } catch (e2) { global.setTimeout(function () { try { if (!root) build(); } catch (e3) {} }, 3000); }
+    /* v1.46: this screen is in the one-screen register (js/navigation.js) */
+    if (APL.registerScreen) APL.registerScreen("calc", APL.abrarCalc);
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-calc.js"]=1;
@@ -38008,6 +38065,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function open() {
+        /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
+        if (APL.closeScreens) APL.closeScreens("radio");
         if (!root) build();
         openFlag = true;
         /* a screen rendered while hidden measured zero rects, so the list is re-aligned here */
@@ -38039,6 +38098,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     } catch (eW) {}
 
     APL.abrarRadio = { open: open, close: close, isOpen: function () { return openFlag; }, listenLine: listenLine, hmWords: hmWords };
+    /* v1.46: this screen is in the one-screen register (js/navigation.js) */
+    if (APL.registerScreen) APL.registerScreen("radio", APL.abrarRadio);
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-radio.js"]=1;

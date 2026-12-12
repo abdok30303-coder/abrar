@@ -1662,6 +1662,8 @@
         return false;
     }
     function open(page, mode) {
+        /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
+        if (APL.closeScreens) APL.closeScreens("quran");
         try { if (APL.abrarSettings && APL.abrarSettings.close) APL.abrarSettings.close(); } catch (e) {}
         if (page) APL.khatma.goTo(page, true);
         if (opened) { if (data) { target = -1; returnTo = null; show(mode || "read"); } return; }
@@ -1726,6 +1728,7 @@
     }
     APL.quran = {
         open: open, close: close,
+        isOpen: function () { return !!(root && root.classList && root.classList.contains("is-open")); },
         /* v1.44 (D41): the one place that knows the English surah names. Home's «verse of the day»
            reference and anything else that needs a surah name in English reads it from here, so there
            is one list and not a second copy. Arabic comes back unchanged. It takes a NUMBER as well as
@@ -1762,4 +1765,6 @@
             verses: data ? data.have : 0, juzLoaded: Object.keys(juzHave).length, searchLoaded: !!(data && data.search), indexed: !!index, results: matches.length, resultPage: resultPage,
             matchedIndices: matches.slice(), query: query, source: "https://tanzil.net/", riwaya: "حفص عن عاصم" }; }
     };
+    /* v1.46: this screen is in the one-screen register (js/navigation.js) */
+    if (APL.registerScreen) APL.registerScreen("quran", APL.quran);
 })(window);

@@ -727,6 +727,8 @@
     }
 
     function open(initialMode) {
+        /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
+        if (APL.closeScreens) APL.closeScreens("tasks");
         if (!root) buildDom();
         if (initialMode === "add") {
             initDraft(null);
@@ -765,4 +767,6 @@
 
     if (tApi()) tApi().onChange(function () { if (openFlag && mode === "main") render(); });
     sys.onPref("clockFormat", function () { if (openFlag) render(); });
+    /* v1.46: this screen is in the one-screen register (js/navigation.js) */
+    if (APL.registerScreen) APL.registerScreen("tasks", APL.tasksPage);
 })(window);
