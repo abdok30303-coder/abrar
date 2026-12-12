@@ -521,6 +521,7 @@
         if (!nav || !rowCount()) return false;
         var i = nav.index;
         if (i < 0) return false;
+        refreshIfTop();
         if (i < ROW0) {
             /* Enter on a section opens its rows. On the list itself the arrows keep their ordinary behaviour.
                v0.2.1 (design round 6, Muse): the section also OPENS here and only here. Walking the seven
@@ -593,6 +594,8 @@
             onFocus: function (i) {
                 /* the cursor moves freely over the list; the panel belongs to the section last opened with OK */
                 focusIndex = i;
+                /* back on this screen after a change made elsewhere (a new city): draw the rows again */
+                refreshIfTop();
             },
             onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
             /* 12 Dec 2026 (measured): Back from inside a section's rows closed the whole Settings screen -
@@ -612,6 +615,24 @@
         var w = global.innerWidth || 1920;
         root.style.setProperty("--ab-s", String(Math.round((w / 1920) * 10000) / 10000));
     }
+
+    /* 12 Dec 2026 (measured): the viewer changes the city, comes back, and the row still reads «القاهرة» -
+       the panel is built once and the city, the time zone and everything derived from them never rebuilt.
+       The city screen writes a pref, so the pref change marks the panel stale and the next focus on this
+       screen (or the next key) draws it again. */
+    var stale = false;
+    function markStale() { stale = true; }
+    function refreshIfTop() {
+        if (!stale || !openFlag) return;
+        try { if (APL.topNav && APL.topNav() !== nav) return; } catch (e) { return; }
+        stale = false;
+        global.requestAnimationFrame(function () { if (openFlag) render(null, focusIndex); });
+    }
+    try {
+        if (sys.onPref) {
+            ["prayerCity", "customPlace", "prayerAuto"].forEach(function (k) { sys.onPref(k, markStale); });
+        }
+    } catch (eS) {}
 
     function render(keepIdx, forceIdx) {
         if (!inner) return;
