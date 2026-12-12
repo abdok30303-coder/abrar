@@ -3754,4 +3754,10 @@ window.APL_LANG_FR = {
     "minutes": "minutes",
     "seconds": "secondes",
     "du temps \u00e9coul\u00e9": "du temps \u00e9coul\u00e9",
+    /* 12 Dec 2026: the estimate wording and the sunrise row */
+    "Not a prayer": "Pas une pri\u00e8re",
+    "The times are worked out on the device and can differ from the official calendar. Check your mosque's calendar.":
+        "Les horaires sont calcul\u00e9s sur l'appareil et peuvent diff\u00e9rer du calendrier officiel. V\u00e9rifiez le calendrier de votre mosqu\u00e9e.",
+    "No connection - ": "Aucune connexion - ",
+    "Offline \u00b7 times are estimates": "Hors ligne \u00b7 horaires estim\u00e9s",
 };

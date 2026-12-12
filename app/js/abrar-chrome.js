@@ -197,6 +197,28 @@
         /* «٣ رجب ١٤٤٨ هـ» -> «٣ رجب ١٤٤٨هـ»: the suffix is normalised once, never doubled */
         return barNum(String(s).replace(/\s*(هـ|AH)\s*$/i, "").replace(/\s+$/, "")) + "\u0647\u0640";
     }
+    /* main 12 Dec 2026: the bar says when the times on screen are estimates AND the TV has no connection.
+       Cached times from the month fetch are not estimates, so a TV that is offline with a saved month
+       carries no chip - the chip means "these numbers are approximate", not "the network is down". */
+    function timesEstimated() {
+        try { return !!(APL.prayer && APL.prayer.source && APL.prayer.source().kind === "calc"); } catch (e) { return false; }
+    }
+    function netOffline() {
+        try { return typeof navigator !== "undefined" && navigator.onLine === false; } catch (e) { return false; }
+    }
+    function syncEst() {
+        var show = netOffline() && timesEstimated();
+        var l = document.querySelectorAll(".ah-top__est");
+        for (var i = 0; i < l.length; i++) l[i].style.display = show ? "" : "none";
+    }
+    function hookNet() {
+        if (hookNet.done) return;
+        hookNet.done = true;
+        ["online", "offline"].forEach(function (n) {
+            try { global.addEventListener(n, function () { syncEst(); }); } catch (e) { logCatch("net event", e); }
+        });
+    }
+
     function barParts() {
         var city = "";
         try { city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
@@ -242,6 +264,10 @@
         mid.appendChild(clk);
         if (p.clock && p.hijri) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
         if (p.hijri) mid.appendChild(el("span", "ah-top__date", p.hijri));
+        var estChip = el("span", "ah-top__est", L("بدون اتصال \u00b7 الأوقات تقديرية", "Offline \u00b7 times are estimates"));
+        mid.appendChild(estChip);
+        hookNet();
+        syncEst();
         bar.appendChild(mid);
 
         var left = el("div", "ah-top__side");

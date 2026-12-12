@@ -155,9 +155,9 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-t__d { font-size: 48px; font-weight: 700; line-height: 1.1; }
 .ah-t__s { font-size: 28px; font-weight: 600; line-height: 1.1; color: #FFFFFF; }
 .ah-t.is-passed .ah-t__n, .ah-t.is-passed .ah-t__v { color: #FFFFFF; }
-.ah-t.is-now { background: rgba(212, 175, 55, .08); border: 1.5px solid transparent; }
+.ah-t.is-now { background: rgba(255, 255, 255, .16); border: 1.5px solid rgba(255, 255, 255, .16); }   /* panel 5: gold is the focus ring and nothing else. The current tile is marked by a lit white surface - the same one the prayer page already uses for is-now */
 .ah-t.is-now .ah-t__st { color: #C7CDD8; }
-.ah-t.is-next { background: linear-gradient(180deg, rgba(212, 175, 55, .13), rgba(212, 175, 55, .02)); border: 2px solid transparent; }
+.ah-t.is-next { background: rgba(255, 255, 255, .10); border: 2px solid rgba(255, 255, 255, .16); }   /* panel 5: the coming prayer keeps its frame and its lighter fill, in white */
 .ah-t.is-next .ah-t__n, .ah-t.is-next .ah-t__v { color: #FFFFFF; }
 .ah-t.is-next .ah-t__st { color: #C7CDD8; }
 /* review 6: the bar runs from the previous prayer to the next one */
@@ -253,3 +253,18 @@ body.has-abrar-home #skyB { opacity: 0; }
 .pp2 { height: 710px !important; }
 .pp2__btns > * { height: 76px !important; }   /* owner, 12 Dec 2026: one button height, 76px - this rule was the one winning over .pp2-btn's own 76 and painting 72 on the built page */
 .pp2__links > * { height: 80px !important; }
+
+/* ---------- panel items 2, 4, 5 (12 Dec 2026) ---------- */
+/* 5: an ON switch was a gold capsule on the same screen as the gold focus ring. It is a lit white surface now. */
+.pp2-btn--on { color: #FFFFFF; background: rgba(255, 255, 255, .16); border: 1.5px solid rgba(255, 255, 255, .30); box-shadow: none; }
+/* 4: sunrise is not a prayer - the row sits quieter than the prayers around it, in both states */
+.pp2-row.is-noprayer .pp2-row__name, .pp2-row.is-noprayer .pp2-row__time { color: #C7CDD8; font-weight: 600; }
+.pp2-row.is-noprayer { background: rgba(255, 255, 255, .02); }
+/* the estimate line under the prayer times: a note, so it is grey - amber would make a fifth meaning for yellow */
+.pp2-est { margin-top: 14px; padding: 14px 20px; border-radius: 16px; background: rgba(255, 255, 255, .06);
+           border: 1px solid rgba(255, 255, 255, .16); color: #E6E9EF; font-size: 28px; font-weight: 500; line-height: 1.4; }
+/* the bar's own chip, for the same state */
+.ah-top__est { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px;
+               background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .16); color: #E6E9EF;
+               font-size: 24px; font-weight: 500; white-space: nowrap; }
+.ah-top__est .ah-top__dot { margin: 0; }

@@ -1889,6 +1889,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return d.toISOString().slice(0, 10);
     }
 
+    /* panel 5 (12 Dec 2026): the ON switch was the gold primary fill, on the same screen as the gold focus
+       ring. An on/off switch is a state, not an action, so ON is a lit white surface and OFF is secondary. */
+    function pp2BtnState(label, on, run) {
+        var b = el("div", "ab-btn pp2-btn" + (on ? " pp2-btn--on" : " ab-btn--2"), label);
+        b.addEventListener("click", run);
+        tiles.push({ el: b, run: run });
+        return b;
+    }
+
     function pp2Btn(label, gold, run) {
         var b = el("div", "ab-btn pp2-btn" + (gold ? "" : " ab-btn--2"), label);
         b.addEventListener("click", run);
@@ -1998,7 +2007,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 chip = el("span", "ab-chip ab-chip--next", L("قادمة", "Next"));
                 row.appendChild(chip);
                 chip = null;
-            } else if (t.key === "sunrise") chip = null;                            /* the sun rising is not a prayer */
+            } else if (t.key === "sunrise") {
+                /* panel 4 (12 Dec 2026): sunrise sat beside the prayers looking like one of them that had
+                   lost its badge - brighter than a past prayer, with no state at all. It is not a prayer,
+                   and the row says so in the same slot where the others carry theirs, in grey. */
+                row.classList.add("is-noprayer");
+                chip = el("span", "ab-chip ab-chip--muted", L("ليس صلاة", "Not a prayer"));
+            }
             else if (isNow) chip = el("span", "ab-chip ab-chip--now", L("الآن", "Now"));
             else if (isPast) chip = el("span", "ab-chip ab-chip--off", L("مضت", "Past"));
             if (chip) row.appendChild(chip);
@@ -2055,6 +2070,21 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return any;
     }
 
+    /* main 12 Dec 2026: the approved wording for times worked out on the device. The app says "no connection"
+       only when there is none - the times can be estimates while the network is up (the month fetch failed),
+       and then the same line runs without that claim. */
+    function estLine() {
+        var src = null;
+        try { src = p().source ? p().source() : null; } catch (e) { src = null; }
+        if (!src || src.kind !== "calc") return null;
+        var off = false;
+        try { off = (typeof navigator !== "undefined" && navigator.onLine === false); } catch (e2) { off = false; }
+        var body = L("الأوقات محسوبة على الجهاز، وممكن تختلف عن التقويم الرسمي. راجع تقويم مسجدك.",
+                     "The times are worked out on the device and can differ from the official calendar. Check your mosque's calendar.");
+        var text = off ? L("لا يوجد اتصال — ", "No connection - ") + body : body;
+        return el("div", "pp2-est", text);
+    }
+
     function buildMain() {
         bodyEl.innerHTML = ""; tiles = [];
         titleEl.textContent = L("الصلاة", "Prayer");
@@ -2064,7 +2094,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var right = el("div", "pp2__right");
         right.appendChild(pp2Next());
         var btns = el("div", "pp2__btns");
-        btns.appendChild(pp2Btn(L("تنبيه الأذان", "Adhan alert") + " · " + (p().alertsOn() ? L("✓ مفعّل", "✓ On") : L("✓ مطفأ", "✓ Off")), true, function () {
+        btns.appendChild(pp2BtnState(L("تنبيه الأذان", "Adhan alert") + " · " + (p().alertsOn() ? L("✓ مفعّل", "✓ On") : L("✓ مطفأ", "✓ Off")), p().alertsOn(), function () {
             var on = !p().alertsOn();
             p().setAlerts(on);
             if (APL.toast) APL.toast(on ? L("تم تشغيل تنبيه الأذان", "Adhan alert on") : L("تم إيقاف تنبيه الأذان", "Adhan alert off"), true);
@@ -2098,6 +2128,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         } catch (e) {}
         var left = el("div", "pp2__left");
         left.appendChild(pp2Times());
+        var est = estLine(); if (est) left.appendChild(est);
         grid.appendChild(right); grid.appendChild(left);
         bodyEl.appendChild(grid);
         mainHint = "";
