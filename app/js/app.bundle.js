@@ -36611,9 +36611,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             else { nav.focus(secIdx); if (APL.sound) APL.sound.tick(); }            /* past the last row: the list */
             return true;
         }
-        if (code === left) { nav.focus(secIdx); if (APL.sound) APL.sound.back(); return true; }
-        if (code === enter || code === right) {
-            if (code === enter && enterSeen(i, e)) return true;
+        /* 12 Dec 2026 (measured defect): the section list is on the RIGHT of the rows, and the keys were the
+           other way round - LEFT went back to the list and RIGHT flipped a value, so a viewer pressing the
+           arrow that points AT the list flipped a switch instead. Arrows move toward what they point at:
+           RIGHT is the list, LEFT is the edge (nothing is left of the rows), and OK changes the value. */
+        if (code === right) { nav.focus(secIdx); if (APL.sound) APL.sound.back(); return true; }
+        if (code === left) { if (APL.sound) APL.sound.edge(); return true; }
+        if (code === enter) {
+            if (enterSeen(i, e)) return true;
             nav.press();
             return true;
         }

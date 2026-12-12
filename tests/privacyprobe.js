@@ -50,8 +50,9 @@ window.addEventListener("load", function () {
         var label = txt(row.querySelector(".abset__lbl"));
         if (!/سياسة الخصوصية|Privacy policy/.test(label)) why.push("label=" + label);
 
-        /* the row works: one app-control, the view operation, the policy's address */
-        await key(RIGHT);
+        /* the row works: one app-control, the view operation, the policy's address.
+           12 Dec 2026: OK runs a row now; RIGHT goes back to the section list (the list is on the right). */
+        await key(ENTER);
         await pause(300);
         if (window.__LAUNCH.length !== 1) why.push("launch=" + window.__LAUNCH.length);
         else {
@@ -62,7 +63,7 @@ window.addEventListener("load", function () {
 
         /* offline: it says so, and it does not try to open anything */
         if (APL.sys) APL.sys.network = { isConnected: function () { return false; } };
-        await key(RIGHT);
+        await key(ENTER);
         await pause(300);
         if (window.__LAUNCH.length !== 1) why.push("offline-launch=" + window.__LAUNCH.length);
         if (!toasts.length) why.push("offline-no-message");

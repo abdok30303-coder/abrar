@@ -50,9 +50,10 @@ window.addEventListener("load", function () {
     }
     async function goTo(i) {
         /* a section that rebuilds its panel (the font size row does) can leave the cursor on a row that
-           no longer exists: LEFT is pressed until the section list really holds the cursor again */
+           no longer exists: the way back to the list is RIGHT now (the list sits to the right of the rows),
+           pressed until the section list really holds the cursor again */
         for (var back = 0; back < 3 && !secEl(); back++) {
-            await key(LEFT);
+            await key(RIGHT);
             await waitFor(function () { return !!secEl(); }, 400);
         }
         for (var g = 0; g < 16; g++) {
@@ -91,9 +92,10 @@ window.addEventListener("load", function () {
                 if (rowIdx() !== r.length - 2) why.push("sec" + s + ":up=" + rowIdx());
                 await key(DOWN);
             }
-            await key(LEFT);
-            if (rowEl()) why.push("sec" + s + ":left-row=" + rowIdx());
-            if (secIdx() !== s) why.push("sec" + s + ":left-sec=" + secIdx());
+            /* 12 Dec 2026: the list is on the RIGHT of the rows, so RIGHT is the way back to it */
+            await key(RIGHT);
+            if (rowEl()) why.push("sec" + s + ":right-row=" + rowIdx());
+            if (secIdx() !== s) why.push("sec" + s + ":right-sec=" + secIdx());
             /* in again, then one more DOWN than there are rows: the list, same section */
             await key(ENTER);
             for (var d2 = 0; d2 < r.length; d2++) await key(DOWN);
@@ -124,12 +126,16 @@ window.addEventListener("load", function () {
             await key(ENTER);
             var r2 = rows();
             for (var d3 = 1; d3 < r2.length; d3++) await key(DOWN);
+            /* 12 Dec 2026: OK changes a value now, and RIGHT goes back to the section list - the list sits
+               on the RIGHT of the rows, so the arrow that points at it must not flip a switch. */
             var before = value(rowEl());
-            await key(RIGHT);
+            await key(ENTER);
             var after = value(rowEl());
-            if (!before || before === after) why.push("sec" + s2 + ":right=" + before + "->" + after);
+            if (!before || before === after) why.push("sec" + s2 + ":ok=" + before + "->" + after);
             else changed++;
-            await key(LEFT);
+            var backToList = await key(RIGHT);
+            await waitFor(function () { return !rowEl(); }, 400);
+            if (rowEl()) why.push("sec" + s2 + ":right-did-not-leave-the-rows");
         }
 
         var total = counts.reduce(function (a, b) { return a + b; }, 0);
