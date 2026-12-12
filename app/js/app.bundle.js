@@ -6611,6 +6611,11 @@ window.APL_LANG_FR = {
         "Les horaires sont calcul\u00e9s sur l'appareil et peuvent diff\u00e9rer du calendrier officiel. V\u00e9rifiez le calendrier de votre mosqu\u00e9e.",
     "No connection - ": "Aucune connexion - ",
     "Offline \u00b7 approx.": "Hors ligne \u00b7 env.",
+    /* 12 Dec 2026: the night card on the prayer screen */
+    "Last third of the night": "Dernier tiers de la nuit",
+    "Now - until Fajr ": "Maintenant - jusqu'\u00e0 l'aube ",
+    "Starts ": "Commence ",
+    " \u00b7 midnight ": " \u00b7 minuit ",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -36253,7 +36258,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (!total) return "Écoulé : moins d'une minute";
             return "Écoulé : " + (h ? h + " h " : "") + (mi ? mi + " min" : "").trim();
         }
-        if (APL.lang === "en") {
+        if (APL.lang !== "ar") {          /* English is the fallback side; French was answered above */
             if (!total) return "Elapsed: less than a minute";
             return "Elapsed: " + (h ? h + "h " : "") + (mi ? mi + "m" : "").trim();
         }

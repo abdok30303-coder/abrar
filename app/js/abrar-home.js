@@ -172,7 +172,7 @@
             if (!total) return "Écoulé : moins d'une minute";
             return "Écoulé : " + (h ? h + " h " : "") + (mi ? mi + " min" : "").trim();
         }
-        if (APL.lang === "en") {
+        if (APL.lang !== "ar") {          /* English is the fallback side; French was answered above */
             if (!total) return "Elapsed: less than a minute";
             return "Elapsed: " + (h ? h + "h " : "") + (mi ? mi + "m" : "").trim();
         }
