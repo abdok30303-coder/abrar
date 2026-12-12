@@ -18178,6 +18178,15 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     }
     /* Distance between position p and the interval [a, b] (0 if p is inside). */
     function gap(p, a, b) { return p < a ? a - p : (p > b ? p - b : 0); }
+    /* Distance between two intervals, 0 when they overlap.
+       12 Dec 2026 (measured): the cross-axis penalty used gap(a.x, c.l, c.r) - the distance from the
+       current tile's CENTRE to the candidate's band. Under a wide card the centre is nowhere near the
+       column the eye is on, so a tile in the same column lost to one far to the side. Measured on the
+       built screens: الحسابات card 2 pressed DOWN landed on tile 6 instead of 4 (skipping the card
+       beside it), card 3 on 10 instead of 8; the prayer page 0 -> 2 instead of 1, 4 -> 12 instead of
+       11; tasks 1 -> 3 instead of 2. With interval-to-interval the overlapping column scores 0 and the
+       nearest row wins. */
+    function igap(a1, a2, b1, b2) { return b1 > a2 ? b1 - a2 : (a1 > b2 ? a1 - b2 : 0); }
 
     /* Nearest neighbour in a direction. The element must lie in that
        direction; the gap on the other axis is penalised most, measured by
@@ -18195,10 +18204,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             if (c.hidden) continue;                 /* not on screen: it cannot be the next stop */
             var dx = c.x - a.x, dy = c.y - a.y, primary, cross, ok;
             switch (dir) {
-                case "left":  ok = dx < -4; primary = -dx; cross = gap(a.y, c.t, c.b) * this.crossWeight + Math.abs(dy) * 0.3; break;
-                case "right": ok = dx > 4;  primary = dx;  cross = gap(a.y, c.t, c.b) * this.crossWeight + Math.abs(dy) * 0.3; break;
-                case "up":    ok = dy < -4; primary = -dy; cross = gap(a.x, c.l, c.r) * this.crossWeight + Math.abs(dx) * 0.3; break;
-                case "down":  ok = dy > 4;  primary = dy;  cross = gap(a.x, c.l, c.r) * this.crossWeight + Math.abs(dx) * 0.3; break;
+                case "left":  ok = dx < -4; primary = -dx; cross = igap(a.t, a.b, c.t, c.b) * this.crossWeight + Math.abs(dy) * 0.3; break;
+                case "right": ok = dx > 4;  primary = dx;  cross = igap(a.t, a.b, c.t, c.b) * this.crossWeight + Math.abs(dy) * 0.3; break;
+                case "up":    ok = dy < -4; primary = -dy; cross = igap(a.l, a.r, c.l, c.r) * this.crossWeight + Math.abs(dx) * 0.3; break;
+                case "down":  ok = dy > 4;  primary = dy;  cross = igap(a.l, a.r, c.l, c.r) * this.crossWeight + Math.abs(dx) * 0.3; break;
             }
             if (ok && this.rows && (dir === "left" || dir === "right") &&
                 gap(a.y, c.t, c.b) > 0 && gap(c.y, a.t, a.b) > 0) ok = false;   // not on the same row
