@@ -432,9 +432,13 @@ APL.unitLabel = function (n, key, padded) {
         var w = (APL.cityClock && APL.cityClock.plural)
             ? APL.cityClock.plural(v, U.ar[0], U.ar[1], U.ar[2], U.ar[3])
             : U.ar[3];
-        /* one and two already say the number: «2 ساعتان» is not written Arabic. Zero keeps its
-           digit, because the last block of a countdown can sit on «00 ثانية». */
-        return { digit: v !== 1 && v !== 2, text: w };
+        /* v1.46 (owner 12 Dec 2026): "العدّاد لازم يظهر الرقم مهما كان. الرقم مايتشالش عشان جنب الرقم
+           كلمة." The digit was dropped for one and two, so a countdown one hour out read «ساعة» with
+           nothing beside it and looked like a caption. It always keeps its digit now: «01 ساعة».
+           A two-digit counter keeps the singular noun after one and two («01 ساعة», «02 ساعة») because
+           «02 ساعتان» is not written Arabic; three to ten still take the plural («05 ساعات»). */
+        if (padded && (v === 1 || v === 2)) w = U.ar[0];
+        return { digit: true, text: w };
     }
     /* E11 (11 Dec): the counters print a two-digit number («01»), and «01 hour» is not English. A caller that
        pads its digits passes padded=true and gets the plural; a caller that prints a bare 1 keeps «1 hour». */
