@@ -369,24 +369,27 @@
         var catAll = catItems(), letters = lettersFor(catAll);
         var strip = el("div", "ard__letters");
         var allChip = el("span", "ard__lt ard__lt--all" + (letter === "" ? " is-on" : ""), L("الجميع", "All"));
-        /* 12 Dec 2026 (owner): OK on a letter that is already filtering must NOT clear the filter - it drops
-           into the list under it. Clearing is «الجميع» or Back, never a second OK on the same letter. */
+        /* 12 Dec 2026 (owner, items 2 and 4): one rule for every chip - OK filters when it is a different
+           letter and drops into the list when it is the one already filtering. «الجميع» is the way back to
+           everything, and pressing it when nothing is filtered does nothing at all (no jump to the list). */
         var allRun = function () {
-            if (letter !== "") { letter = ""; render(0); return; }
-            if (nav && listRowStart >= 0 && tiles[listRowStart]) nav.focus(listRowStart);
+            if (letter !== "" || langOnly) { letter = ""; langOnly = false; render(allIdx); }
         };
         allChip.addEventListener("click", allRun);
         reg(allChip, allRun, { chip: true, letter: "" });
+        var allIdx = tiles.length - 1;
         strip.appendChild(allChip);
         letters.forEach(function (ch) {
             var chip = el("span", "ard__lt" + (letter === ch ? " is-on" : ""), ch);
             var run = function () {
-                if (letter !== ch) { letter = ch; render(0); return; }
-                /* the same letter again: keep the filter and move the cursor to its first station */
+                if (letter !== ch) { letter = ch; render(chipIdx); return; }   /* filter, keep the cursor on the chip */
+                /* the same letter again: keep the filter and move the cursor to its first station; when the
+                   filter leaves no station the cursor stays on the chip and the empty line stays up */
                 if (nav && listRowStart >= 0 && tiles[listRowStart]) nav.focus(listRowStart);
             };
             chip.addEventListener("click", run);
             reg(chip, run, { chip: true, letter: ch });
+            var chipIdx = tiles.length - 1;
             strip.appendChild(chip);
         });
         c.appendChild(strip);
