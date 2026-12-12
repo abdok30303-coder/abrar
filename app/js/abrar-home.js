@@ -76,7 +76,8 @@
         search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
         beads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5" stroke-dasharray="2 3"/><circle cx="12" cy="12" r="2.4"/></svg>',
         star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.6l2.6 6.1 6.6.5-5 4.3 1.5 6.4-5.7-3.5-5.7 3.5 1.5-6.4-5-4.3 6.6-.5z"/></svg>',
-        book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 4h5v15H6a2 2 0 0 0-2 1.5z"/><path d="M20 5.5A2 2 0 0 0 18 4h-5v15h5a2 2 0 0 1 2 1.5z"/><path d="M12 8.5v6"/></svg>'
+        book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 4h5v15H6a2 2 0 0 0-2 1.5z"/><path d="M20 5.5A2 2 0 0 0 18 4h-5v15h5a2 2 0 0 1 2 1.5z"/><path d="M12 8.5v6"/></svg>',
+        chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>'
     };
 
     var NAV_ITEMS = [
@@ -537,6 +538,10 @@
         goPosText();
         card.appendChild(el("div", "ah-go__ic", SVG.book));
         card.appendChild(txt);
+        /* 12 Dec 2026 (owner decision): the design system 16.4 lists the card's parts as the icon,
+           «متابعة» and the arrow. The arrow is the one that tells the user the card opens something,
+           so it is drawn at the card's far end - after the position, which sits at that end too. */
+        card.appendChild(el("div", "ah-go__chev", SVG.chev));
         /* v0.2.1 (design round 6, Muse): the card says «متابعة من حيث توقفت» and it used to open the
            khatma plan. It opens the mushaf on the saved verse now; the khatma plan keeps its own way in
            from the bar and from the reading screen. */
