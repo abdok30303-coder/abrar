@@ -527,6 +527,11 @@
 
     function pushNav(nav) {
         clearBackMark();
+        /* 12 Dec 2026 (measured): a long press sets swallowEnter so the release does not count as a fresh
+           OK on the SAME screen - but the long press is usually what opens the next screen, and there the
+           first OK within 450 ms was swallowed too: the viewer pressed OK on the page he had just opened
+           and nothing happened. A new screen starts with a clean key state. */
+        swallowEnter = 0;
         var prevNav = top();
         if (prevNav && prevNav.root) {
             var curF = prevNav.root.querySelector(".is-focused");
