@@ -264,7 +264,7 @@
         mid.appendChild(clk);
         if (p.clock && p.hijri) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
         if (p.hijri) mid.appendChild(el("span", "ah-top__date", p.hijri));
-        var estChip = el("span", "ah-top__est", L("بدون اتصال \u00b7 الأوقات تقديرية", "Offline \u00b7 times are estimates"));
+        var estChip = el("span", "ah-top__est", L("بدون اتصال \u00b7 الأوقات تقديرية", "Offline \u00b7 approx.")   /* English runs ~200px longer than Arabic; the full sentence is on the prayer screen */);
         mid.appendChild(estChip);
         hookNet();
         syncEst();

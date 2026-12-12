@@ -3759,5 +3759,5 @@ window.APL_LANG_FR = {
     "The times are worked out on the device and can differ from the official calendar. Check your mosque's calendar.":
         "Les horaires sont calcul\u00e9s sur l'appareil et peuvent diff\u00e9rer du calendrier officiel. V\u00e9rifiez le calendrier de votre mosqu\u00e9e.",
     "No connection - ": "Aucune connexion - ",
-    "Offline \u00b7 times are estimates": "Hors ligne \u00b7 horaires estim\u00e9s",
+    "Offline \u00b7 approx.": "Hors ligne \u00b7 env.",
 };

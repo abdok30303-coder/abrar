@@ -69,7 +69,10 @@ body.has-abrar-home #skyB { opacity: 0; }
     box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
 }
 .ah-top__side { display: flex; align-items: center; gap: 16px; }
-.ah-top__center { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 500; color: #C7CDD8; }
+.ah-top__center { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 500; color: #C7CDD8; min-width: 0; }
+/* 12 Dec 2026: the centre's items wrapped their own text when the row got tight (English put the clock
+   on two lines and the Hijri date on two), so a long bar read as a broken one. One line each now. */
+.ah-top__center > * { flex: 0 1 auto; white-space: nowrap; }
 /* review 7: the clock is 54px and the date 30px */
 .ah-top__clock { font-size: 56px; font-weight: 700; line-height: 1; color: #FFFFFF; font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .ah-top__date { font-size: 30px; font-weight: 500; color: #C7CDD8; }

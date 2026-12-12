@@ -6610,7 +6610,7 @@ window.APL_LANG_FR = {
     "The times are worked out on the device and can differ from the official calendar. Check your mosque's calendar.":
         "Les horaires sont calcul\u00e9s sur l'appareil et peuvent diff\u00e9rer du calendrier officiel. V\u00e9rifiez le calendrier de votre mosqu\u00e9e.",
     "No connection - ": "Aucune connexion - ",
-    "Offline \u00b7 times are estimates": "Hors ligne \u00b7 horaires estim\u00e9s",
+    "Offline \u00b7 approx.": "Hors ligne \u00b7 env.",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -35780,7 +35780,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         mid.appendChild(clk);
         if (p.clock && p.hijri) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
         if (p.hijri) mid.appendChild(el("span", "ah-top__date", p.hijri));
-        var estChip = el("span", "ah-top__est", L("بدون اتصال \u00b7 الأوقات تقديرية", "Offline \u00b7 times are estimates"));
+        var estChip = el("span", "ah-top__est", L("بدون اتصال \u00b7 الأوقات تقديرية", "Offline \u00b7 approx.")   /* English runs ~200px longer than Arabic; the full sentence is on the prayer screen */);
         mid.appendChild(estChip);
         hookNet();
         syncEst();
