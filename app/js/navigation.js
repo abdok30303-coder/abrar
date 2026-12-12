@@ -740,7 +740,12 @@
                         if (tRed && tRed.handleKey) tRed.handleKey({ keyCode: KEY.RETURN, timeStamp: e.timeStamp || 0,
                             preventDefault: function () {}, stopPropagation: function () {}, stopImmediatePropagation: function () {} });
                     };
-                    if (!(global.APL.diagScreen && global.APL.diagScreen.redPress())) redAct();
+                    /* 12 Dec 2026 (owner): the tasbih reads red first too - two reds open its measuring
+                       box (the panel's own gesture, since a .wgt has no address bar for ?diag=1) and one
+                       red is still «back», one window later. */
+                    var redConsumed = false;
+                    try { if (global.APL.tasbih && global.APL.tasbih.redPress) redConsumed = !!global.APL.tasbih.redPress(); } catch (eT) {}
+                    if (!redConsumed && !(global.APL.diagScreen && global.APL.diagScreen.redPress())) redAct();
                 } else if (e.keyCode === KEY.GREEN) {
                     if (global.APL && global.APL.abrarHome && global.APL.abrarHome.open) global.APL.abrarHome.open();
                 } else if (e.keyCode === KEY.YELLOW) {

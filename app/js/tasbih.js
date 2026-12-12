@@ -84,18 +84,59 @@
        through, without guessing. It changes nothing else: no counting, no timing, no layout. */
     var DIAG = /[?&]diag=1/.test(String((global.location && global.location.search) || ""));
     var diag = { raw: 0, counted: 0, gaps: [], lastAt: 0, el: null, at: 0 };
+    /* 12 Dec 2026 (owner): ?diag=1 cannot be typed on a TV - the app is installed from a .wgt and has no
+       address bar. The box opens with a DOUBLE RED on the tasbih screen, the same gesture the performance
+       panel already uses, and ?diag=1 still opens it on a PC. Red on this screen was only ever «back», and
+       it is not reset and not the bead style, so nothing else is taken from it. */
+    var RED_WINDOW = 450, redAt = 0, redBack = null;
     function diagText() {
         var g = diag.gaps.map(function (v) { return v + "ms"; }).join("  ");
         return "DIAG · raw " + diag.raw + " · counted " + diag.counted + (g ? " · gaps " + g : " · gaps —");
+    }
+    function diagBox() {
+        if (diag.el) return diag.el;
+        if (!box) return null;
+        diag.el = document.createElement("div");
+        diag.el.className = "tb-diag";
+        diag.el.style.cssText = "position:fixed;left:24px;bottom:24px;z-index:9999;padding:10px 14px;" +
+            "border-radius:10px;background:#0A0F1A;color:#F5C842;font:600 22px/1.35 monospace;" +
+            "direction:ltr;text-align:left;pointer-events:none;max-width:900px";
+        box.appendChild(diag.el);
+        diagDraw();
+        return diag.el;
+    }
+    function diagOff() {
+        if (diag.el && diag.el.parentNode) diag.el.parentNode.removeChild(diag.el);
+        diag.el = null;
+        redAt = 0;                 /* the press that closed it is not half of the next double */
+    }
+    function diagToggle() { if (diag.el) diagOff(); else diagBox(); }
+    /* two reds on this screen open or close the box; a single red is still «back», one window later */
+    function redPress() {
+        if (!box) return false;
+        var now = Date.now(), dbl = redAt && (now - redAt) < RED_WINDOW;
+        redAt = now;
+        if (dbl) {
+            redAt = 0;
+            if (redBack) { clearTimeout(redBack); redBack = null; }
+            diagToggle();
+            return true;
+        }
+        if (redBack) clearTimeout(redBack);
+        redBack = setTimeout(function () {
+            redBack = null;
+            if (box) close();
+        }, RED_WINDOW);
+        return true;
     }
     function diagDraw() {
         if (!diag.el) return;
         diag.el.textContent = diagText();
         diag.el.setAttribute("data-diag", "raw=" + diag.raw + ";counted=" + diag.counted + ";gaps=" + diag.gaps.join(","));
     }
-    function diagRaw() { if (!DIAG) return; diag.raw++; diag.at = Date.now(); diagDraw(); }
+    function diagRaw() { if (!diag.el) return; diag.raw++; diag.at = Date.now(); diagDraw(); }
     function diagCounted() {
-        if (!DIAG) return;
+        if (!diag.el) return;
         diag.counted++;
         var now = Date.now();
         if (diag.lastAt) { diag.gaps.push(now - diag.lastAt); if (diag.gaps.length > 6) diag.gaps.shift(); }
@@ -639,6 +680,9 @@
         if (e.repeat && c !== K.ENTER && st && st._lk === c && (!(c >= 37 && c <= 40) || _now - st._lt < 170)) return;
         if (st) { st._lk = c; st._lt = _now; }
         var it = st.items, f = st.f, kind = st.kind;
+        /* red: the tasbih's own handler swallows every key before the app's colour-key logic sees it, so
+           red was dead on this screen. It is read here: two reds open the measuring box, one is «back». */
+        if (c === (APL.KEY && APL.KEY.RED ? APL.KEY.RED : 403)) { redPress(); return; }
         if (c === 427 || c === 428) {
             if (kind === "count") cycleDhikr(c === 427 ? 1 : -1); /* CH flips the dhikr */
             else if (kind === "fadl") cycleDhikr(c === 427 ? 1 : -1, true);   /* v8.9.97: on the virtue screen CH moves to the next/previous dhikr's virtue */
@@ -721,15 +765,7 @@
             if (st.okDown) { st.okDown = false; if (st.kind === "count") { diagCounted(); pressBead(); } }   /* a short press: count one */
         };
         document.addEventListener("keyup", handlerUp, true);
-        if (DIAG) {
-            diag.el = document.createElement("div");
-            diag.el.className = "tb-diag";
-            diag.el.style.cssText = "position:fixed;left:24px;bottom:24px;z-index:9999;padding:10px 14px;" +
-                "border-radius:10px;background:#0A0F1A;color:#F5C842;font:600 22px/1.35 monospace;" +
-                "direction:ltr;text-align:left;pointer-events:none;max-width:900px";
-            box.appendChild(diag.el);
-            diagDraw();
-        }
+        if (DIAG) diagBox();
         box.addEventListener("click", function (ev) { var t = ev.target, host = t.closest ? (t.closest(".tb-row") || t.closest(".tb-btn")) : t, i = st.items.indexOf(host); if (i >= 0) { setFocus(i); onKey({ keyCode: APL.KEY.ENTER, preventDefault: function () {}, stopPropagation: function () {} }); } });
         /* it opens DIRECTLY on the counter, no style or options page first: the stored
            dhikr resumes when it is still in today's list; a finished adhkar item (or a dhikr from the
@@ -777,5 +813,7 @@
         if (global.requestAnimationFrame) global.requestAnimationFrame(function () { global.requestAnimationFrame(restoreFocus); });
         else global.setTimeout(restoreFocus, 0);
     }
-    APL.tasbih = { open: open, close: close };
+    /* redPress: the tasbih reads red first, so two reds open the measuring box and one is still «back»
+       (it closes this window after the double-press window, which is the only cost of the gesture) */
+    APL.tasbih = { open: open, close: close, redPress: redPress };
 })(window);

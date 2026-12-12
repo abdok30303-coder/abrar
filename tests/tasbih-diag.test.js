@@ -9,13 +9,19 @@ var fs = require("fs"), path = require("path"), assert = require("assert");
 
 var src = fs.readFileSync(path.join(__dirname, "..", "app", "js", "tasbih.js"), "utf8");
 
-/* 1. behind the flag, and only the flag */
-assert.ok(/var DIAG = \/\[\?&\]diag=1\/\.test\(/.test(src), "the diag screen must be gated on ?diag=1");
-assert.ok(/if \(DIAG\) \{[\s\S]{0,1200}?box\.appendChild\(diag\.el\)/.test(src), "the diag box is only built under the flag");
+/* 1. it opens two ways: ?diag=1 on a PC, and a DOUBLE RED on the TV (a .wgt has no address bar) */
+assert.ok(/var DIAG = \/\[\?&\]diag=1\/\.test\(/.test(src), "?diag=1 must still work");
+assert.ok(/if \(DIAG\) diagBox\(\);/.test(src), "?diag=1 must build the box");
+assert.ok(/function redPress\(\)[\s\S]{0,600}?diagToggle\(\)/.test(src), "two reds must toggle the box");
+assert.ok(/APL\.tasbih = \{ open: open, close: close, redPress: redPress \}/.test(src), "redPress must be reachable from the app's key path");
+assert.ok(/if \(c === \(APL\.KEY && APL\.KEY\.RED \? APL\.KEY\.RED : 403\)\) \{ redPress\(\); return; \}/.test(src),
+    "the tasbih's own key handler must read red (it swallows every key before the app's colour keys)");
+/* a single red is still «back», one window later - and red is not reset and not the bead style */
+assert.ok(/redBack = setTimeout\(function \(\) \{[\s\S]{0,120}?close\(\);/.test(src), "one red must still leave the screen");
 
 /* 2. it records the two numbers the owner photographs: presses the remote sent, and presses counted */
-assert.ok(/function diagRaw\(\) \{ if \(!DIAG\) return; diag\.raw\+\+/.test(src), "no raw press counter");
-assert.ok(/function diagCounted\(\) \{\s*if \(!DIAG\) return;\s*diag\.counted\+\+/.test(src), "no counted press counter");
+assert.ok(/function diagRaw\(\) \{ if \(!diag\.el\) return; diag\.raw\+\+/.test(src), "no raw press counter");
+assert.ok(/function diagCounted\(\) \{\s*if \(!diag\.el\) return;\s*diag\.counted\+\+/.test(src), "no counted press counter");
 assert.ok(/diag\.gaps\.push\(now - diag\.lastAt\); if \(diag\.gaps\.length > 6\) diag\.gaps\.shift\(\)/.test(src),
     "the last six gaps between counted presses must be kept");
 
