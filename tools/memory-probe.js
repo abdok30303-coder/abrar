@@ -124,14 +124,24 @@ setTimeout(function () {
        A leak is growth AFTER that, so the slope is measured from cycle 1. */
     var base = s.length > 1 ? s[1] : s[0];
     var span = Math.max(1, last.cycle - base.cycle);
-    var perCycleHeap = (last.heap - base.heap) / span;
-    var perCycleNodes = (last.nodes - base.nodes) / span;
+    /* 13 Dec 2026 (measured): the slope was taken from cycle 1 to the last, and a lazy screen that finished
+       building AFTER a cycle's sample counted its whole DOM as growth for that cycle - the reading that
+       flaked the suite under load (48.6 nodes/cycle) while 12 opens of each screen in isolation showed no
+       per-open growth at all (adhkar 254 on the first open then 0,0,0,0,0,0,8; settings 141 then 0s). The
+       leak question is steady state: the slope is measured over the second half of the cycles, and the
+       whole run is still printed beside it for context. */
+    var tail = s.slice(Math.max(2, Math.floor(s.length / 2)));
+    var t0 = tail[0] || base, t1 = tail[tail.length - 1] || last;
+    var tailSpan = Math.max(1, t1.cycle - t0.cycle);
+    var perCycleHeap = (t1.heap - t0.heap) / tailSpan;
+    var perCycleNodes = (t1.nodes - t0.nodes) / tailSpan;
     console.log(JSON.stringify({
         cycles: v.cycles,
         home: { heapMB: first.heap, nodes: first.nodes },
         afterFirstCycle: { heapMB: base.heap, nodes: base.nodes },
         end: { heapMB: last.heap, nodes: last.nodes },
         perCycle: { heapMB: Math.round(perCycleHeap * 100) / 100, nodes: Math.round(perCycleNodes * 10) / 10 },
+        wholeRun: { heapMB: Math.round((last.heap - base.heap) / span * 100) / 100, nodes: Math.round((last.nodes - base.nodes) / span * 10) / 10 },
         samples: s
     }, null, 1));
     var bad = [];
