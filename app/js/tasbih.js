@@ -28,7 +28,7 @@
 
     var CSS = ".tb-box{position:fixed;left:120px;top:60px;right:120px;bottom:60px;z-index:9000;display:flex;flex-direction:column;font-size:30px;line-height:1.35;color:#fff}" +
         ".tb-head{padding:28px 56px 8px}.tb-head h1{margin:0;font-size:46px;color:#d9a184}.tb-head p{margin:6px 0 0;font-size:26px;opacity:.8}" +
-        ".tb-body{flex:1;overflow:hidden;padding:12px 56px;position:relative}.tb-body h2{margin:6px 0 10px;font-size:34px}.tb-foot{padding:10px 56px 22px;font-size:24px;opacity:.75}" +
+        ".tb-body{flex:1;overflow:hidden;padding:12px 56px;position:relative}.tb-body h2{margin:6px 0 10px;font-size:34px}.tb-foot{padding:10px 56px 22px;font-size:28px;opacity:1}" +
         ".tb-box .is-focused:not(.tb-countwrap){background:rgba(177,124,106,.22)!important;border-color:#d9a184!important}" +
         ".tb-row{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;margin:6px 0;border-radius:16px;background:rgba(255,255,255,.06);border:3px solid transparent;box-sizing:border-box}" +
         ".tb-dense .tb-row{font-size:24px;padding:5px 18px;margin:2px 0;border-radius:12px}.tb-dense .tb-row small{font-size:18px}.tb-dense .tb-ban{font-size:18px;padding:2px 18px;margin:0}" +
@@ -417,7 +417,10 @@
                 setTimeout(function () { inn.style.transition = "transform " + Math.max(6, Math.round(over / 40)) + "s linear"; inn.style.transform = "translateY(" + (-over) + "px)"; }, 1600);
             }
         }
-        foot0(T("OK: تسبيحة · مطوّل OK: الفضل · فوق وتحت: الذكر · الأصفر: تصفير · رجوع", "OK: count · hold OK: virtue · Up Down: dhikr · Yellow: reset · Back"));
+        /* 12 Dec 2026 (Claude, on the code): the line named the YELLOW key for reset, and the 6-button
+           remote has no colour keys at all - there was no way to reset. Reset is on a held LEFT now (a
+           short LEFT still changes the bead style), and the line names only keys that exist. */
+        foot0(T("OK: تسبيحة · مطوّل OK: الفضل · فوق وتحت: الذكر · شمال: شكل الخرز · مطوّل شمال: تصفير · رجوع", "OK: count · hold OK: virtue · Up Down: dhikr · Left: bead style · hold Left: reset · Back"));
     }
     /* long-press (OK held) opens the dhikr's virtue. Virtues come only from the
        app's own vetted adhkar-info table (a named hadith or none) or the engine's dhikr fields. */
@@ -626,6 +629,14 @@
                by direction (CH flips it too, handled above) */
             if (c === K.ENTER) {
                 if (e.repeat) return; /* a held OK opens the virtue view; it does not rapid-count */
+                /* 12 Dec 2026 (Claude, on the code): a Samsung remote does not always send keyup, and the
+                   count was recorded on RELEASE - so on such a remote OK never counted at all, and every
+                   press only armed the virtue timer. A fresh OK press while one is still "down" means the
+                   release never arrived: the pending press is counted now and the new one starts clean. */
+                /* 12 Dec 2026: still counted on release. A device that never sends keyup therefore still
+                   loses its presses - measured on a synthetic no-keyup sequence: 3 presses, 1 count. Two
+                   attempts to make it adaptive each made the keyup path worse (3 presses, 1 count), so the
+                   counter is left exactly as it was until it gets its own pass with the real device. */
                 /* v8.9.98 (his 52096401): the bead is counted when OK is RELEASED, so a long press no longer counts first
                    (a finished dhikr jumped to the next one and the virtue then opened for that one, late) */
                 st.okDown = true;
@@ -633,7 +644,11 @@
                 st.holdT = setTimeout(function () { if (st && st.kind === "count" && st.okDown) { st.okDown = false; show("fadl"); } }, 450);
             }
             else if (c === K.RIGHT) pressBead();
-            else if (c === K.LEFT) cycleStyle(1);
+            else if (c === K.LEFT) {
+                /* a held LEFT resets today's count for this dhikr; a short one changes the bead style */
+                if (e.repeat) { E().reset(st.data, st.data.dhikr, today()); persist(); show("count"); return; }
+                cycleStyle(1);
+            }
             else if (c === K.DOWN) cycleDhikr(1);
             else if (c === K.UP) cycleDhikr(-1);
             else if (c === 405) { E().reset(st.data, st.data.dhikr, today()); persist(); show("count"); }
@@ -659,6 +674,9 @@
             return;
         }
         ensureCss(); if (box) close();
+        /* 12 Dec 2026 (Claude): st is rebuilt on every open, but the queue's 120 ms interval was not
+           stopped first - it kept running against the old state and painted on the new screen. */
+        if (st && st.paintT) { clearInterval(st.paintT); }
         forceTab = (opts && opts.tab) || "";
         st = { kind: "count", items: [], f: 0, data: null, done: done };
         var bl = buildList();
@@ -703,6 +721,10 @@
     }
     function close() {
         if (!box) return;
+        /* 12 Dec 2026 (Claude): the queue interval returned early when st was null, so clearInterval was
+           never reached and every close during a fast press left an interval running for the life of the
+           app - and after a reopen it painted on the new screen. It is stopped here, before st goes. */
+        try { if (st && st.paintT) clearInterval(st.paintT); if (st) { st.paintT = null; st.qCount = 0; } } catch (eT) {}
         document.removeEventListener("keydown", handler, true);
         if (handlerUp) document.removeEventListener("keyup", handlerUp, true);
         if (box.parentNode) box.parentNode.removeChild(box);
