@@ -52,7 +52,9 @@ html[dir="ltr"] .ab-screen__inner { transform-origin: top left; }
 body.big-text .ah-nav__item, body.font-150 .ah-nav__item,
 body.big-text .ah-nav__item span, body.font-150 .ah-nav__item span { line-height: 1.1; }
 body.big-text .ah-nav__item span { font-size: calc(28px * 1.15); }
-body.font-150 .ah-nav__item span { font-size: calc(28px * 1.35); }
+/* 1.35 made "الإعدادات" wider than the space beside its icon and the two overlapped (measured at 150%), so the
+   nav label stops at 1.15 on both steps: it grows, and it keeps its own room. */
+body.font-150 .ah-nav__item span { font-size: calc(28px * 1.15); }
 
 body.big-text .ah-t__n { font-size: calc(32px * 1.15); }
 body.font-150 .ah-t__n { font-size: calc(32px * 1.35); }

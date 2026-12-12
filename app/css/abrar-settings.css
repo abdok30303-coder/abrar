@@ -99,6 +99,14 @@ html[dir="ltr"] .abset__chev svg { transform: scaleX(-1); }
     outline: none; box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus); transition: none; border-radius: 14px;
 }
 .abset__lbl { flex: 1 1 auto; min-width: 0; font-size: 28px; font-weight: 600; color: #FFFFFF; }
+/* Interface text size (Settings > Text size): the row is 96px tall and holds one line, so the label and its
+   value grow inside the row without touching it. Section names and the footer follow the same two steps. */
+body.big-text .abset__lbl { font-size: calc(28px * 1.15); }
+body.font-150 .abset__lbl { font-size: calc(28px * 1.35); }
+body.big-text .abset__val { font-size: calc(32px * 1.15); }
+body.font-150 .abset__val { font-size: calc(32px * 1.35); }
+body.big-text .abset__secn { font-size: calc(28px * 1.15); }
+body.font-150 .abset__secn { font-size: calc(28px * 1.35); }
 .abset__val {
     flex: none; width: 460px; text-align: left;
     font-size: 32px; font-weight: 500; color: #FFFFFF;
