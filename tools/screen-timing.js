@@ -45,6 +45,10 @@ var PROBE = [
     '    settings: function () { APL.abrarSettings.open(); }',
     '  };',
     '  function now() { return Math.round(performance.now()); }',
+    '  /* round 23: the DOM going quiet is noisy (the Home, the clock and the animator all settle at their own',
+    '     pace), so every run also adds up the long tasks the open caused - that is CPU the TV actually spends. */',
+    '  var longTask = 0;',
+    '  try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { longTask += e.duration; }); }).observe({ entryTypes: ["longtask"] }); } catch (e) {}',
     '  var key = (location.hash || "#").replace("#", "") || "prayer";',
     '  var tries = 0;',
     '  (function waitHome() {',
@@ -57,7 +61,7 @@ var PROBE = [
     '      if (done) return; done = true;',
     '      /* the title is set here, not from a rAF: a screen with a running animation can hold the',
     '         frame callback past the headless run and the report never lands */',
-    '      document.title = "SCREEN" + JSON.stringify({ key: key, firstFrame: firstFrame, built: quiet ? quiet - t0 : -1 });',
+    '      document.title = "SCREEN" + JSON.stringify({ key: key, firstFrame: firstFrame, built: quiet ? quiet - t0 : -1, longTask: Math.round(longTask) });',
     '    }',
     '    var obs = new MutationObserver(function () { clearTimeout(timer); timer = setTimeout(function () { quiet = now(); obs.disconnect(); finish(); }, 120); });',
     '    var firstFrame = -1;',
@@ -118,7 +122,14 @@ setTimeout(function () {
         (function one() {
             if (got.length >= runs) {
                 var ok = got.filter(Boolean).sort(function (a, b) { return a.built - b.built; });
-                out.push(ok.length ? ok[Math.floor(ok.length / 2)] : { key: key, error: "no report" });
+                if (!ok.length) { out.push({ key: key, error: "no report" }); loop(); return; }
+                /* round 23: a single run swings by 200ms, so the number to trust is the best of N (the same
+                   machine, the same build) and the long-task total, not one median that hides both ends. */
+                var best = ok[0], med = ok[Math.floor(ok.length / 2)];
+                var ltMin = Math.min.apply(null, ok.map(function (r) { return r.longTask || 0; }));
+                out.push({ key: key, built: best.built, builtMedian: med.built, firstFrame: best.firstFrame,
+                           longTask: ltMin, runs: ok.length,
+                           spread: ok[ok.length - 1].built - ok[0].built });
                 loop();
                 return;
             }
