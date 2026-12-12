@@ -28,7 +28,7 @@ html[dir="rtl"] .ard__inner { direction: rtl; }
     background: rgba(255, 255, 255, .30);
 }
 .ard__dot.is-on { background: #FFFFFF; }
-.ard__statet { font-size: 28px; font-weight: 600; color: #C7CDD8; letter-spacing: .3px; }
+.ard__statet { font-size: 28px; font-weight: 600; color: #C7CDD8; letter-spacing: 0; }
 .ard__dot.is-on + .ard__statet { color: #FFFFFF; }
 
 .ard__name {
@@ -52,7 +52,7 @@ html[dir="rtl"] .ard__inner { direction: rtl; }
 }
 .ard__tbico svg { width: 40px; height: 40px; }
 .ard__tbtn--main .ard__tbico { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .22); }
-.ard__tblab { font-size: 28px; font-weight: 600; color: #FFFFFF; letter-spacing: .3px; }
+.ard__tblab { font-size: 28px; font-weight: 600; color: #FFFFFF; letter-spacing: 0; }
 
 .ard__restart {
     margin-top: 18px; height: 64px; box-sizing: border-box; border-radius: 18px;

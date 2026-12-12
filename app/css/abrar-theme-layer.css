@@ -23,7 +23,6 @@
 /* design round 10: the title is 40px on every list screen, the one size the scale names for it.
    The adhkar page measured 46px (its glass rule) and the base was 48, so the same title had three
    sizes across screens. */
-.aplpage__title { font-size: 40px; font-weight: 700; line-height: 1.15; }
 .aplpage__sub { font-size: 28px; font-weight: 500; line-height: 1.45; color: #C7CDD8; }
 .aplpage__hint { font-size: 28px; color: #C7CDD8; }
 
@@ -80,7 +79,7 @@
 .pp2-next__name { font-size: 48px; font-weight: 700; color: #FFFFFF; }
 /* gold is a cursor, a nav pill, one primary action or an ayah mark - never a functional time */
 .pp2-next__time { display: flex; align-items: baseline; gap: 10px; color: #FFFFFF; font-variant-numeric: tabular-nums; }
-.pp2-next__num { font-size: 160px; font-weight: 700; line-height: 1; }
+.pp2-next__num { font-size: 120px; font-weight: 700; line-height: 1; }   /* design row 21: one hero number (120) per screen */
 .pp2-next__suf { font-size: 28px; font-weight: 600; line-height: 1; color: #C7CDD8; }
 .pp2-next__sub { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 28px; order: -1; }
 .pp2-next__now { color: #DDE3EC; font-weight: 600; }
@@ -114,7 +113,7 @@
 .pp2__links { display: flex; gap: 20px; }
 .pp2-link { flex: 1 1 0; box-sizing: border-box; height: 96px; padding: 0 28px; display: flex; align-items: center;
             justify-content: space-between; font-size: 28px; font-weight: 600; color: #FFFFFF; }
-.pp2-link__arrow { color: #FFFFFF; font-size: 34px; line-height: 1; }
+.pp2-link__arrow { color: #FFFFFF; font-size: 36px; line-height: 1; }
 
 /* the prayer page fills the whole 1080: the two columns stretch, the times rows grow,
    and the right column spreads its cards instead of leaving a strip of empty screen */

@@ -96,8 +96,8 @@ html body .mq__paper:focus {
 
 /* the clock is read from three metres: it is the one number on the screen nobody may misread, and ٥ next
    to ٠ at 30px was being read as the wrong hour. Bigger, heavier, and a little air between the glyphs. */
-html body .ah-top__clock .ah-top__clocknum { font-size: 40px !important; font-weight: 700 !important; letter-spacing: .04em !important; }
-html body .ah-top__clock .ah-top__clockperiod { font-size: 30px !important; font-weight: 600 !important; margin-inline-start: 8px !important; }
+html body .ah-top__clock .ah-top__clocknum { font-size: 40px !important; font-weight: 700 !important; letter-spacing: 0 !important; }
+html body .ah-top__clock .ah-top__clockperiod { font-size: 30px !important; font-weight: 600 !important; letter-spacing: 0 !important; margin-inline-start: 8px !important; }
 
 /* the screen title: white whatever layer was painting it grey */
 html body .mq .mq__eyebrow,

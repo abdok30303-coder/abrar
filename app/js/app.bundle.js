@@ -28197,6 +28197,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.32:  سلم الخطوط وتباعد الحروف: وقت الأذان بقى الرقم البطل الوحيد (١٢٠)، والعدّاد الصغير في الصلاة ٥٦، وعنوان الصفحة قاعدة واحدة ٤٨/٧٠٠ بدل ست قواعد متعارضة، والمواقيت ٤٨، وأسهم الروابط ٣٦، والثمانية مواضع اللي كان فيها تباعد حروف رجعت صفر.",
+                "✔ 0.2.32:  الرئيسية بقت على أرضية ٢٨px: التاريخ الهجري و«ص/م» والتاريخ الميلادي وتلميح ملء الشاشة وتسميات التيلات كلهم ٢٨ (كانوا ٢٠–٢٤)، وساعة الشريط العلوي ٥٦.",
                 "✔ 0.2.31:  شريط الحروف في الراديو اتشال (كان مكرر مع البحث ومقطوع عند «ع»)، وشارة «محفوظ تلقائيًا» اتشالت من عنوان الإعدادات، وسطر «لا توجد حسابات محفوظة» مبقى يظهر وهو فاضي.",
                 "✔ 0.2.30:  تلميح الريموت بقى بيسمّي زرار المنتصف OK في كل الشاشات — الأذكار كانت بتقول «موافق» والباقي بيقول OK، فبقى للزرار اسم واحد.",
                 "✔ 0.2.29:  التطبيق بقى فعلًا بيرجع للشاشة اللي كنت فيها بعد ما التلفزيون يقفل الويب فيو. الحارس اللي بيقول «فيه صفحة مفتوحة؟» كان بيحسب الشاشة الرئيسية نفسها صفحة مفتوحة، فكل تشغيل كان بيستسلم ويمسح التسجيلة من غير ما يفتح حاجة.",
@@ -28214,6 +28216,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.32:  The type scale and letter-spacing: the adhan time is the screen's one 120px hero, the prayer countdown is 56px, the page title is a single 48px/700 rule instead of six competing ones, the times are 48px, the link arrows 36px, and the eight places that still spaced Arabic letters are back to 0.",
+                "✔ 0.2.32:  The Home Screen now holds the 28px floor: the Hijri date, the AM/PM mark, the Gregorian date, the full-screen hint and every tile label are 28px (they were 20-24), and the top bar clock is 56px.",
                 "✔ 0.2.31:  The radio's letter strip is gone (it duplicated search and stopped at «ع»), the «محفوظ تلقائيًا» chip is off the Settings title, and the calculators no longer print an empty «لا توجد حسابات محفوظة» line.",
                 "✔ 0.2.30:  The hint line names the remote's centre button OK on every screen - the adhkar screens said «موافق» while the rest of the app said OK, so one button had two names.",
                 "✔ 0.2.29:  The app really does come back to the screen the reader was on when the TV tears the webview down. The guard that asks \"is a page already open?\" counted the Home Screen itself as one, so every cold start gave up and dropped the record without restoring anything.",

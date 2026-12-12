@@ -1,0 +1,102 @@
+# Selectors that declared font-size more than once when this ratchet was written (2026-12-12, round 36).
+# A later declaration silently wins, which is why two reviews measured two sizes for .aplpage__title.
+# The test fails when a NEW selector joins this list. Shrink the list when you clean one up.
+.adhh-dn
+.adhh-dw
+.adhh-grid--hk .adhh-n
+.adhh-grid--hk .adhh-name
+.adhh-n
+.adhh-name
+.adhh-tile.is-3l .adhh-n
+.adhh-tile.is-3l .adhh-name
+.amb__c
+.amb__d
+.amb__n
+.amb__place
+.amb__pn
+.amb__pt
+.amb__t
+.aplpage--glass .aplpage__sub
+.aplpage__hint
+.aplpage__sub
+.aplpage__title
+.aplx-badge
+.aplx-row__sub.occ__fadl
+.evt__date
+.evt__fadl
+.evt__name
+.mq__brand-sub
+.mq__brand-title
+.mq__edition
+.mq__footer
+.mq__index-meta
+.mq__index-name
+.mq__input
+.mq__key
+.mq__key--wide
+.mq__menu
+.mq__offline
+.mq__pager .mq__button
+.mq__reading-stat
+.mq__result-count
+.mq__result-ref
+.mq__result-text
+.mq__side-foot
+.mq__source
+.mq__source h2
+.mq__source-note
+.mq__subtitle
+.mq__surah-note
+.mq__surah-title
+.mq__tf-content
+.mq__tf-foot .mq__stat-hint
+.mq__tf-meta
+.mq__tf-title
+.mq__tf-verse-text
+.mq__title
+.mq__toolbar .mq__button
+.pp2-row__time
+.pw--page .pw__left
+.pw--page .pw__name
+.pw--page .pw__since
+.pw--page .pw__time
+.pw-btn
+.pw-ics .pw-ic span
+.pw-ics .pw-ic--mini span
+.pw-night
+.pw__left
+.pw__since
+.qa-modal-inner--tahfeez .qa-tah-val
+.qa-surah-item.is-focused .qa-item-name, .qa-reciter-item.is-focused .qa-rec-name
+.qa-tafsir-main
+.qa-verse-main
+.statusx .pw--home .pw__left
+.statusx .pw--home .pw__name
+.statusx .pw--home .pw__since
+.statusx .pw--home .pw__time
+.statusx--wide .statusx__row--weather
+.statusx--wide .statusx__row--weather .num
+.statusx--wide .statusx__row--weather .statusx__ico
+.stn__cairo
+.stn__key
+.stn__key--all
+.stn__list .aplx-badge
+.stn__list .aplx-row__label
+.sx-ev__fadl
+.ts__count b
+.ts__lbl
+.ts__text
+.ts__text.ts__text--s, .ts__en.ts__en--s
+.ts__text.ts__text--xs, .ts__en.ts__en--xs
+body.quran-audio-active .qa-widget-slot .statusx__row--weather .num
+body.quran-audio-active .qa-widget-slot .statusx__row--weather .statusx__ico
+body.quran-audio-active .qa-widget-slot .statusx__row--weather .statusx__wtxt
+body.sx-unified:not(.quran-audio-active) .status .hc__time
+body.sx-unified:not(.quran-audio-active) .statusx--wide .pw--home .pw__time
+body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-hk .sx-ayah__s
+body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-hk .sx-ayah__t
+body.sx-unified:not(.quran-audio-active) .statusx--wide .tk4__left
+html[dir] body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-corner > .rw .rw__src
+html[dir] body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-dome .sx-ayah__s
+html[dir] body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-dome--xs .sx-ayah__t
+html[dir] body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-strip .pw__head

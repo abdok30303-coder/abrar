@@ -1,8 +1,8 @@
 {
- "version": "0.2.31",
+ "version": "0.2.32",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.31: the three 11 December decisions land - the radio's letter strip is gone, the Settings «محفوظ تلقائيًا» chip is gone, and the calculators no longer print an empty «لا توجد حسابات محفوظة» line.",
+ "notes": "v0.2.32: the type scale and zero letter-spacing - the adhan time is the one 120px hero per screen, the prayer countdown 56px, the page title one 48px/700 rule instead of six, the times 48px, the link arrows 36px, and the eight places that still spaced Arabic letters are back to 0.",
  "custom": true,
  "scripts": [
     "js/errlog.js",
