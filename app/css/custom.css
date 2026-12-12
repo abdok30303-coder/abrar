@@ -6545,3 +6545,15 @@ body.font-150 .abc__d { font-size: calc(28px * 1.35); }
 .quran-audio-screen .qa-reciter-item { font-size: 24px; }
 .quran-audio-screen .qa-badge { font-size: 18px; line-height: 22px; }
 .quran-audio-screen .qa-vol-p { font-size: 18px; }
+
+/* Interface text size (Settings > Text size) in the hadith reader: the row number, the hadith body and the
+   "OK للقراءة" line. The body keeps its three-line clamp - it is a preview and OK opens the full hadith - and the
+   clamp draws its own ellipsis. 26px and 20px were under the 28px floor; the floor comes first, then the setting. */
+body.big-text .rd-row__n { font-size: calc(30px * 1.15); }
+body.font-150 .rd-row__n { font-size: calc(30px * 1.15); }
+body.big-text .rd-row__b { font-size: calc(28px * 1.15); }
+body.font-150 .rd-row__b { font-size: calc(28px * 1.15); }
+body.big-text .rd-row__s { font-size: calc(28px * 1.15); }
+body.font-150 .rd-row__s { font-size: calc(28px * 1.15); }
+body.big-text .rd-foot { font-size: calc(28px * 1.15); }
+body.font-150 .rd-foot { font-size: calc(28px * 1.15); }
