@@ -38379,13 +38379,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var all = items(), i, cur = curId();
         var list = all;
         var head = el("div", "ard__lhead");
-        head.appendChild(el("span", "ard__ltitle", cat === FAV ? L("المفضلة", "Favourites") : catName(cat)));
+        /* panel 22 (12 Dec 2026): the title used to repeat the selected tab in .ard__cat - the same words
+           twice on one screen. It names what the list holds now; the tab row already names the category.
+           Owner's wording: «الإذاعات» and the number, never «القنوات» (a channel reads as television). */
+        head.appendChild(el("span", "ard__ltitle", cat === FAV ? L("المفضلة", "Favourites") : L("الإذاعات", "Stations")));
         /* design row 37: the count takes the Arabic plural - 3-10 «إذاعات», 11 and up «إذاعةً» - and the fix is
            in the generator, not in one string, because the number changes */
         var nSt = list.length;
-        head.appendChild(el("span", "ard__lcount", APL.lang === "ar"
-            ? plural(nSt, "إذاعة", "إذاعتان", "إذاعات", "إذاعةً")
-            : num(nSt) + " " + L("إذاعة", "stations")));
+        head.appendChild(el("span", "ard__lcount", "· " + num(nSt)));
         c.appendChild(head);
 
         var wrapRow = el("div", "ard__lwrap");
