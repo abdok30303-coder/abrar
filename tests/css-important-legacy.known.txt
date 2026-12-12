@@ -1,0 +1,46 @@
+# Legacy !important overrides on height/background/font-size, frozen 2026-12-12 (round 48).
+# Three of these already cost a real defect in one day: the forced mushaf background hid two
+# contrast failures, and .pp2__btns > * height:72px overrode the approved 76px button height.
+# The list may shrink (fix the rule where it wins); a new entry fails the test.
+abrar-screens.css::.pp2::height
+abrar-screens.css::.pp2__btns > *::height
+abrar-screens.css::.pp2__links > *::height
+abrar-theme-layer.css::.adhh-tile::background
+abrar-theme-layer.css::.adhh-name::font-size
+abrar-theme-layer.css::.adhh-n::font-size
+abrar-theme-layer.css::.adhh-tile.is-3l .adhh-ico::height
+abrar-theme-layer.css::.adhh-tile.is-3l .adhh-ico svg::height
+abrar-theme-layer.css::.adhh-tile.is-3l .adhh-name::font-size
+abrar-theme-layer.css::.adhh-tile.is-3l .adhh-n::font-size
+abrar-theme-layer.css::.adhh-tile.is-focused::background
+abrar-theme-layer.css::.adhh-day.on::background
+abrar-theme-layer.css::.aplpage__hint::font-size
+abrar-theme-layer.css::.aplpage.pw-adhkar .aplpage__sub::font-size
+abrar-theme-layer.css::.aplpage.pw-adhkar .aplpage__body::min-height
+abrar-theme-layer.css::.tb-box::background
+abrar-theme-layer.css::.tb-head h1::font-size
+abrar-theme-layer.css::.tb-head p::font-size
+abrar-theme-layer.css::.tb-foot, .tb-foot *::font-size
+abrar-theme-layer.css::.tb-countwrap::background
+abrar-theme-layer.css::.tb-of::font-size
+abrar-theme-layer.css::.tb-foot::font-size
+abrar-theme-layer.css::.adhh-n::font-size
+abrar-theme-layer.css::.mq__stat-hint, .tb-foot::font-size
+abrar-theme-layer.css::.tb-dhikr-long::font-size
+abrar-theme-layer.css::.tb-txt::height
+abrar-theme-layer.css::.adhh-dw::font-size
+abrar-theme-layer.css::.adhh-dn::font-size
+abrar-theme-layer.css::.mq .mq__focus.mq__button::font-size
+abrar-theme-layer.css::.mq__surah-title::font-size
+abrar-theme-layer.css::.mq__surah-note::font-size
+abrar-theme-layer.css::.mq__side-foot::font-size
+abrar-theme-layer.css::.mq__lhead, .mq__menu, .mq__tab::font-size
+abrar-theme-layer.css::.aplpage__sub::font-size
+abrar-focus-fix.css::.mq__paper.is-paper::background
+abrar-focus-fix.css::.mq__paper.is-paper.is-sepia::background
+abrar-focus-fix.css::.mq__paper.is-paper.is-soft::background
+abrar-focus-fix.css::.hi-contrast .mq__paper.is-paper::background
+abrar-focus-fix.css::.mq__paper.is-paper .mq__surah-title, .mq__paper.is-paper.is-sepia .mq__surah-title::background
+abrar-focus-fix.css::.aplpage.pw-adhkar .adh-zone, .aplpage.pw-adhkar-home .adh-zone::max-height
+abrar-focus-fix.css::html body .ah-top__clock .ah-top__clocknum::font-size
+abrar-focus-fix.css::html body .ah-top__clock .ah-top__clockperiod::font-size
