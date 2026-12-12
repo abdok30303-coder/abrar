@@ -35850,17 +35850,28 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* «2:08 م» - the rule the Home clock used, in one place. The city clock module is not always there
        (and is empty before a city is set), so the bar falls back to the device clock rather than printing
        an empty box: the bar must never ask a screen for its fields. */
+    /* 12 Dec 2026 (client's set, proved by the numbers): the bar read «7:43 م · بتوقيت مكة» while the
+       city's own clock was 8:44 - the device was an hour behind the city, and the badge said the time was
+       the city's. The cause is here: when the city clock had nothing to give, this fell back to the
+       DEVICE's hours and still printed the city badge. The device clock is not a fallback for a line that
+       claims the city's time; with no city clock the bar prints no time at all. */
     function barClock() {
-        var t = "", n = cityNow();
-        if (n) t = n.time;
-        if (use24()) return barNum(t ? to24(t) : pad(new Date().getHours()) + ":" + pad(new Date().getMinutes())) + driftNote();
-        var m = /^(\d{1,2}):(\d{2})/.exec(t);
-        if (!m) {
-            var d = new Date(), h0 = d.getHours();
-            return barNum((h0 % 12 || 12) + ":" + pad(d.getMinutes())) + " " + (h0 < 12 ? L("ص", "AM") : L("م", "PM"));
+        var t = "", n = cityNow(), h = null, mi = 0, m;
+        if (n) t = n.time || "";
+        if (t) {
+            m = /^(\d{1,2}):(\d{2})/.exec(t);
+            if (m) { h = +m[1]; mi = +m[2]; }
         }
-        var h = +m[1], h12 = h % 12; if (!h12) h12 = 12;
-        return barNum(h12 + ":" + m[2]) + " " + (h < 12 ? L("ص", "AM") : L("م", "PM")) + driftNote();
+        if (h === null) {
+            try {
+                var c = APL.cityClock;
+                if (c && c.parts) { var q = c.parts(barZone(), new Date()); h = q.h; mi = q.mi; }
+            } catch (e) {}
+        }
+        if (h === null) return barNum("--:--") + driftNote();
+        if (use24()) return barNum(pad(h) + ":" + pad(mi)) + driftNote();
+        var h12 = h % 12; if (!h12) h12 = 12;
+        return barNum(h12 + ":" + pad(mi)) + " " + (h < 12 ? L("ص", "AM") : L("م", "PM")) + driftNote();
     }
     function barDate() {
         var day, mon, year;
@@ -35966,6 +35977,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         clk.appendChild(el("span", "ah-top__clocknum", (APL.digits ? APL.digits(cp.num) : cp.num)));
         if (cp.period) clk.appendChild(el("span", "ah-top__clockperiod", cp.period));
         mid.appendChild(clk);
+        /* the city badge is not part of the clock: it rides beside it in its own box, so the clock stays
+           «٣:٢٠ م» and the badge stays readable (measured: the whole line, badge and all, was landing in
+           the clock's number box and the period vanished) */
+        var badgeTxt = "";
+        try {
+            var segs = String(p.clock || "").split(/[\u00B7\u2022]/);
+            if (segs.length > 1) badgeTxt = segs.slice(1).join(" \u00B7 ").trim();
+        } catch (eB) {}
+        if (badgeTxt) mid.appendChild(el("span", "ah-top__tz", badgeTxt));
         if (p.clock && p.hijri) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
         if (p.hijri) mid.appendChild(el("span", "ah-top__date", p.hijri));
         var estChip = el("span", "ah-top__est", L("بدون اتصال \u00b7 الأوقات تقديرية", "Offline \u00b7 approx.")   /* English runs ~200px longer than Arabic; the full sentence is on the prayer screen */);
@@ -35998,7 +36018,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        time, and the period is read from what is left. The same fix covers 24-hour, which has no period. */
     function clockParts(s) {
         var t = String(s == null ? "" : s);
-        t = t.split("\u00B7")[0].trim();          /* «11:42 ص · بتوقيت مكة» -> «11:42 ص» */
+        t = t.split(/[\u00B7\u2022]/)[0].trim();   /* «11:42 ص · بتوقيت مكة» -> «11:42 ص» */
         var i = t.lastIndexOf(" ");
         if (i < 0) return { num: t, period: "" };
         var last = t.slice(i + 1).trim();

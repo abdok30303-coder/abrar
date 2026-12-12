@@ -38,4 +38,7 @@ assert.strictEqual(e.period, "");
 
 var f = parts("11:42 ص " + SEP + " مكة");
 assert.strictEqual(f.period, "ص", "a badge without the word «بتوقيت» is still not a period");
+var g = parts("3:20 م " + "\u2022" + " بتوقيت مكة");
+assert.strictEqual(g.num, "3:20", "the bullet separator splits the badge too");
+assert.strictEqual(g.period, "م", "and the period survives it");
 console.log("ok   clock badge: the period is read from the time, never from the badge, in 12h and 24h");
