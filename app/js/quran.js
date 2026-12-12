@@ -575,13 +575,28 @@
         if (APL.toast) APL.toast(prefs.fit ? Q("الصفحة كاملة على الشاشة", "The whole page fits the screen") : Q("حجم الخط يدوي، والصفحة بتتمرّر", "Manual font size, the page scrolls"), true);
     }
     /* v7.2.0: the largest font size at which the WHOLE page (headings included) fits the reading area without scrolling. */
+    /* 12 Dec 2026 (performance, measured): the plain binary search over 16..96 runs 7 font-size changes and each
+       one forces a full layout of the page's Arabic text - it cost 178ms of self time on the Mushaf's open at
+       CPU x6, and it runs 2-3 times per open. The predicate is monotonic in the size, so the last answer is
+       almost always still the answer: test it (and one step above it) first - two layouts - and only fall back
+       to the full search when the text or the reading area has moved. Same predicate, same resulting px. */
     function fit() {
         if (!readBody || prefs.fit === false || !readBody.firstChild) return;
         var lo = 16, hi = 96, best = 16, mid;   /* v8.9.121: the ceiling was 72; a short page hit it and left the paper half empty */
+        var fits = function (px) { readBody.style.fontSize = px + "px"; return readBody.scrollHeight <= readBody.clientHeight + 1; };
+        var known = fitSize >= 16 && fitSize <= 96;
         readBody.style.overflowY = "hidden";
+        if (known && fits(fitSize)) {
+            if (!fits(fitSize + 1)) { readBody.style.fontSize = fitSize + "px"; readBody.scrollTop = 0; return; }  /* still the largest */
+            best = fitSize + 1; lo = fitSize + 2;                                                              /* the text got shorter: grow */
+        } else if (known && fitSize > 16 && fits(fitSize - 1)) {
+            best = fitSize - 1; readBody.style.fontSize = best + "px"; fitSize = best; readBody.scrollTop = 0; return;
+        } else if (known) {
+            hi = fitSize - 2;                                                                                   /* the text got longer: shrink */
+        }
         while (lo <= hi) {
-            mid = (lo + hi) >> 1; readBody.style.fontSize = mid + "px";
-            if (readBody.scrollHeight <= readBody.clientHeight + 1) { best = mid; lo = mid + 1; } else hi = mid - 1;
+            mid = (lo + hi) >> 1;
+            if (fits(mid)) { best = mid; lo = mid + 1; } else hi = mid - 1;
         }
         readBody.style.fontSize = best + "px"; fitSize = best; readBody.scrollTop = 0;
     }
