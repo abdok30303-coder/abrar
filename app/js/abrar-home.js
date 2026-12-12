@@ -490,6 +490,31 @@
         return card;
     }
 
+    /* the card's far end says where the reading is now; it is refreshed by the one-second tick, because the
+       screen is not rebuilt when the mushaf closes and the card would otherwise keep the position it was
+       built with (measured: read to page 3, come back, the card still said «ابدأ القراءة»). */
+    function goPosText() {
+        if (!refs.goPos) return;
+        var page = 1, juz = 0;
+        try { if (APL.khatma) { page = (APL.khatma.state() || {}).page || 1; juz = APL.khatma.juzOf ? APL.khatma.juzOf(page) : 0; } } catch (e) {}
+        var started = page > 1;
+        if (refs.goT) refs.goT.textContent = started
+            ? L("متابعة من حيث توقفت", "Continue where you left off")
+            : L("ابدأ القراءة", "Start reading");
+        if (refs.goS) {
+            /* with a position to show, the far end carries it and this line would repeat it */
+            refs.goS.textContent = started ? "" : L("من أول المصحف", "From the first page");
+            refs.goS.style.display = started ? "none" : "";
+        }
+        if (started) {
+            refs.goPos.textContent = L("الموضع الحالي: صفحة ", "Reading position: page ") + page + (juz ? L(" · الجزء ", " · Juz ") + juz : "");
+            refs.goPos.style.display = "";
+        } else {
+            refs.goPos.textContent = "";
+            refs.goPos.style.display = "none";
+        }
+    }
+
     /* ---------- the action card ---------- */
     function buildAction() {
         var card = el("div", "ab-card ah-go");
@@ -500,12 +525,16 @@
            something that was never started. Before the first page is read the card says what pressing it
            actually does; the «page/juz» line only appears once there is a page to go back to. */
         var started = page > 1;
-        txt.appendChild(el("div", "ah-go__t", started
-            ? L("متابعة من حيث توقفت", "Continue where you left off")
-            : L("ابدأ القراءة", "Start reading")));
-        txt.appendChild(el("div", "ah-go__s", started
-            ? (L("صفحة ", "Page ") + page + (juz ? L(" · الجزء ", " · Juz ") + juz : ""))
-            : L("من أول المصحف", "From the first page")));
+        refs.goT = el("div", "ah-go__t", "");
+        refs.goS = el("div", "ah-go__s", "");
+        txt.appendChild(refs.goT);
+        txt.appendChild(refs.goS);
+        /* 12 Dec 2026 (panel 9): the card's text filled 187px of its 1680 - 89% empty. The far end carries
+           the reading position, which is the one fact this card is about. With nothing read yet there is no
+           position to show, and the end stays empty rather than inventing one. */
+        refs.goPos = el("div", "ah-go__pos", "");
+        txt.appendChild(refs.goPos);
+        goPosText();
         card.appendChild(el("div", "ah-go__ic", SVG.book));
         card.appendChild(txt);
         /* v0.2.1 (design round 6, Muse): the card says «متابعة من حيث توقفت» and it used to open the
@@ -591,6 +620,7 @@
         if (refs.hijri) refs.hijri.textContent = hijriText();
         if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
         if (refs.heroPct && model) refs.heroPct.textContent = elapsedLine(elapsedMs(model));
+        goPosText();
         if (refs.count && model && model.next) {
             var left = model.next.at - new global.Date().getTime();
             if (refs.count._set) refs.count._set(left > 0 ? left : 0);

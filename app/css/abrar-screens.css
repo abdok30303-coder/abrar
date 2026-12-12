@@ -197,6 +197,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-go__txt { display: flex; flex-direction: column; gap: 0; flex: 1 1 auto; min-width: 0; }
 .ah-go__t { font-size: 28px; font-weight: 700; line-height: 1.15; color: #FFFFFF; }
 .ah-go__s { font-size: 28px; font-weight: 500; line-height: 1.15; color: #C7CDD8; }
+.ah-go__pos { margin-inline-start: auto; flex: none; font-size: 28px; font-weight: 600; color: #C7CDD8; }   /* panel 9: the far end of the card carries the reading position */
 .ah-go__ic {
     flex: none; width: 64px; height: 64px; border-radius: 20px;
     display: flex; align-items: center; justify-content: center;
