@@ -1667,31 +1667,33 @@ html[dir="ltr"] .mq__surah-note { direction: ltr; }
 .pw-btn--quran.is-focused svg { color: inherit; }
 
 /* v7.0.3 - Mushaf reading comfort on a TV: calm paper theme, big-text and high-contrast reach the reader */
-.mq__paper.is-paper { background: #f3ead3; color: #2a2216; border-color: rgba(90,70,30,.35); }
+/* design row 34: one token for the ayah number, per theme, measured on that theme's own page. The
+   paper family is its own colour world (owner decision), but the floor is the same everywhere. */
+.mq__paper.is-paper { --mq-ayah-num: #5A4610; background: #F4F0E6; color: #2a2216; border-color: rgba(90,70,30,.35); }
 /* design row 31: gold is the MARK, never the number on a light page - gold on paper measured 1.85:1 */
-.mq__paper.is-paper .mq__ayah-number { color: #D4AF37; }
-.mq__paper.is-paper .mq__ayah-digits { color: #3A2A12; }   /* 10.9:1 on the paper page */
+.mq__paper.is-paper .mq__ayah-number { color: var(--mq-ayah-num, #5A4610); }   /* design row 34: the mark itself, not only the digits, was gold at 1.85:1 on paper */
+.mq__paper.is-paper .mq__ayah-digits { color: var(--mq-ayah-num, #5A4610); }   /* design row 34: 7.96:1 on the paper page (was gold at 1.85:1) */
 .mq__paper.is-paper .mq__surah-title { background: rgba(122,84,16,.10); color: #3a2c10; border-color: rgba(122,84,16,.35); }
 .mq__paper.is-paper .mq__surah-note { color: #4A3A20; }   /* design row 31: 7.4:1+ on the paper page */
 .mq__paper.is-paper .mq__basmala { color: #2a2216; }
 .mq__paper.is-paper .mq__ayah.is-target { background: rgba(122,84,16,.20); box-shadow: 0 2px 0 #7a5410; }
 .mq__paper.is-paper.is-focused { border-color: #7a5410; box-shadow: inset 0 0 0 2px rgba(122,84,16,.35); }
 /* v8.7.66 - more eye-comfortable page looks for the Mushaf (and the tafsir): Sepia, Soft and Night. Paper is the default; Green is the old dark page. */
-.mq__paper.is-paper.is-sepia { background: #e6d2a8; color: #3a2813; border-color: rgba(110,75,30,.45); }
-.mq__paper.is-paper.is-sepia .mq__ayah-number { color: #D4AF37; }
-.mq__paper.is-paper.is-sepia .mq__ayah-digits { color: #3A2A12; }
+.mq__paper.is-paper.is-sepia { --mq-ayah-num: #4A3A20; background: #e6d2a8; color: #3a2813; border-color: rgba(110,75,30,.45); }   /* sepia needs its own value: #5A4610 is 6.10:1 here, #4A3A20 is 7.38:1 */
+.mq__paper.is-paper.is-sepia .mq__ayah-number { color: var(--mq-ayah-num, #4A3A20); }   /* was gold at 1.42:1 */
+.mq__paper.is-paper.is-sepia .mq__ayah-digits { color: var(--mq-ayah-num, #5A4610); }   /* 6.10:1 on the sepia page */
 .mq__paper.is-paper.is-sepia .mq__surah-title { background: rgba(110,70,20,.13); color: #3a2813; border-color: rgba(110,70,20,.4); }
 .mq__paper.is-paper.is-sepia .mq__surah-note { color: #4A3A20; }   /* design row 31: 4.94:1 -> 7.38:1 */
 .mq__paper.is-paper.is-sepia .mq__basmala { color: #3a2813; }
 .mq__paper.is-paper.is-sepia .mq__ayah.is-target { background: rgba(110,70,20,.24); box-shadow: 0 2px 0 #7a4a10; }
-.mq__paper.is-paper.is-soft { background: #dde6dc; color: #243228; border-color: rgba(50,80,60,.32); }
-.mq__paper.is-paper.is-soft .mq__ayah-number { color: #3f6a4a; }
+.mq__paper.is-paper.is-soft { --mq-ayah-num: #2c5136; background: #dde6dc; color: #243228; border-color: rgba(50,80,60,.32); }   /* soft keeps its green world: #3f6a4a is 4.87:1 on its own ground, #2c5136 is 7.03:1 */
+.mq__paper.is-paper.is-soft .mq__ayah-number { color: var(--mq-ayah-num, #2c5136); }   /* was 4.87:1 */
 .mq__paper.is-paper.is-soft .mq__surah-title { background: rgba(50,90,60,.10); color: #243228; border-color: rgba(50,90,60,.32); }
 .mq__paper.is-paper.is-soft .mq__surah-note { color: #496354; }
 .mq__paper.is-paper.is-soft .mq__basmala { color: #243228; }
 .mq__paper.is-paper.is-soft .mq__ayah.is-target { background: rgba(50,90,60,.20); box-shadow: 0 2px 0 #3f6a4a; }
-.mq__paper.is-night { background: #0a0b0e; color: #d2c8b0; border-color: rgba(255,255,255,.12); }
-.mq__paper.is-night .mq__ayah-number { color: #b98a3a; }
+.mq__paper.is-night { --mq-ayah-num: #d9b45a; background: #0a0b0e; color: #d2c8b0; border-color: rgba(255,255,255,.12); }   /* #b98a3a was 6.33:1 on the night ground; #d9b45a is 9.96:1 */
+.mq__paper.is-night .mq__ayah-number { color: var(--mq-ayah-num, #d9b45a); }
 .mq__paper.is-night .mq__surah-title { background: rgba(185,138,58,.10); color: #dccfa8; border-color: rgba(185,138,58,.32); }
 .mq__paper.is-night .mq__surah-note { color: #8f8670; }
 .mq__paper.is-night .mq__basmala { color: #d2c8b0; }
@@ -1702,8 +1704,8 @@ body.big-text .mq__toolbar .mq__button { font-size: 23px; }
 body.big-text .mq__paper { line-height: 2.6; }
 .hi-contrast .mq__paper { color: #fff; border: 2px solid rgba(255,255,255,.7); }
 .hi-contrast .mq__paper .mq__ayah-number { color: #ffe14d; }
-.hi-contrast .mq__paper.is-paper { background: #fff; color: #000; }
-.hi-contrast .mq__paper.is-paper .mq__ayah-number { color: #7a0000; }
+.hi-contrast .mq__paper.is-paper { --mq-ayah-num: #7a0000; background: #fff; color: #000; }   /* hi-contrast is its own world: maroon #7a0000 on white is 11.49:1 */
+.hi-contrast .mq__paper.is-paper .mq__ayah-number { color: var(--mq-ayah-num, #7a0000); }
 .hi-contrast .mq__ayah.is-target { background: rgba(255,225,77,.3); box-shadow: 0 3px 0 #ffe14d; }
 
 
@@ -5724,7 +5726,7 @@ body.txt-mauve .statusx .status__clock .hc__t, body.txt-mauve .statusx .status__
 .mq__ayah.is-bookmarked { border-bottom: 3px solid #ffd36b; }
 .mq__ayah.is-bookmarked .mq__ayah-number { color: #ffd36b; font-weight: 700; }
 .mq__paper.is-paper .mq__ayah.is-bookmarked { border-bottom-color: #b8860b; }
-.mq__paper.is-paper .mq__ayah.is-bookmarked .mq__ayah-number { color: #8a5a00; }
+.mq__paper.is-paper .mq__ayah.is-bookmarked .mq__ayah-number { color: var(--mq-ayah-num, #5A4610); }   /* #8a5a00 was 5.21:1 on paper and 3.99:1 on sepia; the 3px bookmark border still marks the ayah */
 
 /* v8.9.97: night listening mode on the Quran listening page */
 /* fixed, not absolute (his 52162398): night mode must dim the whole screen - the prayer widget and the launcher background behind the glass card too, not only the card's own contents. z-index 1 keeps it under the card's modals (z 5); the card stacking context (z 10000) keeps it over the home screen. */

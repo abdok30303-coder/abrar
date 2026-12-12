@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.41:  رقم الآية في ورق المصحف بقى ذهبي غامق بـ8.24:1 بدل الذهبي الفاتح اللي كان 1.85:1، وكل ثيم بقى له رقمه المقيس.",
                 "✔ 0.2.40:  سطر التاريخ في الشريط العلوي بقى كتلتين — عنصر واحد للهجري وعنصر واحد للميلادي بينهم نقطة، و«هـ» بمسافة.",
                 "✔ 0.2.39:  أسماء القرّاء في الراديو بقت بتلفّ على سطرين بدل ما تتقص (الـnowrap كان السبب)، والمصحف بيستنى خطه بدل ما يعيد الترتيب، وخطوط الواجهة مابتبدّلش في نص الرسم.",
                 "✔ 0.2.38:  الرئيسية بقت خمس صلوات (الشروق راح لشاشة الصلاة)، وشاشة الختمة فيها بلوك إحصاء واحد بدل تلاتة ومن غير لابل «الصفحة الحالية»، والمصحف من غير سطر التعليم الرمادي تحت النص.",
@@ -140,6 +141,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.41:  The ayah number on the paper page is a dark gold at 8.24:1 instead of gold at 1.85:1, and every mushaf theme now has its own measured value.",
                 "✔ 0.2.40:  The top bar date is two blocks - one element for the Hijri line and one for the Gregorian, separated by a single dot, with «هـ» spaced.",
                 "✔ 0.2.39:  Reader names in the radio wrap to two lines instead of being cut (nowrap was the cause), the mushaf waits for its own face instead of reflowing, and the UI faces never swap mid-paint.",
                 "✔ 0.2.38:  The Home row is the five prayers (sunrise moved to the Prayer screen), the khatma screen keeps one stat block and loses the «الصفحة الحالية» label, and the mushaf has no grey instruction line under the text.",

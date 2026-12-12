@@ -1,8 +1,8 @@
 {
- "version": "0.2.40",
+ "version": "0.2.41",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.40: the top bar date is two blocks - one element for the Hijri line and one for the Gregorian, separated by a single dot, with «هـ» spaced.",
+ "notes": "v0.2.41: one token for the ayah number per theme - on the paper page it is a dark gold at 8.24:1 instead of gold at 1.85:1, and every other mushaf theme gets its own measured value.",
  "custom": true,
  "scripts": [
     "js/errlog.js",
