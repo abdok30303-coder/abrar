@@ -205,23 +205,59 @@
        +26 px at 220 ms), and a page that leaves on Back slides out to the left. Nothing here decides when a
        screen closes - the Back key marks the next 300 ms so the page on its way out animates the other way,
        and pushNav clears the mark so a screen opening straight after a Back still enters from the right. */
-    var backMarkTimer = 0;
+    var backMarkTimer = 0, backMarkEnd = null;
+    /* 12 Dec 2026 (Gemini, on the code): the exit slide is a 200ms transform on the page shells, and the
+       class that starts it was taken off by a flat 300ms timer. On a TV that drops frames the transition
+       outlives the timer, the class comes off mid-flight and the slide snaps to its end. The class comes
+       off when the transition actually ends now, with an 800ms fallback for a TV that never sends the
+       event (four times the transition, so a slow frame does not cut it either). Measured before: the
+       class was on for exactly 300ms whatever the transition did. */
+    function endBackMark(b) {
+        if (backMarkTimer) { global.clearTimeout(backMarkTimer); backMarkTimer = 0; }
+        if (backMarkEnd) {
+            try { b.removeEventListener("transitionend", backMarkEnd); b.removeEventListener("animationend", backMarkEnd); } catch (e0) {}
+            backMarkEnd = null;
+        }
+        try { b.classList.remove("apl-back"); } catch (e1) {}
+    }
     function markBack() {
         try {
             if (!global.document || !global.document.body) return;
             var b = global.document.body;
+            if (backMarkEnd) endBackMark(b);          /* a second Back inside the slide starts a clean one */
             b.classList.add("apl-back");
-            if (backMarkTimer) global.clearTimeout(backMarkTimer);
-            backMarkTimer = global.setTimeout(function () {
-                backMarkTimer = 0;
-                try { b.classList.remove("apl-back"); } catch (e) {}
-            }, 300);
+            backMarkEnd = function (ev) {
+                var tg = ev && ev.target;
+                /* only the page shell's own transform ends the mark; every child transition bubbles here */
+                if (!tg || !tg.classList) return;
+                if (!(tg.classList.contains("ab-screen") || tg.classList.contains("aplpage"))) return;
+                if (ev.propertyName && ev.propertyName !== "transform") return;
+                endBackMark(b);
+            };
+            try { b.addEventListener("transitionend", backMarkEnd); b.addEventListener("animationend", backMarkEnd); } catch (e2) {}
+            /* the fallback follows the slide the page actually has: a screen with no transition is done in
+               one frame, and a slow TV that stretches the 200ms slide still has room before this fires */
+            var dur = 0;
+            try {
+                var el = (stack.length && stack[stack.length - 1] && stack[stack.length - 1].root) ||
+                         document.querySelector(".ab-screen.is-open, .aplpage.is-open");
+                if (el) {
+                    var d = String(getComputedStyle(el).transitionDuration || "0s").split(",");
+                    for (var di = 0; di < d.length; di++) {
+                        var v = parseFloat(d[di]) || 0;
+                        if (/ms\s*$/.test(d[di].trim())) v = v / 1000;
+                        if (v > dur) dur = v;
+                    }
+                }
+            } catch (e3) {}
+            var fallback = Math.max(300, Math.min(Math.round(dur * 1000 * 2 + 200), 1200));
+            backMarkTimer = global.setTimeout(function () { endBackMark(b); }, fallback);
         } catch (e) {}
     }
     function clearBackMark() {
         try {
-            if (backMarkTimer) { global.clearTimeout(backMarkTimer); backMarkTimer = 0; }
-            if (global.document && global.document.body) global.document.body.classList.remove("apl-back");
+            var b = global.document && global.document.body;
+            if (b) endBackMark(b);
         } catch (e) {}
     }
 
@@ -337,7 +373,12 @@
 
     function box(el) {
         var r = el.getBoundingClientRect();
-        return { l: r.left, r: r.right, t: r.top, b: r.bottom, x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        /* 12 Dec 2026 (Arena, on the code): a tile that is not on screen measures 0x0, so its centre is (0,0)
+           and it can win "nearest neighbour" and take the cursor somewhere nobody can see. Measured: no
+           screen carries such a tile today (home 13, prayer 18, quran 25, settings 20, calc 13 tiles - 0
+           zero-rect, 0 offsetParent null), so this is insurance, not a fix. */
+        return { l: r.left, r: r.right, t: r.top, b: r.bottom, x: r.left + r.width / 2, y: r.top + r.height / 2,
+                 hidden: (r.width === 0 && r.height === 0) || el.offsetParent === null };
     }
     /* Distance between position p and the interval [a, b] (0 if p is inside). */
     function gap(p, a, b) { return p < a ? a - p : (p > b ? p - b : 0); }
@@ -355,6 +396,7 @@
         for (var i = 0; i < this.tiles.length; i++) {
             if (i === this.index) continue;
             var c = g[i] || box(this.tiles[i]);
+            if (c.hidden) continue;                 /* not on screen: it cannot be the next stop */
             var dx = c.x - a.x, dy = c.y - a.y, primary, cross, ok;
             switch (dir) {
                 case "left":  ok = dx < -4; primary = -dx; cross = gap(a.y, c.t, c.b) * this.crossWeight + Math.abs(dy) * 0.3; break;
@@ -372,6 +414,9 @@
     };
 
     Nav.prototype.move = function (dir) {
+        /* a tiles list that shrank under a stale index would make current() null and neighbour() answer -1
+           before it looked at anything: the arrows would look dead. The index is put back first. */
+        if (this.index >= this.tiles.length || this.index < -1) { this.index = -1; if (this.tiles.length) this.focus(0); return; }
         var n = this.neighbour(dir);
         if (n !== -1) { this.focus(n); if (global.APL.sound) global.APL.sound.tick(); }
         else {
