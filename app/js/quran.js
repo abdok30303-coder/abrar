@@ -540,6 +540,34 @@
             if (view === "search") setQuery(query, !!(field && document.activeElement === field));
         });
     }
+    /* 13 Dec 2026 (owner): the read view takes Abrar's top and bottom bars off the screen, so nothing on the
+       glass says how to leave it - a viewer who does not know the remote's Back key was stuck on the page.
+       A small hint (28px, the app floor) shows for the first two seconds and goes. It is not a control:
+       it takes no focus, answers no key, and disappears by itself. */
+    var readHintEl = null, readHintT = 0;
+    function readHint(on) {
+        try {
+            if (readHintT) { clearTimeout(readHintT); readHintT = 0; }
+            if (!on) {
+                if (readHintEl && readHintEl.parentNode) readHintEl.parentNode.removeChild(readHintEl);
+                readHintEl = null;
+                return;
+            }
+            if (readHintEl) return;
+            readHintEl = document.createElement("div");
+            readHintEl.className = "mq__readhint";
+            /* the real keys, not a guess: LEFT is the next page, UP the previous one, RIGHT the index,
+               and Back leaves the read view (measured on the shipped bundle). */
+            readHintEl.textContent = T("◀ التالية · ▲ السابقة · ▶ الفهرس · رجوع للخروج");
+            readHintEl.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:34px;z-index:60;" +
+                "padding:10px 22px;border-radius:999px;background:rgba(10,15,26,.86);color:#F5C842;" +
+                "border:1px solid rgba(245,200,66,.55);font-size:28px;font-weight:600;line-height:1.35;" +
+                "pointer-events:none;white-space:nowrap";
+            root.appendChild(readHintEl);
+            readHintT = setTimeout(function () { readHintT = 0; readHint(false); }, 2000);
+        } catch (e) {}
+    }
+
     function show(name, focus) {
         if (!data || !opened) return;
         if (name === "read") {
@@ -572,6 +600,7 @@
         else if (name === "search-book") renderSearchBook();
         else if (name === "tafsir") renderTafsir();
         else renderSource();
+        readHint(name === "read");   /* the read view has no bars: say once, briefly, that Back leaves it */
         refreshNav(focus || (name === "read" ? "reading" : name === "search" ? "letter-0" : name === "search-book" ? "sb-letter-0" : name === "source" ? "source-text" : name === "tafsir" ? "tafsir-body" : "entry-0"));
     }
     function changePage(delta, toEnd) {
@@ -1593,6 +1622,11 @@
     function back() {
         if (tafModal) { closeAyahTafsir(); return; }
         if ((view === "read" || view === "tafsir") && side) { setSide(false); return; }
+        /* 13 Dec 2026 (owner, measured): opening the mushaf from the nav bar lands straight in the read view,
+           and the first Back did nothing at all - it re-showed the same view through returnTo, so the viewer
+           pressed Back, saw no change, and thought the remote had died. Back now leaves the read view for the
+           surah index first, and the next Back leaves the mushaf. */
+        if (view === "read") { returnTo = null; show("surahs"); return; }
         if (returnTo) {
             var r = returnTo; returnTo = null; target = -1; show(r.view, r.focus); return;
         }
@@ -1722,6 +1756,18 @@
         if (APL.closeScreens) APL.closeScreens("quran");
         try { if (APL.abrarSettings && APL.abrarSettings.close) APL.abrarSettings.close(); } catch (e) {}
         if (page) APL.khatma.goTo(page, true);
+        /* 13 Dec 2026 (owner): the reader forgot where it was - every open started at page 1, and a viewer
+           who reads the same juz every day had to walk back to it each time. The reader keeps its own page
+           in its own store (prefs.page, written on every scroll), and a plain open - no page asked for, so
+           not the khatma screen and not a card - goes back to it. A page that IS asked for (the khatma plan
+           hands one) still wins: the plan and the reader keep separate positions, and neither overwrites
+           the other. */
+        if (!page && !opened) {
+            var savedPage = Number(prefs.page) || 0;
+            if (savedPage >= 1 && savedPage <= 604 && savedPage !== APL.khatma.state().page) {
+                try { APL.khatma.goTo(savedPage, true); } catch (eRs) {}
+            }
+        }
         if (opened) { if (data) { target = -1; returnTo = null; show(mode || "read"); } return; }
         opened = true; generation++; var token = generation;
         /* design round 22: the file read starts before the reader's own DOM is built, so the two overlap
