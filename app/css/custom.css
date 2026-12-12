@@ -5802,8 +5802,11 @@ body.qa-night-on .qa-widget-slot::after { content: ""; position: absolute; top: 
 /* design round 25 (Muse 15): four cards of 422 with 24 between them = 1760, the content column, and the
    grid is centred in the page body so it starts at x=80 like every other screen. `1fr` columns took their
    width from the body (1808), which put the fourth card 23px outside the column. */
-.adh-grid { display: grid; grid-template-columns: repeat(4, 422px); grid-auto-rows: 116px; gap: 24px; flex: none; width: 1760px; margin: 0 auto; }
-.adh-card { display: flex; align-items: center; gap: 14px; height: 100%; padding: 0 18px; border-radius: 18px;
+/* 13 Dec 2026: rows were a fixed 116px while the cards inside them grew with the text size, so at 150% every
+   card overflowed its row and drew over the one below (the grid was 37px taller than its window). The row follows
+   its content now, and 116px is the floor instead of the height. */
+.adh-grid { display: grid; grid-template-columns: repeat(4, 422px); grid-auto-rows: auto; gap: 24px; flex: none; width: 1760px; margin: 0 auto; }
+.adh-card { display: flex; align-items: center; gap: 14px; height: auto; min-height: 116px; padding: 0 18px; border-radius: 18px;
     background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .10); box-sizing: border-box; }
 .adh-card__ico { flex: none; display: flex; color: #C7CDD8; }
 .adh-card__w { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 0; flex: 1; }

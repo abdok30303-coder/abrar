@@ -352,3 +352,13 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
     box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus);
 }
 .ah-drawer__row.is-focused .ah-drawer__ico { color: #F5C842; }
+
+/* 13 Dec 2026 (owner's rule): any box that holds text follows its content in the two larger text sizes instead
+   of keeping a fixed px height. Only in the scaled modes, so the 100% design is untouched. */
+body.big-text .ah-t, body.font-150 .ah-t { height: auto; min-height: 96px; }
+body.big-text .ah-times, body.font-150 .ah-times { height: auto; min-height: 136px; }
+body.big-text .ah-nav__item, body.font-150 .ah-nav__item { height: auto; min-height: 72px; }
+body.big-text .ah-nav, body.font-150 .ah-nav { height: auto; min-height: 96px; }
+/* flex: 1 1 0 lets the column squeeze the rows back to their old height, so the time inside was still cut: the
+   rows keep their own height in the scaled modes and the column scrolls instead. */
+body.big-text .pp2-row { height: auto; min-height: 94px; flex: none; }
