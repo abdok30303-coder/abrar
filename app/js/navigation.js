@@ -189,6 +189,30 @@
         } catch (e) {}
         el.classList.add("is-focused");
     }
+    /* design row 10 (Muse): a page that arrives slides in from the right (the lists inside it already do,
+       +26 px at 220 ms), and a page that leaves on Back slides out to the left. Nothing here decides when a
+       screen closes - the Back key marks the next 300 ms so the page on its way out animates the other way,
+       and pushNav clears the mark so a screen opening straight after a Back still enters from the right. */
+    var backMarkTimer = 0;
+    function markBack() {
+        try {
+            if (!global.document || !global.document.body) return;
+            var b = global.document.body;
+            b.classList.add("apl-back");
+            if (backMarkTimer) global.clearTimeout(backMarkTimer);
+            backMarkTimer = global.setTimeout(function () {
+                backMarkTimer = 0;
+                try { b.classList.remove("apl-back"); } catch (e) {}
+            }, 300);
+        } catch (e) {}
+    }
+    function clearBackMark() {
+        try {
+            if (backMarkTimer) { global.clearTimeout(backMarkTimer); backMarkTimer = 0; }
+            if (global.document && global.document.body) global.document.body.classList.remove("apl-back");
+        } catch (e) {}
+    }
+
     global.APL_setFocus = setFocus;
     if (global.APL) global.APL.setFocus = setFocus;
 
@@ -352,6 +376,7 @@
     function top() { return stack[stack.length - 1] || null; }
 
     function pushNav(nav) {
+        clearBackMark();
         var prevNav = top();
         if (prevNav && prevNav.root) {
             var curF = prevNav.root.querySelector(".is-focused");
@@ -481,6 +506,7 @@
                 if (e.keyCode === KEY.RED) {
                     /* the same thing the Back key does: the screen on top handles RETURN as "one step back" */
                     var tRed = top();
+                    markBack();
                     if (tRed && tRed.handleKey) tRed.handleKey({ keyCode: KEY.RETURN, timeStamp: e.timeStamp || 0,
                         preventDefault: function () {}, stopPropagation: function () {}, stopImmediatePropagation: function () {} });
                 } else if (e.keyCode === KEY.GREEN) {
@@ -511,6 +537,7 @@
         var t = activeNav || top();
         if (t) {
             focusGuard(t);
+            if (e.keyCode === KEY.RETURN) markBack();
             t.handleKey(e);
         }
     }, false);

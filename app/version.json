@@ -1,8 +1,8 @@
 {
- "version": "0.2.19",
+ "version": "0.2.20",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.19: the page title is no longer clipped (64px box, 40px/700, 1760 wide at x=80), Back out of a panel returns the ring and the focus to the element that opened it, and in the adhkar grid a horizontal key wraps to the row above or below instead of stopping.",
+ "notes": "v0.2.20: one move for every screen - 200ms covering the fade and a 28px slide in from the right, back out to the left, with the 240ms page animation removed and the duplicate 60px list keyframes gone; the adhkar cards take the same list move.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

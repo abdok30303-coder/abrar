@@ -580,13 +580,12 @@ body.is-editing .rows {
 
 .settings__list { position: relative; transition: transform 260ms var(--ease); }
 
-.settings__listwrap.is-enter-fwd { animation: listIn 320ms var(--ease); }
+/* design row 10 (Muse): these two used to define their own listIn/listBack at 60 px and 320 ms while
+   custom.css defined the same names at 26 px, so which slide a viewer saw depended on load order. The
+   keyframes live in custom.css only now, at the one distance and the one duration (28 px, 200 ms). */
+.settings__listwrap.is-enter-fwd { animation: listIn 200ms var(--ease); }
 
-.settings__listwrap.is-enter-back { animation: listBack 320ms var(--ease); }
-
-@keyframes listIn { from { opacity: 0; transform: translateX(60px); } to { opacity: 1; } }
-
-@keyframes listBack { from { opacity: 0; transform: translateX(-60px); } to { opacity: 1; } }
+.settings__listwrap.is-enter-back { animation: listBack 200ms var(--ease); }
 
 .srow {
     display: flex;

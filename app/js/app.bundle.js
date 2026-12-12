@@ -18330,6 +18330,30 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         } catch (e) {}
         el.classList.add("is-focused");
     }
+    /* design row 10 (Muse): a page that arrives slides in from the right (the lists inside it already do,
+       +26 px at 220 ms), and a page that leaves on Back slides out to the left. Nothing here decides when a
+       screen closes - the Back key marks the next 300 ms so the page on its way out animates the other way,
+       and pushNav clears the mark so a screen opening straight after a Back still enters from the right. */
+    var backMarkTimer = 0;
+    function markBack() {
+        try {
+            if (!global.document || !global.document.body) return;
+            var b = global.document.body;
+            b.classList.add("apl-back");
+            if (backMarkTimer) global.clearTimeout(backMarkTimer);
+            backMarkTimer = global.setTimeout(function () {
+                backMarkTimer = 0;
+                try { b.classList.remove("apl-back"); } catch (e) {}
+            }, 300);
+        } catch (e) {}
+    }
+    function clearBackMark() {
+        try {
+            if (backMarkTimer) { global.clearTimeout(backMarkTimer); backMarkTimer = 0; }
+            if (global.document && global.document.body) global.document.body.classList.remove("apl-back");
+        } catch (e) {}
+    }
+
     global.APL_setFocus = setFocus;
     if (global.APL) global.APL.setFocus = setFocus;
 
@@ -18493,6 +18517,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     function top() { return stack[stack.length - 1] || null; }
 
     function pushNav(nav) {
+        clearBackMark();
         var prevNav = top();
         if (prevNav && prevNav.root) {
             var curF = prevNav.root.querySelector(".is-focused");
@@ -18622,6 +18647,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 if (e.keyCode === KEY.RED) {
                     /* the same thing the Back key does: the screen on top handles RETURN as "one step back" */
                     var tRed = top();
+                    markBack();
                     if (tRed && tRed.handleKey) tRed.handleKey({ keyCode: KEY.RETURN, timeStamp: e.timeStamp || 0,
                         preventDefault: function () {}, stopPropagation: function () {}, stopImmediatePropagation: function () {} });
                 } else if (e.keyCode === KEY.GREEN) {
@@ -18652,6 +18678,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var t = activeNav || top();
         if (t) {
             focusGuard(t);
+            if (e.keyCode === KEY.RETURN) markBack();
             t.handleKey(e);
         }
     }, false);
@@ -28135,7 +28162,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
-                "✔ 0.2.19:  عنوان الصفحة مش بيتقص (بوكس ٦٤px، ٤٠px/٧٠٠، عرض ١٧٦٠ من x=٨٠)، والرجوع من أي نافذة بيرجّع التركيز والفوكس للعنصر اللي فتحها، وفي شبكة الأذكار السهم الأفقي بينتقل للصف اللي فوق أو تحت بدل ما يقف.",
+                "✔ 0.2.20:  حركة واحدة لكل شاشة — ٢٠٠ مللي بتشيل التلاشي والانزلاق ٢٨px من اليمين، والرجوع من الشمال، والأنيميشن ٢٤٠ مللي القديم اتشال، وكروت الأذكار بقى ليها نفس حركة القوائم.",
                 "✔ 0.2.17:  مؤشر واحد بس على الشاشة (كان ممكن يكون تلاتة في نفس الوقت)، والأزرار الملوّنة الأربعة بقت شغالة في كل الشاشات: أحمر رجوع خطوة، أخضر الرئيسية، أصفر السبحة، أزرق شاشة بتشرح أزرار الريموت.",
                 "✔ 0.2.16:  شبكة الأذكار رجعت لعرض المحتوى ١٧٦٠ (أربع كروت ٤٢٢ و٢٤ بينهم)، وفيها مؤشر تمرير على الشمال بيقول إن فيه صفوف تحت.",
                 "✔ 0.2.15:  المصحف بيفتح في ٢٢٠ مللي بدل ٣٩٠ — ملف النص بيتقرأ في نفس وقت بناء شاشة القراءة، مش بعده.",
@@ -28149,7 +28176,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
-                "✔ 0.2.19:  The page title is no longer clipped (64px box, 40px/700, 1760 wide at x=80), Back out of a panel returns the ring and the focus to the element that opened it, and a horizontal key in the adhkar grid wraps to the row above or below instead of stopping.",
+                "✔ 0.2.20:  One move for every screen - 200ms carries the fade and a 28px slide in from the right, back out to the left, the old 240ms page animation is gone, and the adhkar cards take the same list move.",
                 "✔ 0.2.17:  One cursor on the screen, never three - and the four colour keys now work everywhere: red one step back, green the Home Screen, yellow the tasbih, blue a short screen that explains the remote.",
                 "✔ 0.2.16:  The adhkar grid is back to the 1760 content width (four 422 cards with 24 between them), and a rail on the left shows there are rows below the fold.",
                 "✔ 0.2.15:  The Mushaf opens in 220ms instead of 390 - the text file is read while the reader is being built, not after it.",

@@ -715,8 +715,10 @@ body.theme-light:not(.acc-gold):not(.acc-blue) {
 .settings__list { transition: transform var(--mo-med) var(--mo-ease); }
 .settings__listwrap.is-enter-fwd,
 .settings__listwrap.is-enter-back { animation-duration: 260ms; animation-timing-function: var(--mo-ease); }
-@keyframes listIn { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; } }
-@keyframes listBack { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; } }
+/* design row 10 (Muse): one horizontal number for every slide - the screen, a list, the mushaf page.
+   These two keyframes are the only definition now; shell.css used to define its own pair at 60 px. */
+@keyframes listIn { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; } }
+@keyframes listBack { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; } }
 
 /* The OK-held menu, the app switcher and the pickers: gentler entry, the same timing */
 .appmenu__panel { transition: opacity var(--mo-med) ease; } /* v8.9.113: no scale on open or focus - the transform re-rasterized the panel over the live page */
@@ -3478,21 +3480,12 @@ body, button, input, select, textarea {
    (`body:not(.rich-fx) ...`, line ~3786) turned the Home widget and the Control Center tiles dark AFTER Light had already
    made their text dark: the same unreadable pair. Light keeps its own pane in every mode. */
 body.theme-light:not(.rich-fx) .statusx { background-image: none !important; background-color: rgba(238, 240, 246, 0.94) !important; }
-/* 4. Smooth TV Page Entry Transitions (Opacity + translateY on GPU) */
-@keyframes tvPageEnter {
-    0% {
-        opacity: 0;
-        transform: translateY(16px);
-    }
-    100% {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
+/* design row 10 (Muse): the page had a 240 ms animation here AND the 220 ms transition below, running
+   together, so a screen took about 460 ms to settle. There is now one move only, the 200 ms transition
+   on .aplpage (opacity and the 28 px slide in the same duration). */
 .aplpage.is-open,
 .quran-audio-screen.is-open {
-    animation: tvPageEnter 240ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards !important;
+    animation: none !important;
 }
 
 body.reduce-motion .aplpage.is-open,
@@ -6421,3 +6414,24 @@ body.txt-mauve .mq__paper.is-paper .mq__basmala {
     font-weight: 700;
 }
 .aplpage.pw-adhkar .aplpage__title { align-items: baseline; }
+
+/* design row 10 (Muse): the screen itself had no direction. Every page arrived with a plain fade while
+   the lists inside it slid in from the right. One duration (200 ms) and one distance (28 px) now cover
+   opacity and movement together, in the reading direction: in from the right (+28 -> 0), back out to the
+   left (-28 -> 0). transform: none once open, so no containing block and no extra layer after the move.
+   The recorded fallback for weak devices is 160 ms and 20 px - not applied. */
+.aplpage {
+    transform: translateX(28px);
+    transition: opacity 200ms ease, transform 200ms ease, visibility 200ms ease;
+}
+.aplpage.is-open { transform: none; }
+/* a page leaving on Back (or the red key) goes the other way, so the two moves read as in/out */
+body.apl-back .aplpage { transform: translateX(-28px); }
+/* design row 10 (Muse): the adhkar cards had no move at all (computed animation-name: none) while every
+   other list on the app slid in. They take the same list move now. */
+.adh-card { animation: listIn 200ms ease both; }
+body.reduce-motion .adh-card, body.perf .adh-card { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    .aplpage { transform: none; transition: opacity 200ms ease, visibility 200ms ease; }
+    .adh-card { animation: none !important; }
+}
