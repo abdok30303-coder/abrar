@@ -36666,6 +36666,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (card) card.classList.remove("is-empty");
         if (inner) inner.classList.remove("no-wis");
         fitWisdom(box);
+        /* 12 Dec 2026: the fit ran while the card was still being built, when clientHeight can read 0, so the
+           loop exited at 48px and the verse was clipped by its own overflow. Measured on the built Home at the
+           design system's 136px card: «زِدْنِي عِلْمًا» was cut through the descenders. Once the card is laid
+           out the fit is run again. */
+        if (global.requestAnimationFrame) global.requestAnimationFrame(function () { try { fitWisdom(box); } catch (eF) {} });
     }
     /* review 9: 44px, two lines at most; a longer text steps down a little, it is never cut mid-verse */
     function fitWisdom(box) {

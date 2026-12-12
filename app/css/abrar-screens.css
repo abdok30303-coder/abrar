@@ -171,9 +171,9 @@ body.has-abrar-home #skyB { opacity: 0; }
 /* v1.46 (owner 12 Dec 2026): "في مساحه فاضيه جنبها". The verse card took 1168 of the row's 1760px and
    left dead space to its left, between two full-width rows. It takes the whole row now, like the
    prayer strip above it and "Continue where you left off" below. */
-.ah-wis { top: 604px; right: 80px; width: 1760px; height: 200px; padding: 14px 34px; display: flex; align-items: center; gap: 28px; }
+.ah-wis { top: 628px; right: 80px; width: 1760px; height: 136px; padding: 14px 34px; display: flex; align-items: center; gap: 28px; }   /* owner 12 Dec 2026: the design system values - the wisdom card was 200px at 604 and the «متابعة» card paid for it */
 .ah-wis__lab { flex: none; width: 200px; font-size: 28px; font-weight: 600; color: #C7CDD8; }
-.ah-wis__in { flex: 1 1 auto; min-width: 0; height: 172px; overflow: hidden; }
+.ah-wis__in { flex: 1 1 auto; min-width: 0; height: 108px; overflow: hidden; }   /* 136 - 2x14 padding */
 /* no inner card: the verse sits on the card's own glass, not inside a second box */
 .ah-wis__in .sx-ev, .ah-wis__in .sx-ayah { width: 100%; background: none; border: 0; box-shadow: none; padding: 0; }
 .ah-wis__in .sx-ayah__t { font-size: 40px; line-height: 1.34; color: #FFFFFF; font-weight: 500; }
@@ -192,7 +192,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-tasks__track i { position: absolute; top: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .78); border-radius: 4px; }
 
 /* ---------- the action card ---------- */
-.ah-go { top: 816px; height: 84px; padding: 0 40px; background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .16); display: flex; align-items: center; justify-content: flex-start; gap: 22px; }
+.ah-go { top: 780px; height: 120px; padding: 0 40px; background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .16); display: flex; align-items: center; justify-content: flex-start; gap: 22px; }
 .ab-screen__inner.no-wis .ah-go { top: 700px; }
 .ah-go__txt { display: flex; flex-direction: column; gap: 0; flex: 1 1 auto; min-width: 0; }
 .ah-go__t { font-size: 28px; font-weight: 700; line-height: 1.15; color: #FFFFFF; }
