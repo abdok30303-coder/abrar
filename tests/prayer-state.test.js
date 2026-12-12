@@ -13,7 +13,7 @@ var fails = 0;
 function ok(c, m) { if (!c) { fails++; console.log("FAIL: " + m); } }
 function eq(a, b, m) { ok(a === b, m + " (got " + a + ", want " + b + ")"); }
 
-/* a winter day in Mansoura, the same six times the app draws */
+/* a winter day in Cairo (+02), the same six times the app draws - the city the app ships as its default */
 var T = [["fajr", "05:12"], ["sunrise", "06:40"], ["dhuhr", "11:55"], ["asr", "15:10"], ["maghrib", "17:25"], ["isha", "19:42"]];
 function day(y, mo, d) {
     return T.map(function (t) {

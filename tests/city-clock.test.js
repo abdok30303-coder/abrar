@@ -1,7 +1,7 @@
 /* tests/city-clock.test.js — the clock on the Home screen is the city's clock.
 
    The review found 00:39 on the strip beside a Fajr at 05:09 and a countdown of
-   05:29: the TV was in Riyadh (+03) while the times belonged to Mansoura (+02),
+   05:29: the TV was in Riyadh (+03) while the times belonged to Cairo (+02),
    so the clock and the times spoke different zones. The rule now: the clock, the
    date and the countdown are all read in the chosen city's zone, and
    clock + countdown = the next prayer's own time, for any device zone.
