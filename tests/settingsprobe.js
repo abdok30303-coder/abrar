@@ -39,13 +39,28 @@ window.addEventListener("load", function () {
         return v ? (v.textContent || "").trim() : "";
     }
     /* reach a section from wherever the cursor is, with the same keys a person has */
+    /* 12 Dec 2026 (owner: a test that fails with the machine's load is not a test): the cursor moves on
+       the app's next frame, so reading the index straight after a keypress read the OLD one on a loaded
+       machine, the loop pressed again and overshot, and goTo() gave up ("WHY goto0"). Every step now
+       waits for the state to change instead of assuming it already has. */
+    async function waitFor(fn, ms) {
+        var t = Date.now();
+        while (Date.now() - t < ms) { if (fn()) return true; await pause(20); }
+        return !!fn();
+    }
     async function goTo(i) {
-        if (!secEl()) await key(LEFT);
+        /* a section that rebuilds its panel (the font size row does) can leave the cursor on a row that
+           no longer exists: LEFT is pressed until the section list really holds the cursor again */
+        for (var back = 0; back < 3 && !secEl(); back++) {
+            await key(LEFT);
+            await waitFor(function () { return !!secEl(); }, 400);
+        }
         for (var g = 0; g < 16; g++) {
             var c = secIdx();
             if (c === i) return true;
             if (c < 0) return false;
             await key(i > c ? DOWN : UP);
+            await waitFor(function () { return secIdx() !== c; }, 400);
         }
         return secIdx() === i;
     }
@@ -66,8 +81,10 @@ window.addEventListener("load", function () {
             await key(ENTER);
             var r = rows();
             counts.push(r.length);
+            await waitFor(function () { return rowIdx() === 0; }, 400);
             if (rowIdx() !== 0) why.push("sec" + s + ":enter=" + rowIdx());
             for (var d = 1; d < r.length; d++) await key(DOWN);
+            await waitFor(function () { return rowIdx() === r.length - 1; }, 400);
             if (rowIdx() !== r.length - 1) why.push("sec" + s + ":down=" + rowIdx());
             if (r.length > 1) {
                 await key(UP);
