@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Capture a 1920x1080 screenshot of the app, and refuse to keep it unless the viewport is 1920x1080.
+
+Why this exists (round 54, 12 Dec 2026): `google-chrome --headless=new --window-size=1920,1080` gives
+a window 1080 tall but a viewport of 937 - the window carries browser chrome. The app is laid out for
+1080, so every capture taken that way silently lost the bottom 143px, and the nav bar lives at
+y 924..1020: it was outside the frame in every screenshot of the day. A capture whose viewport is not
+1920x1080 is not evidence, so this fails instead of producing one.
+
+It copies app/ to a temp dir, injects a probe that reports window.innerWidth/innerHeight and can run a
+caller script, serves it, calibrates the chrome offset, captures, and keeps the file only when the
+viewport is exactly 1920x1080.
+
+Usage:
+  python3 tools/shot.py OUT.png [--probe FILE.js] [--hash '#ar'] [--settle MS] [--seed]
+"""
+import os, re, shutil, socket, subprocess, sys, tempfile, threading, http.server, functools
+
+CHROME = shutil.which("google-chrome") or shutil.which("chromium") or "google-chrome"
+W, H = 1920, 1080
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+PROBE = """
+(function(){
+  function report(){ document.documentElement.setAttribute('data-shot', window.innerWidth+'x'+window.innerHeight); }
+  document.addEventListener('DOMContentLoaded', function(){ setTimeout(report, SETTLE); });
+  setTimeout(report, SETTLE+800);
+  %s
+})();
+"""
+
+
+def build_site(probe_js, seed):
+    tmp = tempfile.mkdtemp(prefix="shot-")
+    site = os.path.join(tmp, "site")
+    shutil.copytree(os.path.join(ROOT, "app"), site)
+    idx = os.path.join(site, "index.html")
+    s = open(idx, encoding="utf-8").read()
+    if seed:
+        s = s.replace("<script src=\"js/build.js\">",
+                      "<script>try{localStorage.setItem('apl.newsSeen','1');localStorage.setItem('apl.newsSeenEver','1');}catch(e){}</script>"
+                      "<script src=\"js/build.js\">", 1)
+    s = s.replace("</body>", "<script src=\"shot-probe.js\"></script></body>", 1)
+    open(idx, "w", encoding="utf-8").write(s)
+    open(os.path.join(site, "shot-probe.js"), "w", encoding="utf-8").write(probe_js)
+    return tmp, site
+
+
+def serve(site):
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=site)
+    sock = socket.socket(); sock.bind(("127.0.0.1", 0)); port = sock.getsockname()[1]; sock.close()
+    httpd = http.server.HTTPServer(("127.0.0.1", port), handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd, "http://127.0.0.1:%d/index.html" % port
+
+
+def chrome(url, win_h, out_png, budget):
+    tmp = tempfile.mkdtemp(prefix="prof-")
+    args = [CHROME, "--headless=new", "--no-sandbox", "--disable-gpu", "--user-data-dir=" + tmp,
+            "--window-size=%d,%d" % (W, win_h), "--force-device-scale-factor=1",
+            "--virtual-time-budget=%d" % budget]
+    if out_png:
+        args.append("--screenshot=" + out_png)
+    args += ["--dump-dom", url]
+    r = subprocess.run(args, capture_output=True, text=True, timeout=150)
+    shutil.rmtree(tmp, ignore_errors=True)
+    m = re.search(r'data-shot="(\d+)x(\d+)"', r.stdout)
+    return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+
+
+def main():
+    a = sys.argv[1:]
+    if not a:
+        sys.exit(__doc__)
+    out = a[0]
+    probe = ""
+    if "--probe" in a:
+        probe = open(a[a.index("--probe") + 1], encoding="utf-8").read()
+    settle = int(a[a.index("--settle") + 1]) if "--settle" in a else 1800
+    seed = "--seed" in a
+    probe_js = PROBE.replace("SETTLE", str(settle)) % probe
+    tmp, site = build_site(probe_js, seed)
+    httpd, url = serve(site)
+    if "--hash" in a:
+        url += a[a.index("--hash") + 1]
+    try:
+        w, h = chrome(url, H, None, settle + 6000)
+        if (w, h) == (0, 0):
+            sys.exit("shot: the page never reported its viewport")
+        offset = H - h
+        win_h = H + offset
+        print("shot: viewport at window %d is %dx%d -> capturing at window %d" % (H, w, h, win_h))
+        w2, h2 = chrome(url, win_h, out, settle + 8000)
+        if (w2, h2) != (W, H):
+            if os.path.exists(out):
+                os.remove(out)
+            sys.exit("shot: viewport %dx%d, not %dx%d - no screenshot kept" % (w2, h2, W, H))
+        print("shot: kept %s at %dx%d viewport" % (out, w2, h2))
+    finally:
+        httpd.shutdown()
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()
