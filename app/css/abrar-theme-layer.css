@@ -97,7 +97,7 @@
 /* panel 11: a titled card instead of a loose line */
 .pp2-note--box { margin-top: 14px; padding: 12px 18px; border-radius: 16px; background: rgba(255, 255, 255, .06);
                  border: 1px solid rgba(255, 255, 255, .16); }
-.pp2-note__t { font-size: 26px; font-weight: 600; color: #C7CDD8; line-height: 1.25; }
+.pp2-note__t { font-size: 28px; font-weight: 600; color: #C7CDD8; line-height: 1.45; }
 .pp2-note__v { font-size: 30px; font-weight: 600; color: #FFFFFF; line-height: 1.3; margin-top: 2px; }   /* v8.9.122: gold is for focus and four functions, not for a fact */
 
 .pp2-times { box-sizing: border-box; padding: 26px 30px; }

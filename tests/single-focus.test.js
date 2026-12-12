@@ -67,7 +67,10 @@ setTimeout(function () {
     var dom = "";
     try {
         dom = cp.execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
-            "--window-size=1920,1080", "--virtual-time-budget=30000", "--user-data-dir=" + path.join(dir, "prof"),
+            /* 13 Dec 2026: 30 s of virtual time was not enough while the rest of the suite kept the machine busy -
+               the probe never reported and the test failed once in a full run, passing alone every time.
+               The settings and memory probes already run on 120 s; this one matches them. */
+            "--window-size=1920,1080", "--virtual-time-budget=120000", "--user-data-dir=" + path.join(dir, "prof"),
             "--dump-dom", "http://127.0.0.1:" + port + "/index.html"],
             { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 90000 });
     } catch (e) { finish(1, "FAIL single focus: the browser did not return a page: " + (e && e.message)); }
