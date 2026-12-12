@@ -98,7 +98,11 @@
 .pp2-times__title { font-size: 32px; font-weight: 600; color: #FFFFFF; margin: 0; }
 .pp2-times__city { font-size: 28px; color: #C7CDD8; }
 .pp2-row .ab-chip { font-size: 28px; }
-.ab-chip--next { background: #FFFFFF; color: #14181F; border: 1px solid #FFFFFF; font-weight: 700; }
+/* design round 26 (Muse 22): the solid white chip is reserved for the «you are here» pill. These two
+   sit inside a row that already carries its own state, and in the light theme a white chip disappeared
+   into the surface. A 10% surface with a 30% edge and white 28px/700 text (9.43:1) says the same thing
+   without a second white fill. */
+.ab-chip--next { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .30); font-weight: 700; font-size: 28px; }
 .pp2-row { display: flex; align-items: center; gap: 20px; height: 94px; padding: 0 24px; margin-bottom: 12px; box-sizing: border-box;
            background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .10); border-radius: 18px; }
 .pp2-row.is-next { background: rgba(255, 255, 255, .10); border: 1.5px solid rgba(255, 255, 255, .40); }   /* v8.9.122: the surface, not gold, marks the row */
@@ -136,7 +140,7 @@
 .pp2-row.is-next-wait { background: rgba(255, 255, 255, .10); border: 1.5px solid rgba(255, 255, 255, .40); }
 .pp2-row.is-now { background: rgba(255, 255, 255, .16); border: 2px solid rgba(255, 255, 255, .90); }
 .pp2-row__wait { font-size: 32px; font-weight: 600; color: #FFFFFF; }
-.ab-chip--now { background: #FFFFFF; color: #14181F; border: 1px solid #FFFFFF; font-weight: 700; }
+.ab-chip--now { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .30); font-weight: 700; font-size: 28px; }
 
 /* ---------- the adhkar grid: the identity layer on the launcher's own tiles ----------
    Same tiles, same grid, same remote order. Colour, type and glass only:

@@ -1,8 +1,8 @@
 {
- "version": "0.2.24",
+ "version": "0.2.25",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.24: the tasbih opens with the cursor on the counter instead of the «السبحة» tile that opened it, and a new test checks the first focus of ten screens - one ring, on the screen's own content, never on the bottom bar.",
+ "notes": "v0.2.25: the solid white fill is the «you are here» pill only - the prayer page's now/next chips are a 10% surface with a 30% edge and white 28px text, and a focused card is marked by its ring instead of a white fill.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

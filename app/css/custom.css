@@ -916,7 +916,9 @@ body.night .bg.is-slide > img { animation: none; }
 .theme-light .aplpage--glass .aplx-card.is-focused,
 .theme-light .aplpage--glass .ptime.is-focused,
 .theme-light .aplpage--glass .aplx-row.is-focused,
-.theme-light .aplpage--glass .praynext.is-focused { background: #fff; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.16); }
+/* design round 26 (Muse 22): no white fill on a focused element - the ring and the belt say "focused",
+   and a white card in the light theme was a second, louder answer to the same question. */
+.theme-light .aplpage--glass .praynext.is-focused { background: rgba(0, 0, 0, .06); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.16); }
 /* room for the focused card to grow (the body clips what leaves it) and a softer green on the glass */
 .aplpage--glass .aplpage__body { margin-top: 14px; margin-left: -28px; margin-right: -28px; padding: 20px 28px 50px; }
 .aplpage--glass .praynext__left { color: #a6f7bf; }

@@ -1,0 +1,47 @@
+/* tests/no-white-fill.test.js - the solid white pill is the «you are here» mark, and nothing else.
+
+   Design round 26 (Muse 22): the prayer rows carried a solid white «now»/«next» chip while the row
+   itself already carried the state, and the light theme's focused prayer card was filled white too -
+   a second, louder answer to "where am I". Muse's rule: the solid white pill belongs to the bottom
+   bar's current item and to nothing else; a focused element is marked by its ring, never by a white
+   fill. The other white in the CSS (the 12px "playing" dot, the tiny status dots) is not a fill and
+   stays.
+
+   This reads the stylesheets and fails if a solid white fill comes back on those two chips or on the
+   focused card, or if the pill itself loses its white.
+*/
+"use strict";
+var fs = require("fs"), path = require("path");
+
+var CSS = path.join(__dirname, "..", "app", "css");
+var files = fs.readdirSync(CSS).filter(function (f) { return /\.css$/.test(f); });
+var all = files.map(function (f) { return fs.readFileSync(path.join(CSS, f), "utf8"); }).join("\n");
+
+var fails = [];
+function check(ok, message) { if (!ok) fails.push(message); }
+function bodies(sel) {
+    var out = [], re = new RegExp("(^|[}\\/\\s])" + sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*\\{([^}]*)\\}", "g"), m;
+    while ((m = re.exec(all))) out.push(m[2]);
+    return out;
+}
+var WHITE = /background(-color)?:\s*(#fff\b|#FFFFFF|white\b|rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*1\s*\))/i;
+var TEN = /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*(0?\.1|\.10)\s*\)/;
+
+[".ab-chip--now", ".ab-chip--next"].forEach(function (sel) {
+    var b = bodies(sel);
+    check(b.length > 0, sel + " has no rule");
+    b.forEach(function (t) {
+        check(!WHITE.test(t), sel + " is filled solid white again");
+        check(TEN.test(t), sel + " should sit on a 10% white surface");
+    });
+});
+
+bodies(".theme-light .aplpage--glass .praynext.is-focused").forEach(function (t) {
+    check(!WHITE.test(t), "the focused prayer card is filled white again");
+});
+
+var pill = bodies(".ah-nav__item.is-current");
+check(pill.some(function (t) { return WHITE.test(t); }), "the bottom bar's current item lost its white pill");
+
+if (fails.length) { fails.forEach(function (f) { console.log("FAIL " + f); }); process.exit(1); }
+console.log("ok: white is the pill and the dots, not a fill on chips or focus");
