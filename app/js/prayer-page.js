@@ -2520,6 +2520,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                         if (!nx || Math.abs(t2.yy - me2.yy) < Math.abs(nx.yy - me2.yy) || (Math.abs(t2.yy - me2.yy) === Math.abs(nx.yy - me2.yy) && t2.ry < nx.ry)) nx = t2;   /* same height wins, then the upper tile */
                     }
                 }
+                /* design round 18 (Muse): in the adhkar grid a horizontal key that runs off the end of a
+                   row now wraps instead of stopping: RIGHT at the far right goes to the far LEFT of the row
+                   ABOVE, LEFT at the far left to the far RIGHT of the row BELOW. It still stops at the first
+                   cell of the first row and the last cell of the last row. The Home Screen keeps the plain
+                   stop, and the bar at the top of the page is a separate path that never wraps. */
+                if (!nx && mode === "adhkar-home") {
+                    var wrapRow = dir > 0 ? cur - 1 : cur + 1;
+                    if (wrapRow >= 0 && wrapRow < rows.length && rows[wrapRow].t.length) {
+                        var wt = rows[wrapRow].t[dir > 0 ? 0 : rows[wrapRow].t.length - 1];
+                        nx = wt;
+                    }
+                }
                 if (nx) { nav.focus(nx.i); if (APL.sound) APL.sound.tick(); }
                 else if (APL.sound && APL.sound.edge) APL.sound.edge();
                 return true;

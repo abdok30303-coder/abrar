@@ -194,6 +194,22 @@
 
     Nav.prototype.current = function () { return this.tiles[this.index] || null; };
 
+    /* design round 18 (Muse): Back out of a modal left the ring and the DOM focus inside the panel that had
+       just closed - three elements held focus at once - because popNav only had "remove one .is-focused inside
+       this nav's root and add the class on the opener". A Nav now exposes setFocus(el), which goes through the
+       same single ring-setter as every other move (so every other ring comes off, the closed panel's included)
+       and puts the DOM focus back on the element that opened the panel. */
+    Nav.prototype.setFocus = function (el) {
+        if (!el) return;
+        var at = this.tiles ? Array.prototype.indexOf.call(this.tiles, el) : -1;
+        if (at >= 0) { this.focus(at); return; }
+        setFocus(el);
+        try {
+            if (!el.hasAttribute("tabindex") && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) el.setAttribute("tabindex", "-1");
+            if (typeof el.focus === "function") el.focus({ preventScroll: true });
+        } catch (e) {}
+    };
+
     Nav.prototype.focus = function (i) {
         if (i < 0 || i >= this.tiles.length) return;
         var prev = this.tiles[this.index];

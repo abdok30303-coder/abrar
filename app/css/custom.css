@@ -6401,3 +6401,23 @@ body.txt-mauve .mq__paper.is-paper .mq__basmala {
     width: 6px; height: 344px; border-radius: 3px; background: #C7CDD8;
     transition: transform 120ms linear;
 }
+
+/* design round 18 (Muse): the page title was clipped. Measured on the TV box: a 51 px box holding a
+   50.6 px line whose glyph box needs 64 px, so the Arabic descenders were cut. The title now has a
+   64 px box, 40 px/700 type, and the head that carries it is 1760 px wide starting at x=80 (the page
+   padding is 56 px, so the block is centred in it instead of pinned to the left edge). */
+.aplpage__head {
+    width: 100%;
+    max-width: 1760px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.aplpage__titlewrap { min-height: 64px; justify-content: center; }
+.aplpage__title {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    font-size: 40px;
+    font-weight: 700;
+}
+.aplpage.pw-adhkar .aplpage__title { align-items: baseline; }

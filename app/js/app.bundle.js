@@ -18335,6 +18335,22 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 
     Nav.prototype.current = function () { return this.tiles[this.index] || null; };
 
+    /* design round 18 (Muse): Back out of a modal left the ring and the DOM focus inside the panel that had
+       just closed - three elements held focus at once - because popNav only had "remove one .is-focused inside
+       this nav's root and add the class on the opener". A Nav now exposes setFocus(el), which goes through the
+       same single ring-setter as every other move (so every other ring comes off, the closed panel's included)
+       and puts the DOM focus back on the element that opened the panel. */
+    Nav.prototype.setFocus = function (el) {
+        if (!el) return;
+        var at = this.tiles ? Array.prototype.indexOf.call(this.tiles, el) : -1;
+        if (at >= 0) { this.focus(at); return; }
+        setFocus(el);
+        try {
+            if (!el.hasAttribute("tabindex") && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) el.setAttribute("tabindex", "-1");
+            if (typeof el.focus === "function") el.focus({ preventScroll: true });
+        } catch (e) {}
+    };
+
     Nav.prototype.focus = function (i) {
         if (i < 0 || i >= this.tiles.length) return;
         var prev = this.tiles[this.index];
@@ -21208,6 +21224,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                         t2 = rows[cur].t[h];
                         if (Math.abs(t2.x - (me2.x + sideX)) > 6) continue;      /* that column only */
                         if (!nx || Math.abs(t2.yy - me2.yy) < Math.abs(nx.yy - me2.yy) || (Math.abs(t2.yy - me2.yy) === Math.abs(nx.yy - me2.yy) && t2.ry < nx.ry)) nx = t2;   /* same height wins, then the upper tile */
+                    }
+                }
+                /* design round 18 (Muse): in the adhkar grid a horizontal key that runs off the end of a
+                   row now wraps instead of stopping: RIGHT at the far right goes to the far LEFT of the row
+                   ABOVE, LEFT at the far left to the far RIGHT of the row BELOW. It still stops at the first
+                   cell of the first row and the last cell of the last row. The Home Screen keeps the plain
+                   stop, and the bar at the top of the page is a separate path that never wraps. */
+                if (!nx && mode === "adhkar-home") {
+                    var wrapRow = dir > 0 ? cur - 1 : cur + 1;
+                    if (wrapRow >= 0 && wrapRow < rows.length && rows[wrapRow].t.length) {
+                        var wt = rows[wrapRow].t[dir > 0 ? 0 : rows[wrapRow].t.length - 1];
+                        nx = wt;
                     }
                 }
                 if (nx) { nav.focus(nx.i); if (APL.sound) APL.sound.tick(); }
@@ -28107,7 +28135,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
-                "✔ 0.2.18:  الحديث بيفتح في ١٩٠ مللي بدل ٣١٠، والحسابات ٢٢٠ بدل ٣١٠ — الاتنين بيجهّزوا نفسهم والتلفزيون ساكن على الرئيسية.",
+                "✔ 0.2.19:  عنوان الصفحة مش بيتقص (بوكس ٦٤px، ٤٠px/٧٠٠، عرض ١٧٦٠ من x=٨٠)، والرجوع من أي نافذة بيرجّع التركيز والفوكس للعنصر اللي فتحها، وفي شبكة الأذكار السهم الأفقي بينتقل للصف اللي فوق أو تحت بدل ما يقف.",
                 "✔ 0.2.17:  مؤشر واحد بس على الشاشة (كان ممكن يكون تلاتة في نفس الوقت)، والأزرار الملوّنة الأربعة بقت شغالة في كل الشاشات: أحمر رجوع خطوة، أخضر الرئيسية، أصفر السبحة، أزرق شاشة بتشرح أزرار الريموت.",
                 "✔ 0.2.16:  شبكة الأذكار رجعت لعرض المحتوى ١٧٦٠ (أربع كروت ٤٢٢ و٢٤ بينهم)، وفيها مؤشر تمرير على الشمال بيقول إن فيه صفوف تحت.",
                 "✔ 0.2.15:  المصحف بيفتح في ٢٢٠ مللي بدل ٣٩٠ — ملف النص بيتقرأ في نفس وقت بناء شاشة القراءة، مش بعده.",
@@ -28121,7 +28149,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
-                "✔ 0.2.18:  The hadith screen opens in 190ms instead of 310, and the calculators in 220 instead of 310 - both prepare themselves while the TV sits idle on the Home Screen.",
+                "✔ 0.2.19:  The page title is no longer clipped (64px box, 40px/700, 1760 wide at x=80), Back out of a panel returns the ring and the focus to the element that opened it, and a horizontal key in the adhkar grid wraps to the row above or below instead of stopping.",
                 "✔ 0.2.17:  One cursor on the screen, never three - and the four colour keys now work everywhere: red one step back, green the Home Screen, yellow the tasbih, blue a short screen that explains the remote.",
                 "✔ 0.2.16:  The adhkar grid is back to the 1760 content width (four 422 cards with 24 between them), and a rail on the left shows there are rows below the fold.",
                 "✔ 0.2.15:  The Mushaf opens in 220ms instead of 390 - the text file is read while the reader is being built, not after it.",

@@ -1,8 +1,8 @@
 {
- "version": "0.2.18",
+ "version": "0.2.19",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.18: the hadith screen opens in 190ms instead of 310 and the calculators in 220 instead of 310 - both prepare while the TV sits idle on the Home Screen.",
+ "notes": "v0.2.19: the page title is no longer clipped (64px box, 40px/700, 1760 wide at x=80), Back out of a panel returns the ring and the focus to the element that opened it, and in the adhkar grid a horizontal key wraps to the row above or below instead of stopping.",
  "custom": true,
  "scripts": [
     "js/errlog.js",
