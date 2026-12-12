@@ -7,12 +7,12 @@ var root = path.join(__dirname, ".."), app = path.join(root, "app");
 function rd(p) { return fs.readFileSync(path.join(app, p), "utf8"); }
 
 var cfg = rd("config.xml");
-assert.ok(/id="com\.abrar\.salah\.Abrar"/.test(cfg), "package id is Abrar's own");
+assert.ok(/id="abrarsalah\.Abrar"/.test(cfg), "package id is Abrar's own");
 assert.ok(!/<tizen:service/.test(cfg), "no background service");
 assert.ok(!/on-boot/.test(cfg), "no boot hook");
 assert.ok(!/privilege\/system"/.test(cfg), "no http://tizen.org/privilege/system");
 assert.ok(!/bluetooth/.test(cfg), "no bluetooth privileges");
-assert.ok(/required_version="6.5"/.test(cfg), "Tizen 6.5+");
+assert.ok(/required_version="5.0"/.test(cfg), "Tizen 5.0+");
 
 var L = rd("js/shell-widgets.js");
 var ids = (L.match(/id: "abrar\.[a-z]+"/g) || []).map(function (s) { return s.slice(5, -1); });
