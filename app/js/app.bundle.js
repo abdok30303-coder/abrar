@@ -11585,8 +11585,19 @@ APL.countBlocks = function (ms, cls) {
     /* v8.9.108 (audit): the city's offset from the launcher's own summer-time rules (js/dst-rules.js), in ms, or null when it has
        none for this zone / date. It wins over the device's database: a TV with an old tzdata would otherwise shift every prayer
        time by an hour in summer (Egypt's summer time returned in 2023). Where the two agree nothing changes. */
+    /* v1.46 (main 12 Dec 2026): a silent catch in the boot path or the clock is why a broken screen looks
+       like a working one. These do not rewrite every catch in the file - only the ones on the path that
+       matters: if something fails there, one line lands in the error log with the place it happened. */
+    function logCatch(where, e) {
+        try {
+            if (global.APL_ERRLOG && global.APL_ERRLOG.push) {
+                global.APL_ERRLOG.push("caught", (e && e.message) ? e.message : String(e || "error"), "prayer.js: " + where);
+            }
+        } catch (x) {}
+    }
+
     function ruleOffset(d) {
-        try { var r = APL.dstRules && APL.dstRules.offsetMin(tz(), d.getTime()); return typeof r === "number" ? r * 60000 : null; } catch (e) { return null; }
+        try { var r = APL.dstRules && APL.dstRules.offsetMin(tz(), d.getTime()); return typeof r === "number" ? r * 60000 : null; } catch (e) { logCatch("ruleOffset", e); return null; }
     }
     function cairoParts(when) {
         var d = when || new Date(), ro = ruleOffset(d);
@@ -35509,6 +35520,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        «١٠:٤٢» beside «أذان الظهر ١٢:١٤» - because it asked APL.cityClock.now(), which the clock module
        never had. The bar reads the city's wall clock now, and when the city's zone differs from the TV's
        it says so once: «١١:٤٢ ص · بتوقيت مكة». Same zone -> nothing is added, the bar is unchanged. */
+    /* v1.46 (main 12 Dec 2026): a silent catch in the boot path or the clock is why a broken screen looks
+       like a working one. These do not rewrite every catch in the file - only the ones on the path that
+       matters: if something fails there, one line lands in the error log with the place it happened. */
+    function logCatch(where, e) {
+        try {
+            if (global.APL_ERRLOG && global.APL_ERRLOG.push) {
+                global.APL_ERRLOG.push("caught", (e && e.message) ? e.message : String(e || "error"), "abrar-chrome.js: " + where);
+            }
+        } catch (x) {}
+    }
+
     function cityZone() {
         try { if (APL.prayer && APL.prayer.tz) return APL.prayer.tz() || undefined; } catch (e) {}
         try { return (APL.cityClock && APL.cityClock.zone) ? APL.cityClock.zone() : undefined; } catch (e2) { return undefined; }
@@ -35527,7 +35549,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 var q = APL.cityClock.parts(z, new Date());
                 return { h: q.h, mi: q.mi, dow: q.dow, time: pad(q.h) + ":" + pad(q.mi) };
             }
-        } catch (e) {}
+        } catch (e) { logCatch("cityNow", e); }
         return null;
     }
     /* the city's offset now, against the TV's: 0 means the two agree and nothing is said */

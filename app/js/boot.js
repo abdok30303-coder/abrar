@@ -36,7 +36,7 @@
 
     /* A bundle left by an earlier version of the original project is dropped:
        it would replace this custom build with upstream code. */
-    try { global.localStorage.removeItem("apl.bundle"); } catch (e) {}
+    try { global.localStorage.removeItem("apl.bundle"); } catch (e) { logCatch("drop old bundle", e); }
 
     /* Every image is in the package: nothing is ever re-pointed to a web URL. */
     global.APL_ASSET = function (p) { return p; };
@@ -57,6 +57,17 @@
     /* Files the launcher cannot run without. If one of these fails or hangs, loading stops and a
        plain error screen says which file, instead of a black screen or a half-started launcher. */
     var CRITICAL = { "js/safe-store.js": 1, "js/i18n.js": 1, "js/system.js": 1, "js/navigation.js": 1, "js/apps.js": 1, "js/shell-widgets.js": 1 };
+    /* v1.46 (main 12 Dec 2026): a silent catch in the boot path or the clock is why a broken screen looks
+       like a working one. These do not rewrite every catch in the file - only the ones on the path that
+       matters: if something fails there, one line lands in the error log with the place it happened. */
+    function logCatch(where, e) {
+        try {
+            if (global.APL_ERRLOG && global.APL_ERRLOG.push) {
+                global.APL_ERRLOG.push("caught", (e && e.message) ? e.message : String(e || "error"), "boot.js: " + where);
+            }
+        } catch (x) {}
+    }
+
     function fail(src, why) {
         try { (global.APL_BOOT_FAILED = global.APL_BOOT_FAILED || []).push(src); } catch (eF) {}
         try { if (global.console && console.error) console.error("boot: " + why + " " + src); } catch (eC) {}
@@ -68,7 +79,7 @@
             d.innerHTML = "<div style='font-size:44px;margin-bottom:24px'>تعذر تشغيل أبرار</div><div>Abrar could not start</div><div style='margin-top:24px;font-size:26px;opacity:.75'></div>";
             d.lastChild.textContent = src + " (" + why + ") - " + (BUILD.version || "");
             document.body.appendChild(d);
-        } catch (eB) {}
+        } catch (eB) { logCatch("bootError", eB); }
     }
     function separate() {
         if (separate.started) return; separate.started = true;   /* never twice */

@@ -158,8 +158,19 @@
     /* v8.9.108 (audit): the city's offset from the launcher's own summer-time rules (js/dst-rules.js), in ms, or null when it has
        none for this zone / date. It wins over the device's database: a TV with an old tzdata would otherwise shift every prayer
        time by an hour in summer (Egypt's summer time returned in 2023). Where the two agree nothing changes. */
+    /* v1.46 (main 12 Dec 2026): a silent catch in the boot path or the clock is why a broken screen looks
+       like a working one. These do not rewrite every catch in the file - only the ones on the path that
+       matters: if something fails there, one line lands in the error log with the place it happened. */
+    function logCatch(where, e) {
+        try {
+            if (global.APL_ERRLOG && global.APL_ERRLOG.push) {
+                global.APL_ERRLOG.push("caught", (e && e.message) ? e.message : String(e || "error"), "prayer.js: " + where);
+            }
+        } catch (x) {}
+    }
+
     function ruleOffset(d) {
-        try { var r = APL.dstRules && APL.dstRules.offsetMin(tz(), d.getTime()); return typeof r === "number" ? r * 60000 : null; } catch (e) { return null; }
+        try { var r = APL.dstRules && APL.dstRules.offsetMin(tz(), d.getTime()); return typeof r === "number" ? r * 60000 : null; } catch (e) { logCatch("ruleOffset", e); return null; }
     }
     function cairoParts(when) {
         var d = when || new Date(), ro = ruleOffset(d);
