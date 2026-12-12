@@ -414,3 +414,21 @@ body.has-abrar-home .tile { display: none !important; }
 .mq__side .mq__button--green { background: rgba(245, 200, 66, .1); color: #F5C842; }
 .mq__side .mq__emblem { color: #F5C842; border-color: rgba(245, 200, 66, .34); background: rgba(245, 200, 66, .07); }
 .mq__side .mq__focus.is-focused { box-shadow: inset 0 0 0 2px #F5C842 !important; border-color: rgba(245, 200, 66, .34); }
+
+/* ============================================================
+   v0.2.46 (owner 12 Dec 2026): the wisdom grid was cut under the bottom bar. Measured at 1920x1080:
+   the tiles laid out at 210px (they grew from the 172px minimum to fit a 56px pictogram and two 28px
+   lines), so 20 sections made a 916px grid inside a 550px viewport - two and a half rows visible, the
+   third cut on a hard edge. The pictogram and the padding give the height back, the row is a fixed
+   150px, and three rows now sit whole in the viewport; the fourth scrolls with the remote (the grid's
+   own fade says there is more), which is what the launcher's grid does with the same library.
+   ============================================================ */
+/* 163px is the height at which three rows and their two gaps fill the 550px viewport exactly: the
+   fourth row sits whole below it (the grid's own fade says "more"), so no tile is ever cut in half. */
+.adhh-grid--hk { grid-auto-rows: 163px !important; }
+.adhh-grid--hk .adhh-tile { padding: 6px 6px 8px !important; }
+.adhh-grid--hk .adhh-ico { height: 34px !important; margin-bottom: 2px !important; }
+.adhh-grid--hk .adhh-ico svg { width: 34px !important; height: 34px !important; }
+/* the type is already 28px from the identity block above (the 28px floor); only the line box tightens */
+.adhh-grid--hk .adhh-name { line-height: 1.25 !important; }
+.adhh-grid--hk .adhh-n { margin-top: 2px !important; }
