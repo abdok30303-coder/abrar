@@ -25,7 +25,13 @@ function block(src, start, end) {
 /* ---------- 1 + 2: settings ---------- */
 var st = read("app/js/abrar-settings.js");
 var onFocus = block(st, "onFocus: function (i) {", "},");
-assert.ok(onFocus.indexOf("render(") === -1, "the panel is rebuilt on focus again: " + onFocus.replace(/\s+/g, " "));
+/* 12 Dec 2026 (owner's decision, not a test being softened): the lit section and the rows beside it must
+   be the SAME section at all times - on a TV the highlight is the only proof the viewer has. Design
+   round 6 kept the panel until OK to avoid six rebuilds while the arrows crossed the list; the owner
+   weighed that against a screen whose only evidence of position was wrong, and chose the panel
+   following the cursor. Measured: walking the list now shows المدينة → طريقة الحساب → لغة الواجهة →
+   حجم خط الواجهة with the lit section moving with it. */
+assert.ok(onFocus.indexOf("render(") !== -1, "the panel must follow the focused section: " + onFocus.replace(/\s+/g, " "));
 
 var listKeys = block(st, "if (i < ROW0) {", "if (!inRows()) return false;");
 assert.ok(/if \(i !== secIdx\) \{ secIdx = i; render\(i, i\); \}/.test(listKeys),

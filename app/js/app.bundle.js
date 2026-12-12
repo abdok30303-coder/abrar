@@ -36641,8 +36641,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             rows: true,
             onKey: onKey,
             onFocus: function (i) {
-                /* the cursor moves freely over the list; the panel belongs to the section last opened with OK */
                 focusIndex = i;
+                /* 12 Dec 2026 (owner's decision): the lit section and the rows beside it must always be the
+                   same section. On a TV the highlight is the only proof the viewer has - a ring on one
+                   section with another section's rows beside it is no proof at all. Walking the list now
+                   draws that section's rows as it goes (the panel used to wait for OK). */
+                if (i >= 0 && i < ROW0 && i !== secIdx) { secIdx = i; render(i, i); return; }
                 /* back on this screen after a change made elsewhere (a new city): draw the rows again */
                 refreshIfTop();
             },
@@ -36694,6 +36698,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var bar = inner.querySelector(".abset__nav");
         if (bar) bar.parentNode.removeChild(bar);
         buildNavBar();
+        /* 12 Dec 2026 (owner): the bar's «رجوع» was a mouse-only control - the remote could not reach it.
+           It is a tile now, last in the list, so the arrows can land on it and OK leaves the screen. */
+        var topBack = inner.querySelector(".ah-top .ah-ico[role=button]");
+        var topIcos = inner.querySelectorAll(".ah-top .ah-ico[role=button]");
+        for (var bi = 0; bi < topIcos.length; bi++) {
+            if ((topIcos[bi].textContent || "").indexOf(L("رجوع", "Back")) >= 0) topBack = topIcos[bi];
+        }
+        if (topBack && topBack.getAttribute("data-nav") !== "1") {
+            topBack.setAttribute("data-nav", "1");
+            topBack.setAttribute("tabindex", "0");
+        }
+        if (topBack) reg(topBack, function () { close(); });
         nav.setTiles(tiles.map(function (t) { return t.el; }), true);
         nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
     }

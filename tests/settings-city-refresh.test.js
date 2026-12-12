@@ -20,7 +20,7 @@ assert.ok(/sys\.onPref/.test(src), "no pref subscription: a city changed elsewhe
 /* 2. and the refresh happens on the way back in, not only on a rebuild the viewer triggers himself */
 assert.ok(/function refreshIfTop\(\)/.test(src), "no refreshIfTop: nothing redraws the panel after the city changes");
 assert.ok(/function markStale\(\)/.test(src), "no markStale");
-var focus = /onFocus: function \(i\) \{[\s\S]{0,400}?refreshIfTop\(\);/.test(src);
+var focus = /onFocus: function \(i\) \{[\s\S]{0,1500}?refreshIfTop\(\);/.test(src);
 assert.ok(focus, "the focus coming back to this screen must ask for the refresh");
 var keys = /var i = nav\.index;[\s\S]{0,120}?refreshIfTop\(\);/.test(src);
 assert.ok(keys, "a key on this screen must also pick up a change made elsewhere");
