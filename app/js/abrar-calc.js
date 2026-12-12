@@ -113,7 +113,12 @@
         if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar());
         inner.appendChild(el("h1", "abc__title", L("الحسابات", "Calculators")));
         var note = el("div", "abc__note");
-        note.appendChild(el("span", "abc__noteic", ICO.info));
+        /* design round 29 (Muse 26): the 24px info mark beside «إرشاد حسابي وليس فتوى» is decoration - the
+           sentence next to it already says the thing. It carries no aria of its own, and a screen reader
+           announcing an unlabelled graphic in the middle of that line adds noise, not meaning. */
+        var noteIc = el("span", "abc__noteic", ICO.info);
+        noteIc.setAttribute("aria-hidden", "true");
+        note.appendChild(noteIc);
         note.appendChild(el("span", "abc__notet", L("إرشاد حسابي وليس فتوى", "A calculation, not a religious ruling")));
         inner.appendChild(note);
 
