@@ -20,6 +20,17 @@ CHROME = shutil.which("google-chrome") or shutil.which("chromium") or "google-ch
 W, H = 1920, 1080
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+
+def build_version():
+    """The key the what's-new panel checks is apl.newsSeen === the build version (js/safe-mode.js newsOnce).
+    Seeding it with "1" left the panel open over every screenshot, so seed the real version."""
+    try:
+        s = open(os.path.join(ROOT, "app", "js", "build.js"), encoding="utf-8").read()
+        m = re.search(r'"version":\s*"([^"]+)"', s)
+        return m.group(1) if m else ""
+    except IOError:
+        return ""
+
 PROBE = """
 (function(){
   function report(){ document.documentElement.setAttribute('data-shot', window.innerWidth+'x'+window.innerHeight); }
@@ -38,7 +49,7 @@ def build_site(probe_js, seed):
     s = open(idx, encoding="utf-8").read()
     if seed:
         s = s.replace("<script src=\"js/build.js\">",
-                      "<script>try{localStorage.setItem('apl.newsSeen','1');localStorage.setItem('apl.newsSeenEver','1');}catch(e){}</script>"
+                      "<script>try{localStorage.setItem(\"apl.newsSeen\"," + build_version() + ");localStorage.setItem('apl.newsSeenEver','1');}catch(e){}</script>"
                       "<script src=\"js/build.js\">", 1)
     s = s.replace("</body>", "<script src=\"shot-probe.js\"></script></body>", 1)
     open(idx, "w", encoding="utf-8").write(s)
