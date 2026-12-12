@@ -44,6 +44,32 @@ body.apl-back .ab-screen { transform: translateX(-28px); }
 }
 html[dir="rtl"] .ab-screen__inner { direction: rtl; }
 html[dir="ltr"] .ab-screen__inner { transform-origin: top left; }
+
+/* Interface text size, per element (Settings > Text size). The screens are a fixed 1920x1080 canvas of px
+   coordinates, so a zoom on the box cannot reflow them (measured: the box stayed 1920 wide but 86 elements
+   fell off the screen at 1.35). The text that is read grows instead, and only where its own box has room.
+   1.15 and 1.35 are the same numbers the rest of the app uses for the two steps. */
+body.big-text .ah-nav__item, body.font-150 .ah-nav__item,
+body.big-text .ah-nav__item span, body.font-150 .ah-nav__item span { line-height: 1.1; }
+body.big-text .ah-nav__item span { font-size: calc(28px * 1.15); }
+body.font-150 .ah-nav__item span { font-size: calc(28px * 1.35); }
+
+body.big-text .ah-t__n { font-size: calc(32px * 1.15); }
+body.font-150 .ah-t__n { font-size: calc(32px * 1.35); }
+body.big-text .ah-t__d { font-size: calc(48px * 1.15); }
+body.font-150 .ah-t__d { font-size: calc(48px * 1.35); }
+body.big-text .ah-t__s { font-size: calc(28px * 1.15); }
+body.font-150 .ah-t__s { font-size: calc(28px * 1.35); }
+
+body.big-text .ah-hero__lab { font-size: calc(28px * 1.15); }
+body.font-150 .ah-hero__lab { font-size: calc(28px * 1.35); }
+body.big-text .ah-hero__name, body.big-text .ah-hero__adhan { font-size: calc(40px * 1.15); }
+body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: calc(40px * 1.35); }
+
+body.big-text .ah-wis__lab { font-size: calc(28px * 1.15); }
+body.font-150 .ah-wis__lab { font-size: calc(28px * 1.35); }
+body.big-text .ah-go__t, body.big-text .ah-go__s { font-size: calc(28px * 1.15); }
+body.font-150 .ah-go__t, body.font-150 .ah-go__s { font-size: calc(28px * 1.35); }
 /* The old shelf stays in the DOM (the menu button brings it back), but it must not
    show through or keep drawing artwork behind the new screen. */
 body.has-abrar-home #home,
