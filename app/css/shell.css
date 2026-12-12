@@ -1744,3 +1744,12 @@ body.is-editing .rows {
 }
 .audio-badge[hidden] { display: none; }
 .theme-light .audio-badge { background: rgba(20, 22, 28, 0.86); color: #fff; }
+
+/* Interface text size (Settings > Text size) in the alert box: its message is read text, its title and buttons are
+   already large. The message is a scroller, so growing it only scrolls further. */
+body.big-text .aplalert__msg { font-size: calc(26px * 1.15); }
+body.font-150 .aplalert__msg { font-size: calc(26px * 1.35); }
+body.big-text .aplalert__more { font-size: calc(24px * 1.15); }
+body.font-150 .aplalert__more { font-size: calc(24px * 1.35); }
+body.big-text .aplalert__qrurl { font-size: calc(26px * 1.15); }
+body.font-150 .aplalert__qrurl { font-size: calc(26px * 1.35); }

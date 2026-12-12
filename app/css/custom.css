@@ -6507,8 +6507,10 @@ body.reduce-motion .adh-card, body.perf .adh-card { animation: none !important; 
    floor a two-line name needs 81px, so the row grows to 190px - the name wraps to two lines and is
    never clipped (measured: 20 of 20 tiles were cut by up to 36px). Fewer rows are visible per screen;
    that is the price of reading a name instead of guessing it. */
-.adhh-grid { grid-auto-rows: 210px; }
-.adhh-tile { min-height: 0; }
+/* 13 Dec 2026 (owner): 9 of 15 names still ran over their "N حديثًا" line - a fixed row height cannot hold a
+   name that wraps to two lines at 28px. The row follows its content and 210px is the floor. */
+.adhh-grid { grid-auto-rows: auto; }
+.adhh-tile { min-height: 210px; height: auto; }
 
 /* design row 39: the Quran text is fully vocalised, and full diacritics need 1.486em of line box
    (71.32px at 48px) - 1.34em cut 7px off it. 1.75 leaves 12.7px of headroom. The mushaf page itself
