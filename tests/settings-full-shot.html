@@ -24,7 +24,7 @@ APL.Nav.prototype.setTiles=function(r){this.tiles=r;};
 APL.Nav.prototype.focus=function(i){this.tiles.forEach(function(t,j){t.classList.toggle("is-focused",j===i);});
   if(this.o.onFocus)this.o.onFocus(i,this.tiles[i]);};
 APL.Nav.prototype.push=nop; APL.Nav.prototype.pop=nop; APL.pushNav=nop; APL.popNav=nop; APL.Nav.prototype.refocus=nop;
-var LONG = "Home_Network_5G_Extended_2.4GHz";
+var LONG = "Home_Network_5G_Extended_2.4GHz";   /* a neutral fixture name: a real household network name is not test data */
 APL.settingsTree = function(){ return { label:"الإعدادات", type:"menu", children:[
   { label:"اسم الشبكة", type:"info", desc:"الشبكة المتصلة الآن.", get:function(){ return LONG; } },
   { label:"اللغة", type:"info", desc:"لغة الواجهة.", get:function(){ return "العربية"; } },
