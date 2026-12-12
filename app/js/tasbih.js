@@ -488,13 +488,41 @@
         /* a press during the completion pause means "another round of the same dhikr": cancel the
            pending automatic switch */
         if (st.pendingSwitch) { clearTimeout(st.pendingSwitch); st.pendingSwitch = null; }
-        if (st.falling) return; /* one bead per pull, like the reference */
         var refs = st.refs;
         if (!refs || !body.querySelector(".tb-num")) { show("count"); return; }
+        /* 12 Dec 2026 (owner: «مفيش ضغطة تضيع»): the count is recorded on every press, always. A press that
+           lands while a bead is still falling used to be dropped by `if (st.falling) return`; now it is
+           counted here and its movement joins a queue that plays out one step per settle, so the strand
+           still moves one bead per pull and never jumps. */
         var r = E().tick(st.data, st.data.dhikr, today());
         persist();
         var d = cur(), n = r.display, done = r.complete;
+        /* the number answers the press at once - the bead movement is what waits its turn */
+        var numNow = body.querySelector(".tb-num"), ofNow = body.querySelector(".tb-of"), diasNow = body.querySelector(".tb-dias");
+        if (numNow) numNow.textContent = dg(n);
+        if (ofNow) ofNow.textContent = (done && d.target === 100) ? T("مائة اليوم", "A HUNDRED TODAY") : (done ? T("أتممت الجولة", "ROUND DONE") : T("من ", "OF ") + dg(d.target));
+        if (diasNow) { var dsNow = diasNow.childNodes, diaNow = r.diamonds, jNow; for (jNow = 0; jNow < dsNow.length; jNow++) dsNow[jNow].classList.toggle("on", diaNow[jNow]); }
+        if (st.falling) { st.qCount = (st.qCount || 0) + 1; return; }
         st.falling = true;
+        /* one queued movement: the number, the diamonds, the ring and the strand all catch up to the count
+           that was already stored, then the next queued step follows at the same 230ms rhythm */
+        function drainQueue(refs) {
+            if (!st || !st.qCount || st.refs !== refs) { if (st) st.falling = false; return; }
+            st.qCount--;
+            var dd = cur(), nn = E().displayCount(E().todayOf(st.data, st.data.dhikr), dd.target);
+            if (refs.cfg.tassel) updateEnd(refs, dd.target - nn);
+            if (APL.sound && APL.sound.tick) APL.sound.tick();
+            if (!global.__TB_FREEZE_LOOP) { advanceBeads(refs); placeRing(refs, nn, dd.target, false); }
+            st.falling = true;
+            setTimeout(function () {
+                if (!st || st.refs !== refs) return;
+                st.falling = false;
+                if (st.qCount > 0) { drainQueue(refs); return; }
+                /* the queue is empty: the face is put on the live number one last time */
+                var lastEl = body.querySelector(".tb-num");
+                if (lastEl) lastEl.textContent = dg(E().displayCount(E().todayOf(st.data, st.data.dhikr), cur().target));
+            }, 230);
+        }
         /* phase 1: the lowest uncounted bead DETACHES and FALLS through the cord zone
            onto the pile — fast, ease-in, alone; it never vanishes and reappears */
         var x = slotAt(refs, TOP_GROUP - 1);
@@ -524,14 +552,19 @@
                null and the first tick threw a TypeError - the bead update, refs.completed and the click sound
                were all lost. Every element is guarded before it is used. */
             if (!numEl || !ofEl || !dias) return;
-            numEl.textContent = dg(n);
-            ofEl.textContent = done && d.target === 100 ? T("مائة اليوم", "A HUNDRED TODAY") : (done ? T("أتممت الجولة", "ROUND DONE") : T("من ", "OF ") + dg(d.target));
-            var ds = dias.childNodes;
-            for (var j = 0; j < ds.length; j++) ds[j].classList.toggle("on", r.diamonds[j]);
-            refs.completed = done;
+            /* the count may have moved on while this bead was falling: the settle reads the live number, it
+               does not paint the one captured at press time (that used to walk the display backwards) */
+            var liveN = E().displayCount(E().todayOf(st.data, st.data.dhikr), d.target), liveDone = E().complete(liveN, d.target);
+            numEl.textContent = dg(liveN);
+            ofEl.textContent = liveDone && d.target === 100 ? T("مائة اليوم", "A HUNDRED TODAY") : (liveDone ? T("أتممت الجولة", "ROUND DONE") : T("من ", "OF ") + dg(d.target));
+            var ds = dias.childNodes, liveDia = E().diamonds(liveN, d.target);
+            for (var j = 0; j < ds.length; j++) ds[j].classList.toggle("on", liveDia[j]);
+            refs.completed = liveDone;
             if (refs.cfg.tassel) updateEnd(refs, d.target - n);
             if (APL.sound && APL.sound.tick) APL.sound.tick();
             setTimeout(function () { if (st && st.refs === refs && !global.__TB_FREEZE_LOOP) { advanceBeads(refs); placeRing(refs, n, d.target, false); } if (refs.end) refs.end.style.transition = ""; }, 70);
+            /* queued presses: one more bead movement each, same 230ms rhythm, until the queue is empty */
+            drainQueue(refs);
         }, window.__TB_FREEZE_LOOP ? 0 : 230);
         /* when the dhikr finishes it switches to the next one automatically, and the dhikr-change
            separator drops at that moment, uncounted */
