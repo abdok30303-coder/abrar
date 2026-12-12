@@ -51,9 +51,12 @@
         body = d.createElement("div");
         box.appendChild(body);
         d.body.appendChild(box);
-        d.addEventListener("keydown", onKey, true);
+        /* v1.46: the listener is added once with the box and taken off with it in hide(). Measured before
+           this: five show/hide cycles left one listener on the document that nothing ever removed. */
+        if (!keyBound) { d.addEventListener("keydown", onKey, true); keyBound = true; }
     }
 
+    var keyBound = false;
     function onKey(e) {
         var k = e && (e.keyCode || e.which);
         if (k === 10009 || k === 27) { hide(); e.preventDefault(); e.stopPropagation(); }
@@ -167,6 +170,7 @@
     function hide() {
         if (watch) { global.clearInterval(watch); watch = null; }
         if (box) box.style.display = "none";
+        if (keyBound) { try { global.document.removeEventListener("keydown", onKey, true); } catch (e) {} keyBound = false; }
     }
 
     function wanted() {
