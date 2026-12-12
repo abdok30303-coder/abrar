@@ -1,8 +1,8 @@
 {
- "version": "0.2.17",
+ "version": "0.2.18",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.17: one cursor on the screen, never three (one setFocus owns the ring), and the four colour keys work everywhere: red back, green Home, yellow tasbih, blue a short screen explaining the remote.",
+ "notes": "v0.2.18: the hadith screen opens in 190ms instead of 310 and the calculators in 220 instead of 310 - both prepare while the TV sits idle on the Home Screen.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

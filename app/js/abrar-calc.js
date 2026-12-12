@@ -177,4 +177,14 @@
     }
 
     APL.abrarCalc = { open: open, close: close, isOpen: function () { return openFlag; } };
+
+    /* design round 27: the calculator screen is built from scratch on the first press - a title, a note,
+       nine cards and their focus rows, which measured 310ms, the slowest first open left. It is built
+       while the TV sits idle after the Home Screen instead; the built screen stays closed until open()
+       adds is-open, and open() still renders and fits, so nothing is measured while hidden. */
+    try {
+        var warm = function () { try { if (!root) build(); } catch (e) {} };
+        if (global.requestIdleCallback) global.requestIdleCallback(warm, { timeout: 8000 });
+        else global.setTimeout(warm, 3000);
+    } catch (e2) { global.setTimeout(function () { try { if (!root) build(); } catch (e3) {} }, 3000); }
 })(window);

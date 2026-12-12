@@ -217,10 +217,23 @@
             APL.lazyLoad("js/tasbih.js", function () {});
         });
     }
+    /* design round 27: the hadith screen lazy-loads js/riyad.js on its first press (310ms measured, the
+       slowest screen left). The script is fetched on idle here; its 1.6 MB data file is NOT - that read
+       and its unpack are the trade the owner has to make, not something to spend a TV's memory on
+       unasked. */
+    function preloadRiyad() {
+        if (APL.riyad || !APL.lazyLoad) return;
+        APL.lazyLoad("js/riyad.js", function () {});
+    }
     try {
-        if (global.requestIdleCallback) global.requestIdleCallback(preloadTasbih, { timeout: 6000 });
-        else global.setTimeout(preloadTasbih, 2500);
-    } catch (e) { global.setTimeout(preloadTasbih, 2500); }
+        if (global.requestIdleCallback) {
+            global.requestIdleCallback(preloadTasbih, { timeout: 6000 });
+            global.requestIdleCallback(preloadRiyad, { timeout: 8000 });
+        } else {
+            global.setTimeout(preloadTasbih, 2500);
+            global.setTimeout(preloadRiyad, 3000);
+        }
+    } catch (e) { global.setTimeout(preloadTasbih, 2500); global.setTimeout(preloadRiyad, 3000); }
     APL.abrarChrome = { topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts };
 })(window);
 
