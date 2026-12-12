@@ -1,0 +1,9 @@
+# Platform namespaces the app touches, frozen 2026-12-12 (round 55) against the Tizen 5.0 target.
+# A new namespace fails tests/tizen5-api-guard.test.js until its minimum version is checked and the
+# call is behind an existence check with a 5.0 fallback. b2bapis is banned outright.
+tizen.application
+tizen.time
+tizen.tvinputdevice
+webapis.avplay
+webapis.network
+webapis.productinfo
