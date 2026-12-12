@@ -183,7 +183,9 @@
         return false;
     }
 
-    APL.diagScreen = { show: show, hide: hide, read: read };
+    APL.diagScreen = { show: show, hide: hide, read: read,
+        isOpen: function () { return !!(box && box.style.display === "block"); },
+        toggle: function () { if (box && box.style.display === "block") hide(); else show(); return true; } };
 
     if (wanted() && global.document && global.document.body) {
         /* the canvas is laid out by the screen that opens, so measure after it, and keep

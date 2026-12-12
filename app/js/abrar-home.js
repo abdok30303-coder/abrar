@@ -634,6 +634,19 @@
         APL.popNav(nav);
     }
 
+    /* v1.46 (main 12 Dec 2026): the diagnostic screen could only be opened with ?debug=1, #diag or a
+       localStorage key - none of which a TV remote can do. The 0 key toggles it from the Home Screen; the
+       old ways keep working, this is an addition. Nothing else uses the number keys since the shortcuts
+       were removed, and the handler only answers while the Home Screen is the screen in front. */
+    if (APL.addHotkey) {
+        APL.addHotkey(function (code) {
+            if (code !== 48 && code !== 96) return false;     /* 0 and numpad 0 */
+            if (!openFlag || !APL.diagScreen) return false;
+            try { APL.diagScreen.toggle(); } catch (e) { return false; }
+            return true;
+        });
+    }
+
     APL.navIcons = SVG;          /* v8.9.122: every screen's bar reads the icons from here */
     APL.abrarHome = {
         navIcons: SVG,          /* v8.9.122: the nine bar icons live in one place; every screen's bar draws them */
