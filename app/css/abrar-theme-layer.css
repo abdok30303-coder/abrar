@@ -268,10 +268,6 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 
 /* v1.40: the Mushaf header names the page and puts the surah list and the reading options in reach */
 .mq__eyebrow { font-size: 40px; font-weight: 700; line-height: 1.15; color: #FFFFFF; }   /* v1.43 (D20): the screen title */
-.mq-read-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex: none; padding: 0 6px 10px; }
-.mq-read-head__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.mq-read-head__pos { font-size: 28px; font-weight: 500; line-height: 1.2; color: #C7CDD8; }
-.mq-read-head__acts { display: flex; align-items: center; gap: 12px; }
 .mq__button--ghost { font-size: 28px; font-weight: 600; color: #FFFFFF; padding: 12px 22px; border-radius: 18px;
     border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); white-space: nowrap; }
 .mq__card, .mq__head, .mq__footer, .mq__brand { border-color: rgba(255, 255, 255, .16) !important; }
@@ -384,7 +380,7 @@ body.has-abrar-home .tile { display: none !important; }
    ============================================================ */
 .mq--read { grid-template-columns: minmax(0, 1fr) !important; }
 .mq--read .mq__side {
-    position: absolute; top: 8px; bottom: 8px; right: 8px; width: 232px; z-index: 6; overflow-y: auto;
+    position: absolute; top: 8px; bottom: 8px; right: 8px; width: 348px; z-index: 6; overflow-y: auto;
     background: #071214; transform: translateX(calc(100% + 20px)); visibility: hidden;
 }
 .mq--read.mq--side .mq__side { transform: none; visibility: visible; }

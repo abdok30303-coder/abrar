@@ -386,6 +386,8 @@
         if (!toolsEl) return;
         toolsEl.textContent = "";
         if (mode === "read") {
+            /* v0.2.46: the surah list is the drawer's first row - it used to be a button on the strip above the paper */
+            toolsEl.appendChild(button(T("قائمة السور"), "head-surahs", function () { setSide(false); tfPick = false; returnTo = null; show("surahs"); }, "mq__tool--wide"));
             toolsEl.appendChild(button(T("− أ"), "font-smaller", function () { setSize(-1); }));
             toolsEl.appendChild(button(T("+ أ"), "font-larger", function () { setSize(1); }));
             toolsEl.appendChild(button(T("⤢ ملء الشاشة"), "fit", toggleFit));
@@ -481,7 +483,15 @@
         var badge = el("div", "mq__edition", T("حفص")); head.appendChild(badge); pane.appendChild(head);
         main = el("div", "mq__main"); pane.appendChild(main);
         footer = el("footer", "mq__footer"); pane.appendChild(footer);
-        var handle = el("div", "mq__handle"); handle.innerHTML = svg("menu"); handle.setAttribute("aria-hidden", "true");
+        /* v0.2.46 (owner 12 Dec 2026): with the strip above the paper gone, the grip IS the drawer's door,
+           so the remote has to be able to reach it. It is a focus tile of its own («القائمة الجانبية»):
+           OK on it opens the drawer on its first row, and Back or LEFT puts the focus back on the page. */
+        var handle = el("div", "mq__handle mq__focus");
+        handle.innerHTML = svg("menu");
+        handle.setAttribute("aria-label", T("القائمة الجانبية"));
+        handle.setAttribute("tabindex", "0");
+        handle._qid = "side-open";
+        handle._run = function () { setSide(true); };
         sideHandle = handle;
         applySideInline();   /* the grip is created after the panel, so the state is re-applied once it exists */
         handle.onclick = function () { setSide(!side); };
@@ -544,6 +554,15 @@
         side = false; root.classList.remove("mq--side"); if (name === "read" || name === "tafsir") lastSide = "";
         document.body.classList.toggle("has-mushaf-read", name === "read" || name === "surahs" || name === "juz");   /* v8.7.80: the Mushaf page and the surah list block the screen saver / Mihrab (class name kept) */
         root.classList.toggle("mq--read", name === "read" || name === "tafsir");
+        /* v0.2.46 (owner 12 Dec 2026): in the read view the page has the screen. Abrar's top bar and bottom
+           bar are taken out of the layout (not faded), the way the launcher's read view has no chrome at
+           all: measured, they were 96 + 96 px of the 1080 that the paper needed. Back still leaves the
+           view - the remote's own Back key is the way out, and the drawer's grip stays on the edge. */
+        try {
+            var bare = (name === "read" || name === "tafsir");
+            if (bare && APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars();
+            else if (!bare && APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "mushaf", back: function () { close(); }, page: root });
+        } catch (eBars) {}
         applySideInline();   /* v7.1.0/v8.4.1: full screen reader for Mushaf and books */
         if (name !== "read" && name !== "tafsir" && brandTitle) { brandTitle.textContent = T("المصحف الشريف"); brandSub.textContent = T("رواية حفص عن عاصم"); brandWird.textContent = ""; }
         if (name === "read") renderReader();
@@ -686,7 +705,10 @@
             sideEl.style.transform = drawer ? (side ? "none" : "translateX(calc(100% + 20px))") : "";
             /* 12 Dec 2026 (owner, on the fixed shot): the drawer's grip stayed on the paper's edge as a thin
                strip after the drawer moved off screen. It goes with the drawer. */
-            if (sideHandle) sideHandle.style.visibility = side ? "visible" : "hidden";
+            /* v0.2.46: the grip is the drawer's DOOR, so it is visible while the drawer is closed and
+               goes away with the drawer once it is open (it used to be the other way round, which left the
+               read view with no visible way in). */
+            if (sideHandle) sideHandle.style.visibility = side ? "hidden" : "visible";
         } catch (e) {}
     }
     function setSide(on, focus) {
@@ -823,23 +845,11 @@
             verse.appendChild(anEl);
             flow.appendChild(verse); flow.appendChild(document.createTextNode(" "));
         }
-        /* v1.40: whoever sits down must know where he is and how to reach the options without hunting in the
-           side menu. The page name, then the surah list and the reading options, on the line above the paper. */
-        var readHead = el("div", "mq-read-head");
-        /* v1.43 (D20): the screen had an eyebrow at 28px and nothing said where the reader was. The name
-           is the screen title at 40px now, and a 28px line under it says the page and the juz. */
-        var headText = el("div", "mq-read-head__text");
-        headText.appendChild(el("div", "mq__eyebrow", Q("المصحف", "The Mushaf")));
-        var pgNow = (APL.khatma && APL.khatma.state) ? APL.khatma.state().page : page;
-        var jzNow = (APL.khatma && APL.khatma.juzOf) ? APL.khatma.juzOf(pgNow) : 1;
-        headText.appendChild(el("div", "mq-read-head__pos",
-            Q("صفحة ", "Page ") + APL.digits(pgNow) + " · " + Q("الجزء ", "Juz ") + APL.digits(jzNow)));
-        readHead.appendChild(headText);
-        var rActs = el("div", "mq-read-head__acts");
-        rActs.appendChild(button(Q("قائمة السور", "Surah list"), "head-surahs", function () { setSide(false); tfPick = false; returnTo = null; show("surahs"); }, "mq__button--ghost"));
-        rActs.appendChild(button(Q("خيارات القراءة", "Reading options"), "head-options", function () { setSide(true); focusID("font-larger"); }, "mq__button--ghost"));
-        readHead.appendChild(rActs);
-        main.appendChild(readHead);
+        /* v0.2.46 (owner 12 Dec 2026, measured against the launcher): the 94px strip above the paper is
+           gone. It carried the page/juz line (the surah header on the paper already prints it) and two
+           buttons; «قائمة السور» and «خيارات القراءة» live in the side drawer now, the way the launcher's
+           read view keeps every control in its drawer and lets the paper have the screen. */
+
         main.appendChild(readBody);
         var progress = el("div", "mq__progress"), fill = el("i", ""); fill.style.width = (page/604*100).toFixed(2) + "%"; progress.appendChild(fill); main.appendChild(progress);
         var stat = el("div", "mq__reading-stat");
@@ -1672,10 +1682,10 @@
         if (view === "read" && id === "reading") {
             /* v8.7.60: OK is handled by the Nav (short press = tafsir through onSelect, long press = recitation through onLongPress) */
             if (code === K.LEFT) { changePage(1); return true; }
-            /* v1.43 (D34): in Arabic the progress runs leftwards, and a wrong press must be undone with one
-               press. Right was opening the side menu; it turns back a page now. The surah list keeps its
-               own button on the head line. */
-            if (code === K.RIGHT) { changePage(-1); return true; }
+            /* v0.2.46 (owner 12 Dec 2026): RIGHT is the drawer's door again, exactly as in the launcher's
+               read view (RIGHT opens it, LEFT or Back closes it). Nothing is lost: UP already turns back a
+               page, so the "undo a wrong press" case keeps a key of its own. */
+            if (code === K.RIGHT) { setSide(true); return true; }
             /* v8.7.28: LEFT = next page, UP = previous page. DOWN shows the verse frame (first press) and then moves it to the next verse;
                on the last verse it turns to the next page. The frame hides by itself a moment after the last press. */
             if (code === K.UP) {

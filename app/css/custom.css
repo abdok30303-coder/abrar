@@ -1907,7 +1907,7 @@ body.font-ui.font-ui .mq__paper .mq__surah-title, body.font-ui.font-ui .mq__pape
 .mq--read .mq__main { padding: 8px 8px 4px; }
 .mq--read .mq__footer { display: none; }
 .mq--read .mq__offline, .mq--read .mq__side-foot { display: none; }
-.mq--read .mq__side { position: absolute; top: 8px; bottom: 8px; right: 8px; width: 232px; z-index: 6; overflow-y: auto;
+.mq--read .mq__side { position: absolute; top: 8px; bottom: 8px; right: 8px; width: 328px; z-index: 6; overflow-y: auto;
     background: #071214; transform: translateX(calc(100% + 20px)); visibility: hidden; transition: transform 190ms ease, visibility 0s linear 190ms; }
 .mq--read.mq--side .mq__side { transform: none; visibility: visible; transition: transform 190ms ease, visibility 0s; }
 .reduce-motion .mq--read .mq__side, .perf .mq--read .mq__side { transition: none; }
