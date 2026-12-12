@@ -30,13 +30,13 @@ html[dir="rtl"] .abc__inner { direction: rtl; }
     width: 860px; height: 236px; flex: none; box-sizing: border-box;
     padding: 30px 34px; display: flex; align-items: center; gap: 26px;
     background: rgba(255, 255, 255, .09);
-    border: 2px solid rgba(255, 255, 255, .18);
+    border: 2px solid rgba(255, 255, 255, .16);
 }
 .abc__ic {
     width: 104px; height: 104px; flex: none; border-radius: 26px;
     display: flex; align-items: center; justify-content: center;
     background: rgba(255, 255, 255, .06);
-    border: 1.5px solid rgba(255, 255, 255, .14);
+    border: 1.5px solid rgba(255, 255, 255, .10);
     color: #FFFFFF;
 }
 .abc__ic svg { width: 54px; height: 54px; }
@@ -45,7 +45,7 @@ html[dir="rtl"] .abc__inner { direction: rtl; }
 .abc__d { font-size: 28px; font-weight: 500; color: #FFFFFF; margin-top: 10px; }
 .abc__btn {
     flex: none; font-size: 28px; font-weight: 700; color: #FFFFFF;
-    border: 1.5px solid rgba(255, 255, 255, .18);
+    border: 1.5px solid rgba(255, 255, 255, .16);
     border-radius: 16px; padding: 14px 34px;
     background: rgba(255, 255, 255, .05);
 }

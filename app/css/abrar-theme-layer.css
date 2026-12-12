@@ -104,10 +104,10 @@
 .ab-chip--next { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .30); font-weight: 700; font-size: 28px; }
 .pp2-row { display: flex; align-items: center; gap: 20px; height: 94px; padding: 0 24px; margin-bottom: 12px; box-sizing: border-box;
            background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .10); border-radius: 18px; }
-.pp2-row.is-next { background: rgba(255, 255, 255, .10); border: 1.5px solid rgba(255, 255, 255, .40); }   /* v8.9.122: the surface, not gold, marks the row */
+.pp2-row.is-next { background: rgba(255, 255, 255, .10); border: 1.5px solid rgba(255, 255, 255, .16); }   /* v8.9.122: the surface, not gold, marks the row */
 .pp2-row__name { min-width: 140px; flex: none; white-space: nowrap; font-size: 32px; font-weight: 600; color: #FFFFFF; display: flex; align-items: center; gap: 10px; }
 .pp2-row__jumu { font-size: 28px; font-weight: 700; color: #FFFFFF; background: rgba(255, 255, 255, .16);
-                 border: 1px solid rgba(255, 255, 255, .40); border-radius: 999px; padding: 2px 12px; }
+                 border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; padding: 2px 12px; }
 .pp2-row__time { flex: 1; font-size: 38px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; }
 .pp2-occ { font-size: 28px; color: #C7CDD8; padding: 0 4px; }
 .pp2__links { display: flex; gap: 20px; }
@@ -131,7 +131,7 @@
 /* design round 28 (Muse 26): the two day buttons are explicit targets, 220x76, and the way back to today
    is a 180x72 pill that only appears when the day on screen is not today. */
 .pp2-daybtn { flex: 0 0 220px; width: 220px; height: 76px; border-radius: 16px; box-sizing: border-box;
-              background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .14);
+              background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .10);
               font-size: 28px; font-weight: 600; color: #FFFFFF;
               display: flex; align-items: center; justify-content: center; }
 .pp2-daybtn--back { flex: 0 0 180px; width: 180px; height: 72px; border-color: rgba(255, 255, 255, .30); color: #FFFFFF; }
@@ -139,8 +139,8 @@
 
 /* review: the times are 36px, not 38 */
 .pp2-row__time { font-size: 48px; font-weight: 700; }   /* v1.43 (D17) */
-.pp2-row.is-next-wait { background: rgba(255, 255, 255, .10); border: 1.5px solid rgba(255, 255, 255, .40); }
-.pp2-row.is-now { background: rgba(255, 255, 255, .16); border: 2px solid rgba(255, 255, 255, .90); }
+.pp2-row.is-next-wait { background: rgba(255, 255, 255, .10); border: 1.5px solid rgba(255, 255, 255, .16); }
+.pp2-row.is-now { background: rgba(255, 255, 255, .16); border: 2px solid rgba(255, 255, 255, .16); }
 .pp2-row__wait { font-size: 32px; font-weight: 600; color: #FFFFFF; }
 .ab-chip--now { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .30); font-weight: 700; font-size: 28px; }
 

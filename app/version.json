@@ -1,8 +1,8 @@
 {
- "version": "0.2.42",
+ "version": "0.2.43",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.42: every mushaf theme paints its own ground again - sepia is a desaturated cream at 8.71:1, soft and hi-contrast show their own surfaces - and every button in the app is one height, 76px.",
+ "notes": "v0.2.43: the prayer page's two action buttons are 76px like every other button in the app, and the glass frames across the app are three levels instead of eight.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

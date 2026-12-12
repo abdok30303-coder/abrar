@@ -1692,7 +1692,7 @@ html[dir="ltr"] .mq__surah-note { direction: ltr; }
 .mq__paper.is-paper.is-soft .mq__surah-note { color: #2c5136; }   /* measured on the built page: #496354 was 5.14:1 on the soft ground, #2c5136 is 7.03:1 */
 .mq__paper.is-paper.is-soft .mq__basmala { color: #243228; }
 .mq__paper.is-paper.is-soft .mq__ayah.is-target { background: rgba(50,90,60,.20); box-shadow: 0 2px 0 #3f6a4a; }
-.mq__paper.is-night { --mq-ayah-num: #d9b45a; background: #0a0b0e; color: #d2c8b0; border-color: rgba(255,255,255,.12); }   /* #b98a3a was 6.33:1 on the night ground; #d9b45a is 9.96:1 */
+.mq__paper.is-night { --mq-ayah-num: #d9b45a; background: #0a0b0e; color: #d2c8b0; border-color: rgba(255,255,255,.10); }   /* #b98a3a was 6.33:1 on the night ground; #d9b45a is 9.96:1 */
 .mq__paper.is-night .mq__ayah-number { color: var(--mq-ayah-num, #d9b45a); }
 .mq__paper.is-night .mq__surah-title { background: rgba(185,138,58,.10); color: #dccfa8; border-color: rgba(185,138,58,.32); }
 .mq__paper.is-night .mq__surah-note { color: #a89e86; }   /* measured on the built page: #8f8670 was 5.45:1 on the night ground, #a89e86 is 7.40:1 */
@@ -1916,7 +1916,7 @@ body.big-text .mq--read .mq__paper { line-height: inherit; }
 .statusx--wide .statusx__row--weather .num { font-size: 44px; }
 .statusx--wide .statusx__row--tasks { flex: none; width: 520px; padding: 10px 16px; }
 .tk4 { display: flex; flex-direction: column; width: 100%; gap: 6px; }
-.tk4__head { font-size: 24px; font-weight: 700; opacity: .85; line-height: 1.3; padding: 0 6px 2px; border-bottom: 1px solid rgba(255,255,255,.14); }
+.tk4__head { font-size: 24px; font-weight: 700; opacity: .85; line-height: 1.3; padding: 0 6px 2px; border-bottom: 1px solid rgba(255,255,255,.10); }
 .tk4__row { display: flex; align-items: center; gap: 14px; padding: 5px 10px; border-radius: 16px; background: rgba(255,255,255,.06); min-height: 44px; }
 .tk4__row.is-next { background: rgba(var(--aplx-acc-rgb),.14); box-shadow: inset 0 0 0 1px rgba(var(--aplx-acc-rgb),.4); }
 .tk4__time { flex: none; min-width: 92px; font-size: 26px; font-weight: 700; line-height: 1.2; color: var(--aplx-acc); white-space: nowrap; }
@@ -2044,7 +2044,7 @@ body.big-text .mq--read .mq__paper { line-height: inherit; }
 .theme-light .hekam__text { color: #1a1a1a; }
 
 /* Featured random quote card */
-.hekam-featured-card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 28px; padding: 40px 48px; margin: 20px 0; text-align: center; }
+.hekam-featured-card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.10); border-radius: 28px; padding: 40px 48px; margin: 20px 0; text-align: center; }
 .hekam-featured__text { font-size: 32px; line-height: 1.9; color: #fff; white-space: pre-line; margin-bottom: 24px; font-family: inherit; }
 .hekam-featured__ref { display: flex; justify-content: center; gap: 20px; font-size: 22px; font-weight: 700; color: var(--aplx-acc-hi); }
 .theme-light .hekam-featured-card { background: rgba(0,0,0,.04); border-color: rgba(0,0,0,.12); }
@@ -5770,7 +5770,7 @@ body.qa-night-on .qa-widget-slot::after { content: ""; position: absolute; top: 
    width from the body (1808), which put the fourth card 23px outside the column. */
 .adh-grid { display: grid; grid-template-columns: repeat(4, 422px); grid-auto-rows: 116px; gap: 24px; flex: none; width: 1760px; margin: 0 auto; }
 .adh-card { display: flex; align-items: center; gap: 14px; height: 100%; padding: 0 18px; border-radius: 18px;
-    background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); box-sizing: border-box; }
+    background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .10); box-sizing: border-box; }
 .adh-card__ico { flex: none; display: flex; color: #C7CDD8; }
 .adh-card__w { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 0; flex: 1; }
 .adh-card__n { font-size: 32px; font-weight: 600; line-height: 1.12; color: #FFFFFF; white-space: normal; overflow-wrap: normal; word-break: normal; }

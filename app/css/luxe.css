@@ -84,7 +84,7 @@ body .mw-body h2, body .zk-body h2, body .qd-body h2, body .rt-body h2, body .dr
 /* ---------- rows and buttons: translucent emerald, hairline light border ---------- */
 body .mw-row, body .zk-row, body .qd-row, body .rt-row, body .dr-row, body .fh-row, body .kd-row {
     background: rgba(255, 255, 255, .06);
-    border: 1px solid rgba(255, 255, 255, .20);
+    border: 1px solid rgba(255, 255, 255, .16);
     border-radius: 14px;
     font-size: 34px;
     font-weight: 700;
@@ -101,7 +101,7 @@ body .mw-row small, body .zk-row small, body .qd-row small, body .rt-row small, 
 }
 body .mw-btn, body .zk-btn, body .qd-btn, body .rt-btn, body .dr-btn, body .fh-btn, body .kd-btn {
     background: rgba(255, 255, 255, .06);
-    border: 1px solid rgba(255, 255, 255, .20);
+    border: 1px solid rgba(255, 255, 255, .16);
     border-radius: 16px;
     color: #F7F1E3;
 }
@@ -153,7 +153,7 @@ body .mw-btn[data-p], body .zk-btn[data-p], body .qd-btn[data-p], body .rt-btn[d
     line-height: 1.2;
     color: #D4AF6A;
     background: rgba(255, 255, 255, .06) !important;
-    border: 1px solid rgba(255, 255, 255, .28) !important;
+    border: 1px solid rgba(255, 255, 255, .16) !important;
     border-radius: 14px !important;
     padding: 8px 4px !important;
 }
@@ -179,7 +179,7 @@ body .mw-btn[data-v] {
 /* round counter circles keep their shape, translucent fill and gold digit */
 body .mw-btn[style*="height:130px"] {
     color: #D4AF6A;
-    border: 1px solid rgba(255, 255, 255, .28) !important;
+    border: 1px solid rgba(255, 255, 255, .16) !important;
 }
 
 /* ---------- hint line: centered pill, never below 28px ---------- */
@@ -187,7 +187,7 @@ body .mw-foot, body .zk-foot, body .qd-foot, body .rt-foot, body .dr-foot, body 
     display: table;
     margin: 0 auto 10px;
     padding: 6px 36px;
-    border: 1px solid rgba(255, 255, 255, .18);
+    border: 1px solid rgba(255, 255, 255, .16);
     border-radius: 999px;
     background: rgba(255, 255, 255, .05);
     font-size: 28px;
@@ -228,7 +228,7 @@ body .rt-out, body .dr-out, body .fh-cat {
     width: 780px;
     margin: 5px auto;
     background: rgba(255, 255, 255, .06);
-    border: 1px solid rgba(255, 255, 255, .20);
+    border: 1px solid rgba(255, 255, 255, .16);
     border-radius: 14px;
     font-size: 28px;
     padding: 8px 22px;
@@ -239,7 +239,7 @@ body .rt-out b, body .dr-out b, body .fh-cat b {
 }
 body .mw-res {
     background: rgba(255, 255, 255, .06);
-    border: 1px solid rgba(255, 255, 255, .20);
+    border: 1px solid rgba(255, 255, 255, .16);
     border-radius: 14px;
     font-size: 28px;
     padding: 8px 22px;
@@ -322,7 +322,7 @@ body .qd-cert .big {
 /* ---------- kids specifics ---------- */
 body .kd-card {
     background: rgba(255, 255, 255, .06);
-    border: 1px solid rgba(255, 255, 255, .20);
+    border: 1px solid rgba(255, 255, 255, .16);
 }
 body .kd-grid th {
     color: #D4AF6A;

@@ -40,7 +40,7 @@
     outline: 4px solid #F5C842 !important;
     outline-offset: 3px !important;
     box-shadow: none !important;
-    border-color: rgba(255, 255, 255, .22) !important;
+    border-color: rgba(255, 255, 255, .16) !important;
 }
 
 /* the eyebrow over the reading page names the screen; grey on the dark band read as absent */
@@ -74,7 +74,7 @@ html body .pp2-next,
 html body .ab-card.pp2-next,
 html body .ab-card--gold.ah-hero,
 html body .ab-card--gold.pp2-next {
-    border-color: rgba(255, 255, 255, .20) !important;
+    border-color: rgba(255, 255, 255, .16) !important;
     box-shadow: none !important;
     outline: none !important;
 }
@@ -89,7 +89,7 @@ html body .mq__paper:focus {
     outline: 4px solid #F5C842 !important;
     outline-offset: 3px !important;
     box-shadow: none !important;
-    border-color: rgba(255, 255, 255, .22) !important;
+    border-color: rgba(255, 255, 255, .16) !important;
 }
 
 /* the adhkar grid gets room to scroll clear of the nav bar: 604px put the fifth row under it, and a

@@ -51,7 +51,7 @@ html[dir="rtl"] .ard__inner { direction: rtl; }
     display: flex; align-items: center; justify-content: center; color: #FFFFFF;
 }
 .ard__tbico svg { width: 40px; height: 40px; }
-.ard__tbtn--main .ard__tbico { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .22); }
+.ard__tbtn--main .ard__tbico { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .16); }
 .ard__tblab { font-size: 28px; font-weight: 600; color: #FFFFFF; letter-spacing: 0; }
 
 .ard__restart {
@@ -59,7 +59,7 @@ html[dir="rtl"] .ard__inner { direction: rtl; }
     display: flex; align-items: center; justify-content: center;
     font-size: 28px; font-weight: 600; color: #FFFFFF;
     background: rgba(255, 255, 255, .055);
-    border: 1.5px solid rgba(255, 255, 255, .12);
+    border: 1.5px solid rgba(255, 255, 255, .10);
 }
 .ard__listen {
     margin-top: 26px; padding-top: 0; text-align: center;
@@ -83,7 +83,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
     width: 760px; height: 92px; box-sizing: border-box; border-radius: 22px;
     display: flex; align-items: center; gap: 26px; padding: 0 26px;
     background: rgba(255, 255, 255, .055);
-    border: 1.5px solid rgba(255, 255, 255, .12);
+    border: 1.5px solid rgba(255, 255, 255, .10);
 }
 .ard__vollab { font-size: 30px; font-weight: 600; color: #FFFFFF; flex: none; }
 .ard__volbar {
@@ -114,7 +114,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 /* The owner's rule: solid gold marks the cursor, one element per screen. The category in view
    is marked by a lighter surface and a brighter edge, and turns gold only while the cursor is
    on it — then the fill and the ring describe the same element, not two. */
-.ard__cat.is-on { color: #FFFFFF; background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .18); }
+.ard__cat.is-on { color: #FFFFFF; background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .16); }
 .ard .ard__cat.is-on.is-focused, .ard .ard__cat.is-on:focus {
     color: #1A1405; background: #F5C842; border-color: transparent;
 }
@@ -147,7 +147,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
     background: rgba(255, 255, 255, .045);
     border: 1px solid rgba(255, 255, 255, .08);
 }
-.ard__lt.is-on { color: #FFFFFF; background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .18); }
+.ard__lt.is-on { color: #FFFFFF; background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .16); }
 .ard .ard__lt.is-on.is-focused, .ard .ard__lt.is-on:focus {
     color: #1A1405; background: #F5C842; border-color: transparent;
 }
@@ -217,7 +217,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
     font-size: 28px;
     font-weight: 600;
     color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, .22);
+    border: 1px solid rgba(255, 255, 255, .16);
     border-radius: 16px;
     background: rgba(255, 255, 255, .05);
     cursor: default;
