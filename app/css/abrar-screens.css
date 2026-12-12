@@ -273,9 +273,11 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
 .pp2-est { margin-top: 14px; padding: 14px 20px; border-radius: 16px; background: rgba(255, 255, 255, .06);
            border: 1px solid rgba(255, 255, 255, .16); color: #E6E9EF; font-size: 28px; font-weight: 500; line-height: 1.4; }
 /* the bar's own chip, for the same state */
-.ah-top__est { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px;
+.ah-top__est { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 999px;
                background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .16); color: #E6E9EF;
-               font-size: 24px; font-weight: 500; white-space: nowrap; }
+               /* 13 Dec 2026 (measured sweep): 24px was the only text under the 28px floor on the Adhkar,
+                  the Tasbih, the Settings and the Prayer screens - one number, four screens. */
+               font-size: 28px; font-weight: 500; white-space: nowrap; }
 .ah-top__est .ah-top__dot { margin: 0; }
 
 
