@@ -156,7 +156,10 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-times__bar i { position: absolute; top: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .78); border-radius: 4px; }
 
 /* ---------- «حكمة اليوم» ---------- */
-.ah-wis { top: 604px; right: 80px; width: 1168px; height: 200px; padding: 14px 34px; display: flex; align-items: center; gap: 28px; }
+/* v1.46 (owner 12 Dec 2026): "في مساحه فاضيه جنبها". The verse card took 1168 of the row's 1760px and
+   left dead space to its left, between two full-width rows. It takes the whole row now, like the
+   prayer strip above it and "Continue where you left off" below. */
+.ah-wis { top: 604px; right: 80px; width: 1760px; height: 200px; padding: 14px 34px; display: flex; align-items: center; gap: 28px; }
 .ah-wis__lab { flex: none; width: 200px; font-size: 28px; font-weight: 600; color: #C7CDD8; }
 .ah-wis__in { flex: 1 1 auto; min-width: 0; height: 172px; overflow: hidden; }
 /* no inner card: the verse sits on the card's own glass, not inside a second box */
