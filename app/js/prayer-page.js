@@ -258,13 +258,14 @@
         } catch (e) {}
     }
     var barsOn = false;
+    var adhLastFocus = 0;   /* 12 Dec 2026: the section the reader left on, so a reopen puts the ring back there */
     function openAdhkar(tab) {
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("prayer");
         ensureOpen();
         mainReturn = focusIndex;
         mode = "adhkar-home";
-        focusIndex = 0;
+        focusIndex = adhLastFocus;
         render();
     }
     /* v8.9.99: one pictogram per section, matching what the section is for (thin gold line, no text, no cross or other faith's marks).
@@ -375,7 +376,28 @@
         grid.appendChild(t);
     }
     var adhScroll = null;
+    /* 12 Dec 2026 (performance, measured): opening the adhkar home rebuilt all 27 cards and threw the reader's
+       place away - on every reopen bodyEl.scrollTop went 180 -> 0 and the focus went tile 16 -> tile 0. The
+       built body is kept and reused while nothing it draws from has changed (the language, the section sizes,
+       the day's counts), so a reopen paints the DOM that is already there instead of building it again. Any
+       other screen clears bodyEl and leaves no .adh-zone behind, which is the guard against a stale body. */
+    function adhkarHomeKey() {
+        var parts = [APL.lang || "", String((APL.adhkarLib || []).length)], i;
+        for (i = 0; i < ADH_TABS.length; i++) parts.push(String(((APL.adhkar && APL.adhkar[ADH_TABS[i]]) || []).length));
+        try { parts.push(JSON.stringify(adhkarCounts)); } catch (e) { parts.push("?"); }
+        return parts.join("|");
+    }
+    var adhHomeZone = null, adhHomeTiles = null, adhHomeScroll = 0, adhHomeZoneScroll = 0, adhHomeBuiltKey = "";
     function buildAdhkarHome() {
+        var key = adhkarHomeKey();
+        if (adhHomeBuiltKey === key && adhHomeZone) {
+            bodyEl.innerHTML = "";                  /* the grid comes back as the same nodes, not a rebuild */
+            bodyEl.appendChild(adhHomeZone);
+            tiles = adhHomeTiles || [];
+            bodyEl.scrollTop = adhHomeScroll;
+            adhHomeZone.scrollTop = adhHomeZoneScroll;   /* the grid's own scroller, where the reader actually is */
+            return;
+        }
         bodyEl.innerHTML = "";
         tiles = [];
         var ar = APL.lang === "ar";
@@ -410,6 +432,8 @@
         document.body.appendChild(rail);
         adhScroll = rail;
         var paintRail = function () {
+            adhHomeScroll = bodyEl.scrollTop;       /* remembered for the next open */
+            if (zone) adhHomeZoneScroll = zone.scrollTop;
             var max = bodyEl.scrollHeight - bodyEl.clientHeight;
             var on = max > 40;
             rail.classList.toggle("is-on", on);
@@ -422,6 +446,7 @@
         global.setTimeout(paintRail, 120);
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
         hintEl.textContent = ar ? "OK: فتح القسم · رجوع" : TX("OK: open the section · Back");
+        adhHomeZone = zone; adhHomeTiles = tiles; adhHomeBuiltKey = key;
     }
     function openSibhaFor(tab) {
         var go = function () { if (APL.tasbih) APL.tasbih.open(null, { tab: tab }); };
@@ -3117,6 +3142,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         nav = new APL.Nav({
             onFocus: function (i) {
                 focusIndex = i;
+                if (mode === "adhkar-home" && i < tiles.length) adhLastFocus = i;   /* a section, not a bar item */
                 if (mode === "stations") stationsFocus(i);
                 /* v8.7.66: a tile with a hint (the Radio tile) shows it in the footer while focused */
                 if (mode === "main" && hintEl) {
