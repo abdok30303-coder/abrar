@@ -2056,6 +2056,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            date on the next. It is the app's own line now, «السبت • ١٢ ديسمبر ٢٠٢٦», on every day. */
         head.replaceChild(el("span", "pp2-times__day", pp2DayLine(dayIso)), head.lastChild);
         try { list = p().list(dayIso); } catch (e) { list = p().list(); }
+        if (!list.length) {
+            var empty = el("div", "pp2-est", L("لا توجد مواقيت لهذا اليوم — جرّب يومًا آخر أو تحقق من الاتصال", "No prayer times for this day. Try another day or check the connection."));
+            empty.setAttribute("role", "status");
+            card.appendChild(empty);
+        }
         var nowMs0 = new Date().getTime();
         /* v1.41: «الآن» belongs to ONE row — the last prayer that has come in. Before this every prayer
            already past carried «الآن» at once (18:15 showed it on Fajr, Dhuhr, Asr and Maghrib together). */

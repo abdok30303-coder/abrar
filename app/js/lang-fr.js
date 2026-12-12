@@ -3483,6 +3483,7 @@ window.APL_LANG_FR = {
  "Quran stations in other languages, grouped by language": "Stations du Coran dans d'autres langues, classées par langue",
  "Move onto a letter to filter, then pick a station and press OK": "Placez-vous sur une lettre pour filtrer, puis choisissez une station et appuyez sur OK",
  "Non-Arabic stations": "Stations non arabes",
+ "No prayer times for this day. Try another day or check the connection.": "Aucun horaire de prière pour ce jour. Essayez un autre jour ou vérifiez la connexion.",
  "Close error message": "Fermer le message d’erreur",
  "Close · OK or Back": "Fermer · OK ou Retour",
  "One step back · stays on the Home Screen if already there": "Revient en arrière · reste sur l’accueil si vous y êtes déjà",
