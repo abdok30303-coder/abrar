@@ -47,16 +47,47 @@
     }
     function onOff(v) { return v ? L("مفعّل", "On") : L("مطفأ", "Off"); }
 
-    /* the rows: an action row runs something, a switch row writes one pref. One list, one place. */
+    /* the launcher's own six styles, verbatim (js/settings-tree.js: Screen Saver > Type) */
+    var STYLES = [["mihrab", "المحراب الحي", "Living Mihrab"], ["wallpaper", "صور الرئيسية", "Wallpapers"],
+                  ["art", "صور التطبيق", "App artwork"], ["black", "شاشة سوداء", "Black screen"],
+                  ["clock", "ساعة كبيرة فوق الصور", "Large clock over the artwork"], ["dark", "ساعة على أسود", "Clock on black"]];
+    function styleIdx() {
+        var v = String(pref("screensaverStyle") || "mihrab");
+        for (var i = 0; i < STYLES.length; i++) if (STYLES[i][0] === v) return i;
+        return 0;
+    }
+    function styleLabel() { var r = STYLES[styleIdx()]; return L(r[1], r[2]); }
+    function styleNext() { setPref("screensaverStyle", STYLES[(styleIdx() + 1) % STYLES.length][0]); }
+
+    /* the launcher's clock-move list: Off, then a minute value 1..5 */
+    var CLOCK_MOVE = [0, 1, 2, 3, 4, 5];
+    function clockMove() {
+        var n = parseInt(pref("screensaverClockMove"), 10);
+        return (n >= 0 && n <= 5) ? n : 0;
+    }
+    function clockMoveLabel() {
+        var n = clockMove();
+        return n ? L("كل " + num(n) + " دقيقة", "every " + num(n) + " min") : L("ثابتة", "Still");
+    }
+    function clockMoveNext() { setPref("screensaverClockMove", CLOCK_MOVE[(CLOCK_MOVE.indexOf(clockMove()) + 1) % CLOCK_MOVE.length]); }
+
+    /* the rows: an action row runs something, a switch row writes one pref, a heading groups the rest.
+       One list, one place. Every key here already existed with its own default. */
     function rowsData() {
         return [
             { label: L("شغّل المحراب دلوقتي", "Start the Mihrab now"), value: function () { return L("شاشة التوقف", "Screen saver"); },
               action: L("تشغيل", "Start"), run: function () { close(); startMihrab(); } },
+            { heading: L("شاشة التوقف", "Screen saver") },
+            { label: L("نوع شاشة التوقف", "Screen saver type"), value: styleLabel, action: L("تغيير", "Change"), run: styleNext },
             { label: L("شاشة التوقف بعد", "Screen saver after"), value: delayLabel, action: L("تغيير", "Change"), run: delayNext },
+            { label: L("تقريب صورة شاشة التوقف", "Slow zoom of the saver picture"),
+              value: function () { return onOff(pref("saverPan") === true); },
+              sw: { on: function () { return pref("saverPan") === true; }, set: function (v) { setPref("saverPan", v); } } },
+            { label: L("حركة ساعة شاشة التوقف", "Move the saver clock"), value: clockMoveLabel, action: L("تغيير", "Change"), run: clockMoveNext },
             { label: L("وقت الإقامة على المحراب", "Iqama time on the Mihrab"),
               value: function () { return onOff(pref("mihrabIqama") === true); },
               sw: { on: function () { return pref("mihrabIqama") === true; }, set: function (v) { setPref("mihrabIqama", v); } } },
-            { label: L("تقريب الصورة ببطء", "Slow zoom of the picture"),
+            { label: L("تقريب الصورة ببطء", "Slow zoom of the Mihrab picture"),
               value: function () { return onOff(pref("mihrabPan") === true); },
               sw: { on: function () { return pref("mihrabPan") === true; }, set: function (v) { setPref("mihrabPan", v); } } },
             { label: L("تحريك المحراب (شاشات OLED)", "Shift the Mihrab (OLED)"),
@@ -84,7 +115,7 @@
             rows: true,
             onSelect: function (i) {
                 var r = rows[i];
-                if (!r || !r._data) return;
+                if (!r || !r._data || r._data.heading) return;
                 if (r._data.sw) r._data.sw.set(!r._data.sw.on());
                 else if (r._data.run) r._data.run();
                 refresh(i);
@@ -102,6 +133,10 @@
         list.textContent = "";
         rows = [];
         rowsData().forEach(function (d, i) {
+            if (d.heading) {
+                list.appendChild(el("div", "abmih__group", d.heading));
+                return;
+            }
             var row = el("div", "abmih__row" + (d.sw && d.sw.on() ? " is-on" : ""));
             row.appendChild(el("span", "abmih__label", d.label));
             row.appendChild(el("span", "abmih__value", d.value()));
