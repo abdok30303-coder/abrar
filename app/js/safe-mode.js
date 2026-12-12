@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.45:  مفيش توهج ذهبي زخرفي خلاص — الفوكس بيبان بحلقة حادة، وتوهج الشاشة بقى تعريف واحد بدل تلاتة.",
                 "✔ 0.2.44:  رسالة الفشل بقى ليها حالة خاصة — مش بتتخفي لما «عدم الإزعاج» شغال، ولونها مقيس (خطأ 10.06 · تحذير 12.49) مش أحمر عشوائي.",
                 "✔ 0.2.43:  زرار الصلاة بقى 76px زي باقي أزرار التطبيق، وإطارات الزجاج في التطبيق كله بقت ٣ مستويات بدل ٨.",
                 "✔ 0.2.42:  كل ثيم في المصحف بقى بيرسم أرضيته: السيبيا كريمي دافي مش كهرماني (8.71:1)، وsoft وhi-contrast رجعوا يبانوا. وكل أزرار التطبيق بارتفاع واحد 76px.",
@@ -144,6 +145,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.45:  No decorative gold blur anywhere - focus is a hard ring, and the screen glow is one definition instead of three.",
                 "✔ 0.2.44:  A failure message has its own state now - it is never hidden by Do Not Disturb, and its colour is a measured token (error 10.06, warning 12.49), not a bare red.",
                 "✔ 0.2.43:  The prayer page's buttons are 76px like every other button in the app, and the glass frames are three levels instead of eight.",
                 "✔ 0.2.42:  Every mushaf theme paints its own ground again - sepia is a warm cream, not amber (8.71:1), and soft and hi-contrast are visible again. Every button is one height, 76px.",

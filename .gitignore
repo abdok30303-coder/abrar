@@ -3,3 +3,6 @@ Thumbs.db
 __pycache__/
 releases/*-legacy.wgt
 .preview/
+releases/*.part*
+releases/abrar-v0.2.44.wgt
+releases/abrar-v0.2.44.wgt.sha256

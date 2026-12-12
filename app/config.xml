@@ -2,12 +2,12 @@
 <widget xmlns="http://www.w3.org/ns/widgets"
         xmlns:tizen="http://tizen.org/ns/widgets"
         id="http://abrar.app/Abrar"
-        version="0.2.44"
+        version="0.2.45"
         viewmodes="maximized">
 
     <tizen:application id="com.abrar.salah.Abrar"
                        package="com.abrar.salah"
-                       version="0.2.44"
+                       version="0.2.45"
                        required_version="6.5"/>
 
     <tizen:profile name="tv"/>

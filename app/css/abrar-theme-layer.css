@@ -10,8 +10,7 @@
 /* ---------- 1. the screen: one gradient, two glows ---------- */
 .aplpage, .rd-box, .tb-box, .hk-box {
     background-image:
-        radial-gradient(circle 900px at 88% 6%, rgba(212, 175, 55, .14) 0%, rgba(212, 175, 55, 0) 65%),
-        radial-gradient(circle 1100px at 8% 96%, rgba(38, 90, 140, .18) 0%, rgba(38, 90, 140, 0) 70%),
+        var(--ab-screen-glow),
         linear-gradient(180deg, #0A1020 0%, #070B12 45%, #05070C 100%);
     background-color: #05070C;
 }

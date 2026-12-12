@@ -1,8 +1,8 @@
 {
- "version": "0.2.44",
+ "version": "0.2.45",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.44: a failure message now has its own state - it is never hidden by Do Not Disturb and it is not a bare red: the error, warning and success colours are measured tokens (10.06 / 12.49 / 15.73).",
+ "notes": "v0.2.45: no decorative gold blur anywhere - a focused tile or button is marked by a hard ring, and the two screen glows are defined once instead of three times.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

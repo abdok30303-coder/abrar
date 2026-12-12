@@ -27,6 +27,10 @@
     --ab-bg-deep: #05070C;
     --ab-bg-top: #0A1020;
     --ab-scrim: rgba(3, 5, 10, .72);
+    /* the screen's two glows, defined once (owner, 12 Dec 2026): the same pair was written out in
+       three files - .ab-screen::before, the .aplpage/.rd-box/.tb-box/.hk-box background and body::after.
+       One definition, three users. */
+    --ab-screen-glow: radial-gradient(circle 900px at 88% 6%, rgba(212, 175, 55, .14) 0%, rgba(212, 175, 55, 0) 65%), radial-gradient(circle 1100px at 8% 96%, rgba(38, 90, 140, .18) 0%, rgba(38, 90, 140, 0) 70%);
     /* gold */
     --ab-gold: #F5C842;
     --ab-gold-light: #F2D67C;
@@ -80,9 +84,7 @@ body::before {
 body::after {
     content: "";
     position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none;
-    background:
-        radial-gradient(circle 900px at 88% 6%, rgba(212, 175, 55, .14) 0%, rgba(212, 175, 55, 0) 65%),
-        radial-gradient(circle 1100px at 8% 96%, rgba(38, 90, 140, .18) 0%, rgba(38, 90, 140, 0) 70%);
+    background: var(--ab-screen-glow);
 }
 
 /* ---------- glass surfaces ---------- */
@@ -102,7 +104,7 @@ body::after {
 .ab-card--gold {
     background: linear-gradient(180deg, rgba(212, 175, 55, .14), rgba(212, 175, 55, .07));
     border: 2px solid rgba(212, 175, 55, .55);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, .45), 0 0 0 2px rgba(212, 175, 55, .20), 0 0 46px rgba(212, 175, 55, .14);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .45);   /* owner, 12 Dec 2026: no gold blur - the frame is the indicator, the glow only muddied its edge on a TV */
 }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     .ab-card:not(.ab-card--gold) { -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%); }
