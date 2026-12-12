@@ -43,6 +43,20 @@
         /* 12 Dec 2026 (owner, via the design agent's entry audit): «أزرار الريموت» had ONE way in -
            the blue key - and nothing on screen said so. A screen that explains the remote is no use
            hidden behind a key nobody knows, so it gets a row here, beside «الحكمة». */
+        /* 12 Dec 2026 (owner): the Living Mihrab had no door at all - it could only start by itself
+           after the idle delay, from the Control Center, or from the prayer lock. One row, and its
+           settings live in Abrar's own settings screen under «المحراب الحي». */
+        if (APL.screensaver && APL.screensaver.start) {
+            items.push({
+                key: "mihrab",
+                label: L("المحراب الحي", "Living Mihrab"),
+                icon: "mihrab",
+                run: function () {
+                    close();
+                    try { APL.screensaver.start({ style: "mihrab" }); } catch (e) {}
+                }
+            });
+        }
         if (APL.remoteHelp && APL.remoteHelp.open) {
             items.push({
                 key: "remote-help",

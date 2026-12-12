@@ -73,6 +73,7 @@ window.APL_BUILD = {
     "js/kid-lock.js",
     "js/safe-mode.js",
     "js/remote-help.js",
+    "js/mihrab-screen.js",
     "js/kid-limits.js",
     "js/ambient.js",
     "js/wall-tint.js",

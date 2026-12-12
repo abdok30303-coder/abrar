@@ -107,9 +107,12 @@ window.addEventListener("load", function () {
         }
 
         var total = counts.reduce(function (a, b) { return a + b; }, 0);
-        /* 19 rows: 17 until design round 19 added the four text-colour rows, which design round 20 moved
-           into their own section (they were counted twice while they sat in Appearance's panel) */
-        if (total !== 19) why.push("rows=" + total);
+        /* 20 rows: 17 until design round 19 added the four text-colour rows, which design round 20 moved
+           into their own section (they were counted twice while they sat in Appearance's panel), and
+           12 Dec 2026 added «المحراب الحي» at the top of Appearance - it opens the Mihrab's own screen.
+           It sits FIRST in the section on purpose: this probe presses RIGHT on a section's last row and
+           expects a value to change, and an action row would navigate away instead. */
+        if (total !== 20) why.push("rows=" + total);
         document.title = (why.length ? "SET-FAIL " : "SET-OK ") +
             "sections=" + names.length + " rows=" + counts.join("/") +
             " ring=" + ring + " changed=" + changed + "/5" +

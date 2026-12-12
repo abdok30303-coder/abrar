@@ -304,6 +304,16 @@
     }
     function rowsLook() {
         return [
+            /* 12 Dec 2026 (owner): the Living Mihrab had no door and no settings after the launcher's
+               desktop was deleted. Its six settings are a screen of their own (js/mihrab-screen.js);
+               this row is the way in. The section list stays at the eight it was laid out for - a ninth
+               row was measured overflowing the 624px panel and cutting «عن أبرار». */
+            {
+                label: L("المحراب الحي", "Living Mihrab"),
+                value: function () { return L("شاشة التوقف", "Screen saver"); },
+                action: L("فتح", "Open"),
+                run: function () { try { if (APL.mihrabScreen) APL.mihrabScreen.open(); } catch (e) {} }
+            },
             {
                 label: L("نظام 24 ساعة", "24-hour clock"),
                 value: function () { return pref("clockFormat") === "24" ? L("مفعّل", "On") : L("مطفأ", "Off"); },
@@ -318,7 +328,7 @@
                 label: L("تعتيم ليلي", "Night dimming"),
                 value: function () { return pref("nightDim") !== false ? L("مفعّل", "On") : L("مطفأ", "Off"); },
                 sw: { on: function () { return pref("nightDim") !== false; }, set: function (v) { setPref("nightDim", v); } }
-            }
+            },
         ];
     }
 

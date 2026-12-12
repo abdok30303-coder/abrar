@@ -27161,6 +27161,162 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/remote-help.js"]=1;
+/* === js/mihrab-screen.js === */
+/* ============================================================
+   js/mihrab-screen.js — «المحراب الحي»: its own screen (12 Dec 2026).
+
+   The Living Mihrab is the app's screen saver (js/ambient.js, started by js/screensaver.js). After the
+   launcher's desktop was deleted its settings screen went with it: screensaverDelay, mihrabIqama,
+   mihrabPan, mihrabShift and mihrabRadio all still existed and still drove the screen, and nothing in
+   Abrar could reach them. The owner's words: «المحراب مش لاقي زرار ليه ولا تحكم في إعداداته».
+
+   Every row here writes a pref that already existed, with its own default and its own behaviour - no
+   new key and no new rule. The screen is reached from Settings > «المظهر» > «المحراب الحي», and the
+   Home Screen's drawer starts the Mihrab directly.
+   ============================================================ */
+(function (global) {
+    "use strict";
+    var APL = global.APL;
+    if (!APL || !APL.Nav) return;
+
+    var open = false, root = null, nav = null, rows = [];
+
+    function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
+    function el(tag, cls, html) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (html !== undefined) e.innerHTML = html;
+        return e;
+    }
+    function pref(k) { try { return APL.sys.pref(k); } catch (e) { return undefined; } }
+    function setPref(k, v) { try { APL.sys.setPref(k, v); } catch (e) {} }
+    function num(n) { return APL.digits ? APL.digits(String(n)) : String(n); }
+
+    /* the launcher's own list, verbatim (js/settings-tree.js: Screen Saver > Start After):
+       Never, 2, 5, 10, 15, 30 minutes. No value added, none dropped. */
+    var DELAYS = [0, 2, 5, 10, 15, 30];
+    function delay() {
+        var n = parseInt(pref("screensaverDelay"), 10);
+        return (n >= 0 && n <= 60) ? n : 5;
+    }
+    function delayLabel() {
+        var n = delay();
+        return n ? L(num(n) + " دقايق", num(n) + " min") : L("أبدًا", "Never");
+    }
+    function delayNext() {
+        setPref("screensaverDelay", DELAYS[(DELAYS.indexOf(delay()) + 1) % DELAYS.length]);
+    }
+    function startMihrab() {
+        try { if (APL.screensaver && APL.screensaver.start) APL.screensaver.start({ style: "mihrab" }); } catch (e) {}
+    }
+    function onOff(v) { return v ? L("مفعّل", "On") : L("مطفأ", "Off"); }
+
+    /* the rows: an action row runs something, a switch row writes one pref. One list, one place. */
+    function rowsData() {
+        return [
+            { label: L("شغّل المحراب دلوقتي", "Start the Mihrab now"), value: function () { return L("شاشة التوقف", "Screen saver"); },
+              action: L("تشغيل", "Start"), run: function () { close(); startMihrab(); } },
+            { label: L("شاشة التوقف بعد", "Screen saver after"), value: delayLabel, action: L("تغيير", "Change"), run: delayNext },
+            { label: L("وقت الإقامة على المحراب", "Iqama time on the Mihrab"),
+              value: function () { return onOff(pref("mihrabIqama") === true); },
+              sw: { on: function () { return pref("mihrabIqama") === true; }, set: function (v) { setPref("mihrabIqama", v); } } },
+            { label: L("تقريب الصورة ببطء", "Slow zoom of the picture"),
+              value: function () { return onOff(pref("mihrabPan") === true); },
+              sw: { on: function () { return pref("mihrabPan") === true; }, set: function (v) { setPref("mihrabPan", v); } } },
+            { label: L("تحريك المحراب (شاشات OLED)", "Shift the Mihrab (OLED)"),
+              value: function () { return onOff(pref("mihrabShift") === true); },
+              sw: { on: function () { return pref("mihrabShift") === true; }, set: function (v) { setPref("mihrabShift", v); } } },
+            { label: L("OK يشغّل إذاعة القرآن", "OK starts the Quran radio"),
+              value: function () { return onOff(pref("mihrabRadio") !== false); },
+              sw: { on: function () { return pref("mihrabRadio") !== false; }, set: function (v) { setPref("mihrabRadio", v); } } }
+        ];
+    }
+
+    function build() {
+        root = el("section", "ab-screen abmih");
+        root.setAttribute("role", "main");
+        var inner = el("div", "ab-screen__inner abmih__inner");
+        if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar({ back: function () { close(); } }));
+        var head = el("div", "abmih__head");
+        head.appendChild(el("h1", "abmih__title", L("المحراب الحي", "Living Mihrab")));
+        inner.appendChild(head);
+        root._list = el("div", "abmih__list");
+        inner.appendChild(root._list);
+        root.appendChild(inner);
+        document.body.appendChild(root);
+        nav = new APL.Nav({
+            rows: true,
+            onSelect: function (i) {
+                var r = rows[i];
+                if (!r || !r._data) return;
+                if (r._data.sw) r._data.sw.set(!r._data.sw.on());
+                else if (r._data.run) r._data.run();
+                refresh(i);
+            },
+            onBack: function () { close(); return true; },
+            onKey: function (code) {
+                if (code === APL.KEY.RETURN || code === APL.KEY.ESC || code === APL.KEY.BACKSPACE) { close(); return true; }
+                return false;
+            }
+        });
+    }
+
+    function refresh(focus) {
+        var list = root._list;
+        list.textContent = "";
+        rows = [];
+        rowsData().forEach(function (d, i) {
+            var row = el("div", "abmih__row" + (d.sw && d.sw.on() ? " is-on" : ""));
+            row.appendChild(el("span", "abmih__label", d.label));
+            row.appendChild(el("span", "abmih__value", d.value()));
+            if (d.sw) {
+                var s = el("span", "abset__sw" + (d.sw.on() ? " is-on" : ""));
+                s.appendChild(el("i", ""));
+                s.setAttribute("role", "switch");
+                s.setAttribute("aria-checked", d.sw.on() ? "true" : "false");
+                row.appendChild(s);
+            } else {
+                row.appendChild(el("span", "abmih__act", d.action || ""));
+            }
+            row._data = d;
+            list.appendChild(row);
+            rows.push(row);
+        });
+        nav.setTiles(rows);
+        if (rows.length) nav.focus(Math.max(0, Math.min(focus || 0, rows.length - 1)));
+    }
+
+    function show() {
+        if (open) return;
+        build();
+        open = true;
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
+        document.body.classList.add("has-abrar-home");
+        APL.pushNav(nav);
+        refresh(0);
+    }
+    function close() {
+        if (!open) return;
+        open = false;
+        try { APL.popNav(nav); } catch (e) {}
+        document.body.classList.remove("has-abrar-home");
+        if (root && root.parentNode) root.parentNode.removeChild(root);
+        root = null; nav = null; rows = [];
+        function restore() {
+            if (open) return;
+            var parent = APL.topNav ? APL.topNav() : null;
+            var item = parent && parent.current ? parent.current() : null;
+            if (item && item.isConnected && parent.setFocus) parent.setFocus(item);
+        }
+        if (global.requestAnimationFrame) global.requestAnimationFrame(function () { global.requestAnimationFrame(restore); });
+        else global.setTimeout(restore, 0);
+    }
+
+    APL.mihrabScreen = { open: show, close: close, isOpen: function () { return open; } };
+    if (APL.registerScreen) APL.registerScreen("mihrab", APL.mihrabScreen);
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/mihrab-screen.js"]=1;
 /* === js/kid-limits.js === */
 /* ============================================================
    kid-limits.js (v3.4.0) - CHILD PROFILE follow-up: allowed apps, daily time limit,
@@ -34747,6 +34903,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* 12 Dec 2026 (owner, via the design agent's entry audit): «أزرار الريموت» had ONE way in -
            the blue key - and nothing on screen said so. A screen that explains the remote is no use
            hidden behind a key nobody knows, so it gets a row here, beside «الحكمة». */
+        /* 12 Dec 2026 (owner): the Living Mihrab had no door at all - it could only start by itself
+           after the idle delay, from the Control Center, or from the prayer lock. One row, and its
+           settings live in Abrar's own settings screen under «المحراب الحي». */
+        if (APL.screensaver && APL.screensaver.start) {
+            items.push({
+                key: "mihrab",
+                label: L("المحراب الحي", "Living Mihrab"),
+                icon: "mihrab",
+                run: function () {
+                    close();
+                    try { APL.screensaver.start({ style: "mihrab" }); } catch (e) {}
+                }
+            });
+        }
         if (APL.remoteHelp && APL.remoteHelp.open) {
             items.push({
                 key: "remote-help",
@@ -35937,6 +36107,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function rowsLook() {
         return [
+            /* 12 Dec 2026 (owner): the Living Mihrab had no door and no settings after the launcher's
+               desktop was deleted. Its six settings are a screen of their own (js/mihrab-screen.js);
+               this row is the way in. The section list stays at the eight it was laid out for - a ninth
+               row was measured overflowing the 624px panel and cutting «عن أبرار». */
+            {
+                label: L("المحراب الحي", "Living Mihrab"),
+                value: function () { return L("شاشة التوقف", "Screen saver"); },
+                action: L("فتح", "Open"),
+                run: function () { try { if (APL.mihrabScreen) APL.mihrabScreen.open(); } catch (e) {} }
+            },
             {
                 label: L("نظام 24 ساعة", "24-hour clock"),
                 value: function () { return pref("clockFormat") === "24" ? L("مفعّل", "On") : L("مطفأ", "Off"); },
@@ -35951,7 +36131,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 label: L("تعتيم ليلي", "Night dimming"),
                 value: function () { return pref("nightDim") !== false ? L("مفعّل", "On") : L("مطفأ", "Off"); },
                 sw: { on: function () { return pref("nightDim") !== false; }, set: function (v) { setPref("nightDim", v); } }
-            }
+            },
         ];
     }
 
