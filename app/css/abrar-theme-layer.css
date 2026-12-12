@@ -82,7 +82,7 @@
 .pp2-next__num { font-size: 120px; font-weight: 700; line-height: 1; }   /* design row 21: one hero number (120) per screen */
 .pp2-next__suf { font-size: 28px; font-weight: 600; line-height: 1; color: #C7CDD8; }
 .pp2-next__sub { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 28px; order: -1; }
-.pp2-next__now { color: #DDE3EC; font-weight: 600; }
+.pp2-next__now { color: #C7CDD8; font-weight: 600; }
 .pp2-next__alert { color: #C7CDD8; }
 .pp2-next__foot { display: flex; flex-direction: column; align-items: stretch; gap: 22px; margin-top: auto; }
 .pp2-next__foot .ab-count { justify-content: center; }

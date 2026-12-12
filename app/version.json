@@ -1,8 +1,8 @@
 {
- "version": "0.2.36",
+ "version": "0.2.37",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.36: the line box now follows the text - 1.45 for Arabic with a mark, 1.75 for fully vocalised Quran text - so the title, the dhikr count, the hadith count, the settings footer and the verse of the day stop cutting their diacritics.",
+ "notes": "v0.2.37: one colour for the secondary text - the two stray ones and four white-at-72% labels are now the same #C7CDD8 the other 140 use.",
  "custom": true,
  "scripts": [
     "js/errlog.js",

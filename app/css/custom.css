@@ -209,7 +209,7 @@ html[dir="rtl"] .statusx { right: auto; left: 40px; flex-direction: column; }
 .ptime.is-past { opacity: 0.55; }
 /* v8.9.108 (audit A7/B1): a past prayer keeps the dimmed look and now carries a tick,
    so "already passed" is not colour-only. */
-.ptime__past { display: inline-block; margin-inline-start: 8px; font-size: 18px; color: rgba(255, 255, 255, 0.72); vertical-align: 2px; }
+.ptime__past { display: inline-block; margin-inline-start: 8px; font-size: 18px; color: #C7CDD8; vertical-align: 2px; }
 .aplpage--glass .ptime__past { color: rgba(255, 255, 255, 0.86); }
 .theme-light .ptime__past { color: rgba(0, 0, 0, 0.55); }
 .ptime.is-next { background: linear-gradient(180deg, rgba(48, 209, 88, 0.28), rgba(48, 209, 88, 0.10)); }
@@ -237,7 +237,7 @@ html[dir="rtl"] .statusx { right: auto; left: 40px; flex-direction: column; }
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75), 0 16px 36px rgba(0, 0, 0, 0.55);
     outline: none !important;
 }
-.aplx-card.is-focused .aplx-card__note { color: rgba(255, 255, 255, 0.72); }
+.aplx-card.is-focused .aplx-card__note { color: #C7CDD8; }
 
 /* list row (backups, cities, system components) */
 .aplx-list { display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
@@ -787,7 +787,7 @@ body.night .bg.is-slide > img { animation: none; }
     backdrop-filter: none;
 }
 .aplpage--glass .aplpage__title { letter-spacing: -0.5px; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.25); }
-.aplpage--glass .aplpage__sub { color: rgba(255, 255, 255, 0.72); }
+.aplpage--glass .aplpage__sub { color: #C7CDD8; }
 .aplpage--glass .aplpage__hint { color: rgba(255, 255, 255, 0.58); }
 .aplpage--glass .praynext__label,
 .aplpage--glass .praynext__date,
@@ -1523,7 +1523,7 @@ body.wall-tint .scrim { background-image: linear-gradient(180deg, var(--wall-tin
    CSS Grid gaps (not unsupported Chromium 76 flex gap) are used for new layouts. */
 @font-face { font-family: "APL Hafs"; src: url("../fonts/AmiriQuran.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 .mq {
-    --mq-green: var(--aplx-acc); --mq-ink: #f4f7f2; --mq-muted: #aebcb3;
+    --mq-green: var(--aplx-acc); --mq-ink: #f4f7f2; --mq-muted: #C7CDD8;
     --mq-card: rgba(255,255,255,.055); --mq-stroke: rgba(217,242,225,.14);
     display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 34;
     padding: 38px; box-sizing: border-box; color: var(--mq-ink); direction: rtl;
@@ -5524,7 +5524,7 @@ body.quran-audio-active .qa-widget-slot .statusx__row--occ, body.quran-audio-act
 .qa-occ .sx-oc { margin-bottom: 7px; min-width: 0; }
 .qa-occ .sx-oc__n { font-size: 20px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qa-occ .sx-oc__n:before { content: "\2022"; color: #ffd36b; margin-inline-end: 7px; }
-.qa-occ .sx-oc__d { font-size: 17px; color: rgba(255, 255, 255, 0.72); margin-inline-start: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qa-occ .sx-oc__d { font-size: 17px; color: #C7CDD8; margin-inline-start: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qa-occ .sx-oc--empty .sx-oc__d { margin: 0; color: rgba(255, 255, 255, 0.6); }
 body.quran-audio-active .qa-widget-slot .statusx__row--occ, body.quran-audio-active .qa-widget-slot .statusx__row--pers,
 body.quran-audio-active .qa-widget-slot .statusx__row--occ .qa-occ, body.quran-audio-active .qa-widget-slot .statusx__row--pers .qa-occ { overflow: hidden !important; }
