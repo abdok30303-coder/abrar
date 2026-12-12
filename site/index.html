@@ -110,7 +110,7 @@ html[lang=ar] .shot figcaption [data-l=ar],html[lang=en] .shot figcaption [data-
 <p class="sub" data-l="ar"><b>أبرار</b> (Abrar) تطبيق صلاة وقرآن لشاشات سامسونج: مواقيت الصلاة والأذان، مصحف حفص بالتفسير، إذاعة وتلاوات، أذكار وسبحة، وحاسبات الميراث والزكاة. تطبيق عادي، من غير حساب ولا إعلانات ولا تتبّع.</p>
 <p class="sub" data-l="en"><b>Abrar</b> is a prayer and Quran app for Samsung TVs: prayer times and the adhan, the Hafs Mushaf with tafsir, radio and recitations, adhkar and a tasbih, and inheritance and zakat calculators. An ordinary app, with no account, no ads and no tracking.</p>
 <div class="btns">
-<a class="btn" href="https://github.com/abdok30303-coder/abrar/releases"><span data-l="ar">تحميل التطبيق</span><span data-l="en">Download the app</span></a>
+<a class="btn" href="https://github.com/abdok30303-coder/abrar/releases/latest"><span data-l="ar">تحميل التطبيق</span><span data-l="en">Download the app</span></a>
 <a class="btn alt" href="#install"><span data-l="ar">طريقة التثبيت</span><span data-l="en">How to install</span></a>
 </div>
 <ul class="badges">
@@ -146,9 +146,12 @@ html[lang=ar] .shot figcaption [data-l=ar],html[lang=en] .shot figcaption [data-
 </section>
 
 <section>
-<h2><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="#F5C842" stroke-width="2"><rect x="6" y="6" width="16" height="16"/><rect x="6" y="6" width="16" height="16" transform="rotate(45 14 14)"/></g></svg><span data-l="ar">تطبيق عادي، مش لانشر</span><span data-l="en">An ordinary app, not a launcher</span></h2>
+<h2><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="#F5C842" stroke-width="2"><rect x="6" y="6" width="16" height="16"/><rect x="6" y="6" width="16" height="16" transform="rotate(45 14 14)"/></g></svg><span data-l="ar">أبرار مش لانشر</span><span data-l="en">Abrar is not a launcher</span></h2>
+
+<p class="lead" data-l="ar">أبرار تطبيق عادي بيتفتح من قايمة Apps زي أي تطبيق. شاشته الرئيسية بتعرض صفحات أبرار بس، ومش بيستبدل واجهة التلفزيون ولا بيغيّرها.</p>
+<p class="lead" data-l="en">Abrar is an ordinary app that you open from the Apps list like any other. Its home screen shows Abrar's own pages only. It does not replace or change the TV's own interface.</p>
 <div class="grid">
-<div class="glass card"><h3 data-l="ar">من غير صلاحيات خاصة</h3><h3 data-l="en">No special access</h3><p data-l="ar">من غير روت ولا فيترو ولا تغيير لشاشة التلفزيون الرئيسية. بتفتحه من قايمة Apps زي أي تطبيق.</p><p data-l="en">No root, no Vetro, and the TV's home screen is left alone. You open it from the Apps list like any other app.</p></div>
+<div class="glass card"><h3 data-l="ar">من غير صلاحيات خاصة</h3><h3 data-l="en">No special access</h3><p data-l="ar">من غير روت ومن غير أي تغيير في واجهة التلفزيون. بتفتحه من قايمة Apps وتقفله وترجع للتلفزيون زي ما هو.</p><p data-l="en">No root and no change to the TV's interface. Open it from the Apps list, close it, and the TV is exactly as it was.</p></div>
 <div class="glass card"><h3 data-l="ar">خصوصية</h3><h3 data-l="en">Private by design</h3><p data-l="ar">من غير حساب، ومن غير إعلانات، ومن غير تتبّع.</p><p data-l="en">No account, no ads, no telemetry.</p></div>
 <div class="glass card"><h3 data-l="ar">صفحاته هو</h3><h3 data-l="en">Its own pages</h3><p data-l="ar">الشاشة الرئيسية بتعرض صفحات أبرار بس: الصلاة، المصحف، التلاوات، الراديو، الأذكار، السبحة، المهام، الختمة، والإعدادات.</p><p data-l="en">The home screen shows Abrar's own pages only: prayer, Mushaf, listening, radio, adhkar, tasbih, tasks, khatma and settings.</p></div>
 </div>
@@ -178,7 +181,7 @@ html[lang=ar] .shot figcaption [data-l=ar],html[lang=en] .shot figcaption [data-
 <ol class="steps">
 <li class="glass"><div data-l="ar">على التلفزيون: افتح <b>Apps</b> واكتب <code>12345</code>، وفعّل <b>Developer mode</b>، واكتب عنوان IP بتاع الكمبيوتر، وأعد تشغيل الشاشة. اكتب عنوان IP بتاع الشاشة عندك.</div><div data-l="en">On the TV: open <b>Apps</b>, type <code>12345</code>, turn <b>Developer mode</b> on, enter your computer's IP address, then restart the TV. Note the TV's own IP address.</div></li>
 <li class="glass"><div data-l="ar">على الكمبيوتر: ثبّت Tizen Studio، أو أداة <code>sdb</code>، واتصل بالشاشة بالأمر <code>sdb connect &lt;tv-ip&gt;</code>.</div><div data-l="en">On the computer: install Tizen Studio or the <code>sdb</code> tool, then connect with <code>sdb connect &lt;tv-ip&gt;</code>.</div></li>
-<li class="glass"><div data-l="ar">نزّل أحدث ملف <code>.wgt</code> من صفحة الإصدارات، وثبّته بالأمر <code>sdb install abrar-vX.Y.Z.wgt</code> (غيّر الاسم لاسم الملف اللي نزّلته).</div><div data-l="en">Download the latest <code>.wgt</code> from the Releases page and install it with <code>sdb install abrar-vX.Y.Z.wgt</code> (use the name of the file you downloaded).</div></li>
+<li class="glass"><div data-l="ar">نزّل أحدث ملف <code>.wgt</code> من صفحة الإصدارات، وثبّته بالأمر <code>sdb install &lt;file&gt;.wgt</code> (حط مكان &lt;file&gt; اسم الملف اللي نزّلته).</div><div data-l="en">Download the latest <code>.wgt</code> from the Releases page and install it with <code>sdb install &lt;file&gt;.wgt</code> (use the name of the file you downloaded in place of &lt;file&gt;).</div></li>
 <li class="glass"><div data-l="ar">افتح <b>أبرار</b> من قايمة Apps على الشاشة.</div><div data-l="en">Open <b>Abrar</b> from the TV's Apps list.</div></li>
 </ol>
 <p class="glass note" data-l="ar">التثبيت بوضع المطوّر على مسؤوليتك، وممكن يأثر على الدعم في بعض الشاشات. تقدر تقفل وضع المطوّر بعد التثبيت.</p>
@@ -189,15 +192,15 @@ html[lang=ar] .shot figcaption [data-l=ar],html[lang=en] .shot figcaption [data-
 <h2><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="#F5C842" stroke-width="2"><rect x="6" y="6" width="16" height="16"/><rect x="6" y="6" width="16" height="16" transform="rotate(45 14 14)"/></g></svg><span data-l="ar">أسئلة شائعة</span><span data-l="en">FAQ</span></h2>
 <details class="glass"><summary><span data-l="ar">هل هو مجاني فعلًا؟</span><span data-l="en">Is it really free?</span></summary><p data-l="ar">أيوه. مجاني ومفتوح المصدر بترخيص MIT، من غير حساب ولا اشتراك.</p><p data-l="en">Yes. Free and open source under the MIT license, with no account and no subscription.</p></details>
 <details class="glass"><summary><span data-l="ar">هل هو رسمي من سامسونج؟</span><span data-l="en">Is it official from Samsung?</span></summary><p data-l="ar">لا، مشروع مستقل غير تابع لسامسونج.</p><p data-l="en">No. It is an independent project, not affiliated with Samsung.</p></details>
-<details class="glass"><summary><span data-l="ar">إيه الفرق بينه وبين صلاة لانشر؟</span><span data-l="en">How is it different from Salah Launcher?</span></summary><p data-l="ar">أبرار مبني على نفس كود صلاة لانشر ومعاه نفس مميزاته الإسلامية، لكنه تطبيق عادي: من غير روت ولا فيترو ولا طبقة فوق HDMI ولا تحديث ذاتي، وشاشته الرئيسية بتعرض صفحات أبرار بس.</p><p data-l="en">Abrar is built on the same code as Salah Launcher and carries its Islamic features, but it is an ordinary app: no root, no Vetro, no HDMI layer, no self-update, and its home screen shows Abrar's own pages only.</p></details>
 <details class="glass"><summary><span data-l="ar">هل يحتاج إنترنت؟</span><span data-l="en">Does it need internet?</span></summary><p data-l="ar">المواقيت والمصحف والتفسير والترجمة الإنجليزية بيشتغلوا بدون إنترنت. الإذاعة والتلاوات وأسعار الذهب والفضة في حاسبة الزكاة بتحتاج اتصال.</p><p data-l="en">Prayer times, the Mushaf, tafsir and the English translation work offline. Radio, recitations and the gold and silver prices in the zakat calculator need a connection.</p></details>
 <details class="glass"><summary><span data-l="ar">اللغات المتاحة؟</span><span data-l="en">Which languages?</span></summary><p data-l="ar">الواجهة عربية أولًا، وفيه إنجليزي وفرنسي.</p><p data-l="en">The interface is Arabic first, with English and French.</p></details>
 <details class="glass"><summary><span data-l="ar">شاشتي أقدم من Tizen 6.5؟</span><span data-l="en">My TV is older than Tizen 6.5?</span></summary><p data-l="ar">التطبيق مبني لشاشات Tizen 6.5 فأحدث.</p><p data-l="en">The app is built for Tizen 6.5 and newer TVs.</p></details>
 </section>
 
 <footer>
-<p data-l="ar">أبرار مشروع مجاني ومفتوح المصدر بترخيص MIT، وغير تابع لسامسونج. مبني على <a href="https://github.com/abdok30303-coder/apl-plus-musalla">صلاة لانشر</a>، المبني على APL Launcher من Knikt. الشكر الكامل للمصادر في <a href="https://github.com/abdok30303-coder/abrar/blob/main/NOTICE.md">NOTICE</a>.</p>
-<p data-l="en">Abrar is a free, open-source project under the MIT license, not affiliated with Samsung. Built on <a href="https://github.com/abdok30303-coder/apl-plus-musalla">Salah Launcher</a>, which is derived from Knikt's APL Launcher. Full credits are in <a href="https://github.com/abdok30303-coder/abrar/blob/main/NOTICE.md">NOTICE</a>.</p>
+<p data-l="ar">أبرار مشروع مجاني ومفتوح المصدر بترخيص MIT، وغير تابع لسامسونج.</p>
+<p data-l="en">Abrar is a free, open-source project under the MIT license, not affiliated with Samsung.</p>
+<p>Copyright (c) Knikt (Gero Corp.), <a href="https://github.com/Knikt/APL-Launcher-for-TizenOS">APL Launcher</a>, MIT License.</p>
 <p><a href="https://github.com/abdok30303-coder/abrar">GitHub</a></p>
 </footer>
 </div>
