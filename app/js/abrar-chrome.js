@@ -46,6 +46,13 @@
         try { return (APL.cityClock && APL.cityClock.zone) ? APL.cityClock.zone() : undefined; } catch (e2) { return undefined; }
     }
     function cityNow() {
+        /* a caller that already has the city clock (a test, or a build that provides now()) wins */
+        try {
+            if (APL.cityClock && APL.cityClock.now) {
+                var n0 = APL.cityClock.now();
+                if (n0) return { h: n0.h, mi: n0.mi, dow: n0.dow, time: n0.time || n0.t || "" };
+            }
+        } catch (e0) {}
         var z = cityZone();
         try {
             if (APL.cityClock && APL.cityClock.parts) {
