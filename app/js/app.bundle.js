@@ -18530,10 +18530,18 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        under the ring actually scrolled - a stale box would put the ring in the wrong place, so every one
        of those cases invalidates instead of guessing. */
     Nav.prototype.geometry = function () {
-        if (!this._geo || this._geo.length !== this.tiles.length) this._geo = this.tiles.map(box);
+        /* 12 Dec 2026: the cache used to trust the COUNT. A screen that rebuilds its tiles with the same
+           number of them (the Home Screen does, every time its prayer data refreshes) kept the old boxes,
+           so the arrows steered by where the old tiles used to be. The identity of the tiles decides now -
+           it costs a reference compare per tile and no layout. */
+        var stale = !this._geo || this._geo.length !== this.tiles.length || !this._geoFor;
+        if (!stale) {
+            for (var i = 0; i < this.tiles.length; i++) { if (this._geoFor[i] !== this.tiles[i]) { stale = true; break; } }
+        }
+        if (stale) { this._geo = this.tiles.map(box); this._geoFor = this.tiles.slice(); }
         return this._geo;
     };
-    Nav.prototype.invalidateGeometry = function () { this._geo = null; this._sc = undefined; };
+    Nav.prototype.invalidateGeometry = function () { this._geo = null; this._geoFor = null; this._sc = undefined; };
     Nav.prototype.scroller = function () {
         if (this._sc !== undefined) return this._sc;
         var p = this.tiles[0] && this.tiles[0].parentElement, found = null, guard = 0;
@@ -18640,7 +18648,34 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     var stack = [];
     var hotkeys = [];
 
-    function top() { return stack[stack.length - 1] || null; }
+    /* 12 Dec 2026 (the bug the owner could feel: «التحكم مش شغال»). A screen that closes without popping its
+       nav leaves it on top of the stack, and its tiles go with the screen's DOM. Every key then goes to a nav
+       whose tiles are not in the document: the ring is removed from the tile it used to be on and put on a
+       node nobody can see, so the cursor vanishes and the screen looks dead. Measured on the built Home: the
+       nav taking the keys had 10 tiles and 0 of them connected. A nav with no connected tile cannot be the
+       one the viewer is looking at, so it is taken off the stack here - and the nav below gets its ring back
+       if the screen has none. */
+    function top() {
+        while (stack.length > 1) {
+            var n = stack[stack.length - 1], live = false, real = false;
+            if (!n || !n.tiles || !n.tiles.length) break;
+            for (var i = 0; i < n.tiles.length; i++) {
+                var tl0 = n.tiles[i];
+                if (!tl0) continue;
+                if (typeof tl0.isConnected === "boolean") real = true;   /* a real element, not a test stub */
+                if (tl0.isConnected) { live = true; break; }
+            }
+            if (live || !real) break;   /* a live tile, or tiles that are not elements at all: leave the stack alone */
+            stack.pop();
+            var below = stack[stack.length - 1];
+            try {
+                if (below && below.tiles && below.tiles.length && !document.querySelector(".is-focused")) {
+                    below.focus(Math.min(below.index >= 0 ? below.index : 0, below.tiles.length - 1));
+                }
+            } catch (eR) {}
+        }
+        return stack[stack.length - 1] || null;
+    }
 
     function pushNav(nav) {
         clearBackMark();
@@ -18728,7 +18763,27 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 
     /* v8.7.6: Focus Guard (Layer 1 safety net) — restores focus if .is-focused was lost or detached */
     function focusGuard(nav) {
-        if (!nav || !nav.root) return;
+        if (!nav) return;
+        /* 12 Dec 2026: this returned early for any nav without a `root`, and the Home Screen's nav has none -
+           so after a page or a menu closed, the Home came back with no ring at all. A nav's own tiles are
+           enough to put the cursor back. */
+        if (!nav.root) {
+            var ft = null, tl = nav.tiles || [];
+            for (var i = 0; i < tl.length; i++) {
+                var t1 = tl[i];
+                if (t1 && t1.classList && typeof t1.classList.contains === "function" && t1.classList.contains("is-focused") && t1.isConnected) { ft = t1; break; }
+            }
+            if (ft && ft.offsetParent !== null) return;
+            if (tl.length) {
+                var idx = Math.min(nav.index >= 0 ? nav.index : 0, tl.length - 1);
+                if (tl[idx] && tl[idx].isConnected) {
+                    if (nav.setFocus) nav.setFocus(tl[idx]);
+                    else if (nav.focus) nav.focus(idx);
+                    else tl[idx].classList.add("is-focused");
+                }
+            }
+            return;
+        }
         var f = nav.root.querySelector(".is-focused");
         if (f && f.offsetParent !== null) return;
         var first = nav.root.querySelector(nav.focusSelector || "[data-focusable], .pw-btn, .aplx-card, .qa-pill, .dock__item, .tile, button");
@@ -18807,6 +18862,16 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             if (e.keyCode === KEY.RETURN) markBack();
             t.handleKey(e);
         }
+        /* 12 Dec 2026: a key can close a menu or a page, and the ring goes with it - the screen underneath
+           then had no cursor at all until the next press. One check on the next frame, only when the
+           document carries no ring, puts it back on whatever is on top. */
+        function ringBack() {
+            try { if (!document.querySelector(".is-focused")) { var tt = top(); if (tt) focusGuard(tt); } } catch (eF) {}
+        }
+        if (global.requestAnimationFrame) global.requestAnimationFrame(ringBack);
+        /* a menu that closes with a 220-300 ms animation is still in the document on the next frame, so the
+           ring can land on it and leave with it. One more check after the animation's own time. */
+        global.setTimeout(ringBack, 420);
     }, false);
 
     global.addEventListener("keyup", function (e) {
@@ -36643,8 +36708,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (nav) {
             nav.setTiles(tiles.map(function (t) { return t.el; }), true);
             nav.focus(Math.min(keep, tiles.length - 1));
+            /* 12 Dec 2026 (focus bug the owner could feel): the async prayer refresh can land while the
+               screen root is still out of the document, so the ring is put on a tile that is not on
+               screen - the class is there, nothing is drawn, and no key brings it back. After the rebuild
+               the ring is checked once more, when the root is in the document. */
+            global.setTimeout(function () { if (openFlag) reassertRing(); }, 0);
         }
         update();
+    }
+
+    /* the cursor is the only thing that tells a viewer where OK goes: if no tile carries the ring while the
+       Home is up, put it back on the tile the screen opened on. */
+    function reassertRing() {
+        try {
+            if (!openFlag || !nav || !nav.tiles || !nav.tiles.length) return;
+            if (document.querySelector(".is-focused")) return;
+            nav.focus(Math.min(nav.index >= 0 ? nav.index : primaryIdx, nav.tiles.length - 1));
+        } catch (e) {}
     }
 
     function update() {
@@ -36709,6 +36789,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (first && nav) nav.focus(primaryIdx);
         fit();
         (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
+        reassertRing();
         /* two frames after the class goes on is the first frame the user can actually see */
         if (global.APL_MARK && global.requestAnimationFrame) {
             global.requestAnimationFrame(function () {

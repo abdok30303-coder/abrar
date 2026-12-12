@@ -551,8 +551,23 @@
         if (nav) {
             nav.setTiles(tiles.map(function (t) { return t.el; }), true);
             nav.focus(Math.min(keep, tiles.length - 1));
+            /* 12 Dec 2026 (focus bug the owner could feel): the async prayer refresh can land while the
+               screen root is still out of the document, so the ring is put on a tile that is not on
+               screen - the class is there, nothing is drawn, and no key brings it back. After the rebuild
+               the ring is checked once more, when the root is in the document. */
+            global.setTimeout(function () { if (openFlag) reassertRing(); }, 0);
         }
         update();
+    }
+
+    /* the cursor is the only thing that tells a viewer where OK goes: if no tile carries the ring while the
+       Home is up, put it back on the tile the screen opened on. */
+    function reassertRing() {
+        try {
+            if (!openFlag || !nav || !nav.tiles || !nav.tiles.length) return;
+            if (document.querySelector(".is-focused")) return;
+            nav.focus(Math.min(nav.index >= 0 ? nav.index : primaryIdx, nav.tiles.length - 1));
+        } catch (e) {}
     }
 
     function update() {
@@ -617,6 +632,7 @@
         if (first && nav) nav.focus(primaryIdx);
         fit();
         (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
+        reassertRing();
         /* two frames after the class goes on is the first frame the user can actually see */
         if (global.APL_MARK && global.requestAnimationFrame) {
             global.requestAnimationFrame(function () {
