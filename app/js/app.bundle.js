@@ -34751,7 +34751,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         var opt = el("div", "ah-ico", MENU + '<span class="ah-ico__t">' + L("خيارات", "Options") + "</span>");
         opt.setAttribute("role", "button");
-        opt.addEventListener("click", function () { try { if (APL.contextMenu) APL.contextMenu.open(opt, []); } catch (e) {} });
+        /* 12 Dec 2026 (measured): «خيارات» opened the app menu with an EMPTY list - a dark panel over the
+           whole screen with no row in it, on every screen that carries this bar. It opens the app's own
+           side drawer now, the same door Home's «خيارات» opens (js/abrar-drawer.js). */
+        opt.addEventListener("click", function () {
+            try { if (APL.abrarDrawer && APL.abrarDrawer.open) { APL.abrarDrawer.open(opt); return; } } catch (e) {}
+            try { if (APL.contextMenu) APL.contextMenu.open(opt, []); } catch (e2) {}
+        });
         left.appendChild(opt);
         bar.appendChild(left);
         return bar;
