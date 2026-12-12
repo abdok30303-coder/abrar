@@ -59,6 +59,8 @@ h2 svg{flex:none;width:28px;height:28px}
 .steps li{counter-increment:s;padding:20px 24px 20px 24px;display:flex;gap:18px;align-items:flex-start}
 .steps li::after{content:counter(s);order:-1;flex:none;width:44px;height:44px;border-radius:14px;background:linear-gradient(180deg,#E8C95A,#C9A227);color:#1A1405;font-weight:700;display:grid;place-items:center;position:relative}
 .steps li>div{position:relative}
+h3.sh{color:#fff;font-size:1.35rem;margin:30px 0 12px}
+a.x{color:#F5C842}
 code{background:rgba(255,255,255,.1);padding:2px 9px;border-radius:8px;direction:ltr;unicode-bidi:isolate;font-size:.92em}
 .note{padding:18px 24px;margin-top:18px;color:#C7CDD8}
 details{padding:0;margin-bottom:12px}
@@ -177,12 +179,25 @@ html[lang=ar] .shot figcaption [data-l=ar],html[lang=en] .shot figcaption [data-
 
 <section id="install">
 <h2><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="#F5C842" stroke-width="2"><rect x="6" y="6" width="16" height="16"/><rect x="6" y="6" width="16" height="16" transform="rotate(45 14 14)"/></g></svg><span data-l="ar">التثبيت</span><span data-l="en">Install</span></h2>
-<p class="lead" data-l="ar">يشتغل على شاشات سامسونج بنظام Tizen 6.5 فأحدث. التثبيت الحالي بوضع المطوّر.</p>
-<p class="lead" data-l="en">Works on Samsung TVs running Tizen 6.5 or newer. For now it installs in developer mode.</p>
+<p class="lead" data-l="ar">يشتغل على شاشات سامسونج بنظام Tizen 6.5 فأحدث. التثبيت الحالي بوضع المطوّر، وفيه طريقتين.</p>
+<p class="lead" data-l="en">Works on Samsung TVs running Tizen 6.5 or newer. For now it installs in developer mode, in one of two ways.</p>
+<h3 class="sh" data-l="ar">قبل أي طريقة: وضع المطوّر على التلفزيون</h3><h3 class="sh" data-l="en">Before either method: developer mode on the TV</h3>
 <ol class="steps">
-<li class="glass"><div data-l="ar">على التلفزيون: افتح <b>Apps</b> واكتب <code>12345</code>، وفعّل <b>Developer mode</b>، واكتب عنوان IP بتاع الكمبيوتر، وأعد تشغيل الشاشة. اكتب عنوان IP بتاع الشاشة عندك.</div><div data-l="en">On the TV: open <b>Apps</b>, type <code>12345</code>, turn <b>Developer mode</b> on, enter your computer's IP address, then restart the TV. Note the TV's own IP address.</div></li>
-<li class="glass"><div data-l="ar">على الكمبيوتر: ثبّت Tizen Studio، أو أداة <code>sdb</code>، واتصل بالشاشة بالأمر <code>sdb connect &lt;tv-ip&gt;</code>.</div><div data-l="en">On the computer: install Tizen Studio or the <code>sdb</code> tool, then connect with <code>sdb connect &lt;tv-ip&gt;</code>.</div></li>
-<li class="glass"><div data-l="ar">نزّل أحدث ملف <code>.wgt</code> من صفحة الإصدارات، وثبّته بالأمر <code>sdb install &lt;file&gt;.wgt</code> (حط مكان &lt;file&gt; اسم الملف اللي نزّلته).</div><div data-l="en">Download the latest <code>.wgt</code> from the Releases page and install it with <code>sdb install &lt;file&gt;.wgt</code> (use the name of the file you downloaded in place of &lt;file&gt;).</div></li>
+<li class="glass"><div data-l="ar">افتح <b>Apps</b> على التلفزيون واكتب <code>12345</code>، وفعّل <b>Developer mode</b>، واكتب عنوان IP بتاع الجهاز اللي هتثبّت منه (الموبايل أو الكمبيوتر)، وأعد تشغيل الشاشة. أبقى واخد بالك من عنوان IP بتاع الشاشة نفسها.</div><div data-l="en">On the TV, open <b>Apps</b>, type <code>12345</code>, turn <b>Developer mode</b> on, enter the IP address of the device you will install from (phone or computer), then restart the TV. Note the TV's own IP address too.</div></li>
+</ol>
+
+<h3 class="sh" data-l="ar">الطريقة الأولى: من الموبايل (الأسهل)</h3><h3 class="sh" data-l="en">Method 1: from your phone (easiest)</h3>
+<ol class="steps">
+<li class="glass"><div data-l="ar">ثبّت تطبيق <b>Apps2Samsung</b> من <a href="https://apps2samsung.com/">apps2samsung.com</a>. على أندرويد: ضيف مستودعهم <code>https://apps2samsung.com/fdroid/repo</code> في F-Droid أو Droid-ify أو Neo Store (أو استخدم Obtainium). على آيفون: التطبيق مش على App Store، وبيتثبّت من خلال SideStore (بحساب Apple مجاني) بإضافة المصدر <code>https://apps2samsung.com/sidestore/apps.json</code>، واسمح بالوصول للشبكة المحلية لما iOS يطلب.</div><div data-l="en">Install <b>Apps2Samsung</b> from <a href="https://apps2samsung.com/">apps2samsung.com</a>. On Android: add their repository <code>https://apps2samsung.com/fdroid/repo</code> in F-Droid, Droid-ify or Neo Store (or track it with Obtainium). On iPhone: the app is not on the App Store, it installs through SideStore (a free Apple ID works) by adding the source <code>https://apps2samsung.com/sidestore/apps.json</code>, and you allow Local Network access when iOS asks.</div></li>
+<li class="glass"><div data-l="ar">نزّل أحدث ملف <code>.wgt</code> لأبرار على الموبايل من <a href="https://github.com/abdok30303-coder/abrar/releases/latest">صفحة الإصدارات</a>.</div><div data-l="en">Download the latest Abrar <code>.wgt</code> file to the phone from the <a href="https://github.com/abdok30303-coder/abrar/releases/latest">Releases page</a>.</div></li>
+<li class="glass"><div data-l="ar">افتح Apps2Samsung، واختار التلفزيون بتاعك من القايمة، واختار تثبيت ملف <code>.wgt</code> خاص بيك واختار ملف أبرار، واضغط <b>Install</b>. أول تثبيت بيطلب تسجيل دخول لسامسونج مرة واحدة عشان يعمل شهادة التوقيع.</div><div data-l="en">Open Apps2Samsung, pick your TV from the list, choose to install your own <code>.wgt</code>, select the Abrar file and press <b>Install</b>. The first install asks you to sign in to Samsung once, to create the signing certificate.</div></li>
+<li class="glass"><div data-l="ar">افتح <b>أبرار</b> من قايمة Apps على الشاشة.</div><div data-l="en">Open <b>Abrar</b> from the TV's Apps list.</div></li>
+</ol>
+
+<h3 class="sh" data-l="ar">الطريقة التانية: من الكمبيوتر</h3><h3 class="sh" data-l="en">Method 2: from a computer</h3>
+<ol class="steps">
+<li class="glass"><div data-l="ar">ثبّت Tizen Studio أو أداة <code>sdb</code>، واتصل بالشاشة بالأمر <code>sdb connect &lt;tv-ip&gt;</code>.</div><div data-l="en">Install Tizen Studio or the <code>sdb</code> tool, then connect with <code>sdb connect &lt;tv-ip&gt;</code>.</div></li>
+<li class="glass"><div data-l="ar">نزّل أحدث ملف <code>.wgt</code> من <a href="https://github.com/abdok30303-coder/abrar/releases/latest">صفحة الإصدارات</a>، وثبّته بالأمر <code>sdb install &lt;file&gt;.wgt</code> (حط مكان &lt;file&gt; اسم الملف اللي نزّلته).</div><div data-l="en">Download the latest <code>.wgt</code> from the <a href="https://github.com/abdok30303-coder/abrar/releases/latest">Releases page</a> and install it with <code>sdb install &lt;file&gt;.wgt</code> (use the name of the file you downloaded in place of &lt;file&gt;).</div></li>
 <li class="glass"><div data-l="ar">افتح <b>أبرار</b> من قايمة Apps على الشاشة.</div><div data-l="en">Open <b>Abrar</b> from the TV's Apps list.</div></li>
 </ol>
 <p class="glass note" data-l="ar">التثبيت بوضع المطوّر على مسؤوليتك، وممكن يأثر على الدعم في بعض الشاشات. تقدر تقفل وضع المطوّر بعد التثبيت.</p>
