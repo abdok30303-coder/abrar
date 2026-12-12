@@ -1083,9 +1083,9 @@ body.is-editing .rows {
 
 .aplalert__title { margin: 0 0 18px; font-size: 46px; font-weight: 700; color: #fff; flex: none; }
 
-.aplalert__msg { margin: 0 0 28px; font-size: 26px; line-height: 1.35; color: rgba(255, 255, 255, 0.62); white-space: pre-line; flex: 0 1 auto; min-height: 0; max-height: 720px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; }
+.aplalert__msg { margin: 0 0 28px; font-size: 28px; line-height: 1.35; color: rgba(255, 255, 255, 0.62); white-space: pre-line; flex: 0 1 auto; min-height: 0; max-height: 720px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; }
 .aplalert__msg::-webkit-scrollbar { display: none; }
-.aplalert__more { margin: -14px 0 16px; font-size: 24px; font-weight: 600; color: rgba(255, 255, 255, 0.85); flex: none; display: none; }
+.aplalert__more { margin: -14px 0 16px; font-size: 28px; font-weight: 600; color: rgba(255, 255, 255, 0.85); flex: none; display: none; }
 
 .aplalert__buttons {
     display: flex;
@@ -1107,7 +1107,7 @@ body.is-editing .rows {
 
 .aplalert__qr canvas { width: 300px; height: 300px; padding: 22px; border-radius: 34px; background: #fff; image-rendering: pixelated; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
 
-.aplalert__qrurl { margin-top: 20px; font-size: 26px; font-weight: 600; color: rgba(255,255,255,0.8); }
+.aplalert__qrurl { margin-top: 20px; font-size: 28px; font-weight: 600; color: rgba(255,255,255,0.8); }
 
 .aplalert__btn {
     width: 600px;
@@ -1747,9 +1747,9 @@ body.is-editing .rows {
 
 /* Interface text size (Settings > Text size) in the alert box: its message is read text, its title and buttons are
    already large. The message is a scroller, so growing it only scrolls further. */
-body.big-text .aplalert__msg { font-size: calc(26px * 1.15); }
-body.font-150 .aplalert__msg { font-size: calc(26px * 1.35); }
-body.big-text .aplalert__more { font-size: calc(24px * 1.15); }
-body.font-150 .aplalert__more { font-size: calc(24px * 1.35); }
-body.big-text .aplalert__qrurl { font-size: calc(26px * 1.15); }
-body.font-150 .aplalert__qrurl { font-size: calc(26px * 1.35); }
+body.big-text .aplalert__msg { font-size: calc(28px * 1.15); }
+body.font-150 .aplalert__msg { font-size: calc(28px * 1.15); }
+body.big-text .aplalert__more { font-size: calc(28px * 1.15); }
+body.font-150 .aplalert__more { font-size: calc(28px * 1.15); }
+body.big-text .aplalert__qrurl { font-size: calc(28px * 1.15); }
+body.font-150 .aplalert__qrurl { font-size: calc(28px * 1.15); }
