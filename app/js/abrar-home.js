@@ -346,13 +346,25 @@
            it. A line under the bar says it is on and OK stops it; it is a tile, so the remote can reach it.
            State comes from the same call the control centre reads (APL.radio.isPlaying). */
         refs.radioPill = el("div", "ab-card ah-radio-on");
-        refs.radioPill.appendChild(el("span", "ah-radio-on__t", L("الراديو: قيد التشغيل", "Radio: playing")));
+        /* 13 Dec 2026: the line is about the SOUND, not about the radio: the Quran reader keeps playing too when
+           the viewer leaves its screen, so the pill names whichever source is playing and OK stops that one. */
+        refs.radioPillT = el("span", "ah-radio-on__t", L("الراديو: قيد التشغيل", "Radio: playing"));
+        refs.radioPill.appendChild(refs.radioPillT);
         refs.radioPill.appendChild(el("span", "ah-radio-on__k", L("OK للإيقاف", "OK to stop")));
-        refs.radioPill.style.cssText = "display:none;position:absolute;top:104px;right:80px;left:80px;" +
-            "height:56px;align-items:center;justify-content:space-between;padding:0 26px;border-radius:16px;" +
+        /* 13 Dec 2026: it sat at top:104px, inside the top bar (the bar is 60..156), so it covered the clock, the
+           date and the brand - measured: the pill's box 80..1840 x 104..160 against the bar's 80..1840 x 60..156.
+           The only free strip on this screen is the 60px above the bar, so the line lives there. */
+        refs.radioPill.style.cssText = "display:none;position:absolute;top:2px;right:80px;left:80px;" +
+            "height:52px;align-items:center;justify-content:space-between;padding:0 26px;border-radius:16px;" +
             "background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.45);font-size:28px;font-weight:600;color:#F5C842";
         inner.appendChild(refs.radioPill);
-        var radioRun = function () { try { if (APL.radio && APL.radio.stop) APL.radio.stop(); } catch (eR) {} };
+        var radioRun = function () {
+            try {
+                if (APL.quranAudio && APL.quranAudio.isPlaying && APL.quranAudio.isPlaying() && APL.quranAudio.pause) APL.quranAudio.pause();
+                else if (APL.radio && APL.radio.stop) APL.radio.stop();
+            } catch (eR) {}
+            syncRadioPill();
+        };
         refs.radioPill.addEventListener("click", radioRun);
         reg(refs.radioPill, radioRun);
         syncRadioPill();
@@ -361,9 +373,20 @@
     /* the pill follows the radio: shown while it is really playing, hidden when it is not */
     function syncRadioPill() {
         if (!refs || !refs.radioPill) return;
-        var on = false;
-        try { on = !!(APL.radio && APL.radio.isPlaying && APL.radio.isPlaying()); } catch (e) { on = false; }
-        refs.radioPill.style.display = on ? "flex" : "none";
+        var radio = false, reader = false;
+        try { radio = !!(APL.radio && APL.radio.isPlaying && APL.radio.isPlaying()); } catch (e) { radio = false; }
+        try { reader = !!(APL.quranAudio && APL.quranAudio.isPlaying && APL.quranAudio.isPlaying()); } catch (e2) { reader = false; }
+        refs.radioPill.style.display = (radio || reader) ? "flex" : "none";
+        if (!(radio || reader) || !refs.radioPillT) return;
+        var label;
+        if (reader) {
+            var nm = { ar: "", en: "" };
+            try { nm = (APL.quranAudio.reciterNames && APL.quranAudio.reciterNames()) || nm; } catch (e3) {}
+            label = nm.ar ? L("القارئ: " + nm.ar, "Reader: " + nm.en) : L("القارئ: قيد التشغيل", "Reader: playing");
+        } else {
+            label = L("الراديو: قيد التشغيل", "Radio: playing");
+        }
+        refs.radioPillT.textContent = label;
     }
 
     /* ---------- the hero: one counter for the screen ---------- */

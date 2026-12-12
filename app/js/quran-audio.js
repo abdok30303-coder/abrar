@@ -2979,6 +2979,8 @@
         close: closePage,
         isOpen: function () { return isOpen; },
         isPlaying: function () { return isPlaying; },
+        /* the Home pill and the control centre name the reader instead of saying "the radio" */
+        reciterNames: function () { var r = getReciterObj(activeRecKey()); return { ar: (r && r.name_ar) || "", en: (r && r.name_en) || "" }; },
         clock: function () { try { return audioEl ? Math.round(audioEl.currentTime * 1000) : -1; } catch (e) { return -1; } },
         play: loadAndPlayCurrent,
         pause: function () {

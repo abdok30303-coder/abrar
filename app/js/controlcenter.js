@@ -61,10 +61,23 @@
               on: function () { return sys.pref("dnd"); }, select: function () { sys.setPref("dnd", !sys.pref("dnd")); } },
             
             { cls: "round", icon: "access", title: APL.t("Accessibility"), select: openSettings(APL.t("General & Privacy")) },
-            { cls: "pill", icon: "airplayAudio", title: APL.t("Quran Radio"), tint: "#0f8a5f",
-              sub: function () { return APL.radio && APL.radio.isPlaying() ? APL.t("Playing") : APL.t("Stopped"); },
-              on: function () { return !!(APL.radio && APL.radio.isPlaying()); },
+            /* 13 Dec 2026: one audio line, the same as the Home pill - the radio OR the Quran reader, whichever is
+               sounding, and OK stops that one. With nothing playing, OK starts the radio (what this pill did before). */
+            { cls: "pill", icon: "airplayAudio", title: APL.t("Audio"), tint: "#0f8a5f",
+              sub: function () {
+                  if (APL.quranAudio && APL.quranAudio.isPlaying && APL.quranAudio.isPlaying()) {
+                      var nm = APL.quranAudio.reciterNames ? APL.quranAudio.reciterNames() : null;
+                      return nm && nm.ar ? APL.t("Reader: ") + nm.ar : APL.t("Reader: playing");
+                  }
+                  if (APL.radio && APL.radio.isPlaying()) return APL.t("Radio: playing");
+                  return APL.t("Stopped");
+              },
+              on: function () { return !!((APL.radio && APL.radio.isPlaying()) || (APL.quranAudio && APL.quranAudio.isPlaying && APL.quranAudio.isPlaying())); },
               select: function () {
+                  if (APL.quranAudio && APL.quranAudio.isPlaying && APL.quranAudio.isPlaying() && APL.quranAudio.pause) {
+                      APL.quranAudio.pause(); show("main"); return;
+                  }
+                  if (APL.radio && APL.radio.isPlaying()) { APL.radio.stop(); show("main"); return; }
                   if (!APL.radio) return;
                   APL.radio.toggle().then(function () { show("main"); }, function (e) { APL.toast(e.message); });
               } },
