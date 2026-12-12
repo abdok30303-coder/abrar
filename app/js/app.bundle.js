@@ -35552,7 +35552,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { ar: "السبحة", icon: "beads", en: "Tasbih", go: function () { if (APL.openTasbih) APL.openTasbih(); } },
         { ar: "الحديث", icon: "hadith", en: "Hadith", go: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
         { ar: "الراديو", icon: "radio", en: "Radio", go: function () { if (APL.abrarRadio) APL.abrarRadio.open(); } },
-        { ar: "الحسابات", icon: "calc", en: "Calculators", go: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },
+        { ar: "الحسابات", icon: "calc", en: "Tools", go: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },   /* owner, 12 Dec 2026: the bar carries a short label; «Calculators» needed 195px in a 192px cell, and the screen holds tools (inheritance, zakat, qada, kaffara, prayer tracking), not only calculators. The screen title keeps the full name. */
         { ar: "الإعدادات", icon: "settings", en: "Settings", go: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
     ];
     var L = function (ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); };
@@ -35828,7 +35828,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { key: "tasbih", ar: "السبحة", en: "Tasbih", icon: "beads", run: function () { openTasbih(); } },
         { key: "hadith", ar: "الحديث", en: "Hadith", icon: "hadith", run: function () { openHadith(); } },
         { key: "radio", ar: "الراديو", en: "Radio", icon: "radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
-        { key: "calc", ar: "الحسابات", en: "Calculators", icon: "calc", run: function () { if (APL.abrarCalc) APL.abrarCalc.open(); else openCalculators(); } },
+        { key: "calc", ar: "الحسابات", en: "Tools", icon: "calc", run: function () { if (APL.abrarCalc) APL.abrarCalc.open(); else openCalculators(); } },
         { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
     ];
 
