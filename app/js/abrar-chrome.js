@@ -37,10 +37,47 @@
         if (/^(pm|\u0645)$/i.test(m[3])) h += 12;
         return pad(h) + ":" + m[2];
     }
+    /* v1.46 (owner 12 Dec 2026): the bar was printing the DEVICE clock next to the CITY's prayer times -
+       «١٠:٤٢» beside «أذان الظهر ١٢:١٤» - because it asked APL.cityClock.now(), which the clock module
+       never had. The bar reads the city's wall clock now, and when the city's zone differs from the TV's
+       it says so once: «١١:٤٢ ص · بتوقيت مكة». Same zone -> nothing is added, the bar is unchanged. */
+    function cityZone() {
+        try { if (APL.prayer && APL.prayer.tz) return APL.prayer.tz() || undefined; } catch (e) {}
+        try { return (APL.cityClock && APL.cityClock.zone) ? APL.cityClock.zone() : undefined; } catch (e2) { return undefined; }
+    }
+    function cityNow() {
+        var z = cityZone();
+        try {
+            if (APL.cityClock && APL.cityClock.parts) {
+                var q = APL.cityClock.parts(z, new Date());
+                return { h: q.h, mi: q.mi, dow: q.dow, time: pad(q.h) + ":" + pad(q.mi) };
+            }
+        } catch (e) {}
+        return null;
+    }
+    /* the city's offset now, against the TV's: 0 means the two agree and nothing is said */
+    function cityDrift() {
+        try {
+            var off = APL.cityClock.offset(cityZone(), new Date());
+            return Math.round((off + new Date().getTimezoneOffset() * 60000) / 60000);
+        } catch (e) { return 0; }
+    }
+    function cityLabel() {
+        try { return (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) { return ""; }
+    }
+    function driftNote() {
+        if (!cityDrift()) return "";
+        var n = cityLabel();
+        /* «مكة المكرمة» -> «مكة»: the note is one small phrase beside the clock, not a second city name */
+        var short = String(n).split(/\s+/)[0] || n;
+        if (!n) return "";
+        return L(" \u00b7 \u0628\u062a\u0648\u0642\u064a\u062a " + short, " \u00b7 " + short + " time");
+    }
+
     function parts() {
         var cc = APL.cityClock, out = { clock: "", date: "", hijri: "", city: "", dow: "" };
         try { out.city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
-        try { if (cc && cc.now) { var n = cc.now(); out.clock = n.time || n.t || ""; out.date = n.date || n.d || ""; } } catch (e) {}
+        if (cityNow()) out.clock = barClock();   /* «١١:٤٢ ص» plus the note when the city's zone differs */
         if (out.clock && use24()) out.clock = to24(out.clock);
         /* the bar never asks a screen for its fields: if the clock module gives no date, the bar makes one */
         if (!out.date) {
@@ -63,8 +100,8 @@
         try { out.hijri = (APL.prayer && APL.prayer.hijri && APL.prayer.hijri()) || ""; } catch (e) {}
         /* v1.41: the day by name in the city's own week - «الجمعة» - not a number to decode at three metres */
         try {
-            var dow = null, cn = cc && cc.now ? cc.now() : null;
-            if (cn && typeof cn.dow === "number") dow = cn.dow;
+            var dow = null, cn2 = cityNow();
+            if (cn2 && typeof cn2.dow === "number") dow = cn2.dow;
             if (dow === null) dow = new Date().getDay();
             var DOW_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
             var DOW_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -92,16 +129,16 @@
        (and is empty before a city is set), so the bar falls back to the device clock rather than printing
        an empty box: the bar must never ask a screen for its fields. */
     function barClock() {
-        var t = "";
-        try { var n = APL.cityClock && APL.cityClock.now ? APL.cityClock.now() : null; t = (n && (n.time || n.t)) || ""; } catch (e) { t = ""; }
-        if (use24()) return barNum(t ? to24(t) : pad(new Date().getHours()) + ":" + pad(new Date().getMinutes()));
+        var t = "", n = cityNow();
+        if (n) t = n.time;
+        if (use24()) return barNum(t ? to24(t) : pad(new Date().getHours()) + ":" + pad(new Date().getMinutes())) + driftNote();
         var m = /^(\d{1,2}):(\d{2})/.exec(t);
         if (!m) {
             var d = new Date(), h0 = d.getHours();
             return barNum((h0 % 12 || 12) + ":" + pad(d.getMinutes())) + " " + (h0 < 12 ? L("ص", "AM") : L("م", "PM"));
         }
         var h = +m[1], h12 = h % 12; if (!h12) h12 = 12;
-        return barNum(h12 + ":" + m[2]) + " " + (h < 12 ? L("ص", "AM") : L("م", "PM"));
+        return barNum(h12 + ":" + m[2]) + " " + (h < 12 ? L("ص", "AM") : L("م", "PM")) + driftNote();
     }
     function barDate() {
         var day, mon, year;
