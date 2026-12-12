@@ -27,7 +27,10 @@ assert.ok(/diag\.gaps\.push\(now - diag\.lastAt\); if \(diag\.gaps\.length > 6\)
 
 /* 3. the hooks sit on the two real paths: an OK press arriving, and a press becoming a bead */
 assert.ok(/if \(e\.repeat\) return;[^\n]*\n\s*diagRaw\(\);/.test(src), "an arriving OK press must be counted as raw");
-assert.ok(/diagCounted\(\); pressBead\(\);/.test(src), "a press that becomes a bead must be counted");
+/* 13 Dec 2026: the count moved from release to press (his remote never sends keyup), so the hook now sits
+   on the keydown path: diagCounted() then pressBead(), behind the 100 ms autorepeat guard. */
+assert.ok(/st\._lastCountAt = _now;\s*diagCounted\(\);\s*pressBead\(\);/.test(src), "a press that becomes a bead must be counted on the press");
+assert.ok(/if \(st\._lastCountAt && _now - st\._lastCountAt < 100\) return;/.test(src), "the 100 ms autorepeat guard must be there");
 
 /* 4. it touches nothing else: no early return, no counter reset, no timing constant in the hooks */
 assert.ok(!/diagRaw\(\);[^\n]*return;/.test(src), "the diag hook must not change the key path");
