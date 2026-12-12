@@ -6501,3 +6501,18 @@ body.reduce-motion .adh-card, body.perf .adh-card { animation: none !important; 
    (71.32px at 48px) - 1.34em cut 7px off it. 1.75 leaves 12.7px of headroom. The mushaf page itself
    stays at 2.55: it is measured, and it clips nothing. */
 .sx-ayah__t { line-height: 1.75; }
+
+/* Interface text size (Settings > Text size) on the pages that use the .aplpage shell: Adhkar, the Tasbih
+   cards, the Hadith list and the Calculators page. The page title (48px) and the buttons keep their size -
+   they are already the largest thing on their screen and a button is not read text. */
+/* .aplpage__sub, .aplpage__hint and .adhh-name are pinned at their own size with !important in
+   abrar-theme-layer.css, and the hadith tiles clip as soon as their name grows, so they are left out of
+   this block on purpose: only the text whose own box measurably has room is listed here. */
+body.big-text .adh-card__n { font-size: calc(32px * 1.15); }
+body.font-150 .adh-card__n { font-size: calc(32px * 1.35); }
+body.big-text .adh-card__c { font-size: calc(28px * 1.15); }
+body.font-150 .adh-card__c { font-size: calc(28px * 1.35); }
+body.big-text .abc__notet, body.big-text .abc__t { font-size: calc(32px * 1.15); }
+body.font-150 .abc__notet, body.font-150 .abc__t { font-size: calc(32px * 1.35); }
+body.big-text .abc__d { font-size: calc(28px * 1.15); }
+body.font-150 .abc__d { font-size: calc(28px * 1.35); }
