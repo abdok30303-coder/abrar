@@ -19536,6 +19536,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         return parts.join("|");
     }
     var adhHomeZone = null, adhHomeTiles = null, adhHomeScroll = 0, adhHomeZoneScroll = 0, adhHomeBuiltKey = "";
+    var adhBuildNow = false;   /* 12 Dec 2026: the grid is built after the screen's first frame, not inside the press */
     function buildAdhkarHome() {
         var key = adhkarHomeKey();
         if (adhHomeBuiltKey === key && adhHomeZone) {
@@ -19545,6 +19546,27 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             bodyEl.scrollTop = adhHomeScroll;
             adhHomeZone.scrollTop = adhHomeZoneScroll;   /* the grid's own scroller, where the reader actually is */
             return;
+        }
+        if (!adhBuildNow) {
+            /* (c) first frame first: the header and one static line go up now, the 27 cards after the next frame,
+               so the press paints instead of freezing. No spinner - a spinner is its own animation. */
+            var ar0 = APL.lang === "ar", libN = 0;
+            (APL.adhkarLib || []).forEach(function (c, k) { if (k !== 0 && k !== 10) libN++; });
+            bodyEl.innerHTML = "";
+            tiles = [];
+            titleEl.textContent = ar0 ? ("الأذكار · " + dg(ADH_TABS.length + libN) + " قسمًا")
+                : (TX("Adhkar") + " · " + dg(ADH_TABS.length + libN) + " " + TX("sections"));
+            subEl.textContent = ar0 ? "اختار القسم" : TX("Pick a section");
+            hintEl.textContent = "";
+            bodyEl.appendChild(el("p", "aplpage__hint", ar0 ? "جارٍ فتح الأذكار…" : TX("Opening the adhkar…")));
+            adhBuildNow = true;
+            var later = function () {
+                if (openFlag && mode === "adhkar-home") render();   /* adhBuildNow is still true, so this build runs */
+                adhBuildNow = false;
+            };
+            if (global.requestAnimationFrame) global.requestAnimationFrame(function () { global.setTimeout(later, 0); });
+            else global.setTimeout(later, 0);
+            return true;                       /* nothing to focus yet - render() stops before the nav step */
         }
         bodyEl.innerHTML = "";
         tiles = [];
@@ -22353,7 +22375,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         else if (mode === "wxday") buildWxDay();
         else if (mode === "adjust") buildAdjust();
         else if (mode === "adhkar") { var tb0 = adhkarTab; mode = "adhkar-home"; render(); openSibhaFor(tb0); }   /* v8.9.98: the old reader is unreachable; anything that lands here opens the tasbih */
-        else if (mode === "adhkar-home") buildAdhkarHome();
+        else if (mode === "adhkar-home") { if (buildAdhkarHome()) return; }
         else if (mode === "adhkar-cats") buildAdhkarCats();
         else if (mode === "tasbih") buildTasbih();
         else if (mode === "dhikr-info") buildDhikrInfo();
