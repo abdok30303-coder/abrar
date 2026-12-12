@@ -6334,6 +6334,9 @@ window.APL_LANG_FR = {
  "Quran stations in other languages, grouped by language": "Stations du Coran dans d'autres langues, classées par langue",
  "Move onto a letter to filter, then pick a station and press OK": "Placez-vous sur une lettre pour filtrer, puis choisissez une station et appuyez sur OK",
  "Non-Arabic stations": "Stations non arabes",
+ "Close error message": "Fermer le message d’erreur",
+ "Close · OK or Back": "Fermer · OK ou Retour",
+ "One step back · stays on the Home Screen if already there": "Revient en arrière · reste sur l’accueil si vous y êtes déjà",
  "Non-Arabic stations · On": "Stations non arabes · Activé",
  "There are no adhkar in this section": "Cette section ne contient aucune invocation",
  "No hadith chapters to show": "Aucun chapitre de hadiths à afficher",
@@ -8006,33 +8009,63 @@ APL.countBlocks = function (ms, cls) {
 
     /* The one thing a person sees when a screen cannot build itself: the reason in plain words,
        the version, and what to do. Used by the home screen and by anything else that fails late. */
+    var dismissFatal = null;
     global.APL.fatalScreen = function (titleAr, detail, titleEn) {
         try {
-            var old = document.getElementById("abrar-fatal");
-            if (old) old.parentNode.removeChild(old);
+            if (dismissFatal) dismissFatal(false);
+            var previous = document.activeElement;
             var d = document.createElement("div");
             d.id = "abrar-fatal";
+            d.setAttribute("role", "alertdialog");
+            d.setAttribute("aria-modal", "true");
+            d.setAttribute("aria-labelledby", "abrar-fatal-title");
             d.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0f1216;" +
                 "color:#f4f1ea;display:flex;flex-direction:column;align-items:center;justify-content:center;" +
                 "text-align:center;padding:80px;font-family:inherit;direction:rtl";
             var h = document.createElement("div");
             h.style.cssText = "font-size:46px;margin-bottom:28px";
-            h.textContent = titleAr || "تعذر فتح الشاشة";
-            var e = document.createElement("div");
-            e.style.cssText = "font-size:26px;opacity:.7;direction:ltr";
-            e.textContent = titleEn || "Abrar could not open this screen";
-            d.appendChild(h); d.appendChild(e);
+            h.id = "abrar-fatal-title";
+            h.textContent = APL.lang === "ar" ? (titleAr || "تعذر فتح الشاشة") : (titleEn || "Abrar could not open this screen");
+            d.appendChild(h);
             if (detail) {
                 var p = document.createElement("div");
-                p.style.cssText = "margin-top:26px;font-size:22px;opacity:.6;max-width:1200px;direction:ltr";
+                p.style.cssText = "margin-top:26px;font-size:22px;opacity:.6;max-width:1200px;overflow-wrap:anywhere;direction:inherit";
                 p.textContent = String(detail).slice(0, 300);
                 d.appendChild(p);
             }
             var v = document.createElement("div");
             v.style.cssText = "margin-top:34px;font-size:20px;opacity:.45;direction:ltr";
-            v.textContent = "Abrar " + ((global.APL_UPDATE && global.APL_UPDATE.installed) || "");
-            d.appendChild(v);
+            var version = (global.APL_UPDATE && global.APL_UPDATE.installed) || "";
+            if (version) v.textContent = APL.lang === "ar" ? "أبرار · " + (APL.digits ? APL.digits(version) : version) : "Abrar · " + version;
+            if (version) d.appendChild(v);
+            var button = document.createElement("button");
+            button.type = "button";
+            button.textContent = APL.lang === "ar" ? "إغلاق رسالة الخطأ" : (APL.tx ? APL.tx("Close error message") : "Close error message");
+            button.style.cssText = "margin-top:34px;padding:12px 30px;border:0;border-radius:12px;background:#202a39;color:#fff;font:inherit;font-size:26px;" +
+                "outline:none;box-shadow:0 0 0 2px #0A0F1A,0 0 0 5px #F5C842";
+            function onKey(ev) {
+                var c = ev.keyCode;
+                if (c === 10182 || c === 447 || c === 448 || c === 449) return;
+                ev.preventDefault(); ev.stopImmediatePropagation();
+                if (c === 13 || c === 27 || c === 10009 || c === 8) dismissFatal();
+            }
+            dismissFatal = function (restore) {
+                global.removeEventListener("keydown", onKey, true);
+                if (d.parentNode) d.parentNode.removeChild(d);
+                dismissFatal = null;
+                if (restore === false) return;
+                var nav = APL.topNav ? APL.topNav() : null;
+                var item = nav && nav.current ? nav.current() : null;
+                if (item && item.isConnected && nav.setFocus) nav.setFocus(item);
+                else if (previous && previous.isConnected && previous.focus) previous.focus();
+            };
+            button.addEventListener("click", function () { if (dismissFatal) dismissFatal(); });
+            d.appendChild(button);
             document.body.appendChild(d);
+            global.addEventListener("keydown", onKey, true);
+            if (APL.setFocus) APL.setFocus(button);
+            else button.classList.add("is-focused");
+            button.focus();
         } catch (eF) {}
     };
 
@@ -28914,7 +28947,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var APL = global.APL;
     if (!APL) return;
 
-    var open = false, root = null, nav = null;
+    var open = false, root = null, nav = null, closeButton = null;
 
     function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function el(tag, cls, html) {
@@ -28929,7 +28962,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return [
             [L("▲ ▼ ◄ ►", "Up / Down / Left / Right"), L("تحريك المؤشر بين العناصر", "Move the cursor between items")],
             [L("OK", "OK"), L("فتح العنصر المحدد · الضغط المطوّل على آية يشغّل تلاوتها", "Open the selected item · hold OK on a verse to play its recitation")],
-            [L("رجوع", "Back"), L("خطوة للخلف · ومن الرئيسية يقفل التطبيق", "One step back · on the Home Screen it closes the app")],
+            [L("رجوع", "Back"), L("خطوة للخلف · وفي الرئيسية تبقى فيها", "One step back · stays on the Home Screen if already there")],
             [L("الأحمر", "Red"), L("رجوع خطوة (زي زر رجوع)", "Back one step (same as Back)")],
             [L("الأخضر", "Green"), L("الرئيسية من أي شاشة", "The Home Screen, from anywhere")],
             [L("الأصفر", "Yellow"), L("السبحة", "The tasbih")],
@@ -28954,17 +28987,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             list.appendChild(row);
         });
         inner.appendChild(list);
-        inner.appendChild(el("div", "abhelp__hint", L("OK أو رجوع للإغلاق", "OK or Back to close")));
+        closeButton = el("button", "abhelp__hint", L("إغلاق · OK أو رجوع", "Close · OK or Back"));
+        closeButton.type = "button";
+        closeButton.addEventListener("click", close);
+        inner.appendChild(closeButton);
         root.appendChild(inner);
         document.body.appendChild(root);
         nav = new APL.Nav({
             rows: true,
+            onSelect: close,
             onKey: function (code) {
                 if (code === APL.KEY.RETURN || code === APL.KEY.ESC || code === APL.KEY.BACKSPACE) { close(); return true; }
-                return true;   /* nothing else on this screen does anything */
+                return code !== APL.KEY.ENTER;   /* the static key legend has no other actions */
             }
         });
-        nav.setTiles([]);
     }
 
     function show() {
@@ -28974,6 +29010,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
+        nav.setTiles([closeButton]);
     }
     function close() {
         if (!open) return;
@@ -28981,7 +29018,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { APL.popNav(nav); } catch (e) {}
         document.body.classList.remove("has-abrar-home");
         if (root && root.parentNode) root.parentNode.removeChild(root);
-        root = null; nav = null;
+        root = null; nav = null; closeButton = null;
+        function restore() {
+            if (open) return;
+            var parent = APL.topNav ? APL.topNav() : null;
+            var item = parent && parent.current ? parent.current() : null;
+            if (item && item.isConnected && parent.setFocus) parent.setFocus(item);
+        }
+        if (global.requestAnimationFrame) global.requestAnimationFrame(function () { global.requestAnimationFrame(restore); });
+        else global.setTimeout(restore, 0);
     }
 
     APL.remoteHelp = { open: show, close: close, isOpen: function () { return open; } };
@@ -37724,7 +37769,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var foot = el("div", "abset__foot");
         var st = stamp();
         if (st) foot.appendChild(el("div", "abset__f1", st));
-        foot.appendChild(el("div", "abset__f2", L("أبرار · إصدار ", "Abrar · version ") + version()));
+        foot.appendChild(el("div", "abset__f2", L("أبرار · إصدار ", "Abrar · version ") + (APL.lang === "ar" && APL.digits ? APL.digits(version()) : version())));
         panelEl.appendChild(foot);
     }
 

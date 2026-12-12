@@ -408,7 +408,7 @@
         var foot = el("div", "abset__foot");
         var st = stamp();
         if (st) foot.appendChild(el("div", "abset__f1", st));
-        foot.appendChild(el("div", "abset__f2", L("أبرار · إصدار ", "Abrar · version ") + version()));
+        foot.appendChild(el("div", "abset__f2", L("أبرار · إصدار ", "Abrar · version ") + (APL.lang === "ar" && APL.digits ? APL.digits(version()) : version())));
         panelEl.appendChild(foot);
     }
 

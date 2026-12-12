@@ -731,33 +731,63 @@
 
     /* The one thing a person sees when a screen cannot build itself: the reason in plain words,
        the version, and what to do. Used by the home screen and by anything else that fails late. */
+    var dismissFatal = null;
     global.APL.fatalScreen = function (titleAr, detail, titleEn) {
         try {
-            var old = document.getElementById("abrar-fatal");
-            if (old) old.parentNode.removeChild(old);
+            if (dismissFatal) dismissFatal(false);
+            var previous = document.activeElement;
             var d = document.createElement("div");
             d.id = "abrar-fatal";
+            d.setAttribute("role", "alertdialog");
+            d.setAttribute("aria-modal", "true");
+            d.setAttribute("aria-labelledby", "abrar-fatal-title");
             d.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0f1216;" +
                 "color:#f4f1ea;display:flex;flex-direction:column;align-items:center;justify-content:center;" +
                 "text-align:center;padding:80px;font-family:inherit;direction:rtl";
             var h = document.createElement("div");
             h.style.cssText = "font-size:46px;margin-bottom:28px";
-            h.textContent = titleAr || "تعذر فتح الشاشة";
-            var e = document.createElement("div");
-            e.style.cssText = "font-size:26px;opacity:.7;direction:ltr";
-            e.textContent = titleEn || "Abrar could not open this screen";
-            d.appendChild(h); d.appendChild(e);
+            h.id = "abrar-fatal-title";
+            h.textContent = APL.lang === "ar" ? (titleAr || "تعذر فتح الشاشة") : (titleEn || "Abrar could not open this screen");
+            d.appendChild(h);
             if (detail) {
                 var p = document.createElement("div");
-                p.style.cssText = "margin-top:26px;font-size:22px;opacity:.6;max-width:1200px;direction:ltr";
+                p.style.cssText = "margin-top:26px;font-size:22px;opacity:.6;max-width:1200px;overflow-wrap:anywhere;direction:inherit";
                 p.textContent = String(detail).slice(0, 300);
                 d.appendChild(p);
             }
             var v = document.createElement("div");
             v.style.cssText = "margin-top:34px;font-size:20px;opacity:.45;direction:ltr";
-            v.textContent = "Abrar " + ((global.APL_UPDATE && global.APL_UPDATE.installed) || "");
-            d.appendChild(v);
+            var version = (global.APL_UPDATE && global.APL_UPDATE.installed) || "";
+            if (version) v.textContent = APL.lang === "ar" ? "أبرار · " + (APL.digits ? APL.digits(version) : version) : "Abrar · " + version;
+            if (version) d.appendChild(v);
+            var button = document.createElement("button");
+            button.type = "button";
+            button.textContent = APL.lang === "ar" ? "إغلاق رسالة الخطأ" : (APL.tx ? APL.tx("Close error message") : "Close error message");
+            button.style.cssText = "margin-top:34px;padding:12px 30px;border:0;border-radius:12px;background:#202a39;color:#fff;font:inherit;font-size:26px;" +
+                "outline:none;box-shadow:0 0 0 2px #0A0F1A,0 0 0 5px #F5C842";
+            function onKey(ev) {
+                var c = ev.keyCode;
+                if (c === 10182 || c === 447 || c === 448 || c === 449) return;
+                ev.preventDefault(); ev.stopImmediatePropagation();
+                if (c === 13 || c === 27 || c === 10009 || c === 8) dismissFatal();
+            }
+            dismissFatal = function (restore) {
+                global.removeEventListener("keydown", onKey, true);
+                if (d.parentNode) d.parentNode.removeChild(d);
+                dismissFatal = null;
+                if (restore === false) return;
+                var nav = APL.topNav ? APL.topNav() : null;
+                var item = nav && nav.current ? nav.current() : null;
+                if (item && item.isConnected && nav.setFocus) nav.setFocus(item);
+                else if (previous && previous.isConnected && previous.focus) previous.focus();
+            };
+            button.addEventListener("click", function () { if (dismissFatal) dismissFatal(); });
+            d.appendChild(button);
             document.body.appendChild(d);
+            global.addEventListener("keydown", onKey, true);
+            if (APL.setFocus) APL.setFocus(button);
+            else button.classList.add("is-focused");
+            button.focus();
         } catch (eF) {}
     };
 

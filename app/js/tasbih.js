@@ -710,9 +710,15 @@
         document.body.classList.remove("tb-modal");
         box = null; var d = st && st.done; st = null;
         if (d) d();
-        var nav = APL.topNav ? APL.topNav() : null;
-        var current = nav && nav.current ? nav.current() : null;
-        if (current && current.isConnected && nav.setFocus) nav.setFocus(current);
+        function restoreFocus() {
+            if (box) return;
+            var nav = APL.topNav ? APL.topNav() : null;
+            var current = nav && nav.current ? nav.current() : null;
+            if (current && current.isConnected && nav.setFocus) nav.setFocus(current);
+        }
+        /* Detaching the bars can expose the parent on the next frame. Refocus only once it can take focus. */
+        if (global.requestAnimationFrame) global.requestAnimationFrame(function () { global.requestAnimationFrame(restoreFocus); });
+        else global.setTimeout(restoreFocus, 0);
     }
     APL.tasbih = { open: open, close: close };
 })(window);

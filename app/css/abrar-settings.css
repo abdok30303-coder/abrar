@@ -167,4 +167,4 @@ html[dir="rtl"] .abhelp__inner { direction: rtl; }
 }
 .abhelp__k { flex: none; width: 300px; font-size: 30px; font-weight: 700; color: #F5C842; }
 .abhelp__d { font-size: 30px; font-weight: 500; color: #FFFFFF; }
-.abhelp__hint { position: absolute; top: 856px; right: 80px; width: 1760px; font-size: 28px; color: #C7CDD8; }
+.abhelp__hint { position: absolute; top: 856px; right: 80px; padding: 8px 24px; border: 0; border-radius: 12px; background: #171c28; font: inherit; font-size: 28px; color: #C7CDD8; }

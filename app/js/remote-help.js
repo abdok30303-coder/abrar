@@ -11,7 +11,7 @@
     var APL = global.APL;
     if (!APL) return;
 
-    var open = false, root = null, nav = null;
+    var open = false, root = null, nav = null, closeButton = null;
 
     function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function el(tag, cls, html) {
@@ -26,7 +26,7 @@
         return [
             [L("▲ ▼ ◄ ►", "Up / Down / Left / Right"), L("تحريك المؤشر بين العناصر", "Move the cursor between items")],
             [L("OK", "OK"), L("فتح العنصر المحدد · الضغط المطوّل على آية يشغّل تلاوتها", "Open the selected item · hold OK on a verse to play its recitation")],
-            [L("رجوع", "Back"), L("خطوة للخلف · ومن الرئيسية يقفل التطبيق", "One step back · on the Home Screen it closes the app")],
+            [L("رجوع", "Back"), L("خطوة للخلف · وفي الرئيسية تبقى فيها", "One step back · stays on the Home Screen if already there")],
             [L("الأحمر", "Red"), L("رجوع خطوة (زي زر رجوع)", "Back one step (same as Back)")],
             [L("الأخضر", "Green"), L("الرئيسية من أي شاشة", "The Home Screen, from anywhere")],
             [L("الأصفر", "Yellow"), L("السبحة", "The tasbih")],
@@ -51,17 +51,20 @@
             list.appendChild(row);
         });
         inner.appendChild(list);
-        inner.appendChild(el("div", "abhelp__hint", L("OK أو رجوع للإغلاق", "OK or Back to close")));
+        closeButton = el("button", "abhelp__hint", L("إغلاق · OK أو رجوع", "Close · OK or Back"));
+        closeButton.type = "button";
+        closeButton.addEventListener("click", close);
+        inner.appendChild(closeButton);
         root.appendChild(inner);
         document.body.appendChild(root);
         nav = new APL.Nav({
             rows: true,
+            onSelect: close,
             onKey: function (code) {
                 if (code === APL.KEY.RETURN || code === APL.KEY.ESC || code === APL.KEY.BACKSPACE) { close(); return true; }
-                return true;   /* nothing else on this screen does anything */
+                return code !== APL.KEY.ENTER;   /* the static key legend has no other actions */
             }
         });
-        nav.setTiles([]);
     }
 
     function show() {
@@ -71,6 +74,7 @@
         (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
+        nav.setTiles([closeButton]);
     }
     function close() {
         if (!open) return;
@@ -78,7 +82,15 @@
         try { APL.popNav(nav); } catch (e) {}
         document.body.classList.remove("has-abrar-home");
         if (root && root.parentNode) root.parentNode.removeChild(root);
-        root = null; nav = null;
+        root = null; nav = null; closeButton = null;
+        function restore() {
+            if (open) return;
+            var parent = APL.topNav ? APL.topNav() : null;
+            var item = parent && parent.current ? parent.current() : null;
+            if (item && item.isConnected && parent.setFocus) parent.setFocus(item);
+        }
+        if (global.requestAnimationFrame) global.requestAnimationFrame(function () { global.requestAnimationFrame(restore); });
+        else global.setTimeout(restore, 0);
     }
 
     APL.remoteHelp = { open: show, close: close, isOpen: function () { return open; } };
