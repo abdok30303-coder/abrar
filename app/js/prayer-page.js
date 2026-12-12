@@ -1289,6 +1289,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* Financial health score: the 5th service card, lazy-loaded
        from its own file like the qada window. */
     function openFin() { openLazyWin("finhealth", "js/finhealth.js"); }
+    /* 12 Dec 2026 (owner, live fault on 0.2.51): «بضغط زر الزكاة مثلًا مبتفتحش». The calculators are lazy,
+       and the Abrar screen's cards called APL.zakat.open() directly - a module that is not loaded until
+       something loads it, so `if (APL.zakat)` was false and the tap did nothing at all, with no message.
+       These four are the loaders, exported so the screen can ask for the module instead of assuming it. */
+    APL.openZakat = openZakat;
+    APL.openMaw = openMaw;
+    APL.openQada = openQada;
+    APL.openTracker = openTracker;
     /* "Other" window: the 6th service card; today it holds the
        child's home-activities star chart, lazy-loaded from js/kids.js like the qada window. */
     /* cgn-C5: "Other" opens one Tools menu that gathers every calculator and small tool in one place.

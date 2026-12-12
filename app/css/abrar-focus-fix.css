@@ -5,8 +5,16 @@
    cards, which swallowed the gold ring on the new screens.
    Owner rule: gold #F5C842 4px, 3px gap of background colour.
    ============================================================ */
+/* 12 Dec 2026 (Muse, measured): the tiles carry the ring as a shadow pair - 3px dark belt then the gold -
+   and no outline at all: an outline has no dark belt, so on a light backdrop it has no protection. The
+   card's own 2px border goes transparent on focus (thickness kept, so nothing shifts) because it was
+   reading as a second frame inside the gold one. */
 .ab-screen .abc__card.is-focused,
-.ab-screen .abc__card:focus,
+.ab-screen .abc__card:focus {
+    outline: none !important;
+    border-color: transparent !important;
+    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 8px #F5C842 !important;
+}
 .ab-screen .abk__card.is-focused,
 .ab-screen .abk__card:focus,
 .ab-screen .abset__row.is-focused,
@@ -24,7 +32,10 @@
 .ab-screen [tabindex].is-focused:not(.ab-nav-item) {
     outline: 4px solid #F5C842 !important;
     outline-offset: 3px !important;
-    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #F5C842 !important;
+    /* 12 Dec 2026 (client photo of the calculators): the second gold shadow ring at 7px read as a second
+       frame around the first one. One gold ring - the 4px outline - and the dark belt inside it for
+       contrast. Measured before: outline 4px + shadows 3px dark and 7px gold = two gold frames. */
+    box-shadow: 0 0 0 3px #0A0F1A !important;
 }
 
 /* ---- v1.41, the reading paper --------------------------------------------------------------
@@ -171,3 +182,21 @@ body.night-dim::after { display: none !important; }
 /* one gold, flat: the filled surfaces (the current nav item, the primary buttons) were painted with a
    gradient from #E8C95A to #C9A227, so the same «gold» measured #D9B641 in the middle and #C9A227 at the
    bottom - three golds on one screen. The design has one: #F5C842. Flat fill, dark ink on top. */
+
+/* ============================================================
+   12 Dec 2026 — the calculator cards, last word (Muse, measured).
+   The client's photo showed two frames: the gold outline with the card's own
+   2px border inside it. One mechanism only, and it is the shadow pair: a 3px
+   dark belt, then the gold at 8px. No outline - an outline has no belt, so it
+   has no protection on a light backdrop. The border goes transparent at focus
+   and keeps its 2px so nothing shifts.
+   ============================================================ */
+html body .ab-screen .abc__card.is-focused,
+html body .ab-screen .abc__card:focus,
+html body .abc__card.is-focused,
+html body .abc__card:focus {
+    outline: none !important;
+    outline-offset: 0 !important;
+    border-color: transparent !important;
+    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 8px #F5C842 !important;
+}

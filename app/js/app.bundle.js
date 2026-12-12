@@ -18988,10 +18988,31 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         clearRings();
     };
     try { global.addEventListener("resize", function () { global.APL.invalidateNavGeometry(); }); } catch (eR) {}
+    /* 12 Dec 2026 (Muse, measured): the home screen stayed composed under every sub-screen - .ah-hero
+       1760x260, .ah-times 1760x136, .ah-wis and .ah-go - with .ah-hero still carrying is-focused while the
+       calculators were on screen. Every frame on every screen was paying for a blurred, shadowed card under
+       the screen the viewer is looking at. The home is taken out of layout while another screen is open and
+       put back when the last one closes. display, not visibility: only display stops the compositing. */
+    function homeScreenEl() {
+        try { return global.document.querySelector(".ab-screen--home"); } catch (e) { return null; }
+    }
+    /* the home screen carries is-open too, so it must not count as "another screen is open" -
+       measured: with the plain query the home stayed display:none after BACK and the set went blank */
+    function anyScreenOpen() {
+        try {
+            var all = global.document.querySelectorAll(".ab-screen.is-open"), home = homeScreenEl(), i;
+            for (i = 0; i < all.length; i++) if (all[i] !== home) return true;
+            return false;
+        } catch (e) { return true; }
+    }
     global.APL.showScreen = function (root) {
         if (!root) return root;
         global.APL.invalidateNavGeometry();
         try { root.classList.add("is-open"); } catch (e) {}
+        try {
+            var home = homeScreenEl();
+            if (home && home !== root) home.style.display = "none";
+        } catch (eH) {}
         try {
             /* the transition is what left the screen at its old state: with it on, the computed opacity
                stayed 0 and visibility hidden for as long as the screen was open. The open state is not
@@ -19008,6 +19029,12 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (!root) return root;
         global.APL.invalidateNavGeometry();
         try { root.classList.remove("is-open"); } catch (e) {}
+        try {
+            if (!anyScreenOpen()) {
+                var home = homeScreenEl();
+                if (home) home.style.display = "";
+            }
+        } catch (eH2) {}
         try {
             root.style.transition = "";
             root.style.opacity = "";
@@ -20350,6 +20377,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* Financial health score: the 5th service card, lazy-loaded
        from its own file like the qada window. */
     function openFin() { openLazyWin("finhealth", "js/finhealth.js"); }
+    /* 12 Dec 2026 (owner, live fault on 0.2.51): «بضغط زر الزكاة مثلًا مبتفتحش». The calculators are lazy,
+       and the Abrar screen's cards called APL.zakat.open() directly - a module that is not loaded until
+       something loads it, so `if (APL.zakat)` was false and the tap did nothing at all, with no message.
+       These four are the loaders, exported so the screen can ask for the module instead of assuming it. */
+    APL.openZakat = openZakat;
+    APL.openMaw = openMaw;
+    APL.openQada = openQada;
+    APL.openTracker = openTracker;
     /* "Other" window: the 6th service card; today it holds the
        child's home-activities star chart, lazy-loaded from js/kids.js like the qada window. */
     /* cgn-C5: "Other" opens one Tools menu that gathers every calculator and small tool in one place.
@@ -37922,26 +37957,40 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
 
+    /* 12 Dec 2026: these four calculators live in their own files and are loaded on first use. Calling
+       APL.zakat.open() on a module that is not there yet was a dead tap with no message, which is exactly
+       what the owner saw on the set. The loader is asked for the module; if even the loader is missing,
+       the tap says so instead of doing nothing. */
+    function openCalc(kind) {
+        var loader = { zakat: "openZakat", maw: "openMaw", qada: "openQada", tracker: "openTracker" }[kind];
+        var mod = { zakat: "zakat", maw: "mawareeth", qada: "qada", tracker: "tracker" }[kind];
+        try {
+            if (typeof APL[loader] === "function") { APL[loader](); return; }
+            if (APL[mod] && typeof APL[mod].open === "function") { APL[mod].open(); return; }
+        } catch (e) {}
+        if (APL.toast) APL.toast(L("تعذّر فتح هذه الصفحة", "Couldn't open this page"), true);
+    }
+
     var CARDS = [
         {
             ar: "الزكاة", en: "Zakat",
             dar: "زكاة المال والذهب والأنعام", den: "Zakat on money, gold and livestock",
-            icon: "zakat", run: function () { if (APL.zakat) APL.zakat.open(); }
+            icon: "zakat", run: function () { openCalc("zakat"); }
         },
         {
             ar: "الميراث", en: "Inheritance",
             dar: "توزيع التركة على الورثة", den: "Shares of an estate between heirs",
-            icon: "mawarith", run: function () { if (APL.mawareeth) APL.mawareeth.open(); }
+            icon: "mawarith", run: function () { openCalc("maw"); }
         },
         {
             ar: "الكفارة", en: "Expiation",
             dar: "كفارة اليمين والفطر", den: "Expiation for an oath or a broken fast",
-            icon: "kaffara", run: function () { if (APL.qada) APL.qada.open(); }
+            icon: "kaffara", run: function () { openCalc("qada"); }
         },
         {
             ar: "قضاء الصلوات", en: "Missed prayers",
             dar: "عدّ الصلوات الفائتة وقضاؤها", den: "Count and make up missed prayers",
-            icon: "qada", run: function () { if (APL.tracker) APL.tracker.open(); }
+            icon: "qada", run: function () { openCalc("tracker"); }
         }
     ];
 
@@ -38653,6 +38702,218 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (k === 10009 || k === 27) { hide(); e.preventDefault(); e.stopPropagation(); }
     }
 
+    /* ---------- performance, measured on this set ----------
+       The owner's verdict is «لسه تقيل», and every number measured in a desktop browser has failed to
+       match his television. So the screen carries the four readings that separate a slow set from a
+       slow build: the frame rate right now, the worst frame of the last ten seconds, how many frames
+       went over 50 ms in those ten seconds, and what the glass costs. Read from three metres, so the
+       numbers are 46px and the labels 30px. */
+    var PERF_WINDOW = 10000;
+    var frames = [];            /* {t, dt} for the last ten seconds */
+    var longtasks = [];         /* PerformanceObserver 'longtask' entries, same window */
+    var rafId = null, lastFrameT = 0, perfObserver = null, ticks = 0, lastErr = "";
+
+    function frameTick(t) {
+        ticks++;
+        if (lastFrameT) {
+            frames.push({ t: t, dt: t - lastFrameT });
+            var cut = t - PERF_WINDOW;
+            while (frames.length && frames[0].t < cut) frames.shift();
+        }
+        lastFrameT = t;
+        rafId = global.requestAnimationFrame(frameTick);
+    }
+
+    function startPerf() {
+        if (rafId !== null) return;
+        lastFrameT = 0;
+        frames = [];
+        longtasks = [];
+        if (global.requestAnimationFrame) rafId = global.requestAnimationFrame(frameTick);
+        /* longtask is the browser's own account of a slow operation, and it comes with a duration.
+           Chromium 85 has it; when it does not, the slow frames below still carry a label and a time. */
+        try {
+            if (global.PerformanceObserver && global.PerformanceObserver.supportedEntryTypes &&
+                global.PerformanceObserver.supportedEntryTypes.indexOf("longtask") > -1) {
+                perfObserver = new global.PerformanceObserver(function (list) {
+                    var es = list.getEntries();
+                    for (var i = 0; i < es.length; i++) {
+                        longtasks.push({ name: String(es[i].name || "task"), ms: es[i].duration, at: es[i].startTime });
+                    }
+                    var now = (global.performance && global.performance.now) ? global.performance.now() : Date.now();
+                    while (longtasks.length && longtasks[0].at < now - PERF_WINDOW) longtasks.shift();
+                });
+                perfObserver.observe({ entryTypes: ["longtask"] });
+            }
+        } catch (eObs) { perfObserver = null; }
+    }
+
+    function stopPerf() {
+        if (rafId !== null && global.cancelAnimationFrame) global.cancelAnimationFrame(rafId);
+        rafId = null; lastFrameT = 0; frames = []; longtasks = [];
+        if (perfObserver) { try { perfObserver.disconnect(); } catch (e) {} perfObserver = null; }
+    }
+
+    /* what the screen was showing when a frame went over budget - a duration with no subject is
+       not a finding the owner can act on */
+    function whereNow() {
+        try {
+            if (APL.diagScreen && APL.diagScreen.isOpen()) return "diag screen";
+            var d = global.document, scr = d.querySelector(".ab-screen");
+            if (scr) {
+                var m = /ab-screen--([a-z0-9-]+)/.exec(String(scr.className || ""));
+                if (m) return m[1];
+            }
+            return "home";
+        } catch (e) { return "?"; }
+    }
+
+    /* The arithmetic is a pure function so it can be checked without a television: a list of frames
+       {t, dt}, the browser's long tasks, and the moment of reading. */
+    function summariseFrames(list, tasks, now, label) {
+        var i, one = 0, worst = 0, over50 = 0, slow = [], f;
+        for (i = 0; i < list.length; i++) {
+            f = list[i];
+            if (f.t >= now - 1000) one++;
+            if (f.dt > worst) worst = f.dt;
+            if (f.dt > 50) { over50++; slow.push({ name: label(), ms: f.dt, at: f.t }); }
+        }
+        /* the last three slow operations: the browser's own long tasks when it reports them, the slow
+           frames otherwise, newest first */
+        var ops = (tasks && tasks.length) ? tasks.slice() : slow;
+        ops.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });   /* newest first */
+        return { fps: one, worst: worst, over50: over50, last3: ops.slice(0, 3), seen: list.length };
+    }
+
+    function perfNumbers() {
+        var now = (global.performance && global.performance.now) ? global.performance.now() : Date.now();
+        return summariseFrames(frames, longtasks, now, whereNow);
+    }
+
+    function glassCost() {
+        var d = global.document, all = d.getElementsByTagName("*"), n = 0, area = 0, i, cs, bf, r;
+        for (i = 0; i < all.length; i++) {
+            cs = global.getComputedStyle(all[i]);
+            bf = cs.backdropFilter || cs.webkitBackdropFilter;
+            if (!bf || bf === "none") continue;
+            if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
+            r = all[i].getBoundingClientRect();
+            if (r.width <= 0 || r.height <= 0) continue;
+            n++;
+            area += r.width * r.height;
+        }
+        return { count: n, area: Math.round(area), screens: area / (1920 * 1080) };
+    }
+
+    /* ---------- which screen was asked to open, and what state it ended in ----------
+       owner, 12 Dec 14:13: «الحاسبات لسه مبتفتحش» on 0.2.51 after the harness showed the screen open
+       three times. The harness and the set disagree, so the set has to report for itself: every class
+       change that adds .is-open is recorded, and the screen it names is read back - opacity, visibility,
+       z-index - every time this panel refreshes. A screen that was asked to open and stayed invisible
+       names itself here instead of needing a guess. */
+    var openObserver = null, lastOpen = null, openCount = 0;
+
+    function screenName(el) {
+        if (!el) return "?";
+        var c = String(el.className || ""), m = /ab-screen--([a-z0-9-]+)/.exec(c);
+        if (m) return m[1];
+        if (el.id) return "#" + el.id;
+        /* "ab-screen abc" is the calculator: the class that names the screen is the one after the
+           shared wrapper, so a bare wrapper name is skipped */
+        var parts = c.split(/\s+/).filter(function (x) { return x && x !== "is-open" && x !== "ab-screen"; });
+        var named = parts.filter(function (x) { return /^(ab-|apl|abc|ard|abset)/.test(x); })[0];
+        return named || parts[0] || el.tagName.toLowerCase();
+    }
+
+    function watchOpens() {
+        if (openObserver || !global.MutationObserver || !global.document.body) return;
+        try {
+            openObserver = new global.MutationObserver(function (list) {
+                for (var i = 0; i < list.length; i++) {
+                    var t = list[i].target;
+                    if (!t || !t.classList || !t.classList.contains("is-open")) continue;
+                    var cls = String(list[i].oldValue || "");
+                    if (cls.indexOf("is-open") > -1) continue;      /* it was already open */
+                    openCount++;
+                    lastOpen = { el: t, name: screenName(t), at: (global.performance && global.performance.now) ? global.performance.now() : Date.now(),
+                                 showScreen: typeof APL.showScreen === "function" };
+                }
+            });
+            openObserver.observe(global.document.body, { attributes: true, attributeFilter: ["class"], attributeValue: true, subtree: true });
+        } catch (e) { openObserver = null; }
+    }
+
+    /* every screen that carries .is-open right now, read back from the browser: a screen that is open
+       and still invisible is the fault itself, whichever path put the class there */
+    function stuckScreens() {
+        var d = global.document, out = [], all = d.querySelectorAll(".ab-screen"), i, cs;
+        for (i = 0; i < all.length; i++) {
+            if (String(all[i].className).indexOf("is-open") === -1) continue;
+            cs = global.getComputedStyle(all[i]);
+            if (cs.opacity === "0" || cs.visibility === "hidden" || cs.display === "none") out.push(screenName(all[i]));
+        }
+        return out;
+    }
+
+    function lastOpenState() {
+        if (!lastOpen || !lastOpen.el || !lastOpen.el.parentNode) return null;
+        var cs = global.getComputedStyle(lastOpen.el);
+        var now = (global.performance && global.performance.now) ? global.performance.now() : Date.now();
+        return { name: lastOpen.name, age: (now - lastOpen.at) / 1000, showScreen: lastOpen.showScreen,
+                 opacity: cs.opacity, visibility: cs.visibility, zIndex: cs.zIndex, display: cs.display,
+                 cls: String(lastOpen.el.className || "") };
+    }
+
+    function bigRow(label, value, strong) {
+        var d = global.document, line = d.createElement("div");
+        line.style.cssText = "display:flex;justify-content:space-between;align-items:baseline;gap:40px;" +
+            "padding:2px 0;border-bottom:1px solid rgba(255,255,255,.10)";
+        var a = d.createElement("span");
+        a.textContent = label;
+        a.style.cssText = "color:#C7CDD8;font-size:30px;font-family:monospace;white-space:nowrap";
+        var b = d.createElement("span");
+        b.textContent = value;
+        b.style.cssText = "color:" + (strong ? "#F5C842" : "#FFFFFF") + ";font-size:46px;font-weight:700;" +
+            "font-family:monospace;direction:ltr;text-align:left";
+        line.appendChild(a);
+        line.appendChild(b);
+        return line;
+    }
+
+    /* the block the owner photographs: six numbers, nothing else */
+    function perfBlock() {
+        var d = global.document, box2 = d.createElement("div");
+        box2.style.cssText = "margin:0 0 14px";
+        var p = perfNumbers(), g = glassCost();
+        var nodes = d.getElementsByTagName("*").length;
+        /* A browser that is not drawing hands out no animation frames at all, and a bare 0 there reads
+           as a frozen app. It says what happened instead. */
+        var idle = p.seen === 0;
+        var stuck = stuckScreens();
+        box2.appendChild(bigRow("screens open but invisible", stuck.length ? stuck.join(", ") : "none", stuck.length > 0));
+        var lo = lastOpenState();
+        if (!lo) {
+            box2.appendChild(bigRow("last screen asked to open", "none since this panel opened", false));
+        } else {
+            box2.appendChild(bigRow("last screen asked to open", lo.name + " · " + Math.round(lo.age) + "s ago", false));
+            box2.appendChild(bigRow("its state now", "opacity " + lo.opacity + " · " + lo.visibility + " · z " + lo.zIndex, lo.opacity === "0" || lo.visibility === "hidden"));
+            box2.appendChild(bigRow("APL.showScreen at that call", lo.showScreen ? "defined" : "MISSING - old path", !lo.showScreen));
+        }
+        box2.appendChild(bigRow("FPS (last second)", idle ? "no frames - browser idle" : String(p.fps), !idle && p.fps < 30));
+        box2.appendChild(bigRow("worst frame, 10s", idle ? "-" : ((Math.round(p.worst) || 0) + " ms"), !idle && p.worst > 50));
+        box2.appendChild(bigRow("frames over 50ms, 10s", idle ? "-" : String(p.over50), !idle && p.over50 > 0));
+        box2.appendChild(bigRow("backdrop-filter", g.count + " · " + Math.round(g.screens * 100) + "% of screen", g.screens > 1));
+        box2.appendChild(bigRow("DOM elements", String(nodes), false));
+        if (!p.last3.length) {
+            box2.appendChild(bigRow("slowest, last 10s", "none over 50 ms", false));
+        } else {
+            for (var i = 0; i < p.last3.length; i++) {
+                box2.appendChild(bigRow(i === 0 ? "slowest, last 10s" : "", p.last3[i].name + " · " + Math.round(p.last3[i].ms) + " ms", false));
+            }
+        }
+        return box2;
+    }
+
     function read() {
         var d = global.document, out = [];
         var inner = d.querySelector(".ab-screen__inner");
@@ -38745,6 +39006,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* Order matters on a short display: the verdict and the ladder are what a person reads,
            the numbers are evidence. Both sit above the fold; the numbers may run off. */
         var rows = read(), i;
+        try { body.appendChild(perfBlock()); } catch (eP) { lastErr = String(eP && eP.message); }
         for (i = 0; i < rows.length; i++) if (rows[i][0] === "VERDICT") body.appendChild(row(rows[i][0], rows[i][1], rows[i][2]));
         body.appendChild(ladder());
         for (i = 0; i < rows.length; i++) if (rows[i][0] !== "VERDICT") body.appendChild(row(rows[i][0], rows[i][1], rows[i][2]));
@@ -38753,6 +39015,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function show() {
         if (!box) build();
         box.style.display = "block";
+        watchOpens();
+        startPerf();
         refresh();
         if (!watch) watch = global.setInterval(refresh, 700);
         return true;
@@ -38760,6 +39024,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function hide() {
         if (watch) { global.clearInterval(watch); watch = null; }
+        stopPerf();
         if (box) box.style.display = "none";
         if (keyBound) { try { global.document.removeEventListener("keydown", onKey, true); } catch (e) {} keyBound = false; }
     }
@@ -38775,8 +39040,26 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     APL.diagScreen = { show: show, hide: hide, read: read,
+        /* HARNESS ONLY: a headless browser stops handing out animation frames once the page settles
+           (measured: one frame in three seconds against 187 timer ticks), so the picture of this panel
+           has to be fed. Nothing in the app calls this. */
+        feedFrame: function (dt) {
+            var now = (global.performance && global.performance.now) ? global.performance.now() : Date.now();
+            frames.push({ t: now, dt: Number(dt) || 16.7 });
+            while (frames.length > 900) frames.shift();
+            return frames.length;
+        },
+        summarise: function (list, tasks, now, label) { return summariseFrames(list, tasks, now, label || function () { return "test"; }); },
+        perf: function () { var p = perfNumbers(), g = glassCost(); p.glass = g; p.nodes = global.document.getElementsByTagName("*").length; p.ticks = ticks; p.err = lastErr; return p; },
         isOpen: function () { return !!(box && box.style.display === "block"); },
         toggle: function () { if (box && box.style.display === "block") hide(); else show(); return true; } };
+
+    /* the record has to cover the screen that was opened BEFORE the panel: the client presses
+       «الحسابات», sees nothing, then presses 0 - by then the open already happened */
+    if (global.document) {
+        if (global.document.body) watchOpens();
+        else global.document.addEventListener("DOMContentLoaded", watchOpens);
+    }
 
     if (wanted() && global.document && global.document.body) {
         /* the canvas is laid out by the screen that opens, so measure after it, and keep

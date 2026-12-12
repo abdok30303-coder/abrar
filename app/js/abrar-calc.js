@@ -37,26 +37,40 @@
     function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
 
+    /* 12 Dec 2026: these four calculators live in their own files and are loaded on first use. Calling
+       APL.zakat.open() on a module that is not there yet was a dead tap with no message, which is exactly
+       what the owner saw on the set. The loader is asked for the module; if even the loader is missing,
+       the tap says so instead of doing nothing. */
+    function openCalc(kind) {
+        var loader = { zakat: "openZakat", maw: "openMaw", qada: "openQada", tracker: "openTracker" }[kind];
+        var mod = { zakat: "zakat", maw: "mawareeth", qada: "qada", tracker: "tracker" }[kind];
+        try {
+            if (typeof APL[loader] === "function") { APL[loader](); return; }
+            if (APL[mod] && typeof APL[mod].open === "function") { APL[mod].open(); return; }
+        } catch (e) {}
+        if (APL.toast) APL.toast(L("تعذّر فتح هذه الصفحة", "Couldn't open this page"), true);
+    }
+
     var CARDS = [
         {
             ar: "الزكاة", en: "Zakat",
             dar: "زكاة المال والذهب والأنعام", den: "Zakat on money, gold and livestock",
-            icon: "zakat", run: function () { if (APL.zakat) APL.zakat.open(); }
+            icon: "zakat", run: function () { openCalc("zakat"); }
         },
         {
             ar: "الميراث", en: "Inheritance",
             dar: "توزيع التركة على الورثة", den: "Shares of an estate between heirs",
-            icon: "mawarith", run: function () { if (APL.mawareeth) APL.mawareeth.open(); }
+            icon: "mawarith", run: function () { openCalc("maw"); }
         },
         {
             ar: "الكفارة", en: "Expiation",
             dar: "كفارة اليمين والفطر", den: "Expiation for an oath or a broken fast",
-            icon: "kaffara", run: function () { if (APL.qada) APL.qada.open(); }
+            icon: "kaffara", run: function () { openCalc("qada"); }
         },
         {
             ar: "قضاء الصلوات", en: "Missed prayers",
             dar: "عدّ الصلوات الفائتة وقضاؤها", den: "Count and make up missed prayers",
-            icon: "qada", run: function () { if (APL.tracker) APL.tracker.open(); }
+            icon: "qada", run: function () { openCalc("tracker"); }
         }
     ];
 

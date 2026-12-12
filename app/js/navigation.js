@@ -766,10 +766,31 @@
         clearRings();
     };
     try { global.addEventListener("resize", function () { global.APL.invalidateNavGeometry(); }); } catch (eR) {}
+    /* 12 Dec 2026 (Muse, measured): the home screen stayed composed under every sub-screen - .ah-hero
+       1760x260, .ah-times 1760x136, .ah-wis and .ah-go - with .ah-hero still carrying is-focused while the
+       calculators were on screen. Every frame on every screen was paying for a blurred, shadowed card under
+       the screen the viewer is looking at. The home is taken out of layout while another screen is open and
+       put back when the last one closes. display, not visibility: only display stops the compositing. */
+    function homeScreenEl() {
+        try { return global.document.querySelector(".ab-screen--home"); } catch (e) { return null; }
+    }
+    /* the home screen carries is-open too, so it must not count as "another screen is open" -
+       measured: with the plain query the home stayed display:none after BACK and the set went blank */
+    function anyScreenOpen() {
+        try {
+            var all = global.document.querySelectorAll(".ab-screen.is-open"), home = homeScreenEl(), i;
+            for (i = 0; i < all.length; i++) if (all[i] !== home) return true;
+            return false;
+        } catch (e) { return true; }
+    }
     global.APL.showScreen = function (root) {
         if (!root) return root;
         global.APL.invalidateNavGeometry();
         try { root.classList.add("is-open"); } catch (e) {}
+        try {
+            var home = homeScreenEl();
+            if (home && home !== root) home.style.display = "none";
+        } catch (eH) {}
         try {
             /* the transition is what left the screen at its old state: with it on, the computed opacity
                stayed 0 and visibility hidden for as long as the screen was open. The open state is not
@@ -786,6 +807,12 @@
         if (!root) return root;
         global.APL.invalidateNavGeometry();
         try { root.classList.remove("is-open"); } catch (e) {}
+        try {
+            if (!anyScreenOpen()) {
+                var home = homeScreenEl();
+                if (home) home.style.display = "";
+            }
+        } catch (eH2) {}
         try {
             root.style.transition = "";
             root.style.opacity = "";

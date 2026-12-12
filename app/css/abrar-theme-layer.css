@@ -343,3 +343,19 @@ html[dir="rtl"] .ah-top__clock { direction: rtl; }
    pages on the same shell (the hadith doors) need their title: the screen had none at all. */
 .ab-prayer.pw-main .aplpage__title { display: none !important; }
 .ab-prayer .aplpage__head { margin-bottom: 8px !important; }
+
+/* ============================================================
+   12 Dec 2026 — the launcher's own layers, gone from every Abrar screen.
+   Owner, twice: «طبقة صلاة لانشر الخلفية لسه موجودة ومتمسحتش», and the client's
+   photograph of the calculators shows it: the cards read light blue because the
+   launcher's wallpaper and its status/hijri widgets are still painted underneath
+   the translucent cards. Abrar has its own background; nothing of the launcher's
+   belongs behind it. Measured on the built home screen: 6 .bg layers, #bgBlur, and
+   the .status / .statusx / .pw / .hc widgets are all in the DOM on every screen.
+   ============================================================ */
+body.has-abrar-home .bgblur,
+body.has-abrar-home .status,
+body.has-abrar-home .statusx,
+body.has-abrar-home .pw,
+body.has-abrar-home .hc,
+body.has-abrar-home .tile { display: none !important; }
