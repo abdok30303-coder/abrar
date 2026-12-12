@@ -5,13 +5,13 @@ var fs = require("fs"), assert = require("assert"), vm = require("vm");
 var code = fs.readFileSync(__dirname + "/../app/js/time-watch.js", "utf8");
 function mk(opts) {
     opts = opts || {};
-    var toasts = [], timers = [], refreshed = 0, clocks = 0, regs = {};
+    var toasts = [], timers = [], refreshed = 0, regs = {};
     var w = { Intl: Intl, Date: Date, clearTimeout: function (t) { timers = timers.filter(function (x) { return x !== t; }); },
         setTimeout: function (fn) { var t = { fn: fn }; timers.push(t); return t; },
-        APL: { lang: opts.lang || "ar", toast: function (m) { toasts.push(m); }, prayer: { tz: function () { return opts.zone !== undefined ? opts.zone : "Africa/Cairo"; }, refresh: function () { refreshed++; } }, homeClock: { update: function () { clocks++; } } } };
+        APL: { lang: opts.lang || "ar", toast: function (m) { toasts.push(m); }, prayer: { tz: function () { return opts.zone !== undefined ? opts.zone : "Africa/Cairo"; }, refresh: function () { refreshed++; } } } };
     if (opts.tizen !== false) w.tizen = { time: { setDateTimeChangeListener: function (f) { regs.dt = f; }, setTimezoneChangeListener: function (f) { regs.tz = f; } } };
     w.window = w; vm.runInNewContext(code, w);
-    return { w: w, T: w.APL.timeWatch, toasts: toasts, regs: regs, fire: function () { timers.splice(0).forEach(function (t) { t.fn(); }); }, n: function () { return { refreshed: refreshed, clocks: clocks }; } };
+    return { w: w, T: w.APL.timeWatch, toasts: toasts, regs: regs, fire: function () { timers.splice(0).forEach(function (t) { t.fn(); }); }, n: function () { return { refreshed: refreshed }; } };
 }
 var JUL1 = Date.UTC(2026, 6, 1, 12, 0, 0), JAN1 = Date.UTC(2026, 0, 15, 12, 0, 0);
 
@@ -45,7 +45,9 @@ var e = mk(); assert.ok(e.regs.dt && e.regs.tz, "both listeners registered"); as
 e.T.noteResponse(resp("Wed, 01 Jul 2026 12:00:00 GMT"), t, t + 100); assert.notStrictEqual(e.T.snapshot(JUL1).driftMs, null);
 e.regs.dt(); e.regs.tz(); e.regs.dt();
 assert.strictEqual(e.n().refreshed, 0, "debounced: nothing yet"); e.fire();
-assert.deepStrictEqual(e.n(), { refreshed: 1, clocks: 1 }, "one refresh per burst"); assert.strictEqual(e.T.snapshot(JUL1).driftMs, null, "old drift dropped");
+/* v0.2.46: the launcher's clock card and js/home-clock.js are gone, so the burst refreshes the prayer
+t   times and nothing else. */
+assert.deepStrictEqual(e.n(), { refreshed: 1 }, "one refresh per burst"); assert.strictEqual(e.T.snapshot(JUL1).driftMs, null, "old drift dropped");
 assert.strictEqual(e.T.stats().changes, 3); assert.strictEqual(e.T.stats().last.kind, "datetime");
 var n = mk({ tizen: false }); assert.strictEqual(n.T.stats().listening, false, "no tizen: no listeners, no crash"); n.T.changed("timezone"); n.fire(); assert.strictEqual(n.n().refreshed, 1);
 console.log("ok   Tizen listeners: registered, debounced, one refresh through the existing calls");

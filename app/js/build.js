@@ -41,7 +41,6 @@ window.APL_BUILD = {
     "js/adhkar.js",
     "js/adhkar-info.js",
     "js/hifz.js",
-    "js/home-clock.js",
     "js/tasks.js",
     "js/liveshelf.js",
     "js/app-art.js",

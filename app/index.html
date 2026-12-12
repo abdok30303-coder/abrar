@@ -40,36 +40,17 @@
     <link rel="stylesheet" href="css/abrar-focus-fix.css">
 </head>
 <body class="mode-shelf">
-    <!-- Top Shelf: full-frame artwork of the selected app (2 layers for the fade) -->
-    <div id="bgA" class="bg"></div>
-    <div id="bgB" class="bg"></div>
-    <!-- Blurred grid background: a small pre-blurred image, nothing computed live -->
-    <div id="bgBlur" class="bgblur"></div>
-    <div id="skyA" class="sky"></div>
-    <div id="skyB" class="sky"></div>
-    <div class="scrim"></div>
+    <!-- v0.2.46 (owner 12 Dec 2026): the launcher's desktop is gone from Abrar for good - the artwork
+         layers, the blurred grid, the sky and the scrim that were its surface. Nothing draws them any
+         more: js/shell-widgets.js no longer has a shelf engine (no tiles, no dock, no backdrop, no
+         shelf title). The page keeps only what Abrar itself uses: the sound badge, the toast and the
+         boot splash. -->
     <!-- v8.9.108 (audit B69/B31): says on the Home Screen when recitation, the radio or a sound pack is playing. -->
     <span id="audioBadge" class="audio-badge" hidden></span>
 
-    <!-- Clock card (top corner): the time, the date beside it, optionally another country's time, the avatar.
-         v1.2.50 — filled by js/home-clock.js. #clock keeps its id: it is still "the clock" for the rest of the code. -->
-    <div class="status">
-        <div class="hc__cell">
-            <span id="clock" class="status__clock hc__time"><span id="hcT" class="hc__t">9:41</span><span id="hcS" class="hc__s">AM</span></span>
-            <span id="hcLocalLabel" class="hc__label"></span>
-            <span id="hcGreet" class="hc__greet"></span>
-        </div>
-        <div id="hcDate" class="hc__date">
-            <span id="hcDow" class="hc__dow"></span>
-            <span id="hcGreg" class="hc__greg"></span>
-            <span id="hcHijri" class="hc__hijri"></span>
-        </div>
-        <div class="hc__cell hc__cell--other">
-            <span class="hc__time hc__time--other"><span id="hcT2" class="hc__t"></span><span id="hcS2" class="hc__s"></span></span>
-            <span id="hcOtherLabel" class="hc__label hc__label--other"></span>
-        </div>
-        <span class="status__avatar" aria-hidden="true"></span>
-    </div>
+    <!-- v0.2.46 (owner 12 Dec 2026): the clock card is gone too. Abrar's own top bar carries the
+         clock and the date (js/abrar-home.js, js/abrar-chrome.js), so the launcher's card was a second
+         clock drawn behind it - and js/home-clock.js is no longer loaded at all. -->
 
     <!-- v1.46 (owner 12 Dec 2026): the launcher's own furniture is gone from this page. The tiles in
          #row0, the rows below them and the "Press ▲ for full screen" hint are the launcher app's,

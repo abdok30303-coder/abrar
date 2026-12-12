@@ -29,38 +29,30 @@
 
     function $(id) { return document.getElementById(id); }
 
-    /* v1.46 (owner 12 Dec 2026): "امسح الحجات دي تمامًا من التطبيق". The launcher's furniture - the dock
-       tiles in #row0, the rows under them, the "Press ▲ for full screen" hint and the shelf title - is no
-       longer in index.html, because on a screen that loads the scripts slowly it painted for the first
-       seconds of the boot. The code below still asks for those nodes, so one that the page no longer
-       carries is made here and never attached: a node outside the document cannot draw a pixel, and
-       querySelectorAll over the page finds nothing. */
-    function pick(id) {
-        var n = $(id);
-        if (n) return n;
-        n = document.createElement("div");
-        n.id = id;
-        n.className = id;
-        return n;
-    }
+    /* v0.2.46 (owner 12 Dec 2026): the launcher's desktop is gone from Abrar - the page carries no
+       #bgA/#bgB/#bgBlur/#home/#row0/#rows/#hint/#shelfInfo at all. The code below used to make a detached
+       stand-in for any of them it could not find; that is what kept the engine alive (and grew the DOM on
+       every pass). There is no stand-in now: a missing node is simply missing, and every drawing path
+       checks for it before it touches one. */
     function cacheDom() {
         dom.body = document.body;
         dom.bgA = $("bgA");
         dom.bgB = $("bgB");
         dom.bgBlur = $("bgBlur");
-        dom.home = pick("home");
-        dom.dock = document.querySelector(".dock") || pick("dock");
-        dom.row0 = pick("row0");
-        dom.rows = pick("rows");
-        dom.hint = pick("hint");
-        dom.shelfInfo = pick("shelfInfo");
-        dom.shelfTitle = pick("shelfTitle");
-        dom.shelfMeta = pick("shelfMeta");
-        var open = document.createElement("div");                          // "OK to open", in full screen (openHint)
-        open.className = "shelfinfo__open";
-        open.textContent = APL.t("OK to Open");
-        dom.shelfInfo.appendChild(open);
-        dom.clock = $("clock");
+        dom.home = $("home");
+        dom.dock = document.querySelector(".dock");
+        dom.row0 = $("row0");
+        dom.rows = $("rows");
+        dom.hint = $("hint");
+        dom.shelfInfo = $("shelfInfo");
+        dom.shelfTitle = $("shelfTitle");
+        dom.shelfMeta = $("shelfMeta");
+        if (dom.shelfInfo) {
+            var open = document.createElement("div");                      // "OK to open", in full screen (openHint)
+            open.className = "shelfinfo__open";
+            open.textContent = APL.t("OK to Open");
+            dom.shelfInfo.appendChild(open);
+        }
         dom.toast = $("toast");
         dom.boot = $("boot");
         bgActive = dom.bgA;
@@ -189,6 +181,7 @@
         blurCanvas.height = filters ? 108 : 36;
         blurCanvas._filters = filters;
         blurCanvas.className = "bgblur__canvas";
+        if (!dom.bgBlur) return;
         dom.bgBlur.appendChild(blurCanvas);
         return blurCanvas;
     }
@@ -319,6 +312,7 @@
         l.style.background = image ? "#000" : backdropFor(app);
         if (!image && !plain(app)) l.appendChild(brandCard(app));
         l.dataset.app = app.id;
+        if (!dom.bgA || !dom.bgA.parentNode) return null;
         dom.bgA.parentNode.insertBefore(l, dom.bgA);
         layers[app.id] = l;
         return l;
@@ -535,7 +529,7 @@
             if (apps.indexOf(app) < DOCK_SIZE) {
                 next = document.createElement("div");
                 next.className = "bg";
-                dom.bgA.parentNode.insertBefore(next, dom.bgA);
+                if (dom.bgA && dom.bgA.parentNode) dom.bgA.parentNode.insertBefore(next, dom.bgA);
             } else {
                 next = (bgActive === dom.bgA) ? dom.bgB : dom.bgA;
                 next.innerHTML = "";
@@ -747,7 +741,7 @@
             }
         }
         pinScroll();
-        dom.home.style.transform = "translate3d(0, " + y + "px, 0)";
+        if (dom.home) dom.home.style.transform = "translate3d(0, " + y + "px, 0)";
         if (dom.dock) dom.dock.style.setProperty("--glass-y", -(DOCK_TOP + y) + "px");   // the frosted copy stays lined up
     }
 
@@ -774,7 +768,7 @@
     }
     /* Full screen on an item that opens directly: say so under its title. */
     function openHint() {
-        dom.shelfInfo.classList.toggle("can-open", !!openable(apps[nav.index]));
+        if (dom.shelfInfo) dom.shelfInfo.classList.toggle("can-open", !!openable(apps[nav.index]));
     }
     function swapLive(app, item, n) {
         var tag = app.id + "#" + n;
@@ -812,10 +806,10 @@
            title, so What You're Watching names what it is showing on every app
            and not only on the film ones. */
         var has = !!(item && (item.type || item.poster || (item.title && item.sub)));
-        dom.shelfInfo.classList.toggle("is-visible", has);
+        if (dom.shelfInfo) dom.shelfInfo.classList.toggle("is-visible", has);
         if (!has) return;
-        dom.shelfTitle.textContent = item.title;
-        dom.shelfMeta.textContent = item.meta !== undefined ? item.meta
+        if (dom.shelfTitle) dom.shelfTitle.textContent = item.title;
+        if (dom.shelfMeta) dom.shelfMeta.textContent = item.meta !== undefined ? item.meta
             : (item.type ? APL.live.metaOf(item) : (item.sub || ""));
         openHint();
     }
@@ -914,7 +908,7 @@
         // the blurred background; it no longer changes from one app to the next (and nothing to decode).
         if (!inDock) { clearTimeout(bgTimer); return; }
         var live = APL.live && APL.live.hasSource(app);
-        dom.hint.classList.toggle("is-visible", (!!artOf(app) || live) && APL.sys.pref("showHint"));
+        if (dom.hint) dom.hint.classList.toggle("is-visible", (!!artOf(app) || live) && APL.sys.pref("showHint"));
         warmNear(i);                                   // either side, before it is asked for
         warmFar(i);
         if (live && bgActive.dataset.app && bgActive.dataset.app.indexOf(app.id + "#") === 0) return;   // already shown
@@ -1049,7 +1043,6 @@
             if (!refreshSoon) refreshSoon = setTimeout(function () { refreshSoon = 0; APL.refreshWidgets(true); }, 260 - (now - lastRefreshHome));
             return;
         }
-        try { if (APL.homeClock && APL.homeClock.update) APL.homeClock.update(); } catch (e) {}
         try { if (APL.hekamOnHome) APL.hekamOnHome(); } catch (e) {}      // v8.6.4: a new random wisdom each time the Home Screen comes back
         lastRefreshHome = now;
         try {
@@ -1080,27 +1073,17 @@
         if (el.textContent !== txt) el.textContent = txt;
         el.hidden = false;
     }
+    /* v0.2.46: the launcher's clock card and js/home-clock.js are gone, so this only keeps the two
+       things Abrar still uses on coming back to the screen: the sound badge and the Home widget refresh. */
     function startClock() {
-        function tick() {
-            // v1.2.50: the clock card (time, date, second clock) is drawn by js/home-clock.js
-            if (APL.homeClock && APL.homeClock.update) { APL.homeClock.update(); return; }
-            var text = clockText(new Date());
-            if (dom.clock.textContent !== text) dom.clock.textContent = text;
-        }
-        tick();
-        // v1.1.2: no clock work while another app is in front; one refresh on coming back
-        APL.timers.every("clock", 10000, tick);          // v1.2.100: shared timer (js/timers.js); skipped while hidden
         document.addEventListener("visibilitychange", function () {
             if (document.hidden) return;
-            tick();
             APL.refreshWidgets(true);
-            setTimeout(function () { tick(); APL.refreshWidgets(true); }, 400);
-            setTimeout(function () { tick(); APL.refreshWidgets(true); }, 1500);      // a second look once the screen has settled
+            setTimeout(function () { APL.refreshWidgets(true); }, 400);
+            setTimeout(function () { APL.refreshWidgets(true); }, 1500);      // a second look once the screen has settled
         });
         window.addEventListener("focus", function () { if (!document.hidden) APL.refreshWidgets(true); });
         window.addEventListener("pageshow", function () { APL.refreshWidgets(true); });
-        APL.sys.onPref("clockFormat", tick);
-        APL.sys.onPref("clock24", tick);
         tickAudioBadge();
         APL.timers.every("audioBadge", 3000, tickAudioBadge);   /* shared timer: skipped while another app is in front */
     }
@@ -1119,6 +1102,7 @@
         if (APL.stats && APL.sys.pref("statsOrder") !== false && !editing) {
             apps = APL.stats.smartOrder(apps, DOCK_SIZE);
         }
+        if (!dom.row0 || !dom.rows) return;   /* v0.2.46: there is no apps row on this page any more */
         dom.row0.innerHTML = "";
         dom.rows.innerHTML = "";
         tiles = apps.map(function (app, i) {
@@ -1306,7 +1290,7 @@
     function boot() {
         if (global.APL_MARK) global.APL_MARK("shell:boot");
         cacheDom();
-        if (dom.hint.querySelector(".hint__text")) dom.hint.querySelector(".hint__text").textContent = APL.t("Press ▲ for full screen");   // index.html only has the English text
+        if (dom.hint && dom.hint.querySelector(".hint__text")) dom.hint.querySelector(".hint__text").textContent = APL.t("Press ▲ for full screen");   // index.html only has the English text
         startClock();
         /* v8.9.108 (audit B29): if a settings file could not be read, say so once instead of silently showing defaults. */
         try {

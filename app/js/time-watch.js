@@ -12,7 +12,7 @@
       The header is only readable when the server exposes it to the page (CORS); when it does not, drift is "unknown".
    3. Tizen listeners: tizen.time.setDateTimeChangeListener / setTimezoneChangeListener. When the viewer changes the TV's
       date, time or zone, the drift record is dropped and the prayer times and the clock are asked to refresh through
-      the calls that already exist (APL.prayer.refresh, APL.homeClock.update). One refresh per burst (1.5 s debounce). */
+      the calls that already exist (APL.prayer.refresh). One refresh per burst (1.5 s debounce). */
 (function (global) {
     "use strict";
     var APL = global.APL;
@@ -87,7 +87,6 @@
         changeTimer = global.setTimeout(function () {
             changeTimer = null;
             try { if (APL.prayer && APL.prayer.refresh) APL.prayer.refresh(); } catch (e) {}
-            try { if (APL.homeClock && APL.homeClock.update) APL.homeClock.update(); } catch (e2) {}
         }, DEBOUNCE);
     }
     function listen() {
