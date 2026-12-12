@@ -204,7 +204,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 .ard .ard__volrow.is-focused, .ard .ard__volrow:focus,
 .ard .ard__restart.is-focused, .ard .ard__restart:focus,
 .ard .ah-nav__item.is-focused, .ard .ah-nav__item:focus {
-    outline: 4px solid #F5C842 !important;
+    outline: none !important; box-shadow: 0 0 0 3px #F5C842, 0 0 28px rgba(245,200,66,.35) !important;
     outline-offset: 3px !important;
     box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #F5C842 !important;
 }
