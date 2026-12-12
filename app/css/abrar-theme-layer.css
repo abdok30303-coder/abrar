@@ -244,13 +244,18 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 /* v0.1.0 (owner review 11 Dec 2026): the tasbih is an Abrar screen, not the launcher's wooden-bead window.
    The bead column goes, the count becomes the screen's one hero number and it is gold (§16.28), and the
    footer reads as words at 22px instead of the launcher's chevron shorthand. */
-.tb-beadcol { display: none !important; }
+/* 12 Dec 2026: the bead column is BACK. The 11 Dec note below took it out ("an Abrar screen, not the
+   launcher's wooden-bead window"), and the client's live complaint is the opposite: the launcher's
+   interactive tasbih never arrived, what opens is a plain counter. Measured before this: .tb-beadcol
+   0x0 with six .tb-bead and the marker in the DOM and nothing drawn. */
+/* .tb-beadcol { display: none !important; }  -- removed on the client's instruction */
 .tb-countwrap { background: linear-gradient(180deg, #0B1220 0%, #070B12 55%, #05070C 100%) !important; }
 .tb-textcol { padding: 0 140px !important; }
 .tb-num { color: #F5C842 !important; }
 .tb-of { font-size: 28px !important; color: #C7CDD8 !important; }
-.tb-textcol::after { content: "Press to count"; display: block; margin-top: 16px; font-size: 28px; color: #8A93A3; }
-html[dir="rtl"] .tb-textcol::after { content: "اضغط للعدّ"; }
+/* the «اضغط للعدّ» line was added for the bead-less screen; the launcher's tasbih carries the bead
+   strand and the footer's own hint instead, so it goes with the beads' return */
+/* .tb-textcol::after { ... }  -- removed */
 .tb-foot { font-size: 28px !important; color: #C7CDD8 !important; opacity: .92 !important; }
 
 /* Owner decision 11 Dec 2026: the Mushaf keeps its cream paper (Quran text reads on light paper, dark glass
