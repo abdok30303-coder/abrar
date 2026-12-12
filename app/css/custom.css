@@ -6549,12 +6549,8 @@ body.font-150 .abc__d { font-size: calc(28px * 1.35); }
 .quran-audio-screen .qa-vol-s { font-size: 28px; }
 /* the tafsir line under the title was clamped to 3 lines; at the floor that hides text, so it flows */
 .quran-audio-screen .qa-tafsir-main { -webkit-line-clamp: unset; display: block; overflow: visible; }
-body.big-text .quran-audio-screen .qa-pill-txt, body.big-text .quran-audio-screen .qa-reciter-item,
-body.big-text .quran-audio-screen .qa-tafsir-main, body.big-text .quran-audio-screen .qa-btn--tah .qa-tah-t,
-body.big-text .quran-audio-screen .qa-vol-s { font-size: calc(28px * 1.15); }
-body.font-150 .quran-audio-screen .qa-pill-txt, body.font-150 .quran-audio-screen .qa-reciter-item,
-body.font-150 .quran-audio-screen .qa-tafsir-main, body.font-150 .quran-audio-screen .qa-btn--tah .qa-tah-t,
-body.font-150 .quran-audio-screen .qa-vol-s { font-size: calc(28px * 1.15); }
+/* capped at 1.0: the pills sit in one fixed row and the row overflows its panel when it grows */
+
 
 /* Interface text size (Settings > Text size) in the hadith reader: the row number, the hadith body and the
    "OK للقراءة" line. The body keeps its three-line clamp - it is a preview and OK opens the full hadith - and the
