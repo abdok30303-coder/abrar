@@ -428,6 +428,10 @@
     function build() {
         root = el("section", "mq"); root.setAttribute("dir", "rtl"); root.setAttribute("aria-label", "المصحف الشريف برواية حفص");
         var aside = el("aside", "mq__side"), brand = el("div", "mq__brand");
+        /* 12 Dec 2026 (client's crop): the read view's drawer rules live inside a media query in custom.css,
+           so at 1920 the side panel was laid out in the flow - 232px of column over the reading area, and the
+           surah header ran off the screen. The state is written inline here so no cascade can win it back. */
+        sideEl = aside; applySideInline();
         brand.innerHTML = '<div class="mq__emblem">' + svg("book") + '</div>';
         brandTitle = el("div", "mq__brand-title", T("المصحف الشريف")); brand.appendChild(brandTitle);
         brandSub = el("div", "mq__brand-sub", T("رواية حفص عن عاصم")); brand.appendChild(brandSub);
@@ -644,9 +648,18 @@
         if (a < 0 || a >= TOTAL) { target = -1; show("read"); return; }
         APL.khatma.goTo(boundary(data.pages, a) + 1, true); target = a; savedScroll = 0; show("read");
     }
+    var sideEl = null;
+    function applySideInline() {
+        if (!sideEl) return;
+        try {
+            sideEl.style.visibility = side ? "visible" : "hidden";
+            sideEl.style.transform = side ? "none" : "translateX(calc(100% + 20px))";
+        } catch (e) {}
+    }
     function setSide(on, focus) {
         if (!root || (view !== "read" && view !== "tafsir")) return;
         side = !!on; root.classList.toggle("mq--side", side);
+        applySideInline();
         if (side) focusID(focus || lastSide || (view === "tafsir" ? "menu-tafsir" : "menu-search"));
         else focusID(view === "tafsir" ? "tafsir-body" : "reading");
     }

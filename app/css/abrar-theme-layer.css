@@ -364,3 +364,20 @@ body.has-abrar-home .statusx,
 body.has-abrar-home .pw,
 body.has-abrar-home .hc,
 body.has-abrar-home .tile { display: none !important; }
+
+/* ============================================================
+   12 Dec 2026 (client's crop of the mushaf): the reading page was cut at the right
+   edge and the surah header ran off the screen. Cause: in custom.css the read
+   view's single-column layout and its off-canvas side drawer are written inside
+   `@media (max-width: 1450px), (max-height: 850px)` (lines 1905-1912), so at
+   1920x1080 the read view kept the two-column grid: side 348px + main 1870px in a
+   1920 box. Measured: .mq__side 348x1052 at x=1548, visibility visible, transform
+   none, while the root carried mq--read and no mq--side. Same rules, applied at
+   every size.
+   ============================================================ */
+.mq--read { grid-template-columns: minmax(0, 1fr) !important; }
+.mq--read .mq__side {
+    position: absolute; top: 8px; bottom: 8px; right: 8px; width: 232px; z-index: 6; overflow-y: auto;
+    background: #071214; transform: translateX(calc(100% + 20px)); visibility: hidden;
+}
+.mq--read.mq--side .mq__side { transform: none; visibility: visible; }
