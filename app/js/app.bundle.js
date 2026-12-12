@@ -18423,26 +18423,51 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             var ft = null, tl = nav.tiles || [];
             for (var i = 0; i < tl.length; i++) {
                 var t1 = tl[i];
-                if (t1 && t1.classList && typeof t1.classList.contains === "function" && t1.classList.contains("is-focused") && t1.isConnected) { ft = t1; break; }
+                if (t1 && t1.classList && typeof t1.classList.contains === "function" && t1.classList.contains("is-focused") && onScreen(t1)) { ft = t1; break; }
             }
-            if (ft && ft.offsetParent !== null) return;
+            if (ft) return;
             if (tl.length) {
-                var idx = Math.min(nav.index >= 0 ? nav.index : 0, tl.length - 1);
-                if (tl[idx] && tl[idx].isConnected) {
-                    if (nav.setFocus) nav.setFocus(tl[idx]);
-                    else if (nav.focus) nav.focus(idx);
-                    else tl[idx].classList.add("is-focused");
+                /* 12 Dec 2026 (infinall, on the engine): the restore accepted `isConnected` as proof that a
+                   tile can take the cursor. "Still in the document" is not "on screen" - a tile inside a
+                   closed drawer or a hidden page is connected and invisible, and the ring went to it.
+                   The fallback now walks to the nearest tile that is really visible. */
+                var start = Math.min(nav.index >= 0 ? nav.index : 0, tl.length - 1), pick = -1;
+                for (var k = 0; k < tl.length; k++) {
+                    var cand = tl[(start + k) % tl.length];
+                    if (onScreen(cand)) { pick = (start + k) % tl.length; break; }
+                }
+                if (pick >= 0) {
+                    if (nav.setFocus) nav.setFocus(tl[pick]);
+                    else if (nav.focus) nav.focus(pick);
+                    else tl[pick].classList.add("is-focused");
                 }
             }
             return;
         }
         var f = nav.root.querySelector(".is-focused");
-        if (f && f.offsetParent !== null) return;
-        var first = nav.root.querySelector(nav.focusSelector || "[data-focusable], .pw-btn, .aplx-card, .qa-pill, .dock__item, .tile, button");
-        if (first) {
-            if (nav.setFocus) nav.setFocus(first);
-            else first.classList.add("is-focused");
+        if (f && onScreen(f)) return;
+        /* 12 Dec 2026 (infinall): the first candidate was whatever the selector matched first in the
+           root, and setFocus ran without asking whether that candidate's container is open. A page with a
+           closed drawer or a hidden panel above its content therefore put the ring somewhere nobody can
+           see. Candidates are checked one by one and the first visible one wins. */
+        var cands = nav.root.querySelectorAll(nav.focusSelector || "[data-focusable], .pw-btn, .aplx-card, .qa-pill, .dock__item, .tile, button");
+        for (var c = 0; c < cands.length; c++) {
+            if (!onScreen(cands[c])) continue;
+            if (nav.setFocus) nav.setFocus(cands[c]);
+            else cands[c].classList.add("is-focused");
+            return;
         }
+    }
+    /* a real visibility test: in the document, laid out, and with a box on screen */
+    function onScreen(el) {
+        if (!el || !el.isConnected) return false;
+        if (el.offsetParent === null) {
+            /* a fixed-position element has no offsetParent and is still on screen */
+            var p = global.getComputedStyle ? global.getComputedStyle(el).position : "";
+            if (p !== "fixed") return false;
+        }
+        var r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
     }
 
     /* ---------- Samsung's EXIT key ----------

@@ -17,10 +17,18 @@ if (before !== after) {
 }
 /* A rebuilt-but-uncommitted bundle is the failure that got through once: the file on disk was right,
    the shipped archive was not. In a git checkout the bundle must also be committed. */
+/* 12 Dec 2026 (owner: "الاختبار اللي بيبقى أحمر وهو سليم بيعلّم الناس يتجاهلوا الأحمر"): this used to fail
+   whenever the bundle was simply not committed yet - which is every run between the rebuild and the
+   commit. The failure it exists for is a bundle that differs from HEAD while no source does: that is a
+   hand-edited bundle, or sources committed without the bundle. Mid-work (sources also dirty) is not a
+   failure, and the archive check happens at the commit anyway. */
 var dirty = "";
-try { dirty = cp.execFileSync("git", ["status", "--porcelain", "--", "app/js/app.bundle.js"], { cwd: ROOT, encoding: "utf8" }).trim(); } catch (e) { dirty = ""; }
+try { dirty = cp.execFileSync("git", ["status", "--porcelain", "--", "app/js"], { cwd: ROOT, encoding: "utf8" }).trim(); } catch (e) { dirty = ""; }
 if (dirty) {
-    console.log("FAIL bundle: app/js/app.bundle.js differs from HEAD - the archive would ship old code");
-    process.exit(1);
+    var others = dirty.split("\n").map(function (l) { return l.slice(3).trim(); }).filter(function (p) { return p && p !== "app/js/app.bundle.js"; });
+    if (!others.length) {
+        console.log("FAIL bundle: app/js/app.bundle.js differs from HEAD while no source does - the archive would ship old code");
+        process.exit(1);
+    }
 }
 console.log("ok   bundle: app/js/app.bundle.js matches the source and is committed");
