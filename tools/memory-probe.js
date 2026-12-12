@@ -1,0 +1,118 @@
+/* tools/memory-probe.js — what the app holds after a normal session, and whether it grows.
+
+   The owner's worry is the TV killing the app: on Tizen the webview is the first thing the system
+   reclaims, so a launcher that grows a little on every screen it opens dies after an evening.
+
+   This boots the shipped bundle exactly as tests/boot.test.js does, then runs the same round trip a
+   viewer makes - open a screen, go back - through every screen, several times, and samples:
+     heap    performance.memory.usedJSHeapSize (MB) - needs --enable-precise-memory-info
+     nodes   document.getElementsByTagName("*").length
+     listens nothing to count listeners directly, so nodes and heap are the signal
+
+   Usage:
+     node tools/memory-probe.js              10 cycles
+     node tools/memory-probe.js --cycles 20
+*/
+"use strict";
+var fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process");
+
+var ROOT = path.join(__dirname, "..");
+var CHROME = ["/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].filter(function (p) { return fs.existsSync(p); })[0];
+if (!CHROME) { console.log("skip memory-probe: no Chrome on this machine"); process.exit(0); }
+
+var cycles = 10, ci = process.argv.indexOf("--cycles");
+if (ci > -1) cycles = Math.max(1, parseInt(process.argv[ci + 1], 10) || 10);
+
+var PROBE = [
+    'window.addEventListener("load", function () {',
+    '  var CYCLES = ' + cycles + ';',
+    '  var SCREENS = [',
+    '    ["settings", function () { APL.abrarSettings.open(); }, function () { APL.abrarSettings.close(); }],',
+    '    ["adhkar", function () { APL.prayerPage.openAdhkar(); }, function () { APL.prayerPage.back(); }],',
+    '    ["calc", function () { APL.abrarCalc.open(); }, function () { APL.abrarCalc.close(); }],',
+    '    ["radio", function () { APL.abrarRadio.open(); }, function () { APL.abrarRadio.close(); }],',
+    '    ["mushaf", function () { APL.quran.open(); }, function () { APL.quran.close(); }],',
+    '    ["help", function () { APL.remoteHelp.open(); }, function () { APL.remoteHelp.close(); }]',
+    '  ];',
+    '  function heap() { try { return performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576 * 10) / 10 : -1; } catch (e) { return -1; } }',
+    '  function nodes() { return document.getElementsByTagName("*").length; }',
+    '  var tries = 0;',
+    '  (function waitHome() {',
+    '    var ok = false; try { ok = !!(APL.abrarHome && APL.abrarHome.isOpen && APL.abrarHome.isOpen()); } catch (e) {}',
+    '    if (!ok && tries++ < 800) { setTimeout(waitHome, 25); return; }',
+    '    var samples = [{ cycle: 0, heap: heap(), nodes: nodes() }];',
+    '    var c = 0, si = 0;',
+    '    function step() {',
+    '      if (c >= CYCLES) { done(); return; }',
+    '      if (si >= SCREENS.length) { c++; si = 0; samples.push({ cycle: c, heap: heap(), nodes: nodes() }); setTimeout(step, 60); return; }',
+    '      var s = SCREENS[si++];',
+    '      try { s[1](); } catch (e1) {}',
+    '      setTimeout(function () { try { s[2](); } catch (e2) {} setTimeout(step, 40); }, 60);',
+    '    }',
+    '    function done() {',
+    '      document.title = "MEM" + JSON.stringify({ cycles: CYCLES, samples: samples });',
+    '    }',
+    '    setTimeout(step, 400);',
+    '  })();',
+    '});'
+].join("\n");
+
+var dir = fs.mkdtempSync(path.join(os.tmpdir(), "abrar-mem-"));
+function copyTree(from, to) {
+    fs.mkdirSync(to, { recursive: true });
+    fs.readdirSync(from, { withFileTypes: true }).forEach(function (e) {
+        var a = path.join(from, e.name), b = path.join(to, e.name);
+        if (e.isDirectory()) copyTree(a, b); else fs.copyFileSync(a, b);
+    });
+}
+["index.html", "js", "css", "images", "fonts", "sounds", "data"].forEach(function (n) {
+    var a = path.join(ROOT, "app", n);
+    if (!fs.existsSync(a)) return;
+    if (fs.statSync(a).isDirectory()) copyTree(a, path.join(dir, n)); else fs.copyFileSync(a, path.join(dir, n));
+});
+fs.copyFileSync(path.join(ROOT, "tools", "preview", "stub.js"), path.join(dir, "stub.js"));
+fs.writeFileSync(path.join(dir, "memprobe.js"), PROBE);
+var index = path.join(dir, "index.html");
+fs.writeFileSync(index, fs.readFileSync(index, "utf8").replace('<script src="js/build.js"></script>',
+    '<script src="stub.js"></script>\n    <script src="js/build.js"></script>\n    <script src="memprobe.js"></script>'));
+
+var port = 9120 + Math.floor(Math.random() * 50);
+var server = cp.spawn("python3", ["-m", "http.server", String(port)], { cwd: dir, stdio: "ignore" });
+setTimeout(function () {
+    var dom = "";
+    try {
+        dom = cp.execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
+            "--enable-precise-memory-info", "--js-flags=--expose-gc",
+            "--window-size=1920,1080", "--virtual-time-budget=120000", "--user-data-dir=" + path.join(dir, "prof"),
+            "--dump-dom", "http://127.0.0.1:" + port + "/index.html"],
+            { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 180000 });
+    } catch (e) { /* the dump still carries what the page managed */ }
+    try { server.kill("SIGKILL"); } catch (e2) {}
+    var m = /<title>MEM(\{.*?\})<\/title>/.exec(dom);
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e3) {}
+    if (!m) { console.log("no memory report: the page never finished (did the app boot?)"); process.exit(1); }
+    var v = null;
+    try { v = JSON.parse(m[1]); } catch (e4) { console.log("unreadable memory report"); process.exit(1); }
+    var s = v.samples, first = s[0], last = s[s.length - 1];
+    /* cycle 1 is the warm-up: several screens build their DOM once and keep it so a reopen is instant.
+       A leak is growth AFTER that, so the slope is measured from cycle 1. */
+    var base = s.length > 1 ? s[1] : s[0];
+    var span = Math.max(1, last.cycle - base.cycle);
+    var perCycleHeap = (last.heap - base.heap) / span;
+    var perCycleNodes = (last.nodes - base.nodes) / span;
+    console.log(JSON.stringify({
+        cycles: v.cycles,
+        home: { heapMB: first.heap, nodes: first.nodes },
+        afterFirstCycle: { heapMB: base.heap, nodes: base.nodes },
+        end: { heapMB: last.heap, nodes: last.nodes },
+        perCycle: { heapMB: Math.round(perCycleHeap * 100) / 100, nodes: Math.round(perCycleNodes * 10) / 10 },
+        samples: s
+    }, null, 1));
+    var bad = [];
+    if (perCycleNodes > 2) bad.push("DOM nodes grow " + perCycleNodes.toFixed(1) + " per cycle - a screen is not giving back what it built");
+    if (perCycleHeap > 0.4) bad.push("heap grows " + perCycleHeap.toFixed(2) + " MB per cycle");
+    console.log("first cycle keeps " + (base.nodes - first.nodes) + " extra nodes and " +
+        (Math.round((base.heap - first.heap) * 10) / 10) + " MB - the screens that build once and stay built");
+    if (bad.length) { console.log("LEAK? " + bad.join(" | ")); process.exit(2); }
+    console.log("ok   memory: stable over " + v.cycles + " cycles (" + last.heap + " MB, " + last.nodes + " nodes)");
+}, 1500);
