@@ -490,7 +490,7 @@
         /* 12 Dec 2026 (Claude, on the code): the line named the YELLOW key for reset, and the 6-button
            remote has no colour keys at all - there was no way to reset. Reset is on a held LEFT now (a
            short LEFT still changes the bead style), and the line names only keys that exist. */
-        foot0(T("OK: تسبيحة · مطوّل OK: الفضل · فوق وتحت: الذكر · شمال: شكل الخرز · مطوّل شمال: تصفير · رجوع", "OK: count · hold OK: virtue · Up Down: dhikr · Left: bead style · hold Left: reset · Back"));
+        foot0(T("OK: تسبيحة · يمين مطوّل: الفضل · شمال مطوّل: تصفير · فوق وتحت: الذكر · رجوع", "OK: count · hold Right: virtue · hold Left: reset · Up Down: dhikr · Back"));
     }
     /* long-press (OK held) opens the dhikr's virtue. Virtues come only from the
        app's own vetted adhkar-info table (a named hadith or none) or the engine's dhikr fields. */
@@ -681,7 +681,9 @@
         if (c === 447 || c === 448 || c === 449) return;
         e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
         var _now = Date.now();
-        if (e.repeat && c !== K.ENTER && st && st._lk === c && (!(c >= 37 && c <= 40) || _now - st._lt < 170)) return;
+        /* a repeat of a held arrow is dropped for the arrows' own jobs (stepping the dhikr), but RIGHT's
+           repeat is the «الفضل» gesture now, so it must reach the count branch below. */
+        if (e.repeat && c !== K.ENTER && c !== K.RIGHT && st && st._lk === c && (!(c >= 37 && c <= 40) || _now - st._lt < 170)) return;
         if (st) { st._lk = c; st._lt = _now; }
         var it = st.items, f = st.f, kind = st.kind;
         /* red: the tasbih's own handler swallows every key before the app's colour-key logic sees it, so
@@ -701,23 +703,26 @@
             /*: OK and ▶ count one; ◀ changes the bead style; ▲▼ change the dhikr
                by direction (CH flips it too, handled above) */
             if (c === K.ENTER) {
-                if (e.repeat) return; /* a held OK opens the virtue view; it does not rapid-count */
-                diagRaw();            /* ?diag=1 only: one press arrived from the remote */
-                /* 12 Dec 2026 (Claude, on the code): a Samsung remote does not always send keyup, and the
-                   count was recorded on RELEASE - so on such a remote OK never counted at all, and every
-                   press only armed the virtue timer. A fresh OK press while one is still "down" means the
-                   release never arrived: the pending press is counted now and the new one starts clean. */
-                /* 12 Dec 2026: still counted on release. A device that never sends keyup therefore still
-                   loses its presses - measured on a synthetic no-keyup sequence: 3 presses, 1 count. Two
-                   attempts to make it adaptive each made the keyup path worse (3 presses, 1 count), so the
-                   counter is left exactly as it was until it gets its own pass with the real device. */
-                /* v8.9.98 (his 52096401): the bead is counted when OK is RELEASED, so a long press no longer counts first
-                   (a finished dhikr jumped to the next one and the virtue then opened for that one, late) */
-                st.okDown = true;
-                clearTimeout(st.holdT);
-                st.holdT = setTimeout(function () { if (st && st.kind === "count" && st.okDown) { st.okDown = false; show("fadl"); } }, 450);
+                if (e.repeat) return;   /* the remote's own autorepeat is never a press */
+                diagRaw();              /* the measuring box only: one press arrived from the remote */
+                /* 13 Dec 2026 (owner's decision): the count moved from RELEASE to PRESS. His remote never
+                   sends keyup, so every press armed a 450 ms timer, the virtue view opened, and the number
+                   stayed where it was - the counter never counted on his TV. A press that arrives less than
+                   100 ms after the one before it is the remote's autorepeat (measured presses on his set
+                   were 180-381 ms apart, autorepeat is ~40 ms), so it is dropped; every real press counts one.
+                   Measured with the box: six keydown-only presses, raw 6 / counted 6 - nothing lost. */
+                if (st._lastCountAt && _now - st._lastCountAt < 100) return;
+                st._lastCountAt = _now;
+                diagCounted();
+                pressBead();
+                return;
             }
-            else if (c === K.RIGHT) pressBead();
+            else if (c === K.RIGHT) {
+                /* 13 Dec 2026 (owner's decision): «الفضل» moved off OK to a held RIGHT - the same gesture on
+                   the opposite arrow from the reset (held LEFT), so OK is the counter and nothing else. */
+                if (e.repeat) { show("fadl"); return; }
+                pressBead();
+            }
             else if (c === K.LEFT) {
                 /* a held LEFT resets today's count for this dhikr; a short one changes the bead style */
                 if (e.repeat) { E().reset(st.data, st.data.dhikr, today()); persist(); show("count"); return; }
@@ -763,10 +768,11 @@
         /* §16.8: the same two bars on every screen. Decorative here: the tasbih keeps its own remote
            mapping (OK counts, arrows change the dhikr), so they are not added to any tile list. */
         try { if (APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "tasbih", back: function () { close(); }, page: box }); } catch (e0) {} handler = APL.diagScreen ? APL.diagScreen.wrapKey(onKey, "Tasbih") : onKey; document.addEventListener("keydown", handler, true);
+        /* 13 Dec 2026: keyup no longer counts (see onKey). It only clears the old hold timer. */
         handlerUp = function (e) {
             if (e.keyCode !== APL.KEY.ENTER || !st) return;
             clearTimeout(st.holdT);
-            if (st.okDown) { st.okDown = false; if (st.kind === "count") { diagCounted(); pressBead(); } }   /* a short press: count one */
+            st.okDown = false;
         };
         document.addEventListener("keyup", handlerUp, true);
         if (DIAG) diagBox();
