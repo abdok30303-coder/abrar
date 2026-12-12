@@ -193,3 +193,11 @@ html body .abc__card:focus {
     border-color: transparent !important;
     box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
 }
+
+/* The counter fills a clipped modal; keep the focus belt and gold edge inside it. */
+html body .tb-box .tb-countwrap.is-focused {
+    outline: none !important;
+    box-shadow: inset 0 0 0 2px #0A0F1A, inset 0 0 0 5px var(--ab-focus) !important;
+    background: #000 !important;
+    transition: none !important;
+}

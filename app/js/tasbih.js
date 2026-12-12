@@ -371,7 +371,7 @@
             txt.appendChild(el("div", "tb-dhikr", esc(d.ar)));
             var tr = el("div", "tb-translit", esc(d.en) + '<svg width="18" height="12" viewBox="0 0 18 12" style="margin-left:10px" aria-hidden="true"><path d="M2 2l7 7 7-7" fill="none" stroke="#e9dfce" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></svg>');
             tr.setAttribute("dir", "ltr");
-            txt.appendChild(tr);
+            if (!ar()) txt.appendChild(tr);
         }
         var num = el("div", "tb-num", esc(dg(n)));
         txt.appendChild(num);
@@ -468,7 +468,11 @@
            at once and the window opened with the ring still on the Home Screen behind it - the «السبحة» tile
            at y=935. The counter is this screen's one primary action, so the ring goes on it, through the one
            setter so the Home's ring comes off first. */
-        if (kind === "count" && st.countEl && global.APL && global.APL.setFocus) global.APL.setFocus(st.countEl);
+        if (kind === "count" && st.countEl && global.APL && global.APL.setFocus) {
+            st.countEl.tabIndex = -1;
+            global.APL.setFocus(st.countEl);
+            try { st.countEl.focus({ preventScroll: true }); } catch (e) {}
+        }
     }
 
     function cycleDhikr(dir, stay) {
@@ -704,7 +708,11 @@
         if (box.parentNode) box.parentNode.removeChild(box);
         try { if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars(); } catch (e1) {}
         document.body.classList.remove("tb-modal");
-        box = null; var d = st && st.done; st = null; if (d) d();
+        box = null; var d = st && st.done; st = null;
+        if (d) d();
+        var nav = APL.topNav ? APL.topNav() : null;
+        var current = nav && nav.current ? nav.current() : null;
+        if (current && current.isConnected && nav.setFocus) nav.setFocus(current);
     }
     APL.tasbih = { open: open, close: close };
 })(window);
