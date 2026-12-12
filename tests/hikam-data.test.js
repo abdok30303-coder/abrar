@@ -27,6 +27,10 @@ console.log("PASS: 19 groups cover every section that has text, all readable");
 (function () { var assert = require("assert");
     var fs2 = require("fs"), h = fs2.readFileSync(__dirname + "/../app/js/hikam.js", "utf8");
     assert.ok(/SKINS = \["majlis", "minbar", "mushaf", "lawha"\]/.test(h), "four looks");
-    assert.ok(/K\.LEFT \|\| c === 427 \|\| c === 428\) \{ var dsk[^;]*; st\.skin = SKINS/.test(h) && /putSkin\(st\.skin\)/.test(h), "LEFT and CH cycle the look and saves it");
+    /* 12 Dec 2026 (measured): LEFT is the previous wisdom now, and the look moves to a held LEFT and the
+       CH keys - the 6-button remote has no CH, so LEFT had to stop being the look's only key. */
+    assert.ok(/c === 427 \|\| c === 428\) \{ var dsk[^;]*; st\.skin = SKINS/.test(h) && /putSkin\(st\.skin\)/.test(h), "CH cycles the look and saves it");
+    assert.ok(/c === K\.LEFT\) step\(-1\)/.test(h), "LEFT is the previous wisdom");
+    assert.ok(/c === K\.LEFT && e\.repeat\)[^\n]*st\.skin = sk2/.test(h), "a held LEFT changes the look");
     ["hk-s-minbar", "hk-s-mushaf", "hk-s-lawha"].forEach(function (c) { assert.ok(h.indexOf(c) > 0, c); });
 })();
