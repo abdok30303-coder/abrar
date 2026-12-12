@@ -72,20 +72,6 @@
         }
         return c.toUpperCase();
     }
-    function lettersOf(list) {
-        var seen = {}, out = [], i, k;
-        for (i = 0; i < list.length; i++) {
-            k = firstLetter(list[i]);
-            if (k && !seen[k]) { seen[k] = 1; out.push(k); }
-        }
-        var order = APL.lang === "ar" ? AR_ORDER : "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        /* only real letters get a button: a station whose name starts with a digit was producing a «1» and a
-           «2» group, and a group button that is not a letter is a button nobody reads. Those stations stay
-           reachable through «≡» (all). */
-        out = out.filter(function (ch) { return order.indexOf(ch) >= 0; });
-        out.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
-        return out;
-    }
     function items() {
         var out = [], i, all;
         if (cat === FAV) {
@@ -289,35 +275,16 @@
     function listCard() {
         var c = el("div", "ab-card ard__list");
         var all = items(), i, cur = curId();
-        var lts = all.length > 30 ? lettersOf(all) : [];
         var list = all;
         var head = el("div", "ard__lhead");
         head.appendChild(el("span", "ard__ltitle", cat === FAV ? L("المفضلة", "Favourites") : catName(cat)));
         head.appendChild(el("span", "ard__lcount", num(list.length) + " " + L("إذاعة", "stations")));
-        if (letter) head.appendChild(el("span", "ard__lcount", L("حرف ", "letter ") + letter));
         c.appendChild(head);
 
         var wrapRow = el("div", "ard__lwrap");
-        if (lts.length) {
-            var col = el("div", "ard__lcol");
-            var allBtn = el("div", "ard__lt" + (letter ? "" : " is-on"), "\u2261");
-            /* The bare alef (ا) renders as a vertical bar and reads as the digit 1 on a TV at 3 m,
-               so it is shown with its hamza. Group keys stay the real first letter. */
-            var LT_DISP = { "\u0627": "\u0623" };
-            var mk = function (ch) {
-                var it = el("div", "ard__lt" + (letter === ch ? " is-on" : ""), LT_DISP[ch] || ch);
-                var run = function () { letter = ch; render(0); };
-                it.addEventListener("click", run);
-                reg(it, run);
-                return it;
-            };
-            var runAll = function () { letter = ""; render(0); };
-            allBtn.addEventListener("click", runAll);
-            reg(allBtn, runAll);
-            col.appendChild(allBtn);
-            for (i = 0; i < lts.length; i++) col.appendChild(mk(lts[i]));
-            wrapRow.appendChild(col);
-        }
+        /* the letter index (أ ب ت ...) is gone: the owner's 11 December decision took it out - it
+           duplicated the search, stopped at «ع» on this list, and a TV remote cannot drive a
+           28-letter strip. The list itself and the category rail stay. */
         var body = el("div", "ard__lbody");
         wrapRow.appendChild(body);
         if (!list.length) {
