@@ -53,7 +53,12 @@
     function convertNode(t) {
         if (!t || !t.nodeValue || !/[0-9]|%/.test(t.nodeValue)) return;
         if (skipped(t)) return;
-        t.nodeValue = convert(t.nodeValue);
+        /* round 27: writing the value back even when it did not change was a feedback loop - the write is a
+           mutation, the observer walks the tree again, and every text node holding a digit was rewritten
+           about 25 times a second for ever (measured on the radio's 128 station names while that screen was
+           closed). Only a real change is written now, so the loop stops after one pass. */
+        var out = convert(t.nodeValue);
+        if (out !== t.nodeValue) t.nodeValue = out;
     }
     function walk(root) {
         if (!root || !arabic()) return;

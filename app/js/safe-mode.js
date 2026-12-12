@@ -113,7 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
-                "✔ 0.2.25:  التعبئة البيضا المصمتة بقت لكبسولة «أنت فين» بس — شيبس «الآن/قادمة» في الصلاة بقت سطح ١٠٪ وحد ٣٠٪ ونص أبيض ٢٨px، والفوكس بيتعلّم بحلقته مش بتعبئة بيضا.",
+                "✔ 0.2.26:  تحويل الأرقام للعربي بقى مش بيعيد كتابة نص متحوّل أصلاً — كان بيكتب ١٢٨ اسم محطة ~٢٥ مرة في الثانية على الفاضي، والرقم ده بقى صفر.",
                 "✔ 0.2.17:  مؤشر واحد بس على الشاشة (كان ممكن يكون تلاتة في نفس الوقت)، والأزرار الملوّنة الأربعة بقت شغالة في كل الشاشات: أحمر رجوع خطوة، أخضر الرئيسية، أصفر السبحة، أزرق شاشة بتشرح أزرار الريموت.",
                 "✔ 0.2.16:  شبكة الأذكار رجعت لعرض المحتوى ١٧٦٠ (أربع كروت ٤٢٢ و٢٤ بينهم)، وفيها مؤشر تمرير على الشمال بيقول إن فيه صفوف تحت.",
                 "✔ 0.2.15:  المصحف بيفتح في ٢٢٠ مللي بدل ٣٩٠ — ملف النص بيتقرأ في نفس وقت بناء شاشة القراءة، مش بعده.",
@@ -127,7 +127,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
-                "✔ 0.2.25:  The solid white fill is the «you are here» pill only - the prayer page's now/next chips are a 10% surface with a 30% edge and white 28px text, and a focused card is marked by its ring instead of a white fill.",
+                "✔ 0.2.26:  The Arabic-digit pass stopped rewriting text that was already converted - it was re-writing every digit-bearing text node about 25 times a second for ever (measured on the radio's 128 station names), and that is zero now.",
                 "✔ 0.2.17:  One cursor on the screen, never three - and the four colour keys now work everywhere: red one step back, green the Home Screen, yellow the tasbih, blue a short screen that explains the remote.",
                 "✔ 0.2.16:  The adhkar grid is back to the 1760 content width (four 422 cards with 24 between them), and a rail on the left shows there are rows below the fold.",
                 "✔ 0.2.15:  The Mushaf opens in 220ms instead of 390 - the text file is read while the reader is being built, not after it.",
