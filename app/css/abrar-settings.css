@@ -161,29 +161,20 @@ html[dir="rtl"] .abhelp__inner { direction: rtl; }
     display: flex; flex-direction: column; gap: 10px; box-sizing: border-box;
 }
 .abhelp__row {
-    position: relative;
     height: 58px; flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 26px;
     padding: 0 26px; border-radius: 16px;
     background: rgba(255, 255, 255, .055); border: 1.5px solid rgba(255, 255, 255, .10);
 }
 .abhelp__k { flex: none; width: 220px; font-size: 30px; font-weight: 700; color: #F0E4CE; }
 .abhelp__d { font-size: 30px; font-weight: 500; color: #FFFFFF; }
-/* 12 Dec 2026 (owner): the gold is the cursor, not the key names. The row the cursor is on carries the
-   focus ring (3px navy belt, then 5px gold - 8px outside the row) and its key name turns gold;
-   everywhere else the names are cream, so gold appears exactly once on the screen.
-   Measured before: every key name was gold (8 of 8), the key column was 300px and left each description
-   293px for a 30px line. 220px gives the description 373px.
-   The ring is painted by a pseudo-element and not by the row's own box-shadow: the app-wide
-   `html body .is-focused` rule in abrar-focus-fix.css still carries the older 2px/5px pair with
-   !important and wins the cascade here. The pseudo-element paints above the row's own ring and covers
-   it completely, so the row reads as one ring of the owner's thickness and no legacy file gains an
-   !important. When the app-wide pair is raised to 3px/8px, this block can go. */
-.abhelp__row.is-focused::after,
-.abhelp__row:focus::after {
-    /* the four longhands, not `inset`: the TV is Chromium 76 and `inset` needs 87 */
-    content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 16px; pointer-events: none;
-    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 8px #F5C842;
-}
+/* 12 Dec 2026 (owner): the gold is the cursor, not the key names. The row the cursor is on takes the
+   app's one focus ring (the universal `html body .is-focused` rule in abrar-focus-fix.css: a 2px
+   #0A0F1A belt, then 5px #F5C842) and its key name turns gold; everywhere else the names are cream,
+   so gold appears exactly once on the screen.
+   Measured before: every key name was gold (8 of 8), the key column was 300px and left each
+   description 293px for a 30px line. 220px gives the description 373px.
+   The row's own 1.5px border goes transparent on focus, thickness kept, so there is one frame and
+   not two. No rule of this screen's own for the ring, and no new !important. */
 .abhelp__row.is-focused,
 .abhelp__row:focus { border-color: transparent; }
 .abhelp__row.is-focused .abhelp__k { color: #F5C842; }
