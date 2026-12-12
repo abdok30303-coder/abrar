@@ -140,16 +140,21 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
    «ع», a station row was sliced in half). The fade says «more below» the way the adhkar list does. */
 .ard__lcol { -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 34px), transparent 100%);
              mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 34px), transparent 100%); }
+/* 12 Dec 2026 (owner): the strip is back above the list as a working filter. It was a 44px chip in a
+   narrow vertical column that stopped at «ع»; on a TV it is now a wrapping row of 56x56 chips, 34px
+   letters, 10px gap - a remote can reach and read it, and only letters that have a station are drawn. */
+.ard__letters { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 4px 12px; }
 .ard__lt {
-    height: 44px; flex: none; border-radius: 10px;
+    width: 56px; height: 56px; box-sizing: border-box; flex: none; border-radius: 16px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 28px; font-weight: 600; color: #C7CDD8;
-    background: rgba(255, 255, 255, .045);
-    border: 1px solid rgba(255, 255, 255, .08);
+    font-size: 34px; font-weight: 700; color: #FFFFFF;
+    background: rgba(255, 255, 255, .06);
+    border: 1.5px solid rgba(255, 255, 255, .12);
 }
-.ard__lt.is-on { color: #FFFFFF; background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .16); }
-.ard .ard__lt.is-on.is-focused, .ard .ard__lt.is-on:focus {
+.ard__lt.is-on { color: #1A1405; background: #F5C842; border-color: transparent; }
+.ard .ard__lt.is-focused, .ard .ard__lt:focus {
     color: #1A1405; background: #F5C842; border-color: transparent;
+    box-shadow: 0 0 0 3px #0A0F1A, 0 0 0 7px #F5C842;
 }
 .ard__lbody { flex: 1; padding: 8px 2px 8px 2px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 8px; padding: 2px 6px 2px 2px; }
 .ard__lbody::-webkit-scrollbar { width: 0; }
@@ -247,3 +252,4 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
     text-overflow: ellipsis;
 }
 .ard__rname, .ard__rsub { line-height: 1.45; }
+

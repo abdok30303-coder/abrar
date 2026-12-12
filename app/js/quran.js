@@ -471,6 +471,8 @@
         main = el("div", "mq__main"); pane.appendChild(main);
         footer = el("footer", "mq__footer"); pane.appendChild(footer);
         var handle = el("div", "mq__handle"); handle.innerHTML = svg("menu"); handle.setAttribute("aria-hidden", "true");
+        sideHandle = handle;
+        applySideInline();   /* the grip is created after the panel, so the state is re-applied once it exists */
         handle.onclick = function () { setSide(!side); };
         root.appendChild(aside); root.appendChild(pane); root.appendChild(handle); document.body.appendChild(root);
         nav = new APL.Nav({ rawArrowKeys: true,
@@ -648,12 +650,15 @@
         if (a < 0 || a >= TOTAL) { target = -1; show("read"); return; }
         APL.khatma.goTo(boundary(data.pages, a) + 1, true); target = a; savedScroll = 0; show("read");
     }
-    var sideEl = null;
+    var sideEl = null, sideHandle = null;
     function applySideInline() {
         if (!sideEl) return;
         try {
             sideEl.style.visibility = side ? "visible" : "hidden";
             sideEl.style.transform = side ? "none" : "translateX(calc(100% + 20px))";
+            /* 12 Dec 2026 (owner, on the fixed shot): the drawer's grip stayed on the paper's edge as a thin
+               strip after the drawer moved off screen. It goes with the drawer. */
+            if (sideHandle) sideHandle.style.visibility = side ? "visible" : "hidden";
         } catch (e) {}
     }
     function setSide(on, focus) {

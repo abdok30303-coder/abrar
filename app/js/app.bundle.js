@@ -31053,6 +31053,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         main = el("div", "mq__main"); pane.appendChild(main);
         footer = el("footer", "mq__footer"); pane.appendChild(footer);
         var handle = el("div", "mq__handle"); handle.innerHTML = svg("menu"); handle.setAttribute("aria-hidden", "true");
+        sideHandle = handle;
+        applySideInline();   /* the grip is created after the panel, so the state is re-applied once it exists */
         handle.onclick = function () { setSide(!side); };
         root.appendChild(aside); root.appendChild(pane); root.appendChild(handle); document.body.appendChild(root);
         nav = new APL.Nav({ rawArrowKeys: true,
@@ -31230,12 +31232,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (a < 0 || a >= TOTAL) { target = -1; show("read"); return; }
         APL.khatma.goTo(boundary(data.pages, a) + 1, true); target = a; savedScroll = 0; show("read");
     }
-    var sideEl = null;
+    var sideEl = null, sideHandle = null;
     function applySideInline() {
         if (!sideEl) return;
         try {
             sideEl.style.visibility = side ? "visible" : "hidden";
             sideEl.style.transform = side ? "none" : "translateX(calc(100% + 20px))";
+            /* 12 Dec 2026 (owner, on the fixed shot): the drawer's grip stayed on the paper's edge as a thin
+               strip after the drawer moved off screen. It goes with the drawer. */
+            if (sideHandle) sideHandle.style.visibility = side ? "visible" : "hidden";
         } catch (e) {}
     }
     function setSide(on, focus) {
@@ -38322,15 +38327,37 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         return c.toUpperCase();
     }
-    function items() {
-        var out = [], i, all;
+    /* the category's stations, before the letter filter - the letter strip is built from this, so the
+       strip never depends on what is currently filtered */
+    function catItems() {
+        var out = [], i, f;
         if (cat === FAV) {
-            var f = favList();
-            for (i = 0; i < f.length; i++) out.push(S().get(f[i]));
+            f = favList();
+            for (i = 0; i < f.length; i++) { var st = S().get(f[i]); if (st) out.push(st); }
             return out;
         }
-        all = (S() && S().list) || [];
-        for (i = 0; i < all.length; i++) if (all[i].cat === cat && (!letter || firstLetter(all[i]) === letter)) out.push(all[i]);
+        var all = (S() && S().list) || [];
+        for (i = 0; i < all.length; i++) if (all[i].cat === cat) out.push(all[i]);
+        return out;
+    }
+    var AR_ORDER = "\u0627\u0628\u062a\u062b\u062c\u062d\u062e\u062f\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063a\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064a";
+    /* every letter that actually has a station here, in the alphabet's order: a strip with a dead letter
+       on it is worse than no strip (owner's rule, 12 Dec 2026) */
+    function lettersFor(list) {
+        var seen = {}, i, ch;
+        for (i = 0; i < list.length; i++) { ch = firstLetter(list[i]); if (ch) seen[ch] = 1; }
+        var out = Object.keys(seen);
+        out.sort(function (a, b) {
+            var ia = AR_ORDER.indexOf(a), ib = AR_ORDER.indexOf(b);
+            if (ia < 0) ia = 100 + a.charCodeAt(0);
+            if (ib < 0) ib = 100 + b.charCodeAt(0);
+            return ia - ib;
+        });
+        return out;
+    }
+    function items() {
+        var base = catItems(), out = [], i;
+        for (i = 0; i < base.length; i++) if (!letter || firstLetter(base[i]) === letter) out.push(base[i]);
         return out;
     }
     /* «أحمد الطرابلسي - رواية قالون عن نافع» is one station name; the part after the dash is its riwaya,
@@ -38551,10 +38578,27 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         head.appendChild(el("span", "ard__lcount", "· " + num(nSt)));
         c.appendChild(head);
 
+        /* 12 Dec 2026 (owner): the letter strip is back - it is part of the launcher's radio screen the
+           client compares against - but as a working filter, not the old one that stopped at «ع»: every
+           letter of the alphabet that has a station here is on it, «كل» clears it, and a letter with no
+           stations is not drawn at all. */
+        var catAll = catItems(), letters = lettersFor(catAll);
+        var strip = el("div", "ard__letters");
+        var allChip = el("span", "ard__lt" + (letter === "" ? " is-on" : ""), L("كل", "All"));
+        var allRun = function () { if (letter !== "") { letter = ""; render(0); } };
+        allChip.addEventListener("click", allRun);
+        reg(allChip, allRun);
+        strip.appendChild(allChip);
+        letters.forEach(function (ch) {
+            var chip = el("span", "ard__lt" + (letter === ch ? " is-on" : ""), ch);
+            var run = function () { letter = (letter === ch ? "" : ch); render(0); };
+            chip.addEventListener("click", run);
+            reg(chip, run);
+            strip.appendChild(chip);
+        });
+        c.appendChild(strip);
+
         var wrapRow = el("div", "ard__lwrap");
-        /* the letter index (أ ب ت ...) is gone: the owner's 11 December decision took it out - it
-           duplicated the search, stopped at «ع» on this list, and a TV remote cannot drive a
-           28-letter strip. The list itself and the category rail stay. */
         var body = el("div", "ard__lbody");
         wrapRow.appendChild(body);
         if (!list.length) {
