@@ -231,8 +231,6 @@
         // An "aerial" preference stored by an older version: local wallpapers, never a video.
         if (style === "aerial") style = "wallpaper";
         if (style === "mihrab") document.body.classList.add("mihrab-active");
-        if (APL.updateHekam) APL.updateHekam();
-        if (style === "mihrab" && APL.armHekam) APL.armHekam();      /* v8.7.69: in the Living Mihrab the wisdom changes every 2 minutes */
         root.classList.toggle("no-motion", !!sys.pref("reduceMotion"));
         root.classList.toggle("no-pan", !!sys.pref("reduceMotion") || sys.pref("saverPan") !== true);
         root.classList.add("is-active");
@@ -256,7 +254,6 @@
         active = false;
         lockMode = false;
         document.body.classList.remove("screensaver-active", "mihrab-active");
-        if (APL.armHekam) APL.armHekam();
         clearInterval(slideTimer);
         if (APL.ambient) APL.ambient.stop();
         hideHadith();

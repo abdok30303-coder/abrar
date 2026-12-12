@@ -73,29 +73,15 @@ assert.ok(/hoard/.test(byId[558].en || "") === false, "558 has no verified trans
 assert.ok(/dawn or dusk|goes to the mosque/.test(byId[123].en) && /غَدَا/.test(byId[123].text), "123 carries its own translation");
 assert.ok(/Fajr/.test(byId[132].en) && /البَرْدَيْنِ/.test(byId[132].text), "132 carries its own translation");
 
-/* 5) the Home card's file: only card-sized hadiths, each one exactly as the book has it */
-var w = lib.widget;
-assert.strictEqual(w.v, 2, "the widget file carries its version");
-assert.ok(Array.isArray(w.w) && w.w.length >= 300, "the card pool is there: " + (w.w && w.w.length));
-assert.ok(w.w.length < 1896, "the card does not need the whole book");
-var seen = {};
-w.w.forEach(function (row) {
-    assert.ok(Array.isArray(row) && row.length === 2, "a card row is [id, text]");
-    var h = byId[row[0]];
-    assert.ok(h, "card row " + row[0] + " is not a hadith of the book");
-    assert.strictEqual(h.text, row[1], "card row " + row[0] + " must be the book's own text");
-    assert.ok(row[1].length > 20 && row[1].length <= 220, "card row " + row[0] + " is not card-sized: " + row[1].length);
-    assert.ok(!seen[row[0]], "card row " + row[0] + " appears twice");
-    seen[row[0]] = 1;
-});
+/* 5) v0.2.46: the Home hadith card went with the wisdom widget it was a twin of. Nothing reads
+   data/riyad/widget.json any more and the packer no longer writes it. */
 
 /* 6) the wiring: the reader decodes the packed file, the card reads its own, both scripts ship in the bundle */
 var ry = fs.readFileSync(path.join(root, "js", "riyad.js"), "utf8");
 assert.ok(/APL\.packData\.riyad\(d\)/.test(ry), "riyad.js must decode the packed file");
 assert.ok(/APL\.packData\.riyad\(d\)/.test(ry) && ry.indexOf("APL.packData.riyad(d)") < ry.indexOf("d.hadiths && d.doors"), "decode before the loader's check");
 assert.ok(/inEnglish/.test(ry) && /Translation: sunnah\.com/.test(ry), "the reader shows the translation's source line");
-var hs = fs.readFileSync(path.join(root, "js", "home-status.js"), "utf8");
-assert.ok(/data\/riyad\/widget\.json/.test(hs), "the Home card reads widget.json");
+assert.ok(!fs.existsSync(path.join(__dirname, "..", "app", "data", "riyad", "widget.json")), "no card, no card file");
 var build = fs.readFileSync(path.join(root, "js", "build.js"), "utf8");
 assert.ok(/js\/inflate\.js/.test(build) && /js\/data-pack\.js/.test(build), "both new scripts ship in the bundle");
 assert.ok(build.indexOf("js/inflate.js") < build.indexOf("js/data-pack.js"), "inflate.js must come before data-pack.js");
@@ -122,4 +108,4 @@ try { global.APL.inflate.text(global.APL.inflate.raw(new Uint8Array(bad.subarray
 assert.ok(threw, "a cut-off stream must throw");
 
 console.log("PASS: packed " + raw.d.length + " base64 chars -> " + own.length + " bytes of JSON, 1896 hadiths, " +
-    glosses + " word meanings, " + en.length + " translations, card pool " + w.w.length);
+    glosses + " word meanings, " + en.length + " translations");

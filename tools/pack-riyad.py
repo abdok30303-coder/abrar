@@ -26,7 +26,6 @@ import base64, json, os, re, sys, zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATH = os.path.join(ROOT, "app", "data", "riyad", "riyad.json")
-WIDGET = os.path.join(ROOT, "app", "data", "riyad", "widget.json")
 FIELDS = ["id", "door", "bab", "text", "gloss", "meaning_full", "meaningSrc", "meaningUrl", "meaning", "meaningCut", "meaningShort", "en"]
 HONORIFICS = ["صلى الله عليه وسلم", "رضي الله عنهما", "رضي الله عنهم", "رضي الله عنها", "رضي الله عنه",
               "عليه السلام", "متفق عليه", "عز وجل", "تبارك وتعالى", "سبحانه وتعالى", "ﷺ"]
@@ -140,14 +139,9 @@ def main():
     with open(PATH, "w", encoding="utf-8") as f:
         json.dump({"v": 3, "enc": "dfl", "d": base64.b64encode(blob).decode("ascii")}, f, separators=(",", ":"))
     after = os.path.getsize(PATH)
-    # the Home widget needs only the short hadiths (the ones its card can hold), so it gets its own small file
-    short = [[h["id"], h["text"]] for h in d["hadiths"] if 20 < len(h.get("text") or "") <= 220]
-    with open(WIDGET, "w", encoding="utf-8") as f:
-        json.dump({"v": 2, "w": short}, f, ensure_ascii=False, separators=(",", ":"))
-    wb = os.path.getsize(WIDGET)
+    # v0.2.46: the Home hadith card is gone with the wisdom widget, so there is no widget.json to write.
     print(f"riyad.json: {before:,} -> {after:,} bytes ({100 - after * 100.0 / before:.1f}% smaller)")
     print(f"  plain json {len(plain):,} -> deflate {len(blob):,}; hadiths={len(packed['hadiths'])} bab-strings={len(packed['bab'])} sources={len(packed['msrc'])}")
-    print(f"widget.json: {wb:,} bytes, {len(short)} short hadiths")
 
 
 if __name__ == "__main__":

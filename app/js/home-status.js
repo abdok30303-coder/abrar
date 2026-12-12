@@ -196,7 +196,6 @@
             while (hkSecOrder.length > 3) delete hkSecCache[hkSecOrder.shift()];
             if (pickFromSection(sec, d)) {
                 lastSig = null;
-                if ((APL.sys && APL.sys.pref("hekamWidget") === true) || hekamActive()) updateHekamWidget();
                 paint();
             }
         });
@@ -263,7 +262,6 @@
                     hekamCache = { day: dayKey(), items: d.items };
                     hekamPick();
                     lastSig = null;
-                    if ((APL.sys && APL.sys.pref("hekamWidget") === true) || hekamActive()) updateHekamWidget();
                     paint();
                     return;
                 }
@@ -287,7 +285,6 @@
                 if (hkIndex.length) {
                     hekamPick();
                     lastSig = null;
-                    if ((APL.sys && APL.sys.pref("hekamWidget") === true) || hekamActive()) updateHekamWidget();
                     paint();
                     return;
                 }
@@ -300,7 +297,6 @@
                 hekamCache = { day: dayKey(), items: d2 };
                 hekamPick();
                 lastSig = null;
-                if ((APL.sys && APL.sys.pref("hekamWidget") === true) || hekamActive()) updateHekamWidget();
                 paint();
             });
         });
@@ -320,382 +316,13 @@
             if (document.hidden || hekamActive()) return;
             var cl = document.body.classList;
             if (cl.contains("has-quran") || cl.contains("has-aplpage") || cl.contains("has-settings") || cl.contains("has-cc") || cl.contains("has-search") || cl.contains("blackout-active") || cl.contains("has-blackout")) return;
-            var widgetOn = APL.sys.pref("hekamWidget") === true, fullOn = hekamFullMode();
-            if (!widgetOn && !fullOn && !frameWide()) return;
+            var fullOn = hekamFullMode();
+            if (!fullOn && !frameWide()) return;
             if (!hkIndex && !hekamCache) { loadHekam(); return; }
             if (!force && Date.now() - hekamLastPick < 4000) return;
             hekamPick();
-            if (widgetOn) updateHekamWidget();
             if (fullOn || hkInFrame()) { lastSig = null; paint(); }
         } catch (e) {}
-    }
-
-    /* v8.5.0: standalone Hekam widget on Home Screen with screen placement and custom scaling */
-    var hekamBox = null;
-    function buildHekamBox() {
-        if (hekamBox) return hekamBox;
-        hekamBox = document.createElement("div");
-        hekamBox.id = "hekam-standalone-widget";
-        hekamBox.className = "hekam-widget";
-        hekamBox.style.cursor = "pointer";
-        hekamBox.addEventListener("click", function () {
-            if (APL.prayerPage && APL.prayerPage.openHekam) {
-                APL.prayerPage.open();
-                APL.prayerPage.openHekam();
-            }
-        });
-        document.body.appendChild(hekamBox);
-        return hekamBox;
-    }
-
-    function hkCres() { try { return APL.ramadanWidget && APL.ramadanWidget.decoOn && APL.ramadanWidget.decoOn() ? APL.ramadanWidget.crescent : ""; } catch (e) { return ""; } }
-    /* v8.9.118: the hadith widget - the wisdom widget's twin with a hadith from Riyad as-Salihin inside.
-       Same card, same glass, same gold type, same size/place/colour and the same 5-minute rotation and on/off switch;
-       hekamWidgetMode only picks the content: hk = wisdom, hd = hadith only, both = the hadith under the wisdom. */
-    var hadithCache = null, hadithCur = null, hadithLoading = false, hadithBox = null, lastFitH = null, hadithBaseBottom = null;
-    var HADITH_MAXLEN = 220;      /* a Home-screen card, not a page: the long stories stay in the reader */
-    var HK_GRADS = ["violetpink", "ocean", "sunset", "aurora", "rosegold", "candy", "fire", "lavender", "cosmic", "mint", "neon", "goldshine"];
-    function widgetMode() { var m = APL.sys && APL.sys.pref("hekamWidgetMode"); return (m === "hd" || m === "both") ? m : "hk"; }
-    /* the card needs only the short hadiths it can hold, so it reads its own small file (widget.json) instead of
-       the whole book: Home never waits on a 1.6 MB inflate to draw one card. Both files come from the same packer. */
-    function loadHadith() {
-        if (hadithCache || hadithLoading) return;
-        hadithLoading = true;
-        getJ("data/riyad/widget.json", function (e, d) {
-            hadithLoading = false;
-            if (e || !d || !d.w || !d.w.length) return;
-            hadithCache = [];
-            for (var i = 0; i < d.w.length; i++) hadithCache.push({ id: d.w[i][0], text: d.w[i][1] });
-            updateHadithWidget();
-        });
-    }
-    function hadithPick() {
-        if (!hadithCache) { loadHadith(); return null; }
-        var pool = [], i, t;
-        for (i = 0; i < hadithCache.length; i++) { t = String(hadithCache[i].text || ""); if (t.length > 20 && t.length <= HADITH_MAXLEN) pool.push(hadithCache[i]); }
-        if (!pool.length) for (i = 0; i < hadithCache.length; i++) pool.push(hadithCache[i]);
-        if (!pool.length) return null;
-        var j = Math.floor(Math.random() * pool.length);
-        if (pool.length > 1 && hadithCur && pool[j].id === hadithCur.id) j = (j + 1) % pool.length;
-        hadithCur = pool[j];
-        return hadithCur;
-    }
-    function hadithText(it) { return it ? String(it.text || "") : ""; }
-    function buildHadithBox() {
-        if (hadithBox) return hadithBox;
-        hadithBox = document.createElement("div");
-        hadithBox.id = "hadith-standalone-widget";
-        hadithBox.className = "hekam-widget";
-        hadithBox.style.cursor = "pointer";
-        hadithBox.addEventListener("click", function () {
-            try { if (APL.prayerPage && APL.prayerPage.openRiyad) { APL.prayerPage.open(); APL.prayerPage.openRiyad(); return; } } catch (e) {}
-            try { if (APL.riyad && APL.riyad.open) APL.riyad.open(); } catch (e2) {}
-        });
-        document.body.appendChild(hadithBox);
-        return hadithBox;
-    }
-    /* both: the hadith sits directly under the wisdom, in the wisdom's own column, a fixed gap below it */
-    function placeHadithUnderWisdom() {
-        if (!hadithBox || !hekamBox || !hadithBox.parentNode) return false;
-        /* the 2500 ms fit timer must re-fit the WISDOM, not the hadith: in "both" the hadith only follows the wisdom.
-           Without this it kept re-fitting the hadith as a standalone card and the two boxes fought each other. */
-        if (lastFit && lastFit[0] === hadithBox) lastFit[0] = hekamBox;
-        var sb = stageBox(), hh = hadithBox.offsetHeight || 0;
-        /* a dock-anchored wisdom rises by the hadith's height + the gap, so the pair stays above the dock instead of running into it.
-           The rise is measured from the wisdom's own offset once (hadithBaseBottom), otherwise every repaint would lift it again. */
-        if (hh && /above-dock|bottom-/.test(hekamBox.className)) {
-            if (hadithBaseBottom === null && !hekamBox.style.bottom) {
-                var r0 = hekamBox.getBoundingClientRect();
-                hadithBaseBottom = Math.round(sb.h - (r0.bottom - sb.y) / sb.k);
-            }
-            if (hadithBaseBottom !== null) {
-                hekamBox.style.bottom = (hadithBaseBottom + hh + 18) + "px";
-                hekamBox.style.top = "auto";
-            }
-        }
-        var r = hekamBox.getBoundingClientRect();
-        /* horizontally the hadith keeps its own class anchoring (the same centre/left/right as the wisdom) and copies the
-           wisdom's measured width, so a re-fit of the wisdom can never leave the two cards out of line; only the vertical
-           position is taken from the wisdom's rect, right under it */
-        hadithBox.style.left = ""; hadithBox.style.right = ""; hadithBox.style.transform = "";
-        hadithBox.style.width = "";
-        hadithBox.style.maxWidth = hekamBox.style.maxWidth || "";
-        hadithBox.style.minWidth = hekamBox.style.minWidth || "";
-        hadithBox.style.top = (((r.bottom - sb.y) / sb.k) + 18) + "px";
-        hadithBox.style.bottom = "auto";
-        return true;
-    }
-    function updateHadithWidget() {
-        var mode = widgetMode();
-        var ssActive = document.body.classList.contains("screensaver-active") || document.body.classList.contains("mihrab-active");
-        var on = (APL.sys && APL.sys.pref("hekamWidget") === true) || ssActive;
-        if (!on || mode === "hk") {
-            if (rows.hadith) { delete rows.hadith; lastSig = null; paint(); }
-            if (hadithBox && hadithBox.parentNode) { hadithBox.parentNode.removeChild(hadithBox); hadithBox = null; }
-            lastFitH = null;
-            return;
-        }
-        var it = hadithCur || hadithPick();
-        if (!it) { loadHadith(); return; }
-        /* the full-screen widget is one frame of rows: the hadith rides in it as a row of its own, exactly like the wisdom */
-        if (!ssActive && frameWide()) {
-            if (hadithBox && hadithBox.parentNode) { hadithBox.parentNode.removeChild(hadithBox); hadithBox = null; }
-            lastFitH = null;
-            rows.hadith = { html: '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + esc(hadithText(it)) + '</div></div>', order: 25 };
-            lastSig = null; paint();
-            return;
-        }
-        var pos = (APL.sys.pref("hekamPos") || "above-dock");
-        var scale = Number(APL.sys.pref("hekamScale")) || 100;
-        var color = APL.sys.pref("hekamColor") || "auto";
-        if (color === "auto") { color = "white"; try { var ag = APL.uiAutoGrad && APL.uiAutoGrad(); if (ag) color = (ag === "gold" ? "goldshine" : ag); } catch (eA) {} }
-        if (pos === "inline" && !ssActive) {
-            if (hadithBox && hadithBox.parentNode) { hadithBox.parentNode.removeChild(hadithBox); hadithBox = null; }
-            lastFitH = null;
-            rows.hadith = { html: '<div class="statusx__card hc__row hc__row--hekam hk-wide" style="--hekam-s:' + (scale / 100) + '">' +
-                '<div class="hc__cell"><span class="hc__label hc__label--hekam">' + APL.enx("\u062d\u062f\u064a\u062b \u0627\u0644\u064a\u0648\u0645") + '</span></div>' +
-                '<div class="hc__date hc__date--hekam"><span class="hc__greg hc__greg--hekam hc__text--green"' + (APL.lang !== "ar" ? ' dir="ltr"' : '') + '>' + esc(hadithText(it)) + '</span></div>' +
-            '</div>', order: 26 };
-            lastSig = null; paint();
-            return;
-        }
-        if (rows.hadith) { delete rows.hadith; lastSig = null; paint(); }
-        var hb = buildHadithBox();
-        hb.className = "hekam-widget" + (ssActive ? "" : " hekam-widget--" + pos) + " hekam-widget--color-" + color + (HK_GRADS.indexOf(color) >= 0 ? " hekam-widget--grad" : "");
-        hb.style.setProperty("--hekam-scale", String(scale / 100));
-        hb.innerHTML = '<div class="hekam-w__inner"><div class="hekam-w__text"' + (APL.lang !== "ar" ? ' dir="ltr" style="text-align:left"' : '') + '>' + esc(hadithText(it)) + '</div></div>';
-        if (mode === "both" && hekamBox && hekamBox.parentNode) {
-            placeHadithUnderWisdom();
-            lastFitH = [hb, scale, pos, ssActive];
-        } else {
-            lastFitH = null;
-            fitHekam(hb, scale, pos, ssActive);
-        }
-    }
-    /* one entry point for every existing caller: the wisdom, the hadith, or both */
-    function updateHekamWidget() {
-        /* leaving "both": the wisdom goes back to its own place (placeHadithUnderWisdom had lifted it) */
-        if (widgetMode() !== "both" && hekamBox) { hekamBox.style.bottom = ""; hekamBox.style.top = ""; hadithBaseBottom = null; }
-        if (widgetMode() === "hd") {
-            if (rows.hekam) { delete rows.hekam; lastSig = null; paint(); }
-            if (hekamBox && hekamBox.parentNode) { hekamBox.parentNode.removeChild(hekamBox); hekamBox = null; }
-        } else {
-            paintHekamWidget();
-        }
-        updateHadithWidget();
-    }
-    function paintHekamWidget() {
-        var ssActive = document.body.classList.contains("screensaver-active") || document.body.classList.contains("mihrab-active");
-        var on = (APL.sys && APL.sys.pref("hekamWidget") === true) || ssActive;
-        if (!on) {
-            if (rows.hekam) { delete rows.hekam; lastSig = null; paint(); }
-            if (hekamBox && hekamBox.parentNode) { hekamBox.parentNode.removeChild(hekamBox); hekamBox = null; }
-            if (APL.timers && APL.timers.cancel) APL.timers.cancel("hekamWidget");
-            return;
-        }
-        if (!hkIndex && !hekamCache) { loadHekam(); return; }
-        var it = hekamCur || hekamPick();
-        if (!it) return;
-        /* v8.9.8: in the full-screen widget the wisdom is a layer of the unified frame: no standalone card, no inline row, whatever the placement */
-        if (!ssActive && frameWide()) {
-            if (hekamBox && hekamBox.parentNode) { hekamBox.parentNode.removeChild(hekamBox); hekamBox = null; }
-            if (rows.hekam) delete rows.hekam;
-            lastSig = null; paint();
-            return;
-        }
-        var pos = (APL.sys.pref("hekamPos") || "above-dock");
-        var scale = Number(APL.sys.pref("hekamScale")) || 100;
-
-        if (pos === "inline" && !ssActive) {
-            if (hekamBox && hekamBox.parentNode) { hekamBox.parentNode.removeChild(hekamBox); hekamBox = null; }
-            /* v8.7.33: the whole wisdom shows here too - a longer wisdom takes a smaller font and a wider
-               row instead of the old two-line cut with "..." */
-            var tlen = hkTxt(it).length;
-            var sizeCls = tlen > 220 ? " hk-long" : tlen > 150 ? " hk-mid" : "";
-            var html = '<div class="statusx__card hc__row hc__row--hekam' + (sizeCls ? " hk-wide" : "") + '" style="--hekam-s:' + (scale / 100) + '">' +
-                '<div class="hc__cell">' +
-                    '<span class="hc__time"><span class="hc__t"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:.85em;height:.85em;vertical-align:-.08em"><path d="M7 3h10l4 6-9 12L3 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 9h18M12 21L8.5 9l2-6M12 21L15.5 9l-2-6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span></span>' +
-                    '<span class="hc__label hc__label--hekam">' + APL.enx("حكمة اليوم") + '</span>' +
-                '</div>' +
-                '<div class="hc__date hc__date--hekam">' +
-                    '<span class="hc__greg hc__greg--hekam hc__text--green' + sizeCls + '"' + (APL.lang !== "ar" ? ' dir="ltr"' : '') + '>' + hkCres() + esc(hkTxt(it)) + '</span>' +
-                '</div>' +
-            '</div>';
-            rows.hekam = { html: html, order: 25 };
-            lastSig = null;
-            paint();
-            return;
-        }
-
-        // Detached standalone box
-        if (rows.hekam) { delete rows.hekam; lastSig = null; paint(); }
-        var color = APL.sys.pref("hekamColor") || "auto";
-        /* v8.7.83: with Launcher Text Color = Auto, the wisdom widget wears the same gradient (its own colour setting is kept, only overridden while Auto is on) */
-        /* v8.7.83 (refined): only while the wisdom colour is "auto" (never picked, or Auto picked): a manual wisdom colour always wins */
-        if (color === "auto") { color = "white"; try { var ag = APL.uiAutoGrad && APL.uiAutoGrad(); if (ag) color = (ag === "gold" ? "goldshine" : ag); } catch (eA) {} }
-        var hb = buildHekamBox();
-        hb.className = "hekam-widget" + (ssActive ? "" : " hekam-widget--" + pos) + " hekam-widget--color-" + color;
-        if (["violetpink","ocean","sunset","aurora","rosegold","candy","fire","lavender","cosmic","mint","neon","goldshine"].indexOf(color) >= 0) hb.className += " hekam-widget--grad";
-        hb.style.setProperty("--hekam-scale", String(scale / 100));
-        hb.innerHTML = '<div class="hekam-w__inner">' +
-            '<div class="hekam-w__text"' + (APL.lang !== "ar" ? ' dir="ltr" style="text-align:left"' : '') + '>' + hkCres() + esc(hkTxt(it)) + '</div>' +
-        '</div>';
-        fitHekam(hb, scale, pos, ssActive);
-    }
-    /* v8.7.33: the whole wisdom ALWAYS shows - the four-line "..." clamp is gone from custom.css.
-       A long wisdom first widens the window (up to nearly the whole screen), then makes the font smaller,
-       down to a readable minimum; if a wisdom still needs more room the window grows taller instead of
-       cutting the text. The same fit now also runs in the screen saver and the live mihrab, where a fixed
-       font size used to override it. */
-    /* v8.7.34: the wisdom window must never sit on the clock or the prayer widget. After the text fits, the window is
-       placed in the free space: the gap between the widgets on its own row (next to its corner if that gap is wide
-       enough, else the widest gap). The width is the gap, the font shrinks to the readable minimum, and only
-       then does the window grow taller, always inside the free column. Measured live, so it works for any
-       widget layout, left-to-right or right-to-left, 720p or 1080p. */
-    var lastFit = null, obsSig = "";
-    /* Rectangles in the 1920x1080 stage's own pixels (the PC preview scales the stage; on the TV the scale is 1). */
-    function stageBox() {
-        var bd = document.body, r = bd.getBoundingClientRect(), w = bd.offsetWidth || global.innerWidth || 1920;
-        return { k: (r.width / w) || 1, x: r.left, y: r.top, w: w, h: bd.offsetHeight || global.innerHeight || 1080 };
-    }
-    function stageRect(e, sb) {
-        var r = e.getBoundingClientRect();
-        return { l: (r.left - sb.x) / sb.k, t: (r.top - sb.y) / sb.k, r: (r.right - sb.x) / sb.k, b: (r.bottom - sb.y) / sb.k };
-    }
-    function hekamObstacles() {
-        var out = [], sb = stageBox();
-        [".status", ".statusx"].forEach(function (sel) {
-            var e = document.querySelector(sel);
-            if (!e) return;
-            var cs = global.getComputedStyle(e);
-            if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return;
-            var r = stageRect(e, sb);
-            if (r.r - r.l > 4 && r.b - r.t > 4) out.push(r);
-        });
-        return out;
-    }
-    function gapsFor(obs, top, bottom, lo, hi, gap) {
-        var segs = [[lo, hi]];
-        obs.forEach(function (o) {
-            if (o.b <= top || o.t >= bottom) return;
-            var cl = o.l - gap, cr = o.r + gap, next = [];
-            segs.forEach(function (g) {
-                if (cr <= g[0] || cl >= g[1]) { next.push(g); return; }
-                if (cl > g[0]) next.push([g[0], cl]);
-                if (cr < g[1]) next.push([cr, g[1]]);
-            });
-            segs = next;
-        });
-        return segs;
-    }
-    function fitHekam(hb, scale, pos, ssActive) {
-        lastFit = [hb, scale, pos, ssActive];
-        try {
-            var txt = hb.querySelector(".hekam-w__text");
-            if (!txt) return;
-            var sbx = stageBox(), vw = sbx.w, vh = sbx.h;
-            var mihrab = !!(document.body && document.body.classList.contains("mihrab-active"));
-            var centered = ssActive || pos === "above-dock" || pos === "top-center" || pos === "bottom-center";
-            var fs = mihrab ? 28 : ssActive ? 23 : Math.round(24 * (scale / 100));
-            var min = Math.max(15, Math.round(vh / 72));
-            var maxH = Math.round(vh * (ssActive ? 0.5 : 0.25));   /* v8.7.82: the wisdom box is capped lower so a long text shrinks instead of covering the screen */
-            var wNorm = Math.round(vw * (centered ? 0.6 : 0.42));
-            var wWide = Math.round(vw * (centered ? 0.92 : 0.8));
-            var free = !ssActive && !mihrab;
-            var margin = Math.round(vw * 0.034), gap = Math.round(vw * 0.0125), minW = Math.round(vw * 0.22);
-            hb.style.left = ""; hb.style.right = ""; hb.style.transform = ""; hb.style.maxHeight = "";
-            var cap = wNorm, wide = false, rect, i, segs, anchor, pick, k, len;
-            txt.style.fontSize = fs + "px";
-            for (i = 0; i < 5; i++) {
-                hb.style.maxWidth = cap + "px";
-                if (free) {
-                    rect = stageRect(hb, sbx);
-                    segs = gapsFor(hekamObstacles(), rect.t - 6, rect.b + 6, margin, vw - margin, gap);   /* claude-9a H1: stageRect names are l/t/r/b - .top/.bottom were undefined, so every obstacle carved a gap and the box was squeezed */
-                    anchor = centered ? vw / 2 : (/left/.test(pos) ? margin : vw - margin);
-                    pick = null;
-                    for (k = 0; k < segs.length; k++) if (segs[k][0] <= anchor + 1 && segs[k][1] >= anchor - 1 && segs[k][1] - segs[k][0] >= minW) pick = segs[k];
-                    if (!pick) for (k = 0; k < segs.length; k++) if (!pick || segs[k][1] - segs[k][0] > pick[1] - pick[0]) pick = segs[k];
-                    if (pick) {
-                        len = Math.floor(pick[1] - pick[0]);
-                        var want = Math.min(len, wide ? wWide : wNorm);
-                        hb.style.maxWidth = want + "px";
-                        hb.style.minWidth = Math.min(want, 440) + "px";
-                        if (centered) { hb.style.left = Math.round((pick[0] + pick[1]) / 2) + "px"; }
-                        else if (/left/.test(pos)) { hb.style.left = Math.round(pick[0]) + "px"; hb.style.right = "auto"; }
-                        else { hb.style.right = Math.round(vw - pick[1]) + "px"; hb.style.left = "auto"; }
-                    }
-                }
-                /* 1) widen the window (inside the free gap) before touching the font */
-                if (!wide && hb.offsetHeight > maxH) { wide = true; cap = wWide; if (!free) { hb.style.maxWidth = cap + "px"; } continue; }
-                /* 2) shrink the font, never below the readable minimum */
-                while (fs > min && hb.offsetHeight > maxH) {
-                    fs -= 1;
-                    txt.style.fontSize = fs + "px";
-                }
-                if (!free) break;
-                /* 3) the height may have changed, so the free gap may have changed too: look again (a few rounds) */
-                var r2 = stageRect(hb, sbx), s2 = gapsFor(hekamObstacles(), r2.t - 6, r2.b + 6, margin, vw - margin, gap), ok = false;
-                for (k = 0; k < s2.length; k++) if (r2.l >= s2[k][0] - 2 && r2.r <= s2[k][1] + 2) ok = true;   /* claude-9a H1: undefined .left/.right kept ok false, so all 5 rounds always ran */
-                if (ok) break;
-            }
-            /* v8.7.82: still tall at the minimum font: the box never covers the screen. It keeps a 24px gap above the Ramadan tip and the text is clamped to the lines that fit (the ellipsis shows it continues; the next wisdom is a few minutes away) */
-            try {
-                var rwEl = document.querySelector(".rw.is-on"), lim = maxH;
-                if (free && rwEl && document.body.classList.contains("rw-on")) {
-                    var hr = hb.getBoundingClientRect(), rr2 = rwEl.getBoundingClientRect();
-                    if (rr2.top > hr.top) lim = Math.min(lim, Math.round((rr2.top - 24 - hr.top) / (hr.height / (hb.offsetHeight || 1) || 1)));
-                }
-                txt.style.display = ""; txt.style.webkitLineClamp = ""; txt.style.overflow = "";
-                if (hb.offsetHeight > lim) {
-                    var lh = parseFloat(window.getComputedStyle(txt).lineHeight) || fs * 1.6, pad = hb.offsetHeight - txt.offsetHeight, lines = Math.max(2, Math.floor((lim - pad) / lh));
-                    txt.style.display = "-webkit-box"; txt.style.webkitBoxOrient = "vertical"; txt.style.webkitLineClamp = String(lines); txt.style.overflow = "hidden";
-                }
-            } catch (e2) {}
-            /* still tall at the minimum font: the window stays tall inside its column; nothing is ever cut */
-            if (lastFitH && hadithBox && hadithBox.parentNode) placeHadithUnderWisdom();   /* the hadith follows the wisdom after every fit */
-        } catch (e) {}
-    }
-    /* the widgets next to it can change size (prayer card, tasks): look again every few seconds, only when they moved */
-    /* claude-9a M5: the shared timer instead of a private interval (it already skips while hidden, like the check below did) */
-    APL.timers.every("hekam-fit", 2500, function () {
-        /* round 22: the same stand-down - re-measuring the wisdom widget behind a full-screen page only
-           moved styles nobody could see. */
-        if (APL.homeCovered && APL.homeCovered()) return;
-        try {
-            if (lastFitH && hadithBox && hadithBox.parentNode && !document.hidden) placeHadithUnderWisdom();
-            if (!lastFit || !lastFit[0] || !lastFit[0].parentNode || document.hidden) return;
-            var sig = hekamObstacles().map(function (o) { return [o.l, o.t, o.r, o.b].map(Math.round).join(","); }).join(";") + "|" + (global.innerWidth || 0);
-            if (sig === obsSig) return;
-            obsSig = sig;
-            fitHekam(lastFit[0], lastFit[1], lastFit[2], lastFit[3]);
-            if (lastFitH && hadithBox && hadithBox.parentNode) placeHadithUnderWisdom();
-        } catch (e) {}
-    });
-    /* v8.9.118: the window/layout changed (Tizen resize, a mode switch): re-fit the wisdom and put the hadith back under it */
-    global.addEventListener("resize", function () {
-        try {
-            if (lastFit && lastFit[0] && lastFit[0].parentNode) fitHekam(lastFit[0], lastFit[1], lastFit[2], lastFit[3]);
-            if (lastFitH && hadithBox && hadithBox.parentNode) placeHadithUnderWisdom();
-        } catch (e) {}
-    });
-    function rotateHekam() {
-        hekamPick();
-        hadithPick();
-        updateHekamWidget();
-        if (hekamFullMode() || hkInFrame()) { lastSig = null; paint(); }
-    }
-    function armHekamWidget() {
-        var ssActive = document.body.classList.contains("screensaver-active") || document.body.classList.contains("mihrab-active");
-        var show2 = APL.sys && APL.sys.pref("prayerWidgetShow");
-        if ((APL.sys && APL.sys.pref("hekamWidget") === true) || ssActive || (frameWide() && show2 !== "ayah" && show2 !== "tafsir")) {   /* the dome in the unified widget rotates the wisdom too - unless it shows the ayah/tafsir (claude-9a H2) */
-            updateHekamWidget();
-            if (APL.timers && APL.timers.every) APL.timers.every("hekamWidget", document.body.classList.contains("mihrab-active") ? 120000 : 300000, rotateHekam);   /* v8.7.69: the Living Mihrab changes the wisdom every 2 minutes */
-        } else {
-            if (APL.timers && APL.timers.cancel) APL.timers.cancel("hekamWidget");
-            if (rows.hekam) { delete rows.hekam; lastSig = null; paint(); }
-            if (hekamBox && hekamBox.parentNode) { hekamBox.parentNode.removeChild(hekamBox); hekamBox = null; }
-        }
-        updateHadithWidget();
     }
 
     function paint() {
@@ -891,19 +518,8 @@
 
     APL.sys.onPref("prayerWidgetFull", function () { lastSig = null; paint(); });
     APL.sys.onPref("prayerWidgetShow", function () { lastSig = null; paint(); if (hekamFullMode() && !hekamCache) loadHekam(); });
-    APL.sys.onPref("hekamWidget", function () { armHekamWidget(); });
-    APL.sys.onPref("hekamWidgetMode", function () { armHekamWidget(); });
-    APL.sys.onPref("hekamPos", function () { updateHekamWidget(); });
-    APL.sys.onPref("hekamScale", function () { updateHekamWidget(); });
-    APL.sys.onPref("hekamColor", function () { updateHekamWidget(); });
-    APL.sys.onPref("uiTextColor", function () { updateHekamWidget(); });
-    APL.hekamRefresh = function () { updateHekamWidget(); };
     APL.sys.onPref("personalRemindDays", function () {});
-    APL.updateHekam = updateHekamWidget;
     APL.hekamOnHome = hekamOnHome;
-    APL.armHekam = armHekamWidget;
-    APL.hekamRepaint = function () { try { updateHekamWidget(); } catch (e) {} };
-    APL.hekamRefit = function () { try { if (lastFit && lastFit[0] && lastFit[0].parentNode) fitHekam(lastFit[0], lastFit[1], lastFit[2], lastFit[3]); } catch (e) {} };   /* v8.7.40: the Ramadan widget moved the wisdom widget */
     /* v8.7.14: the full-screen prayer widget (the same prayer / weather / tasks row and the occasions strip as the Home Screen
        "full view"), built as a loose element for the Quran listening page. Independent of the Home option; null if the prayer times are not ready. */
     function wideNode() {
@@ -939,6 +555,6 @@
     }
     APL.homeStatus = { set: set, wideNode: wideNode, qaClock: qaClock, hekamHtml: function () { try { return hekamHtml(); } catch (e) { return ""; } }, sourcedHtml: function () { try { return hekamSourcedHtml(); } catch (e) { return ""; } }, adopt: function () { if (box && box.classList.contains("statusx--wide")) { lastSig = null; paint(); } }, clear: function (id) { if (rows[id]) { delete rows[id]; paint(); } } };
 
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { build(); armHekamWidget(); });
-    else { build(); armHekamWidget(); }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { build(); });
+    else { build(); }
 })(window);

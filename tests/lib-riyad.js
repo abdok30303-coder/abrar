@@ -7,6 +7,5 @@ require("../app/js/inflate.js");
 require("../app/js/data-pack.js");
 var dir = path.join(__dirname, "..", "app", "data", "riyad");
 module.exports = {
-    riyad: global.APL.packData.riyad(JSON.parse(fs.readFileSync(path.join(dir, "riyad.json"), "utf8"))),
-    widget: JSON.parse(fs.readFileSync(path.join(dir, "widget.json"), "utf8"))
+    riyad: global.APL.packData.riyad(JSON.parse(fs.readFileSync(path.join(dir, "riyad.json"), "utf8")))
 };

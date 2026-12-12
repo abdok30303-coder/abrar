@@ -3518,7 +3518,6 @@ window.APL_LANG_FR = {
  "Eid Mubarak": "Aïd Moubarak",
  "Ramadan Kareem": "Ramadan Karim",
  "Widget Glass": "Verre des widgets",
- "Launcher Text Color": "Couleur du texte du lanceur",
  "Default": "Par défaut",
  "Blue": "Bleu",
  "Eid fireworks": "Feux d'artifice de l'Aïd",

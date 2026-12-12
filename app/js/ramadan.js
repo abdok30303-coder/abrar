@@ -520,14 +520,14 @@
         if (on) { rdBuild(); body.classList.add("rd-on"); } else { body.classList.remove("rd-on"); }
         var ge = global.document.getElementById("hcGreet");
         if (ge && ge.textContent !== gt) ge.textContent = gt;
-        if (on !== RD.on || gt !== RD.gt) { RD.on = on; RD.gt = gt; try { if (APL.hekamRepaint) APL.hekamRepaint(); } catch (e) {} }
+        if (on !== RD.on || gt !== RD.gt) { RD.on = on; RD.gt = gt; }
     }
     function rwSync(rotate) {
         var st = rwState(), body = global.document.body;
         rdSync();
         if (!st) {
             if (RW.el) { RW.el.className = "rw"; }
-            if (RW.on) { RW.on = false; body.classList.remove("rw-on"); try { if (APL.hekamRefit) APL.hekamRefit(); } catch (e) {} }
+            if (RW.on) { RW.on = false; body.classList.remove("rw-on"); }
             return;
         }
         if (!RW.data) { rwLoad(); return; }
@@ -544,7 +544,7 @@
         }
         rwPaint(st);
         try { if (APL.homeStatus && APL.homeStatus.adopt && !rwInFrame()) APL.homeStatus.adopt(); } catch (eA) {}
-        if (!RW.on) { RW.on = true; body.classList.add("rw-on"); try { if (APL.hekamRefit) APL.hekamRefit(); } catch (e) {} }
+        if (!RW.on) { RW.on = true; body.classList.add("rw-on"); }
     }
     /* v8.7.77: the apps row can move after the widget was placed (the TV lays it out later, the focused tile grows): a light live check every
        1.5 s while the widget shows; it only re-places the widget when its bottom is less than 8px above the row or it touches the prayer card. */
