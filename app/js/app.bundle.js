@@ -35418,12 +35418,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (modalFocusIdx < 0) modalFocusIdx = 0;
         if (modalFocusIdx >= items.length) modalFocusIdx = items.length - 1;
 
-        for (var i = 0; i < items.length; i++) {
-            items[i].classList.toggle("is-focused", i === modalFocusIdx);
-        }
-
         var targetItem = items[modalFocusIdx];
         if (!targetItem) return;
+        for (var i = 0; i < items.length; i++) items[i].classList.remove("is-focused");
+        markAudioFocus(targetItem);
 
         try {
             targetItem.focus();
@@ -35488,6 +35486,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
     }
 
+    function markAudioFocus(el) {
+        /* Use the same ring owner as Home and the Mushaf, even though the player handles its own keys. */
+        if (APL.setFocus) APL.setFocus(el);
+        else el.classList.add("is-focused");
+    }
+    function clearAudioFocus() {
+        [rootEl, modalOverlay].forEach(function (container) {
+            if (!container) return;
+            var rings = container.querySelectorAll(".is-focused");
+            for (var i = 0; i < rings.length; i++) rings[i].classList.remove("is-focused");
+        });
+    }
     function updateFocus() {
         if (!rootEl) return;
         var allBtns = rootEl.querySelectorAll(".qa-pill, .qa-btn");
@@ -35497,13 +35507,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             // 0=search (right), 1=reciter (center-right), 2=surah (center-left), 3=radio (left)
             var topBtns = [btnSearch, btnReciter, btnSurah, btnRadio];
             if (topBtns[topFocusIdx]) {
-                topBtns[topFocusIdx].classList.add("is-focused");
+                markAudioFocus(topBtns[topFocusIdx]);
                 try { topBtns[topFocusIdx].focus(); } catch (e) {}
             }
         } else if (focusArea === "player") {
             var playerBtns = [btnMode, btnTah, btnRep, isRtlBar() ? btnNext : btnPrev, btnPlay, isRtlBar() ? btnPrev : btnNext, btnVolDn, btnVolUp, btnMore];
             if (playerBtns[focusIdx]) {
-                playerBtns[focusIdx].classList.add("is-focused");
+                markAudioFocus(playerBtns[focusIdx]);
                 try { playerBtns[focusIdx].focus(); } catch (e) {}
             }
         }
@@ -35710,6 +35720,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         activeModal = null;
         if (!bgKeep()) wasPlayingBeforeAlert = false;
         if (endedAdvanceTimer) { clearTimeout(endedAdvanceTimer); endedAdvanceTimer = null; }
+        clearAudioFocus();
         if (qaNav && APL.popNav) APL.popNav(qaNav);
         document.body.classList.remove("qa-modal-on");
         if (modalOverlay) modalOverlay.classList.remove("is-open");
