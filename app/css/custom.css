@@ -1551,9 +1551,11 @@ body.wall-tint .scrim { background-image: linear-gradient(180deg, var(--wall-tin
     /* v1.41: an opaque base under the two translucent gradients. Without it the Home screen underneath
        showed through at ~6% and its own labels («الصلاة القادمة», the countdown) read as dim text on the
        Mushaf screen, which looked like a second, faded header. */
-    background-color: #05100F;
-    background-image: radial-gradient(ellipse at 95% 10%,rgba(29,82,61,.44),transparent 60%),
-                linear-gradient(135deg,rgba(5,13,13,.95),rgba(9,19,24,.94));
+    /* v0.2.46 (owner 12 Dec 2026): the reader wore a green radial over a teal base - a palette of its own,
+       outside the app's navy family. Measured: rgb(5,16,15) + rgba(29,82,61,.44). It is the app's own ground
+       now, and the cream paper is what marks the page out. */
+    background-color: #070B12;
+    background-image: linear-gradient(180deg, #0A1020 0%, #070B12 45%, #05070C 100%);
     grid-template-columns: 306px minmax(0,1fr); grid-column-gap: 22px;
     font-family: "APL Punct", "Segoe UI", Tahoma, "APL Arabic", sans-serif;
 }

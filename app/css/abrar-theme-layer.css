@@ -281,10 +281,14 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 /* The gold ring on the Mushaf page is the focus ring (design system: gold 4px, 3px gap) - correct. The lime
    line inside it was the launcher's own focused border on top of the ring: focus is the ring only. */
 .mq .is-focused { border-color: rgba(255, 255, 255, .16) !important; box-shadow: none !important; }
-.mq__paper, .mq__paper.is-paper { border-color: rgba(255, 255, 255, .16) !important; }
+.mq__paper, .mq__paper.is-paper { border: 2px solid #5C6572 !important; }
 
 /* the launcher paints the focused mushaf card with the system accent; in Abrar the ring is the only focus mark */
 .mq *:focus, .mq *:focus-visible, .mq .is-focused { border-color: rgba(255, 255, 255, .16) !important; }
+
+/* the other focus tiles of the reader (menu rows, tool buttons) keep the gold ring: only the paper, which
+   holds the focus the whole time the reader is open, is marked by its own edge instead. */
+.mq .mq__focus.is-focused { box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important; }
 
 /* the launcher tints the mushaf's focused page with the system accent; inside Abrar that accent is white,
    so the focus mark is the gold ring alone (design system) with no second coloured line under it */
@@ -298,13 +302,14 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
    with `box-shadow: inset 0 0 0 1px var(--mq-green, #a6e22e) !important` - a lime inset ring at higher
    specificity than a plain `.is-focused` override. The focus mark in Abrar is the gold ring alone. */
 .mq .mq__paper.mq__focus.is-focused,
-.mq.mq--read .mq__focus.is-focused,
-.mq .mq__focus.is-focused {
-    /* 12 Dec 2026 (owner): the paper carries the same ring as every other target. This rule used to paint
-       `box-shadow: none` to kill a lime inset line from custom.css - it now paints the ring instead, so the
-       focused paper is marked like everything else. */
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
-    border-color: rgba(255, 255, 255, .16) !important;
+.mq.mq--read .mq__paper.mq__focus.is-focused,
+.mq .mq__paper.mq__focus.is-focused {
+    /* v0.2.46 (owner 12 Dec 2026): the page is the reading surface and it holds the focus the whole time the
+       reader is open, so a gold ring on it was gold on a border - the one thing the design rule forbids
+       (gold marks the action, not a card). Measured before: box-shadow 0 0 0 2px #0A0F1A + 0 0 0 5px #F5C842
+       on all four edges. The page is marked by its own edge now: #5C6572, 2px, with a light shadow under it. */
+    box-shadow: 0 8px 26px rgba(0, 0, 0, .38) !important;
+    border: 2px solid #5C6572 !important;
 }
 
 /* the tasbih dhikr read as one 1400px block: an eye loses the line. Cap the measure so it breaks into 3-4
@@ -384,3 +389,28 @@ body.has-abrar-home .tile { display: none !important; }
     background: #071214; transform: translateX(calc(100% + 20px)); visibility: hidden;
 }
 .mq--read.mq--side .mq__side { transform: none; visibility: visible; }
+
+
+/* ============================================================
+   v0.2.46 (owner 12 Dec 2026): the side drawer and every panel like it lose the lime accent. Measured in the
+   open drawer at 1920x1080: the focused row was a solid fill rgb(166,242,74) with white text, the active row
+   a green tint, and the emblem and the «قرأت الصفحة» button green as well. Gold marks the action here; green
+   is not in the app's palette at all.
+   ============================================================ */
+.mq__side { --mq-green: #F5C842; }
+.mq__side .mq__menu.is-active {
+    background: rgba(245, 200, 66, .12) !important;
+    color: #F5C842 !important;
+    border-color: rgba(245, 200, 66, .38) !important;
+}
+.mq__side .mq__menu.is-focused,
+.mq__side .mq__button.is-focused {
+    /* the ring sits inside the row: the drawer scrolls, and an 8px outer ring on the first or last row would
+       be cut by the panel's own edge. Same gold, same 2px weight as the app's focus ring. */
+    background: rgba(245, 200, 66, .16) !important;
+    color: #FFFFFF !important;
+    box-shadow: inset 0 0 0 2px #F5C842 !important;
+}
+.mq__side .mq__button--green { background: rgba(245, 200, 66, .1) !important; color: #F5C842 !important; }
+.mq__side .mq__emblem { color: #F5C842 !important; border-color: rgba(245, 200, 66, .34) !important; background: rgba(245, 200, 66, .07) !important; }
+.mq__side .mq__focus.is-focused { box-shadow: inset 0 0 0 2px #F5C842 !important; border-color: rgba(245, 200, 66, .34) !important; }
