@@ -200,7 +200,26 @@
             {
                 label: L("تحديد الموقع تلقائيًا", "Set location automatically"),
                 value: function () { return pref("prayerAuto") === true ? L("مفعّل", "On") : L("مطفأ", "Off"); },
-                sw: { on: function () { return pref("prayerAuto") === true; }, set: function (v) { setPref("prayerAuto", v); if (v && APL.autoLocation && APL.autoLocation.detect) { try { APL.autoLocation.detect(); } catch (e) {} } } }
+                /* 12 Dec 2026 (measured defect): the row said «مفعّل» the moment the switch moved, whatever
+                   the detection then did - a success, a failure, a refusal, no internet: the screen never
+                   said. It now reports what actually happened, in the app's own toast. */
+                sw: { on: function () { return pref("prayerAuto") === true; }, set: function (v) {
+                    setPref("prayerAuto", v);
+                    if (!v) return;
+                    if (!(APL.autoLocation && APL.autoLocation.detect)) return;
+                    say(L("جارٍ تحديد الموقع…", "Finding the location…"));
+                    try {
+                        APL.autoLocation.detect();
+                    } catch (e) { say(L("تعذّر تحديد الموقع", "Could not find the location")); return; }
+                    var said = false;
+                    var report = function () {
+                        if (said) return;
+                        said = true;
+                        try { say(APL.autoLocation.describe ? APL.autoLocation.describe() : L("تم تحديد الموقع", "Location set")); } catch (e2) {}
+                    };
+                    global.setTimeout(report, 4000);
+                    try { if (sys.onPref) sys.onPref("prayerCity", function () { global.setTimeout(report, 300); }); } catch (e3) {}
+                } }
             }
         ];
     }
