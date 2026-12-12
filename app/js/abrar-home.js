@@ -153,7 +153,7 @@
     }
     function hijriText() {
         var bp = barParts();
-        if (bp) return bp.hijri;
+        if (bp) return String(bp.hijri).replace(/\s*هـ\s*$/, " هـ");   /* design row 37: one space before «هـ», like the other four screens */
         var s = "";
         try { if (p() && p().hijri) s = p().hijri() || ""; } catch (e) { s = ""; }
         return s;

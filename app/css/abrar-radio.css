@@ -207,3 +207,26 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 }
 .ard__fav.is-on { border-color: rgba(255, 255, 255, .38); background: rgba(255, 255, 255, .10); }
 .ard__fav.is-focused { box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .92); }
+
+/* design row 37: every one of these reserved less height than its own line box, so the descenders and
+   dots of Arabic (ب ي ج) were cut off with no ellipsis to say so. line-height 1.45 and a reserved
+   height that is a whole multiple of the line box (2.9em = two lines), and the cut now ends in «…». */
+.ard__name {
+    line-height: 1.45;
+    max-height: 2.9em;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    text-overflow: ellipsis;
+}
+.ard__sub {
+    line-height: 1.45;
+    max-height: 2.9em;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    text-overflow: ellipsis;
+}
+.ard__rname, .ard__rsub { line-height: 1.45; }

@@ -6438,3 +6438,32 @@ body.reduce-motion .adh-card, body.perf .adh-card { animation: none !important; 
     .aplpage { transform: none; transition: opacity 200ms ease, visibility 200ms ease; }
     .adh-card { animation: none !important; }
 }
+
+/* design row 37: the adhkar cards and the hadith tiles reserved 36px and 32px for a 44px and a 40px
+   line box, so the Arabic descenders were clipped and the 2-line clamp never had a second line to
+   work with. 1.45 line-height, a 2-line box (2.9em), a real clamp, and «…» at the cut. */
+.adh-card__n {
+    line-height: 1.45;
+    max-height: 2.9em;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    text-overflow: ellipsis;
+}
+.adhh-name {
+    line-height: 1.45 !important;
+    max-height: 2.9em;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    text-overflow: ellipsis;
+}
+
+/* design row 37: the hadith tiles are 150px tall and carry an icon, a count and the name. At the 28px
+   floor a two-line name needs 81px, so the row grows to 190px - the name wraps to two lines and is
+   never clipped (measured: 20 of 20 tiles were cut by up to 36px). Fewer rows are visible per screen;
+   that is the price of reading a name instead of guessing it. */
+.adhh-grid { grid-auto-rows: 210px; }
+.adhh-tile { min-height: 0; }

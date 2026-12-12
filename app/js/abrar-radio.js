@@ -292,7 +292,12 @@
         var list = all;
         var head = el("div", "ard__lhead");
         head.appendChild(el("span", "ard__ltitle", cat === FAV ? L("المفضلة", "Favourites") : catName(cat)));
-        head.appendChild(el("span", "ard__lcount", num(list.length) + " " + L("إذاعة", "stations")));
+        /* design row 37: the count takes the Arabic plural - 3-10 «إذاعات», 11 and up «إذاعةً» - and the fix is
+           in the generator, not in one string, because the number changes */
+        var nSt = list.length;
+        head.appendChild(el("span", "ard__lcount", APL.lang === "ar"
+            ? plural(nSt, "إذاعة", "إذاعتان", "إذاعات", "إذاعةً")
+            : num(nSt) + " " + L("إذاعة", "stations")));
         c.appendChild(head);
 
         var wrapRow = el("div", "ard__lwrap");

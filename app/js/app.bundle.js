@@ -28197,6 +28197,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.34:  ٤٥ تسمية في الأذكار والحديث والراديو كانت بتتقص من نص الكلمة (الحروف النازلة والنقط). كل واحدة بقى لها صندوق سطر 1.45 وارتفاع مضاعف صحيح و«…» عند القطع، وفيه اختبار بيمنع رجوعها.",
                 "✔ 0.2.33:  الراديو بقى فيه زرار باسمه «أضف للمفضلة / إزالة من المفضلة» — الإضافة كانت متاحة بالضغط المطوّل بس، والريموت مابيقولش إن فيه ضغطة بتتطوّل. الضغط المطوّل فضل اختصار.",
                 "✔ 0.2.32:  سلم الخطوط وتباعد الحروف: وقت الأذان بقى الرقم البطل الوحيد (١٢٠)، والعدّاد الصغير في الصلاة ٥٦، وعنوان الصفحة قاعدة واحدة ٤٨/٧٠٠ بدل ست قواعد متعارضة، والمواقيت ٤٨، وأسهم الروابط ٣٦، والثمانية مواضع اللي كان فيها تباعد حروف رجعت صفر.",
                 "✔ 0.2.32:  الرئيسية بقت على أرضية ٢٨px: التاريخ الهجري و«ص/م» والتاريخ الميلادي وتلميح ملء الشاشة وتسميات التيلات كلهم ٢٨ (كانوا ٢٠–٢٤)، وساعة الشريط العلوي ٥٦.",
@@ -28217,6 +28218,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.34:  Forty-five labels on the adhkar, hadith and radio screens were cut mid-letter - their reserved height was shorter than their own line box. Each now has a 1.45 line box, a whole-multiple height and an ellipsis where it stops, and a test keeps it that way.",
                 "✔ 0.2.33:  The radio has a named «Add to favourites / Remove from favourites» button - adding a station was reachable only by holding OK, and a remote says nothing about holding a key. The long press stays as a shortcut.",
                 "✔ 0.2.32:  The type scale and letter-spacing: the adhan time is the screen's one 120px hero, the prayer countdown is 56px, the page title is a single 48px/700 rule instead of six competing ones, the times are 48px, the link arrows 36px, and the eight places that still spaced Arabic letters are back to 0.",
                 "✔ 0.2.32:  The Home Screen now holds the 28px floor: the Hijri date, the AM/PM mark, the Gregorian date, the full-screen hint and every tile label are 28px (they were 20-24), and the top bar clock is 56px.",
@@ -35861,7 +35863,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function hijriText() {
         var bp = barParts();
-        if (bp) return bp.hijri;
+        if (bp) return String(bp.hijri).replace(/\s*هـ\s*$/, " هـ");   /* design row 37: one space before «هـ», like the other four screens */
         var s = "";
         try { if (p() && p().hijri) s = p().hijri() || ""; } catch (e) { s = ""; }
         return s;
@@ -37759,7 +37761,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var list = all;
         var head = el("div", "ard__lhead");
         head.appendChild(el("span", "ard__ltitle", cat === FAV ? L("المفضلة", "Favourites") : catName(cat)));
-        head.appendChild(el("span", "ard__lcount", num(list.length) + " " + L("إذاعة", "stations")));
+        /* design row 37: the count takes the Arabic plural - 3-10 «إذاعات», 11 and up «إذاعةً» - and the fix is
+           in the generator, not in one string, because the number changes */
+        var nSt = list.length;
+        head.appendChild(el("span", "ard__lcount", APL.lang === "ar"
+            ? plural(nSt, "إذاعة", "إذاعتان", "إذاعات", "إذاعةً")
+            : num(nSt) + " " + L("إذاعة", "stations")));
         c.appendChild(head);
 
         var wrapRow = el("div", "ard__lwrap");

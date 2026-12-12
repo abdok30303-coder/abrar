@@ -155,11 +155,12 @@
 }
 .adhh-tile::before { display: none !important; }
 .adhh-ico { color: #FFFFFF !important; filter: none !important; }
-.adhh-name { font-size: 28px !important; font-weight: 600 !important; line-height: 1.15 !important; color: #FFFFFF !important; }
+/* design row 37: 1.15 was shorter than the Arabic line box and clipped the descenders on all 20 tiles */
+.adhh-name { font-size: 28px !important; font-weight: 600 !important; line-height: 1.45 !important; color: #FFFFFF !important; }
 .adhh-n { font-size: 28px !important; font-weight: 600 !important; color: #FFFFFF !important; letter-spacing: 0 !important; }
 .adhh-tile.is-3l .adhh-ico { height: 28px !important; }
 .adhh-tile.is-3l .adhh-ico svg { width: 28px !important; height: 28px !important; }
-.adhh-tile.is-3l .adhh-name { font-size: 28px !important; line-height: 1.1 !important; }
+.adhh-tile.is-3l .adhh-name { font-size: 28px !important; line-height: 1.45 !important; }
 .adhh-tile.is-3l .adhh-n { font-size: 28px !important; }
 .adhh-tile.is-done { border-color: rgba(61, 220, 132, .55) !important; }
 .adhh-tile.is-done .adhh-n { color: #3DDC84 !important; }

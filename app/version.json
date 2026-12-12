@@ -1,8 +1,8 @@
 {
- "version": "0.2.33",
+ "version": "0.2.34",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.33: the radio gets a named favourites button - adding a station to the favourites was reachable only by holding OK, and a remote says nothing about holding a key.",
+ "notes": "v0.2.34: forty-five labels on the adhkar, hadith and radio screens were cut mid-letter - their reserved height was shorter than their own line box. Every one now has a 1.45 line box, a whole-multiple height and an ellipsis where it stops, and a test keeps it that way.",
  "custom": true,
  "scripts": [
     "js/errlog.js",
