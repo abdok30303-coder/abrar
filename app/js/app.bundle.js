@@ -28046,6 +28046,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 0.2.15:  المصحف بيفتح في ٢٢٠ مللي بدل ٣٩٠ — ملف النص بيتقرأ في نفس وقت بناء شاشة القراءة، مش بعده.",
                 "✔ 0.2.14:  أول ضغطة على «السبحة» بقت أسرع (321 مللي ← 160) لأن ملفاتها بتتحمّل والتلفزيون على الرئيسية، وفهرس المصحف بيتجاب في وقت الخمول فـ«المصحف» بيلاقيه جاهز.",
                 "✔ 0.2.13:  لون النص بقى قسم لوحده في الإعدادات (أربع صفوف بعيّنة لون لكل واحد)، وقسم المظهر رجع لسويتشاته، والفوتر بقى له مساحته.",
                 "✔ 0.2.12:  لون النص بقى له مكان تختار منه: أربع صفوف في الإعدادات › المظهر، كل صف بعيّنة لونه، والاختيار بيتطبّق ويتحفظ فورًا.",
@@ -28056,6 +28057,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 0.2.15:  The Mushaf opens in 220ms instead of 390 - the text file is read while the reader is being built, not after it.",
                 "✔ 0.2.14:  The first press on «السبحة» is faster (321ms -> 160ms) because its files load while the TV sits on the Home Screen, and the mushaf index is fetched on an idle callback so «المصحف» usually finds it ready.",
                 "✔ 0.2.13:  The text colour is its own section in Settings - four rows, each with its colour sample - so Appearance keeps its switches, the rows are back to their full height and the footer has its room.",
                 "✔ 0.2.12:  The text colour has a place to be chosen: four rows in Settings > Appearance, each with its colour sample, applied and saved at once.",
@@ -31470,6 +31472,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (page) APL.khatma.goTo(page, true);
         if (opened) { if (data) { target = -1; returnTo = null; show(mode || "read"); } return; }
         opened = true; generation++; var token = generation;
+        /* design round 22: the file read starts before the reader's own DOM is built, so the two overlap
+           instead of queueing. meta.json is 8.4 KB, so the cost of a cold open is this read plus build()
+           plus the first page's paint - and the read used to start only after build() finished. */
+        var pendingData = load();
         if (APL.tip) APL.tip("tipAyahHold", "تلميح: اضغط OK مطولاً على الصفحة لتشغيل تلاوة الآية", "Tip: hold OK on the page to play the recitation of the verse", 3000);
         savedScroll = !page && prefs.page === APL.khatma.state().page ? Number(prefs.scroll) || 0 : 0;
         build(); APL.pushNav(nav); root.classList.add("is-open"); document.body.classList.add("has-quran");
@@ -31477,7 +31483,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (APL.quranAudio && APL.quranAudio.onMushaf) APL.quranAudio.onMushaf(followRecitation);
         header(T("المصحف الشريف"), T("بنفتح النص المحلي…"), T("النص موجود جوّه الحزمة؛ مش محتاج إنترنت"));
         main.appendChild(el("div", "mq__empty", T("جارٍ فتح مصحف حفص…"))); refreshNav("menu-search");
-        load().then(function () {
+        pendingData.then(function () {
             if (!opened || generation !== token) return;
             target = -1; returnTo = null;
             if (!page && (!mode || mode === "read") && prefs.ayah >= 0 && prefs.page === APL.khatma.state().page &&

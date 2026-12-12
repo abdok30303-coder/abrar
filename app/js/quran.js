@@ -1661,6 +1661,10 @@
         if (page) APL.khatma.goTo(page, true);
         if (opened) { if (data) { target = -1; returnTo = null; show(mode || "read"); } return; }
         opened = true; generation++; var token = generation;
+        /* design round 22: the file read starts before the reader's own DOM is built, so the two overlap
+           instead of queueing. meta.json is 8.4 KB, so the cost of a cold open is this read plus build()
+           plus the first page's paint - and the read used to start only after build() finished. */
+        var pendingData = load();
         if (APL.tip) APL.tip("tipAyahHold", "تلميح: اضغط OK مطولاً على الصفحة لتشغيل تلاوة الآية", "Tip: hold OK on the page to play the recitation of the verse", 3000);
         savedScroll = !page && prefs.page === APL.khatma.state().page ? Number(prefs.scroll) || 0 : 0;
         build(); APL.pushNav(nav); root.classList.add("is-open"); document.body.classList.add("has-quran");
@@ -1668,7 +1672,7 @@
         if (APL.quranAudio && APL.quranAudio.onMushaf) APL.quranAudio.onMushaf(followRecitation);
         header(T("المصحف الشريف"), T("بنفتح النص المحلي…"), T("النص موجود جوّه الحزمة؛ مش محتاج إنترنت"));
         main.appendChild(el("div", "mq__empty", T("جارٍ فتح مصحف حفص…"))); refreshNav("menu-search");
-        load().then(function () {
+        pendingData.then(function () {
             if (!opened || generation !== token) return;
             target = -1; returnTo = null;
             if (!page && (!mode || mode === "read") && prefs.ayah >= 0 && prefs.page === APL.khatma.state().page &&

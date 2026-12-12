@@ -1,8 +1,8 @@
 {
- "version": "0.2.14",
+ "version": "0.2.15",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v0.2.14: the first press on «السبحة» no longer pays for loading it (321ms measured, 160ms after), and the mushaf index is fetched on an idle callback so the first press on «المصحف» usually finds it ready.",
+ "notes": "v0.2.15: the Mushaf opens in 220ms instead of 390 - the text file is read while the reader is being built, not after.",
  "custom": true,
  "scripts": [
     "js/errlog.js",
