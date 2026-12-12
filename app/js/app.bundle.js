@@ -36349,6 +36349,25 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             };
         });
     }
+    /* the four designs of the wisdom reader, in the order the reader itself cycles them (js/hikam.js SKINS) */
+    var HIKAM_LOOK_KEY = "apl.hikam.skin.v1";
+    var HIKAM_LOOK = ["majlis", "minbar", "mushaf", "lawha"];
+    var HIKAM_LOOK_NAME = { majlis: "Majlis", minbar: "Minbar", mushaf: "Mushaf", lawha: "Panel" };
+    var HIKAM_LOOK_AR = { majlis: "مجلس", minbar: "منبر", mushaf: "مصحف", lawha: "لوحة" };
+    /* the reader keeps this one in plain localStorage (js/hikam.js SKEY), not in the pref store, so the row
+       reads and writes the very same place - a pref here would be a value the reader never looks at */
+    function hikamLook() {
+        var v = "";
+        try { v = String(global.localStorage.getItem(HIKAM_LOOK_KEY) || ""); } catch (e) { v = ""; }
+        return HIKAM_LOOK.indexOf(v) >= 0 ? v : HIKAM_LOOK[0];
+    }
+    function hikamLookNext() {
+        var v = HIKAM_LOOK[(HIKAM_LOOK.indexOf(hikamLook()) + 1) % HIKAM_LOOK.length];
+        try { global.localStorage.setItem(HIKAM_LOOK_KEY, v); } catch (e) {}
+        /* the reader may already be open behind this screen: tell it, so the next wisdom shows the new design */
+        try { if (APL.hikam && APL.hikam.setSkin) APL.hikam.setSkin(v); } catch (e) {}
+        return v;
+    }
     function rowsLook() {
         return [
             /* 12 Dec 2026 (owner): the Living Mihrab had no door and no settings after the launcher's
@@ -36373,12 +36392,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             },
             /* 12 Dec 2026 (owner): the look of the wisdom screen was a held LEFT, and a held LEFT means
                «clear the counter» on the tasbih - one gesture, two meanings. The look is a setting, and
-               this is its row: it shows the current one and «تغيير» walks the four designs and saves. */
+               this is its row: it shows the current design and «تغيير» walks the four and saves.
+               js/hikam.js is lazy-loaded from the Prayer page, so this row cannot ask it: it reads and
+               writes the same key the reader uses, and the reader picks the value up when it opens. */
             {
                 label: L("شكل الحكم", "Wisdom look"),
-                value: function () { try { return APL.hikam ? APL.hikam.skinName(APL.hikam.skin()) : ""; } catch (e) { return ""; } },
+                value: function () { var v = hikamLook(); return L(HIKAM_LOOK_AR[v], HIKAM_LOOK_NAME[v]); },
                 action: L("تغيير", "Change"),
-                run: function () { try { if (APL.hikam) APL.hikam.skinNext(); } catch (e) {} }
+                run: function () { setPref(HIKAM_LOOK_KEY, hikamLookNext()); }
             },
             {
                 label: L("تعتيم ليلي", "Night dimming"),
