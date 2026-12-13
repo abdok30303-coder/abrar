@@ -1131,13 +1131,13 @@ html[dir="rtl"] .wx-day { text-align: right; }
 .aplpage--glass .occ { padding: 12px 24px 12px 14px; gap: 20px; }
 html[dir="rtl"] .aplpage--glass .occ { padding: 12px 14px 12px 24px; }
 .occ__chip {
-    flex: none; width: 104px; height: 72px; border-radius: 26px; display: flex; flex-direction: column;
+    flex: none; width: 104px; min-height: 72px; border-radius: 26px; display: flex; flex-direction: column;
     align-items: center; justify-content: center; text-align: center; line-height: 1.05;
     background: rgba(255, 255, 255, 0.16);
 }
-.occ__num { font-size: 34px; font-weight: 700; }
-.occ__unit { font-size: 15px; font-weight: 600; opacity: 0.75; margin-top: 2px; }
-.occ__word { font-size: 19px; font-weight: 700; padding: 0 6px; }
+.occ__num { font-size: 34px; font-weight: 700; line-height: 50px; }
+.occ__unit { font-size: 28px; font-weight: 600; opacity: 0.75; margin-top: 2px; line-height: 46px; }   /* 13 Dec 2026: was 15px - under the reading floor */
+.occ__word { font-size: 28px; font-weight: 700; padding: 0 6px; line-height: 46px; }   /* was 19px */
 .aplpage--glass .occ.is-soon .occ__chip { background: rgba(255, 159, 10, 0.32); color: #ffe2ad; }
 .aplpage--glass .occ.is-now .occ__chip { background: rgba(48, 209, 88, 0.36); color: #fff; }
 .aplpage--glass .occ.is-now { background: linear-gradient(120deg, rgba(48, 209, 88, 0.2), rgba(48, 209, 88, 0.04) 60%), rgba(255, 255, 255, 0.14); }
@@ -6664,3 +6664,8 @@ body.quran-audio-active .qa-widget-slot .sx-oc { min-height: 84px; padding: 0; m
 body.quran-audio-active .qa-widget-slot .sx-oc--more { min-height: 42px; }
 body.quran-audio-active .qa-widget-slot .sx-oc__n,
 body.quran-audio-active .qa-widget-slot .sx-oc__d { font-size: 28px; line-height: 46px; white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* 13 Dec 2026 (owner): the occasions rows carried 24px and 16px - the page the owner opens first had three
+   sizes under the reading floor. Appended here so it beats the .aplpage--glass rules above. */
+.aplpage--glass .occ .aplx-row__label, .occ .aplx-row__label { font-size: 32px; line-height: 52px; }
+.aplpage--glass .occ .aplx-row__sub, .occ .aplx-row__sub { font-size: 28px; line-height: 46px; }
