@@ -25,9 +25,13 @@ assert.ok(/remoteHelp[\s\S]{0,120}?\.open\(\)/.test(nav), "blue does not open th
 
 /* 2. the help screen exists, says what each key does, and closes on OK or Back */
 assert.ok(/APL\.remoteHelp = \{ open: show, close: close/.test(help), "APL.remoteHelp is not exported");
-["الأحمر", "الأخضر", "الأصفر", "الأزرق", "رجوع", "OK"].forEach(function (k) {
+["الأخضر", "الأصفر", "الأزرق", "رجوع", "OK"].forEach(function (k) {
     assert.ok(help.indexOf(k) !== -1, "the help screen does not mention " + k);
 });
+/* 13 Dec 2026 (owner: «شيل أي حاجة زيادة»): the Red row repeated the Back row word for word, so it is
+   gone from the screen. The key itself still does exactly what Back does - part 1 above holds that -
+   and this asserts the row is really gone so the two cannot drift back apart. */
+assert.ok(help.indexOf("الأحمر") === -1, "the Red row came back to the help screen");
 assert.ok(/code === APL\.KEY\.RETURN \|\| code === APL\.KEY\.ESC \|\| code === APL\.KEY\.BACKSPACE\) \{ close\(\)/.test(help),
     "the help screen does not close on OK or Back");
 assert.ok(/APL\.pushNav\(nav\)/.test(help) && /APL\.popNav\(nav\)/.test(help),

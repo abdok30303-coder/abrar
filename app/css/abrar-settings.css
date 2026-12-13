@@ -189,7 +189,6 @@ html[dir="rtl"] .abhelp__inner { direction: rtl; }
 .abhelp__row.is-focused,
 .abhelp__row:focus { border-color: transparent; }
 .abhelp__row.is-focused .abhelp__k { color: #F5C842; }
-.abhelp__hint { position: absolute; top: 856px; right: 80px; width: 1760px; padding: 0 24px; height: 48px; box-sizing: border-box; text-align: start; border: 0; border-radius: 12px; background: #171c28; font: inherit; font-size: 28px; color: #C7CDD8; }
 
 /* ---------- «المحراب الحي» — its own screen (12 Dec 2026) ----------
    Six rows of 76px with 12px between them: 6*76 + 5*12 = 516 inside the 624 the panel area gives,

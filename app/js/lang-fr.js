@@ -11,6 +11,7 @@
    « Red{n} » est volontairement laissé en anglais.
    ============================================================ */
 window.APL_LANG_FR = {
+ "Less than a minute": "Moins d'une minute",
  "Abrar's private folder": "Dossier privé d'Abrar",
  "Every day": "Chaque jour",
  "sections": "sections",
@@ -3343,7 +3344,6 @@ window.APL_LANG_FR = {
  " days and ": " jours et ",
  " hours and ": " heures et ",
  "Age: ": "Âge: ",
- "Elapsed: ": "Écoulé: ",
  "Birthday · anniversary · graduation · celebration… counted at once when you open the page": "Anniversaire · fête · remise de diplôme · célébration… compté dès que vous ouvrez la page",
  "＋ Add an occasion": "＋ Ajouter une occasion",
  "No occasions yet. Press “Add an occasion” and pick the type, name and date with the remote.": "Aucune occasion pour l'instant. Appuyez sur « Ajouter une occasion » puis choisissez le type, le nom et la date avec la télécommande.",
@@ -3499,7 +3499,6 @@ window.APL_LANG_FR = {
  "No prayer times for this day. Try another day or check the connection.": "Aucun horaire de prière pour ce jour. Essayez un autre jour ou vérifiez la connexion.",
  "Try opening the screen again.": "Essayez d’ouvrir à nouveau cet écran.",
  "Close error message": "Fermer le message d’erreur",
- "Close · OK or Back": "Fermer · OK ou Retour",
  "One step back · on the Home Screen it closes the app": "Revient en arrière · ferme l’application depuis l’accueil",
  "Non-Arabic stations · On": "Stations non arabes · Activé",
  "There are no adhkar in this section": "Cette section ne contient aucune invocation",
@@ -3721,7 +3720,6 @@ window.APL_LANG_FR = {
     "Options": "Options",
     "Adhan ": "Adhan ",
     "Times calculated on this TV": "Horaires calcul\u00e9s sur ce t\u00e9l\u00e9viseur",
-    "Elapsed ": "\u00c9coul\u00e9 ",
     " of the time": " du temps",
     "From ": "Entre ",
     " to ": " et ",
@@ -3773,13 +3771,11 @@ window.APL_LANG_FR = {
     "hours": "heures",
     "minutes": "minutes",
     "seconds": "secondes",
-    "du temps \u00e9coul\u00e9": "du temps \u00e9coul\u00e9",
     /* 12 Dec 2026: the estimate wording and the sunrise row */
     "Not a prayer": "Pas une pri\u00e8re",
     "The times are worked out on the device and can differ from the official calendar. Check your mosque's calendar.":
         "Les horaires sont calcul\u00e9s sur l'appareil et peuvent diff\u00e9rer du calendrier officiel. V\u00e9rifiez le calendrier de votre mosqu\u00e9e.",
     "No connection - ": "Aucune connexion - ",
-    "Offline \u00b7 approx.": "Hors ligne \u00b7 env.",
     /* 12 Dec 2026: the night card on the prayer screen */
     "Last third of the night": "Dernier tiers de la nuit",
     "Now - until Fajr ": "Maintenant - jusqu'\u00e0 l'aube ",

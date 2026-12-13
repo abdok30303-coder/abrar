@@ -1171,6 +1171,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
    {name} placeholders stay as they are.
    ============================================================ */
 window.APL_LANG_AR = {
+ "Less than a minute": "أقل من دقيقة",
  "Abrar's private folder": "مجلد أبرار الخاص",
     "Prayer Alarm Status": "حالة منبّهات الصلاة",
     "\u2713 Absolute alarms: available": "\u2713 منبّهات بوقت محدد: متاحة",
@@ -2905,6 +2906,7 @@ window.APL_LANG_AR_EXTRA = {
    « Red{n} » est volontairement laissé en anglais.
    ============================================================ */
 window.APL_LANG_FR = {
+ "Less than a minute": "Moins d'une minute",
  "Abrar's private folder": "Dossier privé d'Abrar",
  "Every day": "Chaque jour",
  "sections": "sections",
@@ -6237,7 +6239,6 @@ window.APL_LANG_FR = {
  " days and ": " jours et ",
  " hours and ": " heures et ",
  "Age: ": "Âge: ",
- "Elapsed: ": "Écoulé: ",
  "Birthday · anniversary · graduation · celebration… counted at once when you open the page": "Anniversaire · fête · remise de diplôme · célébration… compté dès que vous ouvrez la page",
  "＋ Add an occasion": "＋ Ajouter une occasion",
  "No occasions yet. Press “Add an occasion” and pick the type, name and date with the remote.": "Aucune occasion pour l'instant. Appuyez sur « Ajouter une occasion » puis choisissez le type, le nom et la date avec la télécommande.",
@@ -6393,7 +6394,6 @@ window.APL_LANG_FR = {
  "No prayer times for this day. Try another day or check the connection.": "Aucun horaire de prière pour ce jour. Essayez un autre jour ou vérifiez la connexion.",
  "Try opening the screen again.": "Essayez d’ouvrir à nouveau cet écran.",
  "Close error message": "Fermer le message d’erreur",
- "Close · OK or Back": "Fermer · OK ou Retour",
  "One step back · on the Home Screen it closes the app": "Revient en arrière · ferme l’application depuis l’accueil",
  "Non-Arabic stations · On": "Stations non arabes · Activé",
  "There are no adhkar in this section": "Cette section ne contient aucune invocation",
@@ -6615,7 +6615,6 @@ window.APL_LANG_FR = {
     "Options": "Options",
     "Adhan ": "Adhan ",
     "Times calculated on this TV": "Horaires calcul\u00e9s sur ce t\u00e9l\u00e9viseur",
-    "Elapsed ": "\u00c9coul\u00e9 ",
     " of the time": " du temps",
     "From ": "Entre ",
     " to ": " et ",
@@ -6667,13 +6666,11 @@ window.APL_LANG_FR = {
     "hours": "heures",
     "minutes": "minutes",
     "seconds": "secondes",
-    "du temps \u00e9coul\u00e9": "du temps \u00e9coul\u00e9",
     /* 12 Dec 2026: the estimate wording and the sunrise row */
     "Not a prayer": "Pas une pri\u00e8re",
     "The times are worked out on the device and can differ from the official calendar. Check your mosque's calendar.":
         "Les horaires sont calcul\u00e9s sur l'appareil et peuvent diff\u00e9rer du calendrier officiel. V\u00e9rifiez le calendrier de votre mosqu\u00e9e.",
     "No connection - ": "Aucune connexion - ",
-    "Offline \u00b7 approx.": "Hors ligne \u00b7 env.",
     /* 12 Dec 2026: the night card on the prayer screen */
     "Last third of the night": "Dernier tiers de la nuit",
     "Now - until Fajr ": "Maintenant - jusqu'\u00e0 l'aube ",
@@ -7146,13 +7143,13 @@ APL.unitLabel = function (n, key, padded) {
 
 APL.countBlocks = function (ms, cls) {
     var box = document.createElement("div"), i, b, d, u, sep;
-    /* v1.41: the unit comes from unitLabel, which knows Arabic one/two/three-to-ten and the French
-       and English plural. The three keys below are only the row order. */
-    var KEYS = ["h", "m", "s"];
+    /* 13 Dec 2026 (owner: «شيل الثواني»): the countdown carries hours and minutes only. A number that
+       moved every second pulled the eye to it and told the viewer nothing the minute did not. */
+    var KEYS = ["h", "m"];
     box.className = "ab-count" + (cls ? " " + cls : "");
     box.setAttribute("dir", APL.lang === "ar" ? "rtl" : "ltr");
     box._b = []; box._d = [];
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < 2; i++) {
         sep = document.createElement("i"); sep.className = "ab-count__sep";
         b = document.createElement("div"); b.className = "ab-count__b";
         d = document.createElement("b"); d.className = "ab-count__d";
@@ -7162,20 +7159,34 @@ APL.countBlocks = function (ms, cls) {
         box._b.push(b); box._d.push(d); box._u = box._u || []; box._u.push(u);
         box._sep = box._sep || []; box._sep.push(sep);
     }
-    /* a block that reads zero is not information: «00 ساعة» takes a third of the card and says nothing.
-       The leading zero blocks drop out, so 51 minutes 11 seconds reads as exactly that. */
+    /* the last minute has no number to show: «0 دقيقة» reads as nothing left while a prayer is still
+       a minute away, so the block says it in words instead. */
     box._set = function (v) {
-        var p = APL.countParts(v), k, first = true, lead = true;
-        for (k = 0; k < 3; k++) {
-            if (p[k] > 0) lead = false;
-            var show = !(lead && k < 2);
-            var lab = APL.unitLabel(p[k], KEYS[k], true);   /* the digit is padded to two places below */
-            var ds = (p[k] < 10 ? "0" : "") + p[k];
+        var p = APL.countParts(v), k, first = true;
+        /* round UP: with 2 minutes 59 left, «2» would promise the prayer a minute early. Under a
+           minute there is no number to round, so the row says it in words instead of «01 دقيقة». */
+        var mins = p[0] * 60 + p[1];
+        if (mins > 0 && p[2] > 0) mins += 1;
+        /* the caller ticks every second; nothing on this row changes until the minute does */
+        if (box._mins === mins) return;
+        box._mins = mins;
+        var vals = [Math.floor(mins / 60), mins % 60];
+        if (mins < 1) {
+            box._d[0].textContent = "";
+            box._d[0].style.display = "none";
+            box._b[0].className = "ab-count__b is-word";
+            box._b[0].style.display = "";
+            box._u[0].textContent = APL.lang === "ar" ? "أقل من دقيقة" : APL.t("Less than a minute");
+            for (k = 1; k < 2; k++) { box._b[k].style.display = "none"; box._sep[k].style.display = "none"; box._u[k].textContent = ""; }
+            box._sep[0].style.display = "none";
+            return;
+        }
+        for (k = 0; k < 2; k++) {
+            var show = k === 0 ? vals[0] > 0 : true;
+            var lab = APL.unitLabel(vals[k], KEYS[k], true);   /* the digit is padded to two places below */
+            var ds = (vals[k] < 10 ? "0" : "") + vals[k];
             if (APL.digits) ds = APL.digits(ds);   /* born in the chosen set, not converted a frame later */
             box._d[k].textContent = lab.digit ? ds : "";
-            /* v1.41: when the word carries the count («ساعتان») it is the number, so it takes the
-               number's weight and size. An empty digit cell with a small grey word beside it read as
-               a caption, not as a block. */
             box._d[k].style.display = lab.digit ? "" : "none";
             box._b[k].className = "ab-count__b" + (lab.digit ? "" : " is-word");
             if (box._u && box._u[k]) box._u[k].textContent = lab.text;
@@ -21049,8 +21060,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 '<div class="occ__chip">' + chip + "</div>" +
                 '<div class="aplx-row__main"><span class="aplx-row__label">' + st.name + "</span>" +
                 '<span class="aplx-row__sub">' + dg(st.hijri) + "</span>" +
-                '<span class="aplx-row__sub">' + (st.exact ? "" : "≈ ") + dg(st.dateText) + "</span>" +
-                (st.fadlFull && APL.lang === "ar" ? '<span class="aplx-row__sub occ__fadl">' + st.fadlFull + "</span>" : "") + "</div>" + extra);
+                '<span class="aplx-row__sub">' + (st.exact ? "" : "≈ ") + dg(st.dateText) + "</span></div>" + extra);
+            /* 13 Dec 2026 (owner): the hadith line under each occasion is gone - the row says the name and
+               the date, which is what the list is for. st.fadlFull is still built by prayer-state; nothing
+               on this screen prints it now. */
             (function (st, row) {
                 var go = function () { toggleReminder(st, row); };
                 row.addEventListener("click", go);
@@ -28220,7 +28233,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             [L("▲ ▼ ◄ ►", "Up / Down / Left / Right"), L("تحريك المؤشر بين العناصر", "Move the cursor between items")],
             [L("OK", "OK"), L("فتح العنصر المحدد · الضغط المطوّل على آية يشغّل تلاوتها", "Open the selected item · hold OK on a verse to play its recitation")],
             [L("رجوع", "Back"), L("خطوة للخلف · ومن الرئيسية يقفل التطبيق", "One step back · on the Home Screen it closes the app")],
-            [L("الأحمر", "Red"), L("رجوع خطوة (زي زر رجوع)", "Back one step (same as Back)")],
             [L("الأخضر", "Green"), L("الرئيسية من أي شاشة", "The Home Screen, from anywhere")],
             [L("الأصفر", "Yellow"), L("السبحة", "The tasbih")],
             [L("الأزرق", "Blue"), L("الشاشة دي", "This screen")],
@@ -28250,8 +28262,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         inner.appendChild(list);
         /* a line, not a button: OK and Back both close this screen from anywhere on it, so a single
            focusable «close» tile was one more stop that said what the line already says */
-        var hint = el("div", "abhelp__hint", L("إغلاق · OK أو رجوع", "Close · OK or Back"));
-        inner.appendChild(hint);
         root.appendChild(inner);
         document.body.appendChild(root);
         nav = new APL.Nav({
@@ -35734,20 +35744,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function timesEstimated() {
         try { return !!(APL.prayer && APL.prayer.source && APL.prayer.source().kind === "calc"); } catch (e) { return false; }
     }
-    function netOffline() {
-        try { return typeof navigator !== "undefined" && navigator.onLine === false; } catch (e) { return false; }
-    }
+    /* 13 Dec 2026 (owner: «التطبيق بيحسب الأوقات أوف لاين يعني مش مهم تكتب لا يوجد اتصال»): the chip no
+       longer talks about the network at all. It says one thing - these numbers are worked out on the
+       device - and only when that is true. No online/offline listener: nothing on screen depends on it. */
     function syncEst() {
-        var show = netOffline() && timesEstimated();
+        var show = timesEstimated();
         var l = document.querySelectorAll(".ah-top__est");
         for (var i = 0; i < l.length; i++) l[i].style.display = show ? "" : "none";
-    }
-    function hookNet() {
-        if (hookNet.done) return;
-        hookNet.done = true;
-        ["online", "offline"].forEach(function (n) {
-            try { global.addEventListener(n, function () { syncEst(); }); } catch (e) { logCatch("net event", e); }
-        });
     }
 
     function barParts() {
@@ -35807,9 +35810,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* 12 Dec 2026 (owner): a help screen is not a prayer time. «بدون اتصال · الأوقات تقديرية»
            has nothing to qualify on a screen that only explains keys, so the caller can leave it out. */
         if (!(opts && opts.hideEst)) {
-            var estChip = el("span", "ah-top__est", L("بدون اتصال \u00b7 الأوقات تقديرية", "Offline \u00b7 approx.")   /* English runs ~200px longer than Arabic; the full sentence is on the prayer screen */);
-            mid.appendChild(estChip);
-            hookNet();
+            mid.appendChild(el("span", "ah-top__est", L("الأوقات تقديرية", "Approx. times")));
             syncEst();
         }
         bar.appendChild(mid);
@@ -36473,46 +36474,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { if (p() && p().hijri) s = p().hijri() || ""; } catch (e) { s = ""; }
         return s;
     }
-    /* «مضى 75% من الوقت» / «Elapsed 75% of the time» / «75 % du temps écoulé»: French puts the share first
-       and needs the thin space before the sign, so the line is built per language instead of glued from two
-       fragments. */
-    /* owner, 12 Dec 10:59: «كلمة مضي ٧٨٪ من الوقت المفروض يظهر الوقت الي مضى بدلها». The share said how
-       far along the window was; it never said how long the user had been in it. The line carries the
-       elapsed time now - «مضى ساعتان و٣٤ دقيقة» - with Arabic's own forms for one, two and 3..10
-       (ساعتان has no numeral), and Latin digits left to the digit helper. */
-    function elapsedLine(ms) {
-        var total = Math.max(0, Math.round((Number(ms) || 0) / 60000)), h = Math.floor(total / 60), mi = total % 60;
-        var dg = APL.digits ? function (n) { return APL.digits(String(n)); } : function (n) { return String(n); };
-        if (APL.lang === "fr") {
-            if (!total) return "Écoulé : moins d'une minute";
-            return "Écoulé : " + (h ? h + " h " : "") + (mi ? mi + " min" : "").trim();
-        }
-        if (APL.lang !== "ar") {          /* English is the fallback side; French was answered above */
-            if (!total) return "Elapsed: less than a minute";
-            return "Elapsed: " + (h ? h + "h " : "") + (mi ? mi + "m" : "").trim();
-        }
-        if (!total) return "مضى أقل من دقيقة";
-        var pl = (APL.cityClock && APL.cityClock.plural) ? APL.cityClock.plural : null;
-        function noun(n, one, two, few, many) {
-            if (n === 1) return one;
-            if (n === 2) return two;
-            return dg(n) + " " + (pl ? pl(n, one, two, few, many) : many);
-        }
-        var out = [];
-        if (h) out.push(noun(h, "ساعة واحدة", "ساعتان", "ساعات", "ساعة"));
-        if (mi) out.push(noun(mi, "دقيقة واحدة", "دقيقتان", "دقائق", "دقيقة"));
-        return "مضى " + out.join(" و");
-    }
-    /* the window the hero counts down: prayer-state already knows where it started */
-    function elapsedMs(m) {
-        try {
-            /* the window the counter runs in: span is the whole prayer window, left is what is left of it,
-               so what has passed is the difference. Both numbers come from prayer-state, the same source as
-               the strip's fill and the countdown, so the three can never disagree. */
-            if (m && m.st && m.st.span > 0 && typeof m.st.left === "number") return Math.max(0, m.st.span - m.st.left);
-        } catch (e) {}
-        return 0;
-    }
     function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
 
     /* 12 Dec 2026 (owner): the status rows (weather, prayer, tasks) and the two floating cards (wisdom,
@@ -36725,7 +36686,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         line.appendChild(refs.adhan);
         main.appendChild(line);
         refs.count = APL.countBlocks(m.next ? m.left : 0, "ah-hero__count");
-        if (!m.next) { for (var ci = 0; ci < 3; ci++) refs.count._d[ci].textContent = "--"; }
+        if (!m.next) { for (var ci = 0; ci < refs.count._d.length; ci++) refs.count._d[ci].textContent = "--"; }
         main.appendChild(refs.count);
         /* v1.41: «--:--» with nothing beside it left the reader guessing. Say the reason in one line.
            13 Dec 2026 (review): it said "check the connection" whenever there was no next prayer, and the
@@ -36755,8 +36716,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         refs.heroFill.style.width = Math.round(m.pct) + "%";
         track.appendChild(refs.heroFill);
         side.appendChild(track);
-        refs.heroPct = el("div", "ah-hero__pct", elapsedLine(elapsedMs(m)));
-        side.appendChild(refs.heroPct);
 
         card.appendChild(main);
         card.appendChild(side);
@@ -37092,7 +37051,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         if (refs.hijri) updateText(refs.hijri, hijriText(bp));
         if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
-        if (refs.heroPct && model) refs.heroPct.textContent = elapsedLine(elapsedMs(model));
         goPosText();
         if (refs.count && model && model.next) {
             var left = model.next.at - new global.Date().getTime();
@@ -38503,8 +38461,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         body.appendChild(el("div", "abc__t", L(c.ar, c.en)));
         body.appendChild(el("div", "abc__d", L(c.dar, c.den)));
         card.appendChild(body);
-        var btn = el("div", "abc__btn", L("ابدأ", "Start"));
-        card.appendChild(btn);
         var run = function () { try { c.run(); } catch (e) {} };
         card.addEventListener("click", run);
         reg(card, run);
@@ -38522,9 +38478,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* design round 29 (Muse 26): the 24px info mark beside «إرشاد حسابي وليس فتوى» is decoration - the
            sentence next to it already says the thing. It carries no aria of its own, and a screen reader
            announcing an unlabelled graphic in the middle of that line adds noise, not meaning. */
-        var noteIc = el("span", "abc__noteic", ICO.info);
-        noteIc.setAttribute("aria-hidden", "true");
-        note.appendChild(noteIc);
         note.appendChild(el("span", "abc__notet", L("إرشاد حسابي وليس فتوى", "A calculation, not a religious ruling")));
         inner.appendChild(note);
 

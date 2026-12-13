@@ -36,7 +36,6 @@
             [L("▲ ▼ ◄ ►", "Up / Down / Left / Right"), L("تحريك المؤشر بين العناصر", "Move the cursor between items")],
             [L("OK", "OK"), L("فتح العنصر المحدد · الضغط المطوّل على آية يشغّل تلاوتها", "Open the selected item · hold OK on a verse to play its recitation")],
             [L("رجوع", "Back"), L("خطوة للخلف · ومن الرئيسية يقفل التطبيق", "One step back · on the Home Screen it closes the app")],
-            [L("الأحمر", "Red"), L("رجوع خطوة (زي زر رجوع)", "Back one step (same as Back)")],
             [L("الأخضر", "Green"), L("الرئيسية من أي شاشة", "The Home Screen, from anywhere")],
             [L("الأصفر", "Yellow"), L("السبحة", "The tasbih")],
             [L("الأزرق", "Blue"), L("الشاشة دي", "This screen")],
@@ -66,8 +65,6 @@
         inner.appendChild(list);
         /* a line, not a button: OK and Back both close this screen from anywhere on it, so a single
            focusable «close» tile was one more stop that said what the line already says */
-        var hint = el("div", "abhelp__hint", L("إغلاق · OK أو رجوع", "Close · OK or Back"));
-        inner.appendChild(hint);
         root.appendChild(inner);
         document.body.appendChild(root);
         nav = new APL.Nav({

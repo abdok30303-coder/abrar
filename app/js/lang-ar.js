@@ -4,6 +4,7 @@
    {name} placeholders stay as they are.
    ============================================================ */
 window.APL_LANG_AR = {
+ "Less than a minute": "أقل من دقيقة",
  "Abrar's private folder": "مجلد أبرار الخاص",
     "Prayer Alarm Status": "حالة منبّهات الصلاة",
     "\u2713 Absolute alarms: available": "\u2713 منبّهات بوقت محدد: متاحة",

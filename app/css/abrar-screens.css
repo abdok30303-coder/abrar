@@ -197,7 +197,6 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 .ah-hero__track { position: relative; width: 620px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .16); overflow: hidden; }
 .ah-hero__track i { position: absolute; top: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .78); border-radius: 4px; }
 .ah-hero__range { font-size: 28px; font-weight: 500; line-height: 1.2; color: #C7CDD8; }
-.ah-hero__pct { font-size: 32px; font-weight: 500; line-height: 1.2; color: #C7CDD8; }
 
 /* ---------- the times strip ---------- */
 .ah-times { top: 456px; height: 136px; padding: 18px 32px; display: flex; flex-direction: column; justify-content: space-between; }
