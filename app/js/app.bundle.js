@@ -18487,7 +18487,16 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var sideways = (dir === "left" || dir === "right");
         var g = this.geometry();
         var a = g[this.index] || box(from);
-        var best = -1, bestScore = Infinity, staleVisibility = false;
+        /* 13 Dec 2026 (measured at 1920x1080): a page built as two columns (rows:true) has to keep the
+           cursor sensible in BOTH directions, and the two rules have to be symmetric.
+           - Left/Right stay on the row you are on. The tasks screen's empty row sits in the right column
+             level with nothing in the left one, and the row rule made it unreachable from anywhere (5 of 6
+             tiles): the row is still preferred, and a tile that is not on the row is the fallback for when
+             the row has nothing beside it.
+           - Up/Down stay in your column. Without that, Up from «إضافة مهمة» went to «رجوع» in the header,
+             which scores closer, and the empty row below it could never be entered. */
+        var best = -1, bestScore = Infinity, offBest = -1, offScore = Infinity, colBest = -1, colScore = Infinity;
+        var staleVisibility = false;
         for (var i = 0; i < this.tiles.length; i++) {
             if (i === this.index) continue;
             var c = g[i] || box(this.tiles[i]);
@@ -18510,18 +18519,32 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 case "up":    ok = dy < -4; primary = (c.b <= a.t) ? (a.t - c.b) : -dy; cross = igap(a.l, a.r, c.l, c.r) * this.crossWeight + Math.abs(dx) * 0.3; break;
                 case "down":  ok = dy > 4;  primary = (c.t >= a.b) ? (c.t - a.b) : dy;  cross = igap(a.l, a.r, c.l, c.r) * this.crossWeight + Math.abs(dx) * 0.3; break;
             }
-            if (ok && this.rows && (dir === "left" || dir === "right") &&
-                gap(a.y, c.t, c.b) > 0 && gap(c.y, a.t, a.b) > 0) ok = false;   // not on the same row
             if (!ok) continue;
             var score = primary + cross;
-            if (score < bestScore) {
-                /* A tile can be hidden after its box is cached. Only recheck
-                   contenders, so a warm move still avoids remeasuring tiles. */
-                if (this.tiles[i].offsetParent === null) { staleVisibility = true; continue; }
+            var onRow = !(gap(a.y, c.t, c.b) > 0 && gap(c.y, a.t, a.b) > 0);
+            var onCol = igap(a.l, a.r, c.l, c.r) === 0;
+            var bucket = 0;   /* 0 = the preferred one for this direction, 1 = the fallback */
+            if (this.rows) {
+                if (sideways && !onRow) bucket = 1;
+                if (!sideways && onCol) bucket = 2;
+            }
+            var curBest = bucket === 1 ? offBest : best, curScore = bucket === 1 ? offScore : bestScore;
+            if (score >= curScore) continue;
+            /* A tile can be hidden after its box is cached. Only recheck contenders, so a warm move still
+               avoids remeasuring tiles. */
+            if (this.tiles[i].offsetParent === null) { staleVisibility = true; continue; }
+            if (bucket === 1) { offScore = score; offBest = i; }
+            else {
                 bestScore = score; best = i;
+                if (bucket === 2 && score < colScore) { colScore = score; colBest = i; }
             }
         }
         if (staleVisibility) this.invalidateGeometry();
+        if (this.rows) {
+            if (!sideways && colBest !== -1) return colBest;   /* same column first */
+            if (sideways && best !== -1) return best;          /* same row first */
+            if (sideways) return offBest;
+        }
         return best;
     };
 
