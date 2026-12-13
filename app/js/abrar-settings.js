@@ -304,7 +304,12 @@
         if (!u || !u.available || !u.url) return null;
         return {
             label: L("\u0641\u064a\u0647 \u0646\u0633\u062e\u0629 \u062c\u062f\u064a\u062f\u0629", "A new version is available"),
-            value: function () { return "v" + (APL.lang === "ar" && APL.digits ? APL.digits(u.version) : u.version); },
+            /* the version in the app's own digits, never half and half: Arabic shows it in the digits the
+               Digits setting asks for (١.٠.٩ or 1.0.9), and English/French keep the «v» prefix. */
+            value: function () {
+                if (APL.lang === "ar") return APL.digits ? APL.digits(u.version) : u.version;
+                return "v" + u.version;
+            },
             action: L("\u0641\u062a\u062d", "Open"),
             run: function () { openExternal(u.url, L("\u0627\u0644\u0644\u064a\u0646\u0643 \u0645\u062d\u062a\u0627\u062c \u0627\u062a\u0635\u0627\u0644\u064b\u0627 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a", "The link needs an internet connection")); }
         };
