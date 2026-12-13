@@ -62,7 +62,8 @@
     };
     var TXT = {
         title: ["حاسبة المواريث", "Inheritance Calculator"],
-        sub: ["القانون المصري ٧٧ لسنة ١٩٤٣", "Egyptian Law 77 of 1943"],
+        sub: ["الأنصبة محسوبة على أساس القانون المصري ٧٧ لسنة ١٩٤٣، وقد تختلف في بلدك.",
+              "Shares follow Egyptian Law 77 of 1943 and may differ in your country."],
         who: ["من المتوفى؟", "Who passed away?"], man: ["رجل", "A man"], woman: ["امرأة", "A woman"],
         whoHint: ["أدخل أقارب المتوفى، لا أقاربك أنت.", "Enter the relatives of the deceased, not your own."],
         heirs: ["من الورثة الأحياء؟", "Which heirs are alive?"],

@@ -4597,6 +4597,7 @@ window.APL_LANG_FR = {
  "Grandfather with sisters and daughters: follows a specialist inheritance site, not independently verified.": "Grand-père avec des sœurs et des filles : suit un site spécialisé en héritage, non vérifié de façon indépendante.",
  "Inheritance Calculator": "Calcul de l'héritage",
  "Egyptian Law 77 of 1943": "Loi égyptienne n° 77 de 1943",
+ "Shares follow Egyptian Law 77 of 1943 and may differ in your country.": "Les parts suivent la loi égyptienne 77 de 1943 et peuvent différer dans votre pays.",
  "Who passed away?": "Qui est décédé ?",
  "A man": "Un homme",
  "A woman": "Une femme",
