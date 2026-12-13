@@ -1387,9 +1387,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function loadFail() { if (APL.toast) APL.toast(APL.lang === "ar" ? "\u062A\u0639\u0630\u0651\u0631 \u0641\u062A\u062D \u0647\u0630\u0647 \u0627\u0644\u0635\u0641\u062D\u0629" : "Couldn't open this page", true); }   /* v8.9.97: a failed lazy load used to be a dead tap */
     function openLazyWin(name, file) {
         mainReturn = focusIndex;
-        if (APL[name]) { APL[name].open(); return; }
-        if (!APL.lazyLoad) return;
-        APL.lazyLoad(file || "js/qada.js", function (ok) { if (ok && APL[name]) APL[name].open(); else loadFail(); });
+        /* 13 Dec 2026 (panel): every one of these returned silently when the lazy loader was missing, so a tap on
+           one of the tools cards did nothing at all with no message. A failed open now says so, like a failed load. */
+        if (APL[name] && APL[name].open) { APL[name].open(); return; }
+        if (!APL.lazyLoad) { loadFail(); return; }
+        APL.lazyLoad(file || "js/qada.js", function (ok) { if (ok && APL[name] && APL[name].open) APL[name].open(); else loadFail(); });
     }
     function openQada() { openLazyWin("qada"); }
     function openTracker() { openLazyWin("tracker"); }
@@ -1442,7 +1444,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             { label: APL.t("Hijri date converter"), icon: "info", run: function () { openLazyWin("hijriConvert", "js/hijri-convert.js"); } },
             { label: APL.t("Digital tasbih"), icon: "info", run: openSibhaWin },
             /* the memorisation screen (js/hifz.js): range, cover, reveal, progress on the device */
-            { label: APL.t("Memorisation"), icon: "info", run: function () { if (APL.hifz && APL.hifz.open) APL.hifz.open(); } },
+            { label: APL.t("Memorisation"), icon: "info", run: function () { if (APL.hifz && APL.hifz.open) { APL.hifz.open(); return; } loadFail(); } },
             /* v1.0: the two games the user asked for, offline and in the launcher's own spirit (js/bank.js, js/chess.js) */
             { label: APL.t("Bank el-Haz (board game)"), icon: "info", run: function () { openLazyWin("bank", "js/bank.js"); } },
             { label: APL.t("Chess (two players)"), icon: "info", run: openChess },

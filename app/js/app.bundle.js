@@ -13225,6 +13225,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     }
 
     function finish(force) {   /* v8.9.136: force = the alert never played (daemon failed), so the paused sources come back whatever the key is */
+        if (alarmRestore) { var putBack = alarmRestore; putBack(); }   /* 13 Dec 2026: the mute comes back when the adhan ends, not on a blind timer */
         var ended = playingKey;                 /* v8.9.136: what just ended decides the resume and the diagnostic line */
         clearTimeout(resumeTimer);
         resumeTimer = null;
@@ -13750,14 +13751,23 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         return "";
     }
     /* The screen must be on and the TV must not be muted, or the azan plays to nobody. The mute is put back after. */
+    var alarmRestore = null;   /* the mute to put back when the adhan ends, if we are the ones who unmuted */
     function alarmAudible() {
         try { var P = TZ("power"); if (P && P.request) P.request("SCREEN_NORMAL"); } catch (e) {}
         var AC = TZ("tvaudiocontrol"), was = false;
         if (!AC || !AC.getMute || !AC.setMute) return function () {};
         try { was = !!AC.getMute(); } catch (e2) { return function () {}; }
         if (!was) return function () {};
+        /* 13 Dec 2026 (panel): the mute went back on a blind 20-second timer, so a viewer who unmuted the TV to
+           keep listening was muted again under their hand. A mute change the app did not make is the viewer's, and
+           it cancels the restore. The window around our own setMute keeps our change from counting as theirs. */
+        var userMute = false, ours = 0;
+        try {
+            if (AC.registerVolumeChangeListener) AC.registerVolumeChangeListener(function () { if (Date.now() - ours > 400) userMute = true; });
+        } catch (e5) {}
+        ours = Date.now();
         try { AC.setMute(false); } catch (e3) { return function () {}; }
-        return function () { try { AC.setMute(true); } catch (e4) {} };
+        return function () { alarmRestore = null; if (userMute) return; try { AC.setMute(true); } catch (e4) {} };
     }
     function alarmPlay() {
         if (alertsOff()) return "";
@@ -13768,7 +13778,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
            recorded either - the same prayer could play again on the next return to the app. */
         markAlert(key);
         var restore = alarmAudible();
-        setTimeout(restore, 20000);
+        /* the 20 s timer is only the fallback for an alert that never reports its end; finish() puts the mute back
+           the moment the adhan is over, which is what the viewer expects */
+        alarmRestore = restore;
+        setTimeout(function () { if (alarmRestore) alarmRestore(); }, 20000);
         /* v8.9.125: an alarm launch opens the small adhan card instead of the Home screen. It is one DOM node with an
            inline star, no library and no image, and the sound starts on the very next line; the card is closed by
            finish() the moment the adhan ends, so the TV returns to the screen that was there before the alarm. */
@@ -20197,9 +20210,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function loadFail() { if (APL.toast) APL.toast(APL.lang === "ar" ? "\u062A\u0639\u0630\u0651\u0631 \u0641\u062A\u062D \u0647\u0630\u0647 \u0627\u0644\u0635\u0641\u062D\u0629" : "Couldn't open this page", true); }   /* v8.9.97: a failed lazy load used to be a dead tap */
     function openLazyWin(name, file) {
         mainReturn = focusIndex;
-        if (APL[name]) { APL[name].open(); return; }
-        if (!APL.lazyLoad) return;
-        APL.lazyLoad(file || "js/qada.js", function (ok) { if (ok && APL[name]) APL[name].open(); else loadFail(); });
+        /* 13 Dec 2026 (panel): every one of these returned silently when the lazy loader was missing, so a tap on
+           one of the tools cards did nothing at all with no message. A failed open now says so, like a failed load. */
+        if (APL[name] && APL[name].open) { APL[name].open(); return; }
+        if (!APL.lazyLoad) { loadFail(); return; }
+        APL.lazyLoad(file || "js/qada.js", function (ok) { if (ok && APL[name] && APL[name].open) APL[name].open(); else loadFail(); });
     }
     function openQada() { openLazyWin("qada"); }
     function openTracker() { openLazyWin("tracker"); }
@@ -20252,7 +20267,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             { label: APL.t("Hijri date converter"), icon: "info", run: function () { openLazyWin("hijriConvert", "js/hijri-convert.js"); } },
             { label: APL.t("Digital tasbih"), icon: "info", run: openSibhaWin },
             /* the memorisation screen (js/hifz.js): range, cover, reveal, progress on the device */
-            { label: APL.t("Memorisation"), icon: "info", run: function () { if (APL.hifz && APL.hifz.open) APL.hifz.open(); } },
+            { label: APL.t("Memorisation"), icon: "info", run: function () { if (APL.hifz && APL.hifz.open) { APL.hifz.open(); return; } loadFail(); } },
             /* v1.0: the two games the user asked for, offline and in the launcher's own spirit (js/bank.js, js/chess.js) */
             { label: APL.t("Bank el-Haz (board game)"), icon: "info", run: function () { openLazyWin("bank", "js/bank.js"); } },
             { label: APL.t("Chess (two players)"), icon: "info", run: openChess },
