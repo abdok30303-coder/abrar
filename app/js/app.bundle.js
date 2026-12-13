@@ -12276,7 +12276,14 @@ APL.countBlocks = function (ms, cls) {
             sys.setPref("prayerCity", key);
             if (!(opts && opts.auto)) sys.setPref("prayerAuto", false);
             try { if (APL.islamic && APL.islamic.clearCache) APL.islamic.clearCache(); } catch (e) {}
-            loadAll(true).then(function () { render(); if (APL.prayerPage && APL.prayerPage.refresh) APL.prayerPage.refresh(); });
+            /* 13 Dec 2026 (owner, measured): after a city change the Prayer screen showed Alexandria while the
+               Home Screen still showed Cairo - 7 minutes apart at Fajr, with the right city name in the bar.
+               One source of truth: whatever draws a time is asked to draw it again from the new data. */
+            loadAll(true).then(function () {
+                render();
+                if (APL.prayerPage && APL.prayerPage.refresh) APL.prayerPage.refresh();
+                if (APL.abrarHome && APL.abrarHome.refresh) { try { APL.abrarHome.refresh(); } catch (eH) {} }
+            });
         },
         alertsOn: alertsOn,
         widgetHtml: widgetHtml,
