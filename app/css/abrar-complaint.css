@@ -1,7 +1,7 @@
 /* ============================================================
    abrar-complaint.css — «عندك مشكلة؟» (v1.0.2)
 
-   A small read-only screen: the Telegram bot's address written out at 44px, a 420px QR code, and one
+   A small read-only screen: the complaint bot's address written out at 44px, a 420px QR code, and one
    line saying what to send. No text input, no link to open (a TV cannot open one).
    Text sizes: 44 / 32 / 28 at 100%, and they step with the interface text size the same way the rest
    of the app does (body.big-text = 125%, body.font-150 = 150%).
