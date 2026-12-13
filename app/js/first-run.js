@@ -74,7 +74,10 @@
         }
         if (pageEl) {
             var pages = Math.max(1, Math.ceil(total / PER_PAGE));
-            pageEl.textContent = pages > 1 ? (APL.digits ? APL.digits(String(page + 1)) : String(page + 1)) + " / " + (APL.digits ? APL.digits(String(pages)) : String(pages)) : "";
+            var n1 = APL.digits ? APL.digits(String(page + 1)) : String(page + 1), n2 = APL.digits ? APL.digits(String(pages)) : String(pages);
+            /* "1 / 3" comes out as "3 / 1" in an RTL box; the Arabic side says "١ من ٣" instead */
+            pageEl.textContent = pages > 1 ? (ar() ? n1 + " من " + n2 : n1 + " / " + n2) : "";
+            pageEl.style.direction = ar() ? "rtl" : "ltr";
         }
         if (titleEl) titleEl.textContent = stage === "cc" ? (ar() ? "بلدك؟" : TX("Your country?")) : (ar() ? "مدينتك في " + ccName(ccSel) + "؟" : TX("Your city?") + " \u00b7 " + ccName(ccSel));
     }
@@ -155,7 +158,8 @@
         hintEl.textContent = ar() ? "علشان مواقيت الصلاة والطقس تطلع صح. اضغط OK للاختيار، أو رجوع للتخطي." : TX("So the prayer times and the weather are right. OK to choose, Back to skip.");
         gridEl = d.createElement("div");
         gridEl.style.cssText = "display:grid;grid-template-columns:repeat(" + COLS + ",382px);grid-auto-rows:104px;gap:24px 77px;justify-content:center;align-content:center;flex:1";
-        pageEl = d.createElement("div"); pageEl.style.cssText = "font-size:24px;opacity:.6;margin-top:12px;height:30px";
+        /* the page counter is "1 / 3": in an RTL box bidi paints it "3 / 1", so it is isolated left to right */
+        pageEl = d.createElement("div"); pageEl.style.cssText = "font-size:24px;opacity:.6;margin-top:12px;height:30px;direction:ltr;unicode-bidi:isolate";
         box.appendChild(titleEl); box.appendChild(hintEl); box.appendChild(gridEl); box.appendChild(pageEl);
         d.body.appendChild(box);
         render();
