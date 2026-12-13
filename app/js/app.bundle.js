@@ -37693,6 +37693,25 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         render(at > 0 ? at : 0);
     }
     function curId() { try { return sys.pref("radioStation") || ""; } catch (e) { return ""; } }
+    /* 13 Dec 2026 (owner: «بس مبتعرضش اسم المحطة اللي شغالة»): the screen named the station from the saved
+       preference only. A station that started somewhere else - the home widget, the prayer page, a restart that
+       resumed the stream - left the player card and the list marker on the last saved choice, so the name shown
+       was not the one playing. What is really playing is in R().state().url, so the screen asks the URL first
+       and keeps the preference as the fallback for the moments when nothing is playing. */
+    function playingId() {
+        var u = "", s = {}, list = (S() && S().list) || [], i, arr;
+        try { s = rs() || {}; } catch (e0) { s = {}; }
+        try { u = String(s.url || ""); } catch (e1) { u = ""; }
+        if (u && S() && S().urls) {
+            for (i = 0; i < list.length; i++) {
+                try {
+                    arr = S().urls(list[i].id);
+                    if (arr && arr.length && arr.indexOf(u) >= 0) return list[i].id;
+                } catch (e2) {}
+            }
+        }
+        return curId();
+    }
     function rs() { try { return (R() && R().state()) || {}; } catch (e) { return {}; } }
     function isPlaying() { var s = rs(); return !!s.playing || !!(R() && R().isPlaying && R().isPlaying()); }
     function isStarting() { var s = rs(); return !!s.starting || (!!s.wanted && !s.playing); }
@@ -37839,7 +37858,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         st.appendChild(el("span", "ard__statet", on ? L("قيد التشغيل", "Playing") : (isStarting() ? L("جارٍ التشغيل…", "Starting…") : L("غير مشغّل", "Not playing"))));
         c.appendChild(st);
 
-        var id = curId(), o = id ? S().get(id) : null;
+        var id = playingId(), o = id ? S().get(id) : null;
         c.appendChild(el("div", "ard__name", o ? splitName(o).name : L("الإذاعة الأصلية · القاهرة", "Original radio · Cairo")));
         var sub = o ? (splitName(o).sub || catName(o.cat)) : catName("quran");
         var ep = null;
@@ -37989,7 +38008,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (!listBody || listRowStart < 0) return;
         var list = items();
         if (tiles.length > listRowStart) tiles.length = listRowStart;
-        fillRows(listBody, list, curId());
+        fillRows(listBody, list, playingId());
         if (listCountEl) listCountEl.textContent = "· " + num(list.length);
         listBody.scrollTop = 0;
         if (nav) { nav.setTiles(tiles.map(function (t) { return t.el; }), true); nav.focus(chipIdx); }
@@ -38031,7 +38050,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         c.appendChild(body);
         listBody = body;
         listRowStart = tiles.length;
-        fillRows(body, items(), curId());
+        fillRows(body, items(), playingId());
         return c;
     }
 
@@ -38136,7 +38155,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { if (APL.listenTime && APL.listenTime.totals) t = APL.listenTime.totals(); } catch (e) {}
         if (t) top.appendChild(el("div", "ard__listen", L("ساعات سماع القرآن اليوم ", "Quran listening today ") + hmShort(t.day) + " \u00b7 " + L("وهذا الشهر ", "this month ") + hmShort(t.month)));
         var btns = el("div", "ard__btns");
-        var origBtn = el("div", "ard__btn ard__btn--orig" + (curId() ? "" : " is-on"), L("الإذاعة الأصلية · القاهرة", "Original radio · Cairo"));
+        var origBtn = el("div", "ard__btn ard__btn--orig" + (playingId() ? "" : " is-on"), L("الإذاعة الأصلية · القاهرة", "Original radio · Cairo"));
         var origRun = function () { pick(""); };
         origBtn.addEventListener("click", origRun);
         reg(origBtn, origRun);
