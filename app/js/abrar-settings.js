@@ -280,6 +280,40 @@
     function say(m) {
         try { if (APL.toast) { APL.toast(m, true); return; } } catch (e) {}
     }
+    /* v1.0.3: the same launch the privacy row uses, for any address (the release page) */
+    function openExternal(url, offlineMsg) {
+        if (!online()) { say(offlineMsg); return; }
+        var t = global.tizen, launched = false;
+        try {
+            if (t && t.application && t.ApplicationControl && t.application.launchAppControl) {
+                var ctrl = new t.ApplicationControl("http://tizen.org/appcontrol/operation/view", url, null, null, null);
+                t.application.launchAppControl(ctrl, null, function () { launched = true; }, function () {
+                    if (!launched) say(L("\u062a\u0639\u0630\u0631 \u0641\u062a\u062d \u0627\u0644\u0645\u062a\u0635\u0641\u062d", "Could not open the browser"));
+                }, function () {});
+                return;
+            }
+        } catch (e) {}
+        try { global.open(url, "_blank"); } catch (e3) { say(L("\u062a\u0639\u0630\u0631 \u0641\u062a\u062d \u0627\u0644\u0645\u062a\u0635\u0641\u062d", "Could not open the browser")); }
+    }
+    /* v1.0.3 (owner): one row, and only when a newer version is really published. The check runs once per
+       app open in the background: this never waits for it, it reads the answer that has arrived, and the
+       panel is marked stale when one arrives later. */
+    function updateRow() {
+        var u = null;
+        try { u = APL.updater ? APL.updater.state() : null; } catch (e) { u = null; }
+        if (!u || !u.available || !u.url) return null;
+        return {
+            label: L("\u0641\u064a\u0647 \u0646\u0633\u062e\u0629 \u062c\u062f\u064a\u062f\u0629", "A new version is available"),
+            /* the version in the app's own digits, never half and half: Arabic shows it in the digits the
+               Digits setting asks for (١.٠.٩ or 1.0.9), and English/French keep the «v» prefix. */
+            value: function () {
+                if (APL.lang === "ar") return APL.digits ? APL.digits(u.version) : u.version;
+                return "v" + u.version;
+            },
+            action: L("\u0641\u062a\u062d", "Open"),
+            run: function () { openExternal(u.url, L("\u0627\u0644\u0644\u064a\u0646\u0643 \u0645\u062d\u062a\u0627\u062c \u0627\u062a\u0635\u0627\u0644\u064b\u0627 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a", "The link needs an internet connection")); }
+        };
+    }
     function openPrivacy() {
         if (!online()) { say(L("سياسة الخصوصية تحتاج اتصالًا بالإنترنت", "The privacy policy needs an internet connection")); return; }
         var t = global.tizen, launched = false;
@@ -295,7 +329,7 @@
         try { global.open(PRIVACY_URL, "_blank"); } catch (e3) { say(L("تعذر فتح المتصفح", "Could not open the browser")); }
     }
     function rowsAbout() {
-        return [
+        var aboutRows = [
             /* v1.0.2 (owner): the app had no way to report anything and the repos carried zero issues,
                so the complaint bot is the channel and this is where a viewer finds it. */
             {
@@ -318,6 +352,16 @@
                 note: L("النص الكامل للترخيص داخل التطبيق في LICENSES.md", "The full licence text ships in LICENSES.md inside the app")
             }
         ];
+        /* the version check: fired here, answered later, and the panel is redrawn when it lands */
+        try {
+            if (APL.updater) {
+                var st0 = APL.updater.state();
+                if (!st0.checked) APL.updater.check().then(function (r) { if (r && r.available) markStale(); });
+                var ur = updateRow();
+                if (ur) aboutRows.push(ur);
+            }
+        } catch (eU) {}
+        return aboutRows;
     }
     /* design round 19 (owner's decision): the text colour is a real choice, so it has a place to be
        chosen. Four rows, one per theme, each with its own colour sample; the current one says «مختار»

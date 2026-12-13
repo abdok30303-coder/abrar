@@ -6687,6 +6687,8 @@ window.APL_LANG_FR = {
     "Send us the problem and your TV model at t.me/Raaadddbot": "Envoyez-nous le probl\u00e8me et le mod\u00e8le de votre t\u00e9l\u00e9viseur \u00e0 t.me/Raaadddbot",
     "Point your phone camera at the code": "Visez le code avec l'appareil photo de votre t\u00e9l\u00e9phone",
     "Open": "Ouvrir",
+    "A new version is available": "Une nouvelle version est disponible",
+    "The link needs an internet connection": "Le lien n\u00e9cessite une connexion Internet",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -25242,17 +25244,78 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/overlay.js"]=1;
 /* === js/updater.js === */
 /* ============================================================
-   updater.js (Abrar) — REMOVED. Abrar is delivered by the Samsung app
-   store; it never downloads or replaces its own files, and it never
-   restarts itself. Settings keeps the version line only.
+   updater.js (Abrar) — «فيه نسخة جديدة» (v1.0.3, owner 13 Dec 2026)
+
+   What this does: on the first open of the app it reads app/version.json from the repository's main
+   branch over HTTPS and compares it with the version this package was built with. If a newer one is
+   published, Settings › About grows one row: «فيه نسخة جديدة vX» with the release page behind «فتح».
+
+   What it deliberately does NOT do:
+     - no polling: one request per app open, and a second call reuses the answer
+     - no message on failure: a TV with no internet is silent, not scolded
+     - no install: a Tizen app cannot replace its own package without root, so the row tells the
+       viewer there is a new version and opens the page; the install is theirs (USB / Apps2Samsung)
+
+   The version and the row are the whole feature. Nothing here runs on the Home screen or delays it:
+   the request is fired from the Settings panel and the answer only marks that panel stale.
    ============================================================ */
 (function (global) {
     "use strict";
     var APL = global.APL = global.APL || {};
+    var VERSION_URL = "https://raw.githubusercontent.com/abdok30303-coder/abrar/main/app/version.json";
+    var RELEASE_BASE = "https://github.com/abdok30303-coder/abrar/releases/tag/v";
+
+    var running = "";
+    try { running = String((global.APL_BUILD && global.APL_BUILD.version) || ""); } catch (e) {}
+
+    var st = { checked: false, available: false, version: "", url: "", notes: "" }, waiting = null;
+
+    function cmp(a, b) {
+        var x = String(a || "0").split("."), y = String(b || "0").split("."), i, d;
+        for (i = 0; i < 4; i++) { d = (parseInt(x[i], 10) || 0) - (parseInt(y[i], 10) || 0); if (d) return d > 0 ? 1 : -1; }
+        return 0;
+    }
+
+    function settle(v, notes) {
+        if (v && /^\d+(\.\d+){1,3}$/.test(v) && cmp(v, running) > 0) {
+            st.version = v; st.available = true; st.url = RELEASE_BASE + v; st.notes = String(notes || "");
+        } else { st.version = ""; st.available = false; st.url = ""; st.notes = ""; }
+        return st;
+    }
+
+    /* one request per app open; every caller shares the same promise */
+    function check() {
+        if (waiting) return waiting;
+        if (st.checked) return Promise.resolve(st);
+        st.checked = true;
+        waiting = new Promise(function (resolve) {
+            try {
+                var x = new XMLHttpRequest();
+                x.open("GET", VERSION_URL + "?t=" + Date.now(), true);
+                x.timeout = 8000;
+                x.onload = function () {
+                    if (x.status !== 200) { resolve(settle("")); return; }
+                    try {
+                        var j = JSON.parse(x.responseText);
+                        resolve(settle(String((j && j.version) || ""), j && j.notes));
+                    } catch (e) { resolve(settle("")); }
+                };
+                /* offline, blocked or slow: no message anywhere - the row simply does not appear */
+                x.onerror = x.ontimeout = function () { resolve(settle("")); };
+                x.send();
+            } catch (e) { resolve(settle("")); }
+        });
+        return waiting;
+    }
+
     APL.updater = {
-        check: function () {},
-        install: function () {},
-        state: function () { return { available: false, version: "" }; }
+        check: check,
+        /* what the About row reads: no answer yet, no row */
+        state: function () {
+            return { checked: st.checked, available: st.available, version: st.version, url: st.url, notes: st.notes, running: running };
+        },
+        /* phase 2 (a root install, prepared and off by default) is not built yet: this stays a no-op */
+        install: function () { return Promise.resolve(false); }
     };
 })(window);
 
@@ -27416,6 +27479,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.3:  فحص التحديث في «الإعدادات › عن أبرار»: لما ينزل إصدار أحدث بيظهر سطر «فيه نسخة جديدة» ويفتح صفحة الإصدار · أرقام الإصدار بقت بمجموعة واحدة (عربي أو لاتيني) حسب إعداد الأرقام",
                 "✔ 1.0.2:  شاشة «عندك مشكلة؟» في الإعدادات: كود QR ولينك البوت، تبعت منه المشكلة وموديل تلفزيونك · صفحة الحديث بقت بتنزّل صح: العشرين باب كلهم بيتوصلوا بالسهم، والنافذة مابتخرجش بره الشاشة",
                 "✔ 1.0.1:  الأسهم تحت مابقتش تنط فوق صف طويل في المناسبات، وصفحة المناسبات بقت قائمة واحدة مضغوطة: خمس مناسبات كاملة في الشاشة، والفضل كامل من غير قص، والاسم ٣٢ والتواريخ ٢٨",
                 "✔ 1.0.0:  الأذان مابقاش بيتكرر بعد إعادة تشغيل التطبيق · الرئيسية مابقاش تنزّل المواقيت من الشبكة كل مرة · شاشة أول تشغيل بتقول نتيجة اختيار المدينة الحقيقية · صفحة الحديث ٣ صفوف كاملة بأسماء ٢٨px · المناسبات بخطوط أكبر · شاشة بوت أوضح.",
@@ -27455,6 +27519,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.3:  Update check in Settings › About: when a newer version is published, one row says «a new version is available» and opens its release page · the version number now uses one set of digits (Arabic or Latin) as the Digits setting asks",
                 "✔ 1.0.2:  A «Something wrong?» screen in Settings: a QR code and the bot's address to send the problem and your TV model · the hadith page scrolls properly: all twenty chapters are reachable with the arrows, and the window no longer runs past the screen",
                 "✔ 1.0.1:  Down no longer jumps over a tall row on the occasions page, and the page is one compact column: five whole occasions on screen, the whole virtue never clipped, the name at 32 and the dates at 28",
                 "✔ 1.0.0:  The adhan no longer repeats after a restart · Home no longer re-downloads the prayer times every time it opens · the first-run screen says what really happened when the city is set · the hadith page fits three whole rows with 28px names · larger type on the occasions page · a clearer boot screen.",
@@ -36897,6 +36962,40 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function say(m) {
         try { if (APL.toast) { APL.toast(m, true); return; } } catch (e) {}
     }
+    /* v1.0.3: the same launch the privacy row uses, for any address (the release page) */
+    function openExternal(url, offlineMsg) {
+        if (!online()) { say(offlineMsg); return; }
+        var t = global.tizen, launched = false;
+        try {
+            if (t && t.application && t.ApplicationControl && t.application.launchAppControl) {
+                var ctrl = new t.ApplicationControl("http://tizen.org/appcontrol/operation/view", url, null, null, null);
+                t.application.launchAppControl(ctrl, null, function () { launched = true; }, function () {
+                    if (!launched) say(L("\u062a\u0639\u0630\u0631 \u0641\u062a\u062d \u0627\u0644\u0645\u062a\u0635\u0641\u062d", "Could not open the browser"));
+                }, function () {});
+                return;
+            }
+        } catch (e) {}
+        try { global.open(url, "_blank"); } catch (e3) { say(L("\u062a\u0639\u0630\u0631 \u0641\u062a\u062d \u0627\u0644\u0645\u062a\u0635\u0641\u062d", "Could not open the browser")); }
+    }
+    /* v1.0.3 (owner): one row, and only when a newer version is really published. The check runs once per
+       app open in the background: this never waits for it, it reads the answer that has arrived, and the
+       panel is marked stale when one arrives later. */
+    function updateRow() {
+        var u = null;
+        try { u = APL.updater ? APL.updater.state() : null; } catch (e) { u = null; }
+        if (!u || !u.available || !u.url) return null;
+        return {
+            label: L("\u0641\u064a\u0647 \u0646\u0633\u062e\u0629 \u062c\u062f\u064a\u062f\u0629", "A new version is available"),
+            /* the version in the app's own digits, never half and half: Arabic shows it in the digits the
+               Digits setting asks for (١.٠.٩ or 1.0.9), and English/French keep the «v» prefix. */
+            value: function () {
+                if (APL.lang === "ar") return APL.digits ? APL.digits(u.version) : u.version;
+                return "v" + u.version;
+            },
+            action: L("\u0641\u062a\u062d", "Open"),
+            run: function () { openExternal(u.url, L("\u0627\u0644\u0644\u064a\u0646\u0643 \u0645\u062d\u062a\u0627\u062c \u0627\u062a\u0635\u0627\u0644\u064b\u0627 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a", "The link needs an internet connection")); }
+        };
+    }
     function openPrivacy() {
         if (!online()) { say(L("سياسة الخصوصية تحتاج اتصالًا بالإنترنت", "The privacy policy needs an internet connection")); return; }
         var t = global.tizen, launched = false;
@@ -36912,7 +37011,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { global.open(PRIVACY_URL, "_blank"); } catch (e3) { say(L("تعذر فتح المتصفح", "Could not open the browser")); }
     }
     function rowsAbout() {
-        return [
+        var aboutRows = [
             /* v1.0.2 (owner): the app had no way to report anything and the repos carried zero issues,
                so the complaint bot is the channel and this is where a viewer finds it. */
             {
@@ -36935,6 +37034,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 note: L("النص الكامل للترخيص داخل التطبيق في LICENSES.md", "The full licence text ships in LICENSES.md inside the app")
             }
         ];
+        /* the version check: fired here, answered later, and the panel is redrawn when it lands */
+        try {
+            if (APL.updater) {
+                var st0 = APL.updater.state();
+                if (!st0.checked) APL.updater.check().then(function (r) { if (r && r.available) markStale(); });
+                var ur = updateRow();
+                if (ur) aboutRows.push(ur);
+            }
+        } catch (eU) {}
+        return aboutRows;
     }
     /* design round 19 (owner's decision): the text colour is a real choice, so it has a place to be
        chosen. Four rows, one per theme, each with its own colour sample; the current one says «مختار»
