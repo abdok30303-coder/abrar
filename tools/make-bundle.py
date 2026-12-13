@@ -109,9 +109,36 @@ def sync_version_json(scripts, check=False):
     return 0
 
 
+
+def minify_js(text):
+    """13 Dec 2026 (package size): strip comments and layout only - no renaming, no compression.
+    The bundle is a build artifact, so it is the one file that can ship without its comments
+    while the sources stay readable. Terser is read from node_modules/.bin/terser."""
+    import subprocess, shutil, tempfile
+    exe = os.path.join(ROOT, "node_modules", ".bin", "terser")
+    if not os.path.isfile(exe):
+        exe = shutil.which("terser")
+    if not exe:
+        sys.exit("make-bundle: --minify needs terser (npm install terser --no-save)")
+    fd, tmp = tempfile.mkstemp(suffix=".js")
+    os.close(fd)
+    try:
+        open(tmp, "w", encoding="utf-8").write(text)
+        out = subprocess.run([exe, tmp, "--comments", "false"],
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if out.returncode != 0:
+            sys.exit("make-bundle: terser failed - " + out.stderr.decode("utf-8", "replace")[:800])
+        return out.stdout.decode("utf-8") + "\n"
+    finally:
+        os.remove(tmp)
+
+
 def main(argv):
     check = "--check" in argv
+    minify = "--minify" in argv
     new = render()
+    if minify:
+        new = minify_js(new)
     old = ""
     if os.path.isfile(BUNDLE):
         old = open(BUNDLE, encoding="utf-8").read()

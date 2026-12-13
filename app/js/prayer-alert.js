@@ -15,14 +15,14 @@
     if (!APL || !sys) return;
 
     var FILES = {
-        fajr: "sounds/prayer/fajr.wav",
-        dhuhr: "sounds/prayer/dhuhr.wav",
-        asr: "sounds/prayer/asr.wav",
-        maghrib: "sounds/prayer/maghrib.wav",
-        isha: "sounds/prayer/isha.wav",
-        task: "sounds/task-alert.wav",
-        cannon: "sounds/ramadan-cannon.wav",
-        "ramadan-cannon": "sounds/ramadan-cannon.wav"
+        fajr: "sounds/prayer/fajr.mp3",
+        dhuhr: "sounds/prayer/dhuhr.mp3",
+        asr: "sounds/prayer/asr.mp3",
+        maghrib: "sounds/prayer/maghrib.mp3",
+        isha: "sounds/prayer/isha.mp3",
+        task: "sounds/task-alert.mp3",
+        cannon: "sounds/ramadan-cannon.mp3",
+        "ramadan-cannon": "sounds/ramadan-cannon.mp3"
     };
     var el = null, playingKey = "", resumeTimer = null;
     /* v8.9.136: a prayer alert does not bring back what it paused. The manager heard the Isha alert and then the
@@ -140,7 +140,7 @@
 
     function playHtml(key) {
         if (key === "maghrib_ramadan") {
-            var cannonSrc = asset("sounds/ramadan-cannon.wav");
+            var cannonSrc = asset("sounds/ramadan-cannon.mp3");
             var adhanSrc = asset(FILES.maghrib);
             var startSeq = function () {
                 var a = audio();

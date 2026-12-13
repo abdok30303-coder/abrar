@@ -1027,7 +1027,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
             background: false         // the radio plays only while Salah Launcher is in front
         },
 
-        /* Home wallpapers: the 20 compact local wallpapers, one every five minutes. */
+        /* Home wallpapers: the 13 compact local wallpapers, one every five minutes. */
         wallpapers: {
             every: 5,                 // minutes
             on: true
@@ -8051,7 +8051,7 @@ APL.countBlocks = function (ms, cls) {
         if (!actx || actx.state !== "running") global.setTimeout(play, 0);
         else play();
     }
-    /* Interface sounds: the three wav files (launcher/sounds/navigate.wav, click.wav, back.wav)
+    /* Interface sounds: the three mp3 files (launcher/sounds/navigate.wav, click.wav, back.wav)
        were never in this package, so every start-up asked for them and got three 404s. The
        synthesized clicks below are the sound: no file, nothing to fetch, nothing to miss. */
     var sound = {
@@ -9871,11 +9871,13 @@ APL.countBlocks = function (ms, cls) {
 /* ============================================================
    home-wallpapers.js — local home-screen and screen-saver pictures.
 
-   Twenty-four wallpapers are packaged in images/wallpapers/ (5.70 MB): the set was curated
-   down from 43 for package size in design round 13, and the files that stayed are the original
-   bytes - nothing was recompressed at a lower quality. All are 1920 px wide; twelve are exactly
-   1920x1080 and twelve are taller, drawn full-bleed with background-size: cover so the screen
-   crops them to its own 16:9 frame. They never download.
+   Thirteen wallpapers are packaged in images/wallpapers/ (3.79 MB): the set was curated
+   down from 43 for package size in design round 13, and on 13 Dec 2026 the eleven scenery and
+   illustration pictures left it (owner's call: the natural ones go, the mosque pictures and the
+   Quran page stay). The files that stayed are the original bytes - nothing was recompressed at a
+   lower quality. All are 1920 px wide; five are exactly 1920x1080 and eight are taller, drawn
+   full-bleed with background-size: cover so the screen crops them to its own 16:9 frame. They
+   never download.
 
    v1.2.108: ONLINE WALLPAPERS, OFF UNLESS YOU TURN THEM ON (Settings ›
    Appearance › Home Wallpapers › Wallpaper Source). Family-friendly by
@@ -9896,10 +9898,6 @@ APL.countBlocks = function (ms, cls) {
     if (!APL || !sys) return;
 
     var LIST = [
-        { file: "images/wallpapers/wp05.webp", ar: "الخلفية 05", en: "Wallpaper 05" },
-        { file: "images/wallpapers/wp06.webp", ar: "الخلفية 06", en: "Wallpaper 06" },
-        { file: "images/wallpapers/wp17.webp", ar: "الخلفية 17", en: "Wallpaper 17" },
-        { file: "images/wallpapers/wp19.webp", ar: "الخلفية 19", en: "Wallpaper 19" },
         { file: "images/wallpapers/wp21-masjid-haram.webp", ar: "المسجد الحرام", en: "Al Masjid Al Haram" },
         { file: "images/wallpapers/wp22-masjid-aqsa.webp", ar: "المسجد الأقصى", en: "Al Masjid Al Aqsa" },
         { file: "images/wallpapers/wp23-masjid-nabawi.webp", ar: "المسجد النبوي", en: "Al Masjid An Nabawi" },
@@ -9910,13 +9908,6 @@ APL.countBlocks = function (ms, cls) {
         { file: "images/wallpapers/wp31-kaaba.webp", ar: "الكعبة المشرفة", en: "The Kaaba" },
         { file: "images/wallpapers/wp32-madinah-dusk.webp", ar: "المدينة وقت الغروب", en: "Madinah at dusk" },
         { file: "images/wallpapers/wp33-quran-page.webp", ar: "صفحة من المصحف", en: "Quran page" },
-        { file: "images/wallpapers/wp35-palm-sunset.webp", ar: "نخلة وقت الغروب", en: "Palm at sunset" },
-        { file: "images/wallpapers/wp39-forest-light.webp", ar: "غابة وضوء", en: "Forest light" },
-        { file: "images/wallpapers/wp41-rocky-shore.webp", ar: "شاطئ صخري", en: "Rocky shore" },
-        { file: "images/wallpapers/wp43-moon.webp", ar: "القمر", en: "The moon" },
-        { file: "images/wallpapers/wp44-autumn-pond.webp", ar: "بركة الخريف", en: "Autumn pond" },
-        { file: "images/wallpapers/wp45-blossoms.webp", ar: "أزهار", en: "Blossoms" },
-        { file: "images/wallpapers/wp47-misty-mountains.webp", ar: "جبال الضباب", en: "Misty mountains" },
         { file: "images/wallpapers/wp50-dome-old-city.webp", ar: "قبة الصخرة والمدينة القديمة", en: "Dome of the Rock and the old city" },
         { file: "images/wallpapers/wp52-dome-tiles.webp", ar: "زخارف القبة", en: "Dome tilework" },
         { file: "images/wallpapers/wp53-mosque-rose.webp", ar: "مسجد ووردة", en: "Mosque and a rose" }
@@ -13393,14 +13384,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     if (!APL || !sys) return;
 
     var FILES = {
-        fajr: "sounds/prayer/fajr.wav",
-        dhuhr: "sounds/prayer/dhuhr.wav",
-        asr: "sounds/prayer/asr.wav",
-        maghrib: "sounds/prayer/maghrib.wav",
-        isha: "sounds/prayer/isha.wav",
-        task: "sounds/task-alert.wav",
-        cannon: "sounds/ramadan-cannon.wav",
-        "ramadan-cannon": "sounds/ramadan-cannon.wav"
+        fajr: "sounds/prayer/fajr.mp3",
+        dhuhr: "sounds/prayer/dhuhr.mp3",
+        asr: "sounds/prayer/asr.mp3",
+        maghrib: "sounds/prayer/maghrib.mp3",
+        isha: "sounds/prayer/isha.mp3",
+        task: "sounds/task-alert.mp3",
+        cannon: "sounds/ramadan-cannon.mp3",
+        "ramadan-cannon": "sounds/ramadan-cannon.mp3"
     };
     var el = null, playingKey = "", resumeTimer = null;
     /* v8.9.136: a prayer alert does not bring back what it paused. The manager heard the Isha alert and then the
@@ -13518,7 +13509,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 
     function playHtml(key) {
         if (key === "maghrib_ramadan") {
-            var cannonSrc = asset("sounds/ramadan-cannon.wav");
+            var cannonSrc = asset("sounds/ramadan-cannon.mp3");
             var adhanSrc = asset(FILES.maghrib);
             var startSeq = function () {
                 var a = audio();
@@ -24143,7 +24134,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function asset(p) { return global.APL_ASSET ? global.APL_ASSET(p) : p; }
     /* An avatar's image: personal Memoji stay on the screen (never on GitHub) */
     function avatarSrc(k) {
-        return k.indexOf("/") > -1 ? "images/avatars/" + k : asset("images/avatars/" + k + ".png");
+        return k.indexOf("/") > -1 ? "images/avatars/" + k : asset("images/avatars/" + k + ".webp");
     }
     /* Pastel color behind an avatar, as on Apple TV */
     function pastel(hex) {
@@ -25409,7 +25400,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
               tileHtml: abTile("shield", "#5c6470", 96), shelfHtml: abTile("shield", "#5c6470", 190),
               run: function () { if (APL.backup) APL.backup.open(); } },
             { id: "abrar.settings", name: APL.t("Settings"), virtual: true, accent: "#8e8e93", eyebrow: ar ? "أبرار" : "ABRAR",
-              tile: asset("images/apps/settings-tile.png"),
+              tile: asset("images/apps/settings-tile.webp"),
               run: function () { APL.abrarSettings.open(); } }
         ];
     }
@@ -28715,7 +28706,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var cannonAudio = null, cannonLast = Q("لسه ما اتجرّبش على التلفزيون", "Not tried on the TV yet"), cannonPending = false;
     function htmlCannon() {
         try {
-            var src = global.APL_ASSET ? global.APL_ASSET("sounds/ramadan-cannon.wav") : "sounds/ramadan-cannon.wav";
+            var src = global.APL_ASSET ? global.APL_ASSET("sounds/ramadan-cannon.mp3") : "sounds/ramadan-cannon.mp3";
             if (!cannonAudio) { cannonAudio = new global.Audio(src); cannonAudio.preload = "auto"; }
             cannonAudio.currentTime = 0;
             var p = cannonAudio.play();

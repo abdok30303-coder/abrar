@@ -28,7 +28,7 @@
     function asset(p) { return global.APL_ASSET ? global.APL_ASSET(p) : p; }
     /* An avatar's image: personal Memoji stay on the screen (never on GitHub) */
     function avatarSrc(k) {
-        return k.indexOf("/") > -1 ? "images/avatars/" + k : asset("images/avatars/" + k + ".png");
+        return k.indexOf("/") > -1 ? "images/avatars/" + k : asset("images/avatars/" + k + ".webp");
     }
     /* Pastel color behind an avatar, as on Apple TV */
     function pastel(hex) {
