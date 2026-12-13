@@ -20,7 +20,7 @@
 (function (global) {
     "use strict";
 
-    var APL = global.APL, sys = APL && APL.sys;
+    var APL = global.APL, sys = APL && APL.sys, fitBound = false;
     if (!APL || !sys) return;
 
     var root, titleEl, subEl, bodyEl, hintEl, netEl, netL, netR, nightRow = null, nav, tiles = [];
@@ -164,16 +164,45 @@
             }
         } catch (e) {}
     })();
+    /* 13 Dec 2026 (owner, measured): the day total added the per-tab OBJECTS themselves (+{...} is NaN), so the
+       seven-day strip read zero on every day counted on this page and tsStore deleted the day it had just
+       written. One meaning for the number now: a dhikr counts as (its target - what is left of it), and a day
+       is the sum over every dhikr counted that day. counts is { date, <tab>: { <index>: remaining } } - the
+       shape this page has always written; a plain number is still read as a count so an older store cannot
+       turn into a zero. data is APL.adhkar (the targets live there). */
+    function doneTotal(counts, data) {
+        var t, i, m, list, it, tgt, rem, n = 0;
+        if (!counts || typeof counts !== "object") return 0;
+        for (t in counts) {
+            if (t === "date" || !Object.prototype.hasOwnProperty.call(counts, t)) continue;
+            m = counts[t];
+            if (m && typeof m === "object") {
+                list = (data && data[t]) || [];
+                for (i in m) {
+                    if (!Object.prototype.hasOwnProperty.call(m, i)) continue;
+                    rem = +m[i];
+                    if (!isFinite(rem) || rem < 0) continue;
+                    it = list[+i];
+                    tgt = (it && +it.count > 0) ? Math.floor(+it.count) : 1;
+                    if (rem < tgt) n += Math.floor(tgt - rem);
+                }
+            } else {
+                var v = +m;
+                if (isFinite(v) && v > 0) n += Math.floor(v);
+            }
+        }
+        return n;
+    }
     function tsStore() {
         try {
             var k = adhkarKey(), t, c = {};
-            if (tsRec.date !== k) tsRec = { date: k, counts: {}, tab: "", pos: {} };
+            /* the kept per-day totals survive a new day: replacing the record used to drop `days` with it */
+            if (tsRec.date !== k) tsRec = { date: k, counts: {}, tab: "", pos: {}, days: (tsRec && tsRec.days && typeof tsRec.days === "object") ? tsRec.days : {} };
             for (t in adhkarCounts) { if (t !== "date" && Object.prototype.hasOwnProperty.call(adhkarCounts, t) && adhkarCounts.date === k) c[t] = adhkarCounts[t]; }
             tsRec.counts = c;
             /* v8.9.108 (review 1): the page keeps a short per-day total too, so the seven-day strip can show the
                days counted here and not only the ones counted on the sibha screen (the two stores stay apart). */
-            var tot = 0, x;
-            for (x in c) { if (Object.prototype.hasOwnProperty.call(c, x)) { var v = +c[x]; if (isFinite(v) && v > 0) tot += Math.floor(v); } }
+            var tot = doneTotal(c, APL.adhkar);
             if (!tsRec.days || typeof tsRec.days !== "object") tsRec.days = {};
             if (tot > 0) tsRec.days[k] = tot; else delete tsRec.days[k];
             var ks = Object.keys(tsRec.days).sort();
@@ -336,7 +365,7 @@
             }
         } catch (e) { tsHist = {}; tsDay = ""; tsCounts = {}; }
         function pageTotal(k) {
-            if (k === tsDay) return tot(tsCounts);   /* today is the live per-dhikr counts */
+            if (k === tsDay) return doneTotal(tsCounts, window.APL && window.APL.adhkar);   /* today is the live per-dhikr counts */
             var v = +tsHist[k];                       /* a past day is one number */
             return (isFinite(v) && v > 0) ? Math.floor(v) : 0;
         }
@@ -546,7 +575,7 @@
         var ar = APL.lang === "ar";
         var list = tsList(), n = list.length;
         if (tsIdx >= n) tsIdx = 0;
-        if (n) { if (tsRec.date !== adhkarKey()) tsRec = { date: adhkarKey(), counts: {}, tab: "", pos: {} }; tsRec.tab = adhkarTab; tsRec.pos[adhkarTab] = tsIdx; tsStore(); }
+        if (n) { if (tsRec.date !== adhkarKey()) tsRec = { date: adhkarKey(), counts: {}, tab: "", pos: {}, days: (tsRec && tsRec.days && typeof tsRec.days === "object") ? tsRec.days : {} }; tsRec.tab = adhkarTab; tsRec.pos[adhkarTab] = tsIdx; tsStore(); }
         var it = list[tsIdx] || { text: "", count: 1 };
         var tgt = it.count || 1;
         var rem = n ? getAdhkarRemaining(adhkarTab, tsIdx, tgt) : 0;
@@ -1061,8 +1090,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         gw.style.cssText = "flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; -ms-overflow-style:none;";
         gw.appendChild(grid);
         bodyEl.appendChild(gw);
-        /* the tiles array is in page order, so the bar's place in it is HK_BAR_AT; start the page with the bar in the middle of the view */
-        gw.scrollTop = Math.max(0, bar.offsetTop - Math.round((gw.clientHeight - bar.offsetHeight) / 2));
+        /* the tiles array is in page order, so the bar's place in it is HK_BAR_AT; start the page with the bar in the middle of the view.
+           13 Dec 2026 (AI panel, reproduced in a DOM with 3 sections): the bar is only built when the library has a
+           tile at HK_BAR_AT (7), so with seven groups or fewer it stayed null and bar.offsetTop threw before
+           fitAdhkarTiles() ran - the page was left half-built. The bar is scrolled to only when it exists, and the
+           focus is clamped to the tiles that were actually drawn. */
+        if (focusIndex >= tiles.length) focusIndex = Math.max(0, tiles.length - 1);
+        if (bar) gw.scrollTop = Math.max(0, bar.offsetTop - Math.round((gw.clientHeight - bar.offsetHeight) / 2));
+        else gw.scrollTop = 0;
         fitAdhkarTiles();
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
     }
@@ -1352,9 +1387,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function loadFail() { if (APL.toast) APL.toast(APL.lang === "ar" ? "\u062A\u0639\u0630\u0651\u0631 \u0641\u062A\u062D \u0647\u0630\u0647 \u0627\u0644\u0635\u0641\u062D\u0629" : "Couldn't open this page", true); }   /* v8.9.97: a failed lazy load used to be a dead tap */
     function openLazyWin(name, file) {
         mainReturn = focusIndex;
-        if (APL[name]) { APL[name].open(); return; }
-        if (!APL.lazyLoad) return;
-        APL.lazyLoad(file || "js/qada.js", function (ok) { if (ok && APL[name]) APL[name].open(); else loadFail(); });
+        /* 13 Dec 2026 (panel): every one of these returned silently when the lazy loader was missing, so a tap on
+           one of the tools cards did nothing at all with no message. A failed open now says so, like a failed load. */
+        if (APL[name] && APL[name].open) { APL[name].open(); return; }
+        if (!APL.lazyLoad) { loadFail(); return; }
+        APL.lazyLoad(file || "js/qada.js", function (ok) { if (ok && APL[name] && APL[name].open) APL[name].open(); else loadFail(); });
     }
     function openQada() { openLazyWin("qada"); }
     function openTracker() { openLazyWin("tracker"); }
@@ -1407,7 +1444,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             { label: APL.t("Hijri date converter"), icon: "info", run: function () { openLazyWin("hijriConvert", "js/hijri-convert.js"); } },
             { label: APL.t("Digital tasbih"), icon: "info", run: openSibhaWin },
             /* the memorisation screen (js/hifz.js): range, cover, reveal, progress on the device */
-            { label: APL.t("Memorisation"), icon: "info", run: function () { if (APL.hifz && APL.hifz.open) APL.hifz.open(); } },
+            { label: APL.t("Memorisation"), icon: "info", run: function () { if (APL.hifz && APL.hifz.open) { APL.hifz.open(); return; } loadFail(); } },
             /* v1.0: the two games the user asked for, offline and in the launcher's own spirit (js/bank.js, js/chess.js) */
             { label: APL.t("Bank el-Haz (board game)"), icon: "info", run: function () { openLazyWin("bank", "js/bank.js"); } },
             { label: APL.t("Chess (two players)"), icon: "info", run: openChess },
@@ -2251,6 +2288,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return el("div", "pp2-est", text);
     }
 
+    /* 13 Dec 2026 (panel, verified): this read `occ && occ.length` and `occ[0]`, but APL.islamic.occasions()
+       returns {today, hijri, exact, all, core, next, ramadan} - an object with no length - so the condition was
+       always false and the nearest-occasion card had never been drawn on the prayer screen. Every other reader
+       takes `all` (occasionsStrip below, home-status.js). The repeating fasts are left out here for the same
+       reason the strip leaves them out: they come round every week and belong in the full list. */
+    function pp2Occasion() {
+        try {
+            var o = (APL.islamic && APL.islamic.occasions) ? APL.islamic.occasions() : null;
+            var list = (o && o.all) ? o.all.filter(function (st) { return st && st.ev && st.ev.key !== "white" && st.ev.key !== "monthu"; }) : [];
+            if (!list.length) return null;
+            var st = list[0], nm = st.ev.names || [];
+            var name = nm.length ? (APL.lang === "ar" ? nm[0] : (APL.lang === "fr" && nm[2] ? nm[2] : nm[1])) : (st.name || "");
+            var days = (typeof st.days === "number" && st.days > 0) ? st.days : 0;
+            return el("div", "pp2-occ", name + (days ? " \u00b7 " + dg(days) + " " + L("\u064a\u0648\u0645", "days") : ""));
+        } catch (e) { return null; }
+    }
+
     function buildMain() {
         bodyEl.innerHTML = ""; tiles = [];
         titleEl.textContent = L("الصلاة", "Prayer");
@@ -2290,13 +2344,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         tiles.push({ el: setCard, run: setRun });
         links.appendChild(setCard);
         right.appendChild(links);
-        try {
-            var occ = APL.islamic && APL.islamic.occasions ? APL.islamic.occasions() : null;
-            if (occ && occ.length) {
-                var oc = occ[0];
-                right.appendChild(el("div", "pp2-occ", (oc.name || oc.title || "") + (oc.days !== undefined ? " \u00b7 " + oc.days + " " + L("\u064a\u0648\u0645", "days") : "")));
-            }
-        } catch (e) {}
+        var oc = pp2Occasion();
+        if (oc) right.appendChild(oc);
         var left = el("div", "pp2__left");
         left.appendChild(pp2Times());
         var est = estLine(); if (est) left.appendChild(est);
@@ -3281,6 +3330,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     /* ---------- build / render ---------- */
+    /* 13 Dec 2026: the page is authored on the 1920x1080 canvas - 6 rows of 66, a 300px next-prayer card,
+       80px of buttons and a 108px note are 884px of content - and on a 720 screen only 563px exist, so the
+       last rows sat under the nav bar. It now carries the same --ab-s scale every other screen carries:
+       the whole page is laid out at 1920x1080 and scaled to the screen. */
+    function fit() {
+        if (!root) return;
+        var w = global.innerWidth || 1920;
+        root.style.setProperty("--ab-s", String(Math.round((w / 1920) * 10000) / 10000));
+    }
+
     function buildDom() {
         root = el("section", "aplpage aplpage--glass ab-prayer");
         var head = el("div", "aplpage__head");
@@ -3291,9 +3350,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         head.appendChild(wrap);
         bodyEl = el("div", "aplpage__body");
         hintEl = el("p", "aplpage__hint");
-        root.appendChild(head); root.appendChild(bodyEl); root.appendChild(hintEl);
-        netEl = el("div", "aplpage__net"); netL = el("span", "aplpage__netl"); netR = el("span", "aplpage__netr"); netEl.appendChild(netL); netEl.appendChild(netR); root.appendChild(netEl);
+        /* the four blocks sit in a canvas so the whole page can be scaled as one at a screen under 1080;
+           at 1920 the canvas is a plain flex column and the layout is what it always was */
+        var canvas = el("div", "ab-prayer__canvas");
+        canvas.appendChild(head); canvas.appendChild(bodyEl); canvas.appendChild(hintEl);
+        netEl = el("div", "aplpage__net"); netL = el("span", "aplpage__netl"); netR = el("span", "aplpage__netr"); netEl.appendChild(netL); netEl.appendChild(netR); canvas.appendChild(netEl);
+        root.appendChild(canvas);
         document.body.appendChild(root);
+        fit();
+        if (!fitBound) { fitBound = true; global.addEventListener("resize", fit); }
         nav = new APL.Nav({
             onFocus: function (i) {
                 focusIndex = i;
@@ -3399,6 +3464,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function open() {
+        /* 13 Dec 2026 (panel, verified): close() has always returned early when the page is not open, open() did
+           not - so a second open (a tile pressed twice, a shortcut from another screen) pushed the page's key
+           handler a second time, and the single close popped one copy. The prayer page then kept the remote on
+           whatever screen came next. Opening an open page only redraws it. */
+        if (openFlag) { render(); return; }
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("prayer");
         if (!root) buildDom();

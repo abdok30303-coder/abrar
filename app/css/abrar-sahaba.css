@@ -1,0 +1,20 @@
+/* ============================================================
+   abrar-sahaba.css — «قصص الصحابة», the radio's page.
+
+   Everything on this page is the radio's own shape and lives in abrar-radio.css:
+   the wrap, the title, the one wide column, the 52px row with its 28px name, the
+   72px letter chips, the empty line, the key hint and the focus ring. This file
+   carries only what the radio screen has no reason to own: the widths of this
+   page's two buttons, and the door on the radio screen that opens it.
+   ============================================================ */
+
+/* the two buttons above the list, and the door on the radio screen: the radio's own 57px pill with
+   its minimum width. The label decides the width, so the French («Récits des Compagnons»,
+   «Favoris · Activé») stays inside the pill the way the Arabic does. */
+.ard__btn--sah-main,
+.ard__btn--sah-fav,
+.ard__btn--sahaba { width: auto; min-width: 253px; padding: 0 24px; }
+
+/* the now-playing line: the radio's 28px listening line, with its dot at the start */
+.ard__top .ard__listen .ard__dot { display: inline-block; vertical-align: middle; margin: 0 0 4px 10px; }
+html[dir="ltr"] .ard__top .ard__listen .ard__dot { margin: 0 10px 4px 0; }

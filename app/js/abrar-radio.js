@@ -19,6 +19,10 @@
     if (!APL || !sys) return;
 
     var root = null, inner = null, nav = null, tiles = [], openFlag = false;
+    /* 13 Dec 2026 (panel, measured): build() runs on every open (close() drops the DOM), and it added a window
+       resize listener and a radio onChange waiter every time - ten opens left ten of each on the app for good.
+       Both are registered once now; the onChange callback already checks openFlag, so one is enough. */
+    var fitBound = false, radioBound = false;
     var CAT_ORDER = ["quran", "translation", "tafseer", "adhkar", "biography_of_the_prophet", "roqyah", "fatwas", "others", "kids"];
     var FAV = "__fav";
     var cat = "quran", letter = "";
@@ -60,6 +64,25 @@
         render(at > 0 ? at : 0);
     }
     function curId() { try { return sys.pref("radioStation") || ""; } catch (e) { return ""; } }
+    /* 13 Dec 2026 (owner: «بس مبتعرضش اسم المحطة اللي شغالة»): the screen named the station from the saved
+       preference only. A station that started somewhere else - the home widget, the prayer page, a restart that
+       resumed the stream - left the player card and the list marker on the last saved choice, so the name shown
+       was not the one playing. What is really playing is in R().state().url, so the screen asks the URL first
+       and keeps the preference as the fallback for the moments when nothing is playing. */
+    function playingId() {
+        var u = "", s = {}, list = (S() && S().list) || [], i, arr;
+        try { s = rs() || {}; } catch (e0) { s = {}; }
+        try { u = String(s.url || ""); } catch (e1) { u = ""; }
+        if (u && S() && S().urls) {
+            for (i = 0; i < list.length; i++) {
+                try {
+                    arr = S().urls(list[i].id);
+                    if (arr && arr.length && arr.indexOf(u) >= 0) return list[i].id;
+                } catch (e2) {}
+            }
+        }
+        return curId();
+    }
     function rs() { try { return (R() && R().state()) || {}; } catch (e) { return {}; } }
     function isPlaying() { var s = rs(); return !!s.playing || !!(R() && R().isPlaying && R().isPlaying()); }
     function isStarting() { var s = rs(); return !!s.starting || (!!s.wanted && !s.playing); }
@@ -206,7 +229,7 @@
         st.appendChild(el("span", "ard__statet", on ? L("قيد التشغيل", "Playing") : (isStarting() ? L("جارٍ التشغيل…", "Starting…") : L("غير مشغّل", "Not playing"))));
         c.appendChild(st);
 
-        var id = curId(), o = id ? S().get(id) : null;
+        var id = playingId(), o = id ? S().get(id) : null;
         c.appendChild(el("div", "ard__name", o ? splitName(o).name : L("الإذاعة الأصلية · القاهرة", "Original radio · Cairo")));
         var sub = o ? (splitName(o).sub || catName(o.cat)) : catName("quran");
         var ep = null;
@@ -356,7 +379,7 @@
         if (!listBody || listRowStart < 0) return;
         var list = items();
         if (tiles.length > listRowStart) tiles.length = listRowStart;
-        fillRows(listBody, list, curId());
+        fillRows(listBody, list, playingId());
         if (listCountEl) listCountEl.textContent = "· " + num(list.length);
         listBody.scrollTop = 0;
         if (nav) { nav.setTiles(tiles.map(function (t) { return t.el; }), true); nav.focus(chipIdx); }
@@ -398,7 +421,7 @@
         c.appendChild(body);
         listBody = body;
         listRowStart = tiles.length;
-        fillRows(body, items(), curId());
+        fillRows(body, items(), playingId());
         return c;
     }
 
@@ -472,8 +495,8 @@
                 return false;
             }
         });
-        global.addEventListener("resize", fit);
-        if (R() && R().onChange) R().onChange(function () { if (openFlag) render(nav && nav.index); });
+        if (!fitBound) { fitBound = true; global.addEventListener("resize", fit); }
+        if (!radioBound && R() && R().onChange) { radioBound = true; R().onChange(function () { if (openFlag) render(nav && nav.index); }); }
     }
 
     function fit() {
@@ -502,8 +525,15 @@
         var t = null;
         try { if (APL.listenTime && APL.listenTime.totals) t = APL.listenTime.totals(); } catch (e) {}
         if (t) top.appendChild(el("div", "ard__listen", L("ساعات سماع القرآن اليوم ", "Quran listening today ") + hmShort(t.day) + " \u00b7 " + L("وهذا الشهر ", "this month ") + hmShort(t.month)));
+        /* 13 Dec 2026 (owner, on his TV: «بس مبتعرضش اسم المحطة اللي شغالة»): this layout had no line that named
+           the station at all - the only sign was a marker on a row that may not even be in the open category.
+           The name sits next to the listening hours, so the screen says what is playing as soon as it opens. */
+        var nowId = playingId(), nowO = nowId ? S().get(nowId) : null;
+        top.appendChild(el("div", "ard__now" + (isPlaying() ? " is-on" : ""),
+            L("\u0642\u064a\u062f \u0627\u0644\u062a\u0634\u063a\u064a\u0644: ", "Playing: ") +
+            (nowO ? splitName(nowO).name : L("\u0627\u0644\u0625\u0630\u0627\u0639\u0629 \u0627\u0644\u0623\u0635\u0644\u064a\u0629 \u00b7 \u0627\u0644\u0642\u0627\u0647\u0631\u0629", "Original radio \u00b7 Cairo"))));
         var btns = el("div", "ard__btns");
-        var origBtn = el("div", "ard__btn ard__btn--orig" + (curId() ? "" : " is-on"), L("الإذاعة الأصلية · القاهرة", "Original radio · Cairo"));
+        var origBtn = el("div", "ard__btn ard__btn--orig" + (playingId() ? "" : " is-on"), L("الإذاعة الأصلية · القاهرة", "Original radio · Cairo"));
         var origRun = function () { pick(""); };
         origBtn.addEventListener("click", origRun);
         reg(origBtn, origRun);
@@ -517,6 +547,15 @@
             langBtn.addEventListener("click", langRun);
             reg(langBtn, langRun);
             btns.appendChild(langBtn);
+        }
+        /* 13 Dec 2026 (owner): «قصص الصحابة» is its own page of the radio, opened from here the way the
+           non-Arabic stations are - the same pill, the same row, one press away. */
+        if (APL.abrarSahaba) {
+            var sahBtn = el("div", "ard__btn ard__btn--sahaba", L("قصص الصحابة", "Companions' stories"));
+            var sahRun = function () { try { APL.abrarSahaba.open(); } catch (eS) {} };
+            sahBtn.addEventListener("click", sahRun);
+            reg(sahBtn, sahRun);
+            btns.appendChild(sahBtn);
         }
         top.appendChild(btns);
         wrap.appendChild(top);

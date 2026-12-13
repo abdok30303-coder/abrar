@@ -219,6 +219,20 @@
        never reads a stale copy, and every failure (quota, damaged JSON, a missing field) falls back to the
        packed file. */
     var CKEY = "apl.riyad.cache." + ((global.APL_BUILD && global.APL_BUILD.version) || "0");
+    /* 13 Dec 2026 (panel, measured): the key carries the version, so an update never reads a stale copy - but
+       nothing removed the old one, and the first update left 3MB + 3MB on a screen with a small quota. Every
+       other apl.riyad.cache.* key is dropped when this file loads. */
+    function dropOldCaches() {
+        try {
+            var dead = [], i, k;
+            for (i = 0; i < global.localStorage.length; i++) {
+                k = global.localStorage.key(i);
+                if (k && k.indexOf("apl.riyad.cache.") === 0 && k !== CKEY) dead.push(k);
+            }
+            for (i = 0; i < dead.length; i++) global.localStorage.removeItem(dead[i]);
+        } catch (e) {}
+    }
+    dropOldCaches();
     function readCache() {
         try {
             var raw = global.localStorage.getItem(CKEY);

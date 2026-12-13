@@ -1,13 +1,15 @@
 /* v8.9.108 (audit B50): the seven-day strip reads the tasbih store and never fails on a damaged one. */
 var fs=require('fs'), src=fs.readFileSync(__dirname+'/../app/js/prayer-page.js','utf8');
 function ok(c,m){ if(!c) throw Error(m); }
+/* 13 Dec 2026: the strip now totals the page store through doneTotal, so the day total is a real number */
 var fn=src.match(/function adhkarWeek\(\) \{[\s\S]*?\n    \}/)[0];
+var doneSrc=src.match(/function doneTotal\(counts, data\) \{[\s\S]*?\n    \}/)[0];
 /* v8.9.108 (review 1): the strip now reads both stores, so the stub answers per key. Without the second
    argument the page's own store is empty, as on a TV where nobody counted on the adhkar page. */
 function run(raw, rawTasbih, rawToday){
     var win={localStorage:{getItem:function(k){ return (k==="apl.tasbih.v1") ? (rawTasbih===undefined ? null : rawTasbih) : raw; }},
         APL:(rawToday===undefined?{}:{today:function(){return rawToday;}})};
-    return new Function("window", fn+"; return adhkarWeek();")(win);
+    return new Function("window", doneSrc+";\n"+fn+"; return adhkarWeek();")(win);
 }
 /* a real store: today's counts live in per, the days behind it in days */
 var today=new Date(), key=function(off){ var d=new Date(today.getFullYear(),today.getMonth(),today.getDate()-off); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+(d.getDate())).slice(-2); };

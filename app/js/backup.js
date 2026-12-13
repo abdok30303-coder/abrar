@@ -33,7 +33,11 @@
 
     /* ---------- what a backup holds ---------- */
     /* v8.9.97: caches and the backups' own copies are not part of a backup (they are rebuilt, and they filled the storage), and a restore leaves them alone */
-    var SKIP = /^apl\.(backups|appsCache|onlineIcons|onlineIconsMiss|appArt|errlog|gen)/;
+    /* 13 Dec 2026 (panel, measured): apl.riyad.cache.<version> is 3,000,533 characters of unpacked hadith
+       written once per install. It was not skipped, so every snapshot carried 3.1MB, apl.backups could
+       never be written (quota), and the daily backup failed in silence with pack.saved = false. A cache is
+       rebuilt from the package, so it is not part of a backup. */
+    var SKIP = /^apl\.(backups|appsCache|onlineIcons|onlineIconsMiss|appArt|errlog|gen|riyad\.cache)/;
     function collect() {
         var data = {};
         try {
@@ -128,7 +132,15 @@
         var all = list(), last = all.filter(function (b) { return b.reason === "auto"; })[0];
         var day = 24 * 3600 * 1000;
         if (last && Date.now() - last.at < day) return;
-        add(make("auto"));
+        var pack = add(make("auto"));
+        /* 13 Dec 2026 (panel, measured): with the 3MB hadith cache inside every snapshot the daily backup could
+           never be written and nothing said so - the screen showed no backup at all and the user found out only
+           when a restore was refused. The cache is out of the snapshot now, and a failure still leaves a trace
+           in the error log (Settings > Performance > Error Log) instead of silence. */
+        if (pack && pack.saved === false && global.APL_ERRLOG && global.APL_ERRLOG.push) {
+            global.APL_ERRLOG.push("backup", "the daily backup was not saved (storage full)", "backup.autoDaily");
+        }
+        return pack;
     }
 
     /* ---------- restore ---------- */

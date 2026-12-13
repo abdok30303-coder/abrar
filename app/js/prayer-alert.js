@@ -76,6 +76,7 @@
     }
 
     function finish(force) {   /* v8.9.136: force = the alert never played (daemon failed), so the paused sources come back whatever the key is */
+        if (alarmRestore) { var putBack = alarmRestore; putBack(); }   /* 13 Dec 2026: the mute comes back when the adhan ends, not on a blind timer */
         var ended = playingKey;                 /* v8.9.136: what just ended decides the resume and the diagnostic line */
         clearTimeout(resumeTimer);
         resumeTimer = null;
@@ -277,6 +278,11 @@
             diag({ silentAlert: heldAlert });
             return;
         }
+        /* 13 Dec 2026 (panel, verified): markAlert was written only inside catchUpNow, so an adhan the app played
+           itself was never recorded in apl.lastAlert. Coming back to the app within eight minutes then ran
+           catchUp(8), found a stale apl.lastAlert and played the same prayer again. Every path that actually
+           starts an alert marks it here, so the catch-up sees it as done. */
+        markAlert(validKey);
         wasPlaying = sourcesPlaying();   /* v8.9.136: recorded before anything is paused, for the diagnostic line */
         var pauseRad = sys.pref("radioDuringAlert") !== false;
         var isMagRam = (validKey === "maghrib_ramadan");
@@ -596,22 +602,37 @@
         return "";
     }
     /* The screen must be on and the TV must not be muted, or the azan plays to nobody. The mute is put back after. */
+    var alarmRestore = null;   /* the mute to put back when the adhan ends, if we are the ones who unmuted */
     function alarmAudible() {
         try { var P = TZ("power"); if (P && P.request) P.request("SCREEN_NORMAL"); } catch (e) {}
         var AC = TZ("tvaudiocontrol"), was = false;
         if (!AC || !AC.getMute || !AC.setMute) return function () {};
         try { was = !!AC.getMute(); } catch (e2) { return function () {}; }
         if (!was) return function () {};
+        /* 13 Dec 2026 (panel): the mute went back on a blind 20-second timer, so a viewer who unmuted the TV to
+           keep listening was muted again under their hand. A mute change the app did not make is the viewer's, and
+           it cancels the restore. The window around our own setMute keeps our change from counting as theirs. */
+        var userMute = false, ours = 0;
+        try {
+            if (AC.registerVolumeChangeListener) AC.registerVolumeChangeListener(function () { if (Date.now() - ours > 400) userMute = true; });
+        } catch (e5) {}
+        ours = Date.now();
         try { AC.setMute(false); } catch (e3) { return function () {}; }
-        return function () { try { AC.setMute(true); } catch (e4) {} };
+        return function () { alarmRestore = null; if (userMute) return; try { AC.setMute(true); } catch (e4) {} };
     }
     function alarmPlay() {
         if (alertsOff()) return "";
         var key = alertFromLaunch();
         if (!key) return "";
         diag({ launch: key, launchAt: Date.now() });
+        /* 13 Dec 2026 (panel): an alarm launch plays the adhan without going through catchUpNow, so it was not
+           recorded either - the same prayer could play again on the next return to the app. */
+        markAlert(key);
         var restore = alarmAudible();
-        setTimeout(restore, 20000);
+        /* the 20 s timer is only the fallback for an alert that never reports its end; finish() puts the mute back
+           the moment the adhan is over, which is what the viewer expects */
+        alarmRestore = restore;
+        setTimeout(function () { if (alarmRestore) alarmRestore(); }, 20000);
         /* v8.9.125: an alarm launch opens the small adhan card instead of the Home screen. It is one DOM node with an
            inline star, no library and no image, and the sound starts on the very next line; the card is closed by
            finish() the moment the adhan ends, so the TV returns to the screen that was there before the alarm. */

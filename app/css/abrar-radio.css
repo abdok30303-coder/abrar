@@ -272,6 +272,11 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 .ard__wrap--one { flex-direction: column; gap: 0; top: 156px; height: 752px; }
 .ard__top { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0 0 4px; }
 .ard__top .ard__listen { margin: 0; text-align: right; font-size: 28px; line-height: 1.45; }
+/* 13 Dec 2026 (owner): the station that is playing, named on the screen itself (the row marker only helps when
+   that station's category is the one open). Same line as the listening hours, one step brighter. */
+.ard__top .ard__now { margin: 4px 0 0; text-align: right; font-size: 28px; line-height: 1.45; color: #E4D6BE; }
+.ard__top .ard__now.is-on { color: #F3E7CF; }
+.ard__top .ard__now.is-on::before { content: "\25B6"; font-size: 20px; margin-left: 10px; color: #3DDC84; }
 .ard__btns { display: flex; flex-direction: row; gap: 8px; }
 .ard__btn {
     height: 57px; box-sizing: border-box; flex: none; border-radius: 18px;
@@ -279,8 +284,11 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
     font-size: 28px; font-weight: 600; color: #FFFFFF;
     background: rgba(255, 255, 255, .07); border: 1.5px solid rgba(255, 255, 255, .12);
 }
-.ard__btn--orig { width: 346px; }
-.ard__btn--lang { width: 253px; }
+/* 13 Dec 2026 (measured in French): these pills were fixed widths and a longer label ran outside the
+   pill on two lines - «Stations non arabes» and «Récits des Compagnons» are wider than the Arabic
+   ones. A minimum width keeps the row's shape and the pill grows with its own label. */
+.ard__btn--orig { width: auto; min-width: 346px; padding: 0 24px; }
+.ard__btn--lang { width: auto; min-width: 253px; padding: 0 24px; }
 .ard__btn.is-on { background: rgba(48, 209, 88, .30); border-color: transparent; }
 .ard__btn.is-focused, .ard__btn:focus { background: #FFFFFF; color: #111; border-color: transparent; outline: none; }
 .ard__list--flat { width: 100%; height: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 6px 14px; }

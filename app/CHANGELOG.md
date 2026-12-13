@@ -1,3 +1,10 @@
+## 1.0.22
+
+- **The Companions' stories - a page of the radio.** 114 stories from the list the source publishes, as a data file in `js/` so the list is offline; the audio comes from the network. It plays through the radio's own engine, resumes where the story stopped, and OK on the story that is sounding stops it. The names read Arabic in Arabic and English in English and French (the source publishes no French names); the page's own words are translated.
+- **The help screen takes the canvas scale.** The remote-buttons screen was the only screen whose 1920x1080 canvas never took `--ab-s`. Measured at 1280x720: the canvas sat at -640..1280, twelve elements were off the left edge and the last row was under the screen edge. It now sets the same scale every other screen sets, on open and on resize.
+- **The listening page's pill row wraps.** Four pills at the 28px floor are 1436px of text plus 54px of gaps in a 1038px row. In French and English the search pill ended at 1385 (104px off a 1280 screen) and the radio pill started at -105. The row wraps when it cannot fit; at 1920 it all still fits on one line, so the 1080 canvas is unchanged.
+- **Measured at 1280x720 and 1920x1080, Arabic, English and French, on 17 screens** (the 15 above plus the help screen and the new stories page): no screen has content outside its canvas horizontally, and the 1080 canvas is unchanged.
+
 ## 0.2.0
 
 - **English translation is bundled and offline.** English mode used two online, copyrighted texts: Saheeh International (QuranEnc) under the ayah and Ibn Kathir Abridged (api.quran.com) in the verse window. Both are gone. The app now ships *The Qur'an in English*, Translation by Talal Itani, ClearQuran.com, Allah Edition, under CC BY-ND 4.0 - 114 surah files, 6,236 verses, verse counts matched one for one against the mushaf table. The credit shows under the ayah, in the verse window, in the listening options and in Settings > About Abrar; the full licence is in `LICENSES.md`. Nothing in this text needs the network.
