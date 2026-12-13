@@ -1770,7 +1770,7 @@
                 if (needed === 0) {
                     searchInFlight = false;
                     if (searchData && metaData) executeSearch(query, container);
-                    else container.innerHTML = '<div class="qa-search-msg">تعذر تحميل بيانات البحث</div>';
+                    else container.innerHTML = '<div class="qa-search-msg">تعذر تحميل بيانات البحث — البحث محتاج تنزيل الفهرس مرة واحدة</div>';
                 }
             }
             if (!searchData) {
