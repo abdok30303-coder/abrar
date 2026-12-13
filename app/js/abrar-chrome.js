@@ -214,20 +214,13 @@
     function timesEstimated() {
         try { return !!(APL.prayer && APL.prayer.source && APL.prayer.source().kind === "calc"); } catch (e) { return false; }
     }
-    function netOffline() {
-        try { return typeof navigator !== "undefined" && navigator.onLine === false; } catch (e) { return false; }
-    }
+    /* 13 Dec 2026 (owner: «التطبيق بيحسب الأوقات أوف لاين يعني مش مهم تكتب لا يوجد اتصال»): the chip no
+       longer talks about the network at all. It says one thing - these numbers are worked out on the
+       device - and only when that is true. No online/offline listener: nothing on screen depends on it. */
     function syncEst() {
-        var show = netOffline() && timesEstimated();
+        var show = timesEstimated();
         var l = document.querySelectorAll(".ah-top__est");
         for (var i = 0; i < l.length; i++) l[i].style.display = show ? "" : "none";
-    }
-    function hookNet() {
-        if (hookNet.done) return;
-        hookNet.done = true;
-        ["online", "offline"].forEach(function (n) {
-            try { global.addEventListener(n, function () { syncEst(); }); } catch (e) { logCatch("net event", e); }
-        });
     }
 
     function barParts() {
@@ -287,9 +280,7 @@
         /* 12 Dec 2026 (owner): a help screen is not a prayer time. «بدون اتصال · الأوقات تقديرية»
            has nothing to qualify on a screen that only explains keys, so the caller can leave it out. */
         if (!(opts && opts.hideEst)) {
-            var estChip = el("span", "ah-top__est", L("بدون اتصال \u00b7 الأوقات تقديرية", "Offline \u00b7 approx.")   /* English runs ~200px longer than Arabic; the full sentence is on the prayer screen */);
-            mid.appendChild(estChip);
-            hookNet();
+            mid.appendChild(el("span", "ah-top__est", L("الأوقات تقديرية", "Approx. times")));
             syncEst();
         }
         bar.appendChild(mid);

@@ -88,8 +88,6 @@
         body.appendChild(el("div", "abc__t", L(c.ar, c.en)));
         body.appendChild(el("div", "abc__d", L(c.dar, c.den)));
         card.appendChild(body);
-        var btn = el("div", "abc__btn", L("ابدأ", "Start"));
-        card.appendChild(btn);
         var run = function () { try { c.run(); } catch (e) {} };
         card.addEventListener("click", run);
         reg(card, run);
@@ -107,9 +105,6 @@
         /* design round 29 (Muse 26): the 24px info mark beside «إرشاد حسابي وليس فتوى» is decoration - the
            sentence next to it already says the thing. It carries no aria of its own, and a screen reader
            announcing an unlabelled graphic in the middle of that line adds noise, not meaning. */
-        var noteIc = el("span", "abc__noteic", ICO.info);
-        noteIc.setAttribute("aria-hidden", "true");
-        note.appendChild(noteIc);
         note.appendChild(el("span", "abc__notet", L("إرشاد حسابي وليس فتوى", "A calculation, not a religious ruling")));
         inner.appendChild(note);
 

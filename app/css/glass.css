@@ -99,10 +99,9 @@ body.glass.theme-light .cg__glass::after {
    the Control Center's labels. Without this the pane is an opaque slice over
    its own text, which is a black hole where the time should be. */
 body.glass .status__clock { position: relative; z-index: 2; }
-body.glass .dock > .row0,
 body.glass .status > :not(.cg__glass),
 body.glass .cc__t > :not(.cg__glass),
-body.glass .scard__art--glass > :not(.cg__glass) { position: relative; z-index: 1; }
+body.glass .scard__art--glass > :not(.cg__glass){ position: relative; z-index: 1; }
 
 /* The focused tile is a solid plate, as on Apple TV (the plate itself is drawn
    on the pane, at the end of this file). */

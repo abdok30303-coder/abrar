@@ -451,13 +451,13 @@ APL.unitLabel = function (n, key, padded) {
 
 APL.countBlocks = function (ms, cls) {
     var box = document.createElement("div"), i, b, d, u, sep;
-    /* v1.41: the unit comes from unitLabel, which knows Arabic one/two/three-to-ten and the French
-       and English plural. The three keys below are only the row order. */
-    var KEYS = ["h", "m", "s"];
+    /* 13 Dec 2026 (owner: «شيل الثواني»): the countdown carries hours and minutes only. A number that
+       moved every second pulled the eye to it and told the viewer nothing the minute did not. */
+    var KEYS = ["h", "m"];
     box.className = "ab-count" + (cls ? " " + cls : "");
     box.setAttribute("dir", APL.lang === "ar" ? "rtl" : "ltr");
     box._b = []; box._d = [];
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < 2; i++) {
         sep = document.createElement("i"); sep.className = "ab-count__sep";
         b = document.createElement("div"); b.className = "ab-count__b";
         d = document.createElement("b"); d.className = "ab-count__d";
@@ -467,20 +467,34 @@ APL.countBlocks = function (ms, cls) {
         box._b.push(b); box._d.push(d); box._u = box._u || []; box._u.push(u);
         box._sep = box._sep || []; box._sep.push(sep);
     }
-    /* a block that reads zero is not information: «00 ساعة» takes a third of the card and says nothing.
-       The leading zero blocks drop out, so 51 minutes 11 seconds reads as exactly that. */
+    /* the last minute has no number to show: «0 دقيقة» reads as nothing left while a prayer is still
+       a minute away, so the block says it in words instead. */
     box._set = function (v) {
-        var p = APL.countParts(v), k, first = true, lead = true;
-        for (k = 0; k < 3; k++) {
-            if (p[k] > 0) lead = false;
-            var show = !(lead && k < 2);
-            var lab = APL.unitLabel(p[k], KEYS[k], true);   /* the digit is padded to two places below */
-            var ds = (p[k] < 10 ? "0" : "") + p[k];
+        var p = APL.countParts(v), k, first = true;
+        /* round UP: with 2 minutes 59 left, «2» would promise the prayer a minute early. Under a
+           minute there is no number to round, so the row says it in words instead of «01 دقيقة». */
+        var mins = p[0] * 60 + p[1];
+        if (mins > 0 && p[2] > 0) mins += 1;
+        /* the caller ticks every second; nothing on this row changes until the minute does */
+        if (box._mins === mins) return;
+        box._mins = mins;
+        var vals = [Math.floor(mins / 60), mins % 60];
+        if (mins < 1) {
+            box._d[0].textContent = "";
+            box._d[0].style.display = "none";
+            box._b[0].className = "ab-count__b is-word";
+            box._b[0].style.display = "";
+            box._u[0].textContent = APL.lang === "ar" ? "أقل من دقيقة" : APL.t("Less than a minute");
+            for (k = 1; k < 2; k++) { box._b[k].style.display = "none"; box._sep[k].style.display = "none"; box._u[k].textContent = ""; }
+            box._sep[0].style.display = "none";
+            return;
+        }
+        for (k = 0; k < 2; k++) {
+            var show = k === 0 ? vals[0] > 0 : true;
+            var lab = APL.unitLabel(vals[k], KEYS[k], true);   /* the digit is padded to two places below */
+            var ds = (vals[k] < 10 ? "0" : "") + vals[k];
             if (APL.digits) ds = APL.digits(ds);   /* born in the chosen set, not converted a frame later */
             box._d[k].textContent = lab.digit ? ds : "";
-            /* v1.41: when the word carries the count («ساعتان») it is the number, so it takes the
-               number's weight and size. An empty digit cell with a small grey word beside it read as
-               a caption, not as a block. */
             box._d[k].style.display = lab.digit ? "" : "none";
             box._b[k].className = "ab-count__b" + (lab.digit ? "" : " is-word");
             if (box._u && box._u[k]) box._u[k].textContent = lab.text;

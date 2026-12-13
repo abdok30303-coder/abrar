@@ -1497,8 +1497,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 '<div class="occ__chip">' + chip + "</div>" +
                 '<div class="aplx-row__main"><span class="aplx-row__label">' + st.name + "</span>" +
                 '<span class="aplx-row__sub">' + dg(st.hijri) + "</span>" +
-                '<span class="aplx-row__sub">' + (st.exact ? "" : "≈ ") + dg(st.dateText) + "</span>" +
-                (st.fadlFull && APL.lang === "ar" ? '<span class="aplx-row__sub occ__fadl">' + st.fadlFull + "</span>" : "") + "</div>" + extra);
+                '<span class="aplx-row__sub">' + (st.exact ? "" : "≈ ") + dg(st.dateText) + "</span></div>" + extra);
+            /* 13 Dec 2026 (owner): the hadith line under each occasion is gone - the row says the name and
+               the date, which is what the list is for. st.fadlFull is still built by prayer-state; nothing
+               on this screen prints it now. */
             (function (st, row) {
                 var go = function () { toggleReminder(st, row); };
                 row.addEventListener("click", go);

@@ -156,10 +156,6 @@ body {
     transition: opacity 500ms ease;
 }
 
-.mode-full .scrim { opacity: 0.25; }
-
-.mode-grid .scrim { opacity: 0.6; }
-
 
 /* ===================== STATUS PILL ===================== */
 .status {
@@ -260,28 +256,11 @@ body {
     transition: transform 200ms var(--ease);
     will-change: transform;
 }
-
-.dock {
-    position: absolute;
-    left: 42px;
-    top: var(--dock-top);
-    width: 1836px;
-    height: var(--dock-h);
-    border-radius: 46px;
-    background: rgba(118, 118, 128, 0.24);           /* tvOS light glass */
-    -webkit-backdrop-filter: blur(40px) saturate(1.8);
-    backdrop-filter: blur(40px) saturate(1.8);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), inset 0 0 0 1px rgba(255,255,255,0.05);
-}
-
-.row0,
-.rows {
+.rows{
     display: grid;
     grid-template-columns: repeat(var(--cols), var(--tile-w));
     column-gap: var(--gap-x);
 }
-
-.row0 { padding: calc((var(--dock-h) - var(--tile-h)) / 2) 43px; }
 
 .rows {
     position: absolute;
@@ -372,14 +351,6 @@ body.is-editing .rows {
 
 /* Focus: elevation (Z axis) — no outline, as on tvOS */
 .tile.is-focused {  z-index: 3; }
-
-.tile.is-focused .tile__card { box-shadow: 0 30px 40px -6px rgba(0,0,0,0.65), 0 10px 18px rgba(0,0,0,0.35); }
-
-.tile.is-focused .tile__card::after { opacity: 1; }
-
-.mode-grid .tile.is-focused .tile__label { opacity: 1; }
-
-.tile.is-pressed { transform: scale(1.1); }
 
 
 /* Black veil when an app opens: immediate feedback while it starts */
@@ -930,8 +901,6 @@ body.is-editing .rows {
 .reduce-motion *,
 .reduce-motion *::after { transition-duration: 0ms !important; animation: none !important; }
 
-.reduce-motion .tile.is-focused { transform: none; }
-
 
 /* ===================== PERFORMANCE MODE (the default on the screen) =====================
    Real-time blur (backdrop-filter, filter: blur) is what made things lag:
@@ -943,8 +912,6 @@ body.is-editing .rows {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
-
-.perf .dock { background: rgba(46, 48, 56, 0.86); }
 
 .perf .status { background: rgba(28, 28, 34, 0.8); }
 
@@ -960,11 +927,7 @@ body.is-editing .rows {
 
 .perf.mode-grid .bg { filter: none; transform: none; }
 
-.perf.mode-grid .scrim { opacity: 1; background: rgba(6, 7, 12, 0.84); }
-
 .perf .tile__card { box-shadow: none; }
-
-.perf .tile.is-focused .tile__card { box-shadow: 0 16px 26px rgba(0, 0, 0, 0.5); }
 
 .perf .tile__card { transition: none; }
              /* an animated shadow redraws the tile on every frame */
@@ -1000,16 +963,11 @@ body.is-editing .rows {
 .mode-grid .bg,
 .perf.mode-grid .bg { filter: none; transform: none; }
 
-.mode-grid .scrim,
-.perf.mode-grid .scrim { opacity: 1; background: rgba(4, 5, 10, 0.32); }
-
 
 /* ===================== tvOS-STYLE MOTION ===================== */
 :root { --spring: cubic-bezier(0.34, 1.32, 0.64, 1); }
    /* slight bounce, like a spring */
 .tile { transition: transform 150ms var(--spring); }
-
-#row0 .tile { will-change: transform; }
 
 .saver.is-video .saver__shade { background: linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0) 22%, rgba(0,0,0,0) 72%, rgba(0,0,0,0.35)); }
 
@@ -1151,8 +1109,6 @@ body.is-editing .rows {
     50%  { transform: rotate(1.6deg); }
     100% { transform: rotate(-1.6deg); }
 }
-
-.is-editing .tile.is-moving .tile__card { animation: apl-jiggle 300ms ease-in-out infinite; }
 
 
 /* Apple's Settings icon */
@@ -1463,8 +1419,6 @@ body.is-editing .rows {
 .folder__more { position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; font-size: 24px; opacity: 0.72; }
 .folder__more[hidden] { display: none; }
 
-.folder .tile.is-focused .tile__label { opacity: 1; }
-
 
 /* ===================== APP SWITCHER ===================== */
 .sw {
@@ -1506,13 +1460,7 @@ body.is-editing .rows {
 /* ===================== LIGHT MODE ===================== */
 .theme-light { color: #1d1d1f; }
 
-.theme-light.mode-grid .scrim,
-.theme-light.perf.mode-grid .scrim { background: rgba(240, 241, 246, 0.72); }
-
 .theme-light .bgblur { background: #e9eaf0; }
-
-.theme-light .dock,
-.theme-light.perf .dock { background: rgba(244, 245, 249, 0.88); }
 
 .theme-light .status,
 .theme-light.perf .status { background: rgba(246, 246, 250, 0.9); color: #1d1d1f; }
@@ -1599,21 +1547,17 @@ body.is-editing .rows {
 
 .sw__pic { position: relative; }
 
-.sw__widgets { position: absolute; left: 24px; bottom: 24px; display: flex; gap: 14px; }
-
-
-/* ===================== LIQUID GLASS =====================
+.sw__widgets { position: absolute; left: 24px; bottom: 24px; display: flex; gap: 14px; }/* ===================== LIQUID GLASS =====================
    The dock, the Control Center's tiles and the status pill, like tvOS 26: a clear sheet, lightly tinted,
    with light pooling in its top left corner, a thick rim that catches the light where it is lit (top
    left) and again on the far edge (bottom right), a faint glow along its bottom and a soft shadow under
    it. Static gradients and a masked rim, no live blur: the same cost with visual effects off (.perf,
    the default on the screen). Declared last, it overrides the glass above. */
 .dock,
-.perf .dock,
 .status,
 .perf .status,
 .cc__t,
-.perf .cc__t {
+.perf .cc__t{
     background:
         radial-gradient(120% 90% at 12% 0%, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.03) 45%, rgba(255,255,255,0) 70%),
         linear-gradient(180deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.01) 50%, rgba(255,255,255,0.03) 100%),
@@ -1623,10 +1567,8 @@ body.is-editing .rows {
         inset 0 0 14px rgba(255,255,255,0.07),        /* lensing: the glass a little brighter along its edges */
         0 12px 32px rgba(0,0,0,0.24);
 }
-
-.dock::before,
 .status::before,
-.cc__t::before {
+.cc__t::before{
     content: "";
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
@@ -1638,12 +1580,9 @@ body.is-editing .rows {
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     pointer-events: none;
-}
-
-/* The dock: the picture behind it, frosted (launcher.js sets the soft copy and lines it up), under the tint.
+}/* The dock: the picture behind it, frosted (launcher.js sets the soft copy and lines it up), under the tint.
    No live blur under it, even with visual effects on: it would be computed and never seen */
-.dock,
-.perf .dock {
+.dock{
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background:
@@ -1679,13 +1618,10 @@ body.is-editing .rows {
    /* its slide kept */
 .has-cc .home,
 .has-cc .shelfinfo { opacity: 0; }
-
-.theme-light .dock,
-.theme-light.perf .dock,
 .theme-light .status,
 .theme-light.perf .status,
 .theme-light .cc__t,
-.theme-light.perf .cc__t {
+.theme-light.perf .cc__t{
     background:
         radial-gradient(120% 90% at 12% 0%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.55) 45%, rgba(255,255,255,0.35) 70%),
         linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0.45) 100%),
@@ -1695,20 +1631,15 @@ body.is-editing .rows {
 
 .theme-light .cc__t,
 .theme-light.perf .cc__t { background-color: rgba(236, 238, 244, 0.6); }
-
-.theme-light .dock::before,
 .theme-light .status::before,
-.theme-light .cc__t::before {
+.theme-light .cc__t::before{
     background: linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.35) 25%,
                 rgba(0,0,0,0.04) 55%, rgba(255,255,255,0.25) 80%, rgba(255,255,255,0.6) 100%);
 }
 
 .theme-light .cc__t.is-focused,
-.theme-light.perf .cc__t.is-focused { box-shadow: 0 20px 44px rgba(0,0,0,0.26); }
-
-/* The light dock, frosted too (after the light glass above, which it refines) */
-.theme-light .dock,
-.theme-light.perf .dock {
+.theme-light.perf .cc__t.is-focused { box-shadow: 0 20px 44px rgba(0,0,0,0.26); }/* The light dock, frosted too (after the light glass above, which it refines) */
+.theme-light .dock{
     background:
         radial-gradient(120% 90% at 12% 0%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.35) 45%, rgba(255,255,255,0.15) 70%),
         linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0.25) 100%),
