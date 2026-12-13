@@ -7106,6 +7106,32 @@ window.APL_LANG_FR = {
         return Object.prototype.hasOwnProperty.call(ENX_EXACT, s) ? t(ENX_EXACT[s]) : s;
     };
 
+    /* 14 Dec 2026 (owner): changing the language in Settings reloaded the whole app - a black flash, the Home
+       rebuilt from scratch, and whatever the viewer was reading lost. The language is a value the page can
+       change in place: the tables are all loaded already, so this swaps the active one and tells the document
+       what it is now speaking. Screens re-render themselves through their own open(); nothing else moves. */
+    function applyLang(next) {
+        if (next !== "en" && next !== "ar" && next !== "fr") return false;
+        if (next === lang) return true;
+        if (next !== "en" && !TABLES[next]) return false;
+        lang = next;
+        table = TABLES[lang] || {};
+        ciFor = null; ciIdx = null;
+        APL.lang = lang;
+        APL.rtl = !!RTL[lang];
+        APL.locale = lang === "ar" ? "ar-EG" : (lang === "fr" ? "fr-FR" : "en-US");
+        try {
+            document.documentElement.lang = lang;
+            document.documentElement.setAttribute("dir", APL.rtl ? "rtl" : "ltr");
+            document.documentElement.className = (document.documentElement.className.replace(/\blang-[a-z]+\b/g, "").replace(/\s+/g, " ") + " lang-" + lang).replace(/^\s+/, "");
+        } catch (e) {}
+        return true;
+    }
+    /* what the saved preference means: a language code, or the screen's own language for "auto" */
+    APL.resolveLang = function (pref) {
+        return (pref === "en" || pref === "ar" || pref === "fr") ? pref : screenLanguage();
+    };
+    APL.setLang = applyLang;
     APL.t = t;
     APL.tx = t;   /* inline Arabic/English pairs: the English side is the key into the French table (not a literal APL.t key, so the Arabic-keys test does not apply) */
     APL.num = num;
@@ -36838,7 +36864,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var i = LANG_CYCLE.indexOf(v);
         var next = LANG_CYCLE[(i + 1 + LANG_CYCLE.length) % LANG_CYCLE.length];
         setPref("language", next);
-        /* i18n.js fixes the language at start-up, so the screen restarts like the launcher does */
+        /* 14 Dec 2026 (owner): this reloaded the whole app. The language now changes in place: the tables are
+           already loaded, so the document takes the new language and the screen is rebuilt in it. A viewer who
+           was reading something keeps their place. The reload stays as the fallback for an old bundle. */
+        var want = APL.resolveLang ? APL.resolveLang(next) : next;
+        if (APL.setLang && APL.setLang(want)) {
+            try { if (APL.abrarHome && APL.abrarHome.open) APL.abrarHome.open(); } catch (e1) {}
+            try { render(); } catch (e2) { try { open(); } catch (e3) {} }
+            return;
+        }
         global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
     }
     var SIZES = ["100", "125", "150"];
