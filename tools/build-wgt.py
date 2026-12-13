@@ -129,6 +129,28 @@ def zip_tree(stage, out_path):
     out.close()
 
 
+
+def _stamp_problem():
+    """Refuse a package whose build stamp does not name the commit the tree is on."""
+    import subprocess
+    raw = open(os.path.join(APP, "js", "build.js"), "r", encoding="utf-8").read()
+    m = re.search(r'"commit":\s*"([^"]+)"', raw)
+    if not m:
+        sys.exit("build-wgt: js/build.js has no \"commit\" stamp")
+    stamped = m.group(1)
+    try:
+        head = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"],
+                                       stderr=subprocess.DEVNULL).decode().strip()
+    except Exception:
+        print("build-wgt: WARNING: git is not available here, so the build stamp %r cannot be checked against HEAD" % stamped)
+        return
+    if stamped != head:
+        sys.exit("build-wgt: the build stamp is %r but the tree is on %r - the package would name a commit "
+                 "it was not built from. Run: python3 tools/make-bundle.py && git add app/js/build.js "
+                 "app/js/app.bundle.js && git commit -m 'build stamp: %s' && build again"
+                 % (stamped, head, head))
+
+
 def _manifest_version():
     raw = open(os.path.join(APP, "js", "build.js"), "r", encoding="utf-8").read()
     m = re.search(r'"version":\s*"([^"]+)"', raw)
@@ -171,6 +193,12 @@ def main():
     bad = _css_structure_problem()
     if bad:
         sys.exit("build-wgt: CSS is structurally broken, fix it before packaging - %s" % bad)
+    # 13 Dec 2026 (review item 10): the package carries the commit it was built from (js/build.js
+    # "commit"), and that stamp was always one commit behind - the bundle is stamped before the change
+    # is committed, so the number named the parent. Refuse to build a package whose stamp does not name
+    # the commit the tree is on: the fix is one command, and a build that names the wrong commit makes
+    # every later report about "which build" unverifiable.
+    _stamp_problem()
     mv = _manifest_version()
     if mv != version:
         sys.exit("build-wgt: js/build.js version %r does not match config.xml %r - the TV installer would refuse the package (wrong-version-in-package)" % (mv, version))

@@ -1111,7 +1111,11 @@ typeof globalThis === "undefined" && (window.globalThis = window);
             return cs.display !== "none" && cs.visibility !== "hidden" && parseFloat(cs.opacity) !== 0;
         } catch (e) { return false; }
     }
-    var shownFor = 0, watch = setInterval(function () {
+    /* 13 Dec 2026 (review item 11): the "panel goes away by itself" timer lived inside the watch callback,
+       so takeDown() - which runs when the viewer presses Back - could not clear it. It kept ticking once a
+       second for the life of the app, and if the app started later it called takeDown() again on a screen
+       the viewer had already dismissed. The handle lives out here and takeDown() clears it. */
+    var shownFor = 0, byeTimer = null, watch = setInterval(function () {
         if (global.APL_BOOT_OK && !splashUp()) { clearInterval(watch); return; }
         /* 13 Dec 2026 (owner): a slow network is not a failure. Once the splash has said "the network is slow"
            (APL_BOOT_SLOW, set at 10 s), the guard waits a full minute before calling it dead - the viewer is
@@ -1123,13 +1127,14 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         /* 13 Dec 2026 (owner): the panel was drawn and nothing removed it - if the start landed a second
            later, the failure screen sat on top of a working app until the viewer pressed Back. It goes
            away by itself as soon as the start has really landed. */
-        var bye = setInterval(function () {
-            if (global.APL_BOOT_OK && !splashUp()) { clearInterval(bye); takeDown(); }
+        byeTimer = setInterval(function () {
+            if (global.APL_BOOT_OK && !splashUp()) { clearInterval(byeTimer); byeTimer = null; takeDown(); }
         }, 1000);
     }, 1000);
 
     var fatalBox = null;
     function takeDown() {
+        if (byeTimer) { clearInterval(byeTimer); byeTimer = null; }
         try { if (fatalBox && fatalBox.parentNode) fatalBox.parentNode.removeChild(fatalBox); } catch (eT) {}
         fatalBox = null;
     }

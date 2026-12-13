@@ -163,8 +163,11 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
    and a countdown is not one of them). One component: Home at 120px, the prayer card at 96px. */
 .ah-hero__count { gap: 40px; }
 .ab-count { display: flex; align-items: baseline; gap: 40px; }
-/* 13 Dec 2026 (owner): baseline alignment put the 32px unit's descender 15px below the digit box, so the
-   count block needed 165 where the card had room for 150. Bottom-aligned, the unit ends with the digits. */
+/* 13 Dec 2026 (owner): the count block needed 165 where the card had room for 150. The cause was the digit's
+   line box, not this row: line-height 1 made a 120px box for a 150px glyph box, and 1.375 below is what
+   stopped the overflow. This row stays on the baseline on purpose - the unit sits on the digits' baseline,
+   and the measured card is 260 with clip 0 at 100/125/150. (An earlier version of this comment said
+   "bottom-aligned"; the code has always been baseline, and the measurement says baseline is right.) */
 .ab-count__b { display: flex; align-items: baseline; gap: 8px; flex: 0 0 auto; }
 .ab-count__d, .ab-count__u { flex: 0 0 auto; }
 /* 13 Dec 2026 (owner): line-height 1 made a 120px box for a 150px glyph box - the 30px difference was
