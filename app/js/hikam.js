@@ -94,7 +94,7 @@
             ".hk-head{position:relative;z-index:2;padding:22px 52px 0;display:flex;align-items:center;justify-content:space-between;direction:ltr}" +
             ".hk-head h1{margin:0;font-size:34px;font-weight:600;color:#E8C86A;letter-spacing:.5px}.hk-head span{font-size:24px;opacity:.7;font-variant-numeric:tabular-nums}" +
             ".hk-stage{position:relative;flex:1;min-height:0;display:flex;justify-content:center}" +
-            ".hk-niche{position:absolute;top:6px;bottom:14px;width:1260px;border:2px solid rgba(232,182,76,.62);border-bottom-width:1px;border-radius:630px 630px 22px 22px / 380px 380px 22px 22px;" +
+            ".hk-niche{position:absolute;top:6px;bottom:14px;width:min(1260px,92%);border:2px solid rgba(232,182,76,.62);border-bottom-width:1px;border-radius:630px 630px 22px 22px / 380px 380px 22px 22px;" +
             "box-shadow:inset 0 0 110px rgba(var(--hk),.16),0 0 40px rgba(0,0,0,.45);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012))}" +
             ".hk-niche::before{content:'';position:absolute;inset:14px;border:1px solid rgba(232,182,76,.30);border-radius:616px 616px 12px 12px / 366px 366px 12px 12px}" +
             ".hk-medal{position:relative;z-index:1;width:132px;height:132px;margin:22px auto 0;display:flex;align-items:center;justify-content:center;flex:0 0 auto}" +
@@ -117,7 +117,7 @@
             ".hk-star2{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);animation:hkspin 140s linear infinite reverse;opacity:.6}" +
             ".hk-ex{display:none}.hk-bk{display:none}" +
             /* minbar: huge calm type, a stepped minbar mark, no frame */
-            ".hk-s-minbar .hk-niche,.hk-s-minbar .hk-medal{display:none}.hk-s-minbar .hk-col{width:1500px;flex:0 0 1500px}" +
+            ".hk-s-minbar .hk-niche,.hk-s-minbar .hk-medal{display:none}.hk-s-minbar .hk-col{width:100%;max-width:1500px;flex:0 1 auto}" +
             ".hk-s-minbar .hk-mb{display:block;width:112px;height:112px;margin:22px auto 0;flex:0 0 auto;filter:drop-shadow(0 2px 12px rgba(var(--hk),.6))}" +
             ".hk-s-minbar .hk-text{color:#fff4dc}.hk-s-minbar .hk-stage:before,.hk-s-minbar .hk-stage:after{content:'';position:absolute;left:8%;right:8%;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--hk),.7),transparent)}.hk-s-minbar .hk-stage:before{top:4px}.hk-s-minbar .hk-stage:after{bottom:8px}" +
             /* mushaf: an open book, the picture and the source on the left page, the wisdom on the right page, a page turns on change */
@@ -132,7 +132,7 @@
             ".hk-s-mushaf .hk-body.hk-in{animation:hkturn .7s cubic-bezier(.3,.6,.2,1)}" +
             "@keyframes hkturn{0%{opacity:0;transform:perspective(1400px) rotateY(-70deg)}100%{opacity:1;transform:none}}" +
             /* lawha: a golden plaque, the wisdom, and its English translation underneath when there is one */
-            ".hk-s-lawha .hk-niche,.hk-s-lawha .hk-medal{display:none}.hk-s-lawha .hk-col{width:1380px;flex:0 0 1380px;margin:24px auto 18px;border:3px solid #D4AF37;border-radius:14px;" +
+            ".hk-s-lawha .hk-niche,.hk-s-lawha .hk-medal{display:none}.hk-s-lawha .hk-col{width:100%;max-width:1380px;flex:0 1 auto;margin:24px auto 18px;border:3px solid #D4AF37;border-radius:14px;" +
             "background:linear-gradient(180deg,rgba(60,42,22,.82),rgba(28,18,12,.9));box-shadow:0 0 0 7px rgba(28,18,12,.9),0 0 0 9px rgba(232,182,76,.65),0 0 60px rgba(var(--hk),.25),inset 0 0 80px rgba(232,182,76,.12)}" +
             ".hk-s-lawha .hk-col:before,.hk-s-lawha .hk-col:after{content:'';position:absolute;top:10px;width:30px;height:30px;background:#D4AF37;clip-path:polygon(50.0% 0.0%,61.5% 22.3%,85.4% 14.6%,77.7% 38.5%,100.0% 50.0%,77.7% 61.5%,85.4% 85.4%,61.5% 77.7%,50.0% 100.0%,38.5% 77.7%,14.6% 85.4%,22.3% 61.5%,0.0% 50.0%,22.3% 38.5%,14.6% 14.6%,38.5% 22.3%)}.hk-s-lawha .hk-col:before{left:16px}.hk-s-lawha .hk-col:after{right:16px}" +
             ".hk-tr{display:none;max-width:1180px;margin:10px auto 0;font:400 30px/1.4 sans-serif;color:#e6d3a8;text-align:center;direction:ltr}.hk-tr small{display:block;font-size:19px;opacity:.65;margin-top:4px}" +

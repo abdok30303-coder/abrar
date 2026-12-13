@@ -229,7 +229,9 @@ body.font-150 .pp2-note__v { font-size: calc(30px * 1.15); }
    the adhkar page needs that height for 27 sections, and the hint still clears the bar. */
 /* v1.41: 126px ended the page at 954, which is 30px INSIDE the nav bar (924): the last row of sections was
    cut. The generic inset below (overscan + 124) ends it at 908, clear of the bar. */
-.aplpage.has-abrar-bars.pw-adhkar { padding-bottom: calc(var(--apl-overscan-margin, 48px) + 124px) !important; }
+/* 13 Dec 2026 (panel): the 124px was the design's share on a 1080 screen and stayed 124 on a 720 one
+   (17% of the screen). 124/1080 as a share, same number on 1080. */
+.aplpage.has-abrar-bars.pw-adhkar { padding-bottom: calc(var(--apl-overscan-margin, 48px) + 11.4815vh) !important; }
 /* the prayer page keeps the launcher's deeper bottom margin for nothing: the last row of doors sat under
    the nav bar. 126px clears the bar (924) with room to spare, same as the adhkar page. */
 /* v1.41: scoped to the times page (pw-main). It used to hit every page on the prayer shell — the hadith
@@ -264,7 +266,10 @@ body.font-150 .pp2-note__v { font-size: calc(30px * 1.15); }
     padding-bottom: 15.9259vh !important;
 }
 .tb-box.has-abrar-bars { top: 180px !important; bottom: 156px !important; }
-.mq.has-abrar-bars { padding-top: 180px !important; padding-bottom: 156px !important; }
+/* 13 Dec 2026 (panel): the .aplpage rule above became shares of the design height and this one, one line
+   away, was left in pixels - on a 720 screen that is 336 of 720 (47%) of margins on the reader. Same
+   numbers as a share of 1080: 180/1080 and 156/1080. */
+.mq.has-abrar-bars { padding-top: 16.6667vh !important; padding-bottom: 14.4444vh !important; }
 /* the counts read «118 حديثًا»: an LTR paragraph put the number on the wrong side of its word */
 html[dir="rtl"] .adhh-tile { direction: rtl; }
 
