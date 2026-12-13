@@ -5479,15 +5479,15 @@ html[dir] body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-pc--tasks 
 .qa-modal-inner--reciter .qa-modal-header h3 { font-size: 28px !important; }
 .qa-modal-inner--reciter .qa-modal-subhead,
 .qa-modal-inner--reciter .qa-ab-tag,
-.qa-modal-inner--reciter .qa-ab-hint { font-size: 15px !important; }
-.qa-modal-inner--reciter .qa-ab-name { font-size: 26px !important; }
+.qa-modal-inner--reciter .qa-ab-hint { font-size: 28px !important; }   /* 13 Dec 2026: 15 -> 28 */
+.qa-modal-inner--reciter .qa-ab-name { font-size: 30px !important; }   /* 13 Dec 2026: 26 -> 30 */
 .qa-modal-inner--reciter .qa-ab-meta,
-.qa-modal-inner--reciter .qa-reciter-count { font-size: 16px !important; }
+.qa-modal-inner--reciter .qa-reciter-count { font-size: 28px !important; }   /* 13 Dec 2026: 16 -> 28 */
 .qa-modal-inner--reciter .qa-reciter-grid { max-height: 60vh !important; }
-.qa-modal-inner--reciter .qa-reciter-item { padding: 9px 16px !important; }
-.qa-modal-inner--reciter .qa-rec-name { font-size: 26px !important; }
-.qa-modal-inner--reciter .qa-item-num { font-size: 19px !important; min-width: 38px !important; }
-.qa-modal-inner--reciter .qa-fav { font-size: 24px !important; }
+.qa-modal-inner--reciter .qa-reciter-item { padding: 9px 16px !important; min-height: 88px !important; }   /* 13 Dec 2026: row was 59px */
+.qa-modal-inner--reciter .qa-rec-name { font-size: 30px !important; }   /* 13 Dec 2026: 26 -> 30 */
+.qa-modal-inner--reciter .qa-item-num { font-size: 28px !important; min-width: 48px !important; }   /* 13 Dec 2026: 19 -> 28 */
+.qa-modal-inner--reciter .qa-fav { font-size: 28px !important; }   /* 13 Dec 2026: 24 -> 28 */
 
 /* v8.9.9: during Ramadan/Eid the corner calendar hands its exact box
    to the Ramadan/Eid card. The calendar stays in place (invisible) as the sizer; the card overlays it
