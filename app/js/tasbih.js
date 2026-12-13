@@ -73,6 +73,8 @@
         ".tb-of{font-size:26px;letter-spacing:4px;opacity:.8;margin-top:2px}" +
         ".tb-src{font-size:28px;font-weight:600;font-family:'Plex Arabic',sans-serif;color:#C7CDD8;margin-top:10px}" +
         ".tb-dhikr-long{font-size:44px;font-family:'TbAmiri',serif;color:var(--tb-tint,#f5ead6);line-height:1.65;text-align:center}" +
+        /* a card that scrolls says so: its bottom edge fades out instead of stopping on a hard line */
+        ".tb-dhikr-long--scroll{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%)}" +
         ".tb-setlbl{font-size:28px;opacity:.7;margin-top:6px}" +
         ".tb-longen{font-size:0.5em;font-family:sans-serif;line-height:1.4;opacity:.8;margin-top:10px;text-align:center;letter-spacing:0}" +
         "@keyframes tbfade{from{opacity:0}to{opacity:1}}.tb-fadein{animation:tbfade .45s ease-out}" +
@@ -528,7 +530,15 @@
                 var over = longFit.scrollHeight - limit;
                 longFit.style.height = limit + "px"; longFit.style.overflow = "hidden";
                 var inn = longFit.firstChild;
-                setTimeout(function () { inn.style.transition = "transform " + Math.max(6, Math.round(over / 40)) + "s linear"; inn.style.transform = "translateY(" + (-over) + "px)"; }, 1600);
+                /* 13 Dec 2026 (owner): the speed was a flat 40px a second, so the French card - a longer line than the
+                   English one in the same box - went by faster than anyone could read it. The pace follows the text
+                   now: about 16 characters a second (a calm reading speed for a second language on a TV), never
+                   under 12s for the whole card. The bottom edge fades while the card scrolls, so the reader can see
+                   there is more below. */
+                longFit.classList.add("tb-dhikr-long--scroll");
+                var chars = (longFit.textContent || "").length;
+                var secs = Math.max(12, Math.round(chars / 16));
+                setTimeout(function () { inn.style.transition = "transform " + secs + "s linear"; inn.style.transform = "translateY(" + (-over) + "px)"; }, 1600);
             }
         }
         /* 12 Dec 2026 (Claude, on the code): the line named the YELLOW key for reset, and the 6-button
