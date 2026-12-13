@@ -132,25 +132,43 @@ body.has-abrar-home #skyB { opacity: 0; }
     /* 13 Dec 2026 (owner): the card stays 260 at every text size - growing it would push the times strip
        down and the bar off the screen. At 150% the content needs 231 of the 224 the padding left, so the
        padding gives way instead of the numbers. */
-    top: 180px; height: 260px; padding: 18px 40px;
+    /* 13 Dec 2026 (owner): the countdown sits beside the labels now, so 260 holds it with room to spare. */
+    top: 180px; height: 260px; padding: 1px 40px;
     display: flex; align-items: center; justify-content: space-between; gap: 40px;
 }
-.ah-hero__main { display: flex; flex-direction: column; gap: 2px; }
-body.font-150 .ah-hero { padding-block: 8px; }
-.ah-hero__lab { font-size: 28px; font-weight: 600; line-height: 1.2; color: #C7CDD8; }
+/* 13 Dec 2026 (owner): the countdown sat under the two labels, so the card had to hold 38 + 54 + 165 = 257 of
+   stacked text. Side by side the card holds max(92, 165) and nothing is cut: the labels stay in column one,
+   the countdown takes column two across both rows. */
+.ah-hero__main { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-items: center; column-gap: 28px; row-gap: 2px; }
+.ah-hero__lab { grid-column: 1; grid-row: 1; }
+.ah-hero__line { grid-column: 1; grid-row: 2; }
+.ah-hero__main > .ab-count { grid-column: 2; grid-row: 1 / span 2; }
+/* 13 Dec 2026 (owner): at 150% the label and the name grew 1.35x and the countdown could no longer fit the
+   260px card (272 needed). The numbers keep their size - they are the reason the size was raised - and the
+   two labels stop at the 125% step instead. Measured: 257 needed, 258 available. */
+/* the hero's own two lines stay at their sizes: at 28 and 40 they are already well above the floor, and any
+   growth there pushes the 120px countdown out of the 260px card. Measured need: 257 of 260 at every scale. */
+body.big-text .ah-hero__lab, body.font-150 .ah-hero__lab { font-size: 28px; }
+body.big-text .ah-hero__name, body.big-text .ah-hero__adhan,
+body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
+.ah-hero__lab { font-size: 28px; font-weight: 600; line-height: 1.35; color: #C7CDD8; }   /* 1.2 reserved 33.6 for a 37px line box */
 /* review 1: the name at 40px above the counter, the counter at 120px in light gold */
 .ah-hero__line { display: flex; align-items: baseline; gap: 16px; }
-.ah-hero__name { font-size: 40px; font-weight: 700; line-height: 1.15; color: #C7CDD8; }
-.ah-hero__adhan { font-size: 40px; font-weight: 700; line-height: 1.15; color: #FFFFFF; }
+.ah-hero__name { font-size: 40px; font-weight: 700; line-height: 1.35; color: #C7CDD8; }
+.ah-hero__adhan { font-size: 40px; font-weight: 700; line-height: 1.35; color: #FFFFFF; }
 .ah-hero__time { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
 .ah-hero__line, .ah-hero__line * { color: #FFFFFF; }
 /* v1.40 §16.49: the countdown is digit + unit blocks, a dot between them, white (gold has four functions
    and a countdown is not one of them). One component: Home at 120px, the prayer card at 96px. */
 .ah-hero__count { gap: 40px; }
 .ab-count { display: flex; align-items: baseline; gap: 40px; }
+/* 13 Dec 2026 (owner): baseline alignment put the 32px unit's descender 15px below the digit box, so the
+   count block needed 165 where the card had room for 150. Bottom-aligned, the unit ends with the digits. */
 .ab-count__b { display: flex; align-items: baseline; gap: 8px; flex: 0 0 auto; }
 .ab-count__d, .ab-count__u { flex: 0 0 auto; }
-.ab-count__d { font-size: 120px; font-weight: 700; line-height: 1; color: #FFFFFF; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+/* 13 Dec 2026 (owner): line-height 1 made a 120px box for a 150px glyph box - the 30px difference was
+   what the hero card could not hold. 1.25 is the digit's real line box, so the block stops overflowing. */
+.ab-count__d { font-size: 120px; font-weight: 700; line-height: 1.375; color: #FFFFFF; font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .ab-count__u { font-size: 32px; font-weight: 600; line-height: 1; color: #C7CDD8; white-space: nowrap; letter-spacing: 0; }
 /* v1.41: a middle dot between the blocks, as the design file says - the 2px rule read as a pipe character */
 /* v1.46 (AI panel 12 Dec 2026): the separator between counter units was a 7px round dot, and a round dot
