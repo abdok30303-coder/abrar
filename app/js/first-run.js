@@ -51,7 +51,16 @@
     var titleEl = null, hintEl = null, gridEl = null, pageEl = null;
 
     function citiesOf(cc) {
-        return cityList().filter(function (c) { return (c.cc || "") === cc; });
+        var L = cityList().filter(function (c) { return (c.cc || "") === cc; });
+        /* 13 Dec 2026 (owner): the city the app already uses comes first - on a first run that is Cairo,
+           the default, and it is the one the viewer is looking for, not the alphabetically first. */
+        var dk = "";
+        try { dk = (APL.prayer && APL.prayer.cityKey && APL.prayer.cityKey()) || ""; } catch (e) { dk = ""; }
+        if (!dk) dk = "cairo";
+        var i = -1, k;
+        for (k = 0; k < L.length; k++) if (L[k].key === dk) { i = k; break; }
+        if (i > 0) L.unshift(L.splice(i, 1)[0]);
+        return L;
     }
     function countries() {
         var seen = {}, out = [], L = cityList(), i, cc;
@@ -159,7 +168,7 @@
         gridEl = d.createElement("div");
         gridEl.style.cssText = "display:grid;grid-template-columns:repeat(" + COLS + ",382px);grid-auto-rows:104px;gap:24px 77px;justify-content:center;align-content:center;flex:1";
         /* the page counter is "1 / 3": in an RTL box bidi paints it "3 / 1", so it is isolated left to right */
-        pageEl = d.createElement("div"); pageEl.style.cssText = "font-size:24px;opacity:.6;margin-top:12px;height:30px;direction:ltr;unicode-bidi:isolate";
+        pageEl = d.createElement("div"); pageEl.style.cssText = "font-size:28px;line-height:42px;opacity:.7;margin-top:12px;height:42px;direction:ltr;unicode-bidi:isolate";
         box.appendChild(titleEl); box.appendChild(hintEl); box.appendChild(gridEl); box.appendChild(pageEl);
         d.body.appendChild(box);
         render();
