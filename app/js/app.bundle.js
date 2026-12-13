@@ -21640,15 +21640,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             }
             return false;
         }
-        if ((mode === "main" || mode === "adhkar-home") && nav && nav.tiles && nav.tiles.length &&
+        if ((mode === "main" || mode === "adhkar-home" || mode === "riyad-home") && nav && nav.tiles && nav.tiles.length &&
             (code === APL.KEY.UP || code === APL.KEY.DOWN || code === APL.KEY.LEFT || code === APL.KEY.RIGHT)) {
             /* v7.0.1: all four arrows follow the VISIBLE rows. The tiles are clustered by their vertical centre
                (so a wrapped row is two rows, and a focused tile that grows does not change its row); inside a row
                LEFT/RIGHT go to the neighbour by on-screen x (correct in RTL too) and STOP at the row's end instead of
                jumping to another row; UP/DOWN go to the tile of the next row nearest in x. The key is always used up. */
-            var items = [], i, j, rows = [], cur = -1, r, c, dir;
+            /* 13 Dec 2026 (owner, option 2): the bottom bar's items are NOT part of the grid's rows. They are
+               measured as their own band under it, so a horizontal key inside the last row of doors stays on the
+               doors, and DOWN from that row lands on the bar instead of the bar stealing the row. */
+            var items = [], bar = [], i, j, rows = [], cur = -1, r, c, dir;
             for (i = 0; i < nav.tiles.length; i++) {
                 var b = nav.tiles[i].getBoundingClientRect(), cy = b.top + b.height / 2, host = nav.tiles[i].parentNode;
+                if (nav.tiles[i].classList && nav.tiles[i].classList.contains("ah-nav__item")) { bar.push({ i: i, x: b.left + b.width / 2 }); continue; }
                 /* v7.2.0: the two small stacked buttons belong to the row of the icon tiles (not a row of their own) */
                 if (nav.tiles[i].classList && nav.tiles[i].classList.contains("pw-ic--mini") && host && host.parentNode) {
                     var hb = host.parentNode.getBoundingClientRect(); cy = hb.top + hb.height / 2;
@@ -21669,7 +21673,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             for (r = 0; r < rows.length && cur < 0; r++) {
                 for (c = 0; c < rows[r].t.length; c++) if (rows[r].t[c].i === nav.index) { cur = r; break; }
             }
-            if (cur < 0) return true;
+            if (cur < 0) {
+                /* the focus is on the bar: UP goes back into the last row of doors. Every other key is the
+                   bar's own business, and on the doors page it goes back to the Nav exactly as it did before. */
+                if (mode === "riyad-home" && code === APL.KEY.UP && bar.length && rows.length) {
+                    var mineBar = null, bi2;
+                    for (bi2 = 0; bi2 < bar.length; bi2++) if (bar[bi2].i === nav.index) { mineBar = bar[bi2]; break; }
+                    if (mineBar) {
+                        var lrow = rows[rows.length - 1], pickT = lrow.t[0], bdist = Math.abs(pickT.x - mineBar.x), qi;
+                        for (qi = 1; qi < lrow.t.length; qi++) { var dd2 = Math.abs(lrow.t[qi].x - mineBar.x); if (dd2 < bdist) { bdist = dd2; pickT = lrow.t[qi]; } }
+                        nav.focus(pickT.i); if (APL.sound) APL.sound.tick(); return true;
+                    }
+                }
+                return mode === "riyad-home" ? false : true;
+            }
             if (code === APL.KEY.LEFT || code === APL.KEY.RIGHT) {
                 for (c = 0; c < rows[cur].t.length; c++) if (rows[cur].t[c].i === nav.index) break;
                 dir = code === APL.KEY.LEFT ? -1 : 1;
@@ -21729,12 +21746,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (sib >= 0) { nav.focus(sib); if (APL.sound) APL.sound.tick(); return true; }
             }
             var tr = rows[cur + dir];
+            if (!tr && mode === "riyad-home" && dir < 0) return false;   /* the first row: UP is the top bar's, as before */
             if (tr) {
                 var me = items[nav.index], best = tr.t[0];
                 for (j = 1; j < tr.t.length; j++) if (Math.abs(tr.t[j].x - me.x) < Math.abs(best.x - me.x)) best = tr.t[j];
                 nav.focus(best.i);
                 if (cur + dir === 0 && bodyEl) bodyEl.scrollTop = 0;        // the first row: show the widget and the title again
                 if (APL.sound) APL.sound.tick();
+            } else if (mode === "riyad-home" && dir > 0 && bar.length) {
+                /* DOWN from the last row of doors: the nearest bar item by x, the same place the eye lands */
+                var me3 = items[nav.index], bp = bar[0], bdd = Math.abs(bp.x - me3.x), bj;
+                for (bj = 1; bj < bar.length; bj++) { var dxb = Math.abs(bar[bj].x - me3.x); if (dxb < bdd) { bdd = dxb; bp = bar[bj]; } }
+                nav.focus(bp.i); if (APL.sound) APL.sound.tick();
             } else if (APL.sound && APL.sound.edge) APL.sound.edge();
             return true;
         }
@@ -27393,6 +27416,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.2:  شاشة «عندك مشكلة؟» في الإعدادات: كود QR ولينك البوت، تبعت منه المشكلة وموديل تلفزيونك · صفحة الحديث بقت بتنزّل صح: العشرين باب كلهم بيتوصلوا بالسهم، والنافذة مابتخرجش بره الشاشة",
                 "✔ 1.0.1:  الأسهم تحت مابقتش تنط فوق صف طويل في المناسبات، وصفحة المناسبات بقت قائمة واحدة مضغوطة: خمس مناسبات كاملة في الشاشة، والفضل كامل من غير قص، والاسم ٣٢ والتواريخ ٢٨",
                 "✔ 1.0.0:  الأذان مابقاش بيتكرر بعد إعادة تشغيل التطبيق · الرئيسية مابقاش تنزّل المواقيت من الشبكة كل مرة · شاشة أول تشغيل بتقول نتيجة اختيار المدينة الحقيقية · صفحة الحديث ٣ صفوف كاملة بأسماء ٢٨px · المناسبات بخطوط أكبر · شاشة بوت أوضح.",
                 "✔ 0.2.60:  زر الرجوع من الشاشة الرئيسية بقى يقفل التطبيق، وجوّه الشاشات لسه بيرجّع خطوة واحدة.",
@@ -27431,6 +27455,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.2:  A «Something wrong?» screen in Settings: a QR code and the bot's address to send the problem and your TV model · the hadith page scrolls properly: all twenty chapters are reachable with the arrows, and the window no longer runs past the screen",
                 "✔ 1.0.1:  Down no longer jumps over a tall row on the occasions page, and the page is one compact column: five whole occasions on screen, the whole virtue never clipped, the name at 32 and the dates at 28",
                 "✔ 1.0.0:  The adhan no longer repeats after a restart · Home no longer re-downloads the prayer times every time it opens · the first-run screen says what really happened when the city is set · the hadith page fits three whole rows with 28px names · larger type on the occasions page · a clearer boot screen.",
                 "✔ 0.2.60:  Back on the Home screen now closes the app; inside screens it is still one step back.",
