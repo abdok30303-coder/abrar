@@ -14822,7 +14822,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         box.setAttribute("role", "dialog");
         box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0A0F1A;color:#fff;display:flex;flex-direction:column;align-items:center;padding:48px 0;font-family:inherit;direction:" + (ar() ? "rtl" : "ltr");
         var h = d.createElement("h1"); h.style.cssText = "font-size:44px;margin:0 0 8px"; h.textContent = ar() ? "بلدك / مدينتك؟" : TX("Your country / city?");
-        var p = d.createElement("p"); p.style.cssText = "font-size:26px;margin:0 0 20px;opacity:.8";
+        var p = d.createElement("p"); p.style.cssText = "font-size:28px;margin:0 0 20px;opacity:.8";
         p.textContent = ar() ? "علشان مواقيت الصلاة والطقس تطلع صح. اضغط OK للاختيار، أو رجوع للتخطي." : TX("So the prayer times and the weather are right. OK to choose, Back to skip.");
         listEl = d.createElement("div"); listEl.style.cssText = "width:820px;max-width:90%;flex:1;overflow:hidden auto";
         for (i = 0; i < L.length; i++) {

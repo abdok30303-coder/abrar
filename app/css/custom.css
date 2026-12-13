@@ -6609,9 +6609,11 @@ body.quran-audio-active .qa-widget-slot .statusx__row--weather { grid-column: 3;
    400 column full height and the personal-occasions card stays out of the strip (its line was what made
    the occasions column grow). Personal occasions live on the Prayer & Quran page card. */
 body.quran-audio-active .qa-widget-slot .statusx__row--prayer { grid-column: 4; grid-row: 1 / span 2; }
-/* 13 Dec 2026 (owner): the 400 column holds the prayer card. It was display:none outside Home, so the
-   whole column was empty; the next prayer and its countdown are the most useful thing there while
-   someone is listening. */
+/* 13 Dec 2026 (owner): the 400 column holds the prayer card. It was hidden by the theme layer's
+   "no launcher widgets on Abrar screens" rule (css/abrar-theme-layer.css:386-391,
+   `body.has-abrar-home .pw { display: none !important }`), which is right everywhere else and wrong
+   here. The same exception already exists for the .statusx card in the slot (custom.css:3980);
+   this one is narrowed to the prayer column of the listening strip. */
 body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw--home {
     display: flex !important; flex-direction: column; justify-content: center;
     width: 100% !important; max-width: 100% !important;
@@ -6648,8 +6650,10 @@ body.quran-audio-active .qa-widget-slot .qa-occ > .sx-oc { grid-column: 1 / -1; 
 body.quran-audio-active .qa-widget-slot .qa-occ__h { font-size: 28px; line-height: 42px; height: 42px; margin: 0; }
 /* weather and tasks: every label at the 28px floor, and no pinned height shorter than its line box
    (hc__t clipped 7px of its own clock, the three labels clipped 1-2px) */
+/* the weather text is the one label in the strip that really clips: overflow hidden, and its line box
+   at 28px is 46 - it was 3px short. 46 and visible. */
 body.quran-audio-active .qa-widget-slot .statusx__row--weather .num,
-body.quran-audio-active .qa-widget-slot .statusx__row--weather .statusx__wtxt { line-height: 42px; }
+body.quran-audio-active .qa-widget-slot .statusx__row--weather .statusx__wtxt { line-height: 46px; overflow: visible; }
 body.quran-audio-active .qa-widget-slot .statusx__row--tasks .hc__t { line-height: 44px; height: auto; }
 body.quran-audio-active .qa-widget-slot .statusx__row--tasks .hc__label,
 body.quran-audio-active .qa-widget-slot .statusx__row--tasks .hc__dow,
