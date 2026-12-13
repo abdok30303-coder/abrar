@@ -26117,7 +26117,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     (function () {
         var st = document.createElement("style"); st.id = "apl-gbox-css";
         st.appendChild(document.createTextNode(
-            ".apl-gbox{border:3px solid #ffd36b;border-radius:28px;box-shadow:0 0 0 2000px rgba(0,0,0,.5);background:rgba(16,22,34,.9);-webkit-backdrop-filter:blur(44px) saturate(1.5);backdrop-filter:blur(44px) saturate(1.5);color:#fff;overflow:hidden}" +
+            ".apl-gbox{border:3px solid #ffd36b;border-radius:28px;box-shadow:0 0 0 2000px rgba(0,0,0,.5);background:linear-gradient(160deg,rgba(24,32,48,.97),rgba(9,14,22,.98));color:#fff;overflow:hidden}" +
             ".apl-gbox .is-focused{transform:none!important;box-shadow:none!important;transition:none!important}" +
             "body.no-wblur .apl-gbox{background:rgba(11,18,28,.97);-webkit-backdrop-filter:none;backdrop-filter:none}" +
             "body.perf .apl-gbox{background:rgba(11,18,28,.97);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 2000px rgba(0,0,0,.6)}"));
@@ -37871,6 +37871,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function build() {
+        /* a rebuild starts from an empty tile list: the screen is dropped on close (see close()) and built
+           again on the next open, so nothing from the last build may survive in these module references */
+        tiles = []; rendered = false; listBody = null; listRowStart = -1; listCountEl = null;
         root = el("section", "ab-screen ard");
         root.setAttribute("role", "main");
         inner = el("div", "ab-screen__inner ard__inner");
@@ -38028,18 +38031,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-abrar-home");
         APL.popNav(nav);
+        /* 13 Dec 2026 (measured, CPU x6): this screen is 697 elements - 181 station rows - and leaving it in
+           the document made every OTHER screen carry it (home: 1046 elements of which 697 were this closed
+           screen). It is dropped here; open() already rebuilds it (`if (!root) build()`), which costs about
+           236ms on the press that opens the radio, once, instead of 697 elements on every screen always. */
+        try { if (root && root.parentNode) root.parentNode.removeChild(root); } catch (eDrop) {}
+        root = null; inner = null; nav = null; rendered = false;
     }
 
-    /* round 23: build and render the radio while the TV sits idle after the Home Screen, so the first press
-       does not pay the ~51ms render on the main thread. It stays closed (open() adds is-open) and open()
-       re-aligns the list, so nothing is measured or scrolled while hidden. */
-    try {
-        var warmRadio = function () {
-            try { if (!root) build(); if (!rendered) render(0); } catch (e) {}
-        };
-        if (global.requestIdleCallback) global.requestIdleCallback(warmRadio, { timeout: 8000 });
-        else global.setTimeout(warmRadio, 3000);
-    } catch (eW) {}
+    /* round 23 built the whole radio here, idle after the Home Screen, to save the ~51ms first press.
+       13 Dec 2026 (measured, CPU x6): that pre-build is 697 elements - 181 station rows with their names and
+       subtitles - and it stays in the document on EVERY screen, more than half the page: the home screen
+       held 1046 elements of which 697 were this closed screen, and each open screen carried them too.
+       The trade is now the other way: the screen builds on the first press (open() already did
+       `if (!root) build()`), so the document carries only what is showing. */
 
     APL.abrarRadio = { open: open, close: close, isOpen: function () { return openFlag; }, listenLine: listenLine, hmWords: hmWords };
     /* v1.46: this screen is in the one-screen register (js/navigation.js) */
