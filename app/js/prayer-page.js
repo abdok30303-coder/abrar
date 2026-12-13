@@ -1392,11 +1392,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var anchor = document.querySelector(".svc-cell .svc-mini.is-focused") || document.querySelector(".svc-cell") || document.body;
         if (!APL.contextMenu) { openLazyWin("kids", "js/kids.js"); return; }
         APL.contextMenu.open(anchor, [
-            { label: APL.t("Inheritance calculator"), icon: "info", run: openMaw },
-            { label: APL.t("Zakat calculator"), icon: "info", run: openZakat },
-            { label: APL.t("Qada and kaffara"), icon: "info", run: openQada },
-            { label: APL.t("Prayer tracking"), icon: "info", run: openTracker },
-            { label: APL.t("Financial health"), icon: "info", run: openFin },
+            /* 13 Dec 2026 (owner's review): these five are cards on the screen behind this menu
+               (mawCard, qadaCard, trackCard, zakatCard, finCard), so the menu only repeated them. */
             { label: APL.t("Retirement calculator"), icon: "info", run: openRetireTool },
             { label: APL.t("Dividend calculator"), icon: "info", run: openDripTool },
             { label: APL.t("Hijri calendar"), icon: "info", run: function () { openLazyWin("hijrical", "js/hijrical.js"); } },

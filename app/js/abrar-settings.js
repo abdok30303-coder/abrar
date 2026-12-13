@@ -548,8 +548,12 @@
         var foot = el("div", "abset__foot");
         var st = stamp();
         if (st) foot.appendChild(el("div", "abset__f1", st));
-        foot.appendChild(el("div", "abset__f2", L("أبرار · إصدار ", "Abrar · version ") + (APL.lang === "ar" && APL.digits ? APL.digits(version()) : version())));
-        panelEl.appendChild(foot);
+        /* 13 Dec 2026 (owner's review): «أبرار · إصدار …» sat under all eight panels and said the same
+           thing eight times. The version lives in «عن أبرار», where someone looking for it goes. */
+        var isAbout = false;
+        try { var S0 = SECTIONS[secIdx] || {}; isAbout = S0.en === "About Abrar" || S0.ar === "عن أبرار"; } catch (e) {}
+        if (isAbout) foot.appendChild(el("div", "abset__f2", L("أبرار · إصدار ", "Abrar · version ") + (APL.lang === "ar" && APL.digits ? APL.digits(version()) : version())));
+        if (foot.children.length) panelEl.appendChild(foot);
     }
 
     var NAV = null;
