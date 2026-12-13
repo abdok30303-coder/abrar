@@ -2604,15 +2604,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             }
             return false;
         }
-        if ((mode === "main" || mode === "adhkar-home") && nav && nav.tiles && nav.tiles.length &&
+        if ((mode === "main" || mode === "adhkar-home" || mode === "riyad-home") && nav && nav.tiles && nav.tiles.length &&
             (code === APL.KEY.UP || code === APL.KEY.DOWN || code === APL.KEY.LEFT || code === APL.KEY.RIGHT)) {
             /* v7.0.1: all four arrows follow the VISIBLE rows. The tiles are clustered by their vertical centre
                (so a wrapped row is two rows, and a focused tile that grows does not change its row); inside a row
                LEFT/RIGHT go to the neighbour by on-screen x (correct in RTL too) and STOP at the row's end instead of
                jumping to another row; UP/DOWN go to the tile of the next row nearest in x. The key is always used up. */
-            var items = [], i, j, rows = [], cur = -1, r, c, dir;
+            /* 13 Dec 2026 (owner, option 2): the bottom bar's items are NOT part of the grid's rows. They are
+               measured as their own band under it, so a horizontal key inside the last row of doors stays on the
+               doors, and DOWN from that row lands on the bar instead of the bar stealing the row. */
+            var items = [], bar = [], i, j, rows = [], cur = -1, r, c, dir;
             for (i = 0; i < nav.tiles.length; i++) {
                 var b = nav.tiles[i].getBoundingClientRect(), cy = b.top + b.height / 2, host = nav.tiles[i].parentNode;
+                if (nav.tiles[i].classList && nav.tiles[i].classList.contains("ah-nav__item")) { bar.push({ i: i, x: b.left + b.width / 2 }); continue; }
                 /* v7.2.0: the two small stacked buttons belong to the row of the icon tiles (not a row of their own) */
                 if (nav.tiles[i].classList && nav.tiles[i].classList.contains("pw-ic--mini") && host && host.parentNode) {
                     var hb = host.parentNode.getBoundingClientRect(); cy = hb.top + hb.height / 2;
@@ -2633,7 +2637,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             for (r = 0; r < rows.length && cur < 0; r++) {
                 for (c = 0; c < rows[r].t.length; c++) if (rows[r].t[c].i === nav.index) { cur = r; break; }
             }
-            if (cur < 0) return true;
+            if (cur < 0) {
+                /* the focus is on the bar: UP goes back into the last row of doors. Every other key is the
+                   bar's own business, and on the doors page it goes back to the Nav exactly as it did before. */
+                if (mode === "riyad-home" && code === APL.KEY.UP && bar.length && rows.length) {
+                    var mineBar = null, bi2;
+                    for (bi2 = 0; bi2 < bar.length; bi2++) if (bar[bi2].i === nav.index) { mineBar = bar[bi2]; break; }
+                    if (mineBar) {
+                        var lrow = rows[rows.length - 1], pickT = lrow.t[0], bdist = Math.abs(pickT.x - mineBar.x), qi;
+                        for (qi = 1; qi < lrow.t.length; qi++) { var dd2 = Math.abs(lrow.t[qi].x - mineBar.x); if (dd2 < bdist) { bdist = dd2; pickT = lrow.t[qi]; } }
+                        nav.focus(pickT.i); if (APL.sound) APL.sound.tick(); return true;
+                    }
+                }
+                return mode === "riyad-home" ? false : true;
+            }
             if (code === APL.KEY.LEFT || code === APL.KEY.RIGHT) {
                 for (c = 0; c < rows[cur].t.length; c++) if (rows[cur].t[c].i === nav.index) break;
                 dir = code === APL.KEY.LEFT ? -1 : 1;
@@ -2693,12 +2710,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (sib >= 0) { nav.focus(sib); if (APL.sound) APL.sound.tick(); return true; }
             }
             var tr = rows[cur + dir];
+            if (!tr && mode === "riyad-home" && dir < 0) return false;   /* the first row: UP is the top bar's, as before */
             if (tr) {
                 var me = items[nav.index], best = tr.t[0];
                 for (j = 1; j < tr.t.length; j++) if (Math.abs(tr.t[j].x - me.x) < Math.abs(best.x - me.x)) best = tr.t[j];
                 nav.focus(best.i);
                 if (cur + dir === 0 && bodyEl) bodyEl.scrollTop = 0;        // the first row: show the widget and the title again
                 if (APL.sound) APL.sound.tick();
+            } else if (mode === "riyad-home" && dir > 0 && bar.length) {
+                /* DOWN from the last row of doors: the nearest bar item by x, the same place the eye lands */
+                var me3 = items[nav.index], bp = bar[0], bdd = Math.abs(bp.x - me3.x), bj;
+                for (bj = 1; bj < bar.length; bj++) { var dxb = Math.abs(bar[bj].x - me3.x); if (dxb < bdd) { bdd = dxb; bp = bar[bj]; } }
+                nav.focus(bp.i); if (APL.sound) APL.sound.tick();
             } else if (APL.sound && APL.sound.edge) APL.sound.edge();
             return true;
         }

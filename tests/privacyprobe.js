@@ -43,11 +43,19 @@ window.addEventListener("load", function () {
 
         await key(ENTER);
         var rows = document.querySelectorAll(".abset .abset__row");
-        /* 2 rows since v0.2.0: the privacy row and the English translation credit line */
-        if (rows.length !== 2) why.push("rows=" + rows.length);
+        /* 3 rows since v1.0.2: the complaint row joins the privacy row and the translation
+           credit line, so the privacy row is no longer the first one. The probe walks to it by its
+           label instead of assuming the cursor starts on it. */
+        if (rows.length !== 3) why.push("rows=" + rows.length);
         var row = document.querySelector(".abset .abset__row.is-focused");
         if (!row) { document.title = "PRIV-FAIL no-row-focus"; return; }
         var label = txt(row.querySelector(".abset__lbl"));
+        for (var g = 0; g < 4 && !/Privacy policy|\u0633\u064a\u0627\u0633\u0629 \u0627\u0644\u062e\u0635\u0648\u0635\u064a\u0629/.test(label); g++) {
+            await key(DOWN);
+            await pause(150);
+            row = document.querySelector(".abset .abset__row.is-focused");
+            label = row ? txt(row.querySelector(".abset__lbl")) : "";
+        }
         if (!/سياسة الخصوصية|Privacy policy/.test(label)) why.push("label=" + label);
 
         /* the row works: one app-control, the view operation, the policy's address.

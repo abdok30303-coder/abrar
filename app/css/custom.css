@@ -6698,9 +6698,12 @@ body.big-text .aplpage.pw-doors .adhh-grid--hk .adhh-tile .adhh-name.is-long { f
 body.font-150 .aplpage.pw-doors .adhh-grid--hk .adhh-tile .adhh-name.is-long { font-size: calc(28px * 1.35) !important; line-height: 1.7 !important; max-height: 6.9em; -webkit-line-clamp: 4; }
 body.big-text .adhh-grid--hk .adhh-n { font-size: calc(28px * 1.15) !important; line-height: 1.66 !important; }
 body.font-150 .adhh-grid--hk .adhh-n { font-size: calc(28px * 1.35) !important; line-height: 1.66 !important; }
-/* the grid is taller than its window at those sizes, so it flows into the page body - the scroller the
-   remote follows - instead of being clipped by a fixed 622px box. */
-.aplpage.pw-doors .adhh-scroll { flex: none !important; height: auto !important; max-height: none !important; overflow: visible !important; -webkit-mask-image: none; mask-image: none; }
+/* 13 Dec 2026 (owner, measured on 92ba4a9): flowing the grid into the page body made the window grow with
+   the content - 949px at 125% and 1216px at 150% - so the last rows were drawn past the bottom of the
+   screen and could not be reached. The window keeps the height the page gives it and the grid scrolls
+   inside it (the scroller paintRiyadGrid() already sets inline); the rows keep their auto height so a
+   three-line name is never clipped. */
+.aplpage.pw-doors .adhh-scroll { flex: 1 1 auto !important; min-height: 0 !important; height: auto !important; max-height: none !important; overflow-y: auto !important; overflow-x: hidden !important; }
 .aplpage.pw-doors .adhh-grid--hk { height: auto !important; }
 
 /* 13 Dec 2026 (parent, approved mock): the occasions page is a compact list, one column of rows, not a
@@ -6743,3 +6746,7 @@ body.font-150 .adhh-grid--hk .adhh-n { font-size: calc(28px * 1.35) !important; 
    by a pixel to make the fifth fit, which clipped one pixel off every virtue line. */
 .aplpage.pw-occ .occ { flex: 0 0 auto !important; min-height: 101px !important; }
 .aplpage.pw-occ .aplx-list.evt-list { gap: 10px !important; }
+
+/* 13 Dec 2026 (owner): the first occasion row started 2px above the window's top edge, so its top border
+   was cut. Two pixels of padding inside the list put the whole row back in the window. */
+.aplpage.pw-occ .aplx-list.evt-list { padding-top: 2px !important; }
