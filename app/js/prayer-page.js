@@ -2686,8 +2686,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             return true;
         }
         if (mode === "main" && (code === APL.KEY.LEFT || code === APL.KEY.RIGHT)) {
-            pp2SetDay(ppDayOff + (code === APL.KEY.RIGHT ? 1 : -1));
-            return true;
+            /* 13 Dec 2026 (measured at 1280x720, remote log): LEFT/RIGHT paged the day from ANYWHERE on the
+               page and used the key up, so the second tile of every row was unreachable - the adhan alert
+               beside the iqama alert, and the prayer-and-listening tools link beside the prayer settings
+               link. The page has two rows of two and the cursor must reach both tiles. The day still pages
+               from the day buttons themselves, where the eye already is; anywhere else LEFT/RIGHT belongs
+               to the row movement below. */
+            var onDay = nav && nav.tiles && nav.tiles[nav.index] && nav.tiles[nav.index].classList &&
+                        nav.tiles[nav.index].classList.contains("pp2-daybtn");
+            if (onDay) {
+                pp2SetDay(ppDayOff + (code === APL.KEY.RIGHT ? 1 : -1));
+                return true;
+            }
         }
         if (mode === "dhikr-info") return code === APL.KEY.LEFT || code === APL.KEY.RIGHT || code === APL.KEY.UP || code === APL.KEY.DOWN;
         if (mode === "tasbih") {
@@ -2849,7 +2859,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 nav.focus(best.i);
                 if (cur + dir === 0 && bodyEl) bodyEl.scrollTop = 0;        // the first row: show the widget and the title again
                 if (APL.sound) APL.sound.tick();
-            } else if (dir > 0 && bar.length && (mode === "riyad-home" || mode === "adhkar-home")) {
+            } else if (dir > 0 && bar.length && (mode === "riyad-home" || mode === "adhkar-home" || mode === "main")) {
+                /* 13 Dec 2026 (measured at 1280x720): on the prayer page DOWN from the last row of the page
+                   (the two links) played the edge sound and stopped - the bottom bar could not be reached
+                   with the arrows at all. The prayer page uses the same fall-through the doors pages use. */
                 /* 13 Dec 2026 (owner): DOWN from the last row of a grid must reach the bottom bar. On the adhkar
                    grid it was stuck on the last card and the viewer could not leave the grid with the arrows. */
                 /* DOWN from the last row of doors: the nearest bar item by x, the same place the eye lands */
