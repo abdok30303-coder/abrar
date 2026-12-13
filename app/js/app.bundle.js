@@ -11519,7 +11519,13 @@ APL.countBlocks = function (ms, cls) {
         try {
             for (var i = global.localStorage.length - 1; i >= 0; i--) {
                 var k = global.localStorage.key(i);
-                if (k && k.indexOf("apl.prayer.") === 0 && !keep[k]) global.localStorage.removeItem(k);
+                /* 13 Dec 2026 (review): this removed every apl.prayer.* key that was not a month, and the
+                   month list is all `keep` holds - so it deleted apl.prayer.syncedAt four lines after the
+                   fetch wrote it (the Settings line that says when the times were last brought down could
+                   never appear), apl.prayer.lastFired (a restart within two minutes of an adhan fired it
+                   again) and apl.prayer.calib (the five-minute calibration was silently rebuilt). Only a
+                   month key is ever removed now. */
+                if (k && /^apl\.prayer\.\d{4}-\d{2}$/.test(k) && !keep[k]) global.localStorage.removeItem(k);
             }
         } catch (e) {}
     }
