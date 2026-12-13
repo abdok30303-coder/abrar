@@ -106,7 +106,7 @@
         if (stage === "cc") onBack = false;
         slice.forEach(function (item, i) {
             var t = d.createElement("div");
-            t.style.cssText = "width:382px;height:104px;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1.2;border-radius:16px;background:rgba(255,255,255,.06);box-sizing:border-box;text-align:center;padding:0 14px;overflow:hidden;word-break:break-word";
+            t.style.cssText = "width:100%;height:104px;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1.2;border-radius:16px;background:rgba(255,255,255,.06);box-sizing:border-box;text-align:center;padding:0 14px;overflow:hidden;word-break:break-word";
             t.textContent = stage === "cc" ? ccName(item) : (ar() ? (item.ar || item.en) : (item.en || item.ar));
             if (stage === "city") t.setAttribute("data-k", item.key);
             t.setAttribute("data-cc", stage === "cc" ? item : "");
@@ -222,7 +222,11 @@
         hintEl = d.createElement("p"); hintEl.style.cssText = "font-size:28px;margin:0 0 20px;opacity:.8";
         hintEl.textContent = ar() ? "علشان مواقيت الصلاة والطقس تطلع صح. اضغط OK للاختيار، أو رجوع للتخطي." : TX("So the prayer times and the weather are right. OK to choose, Back to skip.");
         gridEl = d.createElement("div");
-        gridEl.style.cssText = "display:grid;grid-template-columns:repeat(" + COLS + ",382px);grid-auto-rows:104px;gap:24px 77px;justify-content:center;align-content:center;flex:1";
+        /* 13 Dec 2026 (measured at 1280x720): four fixed 382px columns and 77px gaps are 1759px of grid inside a
+           1280 box, so the grid centred itself off both edges (-239..1520) and two of the four columns were
+           cut. The columns take the width the box has up to the authored 382 and the gaps give way first;
+           at 1920 nothing changes. */
+        gridEl.style.cssText = "display:grid;grid-template-columns:repeat(" + COLS + ",minmax(0,382px));grid-auto-rows:104px;gap:24px clamp(24px,4vw,77px);justify-content:center;align-content:center;flex:1";
         /* the page counter is "1 / 3": in an RTL box bidi paints it "3 / 1", so it is isolated left to right */
         pageEl = d.createElement("div"); pageEl.style.cssText = "font-size:28px;line-height:42px;opacity:.7;margin-top:12px;height:42px;direction:ltr;unicode-bidi:isolate";
         box.appendChild(headEl); box.appendChild(hintEl); box.appendChild(gridEl); box.appendChild(pageEl);
