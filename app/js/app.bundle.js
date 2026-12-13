@@ -27389,6 +27389,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.1:  الأسهم تحت مابقتش تنط فوق صف طويل في المناسبات، وصفحة المناسبات بقت قائمة واحدة مضغوطة: خمس مناسبات كاملة في الشاشة، والفضل كامل من غير قص، والاسم ٣٢ والتواريخ ٢٨",
                 "✔ 1.0.0:  الأذان مابقاش بيتكرر بعد إعادة تشغيل التطبيق · الرئيسية مابقاش تنزّل المواقيت من الشبكة كل مرة · شاشة أول تشغيل بتقول نتيجة اختيار المدينة الحقيقية · صفحة الحديث ٣ صفوف كاملة بأسماء ٢٨px · المناسبات بخطوط أكبر · شاشة بوت أوضح.",
                 "✔ 0.2.60:  زر الرجوع من الشاشة الرئيسية بقى يقفل التطبيق، وجوّه الشاشات لسه بيرجّع خطوة واحدة.",
                 "✔ 0.2.60:  شاشة الخطأ مابقتش تعرض تفاصيل تقنية، وبقت تقول «حاول فتح الشاشة مرة أخرى» مع زرار للإغلاق.",
@@ -27426,6 +27427,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.1:  Down no longer jumps over a tall row on the occasions page, and the page is one compact column: five whole occasions on screen, the whole virtue never clipped, the name at 32 and the dates at 28",
                 "✔ 1.0.0:  The adhan no longer repeats after a restart · Home no longer re-downloads the prayer times every time it opens · the first-run screen says what really happened when the city is set · the hadith page fits three whole rows with 28px names · larger type on the occasions page · a clearer boot screen.",
                 "✔ 0.2.60:  Back on the Home screen now closes the app; inside screens it is still one step back.",
                 "✔ 0.2.60:  The error screen no longer shows technical details: it says \"Try opening the screen again.\" with a button to close it.",
