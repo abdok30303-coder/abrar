@@ -28069,6 +28069,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.7:  شيلنا الثواني من العدّاد و«بدون اتصال» واقتباس الحديث من المناسبات، ووزن ميت من الواجهة",
                 "✔ 1.0.6:  تغيير اليوم في شاشة الصلاة بقى أسرع ٤ مرات، ومفيش إعادة بناء للشاشة",
                 "✔ 1.0.5:  البلاطة المخفية ما بتاخدش الفوكس · الضغط المطوّل بيفتح اللي ضغطت عليه · رجوع الفوكس ما بيسرقش الفوكس من شاشة جديدة",
                 "✔ 1.0.4:  حركة أسرع (الصلاة ٧→٣٨ إطار، المصحف ١٦→٢٣) · رجوع ظاهر في أول تشغيل · زرار المدينة في الإعدادات · ٣٢٤ مدينة في ٢٤٢ دولة · النزول من آخر صف في الأذكار",
@@ -28112,6 +28113,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.7:  Removed the seconds from the countdown, the offline notice and the hadith quote on occasions, plus dead UI weight",
                 "✔ 1.0.6:  Changing the day on the prayer screen is 4x faster, with no full page rebuild",
                 "✔ 1.0.5:  A hidden tile no longer takes focus · long-press opens the tile you pressed · a late focus restore no longer steals focus from a new screen",
                 "✔ 1.0.4:  Faster motion (prayer 7->38 fps, Mushaf 16->23) · a visible Back in first-run · the city button in Settings · 324 cities in 242 countries · Down from the last adhkar row",
