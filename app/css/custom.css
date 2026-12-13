@@ -5506,11 +5506,15 @@ body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-corner--rw > .rw .rw
 
 /* v8.9.9: coverage badge next to a reciter's name (Muhammad Rifat: 31 surahs only) */
 .qa-rec-badge {
-    font-size: 14px; font-weight: 700; color: #ffd700;
+    /* 13 Dec 2026 (owner): this badge is the line that tells a viewer the reciter is not the whole mushaf -
+       «٣١ سورة فقط» - and it was 14/16px, the smallest thing in the picker. */
+    font-size: 28px; font-weight: 700; color: #ffd700;
     border: 1px solid rgba(255, 215, 0, 0.45); border-radius: 999px;
-    padding: 2px 10px; margin-left: 4px; white-space: nowrap;   /* physical margin: Chromium 76 */
+    padding: 2px 12px; margin-left: 8px; min-height: 44px; min-width: 96px;
+    display: inline-flex; align-items: center; justify-content: center;
+    white-space: nowrap;   /* physical margin: Chromium 76 */
 }
-.qa-modal-inner--reciter .qa-rec-badge { font-size: 16px; }
+.qa-modal-inner--reciter .qa-rec-badge { font-size: 28px; }
 
 /*: corner shows the wisdom text only - no kind title, no day/preview line, no source caption */
 body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-corner--rw > .rw .rw__top,
