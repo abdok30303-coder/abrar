@@ -7,7 +7,13 @@ total=0
 out="/tmp/apl-test-$$.log"
 for t in tests/*.test.js; do
     total=$((total + 1))
-    if ! node "$t" > "$out" 2>&1; then
+    node "$t" > "$out" 2>&1
+    rc=$?
+    if [ "$rc" -eq 2 ]; then
+        # a test that needs jsdom and cannot find it says so and exits 2: the environment, not the code
+        total=$((total - 1))
+        echo "SKIP $t (needs jsdom: npm install jsdom --no-save)"
+    elif [ "$rc" -ne 0 ]; then
         fail=$((fail + 1))
         echo "FAIL $t"
         tail -6 "$out"
