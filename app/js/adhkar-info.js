@@ -160,17 +160,73 @@
     /* cgn: a source reference follows the screen's digit style ("1 2 3" or "١ ٢ ٣") like every other number */
     function dg(x) { return (APL.digits && x) ? APL.digits(String(x)) : String(x); }
     function xOf(prefix) { for (var i = 0; i < XT.length; i++) if (String(prefix || "").indexOf(XT[i][0]) === 0) return { ar: XT[i][1], en: XT[i][2] }; return null; }
+    /* 13 Dec 2026 (owner): the morning and evening adhkar in French, from "La Citadelle du Musulman"
+       (Hisn al-Muslim, section 27), matched one dhikr at a time against the Arabic this app ships.
+       Indexed by tab and position, the same keys get() already uses. An empty string means the card
+       has no translation to show (the three surahs card is an instruction, not a dhikr); a missing
+       entry falls back to the English line. */
+    var FR = {
+        morning: {
+            0: "« Allah ! Il n’y a de divinité [digne d’adoration] que Lui, le Vivant, Celui qui subsiste par Lui-même et qui fait subsister toute chose. Ni somnolence ni sommeil ne Le saisissent. À Lui appartient tout ce qui est dans les cieux et sur la Terre. Qui peut intercéder auprès de Lui sans Sa permission ? Il sait ce qui est devant eux et ce qui est derrière eux, tandis qu’ils n’embrassent de Sa science que ce qu’Il veut. Son Repose-pied s’étend sur les cieux et la Terre, dont la garde ne Lui coûte aucune peine. Et Il est le Très-Haut, le Très-Grand. »",
+            1: "« Nous voici au matin sur la disposition naturelle de l'Islam, sur la parole de la sincérité, sur la religion de notre Prophète Muhammad ﷺ et sur la voie de notre père Abraham, un pur monothéiste soumis, qui ne fut pas parmi les polythéistes. »",
+            2: "« J'ai agréé Allah comme Seigneur, l'Islam comme religion et Muhammad ﷺ comme Prophète. »",
+            3: "« Ô Allah, je Te demande une science bénéfique, une subsistance bonne et une œuvre acceptée. »",
+            4: "« Ô Allah ! C’est par Toi que nous entrons au matin, c’est par Toi que nous entrons au soir, c’est par Toi que nous vivons et c’est par Toi que nous mourons, et vers Toi sera la résurrection. »",
+            5: "« Il n’y a aucune divinité [digne d'adoration] excepté Allah, Seul, sans associé. La Royauté Lui appartient et la louange Lui revient. Et Il est Omnipotent sur toute chose. »",
+            6: "« Ô Vivant ! Ô Celui qui subsiste par Lui-même [et par Qui tout subsiste] ! Par Ta miséricorde j'implore Ton secours, réforme toute ma situation et ne me laisse pas livré à moi-même, ne serait-ce le temps d'un clin d’œil. »",
+            7: "« Ô Allah ! Tu es mon Seigneur, il n’y a de divinité [digne d’adoration] que Toi. Tu m’as créé et je suis Ton serviteur. Je demeure fidèle à Ton pacte et à Ta promesse autant que je le peux. Je cherche refuge auprès de Toi contre le mal de ce que j’ai commis. Je reconnais devant Toi les bienfaits dont Tu m’as comblé et je reconnais mon péché. Pardonne-moi donc, car nul ne pardonne les péchés si ce n’est Toi. »",
+            8: "« Ô Allah, Connaisseur de l’invisible et du visible, Créateur des cieux et de la Terre, Seigneur de toute chose et son Souverain, j’atteste qu’il n’y a de divinité [digne d’adoration] que Toi. Je cherche refuge auprès de Toi contre le mal de mon âme, contre le mal du démon et ses ruses, et contre le fait de commettre un mal à mon propre encontre ou d’en faire subir à un musulman. »",
+            9: "« Nous voici au matin et la royauté appartient à Allah. Louange à Allah. Il n’y a de divinité [digne d’adoration] qu’Allah, Seul, sans associé. À Lui appartient la royauté et à Lui revient la louange, et Il est capable de toute chose. Seigneur, je Te demande le bien qui se trouve dans ce jour et le bien qui vient après lui, et je cherche refuge auprès de Toi contre le mal qui se trouve dans ce jour et le mal qui vient après lui. Seigneur, je cherche refuge auprès de Toi contre la paresse et les méfaits de la vieillesse. Seigneur, je cherche refuge auprès de Toi contre un châtiment dans le Feu et contre le châtiment de la tombe. »",
+            10: "« Ô Allah ! Je Te demande le pardon et la préservation dans ce bas monde et dans l’au-delà. Ô Allah ! Je Te demande le pardon et la préservation dans ma religion, ma vie présente, ma famille et mes biens. Ô Allah ! Couvre mes défauts et apaise mes frayeurs. Ô Allah ! Protège-moi de devant moi, de derrière moi, de ma droite, de ma gauche et d’au-dessus de moi. Et je cherche refuge auprès de Ta grandeur contre le fait d’être frappé subitement par-dessous moi. »",
+            11: "« Au Nom d'Allah, Par le Nom de Celui que rien ni personne ne peut porter préjudice, sur la Terre comme au ciel, et Il est l'Oyant, l'Omniscient. »",
+            12: "« Pureté à Allah et je Le loue du nombre de Sa création, de la satisfaction de Sa personne, du poids de Son Trône et de l'encre de Ses paroles.»",
+            13: "« Ô Allah ! Accorde-moi la préservation dans mon corps. Ô Allah ! Accorde-moi la préservation dans mon ouïe. Ô Allah ! Accorde-moi la préservation dans ma vue. Il n’y a de divinité [digne d’adoration] que Toi. Ô Allah ! Je cherche refuge auprès de Toi contre la mécréance et la pauvreté, et je cherche refuge auprès de Toi contre le châtiment de la tombe. Il n’y a de divinité [digne d’adoration] que Toi. »",
+            14: "",
+            15: "« Allah me suffit. Nulle divinité digne d’adoration en dehors de Lui. En Lui je place ma confiance, et Il est le Seigneur du Trône immense. »",
+            16: "« Ô Allah ! En ce matin, je Te prends à témoin, et je prends à témoin les porteurs de Ton Trône, Tes anges et l’ensemble de Tes créatures, que Tu es Allah. Il n’y a de divinité [digne d’adoration] que Toi, Seul, sans associé, et que Muhammad est Ton serviteur et Ton Messager. »",
+            17: "« Il n’y a aucune divinité [digne d'adoration] excepté Allah, Seul, sans associé. La Royauté Lui appartient et la louange Lui revient. Il donne la vie et donne la mort. Et Il est Omnipotent sur toute chose. »",
+            18: "« Gloire et Pureté à Allah que je loue. »",
+            19: "« J'implore le pardon d'Allah et je me repens à Lui »",
+            22: "« Ô Allah ! Prie sur Muhammad et sur la famille de Muhammad comme Tu as prié sur Abraham et sur la famille d'Abraham. Certes, Tu es digne de louange et de glorification. Ô Allah ! Bénis Muhammad et la famille de Muhammad comme Tu as béni Abraham et la famille d'Abraham. Certes, Tu es digne de louange et de glorification»"
+        },
+        evening: {
+            0: "« Allah ! Il n’y a de divinité [digne d’adoration] que Lui, le Vivant, Celui qui subsiste par Lui-même et qui fait subsister toute chose. Ni somnolence ni sommeil ne Le saisissent. À Lui appartient tout ce qui est dans les cieux et sur la Terre. Qui peut intercéder auprès de Lui sans Sa permission ? Il sait ce qui est devant eux et ce qui est derrière eux, tandis qu’ils n’embrassent de Sa science que ce qu’Il veut. Son Repose-pied s’étend sur les cieux et la Terre, dont la garde ne Lui coûte aucune peine. Et Il est le Très-Haut, le Très-Grand. »",
+            1: "« Nous voilà au soir sur la disposition naturelle de l'Islam, sur la parole de la sincérité, sur la religion de notre Prophète Muhammad ﷺ et sur la voie de notre père Abraham, un pur monothéiste musulman (soumis), qui ne fut pas parmi les polythéistes. »",
+            2: "« J'ai agréé Allah comme Seigneur, l'Islam comme religion et Muhammad ﷺ comme Prophète. »",
+            3: "« Ô Allah ! C'est par Toi que nous nous retrouvons au soir et par Toi que nous nous retrouvons au matin. C'est par Toi que nous vivons, par Toi que nous mourons et c'est vers Toi qu'est le devenir. »",
+            4: "« Il n’y a aucune divinité [digne d'adoration] excepté Allah, Seul, sans associé. La Royauté Lui appartient et la louange Lui revient. Et Il est Omnipotent sur toute chose. »",
+            5: "« Ô Vivant ! Ô Celui qui subsiste par Lui-même [et par Qui tout subsiste] ! Par Ta miséricorde j'implore Ton secours, réforme toute ma situation et ne me laisse pas livré à moi-même, ne serait-ce le temps d'un clin d’œil. »",
+            6: "« Ô Allah ! Tu es mon Seigneur, il n’y a de divinité [digne d’adoration] que Toi. Tu m’as créé et je suis Ton serviteur. Je demeure fidèle à Ton pacte et à Ta promesse autant que je le peux. Je cherche refuge auprès de Toi contre le mal de ce que j’ai commis. Je reconnais devant Toi les bienfaits dont Tu m’as comblé et je reconnais mon péché. Pardonne-moi donc, car nul ne pardonne les péchés si ce n’est Toi. »",
+            7: "« Ô Allah, Connaisseur de l’invisible et du visible, Créateur des cieux et de la Terre, Seigneur de toute chose et son Souverain, j’atteste qu’il n’y a de divinité [digne d’adoration] que Toi. Je cherche refuge auprès de Toi contre le mal de mon âme, contre le mal du démon et ses ruses, et contre le fait de commettre un mal à mon propre encontre ou d’en faire subir à un musulman. »",
+            8: "« Nous voici au soir et la royauté appartient à Allah. Louange à Allah. Il n’y a de divinité [digne d’adoration] qu’Allah, Seul, sans associé. À Lui appartient la royauté et à Lui revient la louange, et Il est capable de toute chose Seigneur, je Te demande le bien qui se trouve dans cette nuit et le bien qui vient après elle, et je cherche refuge auprès de Toi contre le mal qui se trouve dans cette nuit et le mal qui vient après elle. Seigneur, je cherche refuge auprès de Toi contre la paresse et les méfaits de la vieillesse. Seigneur, je cherche refuge auprès de Toi contre un châtiment dans le Feu et contre le châtiment de la tombe. »",
+            9: "« Ô Allah ! Je Te demande le pardon et la préservation dans ce bas monde et dans l’au-delà. Ô Allah ! Je Te demande le pardon et la préservation dans ma religion, ma vie présente, ma famille et mes biens. Ô Allah ! Couvre mes défauts et apaise mes frayeurs. Ô Allah ! Protège-moi de devant moi, de derrière moi, de ma droite, de ma gauche et d’au-dessus de moi. Et je cherche refuge auprès de Ta grandeur contre le fait d’être frappé subitement par-dessous moi. »",
+            10: "« Au Nom d'Allah, Par le Nom de Celui que rien ni personne ne peut porter préjudice, sur la Terre comme au ciel, et Il est l'Oyant, l'Omniscient. »",
+            11: "« Je me réfugie par les paroles parfaites d'Allah contre le mal de ce qu'Il a créé. »",
+            12: "« Ô Allah ! Accorde-moi la préservation dans mon corps. Ô Allah ! Accorde-moi la préservation dans mon ouïe. Ô Allah ! Accorde-moi la préservation dans ma vue. Il n’y a de divinité [digne d’adoration] que Toi. Ô Allah ! Je cherche refuge auprès de Toi contre la mécréance et la pauvreté, et je cherche refuge auprès de Toi contre le châtiment de la tombe. Il n’y a de divinité [digne d’adoration] que Toi. »",
+            13: "",
+            14: "« Allah me suffit. Nulle divinité digne d’adoration en dehors de Lui. En Lui je place ma confiance, et Il est le Seigneur du Trône immense. »",
+            15: "« Ô Allah ! En ce soir, je Te prends à témoin, et je prends à témoin les porteurs de Ton Trône, Tes anges et l’ensemble de Tes créatures, que Tu es Allah. Il n’y a de divinité [digne d’adoration] que Toi, Seul, sans associé, et que Muhammad est Ton serviteur et Ton Messager. »",
+            16: "« Il n’y a aucune divinité [digne d'adoration] excepté Allah, Seul, sans associé. La Royauté Lui appartient et la louange Lui revient. Il donne la vie et donne la mort. Et Il est Omnipotent sur toute chose. »",
+            17: "« Gloire et Pureté à Allah que je loue. »",
+            18: "« J'implore le pardon d'Allah et je me repens à Lui »",
+            21: "« Ô Allah ! Prie sur Muhammad et sur la famille de Muhammad comme Tu as prié sur Abraham et sur la famille d'Abraham. Certes, Tu es digne de louange et de glorification. Ô Allah ! Bénis Muhammad et la famille de Muhammad comme Tu as béni Abraham et la famille d'Abraham. Certes, Tu es digne de louange et de glorification»"
+        }
+    };
+    function frOf(tab, idx) {
+        var t = FR[tab];
+        return (t && Object.prototype.hasOwnProperty.call(t, idx)) ? t[idx] : undefined;
+    }
     function get(tab, idx) {
         /* v8.7.90: library items and the extra quick-list items carry their own English, source and virtue (js/adhkar-more.js) */
         var own = (APL.adhkar && APL.adhkar[tab]) ? APL.adhkar[tab][idx] : null;
         if (own && typeof own.e === "string") {
-            return { x: xOf(own.text), ar: own.text, en: own.e, srcAr: own.r ? dg(own.r[0]) : "", srcEn: own.r ? own.r[1] : "",
+            return { x: xOf(own.text), ar: own.text, fr: frOf(tab, idx), en: own.e, srcAr: own.r ? dg(own.r[0]) : "", srcEn: own.r ? own.r[1] : "",
                 v: own.v ? { ar: own.v[0], en: own.v[1], refAr: own.r ? dg(own.r[0]) : "", refEn: own.r ? own.r[1] : "" } : null };
         }
         var list = LISTS[tab] || MORNING, row = list[idx], src = (APL.adhkar && APL.adhkar[tab] && APL.adhkar[tab][idx]) ? APL.adhkar[tab][idx].text : "";
         if (!row) return { ar: clean(src), en: "", srcAr: dg(srcAr(src)), srcEn: srcEn(src), v: null, x: xOf(src) };
         var v = row[1] ? V[row[1]] : null;
-        return { x: XP[row[0]] || (row[1] ? XP[row[1]] : null) || xOf(src), ar: clean(src), en: (EN[row[0]] || "").replace(/\s*\((?:one|two|three|four|seven|ten)[^)]*\)\s*$/, ""), srcAr: dg(srcAr(src)), srcEn: srcEn(src), v: v ? { ar: v[0], en: v[1], refAr: dg(v[2]), refEn: v[3] } : null };
+        return { x: XP[row[0]] || (row[1] ? XP[row[1]] : null) || xOf(src), ar: clean(src), fr: frOf(tab, idx), en: (EN[row[0]] || "").replace(/\s*\((?:one|two|three|four|seven|ten)[^)]*\)\s*$/, ""), srcAr: dg(srcAr(src)), srcEn: srcEn(src), v: v ? { ar: v[0], en: v[1], refAr: dg(v[2]), refEn: v[3] } : null };
     }
     APL.adhkarInfo = { get: get, clean: clean };
 })(window);

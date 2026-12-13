@@ -637,8 +637,13 @@ function __quranSpans(t) {
     function dhikrHtml(tab, idx, pre) {
         var inf = APL.adhkarInfo ? APL.adhkarInfo.get(tab, idx) : null;
         if (!inf) return "";
-        var en = APL.lang !== "ar" && inf.en;
-        var len = inf.ar.length + (en ? inf.en.length : 0);
+        /* 13 Dec 2026 (owner): French reads the French line when the dhikr has one. inf.fr === "" is a
+           deliberate "no translation here" (the three-surahs card is an instruction, not a dhikr), so it
+           hides the line instead of falling back to English; undefined means no French and English shows. */
+        var tr = "";
+        if (APL.lang !== "ar") tr = (APL.lang === "fr" && inf.fr !== undefined) ? inf.fr : (inf.en || "");
+        var en = tr;
+        var len = inf.ar.length + (en ? en.length : 0);
         var sz = len > 520 ? "--xs" : (len > 260 ? "--s" : "");
         return '<div class="' + pre + '__text' + (sz ? " " + pre + "__text" + sz : "") + '">' + __bidiNums(__quranSpans(inf.ar)) + '</div>' + (en ? '<div class="' + pre + '__en' + (sz ? " " + pre + "__en" + sz : "") + '">' + inf.en + '</div>' : "");
     }

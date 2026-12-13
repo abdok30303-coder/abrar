@@ -394,7 +394,17 @@
         return s2.replace(/[،,\s]+[.:]?‌?$/, "").replace(/\s+$/, "");
     }
     /* v8.9.96 (his 50606806): the morning / evening / after-prayer adhkar carried Arabic only here; the English text already lives in adhkar-info.js (the same one the adhkar page shows) */
-    function adhkarEn(tab, i) { try { var inf = APL.adhkarInfo && APL.adhkarInfo.get ? APL.adhkarInfo.get(tab, i) : null; return (inf && inf.en) ? String(inf.en) : ""; } catch (e) { return ""; } }
+    /* 13 Dec 2026 (owner): French reads the French line when adhkar-info has one. inf.fr === "" is the
+       deliberate "no translation for this card" (the three-surahs card), and an empty string hides the
+       line; a dhikr with no French entry keeps the English one. */
+    function adhkarEn(tab, i) {
+        try {
+            var inf = APL.adhkarInfo && APL.adhkarInfo.get ? APL.adhkarInfo.get(tab, i) : null;
+            if (!inf) return "";
+            if (APL.lang === "fr" && inf.fr !== undefined) return String(inf.fr);
+            return inf.en ? String(inf.en) : "";
+        } catch (e) { return ""; }
+    }
     function buildList() {
         var tab = adhkarTab();
         var src = (APL.adhkar && APL.adhkar[tab]) || [];
