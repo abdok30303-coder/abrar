@@ -51,8 +51,22 @@ var PROBE = [
     '  (function waitHome() {',
     '    var ok = false; try { ok = !!(APL.abrarHome && APL.abrarHome.isOpen && APL.abrarHome.isOpen()); } catch (e) {}',
     '    if (!ok && tries++ < 800) { setTimeout(waitHome, 25); return; }',
-    '    var samples = [{ cycle: 0, heap: heap(), nodes: nodes() }];',
-    '    var c = 0, si = 0;',
+    /* 13 Dec 2026 (owner): the first sample was taken the moment the Home Screen reported open, while the
+       screens that build themselves at start-up were still adding nodes - and every later cycle then read as
+       growth against a baseline that was too low. This is what produced the 81 nodes/cycle reading that only
+       appeared in full-suite runs, when the machine was still busy with the tests before it. The baseline
+       waits for the count to stop moving, the same way every other sample does. */
+    '    var samples = [], c = 0, si = 0;',
+    '    (function baseline() {',
+    '      var prev = -1, same = 0, guard = 0;',
+    '      (function settleFirst() {',
+    '        var n = nodes();',
+    '        if (n === prev) same++; else { same = 0; prev = n; }',
+    '        if (same < 3 && guard++ < 60) { setTimeout(settleFirst, 50); return; }',
+    '        samples.push({ cycle: 0, heap: heap(), nodes: nodes(), hist: hist() });',
+    '        setTimeout(step, 40);',
+    '      })();',
+    '    })();',
     '    function step() {',
     '      if (c >= CYCLES) { done(); return; }',
     /* 12 Dec 2026 (owner: "الاختبار اللي بيفشل حسب الحمل مش اختبار"): the cycle sample is taken only
@@ -119,7 +133,7 @@ setTimeout(function () {
     try {
         dom = cp.execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
             "--enable-precise-memory-info", "--js-flags=--expose-gc",
-            "--window-size=1920,1080", "--virtual-time-budget=120000", "--user-data-dir=" + path.join(dir, "prof"),
+            "--window-size=1920,1080", "--virtual-time-budget=240000", "--user-data-dir=" + path.join(dir, "prof"),
             "--dump-dom", "http://127.0.0.1:" + port + "/index.html"],
             { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 180000 });
     } catch (e) { /* the dump still carries what the page managed */ }
