@@ -123,6 +123,18 @@
         }, LONG_MS);
     };
 
+    Nav.prototype.cancelHold = function () {
+        var h = this._hold;
+        if (!h) return;
+        clearTimeout(h.t);
+        if (h.release) clearTimeout(h.release);
+        this._hold = null;
+        if (holding === this) holding = null;
+        /* Auto-repeat from this press must not start another hold on the new tile. */
+        this._enterActed = true;
+        if (this.onHoldCancel) this.onHoldCancel(h.idx);
+    };
+
     Nav.prototype.holdFire = function (h) {
         clearTimeout(h.t);
         if (h.release) { clearTimeout(h.release); h.release = null; }
@@ -152,6 +164,7 @@
     };
 
     Nav.prototype.setTiles = function (tiles, keepIndex, deferFocus) {
+        if (this._hold && this.tiles[this._hold.idx] !== tiles[this._hold.idx]) this.cancelHold();
         var prev = this.current();
         if (prev) prev.classList.remove("is-focused");
         this.tiles = tiles;
@@ -293,6 +306,7 @@
         if (!el) return;
         var at = this.tiles ? Array.prototype.indexOf.call(this.tiles, el) : -1;
         if (at >= 0) { this.focus(at); return; }
+        if (el !== this.current()) this.cancelHold();
         setFocus(el);
         try {
             if (!el.hasAttribute("tabindex") && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) el.setAttribute("tabindex", "-1");
@@ -302,6 +316,7 @@
 
     Nav.prototype.focus = function (i) {
         if (i < 0 || i >= this.tiles.length) return;
+        if (this._hold && i !== this._hold.idx) this.cancelHold();
         var prev = this.tiles[this.index];
         if (prev) prev.classList.remove("is-focused");
         this.index = i;
@@ -560,6 +575,7 @@
     function popNav(nav) {
         var i = stack.indexOf(nav);
         if (i !== -1) stack.splice(i, 1);
+        if (nav && nav.cancelHold) nav.cancelHold();
         /* 12 Dec 2026: a closed page keeps its DOM, so its ring stayed on a tile nobody can see - the screen
            underneath then looked dead until the next arrow press. Measured: after RETURN from the Prayer page
            the only open screen was the Home, and the ring was still on the prayer page's hero (862x411,
@@ -573,9 +589,12 @@
 
         var ret = nav ? nav.__ret : null;
         if (ret) {
+            var returningTo = top();
             global.requestAnimationFrame(function () {
                 var targetNav = top();
-                if (!targetNav) return;
+                /* The opener belongs to the screen exposed by this pop, not
+                   to a different screen pushed before this frame ran. */
+                if (!targetNav || targetNav !== returningTo) return;
                 if (ret.el && ret.el.offsetParent !== null) {
                     if (targetNav.setFocus) targetNav.setFocus(ret.el);
                     else {
