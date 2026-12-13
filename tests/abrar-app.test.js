@@ -34,6 +34,9 @@ assert.ok(!fs.existsSync(path.join(app, "bridge")), "no bridge service folder");
 assert.ok(!fs.existsSync(path.join(app, "native")), "no native helper folder");
 
 var U = rd("js/updater.js");
-assert.ok(!/raw\.githubusercontent|releases\/|Vetro/.test(U), "updater downloads nothing");
+/* v1.0.3 (owner): the updater may READ app/version.json to say «a new version is available». It still
+   downloads no package and asks no root: no releases/ path, no .wgt, no Vetro, no shell. */
+assert.ok(!/\.wgt|Vetro|sys\.exec/.test(U), "updater downloads nothing and asks no root");
+assert.ok(/raw\.githubusercontent\.com\/[^"\n]*\/app\/version\.json/.test(U), "the version check reads app/version.json");
 
 console.log("abrar-app: ok (10 Home tiles, no launcher role, no root, no service, no self-update)");
