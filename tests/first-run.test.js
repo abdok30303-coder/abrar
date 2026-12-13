@@ -26,8 +26,9 @@ assert.ok(a.w.APL.firstRun.open()); assert.strictEqual(a.body.children.length, 1
 var rows = a.body.children[0].children[2].children; assert.strictEqual(rows.length, 2, "the custom entry is not listed");
 a.key(37); a.key(13);   /* Left moves forward in RTL: EG -> SA, OK opens its cities */
 a.key(13);
-/* 13 Dec 2026: choosing shows "Done - times are set to <city>" for two seconds before the screen closes */
-assert.strictEqual(a.set.length, 0, "the city is applied after the confirmation, not before it");
+/* 13 Dec 2026: choosing applies the city first, then shows "Done - times are set to <city>" for two seconds
+   (the line reports the result, so it cannot be drawn before the result exists) */
+assert.deepStrictEqual(a.set, ["riyadh"], "OK applies the focused city at once");
 assert.strictEqual(a.body.children.length, 2, "the confirmation sits over the dialog");
 a.flush();
 assert.deepStrictEqual(a.set, ["riyadh"], "OK chooses the focused city"); assert.strictEqual(a.body.children.length, 0, "screen closed");

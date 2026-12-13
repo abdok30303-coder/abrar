@@ -447,5 +447,5 @@ body.has-abrar-home .tile { display: none !important; }
 .adhh-grid--hk { grid-auto-rows: minmax(163px, auto) !important; }
 .adhh-grid--hk .adhh-tile { padding: 6px 6px 8px !important; }
 /* the type is already 28px from the identity block above (the 28px floor); only the line box tightens */
-.adhh-grid--hk .adhh-name { line-height: 1.45 !important; }   /* 1.25 was a 35px line box for 28px text: 3px of every one-line door name was cut */
+.adhh-grid--hk .adhh-name { line-height: 1.6 !important; }   /* the Arabic glyph box at 28px measures 44px (1.57em): 1.45 left 3-4px of every name outside its box */
 .adhh-grid--hk .adhh-n { margin-top: 2px !important; }

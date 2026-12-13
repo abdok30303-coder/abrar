@@ -6508,8 +6508,8 @@ body.reduce-motion .adh-card, body.perf .adh-card { animation: none !important; 
     text-overflow: ellipsis;
 }
 .adhh-name {
-    line-height: 1.45 !important;
-    max-height: 3em;
+    line-height: 1.6 !important;
+    max-height: 3.2em;   /* exactly the two lines the clamp allows at the 44px line box; 3em showed 2.8px of a third line */
     overflow: hidden;
     display: -webkit-box;
     -webkit-line-clamp: 2;

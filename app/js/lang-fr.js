@@ -1332,6 +1332,8 @@ window.APL_LANG_FR = {
  "Press OK here to add your first task now.": "Appuyez sur OK ici pour ajouter votre première tâche maintenant.",
  "Done": "Terminé",
  "Times are set to": "Horaires réglés sur",
+ "Could not set the city": "Impossible de régler la ville",
+ "try it in Settings": "essayez depuis les réglages",
  "Past due": "En retard",
  "Missed": "Manquée",
  "Repeats daily": "Se répète tous les jours",

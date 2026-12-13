@@ -149,7 +149,7 @@ body.has-abrar-home #skyB { opacity: 0; }
    the 260px card has, so nothing is cut at 100, 125 or 150. */
 body.big-text .ah-hero__lab, body.big-text .ah-hero__range { font-size: calc(28px * 1.15); }
 body.font-150 .ah-hero__lab { font-size: 34px; }   /* 13 Dec 2026 (owner): 37.8 read the same as the 40px prayer line beside it, so the label stops at 34 and stays the smaller of the two */
-body.font-150 .ah-hero__range { font-size: calc(28px * 1.35); }
+body.font-150 .ah-hero__range { font-size: 34px; }   /* the same cap as the label: the range line must never read larger than the title above it */
 body.big-text .ah-hero__name, body.big-text .ah-hero__adhan,
 body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 .ah-hero__lab { font-size: 28px; font-weight: 600; line-height: 1.35; color: #C7CDD8; }   /* 1.2 reserved 33.6 for a 37px line box */
