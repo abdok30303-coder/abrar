@@ -6264,6 +6264,7 @@ window.APL_LANG_FR = {
  " · Ayah ": " · Verset ",
  "Tafsir of the ayah": "Tafsir du verset",
  "No personal occasions saved": "Aucune occasion personnelle enregistrée",
+ "more": "autres",
  "Add one from Prayer & Quran page › My Occasions": "Ajoutez-en une depuis la page Prière et Coran › Mes occasions",
  "Wisdom of the Day": "Sagesse du jour",
  "Line spacing ": "Interligne ",
@@ -7008,6 +7009,7 @@ window.APL_LANG_FR = {
 " · آية ": " · Ayah ",
 "تفسير الآية": "Tafsir of the ayah",
 "مفيش مناسبات شخصية متسجّلة": "No personal occasions saved",
+"غيرها": "more",
 "ضيف من صفحة الصلاة والقرآن › مناسباتي": "Add one from Prayer & Quran page › My Occasions",
 "حكمة اليوم": "Wisdom of the Day",
 "تباعد السطور ": "Line spacing ",
@@ -9007,10 +9009,15 @@ APL.countBlocks = function (ms, cls) {
         try { o = APL.islamic ? APL.islamic.occasions() : null; } catch (e) { o = null; }
         /* v8.9.9: while the Ramadan/Eid card is on, it already covers that period — never list the same occasion in the column too */
         var rwOn = !!document.querySelector(".rw.is-on");
-        if (o && o.all) o.all.filter(function (st) { return st.ev && st.ev.key !== "white" && st.ev.key !== "monthu" && !(rwOn && (st.ev.key === "ramadan" || st.ev.key === "fitr" || st.ev.key === "adha")); }).slice(0, 3).forEach(function (st) {
+        /* 13 Dec 2026 (owner): the strip card holds three occasions at most and then one "+N" line, so the
+           card keeps the measured height instead of growing a line for every occasion. */
+        var all = o && o.all ? o.all.filter(function (st) { return st.ev && st.ev.key !== "white" && st.ev.key !== "monthu" && !(rwOn && (st.ev.key === "ramadan" || st.ev.key === "fitr" || st.ev.key === "adha")); }) : [];
+        var shown = all.slice(0, 3), rest = all.length - shown.length;
+        shown.forEach(function (st) {
             var when = st.kind === "today" ? APL.t("Today") : st.kind === "tonight" ? APL.t("Tonight") : st.kind === "soon" ? (st.exact ? "" : "\u2248 ") + APL.digits(String(st.dateText || "")) : APL.digits(String(st.left)) + " " + APL.t("days left");
             html += '<div class="sx-oc"><div class="sx-oc__n">' + esc(st.name) + '</div><div class="sx-oc__d">' + esc(when) + '</div></div>';
         });
+        if (rest > 0) html += '<div class="sx-oc sx-oc--more"><div class="sx-oc__d">+' + APL.digits(String(rest)) + ' ' + esc(APL.enx("غيرها")) + '</div></div>';
         return html;
     }
     function persListHtml() {
@@ -14780,7 +14787,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         for (i = 0; i < items.length; i++) {
             var on = i === f;
             items[i].style.background = on ? "rgba(255,255,255,.22)" : "transparent";
-            items[i].style.outline = on ? "3px solid #fff" : "none";
+            /* 13 Dec 2026 (owner): the ring here was a 3px white outline, not the app's own focus ring -
+               2px of the page colour and 5px of the focus colour, the one number the owner settled on. */
+            items[i].style.outline = "none";
+            items[i].style.boxShadow = on ? "0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus, #E8B64C)" : "none";
         }
         if (items[f] && items[f].scrollIntoView) { try { items[f].scrollIntoView({ block: "nearest" }); } catch (e) {} }
     }

@@ -4903,7 +4903,9 @@ body.font-ui.font-ui .qa-ayah-sign { font-family: "APL Hafs", serif; }
 
 /* v8.7.89: the widget row under the listening card spans the screen like the card above it and shares its width in fixed proportions:
    event | activity | weather | prayer. Every cell has a floor so no text wraps one letter per line. */
-body.quran-audio-active .qa-widget-slot { left: 12%; right: 12%; }
+body.quran-audio-active .qa-widget-slot { left: 88px; right: 88px; }   /* 13 Dec 2026 (owner): 1744 wide */
+body.quran-audio-active .qa-widget-slot .sx-oc__n { font-size: 28px; white-space: normal; overflow: visible; text-overflow: clip; }
+body.quran-audio-active .qa-widget-slot .sx-oc__d { font-size: 28px; white-space: normal; }
 body.quran-audio-active .qa-widget-slot .statusx__row--event   { flex: 1 1 0 !important; width: auto !important; min-width: 190px !important; }
 body.quran-audio-active .qa-widget-slot .statusx__row--tasks   { flex: 1.5 1 0 !important; width: auto !important; min-width: 300px !important; }
 body.quran-audio-active .qa-widget-slot .statusx__row--weather { flex: 1 1 0 !important; width: auto !important; min-width: 180px !important; }
@@ -6582,3 +6584,33 @@ body.big-text .rd-row__s { font-size: calc(28px * 1.15); }
 body.font-150 .rd-row__s { font-size: calc(28px * 1.15); }
 body.big-text .rd-foot { font-size: calc(28px * 1.15); }
 body.font-150 .rd-foot { font-size: calc(28px * 1.15); }
+
+/* 13 Dec 2026 (owner): the strip under the listening card is the measured mock, not a scaled-down guess:
+   1744 wide at (88, 690), four fixed columns 660 / 360 / 260 / 400 with a 16px gap, 350 tall.
+   placeWidget never scales it - if the content is too tall the list is shortened, never the text. */
+body.quran-audio-active .qa-widget-slot { left: 88px; right: 88px; padding: 8px; transform: none !important; }
+/* the card ends at 665 so the 366-tall strip lands at 690 and clears the floor at 1056 - measured */
+body.quran-audio-active #quran-audio-page { top: 82px !important; height: 583px !important; margin: 0 !important; }
+body.quran-audio-active .qa-widget-slot .statusx--wide .sx-top {
+    display: grid !important; grid-template-columns: 660px 360px 260px 400px;
+    grid-template-rows: 1fr 1fr; gap: 16px; width: 100% !important; height: 350px; box-sizing: border-box;
+}
+body.quran-audio-active .qa-widget-slot .statusx__row {
+    min-width: 0 !important; width: auto !important; margin: 0 !important; padding: 0 16px !important;
+    box-sizing: border-box; overflow: hidden;
+}
+body.quran-audio-active .qa-widget-slot .statusx--wide .sx-top > .statusx__row { padding: 0 16px !important; }
+body.quran-audio-active .qa-widget-slot .statusx__row--occ { grid-column: 1; grid-row: 1 / span 2; }
+body.quran-audio-active .qa-widget-slot .statusx__row--tasks { grid-column: 2; grid-row: 1 / span 2; }
+body.quran-audio-active .qa-widget-slot .statusx__row--weather { grid-column: 3; grid-row: 1 / span 2; }
+/* 660+360+260+400 = 1680 = the whole strip, so a fifth column does not fit: the prayer card keeps the
+   400 column full height and the personal-occasions card stays out of the strip (its line was what made
+   the occasions column grow). Personal occasions live on the Prayer & Quran page card. */
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer { grid-column: 4; grid-row: 1 / span 2; }
+body.quran-audio-active .qa-widget-slot .statusx__row--pers { display: none !important; }
+body.quran-audio-active .qa-widget-slot .qa-occ { width: 100%; }
+body.quran-audio-active .qa-widget-slot .qa-occ__h { font-size: 28px; line-height: 42px; height: 42px; margin: 0; }
+body.quran-audio-active .qa-widget-slot .sx-oc { min-height: 80px; padding: 0; }
+body.quran-audio-active .qa-widget-slot .sx-oc--more { min-height: 40px; }
+body.quran-audio-active .qa-widget-slot .sx-oc__n,
+body.quran-audio-active .qa-widget-slot .sx-oc__d { font-size: 28px; line-height: 40px; white-space: normal; overflow: visible; text-overflow: clip; }

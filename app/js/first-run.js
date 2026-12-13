@@ -48,7 +48,10 @@
         for (i = 0; i < items.length; i++) {
             var on = i === f;
             items[i].style.background = on ? "rgba(255,255,255,.22)" : "transparent";
-            items[i].style.outline = on ? "3px solid #fff" : "none";
+            /* 13 Dec 2026 (owner): the ring here was a 3px white outline, not the app's own focus ring -
+               2px of the page colour and 5px of the focus colour, the one number the owner settled on. */
+            items[i].style.outline = "none";
+            items[i].style.boxShadow = on ? "0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus, #E8B64C)" : "none";
         }
         if (items[f] && items[f].scrollIntoView) { try { items[f].scrollIntoView({ block: "nearest" }); } catch (e) {} }
     }

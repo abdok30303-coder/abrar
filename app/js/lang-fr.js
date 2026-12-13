@@ -3375,6 +3375,7 @@ window.APL_LANG_FR = {
  " · Ayah ": " · Verset ",
  "Tafsir of the ayah": "Tafsir du verset",
  "No personal occasions saved": "Aucune occasion personnelle enregistrée",
+ "more": "autres",
  "Add one from Prayer & Quran page › My Occasions": "Ajoutez-en une depuis la page Prière et Coran › Mes occasions",
  "Wisdom of the Day": "Sagesse du jour",
  "Line spacing ": "Interligne ",

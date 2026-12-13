@@ -329,6 +329,7 @@
 " · آية ": " · Ayah ",
 "تفسير الآية": "Tafsir of the ayah",
 "مفيش مناسبات شخصية متسجّلة": "No personal occasions saved",
+"غيرها": "more",
 "ضيف من صفحة الصلاة والقرآن › مناسباتي": "Add one from Prayer & Quran page › My Occasions",
 "حكمة اليوم": "Wisdom of the Day",
 "تباعد السطور ": "Line spacing ",
