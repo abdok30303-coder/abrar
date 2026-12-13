@@ -4952,8 +4952,8 @@ body.quran-audio-active .qa-widget-slot .statusx__row--weather .status .hc__time
 body.quran-audio-active .qa-widget-slot .statusx__row--weather { row-gap: 4px; padding: 10px 12px !important; }
 body.quran-audio-active .qa-widget-slot .statusx__row--weather .statusx__ico { font-size: 22px !important; line-height: 1 !important; }
 body.quran-audio-active .qa-widget-slot .statusx__row--weather .statusx__ico svg { width: 26px !important; height: 26px !important; }
-body.quran-audio-active .qa-widget-slot .statusx__row--weather .num { font-size: 20px !important; }
-body.quran-audio-active .qa-widget-slot .statusx__row--weather .statusx__wtxt { font-size: 15px !important; }
+body.quran-audio-active .qa-widget-slot .statusx__row--weather .num { font-size: 28px !important; }
+body.quran-audio-active .qa-widget-slot .statusx__row--weather .statusx__wtxt { font-size: 28px !important; }
 body.quran-audio-active .qa-widget-slot .statusx__row--weather .status .hc__date, body.quran-audio-active .qa-widget-slot .statusx__row--weather .status .status__avatar,
 body.quran-audio-active .qa-widget-slot .statusx__row--weather .status .hc__greet, body.quran-audio-active .qa-widget-slot .statusx__row--weather .status .hc__label,
 body.quran-audio-active .qa-widget-slot .statusx__row--weather .status .hc__cell--other { display: none !important; }   /* v8.9.86: only the bare clock joins the bar cell - the greeting / second zone / labels would push it out of the clipped cell on the real TV */
@@ -5727,13 +5727,13 @@ body.qadbg-noscale .qa-widget-slot { -webkit-transform: none !important; transfo
    the title block was squeezed to a sliver (20px margin + 20px padding + 34px time). Here it stacks: the time and "Next Task" label on top, the title and the time left under them, centred, no side margin or padding. */
 body.quran-audio-active .qa-widget-slot .statusx__row--tasks .hc__row--task { flex-direction: column !important; align-items: center !important; justify-content: center !important; text-align: center; width: 100% !important; }
 body.quran-audio-active .qa-widget-slot .statusx__row--tasks .hc__row--task .hc__time { font-size: 30px !important; }
-body.quran-audio-active .qa-widget-slot .statusx__row--tasks .hc__row--task .hc__label { font-size: 13px !important; margin-top: 2px !important; }
+body.quran-audio-active .qa-widget-slot .statusx__row--tasks .hc__row--task .hc__label { font-size: 28px !important; margin-top: 2px !important; }
 body.quran-audio-active .qa-widget-slot .statusx__row--tasks .hc__row--task .hc__date {
     display: flex !important; flex-direction: column !important; align-items: center !important; flex: none !important; width: 100% !important; min-width: 0 !important;
     margin: 6px 0 0 !important; padding: 0 !important; border: 0 !important; border-inline-start: 0 !important;
 }
-body.quran-audio-active .qa-widget-slot .statusx__row--tasks .hc__row--task .hc__dow { font-size: 17px !important; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-body.quran-audio-active .qa-widget-slot .statusx__row--tasks .hc__row--task .hc__greg { font-size: 15px !important; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.quran-audio-active .qa-widget-slot .statusx__row--tasks .hc__row--task .hc__dow { font-size: 28px !important; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.quran-audio-active .qa-widget-slot .statusx__row--tasks .hc__row--task .hc__greg { font-size: 28px !important; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* v8.9.95 candidate (his 50207463): the original clock card (#clock / .status, top corner of the launcher) takes the launcher font for ALL its digits and letters, and the launcher text colour for every part (time, AM/PM, label, greeting, date lines, second clock). Same gradient as the other texts, nothing new. */
 body.font-ui.font-ui .status, body.font-ui.font-ui .status *, body.font-ui.font-ui #clock, body.font-ui.font-ui #clock * { font-family: var(--ui-font) !important; }
@@ -6590,7 +6590,9 @@ body.font-150 .rd-foot { font-size: calc(28px * 1.15); }
    placeWidget never scales it - if the content is too tall the list is shortened, never the text. */
 body.quran-audio-active .qa-widget-slot { left: 88px; right: 88px; padding: 8px; transform: none !important; }
 /* the card ends at 665 so the 366-tall strip lands at 690 and clears the floor at 1056 - measured */
-body.quran-audio-active #quran-audio-page { top: 82px !important; height: 583px !important; margin: 0 !important; }
+/* 13 Dec 2026 (owner): the card was 1306 wide inside a 1744 strip - the strip overhung it by 219px a side.
+   The card takes the strip's width now (80/80), and the ayah, the tafsir and the control row are re-measured. */
+body.quran-audio-active #quran-audio-page { top: 82px !important; left: 80px !important; right: 80px !important; width: auto !important; height: 583px !important; margin: 0 !important; }
 body.quran-audio-active .qa-widget-slot .statusx--wide .sx-top {
     display: grid !important; grid-template-columns: 660px 360px 260px 400px;
     grid-template-rows: 1fr 1fr; gap: 16px; width: 100% !important; height: 350px; box-sizing: border-box;
@@ -6607,10 +6609,54 @@ body.quran-audio-active .qa-widget-slot .statusx__row--weather { grid-column: 3;
    400 column full height and the personal-occasions card stays out of the strip (its line was what made
    the occasions column grow). Personal occasions live on the Prayer & Quran page card. */
 body.quran-audio-active .qa-widget-slot .statusx__row--prayer { grid-column: 4; grid-row: 1 / span 2; }
+/* 13 Dec 2026 (owner): the 400 column holds the prayer card. It was display:none outside Home, so the
+   whole column was empty; the next prayer and its countdown are the most useful thing there while
+   someone is listening. */
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw--home {
+    display: flex !important; flex-direction: column; justify-content: center;
+    width: 100% !important; max-width: 100% !important;
+}
+/* every label inside it at the 28px floor, and the six prayers share the 368px in two rows */
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw__since,
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw__left,
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw__name,
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw__time,
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw__sn,
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw__s { font-size: 28px; line-height: 46px; }
+/* 400x350 holds one countdown line and two rows of three prayers at 28px; the "since" line and the
+   sun/moon marks do not fit as well, and the countdown to the next prayer is the one that matters. */
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw__since,
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw__ico { display: none; }
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw__head { margin-bottom: 0; }
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw__grid { grid-template-columns: repeat(3, 1fr); row-gap: 0; }
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw__col { gap: 0; }
+/* the timeline line belongs to the one-row home strip; in this two-row grid it cut across the names */
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw__grid::before,
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw__fill,
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw__dot,
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw__col::before,
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw__col::after { display: none; }
+body.quran-audio-active .qa-widget-slot .statusx__row--prayer .pw__ico { --ico: 28px; }
 body.quran-audio-active .qa-widget-slot .statusx__row--pers { display: none !important; }
-body.quran-audio-active .qa-widget-slot .qa-occ { width: 100%; }
+/* 13 Dec 2026: at 28px the real Arabic line box is 46-47px, so header + three two-line occasions +
+   a fifth "+N" line is 376px and cannot live in the 350 card. The count shares the header line
+   instead: same information, three occasions kept, 329px used of 350. */
+body.quran-audio-active .qa-widget-slot .qa-occ { width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
+body.quran-audio-active .qa-widget-slot .qa-occ > .qa-occ__h { grid-column: 1; grid-row: 1; }
+body.quran-audio-active .qa-widget-slot .qa-occ > .sx-oc--more { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; min-height: 0; }
+body.quran-audio-active .qa-widget-slot .qa-occ > .sx-oc { grid-column: 1 / -1; }
 body.quran-audio-active .qa-widget-slot .qa-occ__h { font-size: 28px; line-height: 42px; height: 42px; margin: 0; }
-body.quran-audio-active .qa-widget-slot .sx-oc { min-height: 80px; padding: 0; }
-body.quran-audio-active .qa-widget-slot .sx-oc--more { min-height: 40px; }
+/* weather and tasks: every label at the 28px floor, and no pinned height shorter than its line box
+   (hc__t clipped 7px of its own clock, the three labels clipped 1-2px) */
+body.quran-audio-active .qa-widget-slot .statusx__row--weather .num,
+body.quran-audio-active .qa-widget-slot .statusx__row--weather .statusx__wtxt { line-height: 42px; }
+body.quran-audio-active .qa-widget-slot .statusx__row--tasks .hc__t { line-height: 44px; height: auto; }
+body.quran-audio-active .qa-widget-slot .statusx__row--tasks .hc__label,
+body.quran-audio-active .qa-widget-slot .statusx__row--tasks .hc__dow,
+body.quran-audio-active .qa-widget-slot .statusx__row--tasks .hc__greg { line-height: 42px; height: auto; }
+/* the Arabic line box at 28px is 41px, so a 40px reserved line clipped a pixel off every occasion
+   line (measured scrollHeight 41 against height 40). 42px clears it and still fits the 350 card. */
+body.quran-audio-active .qa-widget-slot .sx-oc { min-height: 84px; padding: 0; margin-bottom: 2px; }
+body.quran-audio-active .qa-widget-slot .sx-oc--more { min-height: 42px; }
 body.quran-audio-active .qa-widget-slot .sx-oc__n,
-body.quran-audio-active .qa-widget-slot .sx-oc__d { font-size: 28px; line-height: 40px; white-space: normal; overflow: visible; text-overflow: clip; }
+body.quran-audio-active .qa-widget-slot .sx-oc__d { font-size: 28px; line-height: 46px; white-space: normal; overflow: visible; text-overflow: clip; }
