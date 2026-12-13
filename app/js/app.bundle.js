@@ -18822,7 +18822,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 (function (global) {
     "use strict";
 
-    var APL = global.APL, sys = APL && APL.sys;
+    var APL = global.APL, sys = APL && APL.sys, fitBound = false;
     if (!APL || !sys) return;
 
     var root, titleEl, subEl, bodyEl, hintEl, netEl, netL, netR, nightRow = null, nav, tiles = [];
@@ -22083,6 +22083,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     /* ---------- build / render ---------- */
+    /* 13 Dec 2026: the page is authored on the 1920x1080 canvas - 6 rows of 66, a 300px next-prayer card,
+       80px of buttons and a 108px note are 884px of content - and on a 720 screen only 563px exist, so the
+       last rows sat under the nav bar. It now carries the same --ab-s scale every other screen carries:
+       the whole page is laid out at 1920x1080 and scaled to the screen. */
+    function fit() {
+        if (!root) return;
+        var w = global.innerWidth || 1920;
+        root.style.setProperty("--ab-s", String(Math.round((w / 1920) * 10000) / 10000));
+    }
+
     function buildDom() {
         root = el("section", "aplpage aplpage--glass ab-prayer");
         var head = el("div", "aplpage__head");
@@ -22093,9 +22103,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         head.appendChild(wrap);
         bodyEl = el("div", "aplpage__body");
         hintEl = el("p", "aplpage__hint");
-        root.appendChild(head); root.appendChild(bodyEl); root.appendChild(hintEl);
-        netEl = el("div", "aplpage__net"); netL = el("span", "aplpage__netl"); netR = el("span", "aplpage__netr"); netEl.appendChild(netL); netEl.appendChild(netR); root.appendChild(netEl);
+        /* the four blocks sit in a canvas so the whole page can be scaled as one at a screen under 1080;
+           at 1920 the canvas is a plain flex column and the layout is what it always was */
+        var canvas = el("div", "ab-prayer__canvas");
+        canvas.appendChild(head); canvas.appendChild(bodyEl); canvas.appendChild(hintEl);
+        netEl = el("div", "aplpage__net"); netL = el("span", "aplpage__netl"); netR = el("span", "aplpage__netr"); netEl.appendChild(netL); netEl.appendChild(netR); canvas.appendChild(netEl);
+        root.appendChild(canvas);
         document.body.appendChild(root);
+        fit();
+        if (!fitBound) { fitBound = true; global.addEventListener("resize", fit); }
         nav = new APL.Nav({
             onFocus: function (i) {
                 focusIndex = i;

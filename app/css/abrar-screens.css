@@ -425,3 +425,21 @@ body.big-text .pp2-row { height: auto; min-height: 94px; flex: none; }
     body > .ah-nav .ah-nav__item svg { width: 26px; height: 26px; }
 
 }
+
+/* ---------- the prayer page on a screen shorter than 1080 (13 Dec 2026) ----------
+   Authored content is 884px (six 66px rows, the next-prayer card, the two buttons, the note) and a 720
+   screen has 563: it cannot fit without shrinking, so the page is laid out on its own 1920x1080 canvas and
+   scaled like every other screen. At 1920 nothing applies. */
+.ab-prayer__canvas { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+@media (max-width: 1919px) {
+    /* the page's own padding moves onto the canvas, which is the canvas's size, and the canvas is scaled
+       as one block. .aplpage keeps its transform: none !important from the perf/reduce-motion rules, which
+       is why the scale cannot live there. */
+    .ab-prayer { padding: 0; }
+    .ab-prayer__canvas {
+        position: absolute; top: 0; right: 0; width: 1920px; height: 1080px;
+        padding: 56px 90px 48px; box-sizing: border-box;
+        transform: scale(var(--ab-s, 1)); transform-origin: top right;
+    }
+    html[dir="ltr"] .ab-prayer__canvas { transform-origin: top left; right: auto; left: 0; }
+}
