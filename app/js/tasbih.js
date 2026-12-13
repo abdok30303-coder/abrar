@@ -75,6 +75,11 @@
         ".tb-dhikr-long{font-size:44px;font-family:'TbAmiri',serif;color:var(--tb-tint,#f5ead6);line-height:1.65;text-align:center}" +
         /* a card that scrolls says so: its bottom edge fades out instead of stopping on a hard line */
         ".tb-dhikr-long--scroll{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%)}" +
+        /* 13 Dec 2026 (owner): the translation under the Arabic, on screen from the first frame, two lines at most */
+        ".tb-dhikr-tr{font-size:26px;line-height:1.45;color:rgba(255,255,255,.82);margin-top:12px;max-width:840px;margin-left:auto;margin-right:auto;overflow:hidden;text-align:center}" +
+        ".tb-dhikr-tr--clip{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 22px),transparent 100%)}" +
+        /* the short screen's sizes come after the rule above, or the 26px wins and the line eats the card */
+        "@media (max-height:800px){.tb-dhikr-tr{font-size:17px;line-height:1.35;margin-top:6px}}" +
         ".tb-setlbl{font-size:28px;opacity:.7;margin-top:6px}" +
         ".tb-longen{font-size:0.5em;font-family:sans-serif;line-height:1.4;opacity:.8;margin-top:10px;text-align:center;letter-spacing:0}" +
         "@keyframes tbfade{from{opacity:0}to{opacity:1}}.tb-fadein{animation:tbfade .45s ease-out}" +
@@ -424,7 +429,12 @@
                is written here that the source did not say. */
             var enTxt = src[i].e || adhkarEn(tab, i) || "", refEn = "", em = enTxt.match(/\(([^()]*:\s*\d+[^()]*)\)/);
             if (em) refEn = em[1].replace(/^(.+?)\s+\d+:(\d+)$/, "$1 $2");
-            items.push({ id: pfx + i, ar: stripRef(raw), en: src[i].e || adhkarEn(tab, i), target: src[i].count || 1, long: true, idx: i, src: ref, srcEn: refEn });
+            /* 13 Dec 2026 (owner): in French the translation is the French one, and the six cards with no French
+               (morning 14/20/21, evening 13/19/20 - one of them the three-surahs instruction) hide the line
+               instead of showing English in a French interface. src[i].e is the English text and it used to win. */
+            var enTxt = adhkarEn(tab, i);
+            if (APL.lang !== "fr") enTxt = src[i].e || enTxt;
+            items.push({ id: pfx + i, ar: stripRef(raw), en: enTxt, target: src[i].count || 1, long: true, idx: i, src: ref, srcEn: refEn });
         }
         /* v8.9.110: a section picked on the Du'as & Adhkar page shows ONLY that section's items. The general short dhikr
            (la ilaha illa Allah ...) used to be appended after them, so next/prev, Back-and-reopen and the resume rule all
@@ -463,24 +473,29 @@
         var wrap = el("div", "tb-countwrap");
         var refs = beadCol(st.data.style); st.refs = refs;
         var txt = el("div", "tb-textcol tb-fadein");
-        var longFit = null;
+        var longFit = null, trLine = null;
         if (d.long) {
             longFit = el("div", "tb-dhikr-long");
-            if (d.en && APL.lang !== "ar") {
-                /* v8.9.98 (his 52103204): English launcher: the English is the big text and the Arabic is the small line under it */
-                /* his 52111558: the Arabic is the BIG text, the English one notch smaller under it */
-                /* 13 Dec 2026 (owner, measured): the translation sat INSIDE the block that scrolls for a long dhikr, so at
-                   rest the reader saw it start and stop mid-word. It is its own block under the label now: it never
-                   scrolls with the Arabic, and if it is too long for its own box it scrolls inside that box. */
-                var enP = el("div", "tb-dhikr-longin", esc(d.en)); enP.setAttribute("dir", "ltr"); enP.style.fontFamily = "sans-serif"; enP.style.fontSize = "0.72em"; enP.style.lineHeight = "1.4"; enP.style.marginTop = "10px";
-                var arS = el("div", "tb-dhikr-arb", esc(d.ar)); arS.setAttribute("dir", "rtl"); arS.style.fontFamily = "'TbAmiri',serif"; arS.style.fontSize = "1.15em"; /* his 52118515: Arabic a notch bigger, English smaller */ arS.style.lineHeight = "1.6";
-                /* his 52106803: the Arabic line sits ABOVE the English; one wrapper so the long-text scroll moves both */
-                var both = el("div", "tb-dhikr-both", ""); both.appendChild(arS); both.appendChild(enP);
-                longFit.appendChild(both);
+            if (APL.lang !== "ar") {
+                /* his 52111558: the Arabic is the BIG text */
+                /* 13 Dec 2026 (owner, measured in the browser at 1920x1080): the translation sat INSIDE the block
+                   that scrolls for a long dhikr, so at rest the reader saw the Arabic fill the box and the
+                   translation started exactly at the clip edge - 0px of it on screen - and only slid in after the
+                   auto-scroll began. The Arabic keeps the scrolling box to itself; the translation is its own
+                   block under it (tb-dhikr-tr), so it is on screen from the first frame and never scrolls away. */
+                var arS = el("div", "tb-dhikr-arb", esc(d.ar)); arS.setAttribute("dir", "rtl"); arS.style.fontFamily = "'TbAmiri',serif"; arS.style.fontSize = "1.15em"; arS.style.lineHeight = "1.6";
+                longFit.appendChild(arS);
             } else {
                 longFit.appendChild(el("div", "tb-dhikr-longin", esc(d.ar)));
             }
             txt.appendChild(longFit);
+            /* the translation line: only where there is one (the cards with no French for this text hide it
+               rather than leave an empty line), two lines at most, faded at the edge when it is cut */
+            if (APL.lang !== "ar" && d.en) {
+                trLine = el("div", "tb-dhikr-tr", esc(d.en));
+                trLine.setAttribute("dir", "ltr");
+                txt.appendChild(trLine);
+            }
             txt.appendChild(el("div", "tb-setlbl", esc(setName(st.tab) + " · " + dg(d.idx + 1) + " / " + dg(st.adhkarN))));
             if (d.src || d.srcEn) txt.appendChild(el("div", "tb-src", esc(APL.lang === "ar" ? d.src : (d.srcEn || d.src))));
         } else {
@@ -522,10 +537,20 @@
                in the same block: the ayah clipped at the top and auto-scrolled, so its first lines were never on
                screen while the English was read. Measure instead of assuming. */
             var reserve = 300;
-            try { reserve = (num.offsetHeight || 0) + (of.offsetHeight || 0) + (dias.offsetHeight || 0) + 90; } catch (e) { reserve = 300; }
+            try { reserve = (num.offsetHeight || 0) + (of.offsetHeight || 0) + (dias.offsetHeight || 0) + 90 + (trLine ? (trLine.offsetHeight || 0) + 12 : 0); } catch (e) { reserve = 300; }
             var limit = Math.max(220, wrap.clientHeight - reserve), fs = 44; /* space the column actually has (the column itself grows with content, so it cannot be the measure) */
             longFit.style.fontSize = fs + "px";
             while (longFit.scrollHeight > limit && fs > 32) { fs -= 2; longFit.style.fontSize = fs + "px"; } /*: a little shrink is allowed, never tiny (elderly readers) */
+            if (trLine) {
+                /* two lines at most: the card is 220px of a 1080 screen and the reading is the Arabic, so the
+                   translation is a reference line, not a second reading. Measured, not assumed: the line box comes
+                   from the computed style, and the fade only goes on when the text is actually cut. */
+                try {
+                    var cs = getComputedStyle(trLine), lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) || 26) * 1.45;
+                    var maxH = Math.round(lh * 2) + 2;
+                    if (trLine.scrollHeight > maxH + 2) { trLine.style.maxHeight = maxH + "px"; trLine.classList.add("tb-dhikr-tr--clip"); }
+                } catch (eTR) {}
+            }
             if (longFit.scrollHeight > limit) { /* still too long at 32px (ayaat al-kursi): SCROLL it, never shrink further */
                 var over = longFit.scrollHeight - limit;
                 longFit.style.height = limit + "px"; longFit.style.overflow = "hidden";
