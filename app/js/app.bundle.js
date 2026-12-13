@@ -26873,6 +26873,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.20:  المحراب وبلدك بقوا داخلين في شاشة ٧٢٠، ومواقيت الصلاة الإنجليزية بقت سطر واحد، وسطر التلميح مابقاش فوق أول كارت، والراديو بقى يتبني وقت ما يفتح فباقي الشاشات بقت أخف",
                 "✔ 1.0.19:  الذكر الطويل بيتحرك بسرعة قراءة، وحافته بتتلاشى لما يكون فيه باقي تحت",
                 "✔ 1.0.18:  رجّعنا ثلاث صيغ أذكار لروايتها الأصلية، وسيبنا التصحيح الواحد المؤكد",
                 "✔ 1.0.17:  أذكار الصباح والمساء بالفرنساوي، وتصحيح أربع صياغات عربية على نص حصن المسلم",
@@ -26929,6 +26930,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.20:  The mihrab and the country grid fit a 720 screen, the English prayer times stay on one line, the hint no longer sits on the first card, and the radio builds when it opens so the other screens are lighter",
                 "✔ 1.0.19:  A long dhikr scrolls at a reading pace, and its edge fades while there is more below",
                 "✔ 1.0.18:  Three dhikr texts are back to their narrated wording, keeping the one confirmed correction",
                 "✔ 1.0.17:  The morning and evening adhkar in French, and four Arabic corrections against Hisn al-Muslim",
