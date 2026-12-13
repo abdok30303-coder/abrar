@@ -36,6 +36,12 @@ if (code === 2 && /LEAK\?/.test(out) && /heap grows/.test(out) && !/nodes grows/
 if (/skip memory-probe/.test(out)) { console.log("skip memory stable: no Chrome on this machine"); process.exit(0); }
 var line = out.split("\n").filter(function (l) { return /^ok   memory:|^LEAK\?|no memory report/.test(l); }).pop() || "no result";
 if (code !== 0) {
+    /* 13 Dec 2026: the CI log showed only this one line, so a failure there could not be diagnosed
+       without a machine to reproduce it on. The probe already prints the slope and the element that
+       grew; on a failure those lines go into the log beside the verdict. */
+    out.split("\n").forEach(function (l) {
+        if (/^(first cycle|grew by class|LEAK\?)/.test(l) || /"perCycle"|"wholeRun"/.test(l)) console.log("  " + l.trim());
+    });
     console.log("FAIL memory stable: " + line);
     process.exit(1);
 }
