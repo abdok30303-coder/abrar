@@ -70,8 +70,19 @@
         if (document.hidden || !document.body || ++shownFor < limit) return;
         clearInterval(watch);
         show();
+        /* 13 Dec 2026 (owner): the panel was drawn and nothing removed it - if the start landed a second
+           later, the failure screen sat on top of a working app until the viewer pressed Back. It goes
+           away by itself as soon as the start has really landed. */
+        var bye = setInterval(function () {
+            if (global.APL_BOOT_OK && !splashUp()) { clearInterval(bye); takeDown(); }
+        }, 1000);
     }, 1000);
 
+    var fatalBox = null;
+    function takeDown() {
+        try { if (fatalBox && fatalBox.parentNode) fatalBox.parentNode.removeChild(fatalBox); } catch (eT) {}
+        fatalBox = null;
+    }
     function show() {
         var version = (global.APL_UPDATE && global.APL_UPDATE.running) || (global.APL_BUILD && global.APL_BUILD.version) || "?";
         var box = document.createElement("div");
@@ -90,8 +101,9 @@
         box.appendChild(body);
         box.appendChild(details);
         document.body.appendChild(box);
+        fatalBox = box;
         document.addEventListener("keydown", function close(e) {
-            if (e.keyCode === 10009 || e.keyCode === 27) { if (box.parentNode) box.parentNode.removeChild(box); document.removeEventListener("keydown", close); }
+            if (e.keyCode === 10009 || e.keyCode === 27) { takeDown(); document.removeEventListener("keydown", close); }
         });
     }
 })(window);
