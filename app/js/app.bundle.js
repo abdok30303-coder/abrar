@@ -27175,7 +27175,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
    ============================================================ */
 (function (global) {
     "use strict";
-    var APL = global.APL;
+    var APL = global.APL, fitBound = false;
     if (!APL || !APL.Nav) return;
 
     var open = false, root = null, nav = null, rows = [];
@@ -27262,6 +27262,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         ];
     }
 
+    /* the screen is authored on the 1920x1080 canvas, so it carries the same --ab-s scale every other
+       screen sets on its own root. Without it the canvas kept its 1920px width on a 1280 screen: measured
+       at 1280x720 the inner sat at -640..1280 and the top bar at -560..1200, and every value on the page
+       was off the left edge. */
+    function fit() {
+        if (!root) return;
+        var w = global.innerWidth || 1920;
+        root.style.setProperty("--ab-s", String(Math.round((w / 1920) * 10000) / 10000));
+    }
+
     function build() {
         root = el("section", "ab-screen abmih");
         root.setAttribute("role", "main");
@@ -27274,6 +27284,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         inner.appendChild(root._list);
         root.appendChild(inner);
         document.body.appendChild(root);
+        fit();
+        if (!fitBound) { fitBound = true; global.addEventListener("resize", fit); }
         nav = new APL.Nav({
             rows: true,
             onSelect: function (i) {
@@ -27323,6 +27335,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function show() {
         if (open) return;
         build();
+        fit();
         open = true;
         (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
