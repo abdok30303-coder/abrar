@@ -32,11 +32,9 @@ n.focus(2); assert.strictEqual(t3.hasAttribute("tabindex"), false, "native butto
 doc.activeElement = t4; n.focus(0); assert.strictEqual(t1.focused, 1 + 0, "a text field being typed in is not stolen from");
 assert.ok(seen.length === 4, "onFocus still fires for every move");
 /* source checks for the other pieces */
-var cc = read("controlcenter.js");
-assert.ok(/aria-pressed/.test(cc) && /role", "button"/.test(cc), "CC: aria-pressed and button roles");
-/* the Brightness slider left with the D-Bus picture control: it could only ever answer "Unavailable".
-   Nothing in the panel may claim to be a slider again unless it really moves something. */
-assert.ok(!/backlight|aria-valuenow/.test(cc), "CC: no slider that cannot move anything");
+/* 13 Dec 2026: the launcher's control centre (controlcenter.js) was removed from Abrar with the rest of
+   the launcher screens, so its aria checks went with it. The panel that replaced it in daily use is the
+   settings screen, whose rows are real buttons - checked below through appmenu. */
 var am = read("appmenu.js");
 ["role\", \"dialog\"", "aria-modal", "aria-labelledby", "aria-hidden", "role\", \"menu\"", "role\", \"menuitem\""].forEach(function (k) { assert.ok(am.indexOf(k) >= 0, "appmenu has " + k); });
 assert.ok(/hideRest\(false\); giveBack\(alertOpener\)/.test(am) && /giveBack\(menuOpener\)/.test(am), "focus goes back to the opener on close");

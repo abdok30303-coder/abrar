@@ -219,9 +219,9 @@
         /* v7.0.7: also an open folder (has-folder), moving icons (is-editing) and the prayer blackout (has-blackout) */
         if (/(^| )(has-(cc|sources|search|settings|profiles|wdg|aplpage|folder|blackout)|is-editing)( |$)/.test(document.body.className)) return false;
         if (open(APL.prayerPage, "isBlackout") || open(APL.kidLimits, "reason")) return false;
-        return !(open(APL.folders, "isOpen") || open(APL.systemPage, "isOpen") ||
+        return !(
             !!document.querySelector(".khr.is-open, .pflow.is-open, .veil.is-on") ||
-            open(APL.abrarSettings, "isOpen") || open(APL.controlCenter, "isOpen") || 
+            open(APL.abrarSettings, "isOpen") || 
             open(APL.sources, "isOpen") || open(APL.profilesUI, "isOpen") || open(APL.prayerPage, "isOpen") ||
             open(APL.tasksPage, "isOpen") || open(APL.backup, "isOpen") || open(APL.contextMenu, "isOpen") ||
             open(APL.screensaver, "isActive") || open(APL.alert, "isOpen") ||

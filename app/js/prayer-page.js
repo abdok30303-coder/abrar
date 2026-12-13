@@ -118,7 +118,7 @@
     function radioState() {
         var s = APL.radio.state();
         var text = s.starting ? APL.t("Preparing…") : (s.playing ? (s.mode === "background" || s.solid === "background" ? (APL.lang === "ar" ? "يعمل في الخلفية · مباشر" : TX("Playing in background · LIVE")) : (APL.lang === "ar" ? "يعمل · مباشر" : TX("Playing · LIVE"))) : APL.t("Stopped"));
-        var note = s.playing ? (s.mode === "background" || s.solid === "background" ? (APL.lang === "ar" ? "إذاعة القرآن الكريم من القاهرة تعمل في الخلفية بدون انقطاع عبر التطبيقات والمداخل" : TX("Playing continuously in background across apps & inputs")) : APL.t("Playing in the launcher only")) :
+        var note = s.playing ? (s.mode === "background" || s.solid === "background" ? (APL.lang === "ar" ? "إذاعة القرآن الكريم من القاهرة تعمل في الخلفية بدون انقطاع عبر التطبيقات والمداخل" : TX("Playing continuously in background across apps & inputs")) : APL.t("Playing inside Abrar only")) :
             (s.why || (APL.lang === "ar" ? "إذاعة القرآن الكريم من القاهرة — تشغيل مستمر في الخلفية" : TX("Cairo Quran Radio — Continuous background playback")));
         var failed = !!(s.why && !s.playing && !s.starting);
         if (failed) note = radioWhyAr(s.why);

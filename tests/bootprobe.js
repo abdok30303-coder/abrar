@@ -52,8 +52,10 @@ window.addEventListener("load", function () {
         })();
 
         /* every screen: open it, close it, and see whether either throws */
+        /* 13 Dec 2026: controlCenter left the list with js/controlcenter.js - the launcher's control centre
+           is not part of Abrar and had no entry. Eleven screens, not twelve. */
         var SCREENS = ["prayerPage", "quran", "abrarRadio", "abrarCalc", "abrarSettings", "abrarKhatma",
-                       "controlCenter", "tasksPage", "screensaver", "profilesUI", "supportPage", "abrarHome"];
+                       "tasksPage", "screensaver", "profilesUI", "supportPage", "abrarHome"];
         var sIdx = 0, sOk = 0, sBad = [];
         function screens() {
             if (sIdx >= SCREENS.length) { done(); return; }

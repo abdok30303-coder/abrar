@@ -4,6 +4,7 @@
    {name} placeholders stay as they are.
    ============================================================ */
 window.APL_LANG_AR = {
+ "Playing inside Abrar only": "يعمل داخل أبرار فقط",
  "Less than a minute": "أقل من دقيقة",
  "Abrar's private folder": "مجلد أبرار الخاص",
     "Prayer Alarm Status": "حالة منبّهات الصلاة",

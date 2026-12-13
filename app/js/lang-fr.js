@@ -11,6 +11,8 @@
    « Red{n} » est volontairement laissé en anglais.
    ============================================================ */
 window.APL_LANG_FR = {
+ "The conversion is offline on your device, and honours any manual correction.": "La conversion se fait hors ligne sur votre appareil et tient compte des corrections manuelles.",
+ "Playing inside Abrar only": "Lecture dans Abrar uniquement",
  "Later": "Plus tard",
  "Times are worked out, and may differ from the mosque's calendar": "Les horaires sont calculés et peuvent différer du calendrier de la mosquée",
  "Abrar's private folder": "Dossier privé d'Abrar",
@@ -73,7 +75,6 @@ window.APL_LANG_FR = {
  "Loading…": "Chargement…",
  "Next Prayer": "Prochaine prière",
  "Preparing…": "Préparation…",
- "Playing in the launcher only": "Lecture dans le lanceur uniquement",
  "Target:": "Objectif :",
  "Completed": "Terminé",
  "Morning Adhkar": "Adhkâr du matin",
@@ -3018,7 +3019,6 @@ window.APL_LANG_FR = {
  "Hijri to Gregorian": "Hégirien vers grégorien",
  "Type the Gregorian date: year month day": "Tapez la date grégorienne: année mois jour",
  "Type the Hijri date: year month day": "Tapez la date hégirienne: année mois jour",
- "The conversion is offline, uses the launcher's own calendar engine, and honours any manual correction.": "La conversion se fait hors ligne, avec le moteur de calendrier du lanceur, et respecte toute correction manuelle.",
  "Remote digits to type · Left/Right swaps direction · CH today · Back deletes/closes": "Chiffres de la télécommande pour taper · Gauche/Droite inverse le sens · CH aujourd'hui · Retour efface/ferme",
  " (starts the evening before)": " (commence la veille au soir)",
  "An odd night of the last ten (starts the evening before)": "Une nuit impaire des dix dernières (commence la veille au soir)",
@@ -3438,7 +3438,6 @@ window.APL_LANG_FR = {
  "Off by default. When on, prayers left unticked on later days are added, never earlier days. OK to turn on.": "Désactivé par défaut. Une fois activé, les prières non cochées les jours suivants sont ajoutées, jamais celles des jours précédents. OK pour activer.",
  "The restore was cancelled: the safety copy could not be saved, nothing was changed": "La restauration a été annulée: la copie de sécurité n'a pas pu être enregistrée, rien n'a été modifié",
  "The restore did not finish: not enough space, everything was put back as it was": "La restauration n'a pas abouti: espace insuffisant, tout a été remis comme avant",
- "launcher only": "lanceur seul",
  "): today ": "): aujourd'hui ",
  "Download": "Téléchargement",
  "not found": "introuvable",

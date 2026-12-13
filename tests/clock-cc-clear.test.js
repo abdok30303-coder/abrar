@@ -1,30 +1,24 @@
-/* node tests/clock-cc-clear.test.js - three audit items: (1) clock format is clockFormat everywhere, (2) Control Center keeps the
-   last focus between openings, (3) Clear Finished asks first and removes only finished tasks (a missed task stays). */
+/* node tests/clock-cc-clear.test.js - two audit items left after the launcher cleanup: (1) clock format is
+   clockFormat everywhere, (3) Clear Finished asks first and removes only finished tasks (a missed task stays).
+   13 Dec 2026: the Control Center items (2) went with js/controlcenter.js, which left Abrar with the
+   launcher's other screens. */
 "use strict";
 var fs = require("fs"), assert = require("assert");
 function src(f) { return fs.readFileSync(__dirname + "/../app/js/" + f, "utf8"); }
 
 /* 1. no reader of the old always-true clock24 is left in a time display */
-["controlcenter.js", "weather.js"].forEach(function (f) {
+/* 13 Dec 2026: controlcenter.js was removed with the launcher's screens; weather.js keeps the check. */
+["weather.js"].forEach(function (f) {
     var code = src(f).split("\n").filter(function (l) { return /pref\("clock24"\)/.test(l) && !/^\s*\/[*\/]/.test(l); });
     assert.strictEqual(code.length, 0, f + " still reads clock24");
 });
-var cc = src("controlcenter.js"), m = /timeEl\.textContent = (sys\.pref\("clockFormat"\) === "24" \? [^;]+);/.exec(cc); assert.ok(m, "cc clock line");
-function ccTime(fmt, h, mi) { return new Function("sys", "h", "m", "return " + m[1] + ";")({ pref: function () { return fmt; } }, h, mi); }
-assert.strictEqual(ccTime("24", 15, "05"), "15:05"); assert.strictEqual(ccTime("12", 15, "05"), "3:05"); assert.strictEqual(ccTime("12", 0, "07"), "12:07");
+
 var wc = /function clock\(at\) \{[\s\S]*?\n    \}\n/.exec(src("weather.js"))[0];
 function wClock(fmt) { return new Function("APL", "sys", wc + "return clock;")({ digits: String }, { pref: function (k) { return k === "clockFormat" ? fmt : (k === "clock24" ? true : null); } })(new Date(2026, 6, 1, 15, 5)); }
 assert.strictEqual(wClock("24"), "15:05"); assert.strictEqual(wClock("12"), "3:05 PM", "12-hour even though the old clock24 default is true");
-console.log("ok   1: clockFormat is the one clock setting (Control Center, last-update line)");
+console.log("ok   1: clockFormat is the one clock setting (last-update line)");
 
-/* 2. Control Center open(): the saved place is kept; first time or Sleep(1) -> Wi-Fi(2) */
-var om = /function open\(\) \{[\s\S]*?lastMainIndex = 2;\n        \}|function open\(\) \{[\s\S]*?if \(!\(lastMainIndex >= 0\) \|\| lastMainIndex === 1\) lastMainIndex = 2;/.exec(cc); assert.ok(om, "open() guard");
-assert.ok(/var items = \[\], view = "main", lastMainIndex = 2,/.test(cc), "first opening starts on 2");
-var guard = "if (!(lastMainIndex >= 0) || lastMainIndex === 1) lastMainIndex = 2;";
-function reopen(v) { var s = { lastMainIndex: v }; new Function("s", guard.replace(/lastMainIndex/g, "s.lastMainIndex"))(s); return s.lastMainIndex; }
-assert.strictEqual(reopen(5), 5, "a saved place survives reopening"); assert.strictEqual(reopen(0), 0); assert.strictEqual(reopen(1), 2, "never reopens on Sleep"); assert.strictEqual(reopen(undefined), 2);
-assert.ok(!/open\(\) \{[^}]*\n\s*lastMainIndex = 2;/.test(cc), "open() no longer resets it unconditionally");
-console.log("ok   2: Control Center keeps its last place between openings");
+/* 2. (removed with js/controlcenter.js: the Control Center is not part of Abrar any more.) */
 
 /* 3. clearFinished: only done tasks; a past-due undone task stays */
 var ts = src("tasks.js");

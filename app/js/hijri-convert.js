@@ -73,7 +73,7 @@
             (shown ? esc(dg(shown)) : '<span style="opacity:.35">' + esc(dg("YYYY-MM-DD")) + "</span>") + "</div>" +
             (out ? '<div style="font-size:40px;text-align:center;padding:10px 0;color:#ffd36b">' + esc(out) + "</div>" : "") +
             '<div style="font-size:24px;opacity:.7;text-align:center;padding-top:14px">' +
-            esc(T("الحساب أوفلاين بنفس محرك التقويم في اللانشر، ويأخذ في حسبانه التصحيحات اليدوية إن وُجدت.", "The conversion is offline, uses the launcher's own calendar engine, and honours any manual correction.")) + "</div>";
+            esc(T("الحساب أوفلاين على جهازك، وبياخد في حسابه التصحيحات اليدوية إن وُجدت.", "The conversion is offline on your device, and honours any manual correction.")) + "</div>";
     }
 
     function onKey(e) {

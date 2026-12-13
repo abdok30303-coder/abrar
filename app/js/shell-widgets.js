@@ -576,7 +576,6 @@
         document.body.classList.toggle("theme-light", light);
         if (APL.overlay) APL.overlay.setTheme(light);
         // Generated backgrounds exist for both themes: the other one, already made
-        if (APL.genArt && allApps) APL.genArt.retheme(allApps);
     }
 
     /* Performance mode: no real-time blur or glass (which made the screen lag). */
@@ -617,16 +616,8 @@
     }
     function runAction(action) {
         if (action === "boot") return;           // APL Boot putting the launcher on screen after a start-up: nothing to open
-        if (action === "controlcenter") {
-            var pref = APL.sys.pref("pauseKey");
-            if (pref === "controlcenter") {
-                if (APL.controlCenter) APL.controlCenter.toggle();
-            } else if (pref === "playpause") {
-                // Pass through
-            }
-            return;
-        }
-        if (APL.controlCenter && APL.controlCenter.isOpen()) APL.controlCenter.close();
+        /* 13 Dec 2026: the launcher's control centre is gone from Abrar (js/controlcenter.js removed), so
+           the pause key has nothing to toggle and no panel to close. */
         if (action === "settings") APL.abrarSettings.open();
         else if (action === "connexions") APL.abrarSettings.open();
         else if (action.indexOf("open:") === 0) openById(action.substr(5));   // "Alexa, turn on…"
