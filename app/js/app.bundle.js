@@ -30758,31 +30758,37 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         prefs.fit = prefs.fit === false; savePrefs(); applyLook();
         if (APL.toast) APL.toast(prefs.fit ? Q("الصفحة كاملة على الشاشة", "The whole page fits the screen") : Q("حجم الخط يدوي، والصفحة بتتمرّر", "Manual font size, the page scrolls"), true);
     }
-    /* v7.2.0: the largest font size at which the WHOLE page (headings included) fits the reading area without scrolling. */
-    /* 12 Dec 2026 (performance, measured): the plain binary search over 16..96 runs 7 font-size changes and each
-       one forces a full layout of the page's Arabic text - it cost 178ms of self time on the Mushaf's open at
-       CPU x6, and it runs 2-3 times per open. The predicate is monotonic in the size, so the last answer is
-       almost always still the answer: test it (and one step above it) first - two layouts - and only fall back
-       to the full search when the text or the reading area has moved. Same predicate, same resulting px. */
+    /* Keep the exact largest fitting integer size. Short pages (including the
+       first page) can fit at the ceiling; test it first on a cold open rather
+       than forcing a layout at each of seven smaller sizes. On a page turn,
+       the size from the last page is still a better starting point. */
     function fit() {
         if (!readBody || prefs.fit === false || !readBody.firstChild) return;
-        var lo = 16, hi = 96, best = 16, mid;   /* v8.9.121: the ceiling was 72; a short page hit it and left the paper half empty */
-        var fits = function (px) { readBody.style.fontSize = px + "px"; return readBody.scrollHeight <= readBody.clientHeight + 1; };
-        var known = fitSize >= 16 && fitSize <= 96;
+        var lo = 16, hi = 96, best = 16, mid;
+        function use(px) {
+            var size = px + "px";
+            if (readBody.style.fontSize !== size) readBody.style.fontSize = size;
+        }
+        function fits(px) { use(px); return readBody.scrollHeight <= readBody.clientHeight + 1; }
+        function finish(px) { use(px); fitSize = px; readBody.scrollTop = 0; }
+        var known = fitSize >= lo && fitSize <= hi;
         readBody.style.overflowY = "hidden";
-        if (known && fits(fitSize)) {
-            if (!fits(fitSize + 1)) { readBody.style.fontSize = fitSize + "px"; readBody.scrollTop = 0; return; }  /* still the largest */
-            best = fitSize + 1; lo = fitSize + 2;                                                              /* the text got shorter: grow */
-        } else if (known && fitSize > 16 && fits(fitSize - 1)) {
-            best = fitSize - 1; readBody.style.fontSize = best + "px"; fitSize = best; readBody.scrollTop = 0; return;
-        } else if (known) {
-            hi = fitSize - 2;                                                                                   /* the text got longer: shrink */
+        if (!known) {
+            if (fits(hi)) { finish(hi); return; }
+            hi--;
+        } else if (fits(fitSize)) {
+            if (fitSize === hi || !fits(fitSize + 1)) { finish(fitSize); return; }
+            best = fitSize + 1; lo = fitSize + 2;
+        } else if (fitSize > lo && fits(fitSize - 1)) {
+            finish(fitSize - 1); return;
+        } else {
+            hi = fitSize - 2;
         }
         while (lo <= hi) {
             mid = (lo + hi) >> 1;
             if (fits(mid)) { best = mid; lo = mid + 1; } else hi = mid - 1;
         }
-        readBody.style.fontSize = best + "px"; fitSize = best; readBody.scrollTop = 0;
+        finish(best);
     }
     /* v8.7.21: a margin from the screen's edges (TVs hide a few pixels at the sides), shared by the Mushaf and the tafsir. */
     var SAFE = [0, 24, 44, 64, 88];
@@ -31028,8 +31034,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 currentBody.scrollTop += a.top - b.top - 45;
             } else currentBody.scrollTop = savedScroll || 0;
         }
-        global.requestAnimationFrame(scrollToTarget);
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(scrollToTarget);
+        /* Auto-fit above has already forced a layout using the current fonts.
+           Refit only if a font was still loading; a second unconditional fit
+           on the next frame repeats the same layout and delays navigation. */
+        if (prefs.fit === false) global.requestAnimationFrame(scrollToTarget);
+        if (document.fonts && document.fonts.status === "loading" && document.fonts.ready) {
+            document.fonts.ready.then(scrollToTarget);
+        }
     }
     function jump(n, origin, originFocus) {
         if (!data || n < 0 || n >= TOTAL) return;
