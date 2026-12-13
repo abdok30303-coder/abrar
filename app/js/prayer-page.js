@@ -954,6 +954,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function buildRiyadHome() {
         bodyEl.innerHTML = "";
         tiles = [];
+        /* 13 Dec 2026 (parent, option A): this page needs 29px more grid window than it has while the hint
+           sits under the grid, so the hint moves up beside the empty left half of the title row (CSS:
+           .aplpage.pw-doors .aplpage__hint) and the grid takes the space the hint was using. */
+        if (root) root.classList.add("pw-doors");
         var ar = APL.lang === "ar";
         titleEl.textContent = ar ? "رياض الصالحين" : TX("Riyad as-Salihin");
         subEl.textContent = "";
@@ -3225,6 +3229,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function render() {
+        if (root && mode !== "riyad-home" && root.classList.contains("pw-doors")) root.classList.remove("pw-doors");
         if (openFlag) bars(mode === "riyad-home" ? "hadith" : (mode.indexOf("adhkar") === 0 ? "adhkar" : "prayer"));
         /* v1.40: the adhkar page fits 27 sections on one screen, so it takes a tighter top and bottom rhythm
            than the prayer page (the header line is one line and there is no sub-title to clear). */

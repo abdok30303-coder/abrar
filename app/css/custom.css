@@ -6670,10 +6670,16 @@ body.quran-audio-active .qa-widget-slot .sx-oc__d { font-size: 28px; line-height
 .aplpage--glass .occ .aplx-row__label, .occ .aplx-row__label { font-size: 32px; line-height: 52px; }
 .aplpage--glass .occ .aplx-row__sub, .occ .aplx-row__sub { font-size: 28px; line-height: 46px; }
 
-/* 13 Dec 2026 (review item 5): a long door name was written to shrink (24px, 1.22) but the legacy layer's
-   28px !important outranked it, so the name never shrank and the two-line clamp cut the third line
-   (measured: 44px of text hidden). The shrink lives here, with enough specificity to win over the legacy
-   layer, and it is not a new forced override in a legacy file. The clamp allows three lines and the box
-   is measured for 24px: the Arabic line at 24px needs 34.8px, so 1.45 x 24 and a 4.35em box hold three. */
-.adhh-grid--hk .adhh-name { max-height: 3.3em; }
-.adhh-grid--hk .adhh-tile .adhh-name.is-long { font-size: 24px !important; line-height: 1.45 !important; max-height: 4.35em; -webkit-line-clamp: 3; }
+/* 13 Dec 2026 (parent, option A): the hadith doors page needs 593px of grid for three whole rows at the
+   28px floor and the page has 564 while the hint line sits under the grid. The hint moves up beside the
+   empty left half of the title row: same line, same size, and the grid window grows to the page's real
+   bottom (the nav bar stays clear). */
+.aplpage.pw-doors .aplpage__hint { position: fixed; top: 196px; left: 90px; right: auto; margin: 0; max-width: 780px; text-align: left; }
+/* the page's own subtitle is empty on this page and still reserved 38px of the window */
+.aplpage__sub:empty { display: none; }
+
+/* 13 Dec 2026 (parent): the 28px floor wins over 4px of row height - a long door name is 28px in three
+   lines, never 24. The legacy layer's 28px !important beats the .is-long rule in this file, so this
+   selector is specific enough to win without adding a forced override to a legacy file. The box holds
+   three lines at the measured 44.8px line (4.85em) and the clamp allows three. */
+.adhh-grid--hk .adhh-tile .adhh-name.is-long { font-size: 28px !important; line-height: 1.6 !important; max-height: 4.85em; -webkit-line-clamp: 3; }
