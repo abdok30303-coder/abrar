@@ -26849,6 +26849,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.17:  أذكار الصباح والمساء بالفرنساوي، وتصحيح أربع صياغات عربية على نص حصن المسلم",
                 "✔ 1.0.16:  عناوين كروت الأذكار وأسماء الإذاعات بقت كاملة — الحروف النازلة كانت بتتقص ٣px",
                 "✔ 1.0.15:  هوامش قارئ المصحف بقت على نِسَب الشاشة، وعمود الحِكم مابقاش يتقص من الجنبين",
                 "✔ 1.0.14:  شاشات ٧٢٠p: الشريط العلوي سطر واحد، ونص السبحة وخرزها جوه الشاشة، وتذييل الشرح كامل مش مقصوص",
@@ -26902,6 +26903,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.17:  The morning and evening adhkar in French, and four Arabic corrections against Hisn al-Muslim",
                 "✔ 1.0.16:  Adhkar card titles and radio station names are whole again - their descenders were being cut by 3px",
                 "✔ 1.0.15:  The reader's margins follow the screen, and the wisdom column is no longer cut at the sides",
                 "✔ 1.0.14:  720p screens: one-line top bar, the tasbih's text and beads inside the screen, and the remote hint whole instead of cut",
@@ -26957,6 +26959,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* 13 Dec 2026: French had no list of its own and read the English one. The three newest entries are
        written in French and the older ones stay English rather than half-translated. */
     var NEWS_FR = [
+                "\u2714 1.0.17:  Les invocations du matin et du soir en fran\u00e7ais, et quatre corrections arabes d'apr\u00e8s Hisn al-Muslim",
                 "\u2714 1.0.16:  Les titres des cartes d'adhkar et les noms des radios sont entiers - leurs jambages \u00e9taient coup\u00e9s de 3px",
                 "\u2714 1.0.15:  Les marges du lecteur suivent l'\u00e9cran, et la colonne des sagesses n'est plus coup\u00e9e sur les c\u00f4t\u00e9s",
                 "\u2714 1.0.14:  \u00c9crans 720p : barre du haut sur une ligne, texte et grains du chapelet dans l'\u00e9cran, et l'aide de la t\u00e9l\u00e9commande enti\u00e8re au lieu d'\u00eatre coup\u00e9e",
