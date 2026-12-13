@@ -6698,8 +6698,7 @@ window.APL_LANG_FR = {
     "The story needs the internet": "Le r\u00e9cit a besoin d'Internet",
     "Favourites \u00b7 On": "Favoris \u00b7 Activ\u00e9",
     "No favourites yet - hold OK on a story to add it": "Aucun favori - maintenez OK sur un r\u00e9cit pour l'ajouter",
-    "No stories for this letter": "Aucun r\u00e9cit pour cette lettre",
-    "Arrows move \u00b7 letters filter at once \u00b7 OK to play or stop \u00b7 hold OK for favourite \u2605 \u00b7 Back to cancel": "Fl\u00e8ches pour se d\u00e9placer \u00b7 les lettres filtrent aussit\u00f4t \u00b7 OK pour \u00e9couter ou arr\u00eater \u00b7 maintenir OK pour un favori \u2605 \u00b7 Retour pour annuler",
+    "Arrows move \u00b7 OK to play or stop \u00b7 hold OK for favourite \u2605 \u00b7 Back to cancel": "Fl\u00e8ches pour se d\u00e9placer \u00b7 OK pour \u00e9couter ou arr\u00eater \u00b7 maintenir OK pour un favori \u2605 \u00b7 Retour pour annuler",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -11178,7 +11177,7 @@ APL.countBlocks = function (ms, cls) {
 /* ============================================================
    sahaba-data.js — «قصص الصحابة»: the 114 stories, carried in the package.
 
-   Source (owner, 13 Dec 2026): https://quran-station.com/ar/sahaba — the page's own
+   Source (owner, 13 Dec 2026): the page quran-station.com/ar/sahaba — the page's own
    list, taken once. Its audio files are direct MP3s on list.qurango.net/sahabah/,
    and every url below is the source's own, unchanged (nothing here was written or
    guessed). The list ships inside the app, so the page opens with no network; only

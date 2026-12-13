@@ -1,7 +1,7 @@
 /* ============================================================
    sahaba-data.js — «قصص الصحابة»: the 114 stories, carried in the package.
 
-   Source (owner, 13 Dec 2026): https://quran-station.com/ar/sahaba — the page's own
+   Source (owner, 13 Dec 2026): the page quran-station.com/ar/sahaba — the page's own
    list, taken once. Its audio files are direct MP3s on list.qurango.net/sahabah/,
    and every url below is the source's own, unchanged (nothing here was written or
    guessed). The list ships inside the app, so the page opens with no network; only
