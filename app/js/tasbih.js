@@ -205,10 +205,10 @@
        back around at the top edge with the next look. ---------- */
     var IMG = "images/tasbih/";
     var STYLE_CFG = {
-        wood: { beads: ["wood-0.png", "wood-1.png", "wood-2.png", "wood-3.png"], pitch: 115, gap: 191, cord: "cord-gold.png", marker: "wood-marker.png", markerW: 76, tassel: false, tint: "#e9dfc9", slots: 6, beadW: 133, topBase: -124 },
-        turquoise: { beads: ["turq-0.png", "turq-1.png", "turq-2.png", "turq-3.png"], pitch: 124, gap: 191, cord: "cord-blue.png", marker: "ring.png", markerW: 94, tassel: false, tint: "#e8ecf0", slots: 6, beadW: 133, topBase: -124 },
-        amber: { beads: ["amber-0.png", "amber-1.png", "amber-2.png", "amber-3.png"], pitch: 124, gap: 191, cord: "cord-red.png", marker: "loop-red.png", markerW: 52, tassel: true, tint: "#f5d5a2", slots: 5, beadW: 120, topBase: -60 },
-        ruby: { beads: ["ruby-0.png", "ruby-1.png", "ruby-2.png", "ruby-3.png"], pitch: 124, gap: 191, cord: "cord-ruby.png", marker: "ring.png", markerW: 94, tassel: false, tint: "#f3e4e4", slots: 6, beadW: 133, topBase: -124 } /* his 52109070: a red copy of the blue bead, same shape and effects, as a 4th style */
+        wood: { beads: ["wood-0.webp", "wood-1.webp", "wood-2.webp", "wood-3.webp"], pitch: 115, gap: 191, cord: "cord-gold.webp", marker: "wood-marker.webp", markerW: 76, tassel: false, tint: "#e9dfc9", slots: 6, beadW: 133, topBase: -124 },
+        turquoise: { beads: ["turq-0.webp", "turq-1.webp", "turq-2.webp", "turq-3.webp"], pitch: 124, gap: 191, cord: "cord-blue.webp", marker: "ring.webp", markerW: 94, tassel: false, tint: "#e8ecf0", slots: 6, beadW: 133, topBase: -124 },
+        amber: { beads: ["amber-0.webp", "amber-1.webp", "amber-2.webp", "amber-3.webp"], pitch: 124, gap: 191, cord: "cord-red.webp", marker: "loop-red.webp", markerW: 52, tassel: true, tint: "#f5d5a2", slots: 5, beadW: 120, topBase: -60 },
+        ruby: { beads: ["ruby-0.webp", "ruby-1.webp", "ruby-2.webp", "ruby-3.webp"], pitch: 124, gap: 191, cord: "cord-ruby.webp", marker: "ring.webp", markerW: 94, tassel: false, tint: "#f3e4e4", slots: 6, beadW: 133, topBase: -124 } /* his 52109070: a red copy of the blue bead, same shape and effects, as a 4th style */
     };
     var TOP_GROUP = 3;
     function topBase(cfg) { return cfg.topBase || -Math.round(cfg.pitch * 0.9); }
@@ -272,7 +272,7 @@
         var tas = null;
         if (cfg.tassel) {
             tas = el("img", "tb-tasselimg");
-            tas.src = IMG + "tassel-amber.png"; tas.alt = "";
+            tas.src = IMG + "tassel-amber.webp"; tas.alt = "";
             col.appendChild(tas);
         }
         return { col: col, cfg: cfg, slots: slots, marker: marker, end: tas, cord: cord };

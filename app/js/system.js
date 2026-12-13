@@ -680,7 +680,7 @@
         if (!actx || actx.state !== "running") global.setTimeout(play, 0);
         else play();
     }
-    /* Interface sounds: the three wav files (launcher/sounds/navigate.wav, click.wav, back.wav)
+    /* Interface sounds: the three mp3 files (launcher/sounds/navigate.wav, click.wav, back.wav)
        were never in this package, so every start-up asked for them and got three 404s. The
        synthesized clicks below are the sound: no file, nothing to fetch, nothing to miss. */
     var sound = {

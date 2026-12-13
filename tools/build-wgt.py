@@ -194,6 +194,63 @@ def _css_structure_problem():
     return None
 
 
+
+def _minify_css(text):
+    """Strip comments and layout only, never inside a string: a build-stage step, the source files
+    keep their comments. 13 Dec 2026 (package size)."""
+    out = []
+    i, n = 0, len(text)
+    quote = None
+    while i < n:
+        ch = text[i]
+        if quote:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(text[i + 1]); i += 2; continue
+            if ch == quote: quote = None
+            i += 1; continue
+        if ch in "\"'":
+            quote = ch; out.append(ch); i += 1; continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            j = text.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+            continue
+        if ch in " \t\r\n":
+            j = i
+            while j < n and text[j] in " \t\r\n": j += 1
+            out.append(" ")
+            i = j; continue
+        out.append(ch); i += 1
+    return "".join(out)
+
+
+def _minify_stage(stage):
+    """Shrink the package without touching the sources: the bundle loses its comments and layout
+    (terser, no renaming and no compression), every css file loses its comments and blank space.
+    Returns (bundle_before, bundle_after, css_before, css_after)."""
+    import glob, shutil
+    bundle = os.path.join(stage, "js", "app.bundle.js")
+    b0 = os.path.getsize(bundle)
+    exe = os.path.join(ROOT, "node_modules", ".bin", "terser")
+    if not os.path.isfile(exe):
+        exe = shutil.which("terser")
+    if exe:
+        r = subprocess.run([exe, bundle, "--comments", "false", "-o", bundle],
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if r.returncode != 0:
+            print("  minify: terser failed, bundle left as built - " + r.stderr.decode("utf-8", "replace")[:300])
+    b1 = os.path.getsize(bundle)
+    c0 = c1 = 0
+    for f in sorted(glob.glob(os.path.join(stage, "css", "*.css"))):
+        raw = open(f, encoding="utf-8", errors="replace").read()
+        new = _minify_css(raw)
+        c0 += len(raw.encode()); c1 += len(new.encode())
+        if len(new.encode()) < len(raw.encode()):
+            open(f, "w", encoding="utf-8", newline="\n").write(new)
+    print("  minify: bundle %d -> %d, css %d -> %d" % (b0, b1, c0, c1))
+    return b0, b1, c0, c1
+
+
 def main():
     cfg = open(os.path.join(APP, "config.xml"), encoding="utf-8").read()
     m = re.search(r'version="(\d+\.\d+\.\d+)"', cfg)
@@ -227,7 +284,16 @@ def main():
     print("  quran font gate: AmiriQuran passes")
     os.makedirs(RELEASES, exist_ok=True)
     out = os.path.join(RELEASES, "abrar-v%s.wgt" % version)
-    zip_tree(APP, out)
+    # 13 Dec 2026 (package size): zip a staging copy whose bundle and css are stripped of comments and
+    # layout, so the sources in app/ keep theirs. Nothing else in the stage is touched.
+    import shutil, tempfile
+    stage = tempfile.mkdtemp(prefix="wgt-stage-")
+    try:
+        shutil.copytree(APP, stage, dirs_exist_ok=True)
+        _minify_stage(stage)
+        zip_tree(stage, out)
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
     digest = hashlib.sha256(open(out, "rb").read()).hexdigest()
     with open(out + ".sha256", "w", encoding="utf-8", newline="\n") as f:
         f.write("%s  %s\n" % (digest, os.path.basename(out)))

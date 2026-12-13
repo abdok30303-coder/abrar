@@ -50,7 +50,7 @@
             background: false         // the radio plays only while Salah Launcher is in front
         },
 
-        /* Home wallpapers: the 20 compact local wallpapers, one every five minutes. */
+        /* Home wallpapers: the 13 compact local wallpapers, one every five minutes. */
         wallpapers: {
             every: 5,                 // minutes
             on: true
