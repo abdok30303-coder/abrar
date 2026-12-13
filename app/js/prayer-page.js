@@ -1502,10 +1502,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 chip = '<span class="occ__word">' + (st.kind === "now" ? APL.t("Under way") : st.kind === "tonight" ? APL.t("Tonight") : APL.t("Today")) + "</span>";
                 if (st.kind === "now") extra = '<span class="aplx-badge aplx-badge--on">' + dg(st.left) + " " + APL.t("days left") + "</span>";
             }
+            /* 13 Dec 2026 (design review): with the hadith line gone the row held one short name and left
+               60% of its width empty. The name takes the free space and the two dates sit on the far edge,
+               so the row reads chip -> name -> dates across its whole width. */
             var r = el("div", "aplx-row occ" + cls,
                 '<div class="occ__chip">' + chip + "</div>" +
-                '<div class="aplx-row__main"><span class="aplx-row__label">' + st.name + "</span>" +
-                '<span class="aplx-row__sub">' + dg(st.hijri) + "</span>" +
+                '<div class="aplx-row__main occ__main"><span class="aplx-row__label">' + st.name + "</span></div>" +
+                '<div class="occ__dates"><span class="aplx-row__sub">' + dg(st.hijri) + "</span>" +
                 '<span class="aplx-row__sub">' + (st.exact ? "" : "≈ ") + dg(st.dateText) + "</span></div>" + extra);
             /* 13 Dec 2026 (owner): the hadith line under each occasion is gone - the row says the name and
                the date, which is what the list is for. st.fadlFull is still built by prayer-state; nothing
