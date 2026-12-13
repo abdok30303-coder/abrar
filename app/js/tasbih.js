@@ -490,7 +490,8 @@
         /* 12 Dec 2026 (Claude, on the code): the line named the YELLOW key for reset, and the 6-button
            remote has no colour keys at all - there was no way to reset. Reset is on a held LEFT now (a
            short LEFT still changes the bead style), and the line names only keys that exist. */
-        foot0(T("OK: تسبيحة · يمين مطوّل: الفضل · شمال مطوّل: تصفير · فوق وتحت: الذكر · رجوع", "OK: count · hold Right: virtue · hold Left: reset · Up Down: dhikr · Back"));
+        /* 13 Dec 2026 (owner): the footer named a gesture that no longer exists. It names the real ones. */
+        foot0(T("OK: تسبيحة · يمين مطوّل: الفضل · أحمر مرتين: تصفير · فوق وتحت: الذكر · رجوع", "OK: count · hold Right: virtue · red twice: reset · Up Down: dhikr · Back"));
     }
     /* long-press (OK held) opens the dhikr's virtue. Virtues come only from the
        app's own vetted adhkar-info table (a named hadith or none) or the engine's dhikr fields. */
@@ -724,13 +725,27 @@
                 pressBead();
             }
             else if (c === K.LEFT) {
-                /* a held LEFT resets today's count for this dhikr; a short one changes the bead style */
-                if (e.repeat) { E().reset(st.data, st.data.dhikr, today()); persist(); show("count"); return; }
+                /* 13 Dec 2026 (owner): a held LEFT reset the count, and LEFT means «back» everywhere else in
+                   the app - anyone holding it to leave wiped the count. A hold does nothing now; a short press
+                   still changes the bead style. Resetting goes through the two-press confirm below. */
+                if (e.repeat) return;
                 cycleStyle(1);
             }
             else if (c === K.DOWN) cycleDhikr(1);
             else if (c === K.UP) cycleDhikr(-1);
-            else if (c === 405) { E().reset(st.data, st.data.dhikr, today()); persist(); show("count"); }
+            else if (c === 405) {
+                /* 13 Dec 2026 (owner): the count is the work of a person's dhikr, so one red press no longer
+                   wipes it. The first press arms and says so, a second within six seconds resets - the same
+                   two-press confirm the tasks page uses for a bulk delete. */
+                var nowR = Date.now();
+                if (!st._redArm || nowR - st._redArm > 6000) {
+                    st._redArm = nowR;
+                    if (APL.toast) APL.toast(APL.t("Press red again to clear today's count"), true);
+                    return;
+                }
+                st._redArm = 0;
+                E().reset(st.data, st.data.dhikr, today()); persist(); show("count");
+            }
         } else if (kind === "fadl") {
             /* v1.43: ENTER alone goes to the counter. A left or a right press must never change the screen
                (a wrong press has to be undone with one press): they move between the adhkar like ▲▼ do. */
