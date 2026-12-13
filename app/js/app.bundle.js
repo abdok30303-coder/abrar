@@ -18931,7 +18931,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (!from) return -1;
         var g = this.geometry();
         var a = g[this.index] || box(from);
-        var best = -1, bestScore = Infinity;
+        var best = -1, bestScore = Infinity, staleVisibility = false;
         for (var i = 0; i < this.tiles.length; i++) {
             if (i === this.index) continue;
             var c = g[i] || box(this.tiles[i]);
@@ -18953,8 +18953,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 gap(a.y, c.t, c.b) > 0 && gap(c.y, a.t, a.b) > 0) ok = false;   // not on the same row
             if (!ok) continue;
             var score = primary + cross;
-            if (score < bestScore) { bestScore = score; best = i; }
+            if (score < bestScore) {
+                /* A tile can be hidden after its box is cached. Only recheck
+                   contenders, so a warm move still avoids remeasuring tiles. */
+                if (this.tiles[i].offsetParent === null) { staleVisibility = true; continue; }
+                bestScore = score; best = i;
+            }
         }
+        if (staleVisibility) this.invalidateGeometry();
         return best;
     };
 
