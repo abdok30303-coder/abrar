@@ -63,11 +63,6 @@ body.font-150 .ah-t__d { font-size: calc(48px * 1.35); }
 body.big-text .ah-t__s { font-size: calc(28px * 1.15); }
 body.font-150 .ah-t__s { font-size: calc(28px * 1.35); }
 
-body.big-text .ah-hero__lab { font-size: calc(28px * 1.15); }
-body.font-150 .ah-hero__lab { font-size: calc(28px * 1.35); }
-body.big-text .ah-hero__name, body.big-text .ah-hero__adhan { font-size: calc(40px * 1.15); }
-body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: calc(40px * 1.35); }
-
 body.big-text .ah-wis__lab { font-size: calc(28px * 1.15); }
 body.font-150 .ah-wis__lab { font-size: calc(28px * 1.35); }
 body.big-text .ah-go__t, body.big-text .ah-go__s { font-size: calc(28px * 1.15); }
@@ -143,6 +138,9 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-hero__lab { grid-column: 1; grid-row: 1; }
 .ah-hero__line { grid-column: 1; grid-row: 2; }
 .ah-hero__main > .ab-count { grid-column: 2; grid-row: 1 / span 2; }
+/* 13 Dec 2026 (owner): «لا توجد مواقيت محفوظة» / «مواقيت محسوبة محليًا» is a third child of the grid and
+   was auto-placed in a new row, adding 37px to a 260px card. It takes a full-width row of its own. */
+.ah-hero__calc { grid-column: 1 / -1; grid-row: 3; line-height: 40px; }
 /* 13 Dec 2026 (owner): at 150% the label and the name grew 1.35x and the countdown could no longer fit the
    260px card (272 needed). The numbers keep their size - they are the reason the size was raised - and the
    two labels stop at the 125% step instead. Measured: 257 needed, 258 available. */
@@ -150,7 +148,8 @@ body.has-abrar-home #skyB { opacity: 0; }
    not - they are already the largest thing on the screen). Measured after: the block needs 175 of the 224
    the 260px card has, so nothing is cut at 100, 125 or 150. */
 body.big-text .ah-hero__lab, body.big-text .ah-hero__range { font-size: calc(28px * 1.15); }
-body.font-150 .ah-hero__lab, body.font-150 .ah-hero__range { font-size: calc(28px * 1.35); }
+body.font-150 .ah-hero__lab { font-size: 34px; }   /* 13 Dec 2026 (owner): 37.8 read the same as the 40px prayer line beside it, so the label stops at 34 and stays the smaller of the two */
+body.font-150 .ah-hero__range { font-size: calc(28px * 1.35); }
 body.big-text .ah-hero__name, body.big-text .ah-hero__adhan,
 body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 .ah-hero__lab { font-size: 28px; font-weight: 600; line-height: 1.35; color: #C7CDD8; }   /* 1.2 reserved 33.6 for a 37px line box */
@@ -179,12 +178,12 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 .ab-count__sep { width: 2px; height: 26px; border-radius: 1px; background: rgba(255, 255, 255, .28); align-self: center; flex: 0 0 2px; }
 /* v1.41: Arabic one and two are written as one word («ساعة», «ساعتان»), so that word is the number:
    same size, same weight, same white. Nothing else changes in the row. */
-.ab-count__b.is-word .ab-count__u { font-size: 120px; font-weight: 700; line-height: 1; color: #FFFFFF; letter-spacing: 0; }
+.ab-count__b.is-word .ab-count__u { font-size: 120px; font-weight: 700; line-height: 1.375; color: #FFFFFF; letter-spacing: 0; }   /* 13 Dec 2026: line-height 1 gave a 120px box for a 165px glyph box - the same defect the digits had */
 .ab-count--sm { gap: 24px; }
 .ab-count--sm .ab-count__b { gap: 6px; }
 .ab-count--sm .ab-count__d { font-size: 56px; letter-spacing: 0; }   /* design row 21: the hero on the prayer screen is the adhan time, not this countdown */
 .ab-count--sm .ab-count__u { font-size: 28px; }
-.ab-count--sm .ab-count__b.is-word .ab-count__u { font-size: 56px; letter-spacing: 0; }
+.ab-count--sm .ab-count__b.is-word .ab-count__u { font-size: 56px; line-height: 1.375; letter-spacing: 0; }
 .ab-count--sm .ab-count__sep { width: 2px; height: 18px; flex: 0 0 2px; }
 .ah-hero__side { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; }
 
@@ -306,7 +305,7 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
 }
 
 /* v1.30: the offline source note under the hero's counter — a quiet line, never gold */
-.ah-hero__calc { font-size: 28px; font-weight: 500; color: #C7CDD8; margin-top: 10px; }
+.ah-hero__calc { font-size: 28px; font-weight: 500; line-height: 40px; color: #C7CDD8; margin-top: 10px; }
 
 /* v1.41: the prayer page was a fixed 720px column, so its last row of doors sat under the nav bar on a
    1080 screen. It takes the height it needs now and sits closer together, and the whole page clears the bar. */
