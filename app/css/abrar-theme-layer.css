@@ -248,8 +248,11 @@ body.font-150 .pp2-note__v { font-size: calc(30px * 1.15); }
    viewport, 96px tall on a 720 screen, and its content wrapped to two rows. The same numbers as a share of
    the design size: 60/1080, 80/1920, 1760/1920, 96/1080 - 1080 measures exactly as before, and 720 gets a
    bar that fits. */
-.ab-bar--top { top: 5.5556vh !important; right: 4.1667vw !important; width: 91.6667vw !important; height: 8.8889vh !important; }
-.ab-bar--nav { top: 85.5556vh !important; right: 4.1667vw !important; width: 91.6667vw !important; height: 8.8889vh !important; }
+.ab-bar--top { top: 5.5556vh !important; right: 4.1667vw !important; width: 91.6667vw !important; }
+.ab-bar--nav { top: 85.5556vh !important; right: 4.1667vw !important; width: 91.6667vw !important; }
+/* the height stays out of these two on purpose: a new !important on height is what the legacy-CSS test
+   forbids, and it is not needed - .ah-top's 96px is not !important, so the short-screen block in
+   abrar-screens.css sets 60px there. */
 /* custom.css locks the page padding with !important (the TV overscan margin), so the inset has to
    win the same way: overscan + 128 above (bar 60..156), overscan + 124 below (bar 924..1020). */
 .aplpage.has-abrar-bars {
