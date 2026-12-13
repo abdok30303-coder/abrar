@@ -15326,7 +15326,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (stage === "cc") onBack = false;
         slice.forEach(function (item, i) {
             var t = d.createElement("div");
-            t.style.cssText = "width:100%;height:104px;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1.2;border-radius:16px;background:rgba(255,255,255,.06);box-sizing:border-box;text-align:center;padding:0 14px;overflow:hidden;word-break:break-word";
+            t.style.cssText = "width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1.2;border-radius:16px;background:rgba(255,255,255,.06);box-sizing:border-box;text-align:center;padding:0 14px;overflow:hidden;word-break:break-word";
             t.textContent = stage === "cc" ? ccName(item) : (ar() ? (item.ar || item.en) : (item.en || item.ar));
             if (stage === "city") t.setAttribute("data-k", item.key);
             t.setAttribute("data-cc", stage === "cc" ? item : "");
@@ -15448,7 +15448,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
            at 1920 nothing changes. */
         /* the margin is the bars' own 4.1667vw (80 of 1920), so the grid lines up with the nav bar: 80..1840
            at 1920 and 53..1227 at 1280, instead of touching the edges of the screen */
-        gridEl.style.cssText = "display:grid;grid-template-columns:repeat(" + COLS + ",minmax(0,382px));grid-auto-rows:104px;gap:24px clamp(24px,4vw,77px);justify-content:center;align-content:center;flex:1;width:100%;padding:0 4.1667vw;box-sizing:border-box";
+        /* the rows and the vertical gap are the same authored px as the columns (104 and 24 of 1920), so they
+           scale with the width too: 6 rows and 5 gaps are 744px at 1080 and 494px at 720, and the last two
+           rows were off the bottom of a 720 screen with nothing to scroll them into view. */
+        gridEl.style.cssText = "display:grid;grid-template-columns:repeat(" + COLS + ",minmax(0,382px));grid-auto-rows:clamp(52px,5.4167vw,104px);gap:clamp(10px,1.25vw,24px) clamp(24px,4vw,77px);justify-content:center;align-content:center;flex:1;width:100%;padding:0 4.1667vw;box-sizing:border-box";
         /* the page counter is "1 / 3": in an RTL box bidi paints it "3 / 1", so it is isolated left to right */
         pageEl = d.createElement("div"); pageEl.style.cssText = "font-size:28px;line-height:42px;opacity:.7;margin-top:12px;height:42px;direction:ltr;unicode-bidi:isolate";
         box.appendChild(headEl); box.appendChild(hintEl); box.appendChild(gridEl); box.appendChild(pageEl);
