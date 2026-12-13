@@ -440,14 +440,14 @@ body.big-text .pp2-row { height: auto; min-height: 94px; flex: none; }
     /* the page's own padding moves onto the canvas, which is the canvas's size, and the canvas is scaled
        as one block. .aplpage keeps its transform: none !important from the perf/reduce-motion rules, which
        is why the scale cannot live there. */
-    .ab-prayer { padding: 0; }
+    .ab-prayer { padding: 0 0 112px !important; }
     .ab-prayer__canvas {
         position: absolute; top: 0; right: 0; width: 1920px; height: 1080px;
         /* 13 Dec 2026 (measured at 1280x720): the canvas carried a 56px top padding while the page's own
            overscan margin - 120px at this size - is what keeps the content clear of the top bar. The body
            started at y=46 under a bar that ends at 74, so the times card, the next-prayer card and its
            counter were drawn under the bar. The canvas takes the page's margin instead. */
-        padding: 140px 90px 48px; box-sizing: border-box;
+        padding: 140px 90px 176px; box-sizing: border-box;
         transform: scale(var(--ab-s, 1)); transform-origin: top right;
     }
     html[dir="ltr"] .ab-prayer__canvas { transform-origin: top left; right: auto; left: 0; }
