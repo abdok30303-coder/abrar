@@ -396,3 +396,28 @@ body.big-text .ah-nav, body.font-150 .ah-nav { height: auto; min-height: 96px; }
 /* flex: 1 1 0 lets the column squeeze the rows back to their old height, so the time inside was still cut: the
    rows keep their own height in the scaled modes and the column scrolls instead. */
 body.big-text .pp2-row { height: auto; min-height: 94px; flex: none; }
+
+/* ---------- the bars that sit outside the scaled 1920x1080 canvas ----------
+   13 Dec 2026 (owner, measured): the tasbih is an overlay appended to <body>, so its bars are not inside
+   .ab-screen__inner and not covered by its scale. At 1280x720 the shared top bar kept its 1760px width on a
+   1280 viewport and its content wrapped to two rows - 96px of a 720 screen, and the bar read as a ghost of
+   the page behind it. Outside the canvas the bars take the viewport, one row, smaller type. */
+@media (max-width: 1600px) {
+    body > .ah-top {
+        top: 14px; left: 24px; right: 24px; width: auto; height: 60px; padding: 0 16px; border-radius: 16px;
+    }
+    body > .ah-top { overflow: hidden; }
+    body > .ah-top .ah-top__center { font-size: 18px; gap: 8px; }
+    body > .ah-top .ah-top__clock { font-size: 26px; }
+    body > .ah-top .ah-top__center > * { white-space: nowrap; }
+    body > .ah-top .ah-top__date,
+    body > .ah-top .ah-top__city,
+    body > .ah-top .ah-ico__t,
+    body > .ah-top .ah-top__page { font-size: 18px; }
+    body > .ah-nav {
+        top: auto; bottom: 14px; left: 24px; right: 24px; width: auto; height: 64px; border-radius: 16px;
+    }
+    body > .ah-nav .ah-nav__item { height: 52px; font-size: 20px; gap: 6px; padding: 0 6px; }
+    body > .ah-nav .ah-nav__item span { font-size: 20px; }
+    body > .ah-nav .ah-nav__item svg { width: 26px; height: 26px; }
+}

@@ -50,10 +50,10 @@
         ".tb-head{padding:8px 24px 2px}.tb-head h1{font-size:30px}.tb-head p{font-size:20px;margin:2px 0 0}" +
         ".tb-body{padding:6px 24px;min-height:0}.tb-foot{flex:0 0 auto;padding:6px 24px 10px;font-size:20px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
         ".tb-dhikr{font-size:60px;line-height:1.3}.tb-num{font-size:104px;margin-top:0;line-height:1.3}.tb-of{font-size:20px;letter-spacing:2px;margin-top:0;line-height:1.5}" +
-        ".tb-src{font-size:20px;margin-top:4px;white-space:nowrap}.tb-translit{font-size:18px;letter-spacing:3px}" +
+        ".tb-src{font-size:20px;margin-top:4px;white-space:nowrap}.tb-translit{font-size:18px;letter-spacing:3px;white-space:nowrap}.tb-of{white-space:nowrap}.tb-dhikr{white-space:nowrap}" +
         ".tb-beadcol{flex:0 0 200px;margin-right:200px}.tb-bead img{width:54px}.tb-tasselimg{height:120px}" +
         ".tb-textcol{padding:0 12px;min-width:0}.tb-countwrap{padding:0 20px}" +
-        ".tb-box.has-abrar-bars{top:112px !important;bottom:104px !important}" +
+        ".tb-box.has-abrar-bars{top:82px !important;bottom:108px !important}" +
         "}" +
         "@font-face{font-family:'TbAmiri';src:url(fonts/amiri.woff2) format('woff2');font-weight:400;font-display:swap}" +
         /* the counter face: Amiri's ٠ is a diamond dot identical to the progress diamonds. Every Arabic font draws ٠ as a dot; Noto Kufi's is the
@@ -271,7 +271,16 @@
     /* The end piece is threaded at the end of the string: hidden above the screen while the round is
        young, it peeks in from the top for the last beads (f036, count 98) and comes to rest at the
        bottom when the round completes (f048, count 100). */
-    function endY(remaining) { return remaining >= 3 ? -320 : remaining === 2 ? -70 : remaining === 1 ? -70 : 625; }
+    /* 13 Dec 2026 (panel, measured): the three stops were pixels drawn for a 1080 column (~700px). At 720 the
+       column is ~390px, so the last stop (625) put the end piece 233px below the bottom and the column's
+       overflow:hidden cut it. The stops are shares of the column's own height now: -0.46H, -0.10H and 0.89H
+       measure -320, -70 and 625 on a 700px column, and land inside the column at any height. */
+    function endY(remaining) {
+        var h = 0;
+        try { var c = document.querySelector(".tb-beadcol"); h = c ? c.clientHeight : 0; } catch (e) {}
+        if (!h) h = 700;
+        return remaining >= 3 ? -Math.round(0.46 * h) : (remaining === 2 || remaining === 1) ? -Math.round(0.10 * h) : Math.round(0.89 * h);
+    }
     /* the string drains near the round's end: with 2 beads left the end piece peeks from the top edge
        above one bead (f036); with 1 left it hangs alone above the cord zone */
     function hiddenTop(remaining) { return remaining === 2 ? 2 : remaining === 1 ? TOP_GROUP : 0; }
