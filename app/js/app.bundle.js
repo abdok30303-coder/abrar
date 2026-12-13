@@ -2311,6 +2311,9 @@ window.APL_LANG_AR_EXTRA = {
     "Off. The city is the one you chose.": "مقفول. المدينة هي اللي اخترتها.",
     "Off. Prayer times follow {name}. Check the city if the TV clock is on another time zone.": "مقفول. المواقيت على {name}. لو ساعة التلفزيون على توقيت تاني، تأكد من المدينة.",
     "Press red again to clear today's count": "دوس الأحمر تاني عشان تصفّر عدّاد النهاردة.",
+    "Write a task…": "اكتب مهمة…",
+    "Press OK to add your first task": "دوس OK عشان تضيف أول مهمة",
+    "No tasks yet": "مفيش مهام لسه",
     "not changed: the Internet address and the screen disagree": "مفيش تغيير: عنوان الإنترنت والشاشة مش متفقين",
     "not detected yet": "لسه ما اتحددش",
     "by Internet address": "من عنوان الإنترنت",
@@ -4479,6 +4482,9 @@ window.APL_LANG_FR = {
  "Off. The city is the one you chose.": "Désactivé. La ville est celle que vous avez choisie.",
  "Off. Prayer times follow {name}. Check the city if the TV clock is on another time zone.": "Désactivé. Les horaires suivent {name}. Vérifiez la ville si l'horloge du téléviseur est sur un autre fuseau.",
  "Press red again to clear today's count": "Appuyez à nouveau sur rouge pour remettre le compteur du jour à zéro.",
+ "Write a task…": "Écrivez une tâche…",
+ "Press OK to add your first task": "Appuyez sur OK pour ajouter votre première tâche",
+ "No tasks yet": "Pas encore de tâches",
  "OK: count · hold Right: virtue · red twice: reset · Up Down: dhikr · Back": "OK : compter · maintenir Droite : vertu · rouge deux fois : remise à zéro · Haut Bas : dhikr · Retour",
  "not changed: the Internet address and the screen disagree": "non modifié : l'adresse Internet et l'écran ne concordent pas",
  "not detected yet": "pas encore détecté",
@@ -22372,6 +22378,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var openFlag = false, clearArmedAt = 0;
     var tickTimer = null;
     var focusIndex = 0;
+    var emptyList = false;      /* set by buildMain: the list has no tasks, so the ring starts on «إضافة مهمة» */
+    var addBtn = null;          /* «إضافة مهمة», so the ring can start there */
     var kbdLang = "ar";
 
     var PRESETS = [
@@ -22623,6 +22631,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var st = tApi() && tApi().stats ? tApi().stats()
             : { doneToday: 0, totalToday: 0, week: 0, streak: 0, lastSync: 0 };
         var items = tApi() ? tApi().list() : [];
+        emptyList = !items.length;
         var nextId = "";
         for (var i = 0; i < items.length; i++) { if (items[i].status === "upcoming") { nextId = items[i].id; break; } }
 
@@ -22647,9 +22656,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             listCard.appendChild(row);
         });
         if (!items.length) {
+            /* 13 Dec 2026 (owner): the empty row said «your task list is empty» and nothing else - it read as
+               the end of the screen, not as something to press. It says what to write, like a field does. */
             var empty = el("div", "tsk-row tsk-row--empty",
                 '<span class="tsk-row__circle"></span>' +
-                '<div class="tsk-row__main"><span class="tsk-row__title">' + esc(APL.t("Your task list is empty")) + "</span></div>");
+                '<div class="tsk-row__main"><span class="tsk-row__title">' + esc(APL.t("Write a task…")) + "</span>" +
+                '<span class="tsk-row__meta">' + esc(APL.t("Press OK to add your first task")) + "</span></div>");
             tiles.push({ el: empty, run: function () { initDraft(null); mode = "edit"; focusIndex = 0; render(); } });
             listCard.appendChild(empty);
         }
@@ -22669,13 +22681,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         day.appendChild(bar);
         day.appendChild(el("div", "tsk-day__pct", arNum(pct) + "% " + esc(APL.t("of today's tasks"))));
         var stats = el("div", "tsk-stats");
+        /* 13 Dec 2026 (owner): three zeros shown as if they were data («٠٪», an empty bar, «٠ يوم»). The
+           calculator's own rule: a line that says there is nothing is not information. They come back the
+           moment there is one task. */
+        if (!st.totalToday && !st.week && !st.streak) {
+            try { day.querySelector(".tsk-bar").style.display = "none"; } catch (eB) {}
+            try { day.querySelector(".tsk-day__pct").style.display = "none"; } catch (eP) {}
+            try { day.querySelector(".tsk-day__count").textContent = APL.t("No tasks yet"); } catch (eC) {}
+
+        }
         stats.appendChild(el("div", "tsk-stat",
             "<span>" + esc(APL.t("This week")) + "</span><b>" + arNum(st.week) + " " + esc(APL.t("tasks")) + "</b>"));
         stats.appendChild(el("div", "tsk-stat",
             "<span>" + esc(APL.t("Best streak")) + "</span><b>" + arNum(st.streak) + " " + esc(APL.t("days")) + "</b>"));
         day.appendChild(stats);
+        if (!st.totalToday && !st.week && !st.streak) stats.style.display = "none";   /* three zeros are not data */
 
-        var addBtn = el("div", "tsk-add", APL.t("Add Task"));
+        addBtn = el("div", "tsk-add", APL.t("Add Task"));
         var addRun = function () { initDraft(null); mode = "edit"; focusIndex = 0; render(); };
         addBtn.addEventListener("click", addRun);
         tiles.push({ el: addBtn, run: addRun });
@@ -23072,7 +23094,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         else if (mode === "edit") buildEdit();
         else buildMain();
         nav.setTiles(tiles.map(function (t) { return t.el; }), true);
-        nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
+        /* 13 Dec 2026 (owner): the screen opened with the ring on the empty row - «there is nothing here» -
+           and no way forward. It opens on «إضافة مهمة» instead, and on the first task once there is one. */
+        var startAt = 0;
+        if (emptyList) {
+            for (var ti = 0; ti < tiles.length; ti++) if (tiles[ti].el === addBtn) { startAt = ti; break; }
+        }
+        nav.focus(tiles.length ? Math.min(startAt, tiles.length - 1) : 0);
     }
 
     function open(initialMode) {
