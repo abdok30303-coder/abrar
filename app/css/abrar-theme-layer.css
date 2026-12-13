@@ -118,8 +118,11 @@
                  border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; padding: 2px 12px; }
 /* 13 Dec 2026 (measured at 1280x720, English): the cell was allowed to wrap, and "11:49 AM" did not fit
    the width the flex left it, so three of the six times became two lines - the row stayed 66px, the cell
-   grew to 162, and the time drew over the row above it. A time is one line by definition. */
-.pp2-row__time { flex: 1; font-size: 38px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; white-space: nowrap; }
+   grew to 162, and the time drew over the row above it. A time is one line by definition.
+   nowrap alone moved the problem rather than fixing it: at 1280x768 English "11:49 AM" needs 208px and
+   the flex left it 198, so the text then spilled 10px past its cell. The floor is the widest time at
+   38px, which keeps every time in one column and lets the name give the space back. */
+.pp2-row__time { flex: 1; min-width: 220px; font-size: 38px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pp2-occ { font-size: 28px; color: #C7CDD8; padding: 0 4px; }
 .pp2__links { display: flex; gap: 20px; }
 .pp2-link { /* 13 Dec 2026: two equal halves could not hold the French "Outils de prière et d'écoute"
