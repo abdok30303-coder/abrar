@@ -28077,6 +28077,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.10:  صف المناسبات بقى سطر واحد: التاريخين جنب بعض على الحد الشمال",
                 "✔ 1.0.9:  صف المناسبات بقى موزّع على عرض الشاشة بدل ما كان فاضي",
                 "✔ 1.0.8:  إصلاح حاسبة التقاعد اللي كانت بتضرب خطأ من المسار المباشر · فحص التحديث بقى يقول محدّث ولا فيه نسخة جديدة",
                 "✔ 1.0.7:  شيلنا الثواني من العدّاد و«بدون اتصال» واقتباس الحديث من المناسبات، ووزن ميت من الواجهة",
@@ -28123,6 +28124,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.10:  One line per occasion row: both dates side by side on the far edge",
                 "✔ 1.0.9:  The occasions row now spreads across the screen instead of sitting half empty",
                 "✔ 1.0.8:  Fixed the retirement calculator crashing when opened from the calculators list · the update check now says up to date or new version",
                 "✔ 1.0.7:  Removed the seconds from the countdown, the offline notice and the hadith quote on occasions, plus dead UI weight",
