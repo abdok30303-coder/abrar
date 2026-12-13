@@ -1,7 +1,7 @@
 /* Build manifest for Abrar v1.0.19 (t5-build-260: Tizen 5.0 compat) */
 window.APL_BUILD = {
-  "commit": "429e1be",
-  "builtAt": "2026-12-13T17:56:17",
+  "commit": "edae662",
+  "builtAt": "2026-12-13T17:56:29",
   "version": "1.0.19",
   "custom": true,
   "scripts": [
@@ -90,7 +90,8 @@ window.APL_BUILD = {
     "js/abrar-complaint.js",
     "js/abrar-calc.js",
     "js/abrar-radio.js",
-    "js/abrar-diag-screen.js"
+    "js/abrar-diag-screen.js",
+    "js/perf-hud.js"
   ],
   "images": [
     "images/apps/settings-tile.png",
