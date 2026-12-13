@@ -38154,6 +38154,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var t = null;
         try { if (APL.listenTime && APL.listenTime.totals) t = APL.listenTime.totals(); } catch (e) {}
         if (t) top.appendChild(el("div", "ard__listen", L("ساعات سماع القرآن اليوم ", "Quran listening today ") + hmShort(t.day) + " \u00b7 " + L("وهذا الشهر ", "this month ") + hmShort(t.month)));
+        /* 13 Dec 2026 (owner, on his TV: «بس مبتعرضش اسم المحطة اللي شغالة»): this layout had no line that named
+           the station at all - the only sign was a marker on a row that may not even be in the open category.
+           The name sits next to the listening hours, so the screen says what is playing as soon as it opens. */
+        var nowId = playingId(), nowO = nowId ? S().get(nowId) : null;
+        top.appendChild(el("div", "ard__now" + (isPlaying() ? " is-on" : ""),
+            L("\u0642\u064a\u062f \u0627\u0644\u062a\u0634\u063a\u064a\u0644: ", "Playing: ") +
+            (nowO ? splitName(nowO).name : L("\u0627\u0644\u0625\u0630\u0627\u0639\u0629 \u0627\u0644\u0623\u0635\u0644\u064a\u0629 \u00b7 \u0627\u0644\u0642\u0627\u0647\u0631\u0629", "Original radio \u00b7 Cairo"))));
         var btns = el("div", "ard__btns");
         var origBtn = el("div", "ard__btn ard__btn--orig" + (playingId() ? "" : " is-on"), L("الإذاعة الأصلية · القاهرة", "Original radio · Cairo"));
         var origRun = function () { pick(""); };
