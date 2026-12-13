@@ -42,11 +42,12 @@ assert.deepStrictEqual(bad, [], "reserved height shorter than the Arabic line bo
 var all = ["custom.css", "abrar-radio.css", "abrar-theme-layer.css"].map(function (f) {
     return fs.readFileSync(path.join(dir, f), "utf8");
 }).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+/* 13 Dec 2026: these five were pinned to exactly 1.45. The floor is what matters - 1.45 was still 3px short
+   of the ink on 32px text and every adhkar card title was clipped, so the rule now accepts 1.45 or more. */
 [".adh-card__n", ".adhh-name", ".ard__name", ".ard__sub", ".ard__rname"].forEach(function (sel) {
-    var re = new RegExp("\\" + sel.replace(".", ".") + "\\s*\\{[^}]*line-height\\s*:\\s*1\\.45", "g");
-    assert.ok(new RegExp(sel.replace(/\./g, "\\.") + "[^{]*\\{[^}]*line-height\\s*:\\s*1\\.45").test(all) ||
-              new RegExp(sel.replace(/\./g, "\\.") + "[^{]*\\{[^}]*line-height\\s*:\\s*1\\.45").test(all),
-        sel + " lost its 1.45 line height");
+    var re = new RegExp(sel.replace(/\./g, "\\.") + "[^{]*\\{[^}]*line-height\\s*:\\s*([\\d.]+)", "g"), m, best = 0;
+    while ((m = re.exec(all))) { best = Math.max(best, parseFloat(m[1])); }
+    assert.ok(best >= 1.45, sel + " line height " + best + " is under the 1.45 floor");
 });
 
 /* ---- round 39: the ratio depends on what is in the text, not on one global number ----
