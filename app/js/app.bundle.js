@@ -2908,7 +2908,6 @@ window.APL_LANG_AR_EXTRA = {
 window.APL_LANG_FR = {
  "Later": "Plus tard",
  "Times are worked out, and may differ from the mosque's calendar": "Les horaires sont calculés et peuvent différer du calendrier de la mosquée",
- "Less than a minute": "Moins d'une minute",
  "Abrar's private folder": "Dossier privé d'Abrar",
  "Every day": "Chaque jour",
  "sections": "sections",
@@ -7161,38 +7160,31 @@ APL.countBlocks = function (ms, cls) {
         box._b.push(b); box._d.push(d); box._u = box._u || []; box._u.push(u);
         box._sep = box._sep || []; box._sep.push(sep);
     }
-    /* the last minute has no number to show: «0 دقيقة» reads as nothing left while a prayer is still
-       a minute away, so the block says it in words instead. */
+    /* 13 Dec 2026 (owner): hours and minutes while there is time to spare, and the seconds come back
+       for the last minute - there the second is the thing being watched. The row writes nothing until
+       the number it shows changes, so the caller's once-a-second tick costs no DOM work above a minute. */
     box._set = function (v) {
-        var p = APL.countParts(v), k, first = true;
-        /* round UP: with 2 minutes 59 left, «2» would promise the prayer a minute early. Under a
-           minute there is no number to round, so the row says it in words instead of «01 دقيقة». */
-        var mins = p[0] * 60 + p[1];
-        if (mins > 0 && p[2] > 0) mins += 1;
-        /* the caller ticks every second; nothing on this row changes until the minute does */
-        if (box._mins === mins) return;
-        box._mins = mins;
-        var vals = [Math.floor(mins / 60), mins % 60];
-        if (mins < 1) {
-            box._d[0].textContent = "";
-            box._d[0].style.display = "none";
-            box._b[0].className = "ab-count__b is-word";
-            box._b[0].style.display = "";
-            box._u[0].textContent = APL.lang === "ar" ? "أقل من دقيقة" : APL.t("Less than a minute");
-            for (k = 1; k < 2; k++) { box._b[k].style.display = "none"; box._sep[k].style.display = "none"; box._u[k].textContent = ""; }
-            box._sep[0].style.display = "none";
-            return;
+        var secs = Math.max(0, Math.round((Number(v) || 0) / 1000));
+        var key = secs >= 60 ? "m" + Math.ceil(secs / 60) : "s" + secs;
+        if (box._key === key) return;
+        box._key = key;
+        var k, first = true, vals, keys;
+        if (secs < 60) { vals = [secs, 0]; keys = ["s", "s"]; }
+        else {
+            var mins = Math.ceil(secs / 60);
+            vals = [Math.floor(mins / 60), mins % 60]; keys = ["h", "m"];
         }
         for (k = 0; k < 2; k++) {
-            var show = k === 0 ? vals[0] > 0 : true;
-            var lab = APL.unitLabel(vals[k], KEYS[k], true);   /* the digit is padded to two places below */
+            var show = k === 0 ? (secs < 60 || vals[0] > 0) : secs >= 60;
+            var lab = APL.unitLabel(vals[k], keys[k], true);
             var ds = (vals[k] < 10 ? "0" : "") + vals[k];
-            if (APL.digits) ds = APL.digits(ds);   /* born in the chosen set, not converted a frame later */
+            if (APL.digits) ds = APL.digits(ds);
             box._d[k].textContent = lab.digit ? ds : "";
             box._d[k].style.display = lab.digit ? "" : "none";
             box._b[k].className = "ab-count__b" + (lab.digit ? "" : " is-word");
             if (box._u && box._u[k]) box._u[k].textContent = lab.text;
             box._b[k].style.display = show ? "" : "none";
+            if (!show) { box._d[k].textContent = ""; if (box._u && box._u[k]) box._u[k].textContent = ""; }
             box._sep[k].style.display = (show && !first) ? "" : "none";
             if (show) first = false;
         }
