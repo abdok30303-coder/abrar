@@ -30867,15 +30867,36 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        first page) can fit at the ceiling; test it first on a cold open rather
        than forcing a layout at each of seven smaller sizes. On a page turn,
        the size from the last page is still a better starting point. */
+    /* 13 Dec 2026 (measured, CPU x6): a page turn spent 150-177ms in this function - the full 16..96
+       search costs about seven layouts of the whole page, and each font-size + scrollHeight read is
+       11-13ms. Mushaf pages carry the same number of lines, so the size that fitted the last page is
+       within a step or two of this one: the search now starts from a +/-2 window around it and falls
+       back to the full range only when the answer sits on the window's edge. A page already fitted at
+       this geometry is remembered, so going back to it costs one read. use(px) only sets font-size
+       (it never rewrites the text), so the cache key is the page, the box height, the safe margin and
+       the look. */
+    var fitCache = {};
+    function fitKey() {
+        var page = (APL.khatma && APL.khatma.state) ? APL.khatma.state().page : 0;
+        return page + "|" + (readBody ? readBody.clientHeight : 0) + "|" + safeIdx() + "|" + (prefs.fit === false ? "off" : "on") + "|" + (prefs.look || "");
+    }
     function fit() {
         if (!readBody || prefs.fit === false || !readBody.firstChild) return;
-        var lo = 16, hi = 96, best = 16, mid;
+        var lo = 16, hi = 96, best = 16, mid, key = fitKey();
         function use(px) {
             var size = px + "px";
             if (readBody.style.fontSize !== size) readBody.style.fontSize = size;
         }
         function fits(px) { use(px); return readBody.scrollHeight <= readBody.clientHeight + 1; }
-        function finish(px) { use(px); fitSize = px; readBody.scrollTop = 0; }
+        function finish(px) {
+            use(px); fitSize = px; readBody.scrollTop = 0;
+            if (Object.keys(fitCache).length > 240) fitCache = {};
+            fitCache[key] = px;
+        }
+        if (fitCache[key] !== undefined) {
+            if (fits(fitCache[key])) { finish(fitCache[key]); return; }
+            delete fitCache[key];
+        }
         var known = fitSize >= lo && fitSize <= hi;
         readBody.style.overflowY = "hidden";
         if (!known) {
@@ -30888,6 +30909,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             finish(fitSize - 1); return;
         } else {
             hi = fitSize - 2;
+        }
+        /* the narrow window first: two or three reads instead of seven */
+        if (fitSize) {
+            var wlo = Math.max(lo, fitSize - 2), whi = Math.min(hi, fitSize + 2);
+            if (fits(whi)) { finish(whi); return; }
+            if (fits(wlo)) {
+                best = wlo; lo = wlo + 1; hi = whi - 1;
+                while (lo <= hi) {
+                    mid = (lo + hi) >> 1;
+                    if (fits(mid)) { best = mid; lo = mid + 1; } else hi = mid - 1;
+                }
+                finish(best); return;
+            }
+            hi = wlo - 1;
         }
         while (lo <= hi) {
             mid = (lo + hi) >> 1;
