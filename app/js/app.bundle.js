@@ -20934,8 +20934,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 /* panel 4 (12 Dec 2026): sunrise sat beside the prayers looking like one of them that had
                    lost its badge - brighter than a past prayer, with no state at all. It is not a prayer,
                    and the row says so in the same slot where the others carry theirs, in grey. */
+                /* 13 Dec 2026 (owner): the badge is gone - everyone knows sunrise is not a prayer. The row
+                   stays, quieter than the prayers around it, with no badge in the slot the others use.
+                   It also took the width the time needed at 1280. */
                 row.classList.add("is-noprayer");
-                chip = el("span", "ab-chip ab-chip--muted", L("ليس صلاة", "Not a prayer"));
+                chip = null;
             }
             else if (isNow) chip = el("span", "ab-chip ab-chip--now", L("الآن", "Now"));
             else if (isPast) chip = el("span", "ab-chip ab-chip--off", L("مضت", "Past"));
