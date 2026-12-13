@@ -269,7 +269,7 @@
     }
 
 
-    /* v1.2.92: ▲/▼ held for more than a second in the grid jump two rows at a time instead of one (the rows have
+    /* v1.2.92: ▲/▼ held for more than a second in the grid jump two rows at a time instead of one. */
 
     var vStart = 0, vLast = 0;
 
@@ -389,11 +389,6 @@
         document.addEventListener("visibilitychange", function () { if (!document.hidden) applyTheme(); });
         /* v8.7.57: with a saved list of apps, the Home Screen is drawn at once from it, then the screen's real answer
            replaces it (rebuilt only when an app was installed or removed). With no saved list: as before. */
-        /* 13 Dec 2026 (owner): the boot watchdog in diag.js reads APL_BOOT_OK, and it was only set when the app-list
-           promise resolved. Measured: the Home screen was open at 3s and APL_BOOT_OK was still false at 24s, so a
-           slow or failing app list alone put "Abrar could not start" over a working app after 20s. The shell being
-           up is what that flag means, so it is set here, before the list is waited on. */
-        global.APL_BOOT_OK = true;
         var cachedList = APL.cachedApps ? APL.cachedApps() : null;
         var fromCache = !!(cachedList && cachedList.length);
         var realList = APL.loadApps();
@@ -403,7 +398,8 @@
                (and the profiles screen) reads it, but nothing is painted and no tile is made. */
             buildList(list);
             global.APL_SHELF_DRAWN = function () { return true; };
-            global.APL_BOOT_OK = true;          // the version (installed or updated) starts fine
+            /* the flag is set when the splash goes, below - not here, so a throw after this line still
+               counts as a start that never reached the viewer */
             try { global.APL_READY_MS = Math.round(global.performance.now()); } catch (e) {}   // v1.2.101: for the Error Report
             /* v8.7.16: the last 5 start-up times (load = the code is in, ready = the Home Screen is up), shown in Settings > Performance */
             try {
@@ -418,8 +414,15 @@
                 global.localStorage.setItem("apl.bootlog", JSON.stringify(bl));
             } catch (eBl) {}
             if (!fromCache && requestedAction()) runAction(requestedAction());   // opened for a specific reason: TizenTube, App Switcher…
-            setTimeout(function () { dom.boot.classList.add("is-hidden"); }, 120);
+            setTimeout(function () {
+                dom.boot.classList.add("is-hidden");
+                /* 13 Dec 2026 (owner): APL_BOOT_OK means "the viewer is looking at the app", and that is this
+                   moment - the splash going away - not the app-list promise resolving. It was tied to the list,
+                   so a slow list alone put "Abrar could not start" over a working Home Screen. */
+                global.APL_BOOT_OK = true;
+            }, 120);
         }).catch(function (eBoot) {   /* v8.9.97: a throw in start-up must not leave the splash up forever */
+            try { global.APL_BOOT_STACK = String(eBoot && eBoot.stack || ""); } catch (eSt) {}
             try { global.APL_BOOT_ERR = String(eBoot && eBoot.message || eBoot); if (global.APL_ERRLOG && global.APL_ERRLOG.push) global.APL_ERRLOG.push("boot", global.APL_BOOT_ERR, "launcher.boot"); } catch (eL) {}
             try { dom.boot.classList.add("is-hidden"); } catch (eH) {}
         });

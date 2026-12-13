@@ -48,8 +48,21 @@
     }
 
     // Only the time on screen counts: started in the background (at power-on), the launcher is frozen
+    /* 13 Dec 2026 (owner): two conditions, and either one is enough to say the start did not land:
+       the flag APL_BOOT_OK (set when the splash goes away) never came, OR the splash is still on screen
+       after the same 20 s. The second guard is what catches a start that set the flag and then failed to
+       paint over it. */
+    function splashUp() {
+        try {
+            var b = global.document.getElementById("boot");
+            if (!b) return false;
+            if (b.classList && b.classList.contains("is-hidden")) return false;
+            var cs = global.getComputedStyle(b);
+            return cs.display !== "none" && cs.visibility !== "hidden" && parseFloat(cs.opacity) !== 0;
+        } catch (e) { return false; }
+    }
     var shownFor = 0, watch = setInterval(function () {
-        if (global.APL_BOOT_OK) { clearInterval(watch); return; }
+        if (global.APL_BOOT_OK && !splashUp()) { clearInterval(watch); return; }
         if (document.hidden || !document.body || ++shownFor < 20) return;
         clearInterval(watch);
         show();
