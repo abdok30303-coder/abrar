@@ -37,10 +37,10 @@ with a Samsung Account.
 - ❌ **App UI description**: a PPTX following Samsung's UI description guide. Not written.
 - ✅ Descriptions (Arabic + English) drafted in `docs/store/description.md`; needs the short description
   and at least three keywords per language.
-- ⚠️ **Privacy policy URL**: `docs/store/privacy.md` exists but is not hosted anywhere. The store asks
-  for a URL when the app collects personal information (Abrar collects none, but a URL is still listed
-  in the guide).
-- ❌ **Contact email** for VOC enquiries: the privacy file still has a placeholder.
+- ✅ **Privacy policy URL**: live at https://abdok30303-coder.github.io/abrar-site/privacy.html
+  (checked 13 Dec 2026: HTTP 200, 24 KB, Arabic and English). It is the address the About row opens.
+- ❌ **Contact email** for VOC enquiries: `docs/store/privacy.md` still has a placeholder where the
+  developer address goes.
 
 ## Review risks worth deciding before submitting
 
