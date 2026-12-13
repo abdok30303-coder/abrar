@@ -13426,6 +13426,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             diag({ silentAlert: heldAlert });
             return;
         }
+        /* 13 Dec 2026 (panel, verified): markAlert was written only inside catchUpNow, so an adhan the app played
+           itself was never recorded in apl.lastAlert. Coming back to the app within eight minutes then ran
+           catchUp(8), found a stale apl.lastAlert and played the same prayer again. Every path that actually
+           starts an alert marks it here, so the catch-up sees it as done. */
+        markAlert(validKey);
         wasPlaying = sourcesPlaying();   /* v8.9.136: recorded before anything is paused, for the diagnostic line */
         var pauseRad = sys.pref("radioDuringAlert") !== false;
         var isMagRam = (validKey === "maghrib_ramadan");
@@ -13759,6 +13764,9 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var key = alertFromLaunch();
         if (!key) return "";
         diag({ launch: key, launchAt: Date.now() });
+        /* 13 Dec 2026 (panel): an alarm launch plays the adhan without going through catchUpNow, so it was not
+           recorded either - the same prayer could play again on the next return to the app. */
+        markAlert(key);
         var restore = alarmAudible();
         setTimeout(restore, 20000);
         /* v8.9.125: an alarm launch opens the small adhan card instead of the Home screen. It is one DOM node with an
