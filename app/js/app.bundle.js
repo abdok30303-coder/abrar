@@ -38650,6 +38650,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function hide() {
         lastRed = 0;              /* the press that closed it must not count as half of the next double */
         if (watch) { global.clearInterval(watch); watch = null; }
+        /* 13 Dec 2026 (owner): the open-watcher is a MutationObserver on the whole body with childList and
+           subtree - once the panel had been opened, it kept running for the rest of the session on every
+           DOM change. It is dropped with the panel now, and show() puts a fresh one back. */
+        if (openObserver) { try { openObserver.disconnect(); } catch (eObs) {} openObserver = null; }
         stopPerf();
         if (box) box.style.display = "none";
         if (keyBound) { try { global.document.removeEventListener("keydown", onKey, true); } catch (e) {} keyBound = false; }
