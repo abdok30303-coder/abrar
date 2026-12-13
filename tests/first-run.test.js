@@ -10,7 +10,7 @@ function mk(prefs, extra) {
     var body = el();
     var w = { APL: { sys: {}, lang: "ar", KEY: { UP: 38, DOWN: 40, ENTER: 13, RETURN: 10009, ESC: 27, BACKSPACE: 8 },
             prayer: { setCity: function (k) { set.push(k); } }, toast: function (m) { toasts.push(m); } },
-        APL_CITIES: [{ key: "cairo", ar: "القاهرة", en: "Cairo" }, { key: "riyadh", ar: "الرياض", en: "Riyadh" }, { key: "custom", ar: "", en: "" }],
+        APL_CITIES: [{ key: "cairo", ar: "القاهرة", en: "Cairo", cc: "EG" }, { key: "riyadh", ar: "الرياض", en: "Riyadh", cc: "SA" }, { key: "custom", ar: "", en: "", cc: "" }],
         localStorage: { getItem: function (k) { return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null; }, setItem: function (k, v) { store[k] = String(v); } },
         document: { createElement: el, body: body, addEventListener: function (t, fn) { listeners.push(fn); }, removeEventListener: function (t, fn) { listeners = listeners.filter(function (x) { return x !== fn; }); } },
         setTimeout: function () {} };
@@ -20,8 +20,11 @@ function mk(prefs, extra) {
 var a = mk(null);
 assert.ok(a.w.APL.firstRun.shouldShow(), "fresh install is asked");
 assert.ok(a.w.APL.firstRun.open()); assert.strictEqual(a.body.children.length, 1);
+/* 13 Dec 2026: the list is a grid now - countries first, then that country's cities. Two countries
+   in the fixture (the custom entry has no country and is never listed). */
 var rows = a.body.children[0].children[2].children; assert.strictEqual(rows.length, 2, "the custom entry is not listed");
-a.key(40); a.key(13);
+a.key(37); a.key(13);   /* Left moves forward in RTL: EG -> SA, OK opens its cities */
+a.key(13);
 assert.deepStrictEqual(a.set, ["riyadh"], "OK chooses the focused city"); assert.strictEqual(a.body.children.length, 0, "screen closed");
 assert.strictEqual(a.n(), 0, "key handler removed"); assert.ok(a.store[a.w.APL.firstRun._flag], "answered flag saved");
 assert.ok(!a.w.APL.firstRun.shouldShow(), "never shown again"); a.w.APL.firstRun.maybeAsk(); assert.strictEqual(a.body.children.length, 0);
@@ -31,14 +34,16 @@ var b = mk(null); b.w.APL.firstRun.open(); b.key(10009);
 assert.strictEqual(b.set.length, 0, "Back = Skip keeps the default"); assert.ok(!b.w.APL.firstRun.shouldShow(), "skip is remembered");
 console.log("ok   Back skips and is remembered");
 
-var c = mk(null); c.w.APL.firstRun.open(); c.key(13, true); assert.strictEqual(c.set.length, 0, "a held OK from the launcher does not choose"); c.key(13);
+var c = mk(null); c.w.APL.firstRun.open(); c.key(13, true); assert.strictEqual(c.set.length, 0, "a held OK from the launcher does not choose");
+c.key(13); assert.strictEqual(c.set.length, 0, "OK on a country opens its cities, it does not choose");
+c.key(13);
 assert.strictEqual(c.set.length, 1); console.log("ok   OK key repeat ignored");
 
 assert.ok(!mk({ prayerCity: "cairo" }).w.APL.firstRun.shouldShow(), "a saved city (even Cairo) is never asked");
 assert.ok(!mk({ customPlace: { name: "x" } }).w.APL.firstRun.shouldShow(), "a custom place is never asked");
 assert.ok(!mk(null, { "apl.autoloc": JSON.stringify({ city: "x" }) }).w.APL.firstRun.shouldShow(), "auto-location result is never asked");
 var m = mk({ theme: "dark" }); assert.ok(m.w.APL.firstRun.shouldShow(), "other prefs alone do not count as a city");
-var e = mk(null); e.w.APL.lang = "en"; e.w.APL.firstRun.open(); assert.strictEqual(e.body.children[0].children[0].textContent, "Your country / city?"); 
+var e = mk(null); e.w.APL.lang = "en"; e.w.APL.firstRun.open(); assert.strictEqual(e.body.children[0].children[0].textContent, "Your country?"); 
 console.log("ok   existing city / autoloc never asked; English text");
 var g = mk(null); g.w.localStorage = null; vm.runInNewContext(code, g.w); assert.ok(!g.w.APL.firstRun.shouldShow(), "no storage: never asks");
 console.log("ok   no storage: never asks");

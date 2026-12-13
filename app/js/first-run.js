@@ -43,23 +43,71 @@
         return out;
     }
 
+    /* ---------- 13 Dec 2026 (owner): the list was one column of 121 cities, 10 screens of scrolling and
+       121 presses. It is a grid now: 4 columns x 6 rows = 24 tiles a page, a country first (Egypt first)
+       then its cities, 382x104 tiles at 30px, RTL row by row, the focus on the top-right tile. */
+    var COLS = 4, ROWS = 6, PER_PAGE = COLS * ROWS;
+    var stage = "cc", ccSel = "", page = 0, g = 0, tiles = [];
+    var titleEl = null, hintEl = null, gridEl = null, pageEl = null;
+
+    function citiesOf(cc) {
+        return cityList().filter(function (c) { return (c.cc || "") === cc; });
+    }
+    function countries() {
+        var seen = {}, out = [], L = cityList(), i, cc;
+        for (i = 0; i < L.length; i++) { cc = L[i].cc || ""; if (cc && !seen[cc]) { seen[cc] = 1; out.push(cc); } }
+        /* Egypt first, then the rest as they come (the list already starts with Egypt) */
+        out.sort(function (a, b) { return a === "EG" ? -1 : b === "EG" ? 1 : 0; });
+        return out;
+    }
+    function ccName(cc) { try { return global.APL_COUNTRY_NAME(cc) || cc; } catch (e) { return cc; } }
+    function itemsNow() { return stage === "cc" ? countries() : citiesOf(ccSel); }
     function paint() {
-        var i;
-        for (i = 0; i < items.length; i++) {
-            var on = i === f;
-            items[i].style.background = on ? "rgba(255,255,255,.22)" : "transparent";
+        var i, total = itemsNow().length;
+        for (i = 0; i < tiles.length; i++) {
+            var on = i === g - page * PER_PAGE;
+            tiles[i].style.background = on ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.06)";
             /* 13 Dec 2026 (owner): the ring here was a 3px white outline, not the app's own focus ring -
                2px of the page colour and 5px of the focus colour, the one number the owner settled on. */
-            items[i].style.outline = "none";
-            items[i].style.boxShadow = on ? "0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus, #E8B64C)" : "none";
+            tiles[i].style.outline = "none";
+            tiles[i].style.boxShadow = on ? "0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus, #E8B64C)" : "none";
         }
-        if (items[f] && items[f].scrollIntoView) { try { items[f].scrollIntoView({ block: "nearest" }); } catch (e) {} }
+        if (pageEl) {
+            var pages = Math.max(1, Math.ceil(total / PER_PAGE));
+            pageEl.textContent = pages > 1 ? (APL.digits ? APL.digits(String(page + 1)) : String(page + 1)) + " / " + (APL.digits ? APL.digits(String(pages)) : String(pages)) : "";
+        }
+        if (titleEl) titleEl.textContent = stage === "cc" ? (ar() ? "بلدك؟" : TX("Your country?")) : (ar() ? "مدينتك في " + ccName(ccSel) + "؟" : TX("Your city?") + " \u00b7 " + ccName(ccSel));
+    }
+    function render() {
+        var d = global.document, all = itemsNow(), slice;
+        page = Math.max(0, Math.min(page, Math.max(0, Math.ceil(all.length / PER_PAGE) - 1)));
+        if (g < page * PER_PAGE) g = page * PER_PAGE;
+        if (g > all.length - 1) g = Math.max(0, all.length - 1);
+        page = Math.floor(g / PER_PAGE);
+        slice = all.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
+        gridEl.innerHTML = ""; tiles = [];
+        slice.forEach(function (item, i) {
+            var t = d.createElement("div");
+            t.style.cssText = "width:382px;height:104px;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1.2;border-radius:16px;background:rgba(255,255,255,.06);box-sizing:border-box;text-align:center;padding:0 14px;overflow:hidden;word-break:break-word";
+            t.textContent = stage === "cc" ? ccName(item) : (ar() ? (item.ar || item.en) : (item.en || item.ar));
+            if (stage === "city") t.setAttribute("data-k", item.key);
+            t.setAttribute("data-cc", stage === "cc" ? item : "");
+            gridEl.appendChild(t); tiles.push(t);
+        });
+        paint();
+    }
+    function move(delta) {
+        var all = itemsNow(), n = all.length, next = g + delta;
+        if (next < 0) next = 0;
+        if (next > n - 1) next = n - 1;
+        if (next === g) return;
+        g = next; render();
     }
     function close() {
         markDone();
         if (handler) { global.document.removeEventListener("keydown", handler, true); handler = null; }
         if (box && box.parentNode) box.parentNode.removeChild(box);
-        box = null; items = []; listEl = null;
+        box = null; tiles = []; gridEl = null; titleEl = null; hintEl = null; pageEl = null;
     }
     function choose(key) {
         close();                                          /* the flag is written first: a failure below can never bring the question back */
@@ -70,31 +118,47 @@
         var c = e.keyCode, K = APL.KEY || {};
         if (c === 447 || c === 448 || c === 449) return;                           /* volume keys stay with the TV */
         e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-        if (c === K.DOWN || c === 40) { f = Math.min(items.length - 1, f + 1); paint(); }
-        else if (c === K.UP || c === 38) { f = Math.max(0, f - 1); paint(); }
-        else if (c === K.ENTER || c === 13) { if (!e.repeat && items[f]) choose(items[f].getAttribute("data-k")); }
-        else if (c === K.RETURN || c === K.ESC || c === K.BACKSPACE || c === 10009 || c === 27) { if (!e.repeat) close(); }
+        /* RTL: the grid flows right to left, so Left is forward and Right is back */
+        if (c === K.LEFT || c === 37) move(+1);
+        else if (c === K.RIGHT || c === 39) move(-1);
+        else if (c === K.DOWN || c === 40) move(+COLS);
+        else if (c === K.UP || c === 38) move(-COLS);
+        else if (c === K.ENTER || c === 13) {
+            if (e.repeat) return;
+            if (stage === "cc") {
+                var all = itemsNow(), cc = all[g];
+                if (!cc) return;
+                ccSel = cc; stage = "city"; g = 0; page = 0; render();
+            } else {
+                var L = itemsNow(), it = L[g];
+                if (it) choose(it.key);
+            }
+        }
+        else if (c === K.RETURN || c === K.ESC || c === K.BACKSPACE || c === 10009 || c === 27) {
+            if (e.repeat) return;
+            if (stage === "city") {
+                /* back to the country the viewer came from */
+                stage = "cc"; g = Math.max(0, countries().indexOf(ccSel)); page = Math.floor(g / PER_PAGE); ccSel = ""; render();
+            } else close();
+        }
     }
     function open() {
         if (box) return false;
-        var d = global.document, L = cityList(), i;
+        var d = global.document, L = cityList();
         if (!L.length) return false;
+        stage = "cc"; ccSel = ""; page = 0; g = 0; tiles = [];
         box = d.createElement("div");
         box.setAttribute("role", "dialog");
-        box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0A0F1A;color:#fff;display:flex;flex-direction:column;align-items:center;padding:48px 0;font-family:inherit;direction:" + (ar() ? "rtl" : "ltr");
-        var h = d.createElement("h1"); h.style.cssText = "font-size:44px;margin:0 0 8px"; h.textContent = ar() ? "بلدك / مدينتك؟" : TX("Your country / city?");
-        var p = d.createElement("p"); p.style.cssText = "font-size:28px;margin:0 0 20px;opacity:.8";
-        p.textContent = ar() ? "علشان مواقيت الصلاة والطقس تطلع صح. اضغط OK للاختيار، أو رجوع للتخطي." : TX("So the prayer times and the weather are right. OK to choose, Back to skip.");
-        listEl = d.createElement("div"); listEl.style.cssText = "width:820px;max-width:90%;flex:1;overflow:hidden auto";
-        for (i = 0; i < L.length; i++) {
-            var r = d.createElement("div"); r.setAttribute("data-k", L[i].key);
-            r.style.cssText = "font-size:30px;padding:12px 20px;border-radius:12px;margin:4px 0";
-            r.textContent = ar() ? (L[i].ar || L[i].en) : (L[i].en || L[i].ar);
-            listEl.appendChild(r); items.push(r);
-        }
-        box.appendChild(h); box.appendChild(p); box.appendChild(listEl);
+        box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0A0F1A;color:#fff;display:flex;flex-direction:column;align-items:center;padding:40px 0 32px;font-family:inherit;direction:" + (ar() ? "rtl" : "ltr");
+        titleEl = d.createElement("h1"); titleEl.style.cssText = "font-size:44px;margin:0 0 8px"; titleEl.textContent = ar() ? "بلدك؟" : TX("Your country?");
+        hintEl = d.createElement("p"); hintEl.style.cssText = "font-size:28px;margin:0 0 20px;opacity:.8";
+        hintEl.textContent = ar() ? "علشان مواقيت الصلاة والطقس تطلع صح. اضغط OK للاختيار، أو رجوع للتخطي." : TX("So the prayer times and the weather are right. OK to choose, Back to skip.");
+        gridEl = d.createElement("div");
+        gridEl.style.cssText = "display:grid;grid-template-columns:repeat(" + COLS + ",382px);grid-auto-rows:104px;gap:24px 77px;justify-content:center;align-content:center;flex:1";
+        pageEl = d.createElement("div"); pageEl.style.cssText = "font-size:24px;opacity:.6;margin-top:12px;height:30px";
+        box.appendChild(titleEl); box.appendChild(hintEl); box.appendChild(gridEl); box.appendChild(pageEl);
         d.body.appendChild(box);
-        f = 0; paint();
+        render();
         handler = onKey; d.addEventListener("keydown", handler, true);
         return true;
     }
