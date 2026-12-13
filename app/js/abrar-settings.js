@@ -296,6 +296,14 @@
     }
     function rowsAbout() {
         return [
+            /* v1.0.2 (owner): the app had no way to report anything and the repos carried zero issues,
+               so the Telegram bot is the complaint channel and this is where a viewer finds it. */
+            {
+                label: L("\u0639\u0646\u062f\u0643 \u0645\u0634\u0643\u0644\u0629\u061f", "Something wrong?"),
+                value: function () { return L("\u062a\u0644\u064a\u062c\u0631\u0627\u0645", "Telegram"); },
+                action: L("\u0641\u062a\u062d", "Open"),
+                run: function () { if (APL.abrarComplaint) APL.abrarComplaint.open(); }
+            },
             {
                 label: L("سياسة الخصوصية", "Privacy policy"),
                 value: function () { return L("تُفتح في متصفح التلفاز", "Opens in the TV browser"); },

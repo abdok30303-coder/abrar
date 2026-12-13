@@ -3789,4 +3789,9 @@ window.APL_LANG_FR = {
     "Start reading": "Commencer la lecture",
     "From the first page": "Depuis la premi\u00e8re page",
     " \u00b7 midnight ": " \u00b7 minuit ",
+    "Something wrong?": "Un probl\u00e8me ?",
+    "Telegram": "Telegram",
+    "Send us the problem on Telegram with your TV model": "Envoyez-nous le probl\u00e8me sur Telegram avec le mod\u00e8le de votre t\u00e9l\u00e9viseur",
+    "Point your phone camera at the code": "Visez le code avec l'appareil photo de votre t\u00e9l\u00e9phone",
+    "Open": "Ouvrir",
 };

@@ -1,0 +1,51 @@
+/* ============================================================
+   abrar-complaint.css — «عندك مشكلة؟» (v1.0.2)
+
+   A small read-only screen: the Telegram bot's address written out at 44px, a 420px QR code, and one
+   line saying what to send. No text input, no link to open (a TV cannot open one).
+   Text sizes: 44 / 32 / 28 at 100%, and they step with the interface text size the same way the rest
+   of the app does (body.big-text = 125%, body.font-150 = 150%).
+   ============================================================ */
+
+.abq__inner { direction: inherit; }
+html[dir="rtl"] .abq__inner { direction: rtl; }
+
+.abq__head {
+    position: absolute; top: 180px; right: 80px; width: 1760px; height: 76px;
+    display: flex; align-items: center; box-sizing: border-box;
+}
+.abq__title {
+    margin: 0; font-size: 40px; font-weight: 700; line-height: 1.6; color: #FFFFFF;
+    font-family: "Plex Arabic", "APL Tajawal", sans-serif;
+    min-height: 64px; display: flex; align-items: center;
+}
+
+.abq__card {
+    position: absolute; top: 276px; right: 80px; width: 1760px; box-sizing: border-box;
+    padding: 48px; display: flex; align-items: center; gap: 64px;
+    background: rgba(255, 255, 255, .04);
+    border: 1.5px solid rgba(255, 255, 255, .12);
+    border-radius: 28px;
+}
+.abq__qrbox {
+    width: 420px; height: 420px; flex: 0 0 420px; box-sizing: border-box;
+    padding: 24px; background: #FFFFFF; border-radius: 20px;
+}
+.abq__qrbox svg { width: 100%; height: 100%; display: block; }
+
+.abq__txt { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.abq__link {
+    font-size: 44px; font-weight: 700; line-height: 1.5; color: #FFD36B;
+    letter-spacing: .5px; direction: ltr; unicode-bidi: isolate;
+}
+.abq__line { font-size: 32px; line-height: 1.6; color: #FFFFFF; }
+.abq__hint { font-size: 28px; line-height: 1.6; color: #C7CDD8; }
+
+body.big-text .abq__title { font-size: 50px; }
+body.big-text .abq__link { font-size: 55px; }
+body.big-text .abq__line { font-size: 40px; }
+body.big-text .abq__hint { font-size: 35px; }
+body.font-150 .abq__title { font-size: 60px; }
+body.font-150 .abq__link { font-size: 66px; }
+body.font-150 .abq__line { font-size: 48px; }
+body.font-150 .abq__hint { font-size: 42px; }
