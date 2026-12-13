@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.0:  الأذان مابقاش بيتكرر بعد إعادة تشغيل التطبيق · الرئيسية مابقاش تنزّل المواقيت من الشبكة كل مرة · شاشة أول تشغيل بتقول نتيجة اختيار المدينة الحقيقية · صفحة الحديث ٣ صفوف كاملة بأسماء ٢٨px · المناسبات بخطوط أكبر · شاشة بوت أوضح.",
                 "✔ 0.2.60:  زر الرجوع من الشاشة الرئيسية بقى يقفل التطبيق، وجوّه الشاشات لسه بيرجّع خطوة واحدة.",
                 "✔ 0.2.60:  شاشة الخطأ مابقتش تعرض تفاصيل تقنية، وبقت تقول «حاول فتح الشاشة مرة أخرى» مع زرار للإغلاق.",
                 "✔ 0.2.60:  مواقيت الصلاة على الرئيسية بقت بخط أرقام اللغة المختارة — عربية-هندية في الواجهة العربية.",
@@ -149,6 +150,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.0:  The adhan no longer repeats after a restart · Home no longer re-downloads the prayer times every time it opens · the first-run screen says what really happened when the city is set · the hadith page fits three whole rows with 28px names · larger type on the occasions page · a clearer boot screen.",
                 "✔ 0.2.60:  Back on the Home screen now closes the app; inside screens it is still one step back.",
                 "✔ 0.2.60:  The error screen no longer shows technical details: it says \"Try opening the screen again.\" with a button to close it.",
                 "✔ 0.2.60:  Prayer times on Home now use the digits of the chosen language - Arabic-Indic digits in the Arabic interface.",
