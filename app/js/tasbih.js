@@ -467,6 +467,9 @@
             if (d.en && APL.lang !== "ar") {
                 /* v8.9.98 (his 52103204): English launcher: the English is the big text and the Arabic is the small line under it */
                 /* his 52111558: the Arabic is the BIG text, the English one notch smaller under it */
+                /* 13 Dec 2026 (owner, measured): the translation sat INSIDE the block that scrolls for a long dhikr, so at
+                   rest the reader saw it start and stop mid-word. It is its own block under the label now: it never
+                   scrolls with the Arabic, and if it is too long for its own box it scrolls inside that box. */
                 var enP = el("div", "tb-dhikr-longin", esc(d.en)); enP.setAttribute("dir", "ltr"); enP.style.fontFamily = "sans-serif"; enP.style.fontSize = "0.72em"; enP.style.lineHeight = "1.4"; enP.style.marginTop = "10px";
                 var arS = el("div", "tb-dhikr-arb", esc(d.ar)); arS.setAttribute("dir", "rtl"); arS.style.fontFamily = "'TbAmiri',serif"; arS.style.fontSize = "1.15em"; /* his 52118515: Arabic a notch bigger, English smaller */ arS.style.lineHeight = "1.6";
                 /* his 52106803: the Arabic line sits ABOVE the English; one wrapper so the long-text scroll moves both */
