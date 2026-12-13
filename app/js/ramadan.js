@@ -676,7 +676,11 @@
             if (fwEidCached()) { fwStop(); FW.wait = global.setTimeout(function () { FW.wait = 0; if (fwHome() && fwEid()) fwPlay(); }, 2500); }
         } else if (!home && FW.was) { FW.was = false; fwStop(); }
     }
-    global.setInterval(fwCheck, 500);
+    /* 13 Dec 2026 (owner): this ran as a raw 500 ms interval for the whole life of the app - two wake-ups a
+       second forever, whether or not there is a canvas to draw. It goes through the shared timer now, which
+       skips it while the launcher is not in front and keeps one timer for every job instead of one each. */
+    if (APL.timers && APL.timers.every) APL.timers.every("ramadan-fw", 500, fwCheck);
+    else global.setInterval(fwCheck, 500);
     global.document.addEventListener("visibilitychange", function () { if (global.document.hidden) { FW.was = false; fwStop(); } });
     APL.fireworks = { maxParts: function () { return FW.max; }, play: fwPlay, stop: fwStop, running: function () { return !!FW.cv; } };
     APL.ramadanWidget = { decoOn: rdOn, crescent: RD_CRES, sync: function () { rwSync(true); }, state: rwState,
