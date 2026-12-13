@@ -788,6 +788,10 @@
         box = el("div", "qd-box apl-gbox"); var head = el("div", "qd-head"); headT = el("h1"); headS = el("p"); head.appendChild(headT); head.appendChild(headS);
         body = el("div", "qd-body"); foot = el("div", "qd-foot"); box.appendChild(head); box.appendChild(body); box.appendChild(foot);
         document.body.appendChild(box); handler = APL.diagScreen ? APL.diagScreen.wrapKey(onKey, "Prayer / expiation tool") : onKey; document.addEventListener("keydown", handler, true);
+        /* 13 Dec 2026 (measured): the box was not in APL.screens, so closeScreens() could not close it and the
+           ring of the screen underneath stayed painted behind it. It is a screen now. */
+        if (APL.registerScreen) APL.registerScreen("qada", { open: function (d) { open(mode, d); }, close: close, isOpen: function () { return !!box; } });
+        try { var stale = document.querySelectorAll(".is-focused"); for (var si = 0; si < stale.length; si++) stale[si].classList.remove("is-focused"); } catch (eS) {}
         box.addEventListener("click", function (ev) { var t = ev.target, host = t.closest ? (t.closest(".qd-row") || t.closest(".qd-btn") || t.closest(".qd-c")) : t, i = st.items.indexOf(host); if (i >= 0) { if (st.kind === "week") cellFocus(i); else setFocus(i); onKey({ keyCode: APL.KEY.ENTER, preventDefault: function () {}, stopPropagation: function () {} }); } });
         if (mode === "track") autoRun(); else if (autoGet().on) { if (APL.trackStore) autoRun(); else APL.lazyLoad("js/track-store.js", function (ok) { if (ok && box && st && st.kind === "menu") { autoRun(); show("menu", st.f); } }); }
         show("menu");
@@ -800,6 +804,10 @@
         document.removeEventListener("keydown", handler, true);
         if (box.parentNode) box.parentNode.removeChild(box);
         box = null; var d = st && st.done; st = null; if (d) d();
+        /* 13 Dec 2026 (measured): closing the calculator left the screen under it with no cursor at all -
+           Back returned the reader to a list where nothing was marked. The nav of the screen underneath is
+           still on the stack; it is told to draw its ring on the tile it was on. */
+        try { var under = APL.topNav && APL.topNav(); if (under && under.index >= 0 && under.focus) under.focus(under.index); } catch (eU) {}
     }
     APL.qada = { open: function (d) { open("qada", d); }, close: close,
         /* for the tests: the automatic adding and the day it counts on */

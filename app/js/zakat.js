@@ -736,7 +736,14 @@
         loadNisab(); px = null; fetchPrices(function () { if (st && st.kind === "num" && st.hintEl && /^(gp|sp|pp)$/.test(curId())) st.hintEl.textContent = priceHint(curId()); });
         box = el("div", "zk-box apl-gbox"); var head = el("div", "zk-head"); headT = el("h1"); headS = el("p"); head.appendChild(headT); head.appendChild(headS);
         body = el("div", "zk-body"); foot = el("div", "zk-foot"); box.appendChild(head); box.appendChild(body); box.appendChild(foot);
-        document.body.appendChild(box); handler = APL.diagScreen ? APL.diagScreen.wrapKey(onKey, "Zakat") : onKey; document.addEventListener("keydown", handler, true);
+        document.body.appendChild(box);
+        /* 13 Dec 2026 (measured): this box was not in APL.screens, so APL.closeScreens() could not
+           close it - it stayed over whatever screen opened next, and the ring of the screen underneath
+           stayed painted behind it. It is a screen now: it closes the others when it opens and Back
+           closes it. */
+        if (APL.registerScreen) APL.registerScreen("zakat", { open: open, close: close, isOpen: function () { return !!box; } });
+        try { var stale = document.querySelectorAll(".is-focused"); for (var si = 0; si < stale.length; si++) stale[si].classList.remove("is-focused"); } catch (eS) {}
+ handler = APL.diagScreen ? APL.diagScreen.wrapKey(onKey, "Zakat") : onKey; document.addEventListener("keydown", handler, true);
         box.addEventListener("click", function (ev) { var t = ev.target, i = st.items.indexOf(t.closest ? (t.closest(".zk-row") || t.closest(".zk-btn")) : t); if (i >= 0) { setFocus(i); onKey({ keyCode: APL.KEY.ENTER, preventDefault: function () {}, stopPropagation: function () {} }); } });
         show("cur");
     }
@@ -745,6 +752,10 @@
         document.removeEventListener("keydown", handler, true);
         if (box.parentNode) box.parentNode.removeChild(box);
         box = null; var d = st && st.done; st = null; if (d) d();
+        /* 13 Dec 2026 (measured): closing the calculator left the screen under it with no cursor at all -
+           Back returned the reader to a list where nothing was marked. The nav of the screen underneath is
+           still on the stack; it is told to draw its ring on the tile it was on. */
+        try { var under = APL.topNav && APL.topNav(); if (under && under.index >= 0 && under.focus) under.focus(under.index); } catch (eU) {}
     }
     APL.zakat = { open: open, close: close };
 })(window);

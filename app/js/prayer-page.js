@@ -2756,8 +2756,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                measured as their own band under it, so a horizontal key inside the last row of doors stays on the
                doors, and DOWN from that row lands on the bar instead of the bar stealing the row. */
             var items = [], bar = [], i, j, rows = [], cur = -1, r, c, dir;
+            /* 13 Dec 2026 (measured on the adhkar page at 1280x720): the rows were clustered from
+               getBoundingClientRect().top, which is the position ON THE SCREEN. Once the list scrolls, every
+               card below the fold shares the same on-screen top (the clip edge), so the rest of the grid
+               collapsed into one row and the cursor could not walk it - 7 of 27 cards were reachable and then
+               the focus fell to the bar. flowTop() adds back the scroll of every scrolling ancestor, so the
+               row a card belongs to is the row of the grid, not where the screen happens to show it. */
+            function flowTop(el) {
+                var t = el.getBoundingClientRect().top, n = el.parentElement, guard = 0;
+                while (n && n !== document.body && guard++ < 12) {
+                    var sN = getComputedStyle(n);
+                    if (/(auto|scroll)/.test(sN.overflowY) || /(auto|scroll)/.test(sN.overflow)) t += n.scrollTop;
+                    n = n.parentElement;
+                }
+                return t;
+            }
             for (i = 0; i < nav.tiles.length; i++) {
-                var b = nav.tiles[i].getBoundingClientRect(), cy = b.top + b.height / 2, host = nav.tiles[i].parentNode;
+                var b = nav.tiles[i].getBoundingClientRect(), host = nav.tiles[i].parentNode;
+                var ft = flowTop(nav.tiles[i]), cy = ft + b.height / 2;
                 if (nav.tiles[i].classList && nav.tiles[i].classList.contains("ah-nav__item")) { bar.push({ i: i, x: b.left + b.width / 2 }); continue; }
                 /* v7.2.0: the two small stacked buttons belong to the row of the icon tiles (not a row of their own) */
                 if (nav.tiles[i].classList && nav.tiles[i].classList.contains("pw-ic--mini") && host && host.parentNode) {
@@ -2768,7 +2784,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (nav.tiles[i].classList && nav.tiles[i].classList.contains("svc-mini") && host) {
                     var sc = host.getBoundingClientRect(); cy = sc.top + sc.height / 2;
                 }
-                items.push({ i: i, x: b.left + b.width / 2, y: cy, ry: b.top, yy: b.top + b.height / 2 });
+                items.push({ i: i, x: b.left + b.width / 2, y: cy, ry: ft, yy: ft + b.height / 2 });
             }
             items.slice().sort(function (a, b2) { return a.y - b2.y; }).forEach(function (t) {
                 var last = rows[rows.length - 1];
