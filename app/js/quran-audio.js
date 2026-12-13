@@ -1086,7 +1086,9 @@
     }
     var abortRetry = 0;
     function playCurrentAyah() {
-        abortRetry = 0;
+        /* 13 Dec 2026 (panel, verified): the retry counter used to be cleared here, at the top of every attempt,
+           so the retry below could never count past its first try and the counter would have reset itself on
+           every retry anyway. It is cleared when a play() actually starts (see the playPromise below). */
         warmOutput();
         initAudio();
         /* v8.7.61: stop the radio / recording only when one is really running. radio.stop() stops the background
@@ -1121,15 +1123,26 @@
 
         var playPromise = audioEl.play();
         if (playPromise && playPromise.catch) {
+            /* a play() that starts clears the retry budget: the count below is per interruption, not per session */
+            if (playPromise.then) playPromise.then(function () { abortRetry = 0; }, function () {});
             playPromise.catch(function (err) {
                 console.warn("[QuranAudio] Playback interrupted:", err);
+                /* 13 Dec 2026 (panel, verified): isLoading was cleared five lines above the test that read it, so
+                   `isLoading` was always false there and the Tizen AbortError retry - the whole reason this branch
+                   exists - never ran. The state is captured before it is cleared now. */
+                var wasLoading = isLoading;
                 isLoading = false;
                 isPlaying = false;
                 updateControlsUI();
                 if (err && err.name === "AbortError") {
                     /* a newer load replaced this one - or the TV aborted play() right after load() (seen on Tizen):
                        that second case left the player dead at every surah change. Retry bounded. */
-                    if ((abortRetry|0) < 2 && isLoading) { abortRetry++; setTimeout(function () { if (!isPlaying) playCurrentAyah(); }, 350); }
+                    if ((abortRetry|0) < 2 && wasLoading) {
+                        abortRetry++;
+                        setTimeout(function () { if (!isPlaying) playCurrentAyah(); }, 350);
+                        return;
+                    }
+                    if (mushafActive) toastErr(APL.lang === "ar" ? "\u062a\u0639\u0630\u0651\u0631 \u0628\u062f\u0621 \u0627\u0644\u062a\u0644\u0627\u0648\u0629 - \u0627\u0636\u063a\u0637 \u062a\u0634\u063a\u064a\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649" : TX("Could not start the recitation (the TV stopped it) - press play again"));
                     return;
                 }
                 if (mushafActive) {
