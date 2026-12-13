@@ -22272,6 +22272,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function open() {
+        /* 13 Dec 2026 (panel, verified): close() has always returned early when the page is not open, open() did
+           not - so a second open (a tile pressed twice, a shortcut from another screen) pushed the page's key
+           handler a second time, and the single close popped one copy. The prayer page then kept the remote on
+           whatever screen came next. Opening an open page only redraws it. */
+        if (openFlag) { render(); return; }
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("prayer");
         if (!root) buildDom();
@@ -37617,6 +37622,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     if (!APL || !sys) return;
 
     var root = null, inner = null, nav = null, tiles = [], openFlag = false;
+    /* 13 Dec 2026 (panel, measured): build() runs on every open (close() drops the DOM), and it added a window
+       resize listener and a radio onChange waiter every time - ten opens left ten of each on the app for good.
+       Both are registered once now; the onChange callback already checks openFlag, so one is enough. */
+    var fitBound = false, radioBound = false;
     var CAT_ORDER = ["quran", "translation", "tafseer", "adhkar", "biography_of_the_prophet", "roqyah", "fatwas", "others", "kids"];
     var FAV = "__fav";
     var cat = "quran", letter = "";
@@ -38070,8 +38079,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 return false;
             }
         });
-        global.addEventListener("resize", fit);
-        if (R() && R().onChange) R().onChange(function () { if (openFlag) render(nav && nav.index); });
+        if (!fitBound) { fitBound = true; global.addEventListener("resize", fit); }
+        if (!radioBound && R() && R().onChange) { radioBound = true; R().onChange(function () { if (openFlag) render(nav && nav.index); }); }
     }
 
     function fit() {

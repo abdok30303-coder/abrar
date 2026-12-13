@@ -19,6 +19,10 @@
     if (!APL || !sys) return;
 
     var root = null, inner = null, nav = null, tiles = [], openFlag = false;
+    /* 13 Dec 2026 (panel, measured): build() runs on every open (close() drops the DOM), and it added a window
+       resize listener and a radio onChange waiter every time - ten opens left ten of each on the app for good.
+       Both are registered once now; the onChange callback already checks openFlag, so one is enough. */
+    var fitBound = false, radioBound = false;
     var CAT_ORDER = ["quran", "translation", "tafseer", "adhkar", "biography_of_the_prophet", "roqyah", "fatwas", "others", "kids"];
     var FAV = "__fav";
     var cat = "quran", letter = "";
@@ -472,8 +476,8 @@
                 return false;
             }
         });
-        global.addEventListener("resize", fit);
-        if (R() && R().onChange) R().onChange(function () { if (openFlag) render(nav && nav.index); });
+        if (!fitBound) { fitBound = true; global.addEventListener("resize", fit); }
+        if (!radioBound && R() && R().onChange) { radioBound = true; R().onChange(function () { if (openFlag) render(nav && nav.index); }); }
     }
 
     function fit() {

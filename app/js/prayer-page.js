@@ -3462,6 +3462,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function open() {
+        /* 13 Dec 2026 (panel, verified): close() has always returned early when the page is not open, open() did
+           not - so a second open (a tile pressed twice, a shortcut from another screen) pushed the page's key
+           handler a second time, and the single close popped one copy. The prayer page then kept the remote on
+           whatever screen came next. Opening an open page only redraws it. */
+        if (openFlag) { render(); return; }
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("prayer");
         if (!root) buildDom();
