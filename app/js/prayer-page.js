@@ -3383,9 +3383,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             }
         }
         stQuiet = true;                      /* v8.7.69: rebuilding the stations screen must not re-filter by the old focus */
-        nav.setTiles(tiles.map(function (t) { return t.el; }), true);
-        nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
-        stQuiet = false;
+        try {
+            nav.setTiles(tiles.map(function (t) { return t.el; }), true);
+            nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
+        } finally {
+            /* if setTiles or focus threw, the flag stayed on and the stations screen never re-filtered again
+               until the app was reloaded */
+            stQuiet = false;
+        }
     }
 
     function open() {
@@ -3423,6 +3428,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         barsOn = false;
         try { if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars(); } catch (e) {}
         hekamCacheClear();          // v8.6.5: the big wisdom data goes back to the system on leaving the page
+        /* the monthly-times popup and the background chooser live in document, not in the page: leaving with
+           one open left its box in the DOM and its keydown listener on document, so Back and the arrows were
+           swallowed on whatever screen came next */
+        popClose();
         APL.popNav(nav);
     }
 
@@ -3533,7 +3542,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (it[0] === saved) idx = i;
         });
         card.appendChild(list);
-        card.appendChild(el("div", "pm-note", L("الصورة اللي وراك بتتغير مباشرة. OK للتثبيت · رجوع للإلغاء", "The picture behind changes live. OK to keep · Back to cancel")));
+        /* with the backgrounds switched off nothing previews behind the panel, so the note must not promise it */
+        var bgOff = sys.pref("wallpapers") === false;
+        card.appendChild(el("div", "pm-note", bgOff
+            ? L("الخلفيات متوقفة. OK يشغّلها على الاختيار ده · رجوع للإلغاء", "Backgrounds are off. OK turns them on with this choice · Back to cancel")
+            : L("الصورة اللي وراك بتتغير مباشرة. OK للتثبيت · رجوع للإلغاء", "The picture behind changes live. OK to keep · Back to cancel")));
         box.appendChild(card);
         function focus(i) {
             idx = Math.max(0, Math.min(rows.length - 1, i));

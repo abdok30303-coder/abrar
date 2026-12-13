@@ -3196,6 +3196,7 @@ window.APL_LANG_FR = {
  "Date": "Date",
  "≈ Some days are worked out inside the launcher because this month was not downloaded.": "≈ Certains jours sont calculés dans le lanceur car ce mois n'a pas été téléchargé.",
  "The picture behind changes live. OK to keep · Back to cancel": "L'image derrière change en direct. OK pour garder · Retour pour annuler",
+ "Backgrounds are off. OK turns them on with this choice · Back to cancel": "Les fonds sont désactivés. OK les active avec ce choix · Retour pour annuler",
  "Last Working Version": "Dernière version fonctionnelle",
  "Mushaf & Khatma": "Mushaf et Khatma",
  "Font": "Police",

@@ -553,7 +553,14 @@
         openFlag = true;
         /* a screen rendered while hidden measured zero rects, so the list is re-aligned here */
         if (rendered) { scrollToPlaying(); var pi = primaryIndex(); if (nav && tiles.length) nav.focus(pi); }
-        else render(primaryIndex());
+        else {
+            /* primaryIndex() reads the tile list, so it has to be asked AFTER render() has built the rows.
+               Asked before - as it was - it scans an empty list, falls back to 0, and the viewer's first OK
+               lands on the language button and flips the language instead of starting the radio. */
+            render(0);
+            var piFirst = primaryIndex();
+            if (nav && tiles.length) nav.focus(piFirst);
+        }
         if (APL.sessionResume) APL.sessionResume.note("radio");
         fit();
         (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));

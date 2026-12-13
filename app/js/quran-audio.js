@@ -2810,6 +2810,11 @@
     }
 
     function openPage(surah, ayah, reciter) {
+        /* one screen open at a time, the same rule every other screen follows: the listening page is opened
+           from the mushaf, the prayer page and the home tile, and without this the page underneath stayed
+           open with its nav below ours - one Back returned to a screen it thought it had closed, and the
+           radio could keep playing under it */
+        if (APL.closeScreens) APL.closeScreens("listening");
         tahGap = 0; tahChain = false; linkRun = null; gapNow = false;
         if (surah) curSurah = parseInt(surah, 10) || 1;
         if (ayah) curAyah = parseInt(ayah, 10) || 1;
@@ -3061,6 +3066,10 @@
             };
         }
     };
+
+    /* the listening page is a screen like any other: in the one-screen register (js/navigation.js), so
+       open() closes what is under it and APL.closeScreens() can close it */
+    if (APL.registerScreen) APL.registerScreen("listening", APL.quranAudio);
 
     if (APL.radio && typeof APL.radio.onChange === "function") {
         APL.radio.onChange(function () {
