@@ -21524,6 +21524,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* v8.7.28: the city for the prayer times AND the weather: first the country, then its cities. */
     function openCity() {
+        /* 13 Dec 2026 (owner): Settings › «المدينة والموقع» › «تغيير» did nothing at all. The row calls this
+           on a page that may never have been built - the page is built on its first open - and render() then
+           wrote into an undefined bodyEl. The throw was swallowed by the row's try/catch, so OK was silent.
+           The page is built and shown here, and the city list renders into it. */
+        if (!root) buildDom();
+        if (!openFlag) {
+            if (APL.closeScreens) APL.closeScreens("prayer");
+            openFlag = true;
+            (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
+            document.body.classList.add("has-aplpage");
+            APL.pushNav(nav);
+        }
         mainReturn = focusIndex;
         mode = "city";
         cityCC = null;
