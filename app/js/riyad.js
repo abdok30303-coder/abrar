@@ -281,7 +281,10 @@
         if (!items.length) rows.appendChild(el("div", "rd-empty", T("لا أحاديث في هذا الباب بعد", "No hadiths in this door yet")));
         items.forEach(function (it, j) {
             var r = el("div", "rd-row"), prev = j ? items[j - 1] : null, newBab = !prev || prev.bab !== it.bab;
-            r.innerHTML = '<span class="rd-row__n">' + dg(it.id) + '</span><span class="rd-row__w"><span class="rd-row__b">' + esc(bodyOf(it)) + '</span>' +
+            /* 13 Dec 2026 (owner): the list printed every hadith in full - the longest is 12055 characters, so
+               one row was a hundred-odd lines and the list became a copy of the reading screen. The first words
+               are enough to know which hadith it is; OK opens the whole text. */
+            r.innerHTML = '<span class="rd-row__n">' + dg(it.id) + '</span><span class="rd-row__w"><span class="rd-row__b">' + esc(snip(bodyOf(it), 220)) + '</span>' +
                 '<span class="rd-row__s">' + esc(newBab ? (it.bab || "") : T("OK للقراءة", "OK to read")) + '</span></span>';
             rows.appendChild(r);
             st.focusEls.push(r);

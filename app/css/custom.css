@@ -6549,7 +6549,14 @@ body.font-150 .abc__d { font-size: calc(28px * 1.35); }
 .quran-audio-screen .qa-vol-s { font-size: 28px; }
 /* the tafsir line under the title was clamped to 3 lines; at the floor that hides text, so it flows */
 .quran-audio-screen .qa-tafsir-main { -webkit-line-clamp: unset; display: block; overflow: visible; }
-/* capped at 1.0: the pills sit in one fixed row and the row overflows its panel when it grows */
+/* only the pills are capped: they sit in one fixed row and the row overflowed its panel when it grew.
+   The other five roles grow with the setting again (measured: they had room; the pills were the problem). */
+body.big-text .quran-audio-screen .qa-reciter-item,
+body.big-text .quran-audio-screen .qa-btn--tah .qa-tah-t, body.big-text .quran-audio-screen .qa-vol-s,
+body.big-text .quran-audio-screen .qa-badge { font-size: calc(28px * 1.15); }
+body.font-150 .quran-audio-screen .qa-reciter-item,
+body.font-150 .quran-audio-screen .qa-btn--tah .qa-tah-t, body.font-150 .quran-audio-screen .qa-vol-s,
+body.font-150 .quran-audio-screen .qa-badge { font-size: calc(28px * 1.15); }
 
 
 /* Interface text size (Settings > Text size) in the hadith reader: the row number, the hadith body and the
