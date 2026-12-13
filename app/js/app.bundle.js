@@ -36939,7 +36939,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     /* ---------- render / live update ---------- */
-    function render(first) {
+    function render() { renderHome(false); }
+    function renderHome(first) {
         if (!inner) return;
         var keep = (nav && nav.index >= 0) ? nav.index : primaryIdx;
         var keepKey = (nav && nav.index >= 0) ? tileKey(allTiles()[nav.index]) : "";
@@ -37074,7 +37075,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (fresh) build();
         var first = !openFlag;   /* v1.30: the screen opens on its own content, never on the top bar */
         openFlag = true;
-        render(first);
+        renderHome(first);
         if (global.APL_MARK) global.APL_MARK("home:render");
         fit();
         (APL.showScreen ? APL.showScreen(root, fresh) : root.classList.add("is-open"));

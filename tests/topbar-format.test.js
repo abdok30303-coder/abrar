@@ -81,11 +81,40 @@ var pe = en.abrarChrome.barParts();
 assert.equal(pe.date, "12 December 2026", "English date, got «" + pe.date + "»");
 assert.equal(pe.hijri, "3 Rajab 1448 AH", "English hijri is left as the calendar gives it");
 
-/* ---- one implementation: the Home Screen reads the same function ---- */
-["clockText", "dateText", "hijriText"].forEach(function (fn) {
-    var re = new RegExp("function " + fn + "\\(\\) \\{[\\s\\S]{0,400}?barParts\\(\\)");
-    assert.ok(re.test(homeSrc), "abrar-home.js " + fn + "() must delegate to APL.abrarChrome.barParts()");
-});
+/* The Home bar must take all four displayed values from one shared snapshot
+   on build and on update. Exercise the actual nodes, not the helper signatures. */
+var JSDOM;
+try { JSDOM = require("jsdom").JSDOM; }
+catch (e) { console.log("needs jsdom to verify the Home top bar DOM"); process.exit(2); }
+var dom = new JSDOM("<!doctype html><html><body></body></html>", { runScripts: "outside-only" });
+var win = dom.window, homeAPL = baseAPL();
+var calls = 0, snapshot = p, tick;
+homeAPL.abrarChrome = { barParts: function () { calls++; return snapshot; } };
+homeAPL.Nav = function () { this.index = -1; this.setTiles = function (tiles) { this.tiles = tiles; }; this.focus = function (i) { this.index = i; }; };
+homeAPL.pushNav = homeAPL.popNav = function () {};
+homeAPL.countBlocks = function () { var e = win.document.createElement("span"); e._d = [{}, {}, {}]; return e; };
+homeAPL.homeCovered = function () { return false; };
+Object.defineProperty(win.document, "hidden", { configurable: true, value: false });
+win.APL = homeAPL;
+win.setTimeout = function () { return 0; };
+win.setInterval = function (fn, ms) { if (ms === 1000) tick = fn; return 1; };
+win.eval(homeSrc);
+homeAPL.abrarHome.open();
+function line() {
+    var root = homeAPL.abrarHome.root();
+    return [root.querySelector(".ah-top__city").textContent,
+            root.querySelector(".ah-top__date").textContent,
+            root.querySelector(".ah-top__clock").textContent,
+            root.querySelectorAll(".ah-top__date")[1].textContent];
+}
+assert.deepEqual(line(), ["مكة المكرمة", "12\u00A0ديسمبر\u00A02026", "2:08 ص", "٣ رجب ١٤٤٨ هـ"]);
+assert.ok(tick, "the visible Home bar should keep up with the clock");
+snapshot = { city: "القاهرة", clock: "2:09 ص", date: "13 ديسمبر 2026", hijri: "٤ رجب ١٤٤٨هـ" };
+calls = 0;
+tick();
+assert.strictEqual(calls, 1, "one formatter snapshot for the whole Home bar on each tick");
+assert.deepEqual(line(), ["القاهرة", "13\u00A0ديسمبر\u00A02026", "2:09 ص", "٤ رجب ١٤٤٨ هـ"]);
+dom.window.close();
 
 /* every file that draws the bar's date line reads the shared formatter: a second one cannot appear
    without failing here. (prayer-page.js keeps its own month names for the monthly-times popup, which is
