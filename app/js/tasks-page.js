@@ -386,7 +386,12 @@
         var foot = el("div", "tsk-foot");
         foot.appendChild(el("div", "tsk-foot__right", APL.t("Tasks reset automatically after midnight")));
         foot.appendChild(el("div", "tsk-foot__left", esc(syncLine(st.lastSync))));
-        bodyEl.appendChild(foot);
+        /* 13 Dec 2026 (measured at 1280x768): the foot sat inside the scrolling body, so the two lines
+           («Tasks reset automatically after midnight», «Not synced yet») were under the body's own edge -
+           18px below it in Arabic, 45 in English and 108 in French - and only reachable by scrolling.
+           It is the page's footer, not list content: it goes on the page, under the body, so it is on
+           screen in every language and the body takes the space that is left. */
+        root.appendChild(foot);
 
         /* review: Tasks is a sub-screen — a Back button in the head, and the nav bar stays on Home */
         var head = titleEl && titleEl.parentNode ? titleEl.parentNode.parentNode : null;

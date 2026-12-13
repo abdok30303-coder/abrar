@@ -53,8 +53,16 @@
         ".tb-body{padding:6px 24px;min-height:0}.tb-foot{flex:0 0 auto;padding:6px 24px 10px;font-size:17px !important;line-height:1.3;white-space:nowrap;overflow:hidden}" +
         ".tb-dhikr{font-size:44px !important;line-height:1.35}.tb-num{font-size:88px !important;margin-top:0;line-height:1.3}.tb-of{font-size:18px !important;letter-spacing:2px;margin-top:0;line-height:1.5}" +
         ".tb-src{font-size:17px !important;margin-top:4px;white-space:nowrap}.tb-translit{font-size:16px !important;letter-spacing:2px;white-space:nowrap}.tb-of{white-space:nowrap}.tb-dhikr{white-space:nowrap}" +
-        ".tb-beadcol{flex:0 0 150px;margin-right:150px}.tb-bead img{width:54px}.tb-tasselimg{height:120px}" +
+        /* 13 Dec 2026 (owner, measured at 1280x720 in French): the bead column took 300 of the 1040 card
+           (150 for the strip + a 150 margin), so the dhikr had 416px and Ayat al-Kursi ran past the bottom of
+           its block mid-line, with the French translation clipped mid-sentence under it. The strip keeps its
+           beads at 110px and the margin drops to 30: the text column gains 160px. The strip also ends 34px
+           above the card edge so the last bead and the string are not cut. */
+        ".tb-beadcol{flex:0 0 110px;margin-right:30px;padding-bottom:34px;box-sizing:border-box;overflow:visible}.tb-bead img{width:54px}.tb-tasselimg{height:120px}" +
         ".tb-textcol{padding:0 12px;min-width:0}.tb-countwrap{padding:0 20px}" +
+        /* the long dhikr at 44px needed nine lines in the 416px column; at 30px in the wider one the whole
+           Ayat al-Kursi fits and the fade only appears when it really still scrolls */
+        ".tb-dhikr-long{font-size:30px;line-height:1.55}" +
         ".tb-box.has-abrar-bars{top:82px !important;bottom:108px !important}" +
         "}" +
         "@font-face{font-family:'TbAmiri';src:url(fonts/amiri.woff2) format('woff2');font-weight:400;font-display:swap}" +
@@ -80,6 +88,9 @@
         ".tb-dhikr-tr--clip{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 22px),transparent 100%)}" +
         /* the short screen's sizes come after the rule above, or the 26px wins and the line eats the card */
         "@media (max-height:800px){.tb-dhikr-tr{font-size:17px;line-height:1.35;margin-top:6px}}" +
+        /* 14 Dec 2026 (owner): a fade over the second line read as a cut sentence. On a short screen the
+           line ends with an ellipsis instead: the reader sees that there is more, and nothing looks broken. */
+        "@media (max-height:800px){.tb-dhikr-tr--clip{-webkit-mask-image:none;mask-image:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}}" +
         ".tb-setlbl{font-size:28px;opacity:.7;margin-top:6px}" +
         ".tb-longen{font-size:0.5em;font-family:sans-serif;line-height:1.4;opacity:.8;margin-top:10px;text-align:center;letter-spacing:0}" +
         "@keyframes tbfade{from{opacity:0}to{opacity:1}}.tb-fadein{animation:tbfade .45s ease-out}" +
@@ -205,10 +216,10 @@
        back around at the top edge with the next look. ---------- */
     var IMG = "images/tasbih/";
     var STYLE_CFG = {
-        wood: { beads: ["wood-0.png", "wood-1.png", "wood-2.png", "wood-3.png"], pitch: 115, gap: 191, cord: "cord-gold.png", marker: "wood-marker.png", markerW: 76, tassel: false, tint: "#e9dfc9", slots: 6, beadW: 133, topBase: -124 },
-        turquoise: { beads: ["turq-0.png", "turq-1.png", "turq-2.png", "turq-3.png"], pitch: 124, gap: 191, cord: "cord-blue.png", marker: "ring.png", markerW: 94, tassel: false, tint: "#e8ecf0", slots: 6, beadW: 133, topBase: -124 },
-        amber: { beads: ["amber-0.png", "amber-1.png", "amber-2.png", "amber-3.png"], pitch: 124, gap: 191, cord: "cord-red.png", marker: "loop-red.png", markerW: 52, tassel: true, tint: "#f5d5a2", slots: 5, beadW: 120, topBase: -60 },
-        ruby: { beads: ["ruby-0.png", "ruby-1.png", "ruby-2.png", "ruby-3.png"], pitch: 124, gap: 191, cord: "cord-ruby.png", marker: "ring.png", markerW: 94, tassel: false, tint: "#f3e4e4", slots: 6, beadW: 133, topBase: -124 } /* his 52109070: a red copy of the blue bead, same shape and effects, as a 4th style */
+        wood: { beads: ["wood-0.webp", "wood-1.webp", "wood-2.webp", "wood-3.webp"], pitch: 115, gap: 191, cord: "cord-gold.webp", marker: "wood-marker.webp", markerW: 76, tassel: false, tint: "#e9dfc9", slots: 6, beadW: 133, topBase: -124 },
+        turquoise: { beads: ["turq-0.webp", "turq-1.webp", "turq-2.webp", "turq-3.webp"], pitch: 124, gap: 191, cord: "cord-blue.webp", marker: "ring.webp", markerW: 94, tassel: false, tint: "#e8ecf0", slots: 6, beadW: 133, topBase: -124 },
+        amber: { beads: ["amber-0.webp", "amber-1.webp", "amber-2.webp", "amber-3.webp"], pitch: 124, gap: 191, cord: "cord-red.webp", marker: "loop-red.webp", markerW: 52, tassel: true, tint: "#f5d5a2", slots: 5, beadW: 120, topBase: -60 },
+        ruby: { beads: ["ruby-0.webp", "ruby-1.webp", "ruby-2.webp", "ruby-3.webp"], pitch: 124, gap: 191, cord: "cord-ruby.webp", marker: "ring.webp", markerW: 94, tassel: false, tint: "#f3e4e4", slots: 6, beadW: 133, topBase: -124 } /* his 52109070: a red copy of the blue bead, same shape and effects, as a 4th style */
     };
     var TOP_GROUP = 3;
     function topBase(cfg) { return cfg.topBase || -Math.round(cfg.pitch * 0.9); }
@@ -272,7 +283,7 @@
         var tas = null;
         if (cfg.tassel) {
             tas = el("img", "tb-tasselimg");
-            tas.src = IMG + "tassel-amber.png"; tas.alt = "";
+            tas.src = IMG + "tassel-amber.webp"; tas.alt = "";
             col.appendChild(tas);
         }
         return { col: col, cfg: cfg, slots: slots, marker: marker, end: tas, cord: cord };
@@ -531,6 +542,24 @@
         if (refs.cfg.tassel) updateEnd(refs, d.target - n);
         laySlots(refs, false);
         placeRing(refs, n, d.target, true);
+        /* 14 Dec 2026 (owner, measured at 1280x720 in French): the beads are placed by fixed pitch numbers written
+           for the 1080 card, so at 720 the strand was 765px tall inside a 488px column and the bottom third -
+           two beads and the cord - was cut off by the column's own overflow. The whole strand is scaled to the
+           column it has, so every bead is on screen at any height. */
+        try {
+            var bcol = refs.col;
+            if (bcol && bcol.clientHeight > 60) {
+                var k = Math.min(1, (bcol.clientHeight - 16) / Math.max(1, bcol.scrollHeight));   /* 16px of air under the last bead */
+                if (k < 0.995) {
+                    bcol.style.transformOrigin = "top center";
+                    bcol.style.transform = "scale(" + k.toFixed(3) + ")";
+                    bcol.style.marginLeft = (bcol.offsetWidth * (1 - k) / -2) + "px";
+                } else {
+                    bcol.style.transform = "";
+                    bcol.style.marginLeft = "";
+                }
+            }
+        } catch (eBead) {}
         if (longFit) { /* the adhkar are long readings: start large and step down to fit, never below 32px */
             /* v8.9.98: the space the reading actually has is the wrap minus what the count block below it really
                takes. The old fixed 360 reserve under-counted in English, where the translation sits under the Arabic

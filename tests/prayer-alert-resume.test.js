@@ -87,7 +87,7 @@ function world(opts) {
     await w.flush(5);
     w.runShort();
     await w.flush(2);
-    ok(w.audio() && /isha\.wav$/.test(w.audio().src || ""), "the Isha alert sound is the one that starts (got " + (w.audio() && w.audio().src) + ")");
+    ok(w.audio() && /isha\.mp3$/.test(w.audio().src || ""), "the Isha alert sound is the one that starts (got " + (w.audio() && w.audio().src) + ")");
     ok(w.radio._st.paused === 1 && w.pack._st.paused === 1 && w.quran._st.paused === 1, "the radio, the recording and the recitation were paused for the alert");
     w.ended();
     await w.flush(3);
@@ -109,7 +109,7 @@ function world(opts) {
     await w2.flush(5);
     w2.runShort();
     await w2.flush(2);
-    ok(/task-alert\.wav$/.test(w2.audio().src || ""), "the task chime is a different sound (got " + w2.audio().src + ")");
+    ok(/task-alert\.mp3$/.test(w2.audio().src || ""), "the task chime is a different sound (got " + w2.audio().src + ")");
     w2.ended();
     await w2.flush(3);
     ok(w2.radio._st.resumed === 1 && w2.pack._st.resumed === 1 && w2.quran._st.resumed === 1, "a task alert still brings the paused players back");

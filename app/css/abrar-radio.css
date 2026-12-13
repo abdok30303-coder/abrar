@@ -161,7 +161,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 .ard__lt.is-on { color: #1A1405; background: #F5C842; border-color: transparent; }
 .ard .ard__lt.is-focused, .ard .ard__lt:focus {
     color: #1A1405; background: #F5C842; border-color: transparent;
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus);
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus);
 }
 /* 12 Dec 2026 (owner): the 5px ring was being clipped - the list carried 2px of padding and hid the
    overflow. 8px on every side, and the horizontal overflow is visible so the ring can be drawn. */
@@ -212,9 +212,9 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 .ard .ard__volrow.is-focused, .ard .ard__volrow:focus,
 .ard .ard__restart.is-focused, .ard .ard__restart:focus,
 .ard .ah-nav__item.is-focused, .ard .ah-nav__item:focus {
-    outline: none !important; box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
+    outline: none !important; box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important;
     outline-offset: 3px !important;
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important;
 }
 
 /* design row 21: the named favourites button. A long press was the only way in, and a TV remote says

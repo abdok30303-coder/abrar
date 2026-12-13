@@ -1701,6 +1701,7 @@ window.APL_LANG_FR = {
  "Grandfather with sisters and daughters: follows a specialist inheritance site, not independently verified.": "Grand-père avec des sœurs et des filles : suit un site spécialisé en héritage, non vérifié de façon indépendante.",
  "Inheritance Calculator": "Calcul de l'héritage",
  "Egyptian Law 77 of 1943": "Loi égyptienne n° 77 de 1943",
+ "Shares follow Egyptian Law 77 of 1943 and may differ in your country.": "Les parts suivent la loi égyptienne 77 de 1943 et peuvent différer dans votre pays.",
  "Who passed away?": "Qui est décédé ?",
  "A man": "Un homme",
  "A woman": "Une femme",
@@ -3813,4 +3814,18 @@ window.APL_LANG_FR = {
     "Favourites \u00b7 On": "Favoris \u00b7 Activ\u00e9",
     "No favourites yet - hold OK on a story to add it": "Aucun favori - maintenez OK sur un r\u00e9cit pour l'ajouter",
     "Arrows move \u00b7 OK to play or stop \u00b7 hold OK for favourite \u2605 \u00b7 Back to cancel": "Fl\u00e8ches pour se d\u00e9placer \u00b7 OK pour \u00e9couter ou arr\u00eater \u00b7 maintenir OK pour un favori \u2605 \u00b7 Retour pour annuler",
+    /* 13 Dec 2026 (measured on the Mihrab screen in French): its rows were English - the screen's own words
+       were never added here, so APL.tx() fell back to the English string while the values beside them read
+       French. */
+    "Start the Mihrab now": "Lancer le mihrab maintenant",
+    "Screen saver": "Économiseur d'écran",
+    "Screen saver type": "Type d'économiseur d'écran",
+    "Screen saver after": "Économiseur d'écran après",
+    "Slow zoom of the saver picture": "Zoom lent de l'image de l'économiseur",
+    "Move the saver clock": "Déplacer l'horloge de l'économiseur",
+    "Iqama time on the Mihrab": "Heure de l'iqâma sur le mihrab",
+    "Slow zoom of the Mihrab picture": "Zoom lent de l'image du mihrab",
+    "Shift the Mihrab (OLED)": "Décaler le mihrab (OLED)",
+    "OK starts the Quran radio": "OK lance la radio du Coran",
+    "Still": "Fixe",
 };

@@ -143,7 +143,15 @@
         var i = LANG_CYCLE.indexOf(v);
         var next = LANG_CYCLE[(i + 1 + LANG_CYCLE.length) % LANG_CYCLE.length];
         setPref("language", next);
-        /* i18n.js fixes the language at start-up, so the screen restarts like the launcher does */
+        /* 14 Dec 2026 (owner): this reloaded the whole app. The language now changes in place: the tables are
+           already loaded, so the document takes the new language and the screen is rebuilt in it. A viewer who
+           was reading something keeps their place. The reload stays as the fallback for an old bundle. */
+        var want = APL.resolveLang ? APL.resolveLang(next) : next;
+        if (APL.setLang && APL.setLang(want)) {
+            try { if (APL.abrarHome && APL.abrarHome.open) APL.abrarHome.open(); } catch (e1) {}
+            try { render(); } catch (e2) { try { open(); } catch (e3) {} }
+            return;
+        }
         global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
     }
     var SIZES = ["100", "125", "150"];

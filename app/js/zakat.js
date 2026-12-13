@@ -55,6 +55,24 @@
     }
 
     var CURS = [["EGP", "جنيه مصري", "Egyptian pound"], ["SAR", "ريال سعودي", "Saudi riyal"], ["AED", "درهم إماراتي", "UAE dirham"], ["KWD", "دينار كويتي", "Kuwaiti dinar"], ["QAR", "ريال قطري", "Qatari riyal"], ["USD", "دولار أمريكي", "US dollar"], ["EUR", "يورو", "Euro"], ["GBP", "جنيه إسترليني", "Pound sterling"], ["JOD", "دينار أردني", "Jordanian dinar"], ["BHD", "دينار بحريني", "Bahraini dinar"], ["OMR", "ريال عماني", "Omani rial"], ["MAD", "درهم مغربي", "Moroccan dirham"], ["DZD", "دينار جزائري", "Algerian dinar"], ["TND", "دينار تونسي", "Tunisian dinar"], ["LYD", "دينار ليبي", "Libyan dinar"], ["TRY", "ليرة تركية", "Turkish lira"]];
+    /* 13 Dec 2026 (owner): the currency follows the city the app is set to, not Egypt. A viewer in Riyadh
+       got «جنيه مصري» until they changed it by hand. Anywhere the list below does not know is the dollar,
+       which is the currency most often quoted for gold and silver. */
+    var CUR_BY_CC = { EG: "EGP", SA: "SAR", AE: "AED", KW: "KWD", QA: "QAR", BH: "BHD", OM: "OMR",
+                      JO: "JOD", MA: "MAD", DZ: "DZD", TN: "TND", LY: "LYD", TR: "TRY",
+                      US: "USD", GB: "GBP",
+                      DE: "EUR", FR: "EUR", ES: "EUR", IT: "EUR", NL: "EUR", BE: "EUR", AT: "EUR",
+                      PT: "EUR", IE: "EUR", FI: "EUR", GR: "EUR", LU: "EUR", SK: "EUR", SI: "EUR",
+                      EE: "EUR", LV: "EUR", LT: "EUR", MT: "EUR", CY: "EUR", HR: "EUR" };
+    function cityCurrency() {
+        try {
+            var k = APL.prayer && APL.prayer.cityKey ? APL.prayer.cityKey() : "";
+            var c = k && global.APL_CITY ? global.APL_CITY(k) : null;
+            var cc = String((c && c.cc) || "").toUpperCase();
+            if (CUR_BY_CC[cc]) return CUR_BY_CC[cc];
+        } catch (e) {}
+        return "USD";
+    }
     /* Zakat al-Fitr value: Egypt's Dar al-Ifta figure for 1447 / 2026 = 35 EGP minimum per person (dar-alifta.org, 18 Feb 2026). The yearly value is also
        read online from fitr-values.json in the project repository (updated once a year when Dar al-Ifta announces it); this built-in one is the fallback. */
     var FITR = { year: "1447 / 2026", egp: 35, kg: 2.04 }, FITR_URL = "https://raw.githubusercontent.com/abdok30303-coder/apl-plus-musalla/main/fitr-values.json";
@@ -732,11 +750,18 @@
     function open(done) {
         ensureCss(); if (box) close();
         var sc = setting().cur;
-        st = { kind: "cur", items: [], f: 0, v: {}, cur: CURS.some(function (c0) { return c0[0] === sc; }) ? sc : "EGP", done: done };
+        st = { kind: "cur", items: [], f: 0, v: {}, cur: CURS.some(function (c0) { return c0[0] === sc; }) ? sc : cityCurrency(), done: done };
         loadNisab(); px = null; fetchPrices(function () { if (st && st.kind === "num" && st.hintEl && /^(gp|sp|pp)$/.test(curId())) st.hintEl.textContent = priceHint(curId()); });
         box = el("div", "zk-box apl-gbox"); var head = el("div", "zk-head"); headT = el("h1"); headS = el("p"); head.appendChild(headT); head.appendChild(headS);
         body = el("div", "zk-body"); foot = el("div", "zk-foot"); box.appendChild(head); box.appendChild(body); box.appendChild(foot);
-        document.body.appendChild(box); handler = APL.diagScreen ? APL.diagScreen.wrapKey(onKey, "Zakat") : onKey; document.addEventListener("keydown", handler, true);
+        document.body.appendChild(box);
+        /* 13 Dec 2026 (measured): this box was not in APL.screens, so APL.closeScreens() could not
+           close it - it stayed over whatever screen opened next, and the ring of the screen underneath
+           stayed painted behind it. It is a screen now: it closes the others when it opens and Back
+           closes it. */
+        if (APL.registerScreen) APL.registerScreen("zakat", { open: open, close: close, isOpen: function () { return !!box; } });
+        try { var stale = document.querySelectorAll(".is-focused"); for (var si = 0; si < stale.length; si++) stale[si].classList.remove("is-focused"); } catch (eS) {}
+ handler = APL.diagScreen ? APL.diagScreen.wrapKey(onKey, "Zakat") : onKey; document.addEventListener("keydown", handler, true);
         box.addEventListener("click", function (ev) { var t = ev.target, i = st.items.indexOf(t.closest ? (t.closest(".zk-row") || t.closest(".zk-btn")) : t); if (i >= 0) { setFocus(i); onKey({ keyCode: APL.KEY.ENTER, preventDefault: function () {}, stopPropagation: function () {} }); } });
         show("cur");
     }
@@ -745,6 +770,10 @@
         document.removeEventListener("keydown", handler, true);
         if (box.parentNode) box.parentNode.removeChild(box);
         box = null; var d = st && st.done; st = null; if (d) d();
+        /* 13 Dec 2026 (measured): closing the calculator left the screen under it with no cursor at all -
+           Back returned the reader to a list where nothing was marked. The nav of the screen underneath is
+           still on the stack; it is told to draw its ring on the tile it was on. */
+        try { var under = APL.topNav && APL.topNav(); if (under && under.index >= 0 && under.focus) under.focus(under.index); } catch (eU) {}
     }
     APL.zakat = { open: open, close: close };
 })(window);

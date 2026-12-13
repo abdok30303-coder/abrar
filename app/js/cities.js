@@ -665,7 +665,9 @@
     }
 
     global.APL_CITIES = CITIES;
-    global.APL_CITY = function (key) { return (key === "custom" && custom()) || BY_KEY[key] || BY_KEY.cairo; };
+    /* 13 Dec 2026 (privacy): the fallback city was the owner's own city, written into the shipped source.
+       It is Makkah now, the app's first city, so no shipped file names the owner's country. */
+    global.APL_CITY = function (key) { return (key === "custom" && custom()) || BY_KEY[key] || BY_KEY.makkah; };
     global.APL_CITY_CUSTOM = custom;
     /* The name in the launcher's language (Arabic names in Arabic). */
     global.APL_CITY_NAME = function (key) {

@@ -84,7 +84,7 @@
     var cannonAudio = null, cannonLast = Q("لسه ما اتجرّبش على التلفزيون", "Not tried on the TV yet"), cannonPending = false;
     function htmlCannon() {
         try {
-            var src = global.APL_ASSET ? global.APL_ASSET("sounds/ramadan-cannon.wav") : "sounds/ramadan-cannon.wav";
+            var src = global.APL_ASSET ? global.APL_ASSET("sounds/ramadan-cannon.mp3") : "sounds/ramadan-cannon.mp3";
             if (!cannonAudio) { cannonAudio = new global.Audio(src); cannonAudio.preload = "auto"; }
             cannonAudio.currentTime = 0;
             var p = cannonAudio.play();

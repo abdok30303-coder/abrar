@@ -318,6 +318,7 @@
         if (i < 0 || i >= this.tiles.length) return;
         if (this._hold && i !== this._hold.idx) this.cancelHold();
         var prev = this.tiles[this.index];
+        var prevEl = prev;
         if (prev) prev.classList.remove("is-focused");
         this.index = i;
         var el = this.tiles[i];
@@ -345,6 +346,13 @@
                     }
                     /* the list moved under the ring: every cached box is stale from here */
                     if (scroller.scrollTop !== scrollWas) this.invalidateGeometry();
+                    /* 14 Dec 2026 (owner, measured at 1280x720 on the prayer page): the walk stopped on the last
+                       tile the cursor can reach in the list and left the lines under it - «الثلث الأخير من
+                       الليل», «يبدأ ١:٣٢ ص» - 72 px below the bottom edge, with nothing focusable under them to
+                       pull the list any further. A TV has no manual scrolling, so that text could never be read.
+                       Measured: max scroll 258, the walk stopped at 186. When the cursor LEAVES a list (it steps
+                       out to the bar), the list goes to its end: everything focusable has been seen, and the
+                       rest of the page becomes readable. */
                 } else if (typeof el.scrollIntoView === "function") {
                     /* 12 Dec 2026 (Gemini, on the code): scrollIntoViewIfNeeded is a Blink legacy method, not
                        a standard. The standard call with block/inline "nearest" scrolls the least amount
@@ -352,6 +360,20 @@
                        tile's top on the Settings list walks 354,432,510,588,666,744,822,936 - identical
                        before and after the change; the Qur'an grid does not move at all (283 throughout). */
                     el.scrollIntoView({ block: "nearest", inline: "nearest" });
+                }
+                /* 14 Dec 2026 (owner, measured at 1280x720 on the prayer page): the walk stopped on the last tile
+                   the cursor can reach in the list and left the lines under it - «الثلث الأخير من الليل»,
+                   «يبدأ ١:٣٢ ص» - 72 px below the bottom edge, with nothing focusable under them to pull the list
+                   any further (max scroll 258, the walk stopped at 186). A TV has no manual scrolling, so that
+                   text could never be read. When the cursor LEAVES a list - it steps out to the bar - the list
+                   goes to its end: everything focusable in it has been seen, and the rest of the page is
+                   readable. 1920x1080 has no scroll to begin with, so nothing changes there. */
+                if (prevEl && !scrollerContains(prevEl, el)) {
+                    var leftList = scrollerOf(prevEl);
+                    if (leftList && leftList.scrollTop < leftList.scrollHeight - leftList.clientHeight) {
+                        leftList.scrollTop = leftList.scrollHeight;
+                        this.invalidateGeometry();
+                    }
                 }
             }
         } catch (e) {}
@@ -373,19 +395,46 @@
         if (!stale) {
             for (var i = 0; i < this.tiles.length; i++) { if (this._geoFor[i] !== this.tiles[i]) { stale = true; break; } }
         }
-        if (stale) { this._geo = this.tiles.map(box); this._geoFor = this.tiles.slice(); }
+        if (stale) {
+            this._geo = this.tiles.map(box);
+            this._geoFor = this.tiles.slice();
+            var sc = this.scroller();
+            this._geoTop = sc ? sc.scrollTop : 0;
+            this._geoSc = sc;
+        }
         return this._geo;
     };
     Nav.prototype.invalidateGeometry = function () { this._geo = null; this._geoFor = null; this._sc = undefined; };
-    Nav.prototype.scroller = function () {
-        if (this._sc !== undefined) return this._sc;
-        var p = this.tiles[0] && this.tiles[0].parentElement, found = null, guard = 0;
+    /* the same walk as scroller(), for an element that is not the current one (the stop the cursor just left) */
+    function scrollerContains(prevEl, el) {
+        var sc = scrollerOf(prevEl);
+        return !!(sc && sc.contains(el));
+    }
+    function scrollerOf(el) {
+        var p = el && el.parentElement, found = null, guard = 0;
         while (p && p !== document.body && p !== document.documentElement && guard++ < 12) {
             var o = window.getComputedStyle(p).overflowY;
             if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight + 10) { found = p; break; }
             p = p.parentElement;
         }
-        this._sc = found;
+        return found;
+    }
+    Nav.prototype.scroller = function () {
+        /* 13 Dec 2026 (measured at 1920x1080 on the Sahaba list): this looked for the scrolling list by
+           walking up from tiles[0] - and on a launcher page tiles[0] is the «تشغيل» button in the header,
+           not in the list. It answered null, so the boxes were never thrown away when the list scrolled:
+           the last row kept the box it had while it was still off screen, Down found nothing under it, and
+           the fixed bottom bar could not be entered at all (114 of 128 tiles reached). It walks up from the
+           tile the cursor is on now, and a miss is not cached, so a later press can still find the list. */
+        if (this._sc) return this._sc;
+        var from = this.current() || this.tiles[0];
+        var p = from && from.parentElement, found = null, guard = 0;
+        while (p && p !== document.body && p !== document.documentElement && guard++ < 12) {
+            var o = window.getComputedStyle(p).overflowY;
+            if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight + 10) { found = p; break; }
+            p = p.parentElement;
+        }
+        if (found) this._sc = found;
         return found;
     };
 
@@ -420,13 +469,41 @@
     Nav.prototype.neighbour = function (dir) {
         var from = this.current();
         if (!from) return -1;
+        /* 13 Dec 2026 (measured at 1920x1080 on the Sahaba list): the boxes were only thrown away when a
+           FOCUS moved the list. Once the list reached its end the last row kept the box it had while it was
+           still far below the screen, so Down found nothing underneath and the fixed bottom bar could not be
+           entered at all (114 of 128 tiles). Any scroll since the boxes were taken makes them stale. */
+        var scNow = this.scroller();
+        if (scNow && this._geo && (this._geoSc !== scNow || this._geoTop !== scNow.scrollTop)) this.invalidateGeometry();
+        /* 13 Dec 2026 (measured at 1920x1080 on the Sahaba list): the fixed bottom bar sits ON TOP of the
+           scrolling list. Pressing RIGHT on a bar item landed on a story row hidden behind the bar - the
+           row's centre was a few pixels closer than the next bar item's - so 8 of the 10 bar items could
+           not be reached at all (120 of 128 tiles). A bar is one row: sideways keys stay inside it, and a
+           row in the page does not jump sideways into the bar. Up and Down still cross between them. */
+        var fromBar = null;
+        try { fromBar = from.closest && from.closest(".ah-nav, .ah-top"); } catch (eB) {}
+        var sideways = (dir === "left" || dir === "right");
         var g = this.geometry();
         var a = g[this.index] || box(from);
-        var best = -1, bestScore = Infinity, staleVisibility = false;
+        /* 13 Dec 2026 (measured at 1920x1080): a page built as two columns (rows:true) has to keep the
+           cursor sensible in BOTH directions, and the two rules have to be symmetric.
+           - Left/Right stay on the row you are on. The tasks screen's empty row sits in the right column
+             level with nothing in the left one, and the row rule made it unreachable from anywhere (5 of 6
+             tiles): the row is still preferred, and a tile that is not on the row is the fallback for when
+             the row has nothing beside it.
+           - Up/Down stay in your column. Without that, Up from «إضافة مهمة» went to «رجوع» in the header,
+             which scores closer, and the empty row below it could never be entered. */
+        var best = -1, bestScore = Infinity, offBest = -1, offScore = Infinity, colBest = -1, colScore = Infinity;
+        var staleVisibility = false;
         for (var i = 0; i < this.tiles.length; i++) {
             if (i === this.index) continue;
             var c = g[i] || box(this.tiles[i]);
             if (c.hidden) continue;                 /* not on screen: it cannot be the next stop */
+            if (sideways) {
+                var inBar = null;
+                try { inBar = this.tiles[i].closest && this.tiles[i].closest(".ah-nav, .ah-top"); } catch (eC) {}
+                if (fromBar ? inBar !== fromBar : !!inBar) continue;
+            }
             var dx = c.x - a.x, dy = c.y - a.y, primary, cross, ok;
             switch (dir) {
                 case "left":  ok = dx < -4; primary = -dx; cross = igap(a.t, a.b, c.t, c.b) * this.crossWeight + Math.abs(dy) * 0.3; break;
@@ -440,18 +517,32 @@
                 case "up":    ok = dy < -4; primary = (c.b <= a.t) ? (a.t - c.b) : -dy; cross = igap(a.l, a.r, c.l, c.r) * this.crossWeight + Math.abs(dx) * 0.3; break;
                 case "down":  ok = dy > 4;  primary = (c.t >= a.b) ? (c.t - a.b) : dy;  cross = igap(a.l, a.r, c.l, c.r) * this.crossWeight + Math.abs(dx) * 0.3; break;
             }
-            if (ok && this.rows && (dir === "left" || dir === "right") &&
-                gap(a.y, c.t, c.b) > 0 && gap(c.y, a.t, a.b) > 0) ok = false;   // not on the same row
             if (!ok) continue;
             var score = primary + cross;
-            if (score < bestScore) {
-                /* A tile can be hidden after its box is cached. Only recheck
-                   contenders, so a warm move still avoids remeasuring tiles. */
-                if (this.tiles[i].offsetParent === null) { staleVisibility = true; continue; }
+            var onRow = !(gap(a.y, c.t, c.b) > 0 && gap(c.y, a.t, a.b) > 0);
+            var onCol = igap(a.l, a.r, c.l, c.r) === 0;
+            var bucket = 0;   /* 0 = the preferred one for this direction, 1 = the fallback */
+            if (this.rows) {
+                if (sideways && !onRow) bucket = 1;
+                if (!sideways && onCol) bucket = 2;
+            }
+            var curBest = bucket === 1 ? offBest : best, curScore = bucket === 1 ? offScore : bestScore;
+            if (score >= curScore) continue;
+            /* A tile can be hidden after its box is cached. Only recheck contenders, so a warm move still
+               avoids remeasuring tiles. */
+            if (this.tiles[i].offsetParent === null) { staleVisibility = true; continue; }
+            if (bucket === 1) { offScore = score; offBest = i; }
+            else {
                 bestScore = score; best = i;
+                if (bucket === 2 && score < colScore) { colScore = score; colBest = i; }
             }
         }
         if (staleVisibility) this.invalidateGeometry();
+        if (this.rows) {
+            if (!sideways && colBest !== -1) return colBest;   /* same column first */
+            if (sideways && best !== -1) return best;          /* same row first */
+            if (sideways) return offBest;
+        }
         return best;
     };
 

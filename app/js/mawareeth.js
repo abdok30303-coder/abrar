@@ -62,7 +62,8 @@
     };
     var TXT = {
         title: ["حاسبة المواريث", "Inheritance Calculator"],
-        sub: ["القانون المصري ٧٧ لسنة ١٩٤٣", "Egyptian Law 77 of 1943"],
+        sub: ["الأنصبة محسوبة على أساس القانون المصري ٧٧ لسنة ١٩٤٣، وقد تختلف في بلدك.",
+              "Shares follow Egyptian Law 77 of 1943 and may differ in your country."],
         who: ["من المتوفى؟", "Who passed away?"], man: ["رجل", "A man"], woman: ["امرأة", "A woman"],
         whoHint: ["أدخل أقارب المتوفى، لا أقاربك أنت.", "Enter the relatives of the deceased, not your own."],
         heirs: ["من الورثة الأحياء؟", "Which heirs are alive?"],
@@ -631,6 +632,13 @@
         body = el("div", "mw-body"); foot = el("div", "mw-foot");
         box.appendChild(head); box.appendChild(body); box.appendChild(foot);
         document.body.appendChild(box);
+        /* 13 Dec 2026 (measured): this box was not in APL.screens, so APL.closeScreens() could not
+           close it - it stayed over whatever screen opened next, and the ring of the screen underneath
+           stayed painted behind it. It is a screen now: it closes the others when it opens and Back
+           closes it. */
+        if (APL.registerScreen) APL.registerScreen("mawareeth", { open: open, close: close, isOpen: function () { return !!box; } });
+        try { var stale = document.querySelectorAll(".is-focused"); for (var si = 0; si < stale.length; si++) stale[si].classList.remove("is-focused"); } catch (eS) {}
+
         handler = APL.diagScreen ? APL.diagScreen.wrapKey(onKey, "Inheritance") : onKey; document.addEventListener("keydown", handler, true);
         /* mouse / touch support for the preview */
         box.addEventListener("click", function (ev) { var t = ev.target, i = st.items.indexOf(t.closest ? (t.closest(".mw-row") || t.closest(".mw-btn")) : t); if (i >= 0) { setFocus(st.items, i); onKey({ keyCode: APL.KEY.ENTER, preventDefault: function () {}, stopPropagation: function () {} }); } });
@@ -641,6 +649,10 @@
         document.removeEventListener("keydown", handler, true);
         if (box.parentNode) box.parentNode.removeChild(box);
         box = null; var d = st && st.done; st = null; if (d) d();
+        /* 13 Dec 2026 (measured): closing the calculator left the screen under it with no cursor at all -
+           Back returned the reader to a list where nothing was marked. The nav of the screen underneath is
+           still on the stack; it is told to draw its ring on the tile it was on. */
+        try { var under = APL.topNav && APL.topNav(); if (under && under.index >= 0 && under.focus) under.focus(under.index); } catch (eU) {}
     }
     APL.mawareeth = { open: open, close: close,
         /* CH = Skip on the optional questions; the global "CH opens Settings" hotkey yields in exactly those steps */

@@ -80,7 +80,10 @@ var ring = block(css, ":focus, .focused, [data-focused=\"true\"] {", "}");
 /* 12 Dec 2026 (owner, final recipe): 2px dark belt + 5px gold ring, from the token, nothing else -
    no halo (it repainted and got clipped), no scale, no transition. Any rule that paints after this one
    and replaces the shadow fails here. */
-assert.ok(/0 0 0 2px #0A0F1A/.test(ring), "the dark belt under the ring is missing");
+/* 13 Dec 2026 (step zero for themes): the belt is a token now - var(--ab-focus-ring-in, #0A0F1A) - so a
+   theme can change it. The guard is the same: 2px dark belt, and it must still resolve to a dark colour. */
+assert.ok(/0 0 0 2px (#0A0F1A|var\(--ab-focus-ring-in, #0A0F1A\))/.test(ring), "the dark belt under the ring is missing");
+assert.ok(/--ab-focus-ring-in:\s*#0A0F1A/.test(css), "and the token it reads still defaults to the same dark");
 assert.ok(/0 0 0 5px (#F5C842|var\(--ab-focus\))/.test(ring), "the gold ring width changed");
 assert.ok(/outline: none/.test(ring), "the outline is still drawn beside the ring");
 assert.ok(!/0 0 28px/.test(ring), "the halo is back on the ring");

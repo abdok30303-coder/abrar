@@ -2625,11 +2625,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (!seen[c.cc]) { seen[c.cc] = { cc: c.cc, n: 0, name: countryLabel(c.cc) }; groups.push(seen[c.cc]); }
             seen[c.cc].n++;
         });
-        groups.sort(function (a, b) {
-            if (a.cc === "EG") return -1;
-            if (b.cc === "EG") return 1;
-            return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
-        });
+        /* 13 Dec 2026 (privacy): the country grid put the owner's own country above the rest. It is a plain
+           alphabetical list now; the country in use is still marked «On» in the row itself. */
+        groups.sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
         function add(label, sub, on, run) {
             var row = el("div", "aplx-row",
                 '<div class="aplx-row__main"><span class="aplx-row__label">' + label + "</span>" +
@@ -2688,8 +2686,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             return true;
         }
         if (mode === "main" && (code === APL.KEY.LEFT || code === APL.KEY.RIGHT)) {
-            pp2SetDay(ppDayOff + (code === APL.KEY.RIGHT ? 1 : -1));
-            return true;
+            /* 13 Dec 2026 (measured at 1280x720, remote log): LEFT/RIGHT paged the day from ANYWHERE on the
+               page and used the key up, so the second tile of every row was unreachable - the adhan alert
+               beside the iqama alert, and the prayer-and-listening tools link beside the prayer settings
+               link. The page has two rows of two and the cursor must reach both tiles. The day still pages
+               from the day buttons themselves, where the eye already is; anywhere else LEFT/RIGHT belongs
+               to the row movement below. */
+            var onDay = nav && nav.tiles && nav.tiles[nav.index] && nav.tiles[nav.index].classList &&
+                        nav.tiles[nav.index].classList.contains("pp2-daybtn");
+            if (onDay) {
+                pp2SetDay(ppDayOff + (code === APL.KEY.RIGHT ? 1 : -1));
+                return true;
+            }
         }
         if (mode === "dhikr-info") return code === APL.KEY.LEFT || code === APL.KEY.RIGHT || code === APL.KEY.UP || code === APL.KEY.DOWN;
         if (mode === "tasbih") {
@@ -2748,8 +2756,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                measured as their own band under it, so a horizontal key inside the last row of doors stays on the
                doors, and DOWN from that row lands on the bar instead of the bar stealing the row. */
             var items = [], bar = [], i, j, rows = [], cur = -1, r, c, dir;
+            /* 13 Dec 2026 (measured on the adhkar page at 1280x720): the rows were clustered from
+               getBoundingClientRect().top, which is the position ON THE SCREEN. Once the list scrolls, every
+               card below the fold shares the same on-screen top (the clip edge), so the rest of the grid
+               collapsed into one row and the cursor could not walk it - 7 of 27 cards were reachable and then
+               the focus fell to the bar. flowTop() adds back the scroll of every scrolling ancestor, so the
+               row a card belongs to is the row of the grid, not where the screen happens to show it. */
+            function flowTop(el) {
+                var t = el.getBoundingClientRect().top, n = el.parentElement, guard = 0;
+                while (n && n !== document.body && guard++ < 12) {
+                    var sN = getComputedStyle(n);
+                    if (/(auto|scroll)/.test(sN.overflowY) || /(auto|scroll)/.test(sN.overflow)) t += n.scrollTop;
+                    n = n.parentElement;
+                }
+                return t;
+            }
             for (i = 0; i < nav.tiles.length; i++) {
-                var b = nav.tiles[i].getBoundingClientRect(), cy = b.top + b.height / 2, host = nav.tiles[i].parentNode;
+                var b = nav.tiles[i].getBoundingClientRect(), host = nav.tiles[i].parentNode;
+                var ft = flowTop(nav.tiles[i]), cy = ft + b.height / 2;
                 if (nav.tiles[i].classList && nav.tiles[i].classList.contains("ah-nav__item")) { bar.push({ i: i, x: b.left + b.width / 2 }); continue; }
                 /* v7.2.0: the two small stacked buttons belong to the row of the icon tiles (not a row of their own) */
                 if (nav.tiles[i].classList && nav.tiles[i].classList.contains("pw-ic--mini") && host && host.parentNode) {
@@ -2760,7 +2784,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (nav.tiles[i].classList && nav.tiles[i].classList.contains("svc-mini") && host) {
                     var sc = host.getBoundingClientRect(); cy = sc.top + sc.height / 2;
                 }
-                items.push({ i: i, x: b.left + b.width / 2, y: cy, ry: b.top, yy: b.top + b.height / 2 });
+                items.push({ i: i, x: b.left + b.width / 2, y: cy, ry: ft, yy: ft + b.height / 2 });
             }
             items.slice().sort(function (a, b2) { return a.y - b2.y; }).forEach(function (t) {
                 var last = rows[rows.length - 1];
@@ -2783,9 +2807,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                         nav.focus(pickT.i); if (APL.sound) APL.sound.tick(); return true;
                     }
                 }
-                return (mode === "riyad-home" || mode === "adhkar-home") ? false : true;
+                /* 13 Dec 2026: UP from the bar used to be swallowed on the prayer page - the cursor sat on the
+                   bar with no way back into the page above it. It goes to the page tile nearest in x. */
+                if (code === APL.KEY.UP && rows.length) {
+                    var lastRow = rows[rows.length - 1], pickUp = lastRow.t[0], bx = Math.abs(pickUp.x - (bar.length ? (function () { for (var bi3 = 0; bi3 < bar.length; bi3++) if (bar[bi3].i === nav.index) return bar[bi3].x; return pickUp.x; })() : pickUp.x)), qi2;
+                    for (qi2 = 1; qi2 < lastRow.t.length; qi2++) { var dx3 = Math.abs(lastRow.t[qi2].x - pickUp.x); if (dx3 < bx) { bx = dx3; pickUp = lastRow.t[qi2]; } }
+                    nav.focus(pickUp.i); if (APL.sound) APL.sound.tick(); return true;
+                }
+                /* 13 Dec 2026 (measured at 1920x1080: 5 of the 10 bottom-bar items were unreachable): the
+                   cursor is not in the page grid - it is on the bar or the top bar - and the page used to
+                   swallow the key. The nav that owns those tiles handles it. */
+                return false;
             }
             if (code === APL.KEY.LEFT || code === APL.KEY.RIGHT) {
+                /* 13 Dec 2026 (measured at 1920x1080: 5 of the 10 bottom-bar items were unreachable): on the
+                   bar itself the horizontal keys are the bar's own - they walk it item by item. The page's
+                   row maths only describes the page. */
+                if (nav.tiles[nav.index] && nav.tiles[nav.index].classList && nav.tiles[nav.index].classList.contains("ah-nav__item")) return false;
                 for (c = 0; c < rows[cur].t.length; c++) if (rows[cur].t[c].i === nav.index) break;
                 dir = code === APL.KEY.LEFT ? -1 : 1;
                 /* v8.8.3: move by screen columns, not flat order. The 2x2 service grid and the stacked mini
@@ -2819,7 +2857,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     }
                 }
                 if (nx) { nav.focus(nx.i); if (APL.sound) APL.sound.tick(); }
-                else if (APL.sound && APL.sound.edge) APL.sound.edge();
+                else {
+                    /* 13 Dec 2026 (measured at 1920x1080 Arabic: the prayer page reached 4 of its 34
+                       interactive elements): a row with one tile, or a layout the row maths does not
+                       describe, left the key with nowhere to go. The cursor falls back to the next tile
+                       in order, so every tile on the page is reachable in every layout. */
+                    var fbLr = nav.index + dir;
+                    if (fbLr >= 0 && fbLr < nav.tiles.length && !(nav.tiles[fbLr].classList && nav.tiles[fbLr].classList.contains("ah-nav__item"))) {
+                        nav.focus(fbLr); if (APL.sound) APL.sound.tick();
+                    } else if (APL.sound && APL.sound.edge) APL.sound.edge();
+                }
                 return true;
             }
             dir = code === APL.KEY.UP ? -1 : 1;
@@ -2851,14 +2898,22 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 nav.focus(best.i);
                 if (cur + dir === 0 && bodyEl) bodyEl.scrollTop = 0;        // the first row: show the widget and the title again
                 if (APL.sound) APL.sound.tick();
-            } else if (dir > 0 && bar.length && (mode === "riyad-home" || mode === "adhkar-home")) {
+            } else if (dir > 0 && bar.length && (mode === "riyad-home" || mode === "adhkar-home" || mode === "main")) {
+                /* 13 Dec 2026 (measured at 1280x720): on the prayer page DOWN from the last row of the page
+                   (the two links) played the edge sound and stopped - the bottom bar could not be reached
+                   with the arrows at all. The prayer page uses the same fall-through the doors pages use. */
                 /* 13 Dec 2026 (owner): DOWN from the last row of a grid must reach the bottom bar. On the adhkar
                    grid it was stuck on the last card and the viewer could not leave the grid with the arrows. */
                 /* DOWN from the last row of doors: the nearest bar item by x, the same place the eye lands */
                 var me3 = items[nav.index], bp = bar[0], bdd = Math.abs(bp.x - me3.x), bj;
                 for (bj = 1; bj < bar.length; bj++) { var dxb = Math.abs(bar[bj].x - me3.x); if (dxb < bdd) { bdd = dxb; bp = bar[bj]; } }
                 nav.focus(bp.i); if (APL.sound) APL.sound.tick();
-            } else if (APL.sound && APL.sound.edge) APL.sound.edge();
+            } else {
+                /* the same fallback for the vertical keys: the next tile in order, never a dead end */
+                var fbUd = nav.index + dir;
+                if (fbUd >= 0 && fbUd < nav.tiles.length) { nav.focus(fbUd); if (APL.sound) APL.sound.tick(); }
+                else if (APL.sound && APL.sound.edge) APL.sound.edge();
+            }
             return true;
         }
         if (mode === "stations" && nav && tiles.length && stationsKey(code)) return true;

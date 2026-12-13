@@ -1027,7 +1027,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
             background: false         // the radio plays only while Salah Launcher is in front
         },
 
-        /* Home wallpapers: the 20 compact local wallpapers, one every five minutes. */
+        /* Home wallpapers: the 13 compact local wallpapers, one every five minutes. */
         wallpapers: {
             every: 5,                 // minutes
             on: true
@@ -4597,6 +4597,7 @@ window.APL_LANG_FR = {
  "Grandfather with sisters and daughters: follows a specialist inheritance site, not independently verified.": "Grand-père avec des sœurs et des filles : suit un site spécialisé en héritage, non vérifié de façon indépendante.",
  "Inheritance Calculator": "Calcul de l'héritage",
  "Egyptian Law 77 of 1943": "Loi égyptienne n° 77 de 1943",
+ "Shares follow Egyptian Law 77 of 1943 and may differ in your country.": "Les parts suivent la loi égyptienne 77 de 1943 et peuvent différer dans votre pays.",
  "Who passed away?": "Qui est décédé ?",
  "A man": "Un homme",
  "A woman": "Une femme",
@@ -6709,6 +6710,20 @@ window.APL_LANG_FR = {
     "Favourites \u00b7 On": "Favoris \u00b7 Activ\u00e9",
     "No favourites yet - hold OK on a story to add it": "Aucun favori - maintenez OK sur un r\u00e9cit pour l'ajouter",
     "Arrows move \u00b7 OK to play or stop \u00b7 hold OK for favourite \u2605 \u00b7 Back to cancel": "Fl\u00e8ches pour se d\u00e9placer \u00b7 OK pour \u00e9couter ou arr\u00eater \u00b7 maintenir OK pour un favori \u2605 \u00b7 Retour pour annuler",
+    /* 13 Dec 2026 (measured on the Mihrab screen in French): its rows were English - the screen's own words
+       were never added here, so APL.tx() fell back to the English string while the values beside them read
+       French. */
+    "Start the Mihrab now": "Lancer le mihrab maintenant",
+    "Screen saver": "Économiseur d'écran",
+    "Screen saver type": "Type d'économiseur d'écran",
+    "Screen saver after": "Économiseur d'écran après",
+    "Slow zoom of the saver picture": "Zoom lent de l'image de l'économiseur",
+    "Move the saver clock": "Déplacer l'horloge de l'économiseur",
+    "Iqama time on the Mihrab": "Heure de l'iqâma sur le mihrab",
+    "Slow zoom of the Mihrab picture": "Zoom lent de l'image du mihrab",
+    "Shift the Mihrab (OLED)": "Décaler le mihrab (OLED)",
+    "OK starts the Quran radio": "OK lance la radio du Coran",
+    "Still": "Fixe",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -7091,6 +7106,32 @@ window.APL_LANG_FR = {
         return Object.prototype.hasOwnProperty.call(ENX_EXACT, s) ? t(ENX_EXACT[s]) : s;
     };
 
+    /* 14 Dec 2026 (owner): changing the language in Settings reloaded the whole app - a black flash, the Home
+       rebuilt from scratch, and whatever the viewer was reading lost. The language is a value the page can
+       change in place: the tables are all loaded already, so this swaps the active one and tells the document
+       what it is now speaking. Screens re-render themselves through their own open(); nothing else moves. */
+    function applyLang(next) {
+        if (next !== "en" && next !== "ar" && next !== "fr") return false;
+        if (next === lang) return true;
+        if (next !== "en" && !TABLES[next]) return false;
+        lang = next;
+        table = TABLES[lang] || {};
+        ciFor = null; ciIdx = null;
+        APL.lang = lang;
+        APL.rtl = !!RTL[lang];
+        APL.locale = lang === "ar" ? "ar-EG" : (lang === "fr" ? "fr-FR" : "en-US");
+        try {
+            document.documentElement.lang = lang;
+            document.documentElement.setAttribute("dir", APL.rtl ? "rtl" : "ltr");
+            document.documentElement.className = (document.documentElement.className.replace(/\blang-[a-z]+\b/g, "").replace(/\s+/g, " ") + " lang-" + lang).replace(/^\s+/, "");
+        } catch (e) {}
+        return true;
+    }
+    /* what the saved preference means: a language code, or the screen's own language for "auto" */
+    APL.resolveLang = function (pref) {
+        return (pref === "en" || pref === "ar" || pref === "fr") ? pref : screenLanguage();
+    };
+    APL.setLang = applyLang;
     APL.t = t;
     APL.tx = t;   /* inline Arabic/English pairs: the English side is the key into the French table (not a literal APL.t key, so the Arabic-keys test does not apply) */
     APL.num = num;
@@ -8051,7 +8092,7 @@ APL.countBlocks = function (ms, cls) {
         if (!actx || actx.state !== "running") global.setTimeout(play, 0);
         else play();
     }
-    /* Interface sounds: the three wav files (launcher/sounds/navigate.wav, click.wav, back.wav)
+    /* Interface sounds: the three mp3 files (launcher/sounds/navigate.wav, click.wav, back.wav)
        were never in this package, so every start-up asked for them and got three 404s. The
        synthesized clicks below are the sound: no file, nothing to fetch, nothing to miss. */
     var sound = {
@@ -8865,7 +8906,9 @@ APL.countBlocks = function (ms, cls) {
     }
 
     global.APL_CITIES = CITIES;
-    global.APL_CITY = function (key) { return (key === "custom" && custom()) || BY_KEY[key] || BY_KEY.cairo; };
+    /* 13 Dec 2026 (privacy): the fallback city was the owner's own city, written into the shipped source.
+       It is Makkah now, the app's first city, so no shipped file names the owner's country. */
+    global.APL_CITY = function (key) { return (key === "custom" && custom()) || BY_KEY[key] || BY_KEY.makkah; };
     global.APL_CITY_CUSTOM = custom;
     /* The name in the launcher's language (Arabic names in Arabic). */
     global.APL_CITY_NAME = function (key) {
@@ -9405,6 +9448,10 @@ APL.countBlocks = function (ms, cls) {
             var cc = cell("sx-pc--clock", "", "", ""); ln = makeLine("weather"); if (ln) cc.appendChild(ln);   /* v8.9.9: the weather stays in the wide panel */
             box.appendChild(panel);
             adoptRw();
+            /* 13 Dec 2026 (review): this branch returned before registerTiles(), so on the wide Home the four
+               cells were on screen and none of them was a tile - focusable = 0. The narrow branch below has
+               always registered; the wide one does now too. */
+            registerTiles();
             return;
         }
         ids.forEach(function (id) { var line = makeLine(id); if (line) box.appendChild(line); });
@@ -9871,11 +9918,13 @@ APL.countBlocks = function (ms, cls) {
 /* ============================================================
    home-wallpapers.js — local home-screen and screen-saver pictures.
 
-   Twenty-four wallpapers are packaged in images/wallpapers/ (5.70 MB): the set was curated
-   down from 43 for package size in design round 13, and the files that stayed are the original
-   bytes - nothing was recompressed at a lower quality. All are 1920 px wide; twelve are exactly
-   1920x1080 and twelve are taller, drawn full-bleed with background-size: cover so the screen
-   crops them to its own 16:9 frame. They never download.
+   Thirteen wallpapers are packaged in images/wallpapers/ (3.79 MB): the set was curated
+   down from 43 for package size in design round 13, and on 13 Dec 2026 the eleven scenery and
+   illustration pictures left it (owner's call: the natural ones go, the mosque pictures and the
+   Quran page stay). The files that stayed are the original bytes - nothing was recompressed at a
+   lower quality. All are 1920 px wide; five are exactly 1920x1080 and eight are taller, drawn
+   full-bleed with background-size: cover so the screen crops them to its own 16:9 frame. They
+   never download.
 
    v1.2.108: ONLINE WALLPAPERS, OFF UNLESS YOU TURN THEM ON (Settings ›
    Appearance › Home Wallpapers › Wallpaper Source). Family-friendly by
@@ -9896,10 +9945,6 @@ APL.countBlocks = function (ms, cls) {
     if (!APL || !sys) return;
 
     var LIST = [
-        { file: "images/wallpapers/wp05.webp", ar: "الخلفية 05", en: "Wallpaper 05" },
-        { file: "images/wallpapers/wp06.webp", ar: "الخلفية 06", en: "Wallpaper 06" },
-        { file: "images/wallpapers/wp17.webp", ar: "الخلفية 17", en: "Wallpaper 17" },
-        { file: "images/wallpapers/wp19.webp", ar: "الخلفية 19", en: "Wallpaper 19" },
         { file: "images/wallpapers/wp21-masjid-haram.webp", ar: "المسجد الحرام", en: "Al Masjid Al Haram" },
         { file: "images/wallpapers/wp22-masjid-aqsa.webp", ar: "المسجد الأقصى", en: "Al Masjid Al Aqsa" },
         { file: "images/wallpapers/wp23-masjid-nabawi.webp", ar: "المسجد النبوي", en: "Al Masjid An Nabawi" },
@@ -9910,13 +9955,6 @@ APL.countBlocks = function (ms, cls) {
         { file: "images/wallpapers/wp31-kaaba.webp", ar: "الكعبة المشرفة", en: "The Kaaba" },
         { file: "images/wallpapers/wp32-madinah-dusk.webp", ar: "المدينة وقت الغروب", en: "Madinah at dusk" },
         { file: "images/wallpapers/wp33-quran-page.webp", ar: "صفحة من المصحف", en: "Quran page" },
-        { file: "images/wallpapers/wp35-palm-sunset.webp", ar: "نخلة وقت الغروب", en: "Palm at sunset" },
-        { file: "images/wallpapers/wp39-forest-light.webp", ar: "غابة وضوء", en: "Forest light" },
-        { file: "images/wallpapers/wp41-rocky-shore.webp", ar: "شاطئ صخري", en: "Rocky shore" },
-        { file: "images/wallpapers/wp43-moon.webp", ar: "القمر", en: "The moon" },
-        { file: "images/wallpapers/wp44-autumn-pond.webp", ar: "بركة الخريف", en: "Autumn pond" },
-        { file: "images/wallpapers/wp45-blossoms.webp", ar: "أزهار", en: "Blossoms" },
-        { file: "images/wallpapers/wp47-misty-mountains.webp", ar: "جبال الضباب", en: "Misty mountains" },
         { file: "images/wallpapers/wp50-dome-old-city.webp", ar: "قبة الصخرة والمدينة القديمة", en: "Dome of the Rock and the old city" },
         { file: "images/wallpapers/wp52-dome-tiles.webp", ar: "زخارف القبة", en: "Dome tilework" },
         { file: "images/wallpapers/wp53-mosque-rose.webp", ar: "مسجد ووردة", en: "Mosque and a rose" }
@@ -10922,7 +10960,10 @@ APL.countBlocks = function (ms, cls) {
         rot = idx;
         curUrl = "";
         connectChain(token).then(function () { onConnected(token); }, function (e) {
-            if (token === session) runtimeFailure("episode", e);
+            /* 13 Dec 2026 (review): runtimeFailure is declared inside openOne, so calling it from here threw a
+               ReferenceError on the one path that matters - the next episode could not connect - and the
+               failure was never reported. lostStream is the module-level handler and does the same work. */
+            if (token === session) lostStream(token, "episode", e);
         });
     }
 
@@ -13393,14 +13434,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     if (!APL || !sys) return;
 
     var FILES = {
-        fajr: "sounds/prayer/fajr.wav",
-        dhuhr: "sounds/prayer/dhuhr.wav",
-        asr: "sounds/prayer/asr.wav",
-        maghrib: "sounds/prayer/maghrib.wav",
-        isha: "sounds/prayer/isha.wav",
-        task: "sounds/task-alert.wav",
-        cannon: "sounds/ramadan-cannon.wav",
-        "ramadan-cannon": "sounds/ramadan-cannon.wav"
+        fajr: "sounds/prayer/fajr.mp3",
+        dhuhr: "sounds/prayer/dhuhr.mp3",
+        asr: "sounds/prayer/asr.mp3",
+        maghrib: "sounds/prayer/maghrib.mp3",
+        isha: "sounds/prayer/isha.mp3",
+        task: "sounds/task-alert.mp3",
+        cannon: "sounds/ramadan-cannon.mp3",
+        "ramadan-cannon": "sounds/ramadan-cannon.mp3"
     };
     var el = null, playingKey = "", resumeTimer = null;
     /* v8.9.136: a prayer alert does not bring back what it paused. The manager heard the Isha alert and then the
@@ -13518,7 +13559,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 
     function playHtml(key) {
         if (key === "maghrib_ramadan") {
-            var cannonSrc = asset("sounds/ramadan-cannon.wav");
+            var cannonSrc = asset("sounds/ramadan-cannon.mp3");
             var adhanSrc = asset(FILES.maghrib);
             var startSeq = function () {
                 var a = audio();
@@ -14488,10 +14529,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     function where() {
         var c = null;
         try { c = APL.prayer && APL.prayer.city ? APL.prayer.city() : null; } catch (e) { c = null; }
-        return (c && typeof c.lat === "number" && typeof c.lon === "number") ? { lat: c.lat, lon: c.lon, cc: c.cc || "" } : { lat: 30.0444, lon: 31.2357, cc: "EG" };
+        return (c && typeof c.lat === "number" && typeof c.lon === "number") ? { lat: c.lat, lon: c.lon, cc: c.cc || "" } : { lat: 21.4225, lon: 39.8262, cc: "SA" };   /* 13 Dec 2026 (privacy): Makkah, not the owner's city */
     }
     function sunsetJd(j, lat, lon) {
-        var LAT = typeof lat === "number" ? lat : 30.0444, LON = typeof lon === "number" ? lon : 31.2357;
+        var LAT = typeof lat === "number" ? lat : 21.4225, LON = typeof lon === "number" ? lon : 39.8262;   /* 13 Dec 2026: Makkah */
         var jd = j - LON / 360;                                       // about solar noon there
         var T = (jd - 2451545) / 36525;
         var L0 = (280.46646 + 36000.76983 * T) % 360;
@@ -14650,7 +14691,9 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (/^[A-Z]{2}$/.test(p)) return p;
         if (source() === "egypt") return "EG";
         var c = where().cc;
-        return /^[A-Z]{2}$/.test(String(c || "").toUpperCase()) ? String(c).toUpperCase() : "EG";
+        /* 13 Dec 2026 (privacy): the last fallback was the owner's own country, so an unresolved city pinned
+           the owner's announcement feed. No country means no announcement pin - the plain calendar is used. */
+        return /^[A-Z]{2}$/.test(String(c || "").toUpperCase()) ? String(c).toUpperCase() : "";
     }
     function feedMonths() {
         var cc = feedCountry(), d = feedLoad().data[cc] || {};
@@ -15540,7 +15583,9 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var seen = {}, out = [], L = cityList(), i, cc;
         for (i = 0; i < L.length; i++) { cc = L[i].cc || ""; if (cc && !seen[cc]) { seen[cc] = 1; out.push(cc); } }
         /* Egypt first, then the rest as they come (the list already starts with Egypt) */
-        out.sort(function (a, b) { return a === "EG" ? -1 : b === "EG" ? 1 : 0; });
+        /* 13 Dec 2026 (privacy): this promoted the owner's own country to the top of the country grid.
+           No country is promoted now; the list keeps a stable alphabetical order. */
+        out.sort(function (a, b) { return String(a).localeCompare(String(b)); });
         return out;
     }
     function ccName(cc) { try { return global.APL_COUNTRY_NAME(cc) || cc; } catch (e) { return cc; } }
@@ -17381,7 +17426,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
    Nothing is requested until it is turned on. Requests: one for the country's popular titles,
    then one per streaming service the first time an app of that service is focused.
    Everything is cached in localStorage for 12 h; any failure answers "no artwork" (the app keeps
-   its own picture). Country: pref "backdropCountry", default EG.
+   its own picture). Country: pref "backdropCountry", no default.
    API used by launcher.js: start(cb) known(app) pick(app) next(app, n) list() status().
    ============================================================ */
 (function (global) {
@@ -17397,7 +17442,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     ];
     var state = { at: 0, country: "", general: [], by: {}, loading: false }, pending = {}, onReady = null, started = false;
 
-    function country() { var c = APL.sys && APL.sys.pref && APL.sys.pref("backdropCountry"); return /^[A-Za-z]{2}$/.test(c || "") ? c.toUpperCase() : "EG"; }
+    /* 13 Dec 2026 (privacy): the default here was a country code written into the shipped source, which put
+       the owner's own country in the package for every installer. It reads the pref and nothing else now; a
+       pref that is missing or malformed means no country, and the artwork list is the general one. */
+    function country() { var c = APL.sys && APL.sys.pref && APL.sys.pref("backdropCountry"); return /^[A-Za-z]{2}$/.test(c || "") ? c.toUpperCase() : ""; }
     function lang() { return APL.lang === "ar" ? "ar" : "en"; }
     function lsGet() { try { return JSON.parse(global.localStorage.getItem(LS)); } catch (e) { return null; } }
     function lsSet() { try { global.localStorage.setItem(LS, JSON.stringify({ at: state.at, country: state.country, general: state.general, by: state.by })); } catch (e) {} }
@@ -18342,6 +18390,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (i < 0 || i >= this.tiles.length) return;
         if (this._hold && i !== this._hold.idx) this.cancelHold();
         var prev = this.tiles[this.index];
+        var prevEl = prev;
         if (prev) prev.classList.remove("is-focused");
         this.index = i;
         var el = this.tiles[i];
@@ -18369,6 +18418,13 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                     }
                     /* the list moved under the ring: every cached box is stale from here */
                     if (scroller.scrollTop !== scrollWas) this.invalidateGeometry();
+                    /* 14 Dec 2026 (owner, measured at 1280x720 on the prayer page): the walk stopped on the last
+                       tile the cursor can reach in the list and left the lines under it - «الثلث الأخير من
+                       الليل», «يبدأ ١:٣٢ ص» - 72 px below the bottom edge, with nothing focusable under them to
+                       pull the list any further. A TV has no manual scrolling, so that text could never be read.
+                       Measured: max scroll 258, the walk stopped at 186. When the cursor LEAVES a list (it steps
+                       out to the bar), the list goes to its end: everything focusable has been seen, and the
+                       rest of the page becomes readable. */
                 } else if (typeof el.scrollIntoView === "function") {
                     /* 12 Dec 2026 (Gemini, on the code): scrollIntoViewIfNeeded is a Blink legacy method, not
                        a standard. The standard call with block/inline "nearest" scrolls the least amount
@@ -18376,6 +18432,20 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                        tile's top on the Settings list walks 354,432,510,588,666,744,822,936 - identical
                        before and after the change; the Qur'an grid does not move at all (283 throughout). */
                     el.scrollIntoView({ block: "nearest", inline: "nearest" });
+                }
+                /* 14 Dec 2026 (owner, measured at 1280x720 on the prayer page): the walk stopped on the last tile
+                   the cursor can reach in the list and left the lines under it - «الثلث الأخير من الليل»,
+                   «يبدأ ١:٣٢ ص» - 72 px below the bottom edge, with nothing focusable under them to pull the list
+                   any further (max scroll 258, the walk stopped at 186). A TV has no manual scrolling, so that
+                   text could never be read. When the cursor LEAVES a list - it steps out to the bar - the list
+                   goes to its end: everything focusable in it has been seen, and the rest of the page is
+                   readable. 1920x1080 has no scroll to begin with, so nothing changes there. */
+                if (prevEl && !scrollerContains(prevEl, el)) {
+                    var leftList = scrollerOf(prevEl);
+                    if (leftList && leftList.scrollTop < leftList.scrollHeight - leftList.clientHeight) {
+                        leftList.scrollTop = leftList.scrollHeight;
+                        this.invalidateGeometry();
+                    }
                 }
             }
         } catch (e) {}
@@ -18397,19 +18467,46 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (!stale) {
             for (var i = 0; i < this.tiles.length; i++) { if (this._geoFor[i] !== this.tiles[i]) { stale = true; break; } }
         }
-        if (stale) { this._geo = this.tiles.map(box); this._geoFor = this.tiles.slice(); }
+        if (stale) {
+            this._geo = this.tiles.map(box);
+            this._geoFor = this.tiles.slice();
+            var sc = this.scroller();
+            this._geoTop = sc ? sc.scrollTop : 0;
+            this._geoSc = sc;
+        }
         return this._geo;
     };
     Nav.prototype.invalidateGeometry = function () { this._geo = null; this._geoFor = null; this._sc = undefined; };
-    Nav.prototype.scroller = function () {
-        if (this._sc !== undefined) return this._sc;
-        var p = this.tiles[0] && this.tiles[0].parentElement, found = null, guard = 0;
+    /* the same walk as scroller(), for an element that is not the current one (the stop the cursor just left) */
+    function scrollerContains(prevEl, el) {
+        var sc = scrollerOf(prevEl);
+        return !!(sc && sc.contains(el));
+    }
+    function scrollerOf(el) {
+        var p = el && el.parentElement, found = null, guard = 0;
         while (p && p !== document.body && p !== document.documentElement && guard++ < 12) {
             var o = window.getComputedStyle(p).overflowY;
             if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight + 10) { found = p; break; }
             p = p.parentElement;
         }
-        this._sc = found;
+        return found;
+    }
+    Nav.prototype.scroller = function () {
+        /* 13 Dec 2026 (measured at 1920x1080 on the Sahaba list): this looked for the scrolling list by
+           walking up from tiles[0] - and on a launcher page tiles[0] is the «تشغيل» button in the header,
+           not in the list. It answered null, so the boxes were never thrown away when the list scrolled:
+           the last row kept the box it had while it was still off screen, Down found nothing under it, and
+           the fixed bottom bar could not be entered at all (114 of 128 tiles reached). It walks up from the
+           tile the cursor is on now, and a miss is not cached, so a later press can still find the list. */
+        if (this._sc) return this._sc;
+        var from = this.current() || this.tiles[0];
+        var p = from && from.parentElement, found = null, guard = 0;
+        while (p && p !== document.body && p !== document.documentElement && guard++ < 12) {
+            var o = window.getComputedStyle(p).overflowY;
+            if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight + 10) { found = p; break; }
+            p = p.parentElement;
+        }
+        if (found) this._sc = found;
         return found;
     };
 
@@ -18444,13 +18541,41 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     Nav.prototype.neighbour = function (dir) {
         var from = this.current();
         if (!from) return -1;
+        /* 13 Dec 2026 (measured at 1920x1080 on the Sahaba list): the boxes were only thrown away when a
+           FOCUS moved the list. Once the list reached its end the last row kept the box it had while it was
+           still far below the screen, so Down found nothing underneath and the fixed bottom bar could not be
+           entered at all (114 of 128 tiles). Any scroll since the boxes were taken makes them stale. */
+        var scNow = this.scroller();
+        if (scNow && this._geo && (this._geoSc !== scNow || this._geoTop !== scNow.scrollTop)) this.invalidateGeometry();
+        /* 13 Dec 2026 (measured at 1920x1080 on the Sahaba list): the fixed bottom bar sits ON TOP of the
+           scrolling list. Pressing RIGHT on a bar item landed on a story row hidden behind the bar - the
+           row's centre was a few pixels closer than the next bar item's - so 8 of the 10 bar items could
+           not be reached at all (120 of 128 tiles). A bar is one row: sideways keys stay inside it, and a
+           row in the page does not jump sideways into the bar. Up and Down still cross between them. */
+        var fromBar = null;
+        try { fromBar = from.closest && from.closest(".ah-nav, .ah-top"); } catch (eB) {}
+        var sideways = (dir === "left" || dir === "right");
         var g = this.geometry();
         var a = g[this.index] || box(from);
-        var best = -1, bestScore = Infinity, staleVisibility = false;
+        /* 13 Dec 2026 (measured at 1920x1080): a page built as two columns (rows:true) has to keep the
+           cursor sensible in BOTH directions, and the two rules have to be symmetric.
+           - Left/Right stay on the row you are on. The tasks screen's empty row sits in the right column
+             level with nothing in the left one, and the row rule made it unreachable from anywhere (5 of 6
+             tiles): the row is still preferred, and a tile that is not on the row is the fallback for when
+             the row has nothing beside it.
+           - Up/Down stay in your column. Without that, Up from «إضافة مهمة» went to «رجوع» in the header,
+             which scores closer, and the empty row below it could never be entered. */
+        var best = -1, bestScore = Infinity, offBest = -1, offScore = Infinity, colBest = -1, colScore = Infinity;
+        var staleVisibility = false;
         for (var i = 0; i < this.tiles.length; i++) {
             if (i === this.index) continue;
             var c = g[i] || box(this.tiles[i]);
             if (c.hidden) continue;                 /* not on screen: it cannot be the next stop */
+            if (sideways) {
+                var inBar = null;
+                try { inBar = this.tiles[i].closest && this.tiles[i].closest(".ah-nav, .ah-top"); } catch (eC) {}
+                if (fromBar ? inBar !== fromBar : !!inBar) continue;
+            }
             var dx = c.x - a.x, dy = c.y - a.y, primary, cross, ok;
             switch (dir) {
                 case "left":  ok = dx < -4; primary = -dx; cross = igap(a.t, a.b, c.t, c.b) * this.crossWeight + Math.abs(dy) * 0.3; break;
@@ -18464,18 +18589,32 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 case "up":    ok = dy < -4; primary = (c.b <= a.t) ? (a.t - c.b) : -dy; cross = igap(a.l, a.r, c.l, c.r) * this.crossWeight + Math.abs(dx) * 0.3; break;
                 case "down":  ok = dy > 4;  primary = (c.t >= a.b) ? (c.t - a.b) : dy;  cross = igap(a.l, a.r, c.l, c.r) * this.crossWeight + Math.abs(dx) * 0.3; break;
             }
-            if (ok && this.rows && (dir === "left" || dir === "right") &&
-                gap(a.y, c.t, c.b) > 0 && gap(c.y, a.t, a.b) > 0) ok = false;   // not on the same row
             if (!ok) continue;
             var score = primary + cross;
-            if (score < bestScore) {
-                /* A tile can be hidden after its box is cached. Only recheck
-                   contenders, so a warm move still avoids remeasuring tiles. */
-                if (this.tiles[i].offsetParent === null) { staleVisibility = true; continue; }
+            var onRow = !(gap(a.y, c.t, c.b) > 0 && gap(c.y, a.t, a.b) > 0);
+            var onCol = igap(a.l, a.r, c.l, c.r) === 0;
+            var bucket = 0;   /* 0 = the preferred one for this direction, 1 = the fallback */
+            if (this.rows) {
+                if (sideways && !onRow) bucket = 1;
+                if (!sideways && onCol) bucket = 2;
+            }
+            var curBest = bucket === 1 ? offBest : best, curScore = bucket === 1 ? offScore : bestScore;
+            if (score >= curScore) continue;
+            /* A tile can be hidden after its box is cached. Only recheck contenders, so a warm move still
+               avoids remeasuring tiles. */
+            if (this.tiles[i].offsetParent === null) { staleVisibility = true; continue; }
+            if (bucket === 1) { offScore = score; offBest = i; }
+            else {
                 bestScore = score; best = i;
+                if (bucket === 2 && score < colScore) { colScore = score; colBest = i; }
             }
         }
         if (staleVisibility) this.invalidateGeometry();
+        if (this.rows) {
+            if (!sideways && colBest !== -1) return colBest;   /* same column first */
+            if (sideways && best !== -1) return best;          /* same row first */
+            if (sideways) return offBest;
+        }
         return best;
     };
 
@@ -21677,11 +21816,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (!seen[c.cc]) { seen[c.cc] = { cc: c.cc, n: 0, name: countryLabel(c.cc) }; groups.push(seen[c.cc]); }
             seen[c.cc].n++;
         });
-        groups.sort(function (a, b) {
-            if (a.cc === "EG") return -1;
-            if (b.cc === "EG") return 1;
-            return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
-        });
+        /* 13 Dec 2026 (privacy): the country grid put the owner's own country above the rest. It is a plain
+           alphabetical list now; the country in use is still marked «On» in the row itself. */
+        groups.sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
         function add(label, sub, on, run) {
             var row = el("div", "aplx-row",
                 '<div class="aplx-row__main"><span class="aplx-row__label">' + label + "</span>" +
@@ -21740,8 +21877,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             return true;
         }
         if (mode === "main" && (code === APL.KEY.LEFT || code === APL.KEY.RIGHT)) {
-            pp2SetDay(ppDayOff + (code === APL.KEY.RIGHT ? 1 : -1));
-            return true;
+            /* 13 Dec 2026 (measured at 1280x720, remote log): LEFT/RIGHT paged the day from ANYWHERE on the
+               page and used the key up, so the second tile of every row was unreachable - the adhan alert
+               beside the iqama alert, and the prayer-and-listening tools link beside the prayer settings
+               link. The page has two rows of two and the cursor must reach both tiles. The day still pages
+               from the day buttons themselves, where the eye already is; anywhere else LEFT/RIGHT belongs
+               to the row movement below. */
+            var onDay = nav && nav.tiles && nav.tiles[nav.index] && nav.tiles[nav.index].classList &&
+                        nav.tiles[nav.index].classList.contains("pp2-daybtn");
+            if (onDay) {
+                pp2SetDay(ppDayOff + (code === APL.KEY.RIGHT ? 1 : -1));
+                return true;
+            }
         }
         if (mode === "dhikr-info") return code === APL.KEY.LEFT || code === APL.KEY.RIGHT || code === APL.KEY.UP || code === APL.KEY.DOWN;
         if (mode === "tasbih") {
@@ -21800,8 +21947,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                measured as their own band under it, so a horizontal key inside the last row of doors stays on the
                doors, and DOWN from that row lands on the bar instead of the bar stealing the row. */
             var items = [], bar = [], i, j, rows = [], cur = -1, r, c, dir;
+            /* 13 Dec 2026 (measured on the adhkar page at 1280x720): the rows were clustered from
+               getBoundingClientRect().top, which is the position ON THE SCREEN. Once the list scrolls, every
+               card below the fold shares the same on-screen top (the clip edge), so the rest of the grid
+               collapsed into one row and the cursor could not walk it - 7 of 27 cards were reachable and then
+               the focus fell to the bar. flowTop() adds back the scroll of every scrolling ancestor, so the
+               row a card belongs to is the row of the grid, not where the screen happens to show it. */
+            function flowTop(el) {
+                var t = el.getBoundingClientRect().top, n = el.parentElement, guard = 0;
+                while (n && n !== document.body && guard++ < 12) {
+                    var sN = getComputedStyle(n);
+                    if (/(auto|scroll)/.test(sN.overflowY) || /(auto|scroll)/.test(sN.overflow)) t += n.scrollTop;
+                    n = n.parentElement;
+                }
+                return t;
+            }
             for (i = 0; i < nav.tiles.length; i++) {
-                var b = nav.tiles[i].getBoundingClientRect(), cy = b.top + b.height / 2, host = nav.tiles[i].parentNode;
+                var b = nav.tiles[i].getBoundingClientRect(), host = nav.tiles[i].parentNode;
+                var ft = flowTop(nav.tiles[i]), cy = ft + b.height / 2;
                 if (nav.tiles[i].classList && nav.tiles[i].classList.contains("ah-nav__item")) { bar.push({ i: i, x: b.left + b.width / 2 }); continue; }
                 /* v7.2.0: the two small stacked buttons belong to the row of the icon tiles (not a row of their own) */
                 if (nav.tiles[i].classList && nav.tiles[i].classList.contains("pw-ic--mini") && host && host.parentNode) {
@@ -21812,7 +21975,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (nav.tiles[i].classList && nav.tiles[i].classList.contains("svc-mini") && host) {
                     var sc = host.getBoundingClientRect(); cy = sc.top + sc.height / 2;
                 }
-                items.push({ i: i, x: b.left + b.width / 2, y: cy, ry: b.top, yy: b.top + b.height / 2 });
+                items.push({ i: i, x: b.left + b.width / 2, y: cy, ry: ft, yy: ft + b.height / 2 });
             }
             items.slice().sort(function (a, b2) { return a.y - b2.y; }).forEach(function (t) {
                 var last = rows[rows.length - 1];
@@ -21835,9 +21998,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                         nav.focus(pickT.i); if (APL.sound) APL.sound.tick(); return true;
                     }
                 }
-                return (mode === "riyad-home" || mode === "adhkar-home") ? false : true;
+                /* 13 Dec 2026: UP from the bar used to be swallowed on the prayer page - the cursor sat on the
+                   bar with no way back into the page above it. It goes to the page tile nearest in x. */
+                if (code === APL.KEY.UP && rows.length) {
+                    var lastRow = rows[rows.length - 1], pickUp = lastRow.t[0], bx = Math.abs(pickUp.x - (bar.length ? (function () { for (var bi3 = 0; bi3 < bar.length; bi3++) if (bar[bi3].i === nav.index) return bar[bi3].x; return pickUp.x; })() : pickUp.x)), qi2;
+                    for (qi2 = 1; qi2 < lastRow.t.length; qi2++) { var dx3 = Math.abs(lastRow.t[qi2].x - pickUp.x); if (dx3 < bx) { bx = dx3; pickUp = lastRow.t[qi2]; } }
+                    nav.focus(pickUp.i); if (APL.sound) APL.sound.tick(); return true;
+                }
+                /* 13 Dec 2026 (measured at 1920x1080: 5 of the 10 bottom-bar items were unreachable): the
+                   cursor is not in the page grid - it is on the bar or the top bar - and the page used to
+                   swallow the key. The nav that owns those tiles handles it. */
+                return false;
             }
             if (code === APL.KEY.LEFT || code === APL.KEY.RIGHT) {
+                /* 13 Dec 2026 (measured at 1920x1080: 5 of the 10 bottom-bar items were unreachable): on the
+                   bar itself the horizontal keys are the bar's own - they walk it item by item. The page's
+                   row maths only describes the page. */
+                if (nav.tiles[nav.index] && nav.tiles[nav.index].classList && nav.tiles[nav.index].classList.contains("ah-nav__item")) return false;
                 for (c = 0; c < rows[cur].t.length; c++) if (rows[cur].t[c].i === nav.index) break;
                 dir = code === APL.KEY.LEFT ? -1 : 1;
                 /* v8.8.3: move by screen columns, not flat order. The 2x2 service grid and the stacked mini
@@ -21871,7 +22048,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     }
                 }
                 if (nx) { nav.focus(nx.i); if (APL.sound) APL.sound.tick(); }
-                else if (APL.sound && APL.sound.edge) APL.sound.edge();
+                else {
+                    /* 13 Dec 2026 (measured at 1920x1080 Arabic: the prayer page reached 4 of its 34
+                       interactive elements): a row with one tile, or a layout the row maths does not
+                       describe, left the key with nowhere to go. The cursor falls back to the next tile
+                       in order, so every tile on the page is reachable in every layout. */
+                    var fbLr = nav.index + dir;
+                    if (fbLr >= 0 && fbLr < nav.tiles.length && !(nav.tiles[fbLr].classList && nav.tiles[fbLr].classList.contains("ah-nav__item"))) {
+                        nav.focus(fbLr); if (APL.sound) APL.sound.tick();
+                    } else if (APL.sound && APL.sound.edge) APL.sound.edge();
+                }
                 return true;
             }
             dir = code === APL.KEY.UP ? -1 : 1;
@@ -21903,14 +22089,22 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 nav.focus(best.i);
                 if (cur + dir === 0 && bodyEl) bodyEl.scrollTop = 0;        // the first row: show the widget and the title again
                 if (APL.sound) APL.sound.tick();
-            } else if (dir > 0 && bar.length && (mode === "riyad-home" || mode === "adhkar-home")) {
+            } else if (dir > 0 && bar.length && (mode === "riyad-home" || mode === "adhkar-home" || mode === "main")) {
+                /* 13 Dec 2026 (measured at 1280x720): on the prayer page DOWN from the last row of the page
+                   (the two links) played the edge sound and stopped - the bottom bar could not be reached
+                   with the arrows at all. The prayer page uses the same fall-through the doors pages use. */
                 /* 13 Dec 2026 (owner): DOWN from the last row of a grid must reach the bottom bar. On the adhkar
                    grid it was stuck on the last card and the viewer could not leave the grid with the arrows. */
                 /* DOWN from the last row of doors: the nearest bar item by x, the same place the eye lands */
                 var me3 = items[nav.index], bp = bar[0], bdd = Math.abs(bp.x - me3.x), bj;
                 for (bj = 1; bj < bar.length; bj++) { var dxb = Math.abs(bar[bj].x - me3.x); if (dxb < bdd) { bdd = dxb; bp = bar[bj]; } }
                 nav.focus(bp.i); if (APL.sound) APL.sound.tick();
-            } else if (APL.sound && APL.sound.edge) APL.sound.edge();
+            } else {
+                /* the same fallback for the vertical keys: the next tile in order, never a dead end */
+                var fbUd = nav.index + dir;
+                if (fbUd >= 0 && fbUd < nav.tiles.length) { nav.focus(fbUd); if (APL.sound) APL.sound.tick(); }
+                else if (APL.sound && APL.sound.edge) APL.sound.edge();
+            }
             return true;
         }
         if (mode === "stations" && nav && tiles.length && stationsKey(code)) return true;
@@ -23116,7 +23310,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var foot = el("div", "tsk-foot");
         foot.appendChild(el("div", "tsk-foot__right", APL.t("Tasks reset automatically after midnight")));
         foot.appendChild(el("div", "tsk-foot__left", esc(syncLine(st.lastSync))));
-        bodyEl.appendChild(foot);
+        /* 13 Dec 2026 (measured at 1280x768): the foot sat inside the scrolling body, so the two lines
+           («Tasks reset automatically after midnight», «Not synced yet») were under the body's own edge -
+           18px below it in Arabic, 45 in English and 108 in French - and only reachable by scrolling.
+           It is the page's footer, not list content: it goes on the page, under the body, so it is on
+           screen in every language and the body takes the space that is left. */
+        root.appendChild(foot);
 
         /* review: Tasks is a sub-screen — a Back button in the head, and the nav bar stays on Home */
         var head = titleEl && titleEl.parentNode ? titleEl.parentNode.parentNode : null;
@@ -24143,7 +24342,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function asset(p) { return global.APL_ASSET ? global.APL_ASSET(p) : p; }
     /* An avatar's image: personal Memoji stay on the screen (never on GitHub) */
     function avatarSrc(k) {
-        return k.indexOf("/") > -1 ? "images/avatars/" + k : asset("images/avatars/" + k + ".png");
+        return k.indexOf("/") > -1 ? "images/avatars/" + k : asset("images/avatars/" + k + ".webp");
     }
     /* Pastel color behind an avatar, as on Apple TV */
     function pastel(hex) {
@@ -25409,7 +25608,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
               tileHtml: abTile("shield", "#5c6470", 96), shelfHtml: abTile("shield", "#5c6470", 190),
               run: function () { if (APL.backup) APL.backup.open(); } },
             { id: "abrar.settings", name: APL.t("Settings"), virtual: true, accent: "#8e8e93", eyebrow: ar ? "أبرار" : "ABRAR",
-              tile: asset("images/apps/settings-tile.png"),
+              tile: asset("images/apps/settings-tile.webp"),
               run: function () { APL.abrarSettings.open(); } }
         ];
     }
@@ -27208,6 +27407,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.23:  كل بنود الشريط السفلي بتتوصل بالأسهم، والقايمة بتتمرّر لآخرها لما الفوكس يخرج منها فمفيش حاجة تفضل تحت الشاشة على ٧٢٠، والسبحة ونوافذ الحاسبات بقت جوه الشاشة، واللغة بتتغيّر من غير ما التطبيق يعيد التشغيل، وعملة الزكاة بقت تتبع بلد المدينة",
                 "✔ 1.0.22:  قصص الصحابة في الراديو، وشاشة المساعدة بقت على نفس مقياس الكانفاس، وشرايط الاستماع بتتلف بدل ما تخرج برّه الشاشة على ٧٢٠",
                 "✔ 1.0.21:  شبكة الدول بقت كلها ظاهرة على شاشة ٧٢٠ — الصفوف الأخيرة كانت بتنزل تحت الشاشة",
                 "✔ 1.0.20:  المحراب وبلدك بقوا داخلين في شاشة ٧٢٠، ومواقيت الصلاة الإنجليزية بقت سطر واحد، وسطر التلميح مابقاش فوق أول كارت، والراديو بقى يتبني وقت ما يفتح فباقي الشاشات بقت أخف",
@@ -27267,6 +27467,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.23:  Every bottom-bar item is reachable with the arrows, a list scrolls to its end when the cursor leaves it so nothing stays under the fold on a 720 screen, the tasbih and the calculator windows fit the screen, the language changes without restarting the app, and the zakat currency follows the city's country",
                 "✔ 1.0.22:  The Companions' stories on the radio, the help screen on the same canvas scale, and the listening pills wrap instead of leaving a 720 screen",
                 "✔ 1.0.21:  Every country in the first-run grid is reachable on a 720 screen - the last rows were below the screen",
                 "✔ 1.0.20:  The mihrab and the country grid fit a 720 screen, the English prayer times stay on one line, the hint no longer sits on the first card, and the radio builds when it opens so the other screens are lighter",
@@ -28715,7 +28916,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var cannonAudio = null, cannonLast = Q("لسه ما اتجرّبش على التلفزيون", "Not tried on the TV yet"), cannonPending = false;
     function htmlCannon() {
         try {
-            var src = global.APL_ASSET ? global.APL_ASSET("sounds/ramadan-cannon.wav") : "sounds/ramadan-cannon.wav";
+            var src = global.APL_ASSET ? global.APL_ASSET("sounds/ramadan-cannon.mp3") : "sounds/ramadan-cannon.mp3";
             if (!cannonAudio) { cannonAudio = new global.Audio(src); cannonAudio.preload = "auto"; }
             cannonAudio.currentTime = 0;
             var p = cannonAudio.play();
@@ -34629,7 +34830,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         removeWidget();
         activeModal = null;
         if (!bgKeep()) wasPlayingBeforeAlert = false;
-        if (endedAdvanceTimer) { clearTimeout(endedAdvanceTimer); endedAdvanceTimer = null; }
+        /* 13 Dec 2026 (review): the pending advance to the next ayah was cancelled on the way out. Leaving
+           during the gap between two ayahs - the usual moment to press Back - therefore stopped the recitation
+           instead of letting it carry on in the background. The advance is kept whenever background playback
+           is wanted; the timer itself already re-checks bgKeep() before it plays anything. */
+        if (endedAdvanceTimer && !bgKeep()) { clearTimeout(endedAdvanceTimer); endedAdvanceTimer = null; }
         clearAudioFocus();
         if (qaNav && APL.popNav) APL.popNav(qaNav);
         document.body.classList.remove("qa-modal-on");
@@ -36661,7 +36866,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var i = LANG_CYCLE.indexOf(v);
         var next = LANG_CYCLE[(i + 1 + LANG_CYCLE.length) % LANG_CYCLE.length];
         setPref("language", next);
-        /* i18n.js fixes the language at start-up, so the screen restarts like the launcher does */
+        /* 14 Dec 2026 (owner): this reloaded the whole app. The language now changes in place: the tables are
+           already loaded, so the document takes the new language and the screen is rebuilt in it. A viewer who
+           was reading something keeps their place. The reload stays as the fallback for an old bundle. */
+        var want = APL.resolveLang ? APL.resolveLang(next) : next;
+        if (APL.setLang && APL.setLang(want)) {
+            try { if (APL.abrarHome && APL.abrarHome.open) APL.abrarHome.open(); } catch (e1) {}
+            try { render(); } catch (e2) { try { open(); } catch (e3) {} }
+            return;
+        }
         global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
     }
     var SIZES = ["100", "125", "150"];

@@ -47,7 +47,7 @@
     /* 12 Dec 2026 (owner): a box-shadow ring, not an outline - Chromium 85 (Tizen 6.5) draws an outline as a
        hard rectangle that ignores border-radius. Cards and rows take the ring and the halo, never a scale. */
     outline: none;
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus);
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus);
     transition: none;
 }
 /* small controls may grow; big cards and rows never do */
@@ -215,7 +215,7 @@ body.font-150 .pp2-note__v { font-size: calc(30px * 1.15); }
 .adhh-tile.is-focused {
     background: rgba(255, 255, 255, .10) !important;
     border-color: rgba(255, 255, 255, .16) !important;
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important;
 }
 /* the week strip: the current day is a raised surface, not a gold one */
 .adhh-day.on { border-color: rgba(255, 255, 255, .30) !important; background: rgba(255, 255, 255, .10) !important; }
@@ -350,7 +350,7 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 
 /* the other focus tiles of the reader (menu rows, tool buttons) keep the gold ring: only the paper, which
    holds the focus the whole time the reader is open, is marked by its own edge instead. */
-.mq .mq__focus.is-focused { box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important; }
+.mq .mq__focus.is-focused { box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important; }
 
 /* the launcher tints the mushaf's focused page with the system accent; inside Abrar that accent is white,
    so the focus mark is the gold ring alone (design system) with no second coloured line under it */
@@ -368,7 +368,7 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 .mq .mq__paper.mq__focus.is-focused {
     /* v0.2.46 (owner 12 Dec 2026): the page is the reading surface and it holds the focus the whole time the
        reader is open, so a gold ring on it was gold on a border - the one thing the design rule forbids
-       (gold marks the action, not a card). Measured before: box-shadow 0 0 0 2px #0A0F1A + 0 0 0 5px #F5C842
+       (gold marks the action, not a card). Measured before: box-shadow 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A) + 0 0 0 5px #F5C842
        on all four edges. The page is marked by its own edge now: #5C6572, 2px, with a light shadow under it. */
     box-shadow: 0 8px 26px rgba(0, 0, 0, .38) !important;
     border: 2px solid #5C6572 !important;
@@ -517,4 +517,16 @@ body.has-abrar-home .hc{ display: none !important; }
    1920 canvas keeps its 48. */
 @media (max-width: 1600px) {
     .pp2-row__time { font-size: 40px; }
+}
+
+/* 13 Dec 2026 (measured at 1280x720, French and English): the times card is `height: 100%` inside a grid row
+   that the 720 screen pins to 706px of canvas, while its own content needs 740 - the estimate line under the
+   prayer times was the 34px that did not fit, and its last line lost 4px to the card's overflow: hidden.
+   Below 1080 the card takes its content height instead and the page body scrolls the few pixels it needs;
+   at 1920 the row is taller than the content, so nothing changes there. */
+@media (max-height: 800px) {
+    /* the row is a fixed 710px (abrar-screens.css:330) and the card inside it is height:100%, so the card
+       could not grow past the row: its content is 740 in French and English and the estimate line lost its
+       last 4px. Below 1080 the row takes its content height and the page body scrolls the difference. */
+    .pp2-times { height: auto; }
 }

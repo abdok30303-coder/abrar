@@ -53,3 +53,6 @@ html[dir="rtl"] .tsk { direction: rtl; }
             background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .16);
             font-size: 28px; font-weight: 600; color: #FFFFFF;
             display: flex; align-items: center; justify-content: center; }
+/* 13 Dec 2026: the foot is a sibling of the scrolling body now (js/tasks-page.js), so it must not shrink
+   when the body asks for room, and it keeps a little air above the hint line under it. */
+.tsk-foot { flex: none; }

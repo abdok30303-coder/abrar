@@ -347,7 +347,7 @@
               tileHtml: abTile("shield", "#5c6470", 96), shelfHtml: abTile("shield", "#5c6470", 190),
               run: function () { if (APL.backup) APL.backup.open(); } },
             { id: "abrar.settings", name: APL.t("Settings"), virtual: true, accent: "#8e8e93", eyebrow: ar ? "أبرار" : "ABRAR",
-              tile: asset("images/apps/settings-tile.png"),
+              tile: asset("images/apps/settings-tile.webp"),
               run: function () { APL.abrarSettings.open(); } }
         ];
     }

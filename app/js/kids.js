@@ -204,7 +204,7 @@
         var center = el("div", "kd-lessc"); body.appendChild(center);
         center.appendChild(st.gradeEl); var br = el("div"); center.appendChild(br);
         var wrap = el("div", "kd-lesswrap");
-        var img = el("img"); img.src = assetsBase() + "kids-lessons.jpg"; img.alt = ""; wrap.appendChild(img);
+        var img = el("img"); img.src = assetsBase() + "kids-lessons.webp"; img.alt = ""; wrap.appendChild(img);
         st.cells = [];
         for (var d = 0; d < 5; d++) for (var p = 0; p < 7; p++) {
             var cd = el("div", "kd-lcell");
@@ -246,7 +246,7 @@
     /* Poster: the full tasks pin picture, scrollable */
     function drawPoster() {
         var d = el("div", "kd-poster"); d.style.height = "82%";
-        var img = el("img"); img.src = assetsBase() + "kids-tasks.jpg"; img.alt = "";
+        var img = el("img"); img.src = assetsBase() + "kids-tasks.webp"; img.alt = "";
         d.appendChild(img); body.appendChild(d); st.txtEl = d; moreCue(d);
         buttons([T("القائمة", "Menu")]); st.resBtn = ["menu"];
         foot0(T("▲▼ لتمرير الصورة · رجوع", "▲▼ scroll the picture · Back"));

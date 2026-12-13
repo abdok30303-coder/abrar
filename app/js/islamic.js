@@ -120,10 +120,10 @@
     function where() {
         var c = null;
         try { c = APL.prayer && APL.prayer.city ? APL.prayer.city() : null; } catch (e) { c = null; }
-        return (c && typeof c.lat === "number" && typeof c.lon === "number") ? { lat: c.lat, lon: c.lon, cc: c.cc || "" } : { lat: 30.0444, lon: 31.2357, cc: "EG" };
+        return (c && typeof c.lat === "number" && typeof c.lon === "number") ? { lat: c.lat, lon: c.lon, cc: c.cc || "" } : { lat: 21.4225, lon: 39.8262, cc: "SA" };   /* 13 Dec 2026 (privacy): Makkah, not the owner's city */
     }
     function sunsetJd(j, lat, lon) {
-        var LAT = typeof lat === "number" ? lat : 30.0444, LON = typeof lon === "number" ? lon : 31.2357;
+        var LAT = typeof lat === "number" ? lat : 21.4225, LON = typeof lon === "number" ? lon : 39.8262;   /* 13 Dec 2026: Makkah */
         var jd = j - LON / 360;                                       // about solar noon there
         var T = (jd - 2451545) / 36525;
         var L0 = (280.46646 + 36000.76983 * T) % 360;
@@ -282,7 +282,9 @@
         if (/^[A-Z]{2}$/.test(p)) return p;
         if (source() === "egypt") return "EG";
         var c = where().cc;
-        return /^[A-Z]{2}$/.test(String(c || "").toUpperCase()) ? String(c).toUpperCase() : "EG";
+        /* 13 Dec 2026 (privacy): the last fallback was the owner's own country, so an unresolved city pinned
+           the owner's announcement feed. No country means no announcement pin - the plain calendar is used. */
+        return /^[A-Z]{2}$/.test(String(c || "").toUpperCase()) ? String(c).toUpperCase() : "";
     }
     function feedMonths() {
         var cc = feedCountry(), d = feedLoad().data[cc] || {};
