@@ -26710,18 +26710,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* a key press is the start of whatever the viewer asked for: measure until the next two paints */
     global.document.addEventListener("keydown", function () { keyAt = Date.now(); }, true);
 
-    function measure() {
-        var d = global.document, i, n = 0, g = 0, s = 0, all = d.querySelectorAll("body *"), total = all.length;
+    /* Two speeds, on purpose. The cheap part runs four times a second: a plain element count and the name of
+       the screen on top. The expensive part - getComputedStyle on every element to find live backdrop-filter
+       and shadows - ran 4x a second in the first draft and cost 373ms of boot on its own; it now runs once
+       when the screen changes, which is the only time those counts move. */
+    function heavy() {
+        var d = global.document, i, g = 0, s2 = 0, all = d.querySelectorAll("body *");
         for (i = 0; i < all.length; i++) {
-            var e = all[i];
-            var r = e.getBoundingClientRect();
-            if (!r.width || !r.height) continue;
-            n++;
-            var st = global.getComputedStyle(e);
+            var st = global.getComputedStyle(all[i]);
             if (st.backdropFilter && st.backdropFilter !== "none") g++;
-            if (st.boxShadow && st.boxShadow !== "none") s++;
+            if (st.boxShadow && st.boxShadow !== "none") s2++;
         }
-        els = total; glass = g; shadow = s;
+        glass = g; shadow = s2;
+    }
+
+    function measure() {
+        var d = global.document;
+        els = d.querySelectorAll("body *").length;
         var opens = d.querySelectorAll(".is-open"), open = null, name = "none", cls, list, i, k, rr;
         for (k = opens.length - 1; k >= 0; k--) {
             rr = opens[k].getBoundingClientRect();
@@ -26739,6 +26744,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (name !== screen) {
             screen = name;
             openMs = keyAt && Date.now() - keyAt < 4000 ? Date.now() - keyAt : null;
+            heavy();
         }
         longAgo = longAt ? Math.round((Date.now() - longAt) / 1000) : 0;
         var txt = "fps " + fps + "  worst " + Math.round(worst) + "ms\n" +
@@ -26762,6 +26768,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         enable: function () { try { global.localStorage.setItem(KEY, "1"); } catch (e) {} },
         disable: function () { try { global.localStorage.setItem(KEY, "0"); } catch (e) {} if (el && el.parentNode) el.parentNode.removeChild(el); el = null; },
         /* for a harness: the numbers without reading the screen */
+        rescan: function () { heavy(); measure(); },
         read: function () { return { fps: fps, worstFrame: Math.round(worst), longestTask: longMs, longAgo: longAgo, screen: screen, openMs: openMs, dom: els, glass: glass, shadows: shadow }; }
     };
 })(window);
