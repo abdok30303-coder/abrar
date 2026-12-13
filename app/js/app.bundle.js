@@ -6687,6 +6687,17 @@ window.APL_LANG_FR = {
     "Open": "Ouvrir",
     "A new version is available": "Une nouvelle version est disponible",
     "The link needs an internet connection": "Le lien n\u00e9cessite une connexion Internet",
+    "Opening the adhkar…": "Ouverture des adhkâr…",
+    "OK: open a door · Back": "OK : ouvrir une porte · Retour",
+    "OK: radio options · Hold OK: play the radio · Hold OK again: stop it": "OK : options de la radio · Maintenir OK : lancer la radio · Maintenir OK encore : l’arrêter",
+    "Opening {name}…": "Ouverture de {name}…",
+    "≈ Some days are worked out inside the launcher because this month was not downloaded.": "≈ Certains jours sont calculés dans l’application car ce mois n’a pas été téléchargé.",
+    "▲▼ move · OK select · Back to close": "▲▼ déplacer · OK sélectionner · Retour pour fermer",
+    "This text is ours, from the rules already in the calculator and the sources named, not your words. ⚖ means scholars differ.": "Ce texte est le nôtre, tiré des règles déjà présentes dans le calculateur et des sources citées, et non de vos mots. ⚖ signifie que les savants divergent.",
+    "⚖ Scholars differ": "⚖ Les savants divergent",
+    "▲▼ scroll · Back": "▲▼ défiler · Retour",
+    "✓ set": "✓ défini",
+    "✕ Off": "✕ Désactivé",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
