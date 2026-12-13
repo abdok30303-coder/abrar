@@ -1,8 +1,8 @@
-/* Build manifest for Abrar v1.0.3 (t5-build-260: Tizen 5.0 compat) */
+/* Build manifest for Abrar v1.0.4 (t5-build-260: Tizen 5.0 compat) */
 window.APL_BUILD = {
-  "commit": "f1b80ca",
-  "builtAt": "2026-12-13T11:04:42",
-  "version": "1.0.3",
+  "commit": "da7bab1",
+  "builtAt": "2026-12-13T11:06:42",
+  "version": "1.0.4",
   "custom": true,
   "scripts": [
     "js/errlog.js",
