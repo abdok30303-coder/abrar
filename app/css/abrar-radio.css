@@ -258,7 +258,9 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
     -webkit-box-orient: vertical;
     text-overflow: ellipsis;
 }
-.ard__rname, .ard__rsub { line-height: 1.45; }
+/* 13 Dec 2026 (design sweep, measured): the row name box was 41px for a line whose ink needs 44. 1.6 puts
+   the line box at 44.8, and the row's own min-height (52) leaves it the room. */
+.ard__rname, .ard__rsub { line-height: 1.6; }
 
 
 

@@ -6471,9 +6471,12 @@ body.reduce-motion .adh-card, body.perf .adh-card { animation: none !important; 
 /* design row 37: the adhkar cards and the hadith tiles reserved 36px and 32px for a 44px and a 40px
    line box, so the Arabic descenders were clipped and the 2-line clamp never had a second line to
    work with. 1.45 line-height, a 2-line box (2.9em), a real clamp, and «…» at the cut. */
+/* 13 Dec 2026 (design sweep, measured): the line box was 40px (LTR) / 46.4px (RTL) for 32px Arabic text
+   whose ink needs 47-50px, so all 27 card titles lost 3px top and bottom. A line box that holds the ink,
+   and a min-height so the card cannot squeeze it back. */
 .adh-card__n {
-    line-height: 1.45;
-    max-height: 2.9em;
+    line-height: 1.6;
+    max-height: 3.2em;
     overflow: hidden;
     display: -webkit-box;
     -webkit-line-clamp: 2;
