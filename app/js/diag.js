@@ -95,7 +95,7 @@
         body.textContent = t("Please send a photo of this screen in a GitHub issue, so it can be fixed.");
         var details = document.createElement("pre");
         details.style.cssText = "margin:24px 0 0;white-space:pre-wrap;font:22px/1.4 monospace;color:#c7c7cc";
-        details.textContent = "Abrar " + version + (screen() ? " · " + screen() : "") + "\n" +
+        details.textContent = "Abrar " + version + ((global.APL_BUILD && global.APL_BUILD.commit) ? " (" + global.APL_BUILD.commit + ")" : "") + (screen() ? " · " + screen() : "") + "\n" +
             (errors.length ? errors.join("\n") : t("No script error was captured before the timeout."));
         box.appendChild(title);
         box.appendChild(body);

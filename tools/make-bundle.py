@@ -54,6 +54,31 @@ def render(app_dir=APP):
     return "\n".join(parts) + "\n/* bundle end: boot.js checks this ran (cgn-18) */\nwindow.APL_BUNDLE_END = true;\n"
 
 
+def stamp_build(check=False):
+    """13 Dec 2026 (owner): two people measured the same app on two different checkouts and could not tell.
+    The manifest carries the commit it was built from, so a screenshot or a report can name its build.
+    Only the two stamp lines are touched; --check reports a stale stamp without writing."""
+    import subprocess
+    try:
+        commit = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], stderr=subprocess.DEVNULL).decode().strip()
+    except Exception:
+        commit = "unknown"
+    import datetime
+    built = datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+    path = os.path.join(APP, "js", "build.js")
+    src = open(path, encoding="utf-8").read()
+    new = re.sub(r'\n  "commit": "[^"]*",', "", src)
+    new = re.sub(r'\n  "builtAt": "[^"]*",', "", new)
+    new = new.replace('window.APL_BUILD = {', 'window.APL_BUILD = {\n  "commit": "%s",\n  "builtAt": "%s",' % (commit, built), 1)
+    if new == src:
+        return commit
+    if check:
+        print("make-bundle: build stamp is stale (commit %s)" % commit)
+        return commit
+    open(path, "w", encoding="utf-8").write(new)
+    return commit
+
+
 def sync_version_json(scripts, check=False):
     """v8.9.108: app/version.json carries its own copy of the script list, and it had drifted
     (73 of 82 entries, in a different order). js/build.js is the one manifest; keep the copy equal
@@ -91,6 +116,7 @@ def main(argv):
     if os.path.isfile(BUNDLE):
         old = open(BUNDLE, encoding="utf-8").read()
     sync_version_json(script_list(), check)
+    stamp_build(check)
     if check:
         if new == old:
             print("bundle is in sync with js/build.js (%d bytes, %d scripts)"
