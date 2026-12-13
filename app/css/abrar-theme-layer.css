@@ -267,9 +267,14 @@ body.font-150 .pp2-note__v { font-size: calc(30px * 1.15); }
 }
 .tb-box.has-abrar-bars { top: 180px !important; bottom: 156px !important; }
 /* 13 Dec 2026 (panel): the .aplpage rule above became shares of the design height and this one, one line
-   away, was left in pixels - on a 720 screen that is 336 of 720 (47%) of margins on the reader. Same
-   numbers as a share of 1080: 180/1080 and 156/1080. */
-.mq.has-abrar-bars { padding-top: 16.6667vh !important; padding-bottom: 14.4444vh !important; }
+   away, was left in pixels - on a 720 screen that is 336 of 720 (47%) of margins on the reader. It is the
+   bars' own numbers now, not a bare share: bar top (5.5556vh) + bar height (8.8889vh) + the gap the design
+   used (2.2222vh) = 180 on a 1080 screen, and the bottom is everything below the nav bar's top
+   (85.5556vh) = 156 there. If the bars move, the reader's margins move with them. */
+.mq.has-abrar-bars {
+    padding-top: calc(5.5556vh + 8.8889vh + 2.2222vh) !important;
+    padding-bottom: calc(100vh - 85.5556vh) !important;
+}
 /* the counts read «118 حديثًا»: an LTR paragraph put the number on the wrong side of its word */
 html[dir="rtl"] .adhh-tile { direction: rtl; }
 
