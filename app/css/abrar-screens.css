@@ -328,6 +328,11 @@ body.font-150 .ah-hero__calc { font-size: calc(28px * 1.35); line-height: 1.66; 
 .pp2__right { gap: 10px !important; }
 /* 720px ran 5px past the nav bar (924) once the page header came off; 710 clears it with room */
 .pp2 { height: 710px !important; }
+/* 13 Dec 2026 (measured at 1280x720 and 1280x768, French and English): the times card is height:100% of this
+   row and its content needs 740 while the row allows 706 - the estimate line under the prayer times lost its
+   last 4px to the card's overflow:hidden. Below 1080 the row takes its content height and the page body
+   scrolls the difference. It lives beside the rule that sets 710, so no new forced rule in another file. */
+@media (max-height: 800px) { .pp2 { height: auto !important; } }
 .pp2__btns > * { height: 76px !important; }   /* owner, 12 Dec 2026: one button height, 76px - this rule was the one winning over .pp2-btn's own 76 and painting 72 on the built page */
 .pp2__links > * { height: 80px !important; }
 
@@ -438,7 +443,11 @@ body.big-text .pp2-row { height: auto; min-height: 94px; flex: none; }
     .ab-prayer { padding: 0; }
     .ab-prayer__canvas {
         position: absolute; top: 0; right: 0; width: 1920px; height: 1080px;
-        padding: 56px 90px 48px; box-sizing: border-box;
+        /* 13 Dec 2026 (measured at 1280x720): the canvas carried a 56px top padding while the page's own
+           overscan margin - 120px at this size - is what keeps the content clear of the top bar. The body
+           started at y=46 under a bar that ends at 74, so the times card, the next-prayer card and its
+           counter were drawn under the bar. The canvas takes the page's margin instead. */
+        padding: 140px 90px 48px; box-sizing: border-box;
         transform: scale(var(--ab-s, 1)); transform-origin: top right;
     }
     html[dir="ltr"] .ab-prayer__canvas { transform-origin: top left; right: auto; left: 0; }

@@ -528,6 +528,5 @@ body.has-abrar-home .hc{ display: none !important; }
     /* the row is a fixed 710px (abrar-screens.css:330) and the card inside it is height:100%, so the card
        could not grow past the row: its content is 740 in French and English and the estimate line lost its
        last 4px. Below 1080 the row takes its content height and the page body scrolls the difference. */
-    .pp2 { height: auto !important; }
     .pp2-times { height: auto; }
 }
