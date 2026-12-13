@@ -146,9 +146,11 @@ body.has-abrar-home #skyB { opacity: 0; }
 /* 13 Dec 2026 (owner): at 150% the label and the name grew 1.35x and the countdown could no longer fit the
    260px card (272 needed). The numbers keep their size - they are the reason the size was raised - and the
    two labels stop at the 125% step instead. Measured: 257 needed, 258 available. */
-/* the hero's own two lines stay at their sizes: at 28 and 40 they are already well above the floor, and any
-   growth there pushes the 120px countdown out of the 260px card. Measured need: 257 of 260 at every scale. */
-body.big-text .ah-hero__lab, body.font-150 .ah-hero__lab { font-size: 28px; }
+/* 13 Dec 2026 (owner): the two plain text lines follow the size setting (the digits and the prayer time do
+   not - they are already the largest thing on the screen). Measured after: the block needs 175 of the 224
+   the 260px card has, so nothing is cut at 100, 125 or 150. */
+body.big-text .ah-hero__lab, body.big-text .ah-hero__range { font-size: calc(28px * 1.15); }
+body.font-150 .ah-hero__lab, body.font-150 .ah-hero__range { font-size: calc(28px * 1.35); }
 body.big-text .ah-hero__name, body.big-text .ah-hero__adhan,
 body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 .ah-hero__lab { font-size: 28px; font-weight: 600; line-height: 1.35; color: #C7CDD8; }   /* 1.2 reserved 33.6 for a 37px line box */
