@@ -295,20 +295,28 @@
         } catch (e) {}
         try { global.open(url, "_blank"); } catch (e3) { say(L("\u062a\u0639\u0630\u0631 \u0641\u062a\u062d \u0627\u0644\u0645\u062a\u0635\u0641\u062d", "Could not open the browser")); }
     }
-    /* v1.0.3 (owner): one row, and only when a newer version is really published. The check runs once per
-       app open in the background: this never waits for it, it reads the answer that has arrived, and the
-       panel is marked stale when one arrives later. */
+    /* v1.0.3 (owner): one quiet status row in About. The check runs once per app open in the background;
+       keep an unavailable network separate from a successful comparison. */
     function updateRow() {
         var u = null;
         try { u = APL.updater ? APL.updater.state() : null; } catch (e) { u = null; }
-        if (!u || !u.available || !u.url) return null;
+        if (!u || u.status === "idle" || u.status === "checking") return null;
+        if (u.status === "failed") return {
+            label: L("تحديث أبرار", "Abrar update"),
+            value: function () { return L("تعذّر الفحص", "Couldn't check for updates"); }
+        };
+        if (u.status === "current") return {
+            label: L("أنت على أحدث إصدار", "You're on the latest version"),
+            value: function () { return APL.lang === "ar" && APL.digits ? APL.digits(u.running) : u.running; }
+        };
+        if (!u.available || !u.url) return null;
         return {
             label: L("\u0641\u064a\u0647 \u0646\u0633\u062e\u0629 \u062c\u062f\u064a\u062f\u0629", "A new version is available"),
             /* the version in the app's own digits, never half and half: Arabic shows it in the digits the
                Digits setting asks for (١.٠.٩ or 1.0.9), and English/French keep the «v» prefix. */
             value: function () {
-                if (APL.lang === "ar") return APL.digits ? APL.digits(u.version) : u.version;
-                return "v" + u.version;
+                var v = APL.lang === "ar" && APL.digits ? APL.digits(u.version) : "v" + u.version;
+                return v + L(" · تنزيل وتثبيت يدوي", " · Download and install manually");
             },
             action: L("\u0641\u062a\u062d", "Open"),
             run: function () { openExternal(u.url, L("\u0627\u0644\u0644\u064a\u0646\u0643 \u0645\u062d\u062a\u0627\u062c \u0627\u062a\u0635\u0627\u0644\u064b\u0627 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a", "The link needs an internet connection")); }
@@ -356,7 +364,12 @@
         try {
             if (APL.updater) {
                 var st0 = APL.updater.state();
-                if (!st0.checked) APL.updater.check().then(function (r) { if (r && r.available) markStale(); });
+                if (!st0.checked) APL.updater.check().then(function () {
+                    /* If About is still on top, show the result without waiting for a remote press. */
+                    if (openFlag && secIdx === SEC_COUNT - 1 && (!APL.topNav || APL.topNav() === nav)) {
+                        render(null, focusIndex);
+                    }
+                });
                 var ur = updateRow();
                 if (ur) aboutRows.push(ur);
             }

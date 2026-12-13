@@ -1366,6 +1366,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        child's home-activities star chart, lazy-loaded from js/kids.js like the qada window. */
     /* cgn-C5: "Other" opens one Tools menu that gathers every calculator and small tool in one place.
        The child's tracker that used to be behind this card is the last item, so nothing that was here is lost. */
+    function openRetireTool() {
+        mainReturn = focusIndex;
+        if (APL.retire && APL.retireEngine) { APL.retire.open(); return; }
+        if (!APL.lazyLoad) { loadFail(); return; }
+        APL.lazyLoad("js/retire-engine.js", function (ok) {
+            if (!ok || !APL.retireEngine) { loadFail(); return; }
+            openLazyWin("retire", "js/retire.js");
+        });
+    }
     function openDripTool() {
         mainReturn = focusIndex;
         if (APL.drip) { APL.drip.open(); return; }
@@ -1388,7 +1397,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             { label: APL.t("Qada and kaffara"), icon: "info", run: openQada },
             { label: APL.t("Prayer tracking"), icon: "info", run: openTracker },
             { label: APL.t("Financial health"), icon: "info", run: openFin },
-            { label: APL.t("Retirement calculator"), icon: "info", run: function () { openLazyWin("retire", "js/retire.js"); } },
+            { label: APL.t("Retirement calculator"), icon: "info", run: openRetireTool },
             { label: APL.t("Dividend calculator"), icon: "info", run: openDripTool },
             { label: APL.t("Hijri calendar"), icon: "info", run: function () { openLazyWin("hijrical", "js/hijrical.js"); } },
             { label: APL.t("Hijri date converter"), icon: "info", run: function () { openLazyWin("hijriConvert", "js/hijri-convert.js"); } },

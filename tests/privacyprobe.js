@@ -46,7 +46,17 @@ window.addEventListener("load", function () {
         /* 3 rows since v1.0.2: the complaint row joins the privacy row and the translation
            credit line, so the privacy row is no longer the first one. The probe walks to it by its
            label instead of assuming the cursor starts on it. */
-        if (rows.length !== 3) why.push("rows=" + rows.length);
+        /* 4 rows since 1.0.7: the update-check row joins the complaint row, the privacy row and the credit
+           line, and it is there in every outcome (a newer version, «أنت على أحدث إصدار», «تعذّر الفحص»). */
+        if (rows.length !== 3 && rows.length !== 4) why.push("rows=" + rows.length);
+        if (rows.length === 4) {
+            var updateLabel = "";
+            for (var u = 0; u < rows.length; u++) {
+                var t4 = txt(rows[u].querySelector(".abset__lbl"));
+                if (/تحديث أبرار|أنت على أحدث إصدار|فيه نسخة جديدة/.test(t4)) updateLabel = t4;
+            }
+            if (!updateLabel) why.push("no-update-row");
+        }
         var row = document.querySelector(".abset .abset__row.is-focused");
         if (!row) { document.title = "PRIV-FAIL no-row-focus"; return; }
         var label = txt(row.querySelector(".abset__lbl"));

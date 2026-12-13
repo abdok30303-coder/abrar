@@ -23,7 +23,7 @@
     var running = "";
     try { running = String((global.APL_BUILD && global.APL_BUILD.version) || ""); } catch (e) {}
 
-    var st = { checked: false, available: false, version: "", url: "", notes: "" }, waiting = null;
+    var st = { checked: false, status: "idle", available: false, version: "", url: "", notes: "" }, waiting = null;
 
     function cmp(a, b) {
         var x = String(a || "0").split("."), y = String(b || "0").split("."), i, d;
@@ -32,7 +32,9 @@
     }
 
     function settle(v, notes) {
-        if (v && /^\d+(\.\d+){1,3}$/.test(v) && cmp(v, running) > 0) {
+        var valid = /^\d+(\.\d+){1,3}$/.test(v || "") && /^\d+(\.\d+){1,3}$/.test(running);
+        st.status = valid ? (cmp(v, running) > 0 ? "available" : "current") : "failed";
+        if (st.status === "available") {
             st.version = v; st.available = true; st.url = RELEASE_BASE + v; st.notes = String(notes || "");
         } else { st.version = ""; st.available = false; st.url = ""; st.notes = ""; }
         return st;
@@ -43,6 +45,7 @@
         if (waiting) return waiting;
         if (st.checked) return Promise.resolve(st);
         st.checked = true;
+        st.status = "checking";
         waiting = new Promise(function (resolve) {
             try {
                 var x = new XMLHttpRequest();
@@ -67,7 +70,7 @@
         check: check,
         /* what the About row reads: no answer yet, no row */
         state: function () {
-            return { checked: st.checked, available: st.available, version: st.version, url: st.url, notes: st.notes, running: running };
+            return { checked: st.checked, status: st.status, available: st.available, version: st.version, url: st.url, notes: st.notes, running: running };
         },
         /* phase 2 (a root install, prepared and off by default) is not built yet: this stays a no-op */
         install: function () { return Promise.resolve(false); }
