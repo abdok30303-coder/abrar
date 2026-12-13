@@ -24454,6 +24454,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function openMenu(anchor, items) {
         if (!menuRoot) buildMenu();
+        /* 13 Dec 2026 (review): the two overlays could be open at once - the menu over an alert or the
+           other way round - and whichever closed first left the other without its keys. One at a time. */
+        try { if (APL.alert && APL.alert.isOpen && APL.alert.isOpen()) APL.alert.close(); } catch (eA) {}
         menuItems = items;
         if (!menuOpen) menuOpener = document.activeElement;
         menuPanel.innerHTML = "";
@@ -24587,9 +24590,22 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         alertMore.style.display = (down || up) ? "block" : "none";
     }
 
+    var alertNavPushed = false;
     function openAlert(spec) {
         if (!alertRoot) buildAlert();
-        if (!alertSpec) { alertOpener = document.activeElement; hideRest(true); }
+        /* 13 Dec 2026 (review): a second alert overwrote the first without closing it - the first alert was
+           lost with no closeAlert, and pushNav went in twice for the same nav object, so one closeAlert left
+           a dead entry on the stack and the focus went back to an element that had already been replaced.
+           A new alert now closes the old one properly and keeps the original opener. */
+        if (alertSpec) {
+            alertSpec = null;
+            alertRoot.classList.remove("is-open");
+            if (alertNavPushed) { try { APL.popNav(alertNav); } catch (eP) {} alertNavPushed = false; }
+        } else {
+            alertOpener = document.activeElement;
+            hideRest(true);
+        }
+        try { if (APL.contextMenu && APL.contextMenu.isOpen && APL.contextMenu.isOpen()) APL.contextMenu.close(); } catch (eC) {}
         alertSpec = spec;
         alertTitle.textContent = APL.enx ? APL.enx(spec.title || "") : (spec.title || "");
         alertMsg.textContent = (APL.enx ? APL.enx(spec.message || "") : (spec.message || "")).replace(/\s+$/, "");
@@ -24610,14 +24626,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         global.setTimeout(updateMore, 60);
         alertNav.setTiles(btns);
         alertNav.focus(spec.focus || 0);
-        APL.pushNav(alertNav);
+        if (!alertNavPushed) { APL.pushNav(alertNav); alertNavPushed = true; }
     }
 
     function closeAlert() {
         if (!alertSpec) return;
         alertSpec = null;
         alertRoot.classList.remove("is-open");
-        APL.popNav(alertNav);
+        if (alertNavPushed) { APL.popNav(alertNav); alertNavPushed = false; }
         hideRest(false); giveBack(alertOpener); alertOpener = null;
     }
 

@@ -162,7 +162,7 @@
             "box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.18),0 12px 30px rgba(0,0,0,.3)}" +
             ".rd-row__n{flex:0 0 auto;min-width:86px;font-size:30px;font-weight:700;color:#e8c98a;text-align:center;font-variant-numeric:tabular-nums}" +
             ".rd-row__w{min-width:0;flex:1;direction:rtl;text-align:right}" +
-            ".rd-row__b{display:block;font-size:28px;font-weight:600;line-height:1.42;color:#f6f1e6;white-space:normal;overflow-wrap:anywhere}" +
+            ".rd-row__b{display:block;font-size:30px;font-weight:600;line-height:1.42;color:#f6f1e6;white-space:normal;overflow-wrap:anywhere}" +
             ".rd-row__s{display:block;font-size:28px;color:rgba(232,182,76,.9);font-weight:600;margin-top:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}" +
             /* the tile focus: gold fill and a 4px gold edge, the same colours as the Wisdom home; a full-width row does not scale */
             ".rd-row.is-focused{border:4px solid #E8C86A;background:linear-gradient(160deg,#F0D27A,#D4AF37);box-shadow:0 0 0 4px rgba(20,14,18,.9),0 0 40px rgba(232,200,106,.9),0 20px 40px rgba(0,0,0,.55)}" +
@@ -285,7 +285,10 @@
                one row was a hundred-odd lines and the list became a copy of the reading screen. The first words
                are enough to know which hadith it is; OK opens the whole text. */
             r.innerHTML = '<span class="rd-row__n">' + dg(it.id) + '</span><span class="rd-row__w"><span class="rd-row__b">' + esc(snip(bodyOf(it), 220)) + '</span>' +
-                '<span class="rd-row__s">' + esc(newBab ? (it.bab || "") : T("OK للقراءة", "OK to read")) + '</span></span>';
+                /* 13 Dec 2026 (owner): «OK للقراءة» was printed on every row while the footer already says
+                   «OK: فتح الحديث» - five copies of one instruction, pulling the eye off the hadith. The row
+                   shows the bab when it has one and nothing otherwise. */
+                (newBab && it.bab ? '<span class="rd-row__s">' + esc(it.bab) + '</span>' : '') + '</span>';
             rows.appendChild(r);
             st.focusEls.push(r);
         });
