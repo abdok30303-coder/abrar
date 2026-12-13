@@ -119,8 +119,12 @@
 .pp2-row__time { flex: 1; font-size: 38px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; }
 .pp2-occ { font-size: 28px; color: #C7CDD8; padding: 0 4px; }
 .pp2__links { display: flex; gap: 20px; }
-.pp2-link { flex: 1 1 0; box-sizing: border-box; height: 96px; padding: 0 28px; display: flex; align-items: center;
-            justify-content: space-between; font-size: 28px; font-weight: 600; color: #FFFFFF; }
+.pp2-link { /* 13 Dec 2026: two equal halves could not hold the French "Outils de prière et d'écoute"
+            (380px of text in a 417px card, plus the arrow and the padding), so it broke over two lines.
+            Each card starts from the width its own label needs and the leftover space is shared. */
+            flex: 1 1 auto; box-sizing: border-box; height: 96px; padding: 0 28px; display: flex; align-items: center;
+            justify-content: space-between; gap: 12px; font-size: 28px; font-weight: 600; color: #FFFFFF; }
+.pp2-link > span:first-child { white-space: nowrap; }
 .pp2-link__arrow { color: #FFFFFF; font-size: 36px; line-height: 1; }
 
 /* the prayer page fills the whole 1080: the two columns stretch, the times rows grow,
