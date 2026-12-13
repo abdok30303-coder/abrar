@@ -26788,6 +26788,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.13:  الشاشات الفرنساوية بقت جوه إطارها، وسطر مصدر الأوقات بيظهر دايمًا، والسبحة مبقتش تطبع صفحة الصلاة وراها، وحجم خط المصحف بقى ثابت",
                 "✔ 1.0.12:  شيلنا شاشات لانشر قديمة مالهاش لازمة، وكلام أوضح عن الراديو ومحوّل التاريخ",
                 "✔ 1.0.11:  لوحات الإعدادات بقت على قد محتواها، وكلام أوضح عن مصدر الأوقات، وسد ٣ طرق مسدودة",
                 "✔ 1.0.10:  صف المناسبات بقى سطر واحد: التاريخين جنب بعض على الحد الشمال",
@@ -26837,6 +26838,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.13:  The French screens fit their frames, the source line under the prayer times always shows, the tasbih no longer prints the prayer page behind it, and the mushaf keeps one font size",
                 "✔ 1.0.12:  Removed old launcher screens nobody could reach, and clearer wording for the radio and the date converter",
                 "✔ 1.0.11:  Settings panels fit their content, clearer wording about where the times come from, and three dead ends closed",
                 "✔ 1.0.10:  One line per occasion row: both dates side by side on the far edge",
@@ -26885,7 +26887,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.2.0:  Abrar no longer opens other apps, uses no root and runs no shell commands. Every launcher path is gone: no key opens another app, no App Switcher, no launcher settings. Two features that promised something and never did it are gone too. The package is lighter.",
                 "✔ 0.1.0:  Abrar, the first standalone build - the same Islamic features as Abrar, as an ordinary app: no root, no launcher, no HDMI layer, no self-update. Prayer times and the adhan, the Hijri calendar, Ramadan and the two Eids, the Mushaf with recitation and tafsir, memorisation, radio and nasheeds, adhkar, tasbih, wallpapers and widgets, and the inheritance, zakat and qada/kaffara calculators. The Home Screen is Abrar's own pages.",
     ];
-    function newsList() { return (APL.lang === "ar") ? NEWS_AR : NEWS_EN; }
+    /* 13 Dec 2026: French had no list of its own and read the English one. The three newest entries are
+       written in French and the older ones stay English rather than half-translated. */
+    var NEWS_FR = [
+                "\u2714 1.0.13:  Les \u00e9crans fran\u00e7ais tiennent dans leur cadre, la ligne de source sous les horaires s'affiche toujours, le chapelet ne double plus la barre du haut, et le Mushaf garde une seule taille de texte",
+                "\u2714 1.0.12:  Retrait d'anciens \u00e9crans du lanceur que personne ne pouvait atteindre, et un texte plus clair pour la radio et le convertisseur de dates",
+                "\u2714 1.0.11:  Les panneaux de r\u00e9glages prennent la taille de leur contenu, un texte plus clair sur l'origine des horaires, et trois impasses ferm\u00e9es"
+    ];
+    function newsList() {
+        if (APL.lang === "ar") return NEWS_AR;
+        if (APL.lang === "fr") return NEWS_FR.concat(NEWS_EN.slice(3));
+        return NEWS_EN;
+    }
     function showNews() {
         APL.alert({ title: APL.t("What's New"), message: newsList().join("\n"), buttons: [{ label: APL.t("OK") }] });
     }
