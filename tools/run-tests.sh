@@ -13,6 +13,20 @@ for t in tests/*.test.js; do
         tail -6 "$out"
     fi
 done
+# 13 Dec 2026 (owner): ui-smoke boots the app in a DOM and is the only test that reads APL_BOOT_OK and
+# APL_BOOT_ERR - without it a broken start-up stayed green for hours. It needs jsdom; when jsdom is not
+# installed it says so and exits 2, and the suite says it was skipped instead of failing on the environment.
+total=$((total + 1))
+node tools/ui-smoke.js > "$out" 2>&1
+smoke=$?
+if [ "$smoke" -eq 2 ]; then
+    total=$((total - 1))
+    echo "SKIP tools/ui-smoke.js (needs jsdom: npm install jsdom --no-save)"
+elif [ "$smoke" -ne 0 ]; then
+    fail=$((fail + 1))
+    echo "FAIL tools/ui-smoke.js"
+    tail -8 "$out"
+fi
 rm -f "$out"
 echo "$((total - fail))/$total tests passed"
 [ "$fail" -eq 0 ]

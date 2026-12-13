@@ -82,9 +82,11 @@ function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     await wait(10000);
     A = win.APL || {};
     out.boot = { ok: !!win.APL_BOOT_OK, err: win.APL_BOOT_ERR || null, failed: win.APL_BOOT_FAILED || null };
-    out.home_tiles = win.document.querySelectorAll("#row0 .tile, #row0 [class*=tile]").length;
+    /* 13 Dec 2026: this counted the old launcher shelf (#row0), which v0.2.46 removed - it was always 0 and
+       made the tool look broken. The Home Screen's own cards are the right count now. */
+    out.home_tiles = win.document.querySelectorAll(".ah-card, .ah-go, .ah-hero").length;
     var pages = [["prayerPage", "open"], ["quran", "open"], ["quranAudio", "open"], ["tasksPage", "open"],
-                 ["settings", "open"], ["backup", "open"], ["khatma", "panel"], ["radio", "toggle"]];
+                 ["abrarSettings", "open"], ["backup", "open"], ["khatma", "panel"], ["radio", "toggle"]];
     for (var i = 0; i < pages.length; i++) {
         var mod = pages[i][0], fn = pages[i][1], m = A[mod], f = m && (m[fn] || m.open);
         if (!f) { out[mod] = "missing"; continue; }
@@ -104,7 +106,9 @@ function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
             });
         } catch (e) { res("THROW " + e.message); }
     });
-    out.errors = errors.slice(0, 10);
+    /* 13 Dec 2026: jsdom cannot implement HTMLMediaElement - the radio and the recitation ask for it and get
+       a "Not implemented" notice. That is the harness, not the app, so it is not a failure. */
+    out.errors = errors.filter(function (e) { return !/Not implemented: HTMLMediaElement/.test(String(e)); }).slice(0, 10);
     console.log(JSON.stringify(out, null, 1));
     dom.window.close(); server.close();
     var bad = !out.boot.ok || out.errors.length > 0 || Object.keys(out).some(function (k) { return /THROW|missing/.test(String(out[k])); });
