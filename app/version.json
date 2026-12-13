@@ -13,6 +13,7 @@
     "js/timers.js",
     "js/lifecycle.js",
     "js/site-config.js",
+    "js/perf-hud.js",
     "js/diag.js",
     "js/lang-ar.js",
     "js/lang-fr.js",
