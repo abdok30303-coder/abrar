@@ -39344,16 +39344,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         APL.popNav(nav);
     }
 
-    /* round 23: build and render the radio while the TV sits idle after the Home Screen, so the first press
-       does not pay the ~51ms render on the main thread. It stays closed (open() adds is-open) and open()
-       re-aligns the list, so nothing is measured or scrolled while hidden. */
-    try {
-        var warmRadio = function () {
-            try { if (!root) build(); if (!rendered) render(0); } catch (e) {}
-        };
-        if (global.requestIdleCallback) global.requestIdleCallback(warmRadio, { timeout: 8000 });
-        else global.setTimeout(warmRadio, 3000);
-    } catch (eW) {}
+    /* round 23 built the whole radio here, idle after the Home Screen, to save the ~51ms first press.
+       13 Dec 2026 (measured, CPU x6): that pre-build is 697 elements - 181 station rows with their names and
+       subtitles - and it stays in the document on EVERY screen, more than half the page: the home screen
+       held 1046 elements of which 697 were this closed screen, and each open screen carried them too.
+       The trade is now the other way: the screen builds on the first press (open() already did
+       `if (!root) build()`), so the document carries only what is showing. */
 
     APL.abrarRadio = { open: open, close: close, isOpen: function () { return openFlag; }, listenLine: listenLine, hmWords: hmWords };
     /* v1.46: this screen is in the one-screen register (js/navigation.js) */
