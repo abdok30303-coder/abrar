@@ -33,7 +33,11 @@
 
     /* ---------- what a backup holds ---------- */
     /* v8.9.97: caches and the backups' own copies are not part of a backup (they are rebuilt, and they filled the storage), and a restore leaves them alone */
-    var SKIP = /^apl\.(backups|appsCache|onlineIcons|onlineIconsMiss|appArt|errlog|gen)/;
+    /* 13 Dec 2026 (panel, measured): apl.riyad.cache.<version> is 3,000,533 characters of unpacked hadith
+       written once per install. It was not skipped, so every snapshot carried 3.1MB, apl.backups could
+       never be written (quota), and the daily backup failed in silence with pack.saved = false. A cache is
+       rebuilt from the package, so it is not part of a backup. */
+    var SKIP = /^apl\.(backups|appsCache|onlineIcons|onlineIconsMiss|appArt|errlog|gen|riyad\.cache)/;
     function collect() {
         var data = {};
         try {
