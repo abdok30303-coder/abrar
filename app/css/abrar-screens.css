@@ -423,4 +423,5 @@ body.big-text .pp2-row { height: auto; min-height: 94px; flex: none; }
     body > .ah-nav .ah-nav__item { height: 52px; font-size: 20px; gap: 6px; padding: 0 6px; }
     body > .ah-nav .ah-nav__item span { font-size: 20px; }
     body > .ah-nav .ah-nav__item svg { width: 26px; height: 26px; }
+
 }

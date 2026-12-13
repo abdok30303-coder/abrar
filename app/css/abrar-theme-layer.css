@@ -510,3 +510,11 @@ body.has-abrar-home .hc{ display: none !important; }
    beside it is the cross-reference. Same size, two weights of the same grey. */
 .occ .occ__dates .occ__d--h { color: #FFFFFF; }   /* 13 Dec 2026: the one-class rule lost to `.aplpage .aplx-row__sub` - measured rgb(110,110,115) on both dates */
 .occ__dot { color: #C7CDD8; opacity: .6; }
+
+/* 13 Dec 2026 (measured): one line is not enough if the text then spills. At the row's real 48px
+   "11:49 AM" needs 208px and the flex leaves the cell 198, so at 1280x720 and 1280x768 English the
+   time drew 10px past its cell. 40px needs 173 and every time still sits in the same column; the
+   1920 canvas keeps its 48. */
+@media (max-width: 1600px) {
+    .pp2-row__time { font-size: 40px; }
+}
