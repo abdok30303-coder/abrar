@@ -36,6 +36,16 @@ var PROBE = [
     '  ];',
     '  function heap() { try { return performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576 * 10) / 10 : -1; } catch (e) { return -1; } }',
     '  function nodes() { return document.getElementsByTagName("*").length; }',
+    /* 13 Dec 2026 (owner): a node count that grows without saying what grew cannot be fixed. Each sample
+       carries a histogram of tag + first class, so a failing run names the element that is not let go. */
+    '  function hist() {',
+    '    var m = {}, all = document.getElementsByTagName("*"), i, k;',
+    '    for (i = 0; i < all.length; i++) {',
+    '      k = all[i].tagName + "." + String(all[i].className || "").split(" ")[0];',
+    '      m[k] = (m[k] || 0) + 1;',
+    '    }',
+    '    return m;',
+    '  }',
     '  function allClosed() { for (var i = 0; i < SCREENS.length; i++) { try { if (SCREENS[i][3]()) return false; } catch (e) {} } return true; }',
     '  var tries = 0;',
     '  (function waitHome() {',
@@ -57,7 +67,7 @@ var PROBE = [
        as growth on the next cycle). The sample is taken only when every screen reports closed as well. */
     '          if (!allClosed()) same = 0;',
     '          if (same < 2 && guard++ < 40) { setTimeout(settle, 40); return; }',
-    '          c++; si = 0; samples.push({ cycle: c, heap: heap(), nodes: nodes() }); setTimeout(step, 40);',
+    '          c++; si = 0; samples.push({ cycle: c, heap: heap(), nodes: nodes(), hist: hist() }); setTimeout(step, 40);',
     '        })();',
     '        return;',
     '      }',
@@ -149,6 +159,16 @@ setTimeout(function () {
     if (perCycleHeap > 0.4) bad.push("heap grows " + perCycleHeap.toFixed(2) + " MB per cycle");
     console.log("first cycle keeps " + (base.nodes - first.nodes) + " extra nodes and " +
         (Math.round((base.heap - first.heap) * 10) / 10) + " MB - the screens that build once and stay built");
-    if (bad.length) { console.log("LEAK? " + bad.join(" | ")); process.exit(2); }
+    if (bad.length) {
+        /* what grew, by tag and first class, between the first and the last sampled cycle */
+        try {
+            var h0 = t0.hist || {}, h1 = t1.hist || {}, grew = [];
+            Object.keys(h1).forEach(function (k) { var d = h1[k] - (h0[k] || 0); if (d > 0) grew.push(k + " +" + d); });
+            grew.sort(function (a, b) { return parseInt(b.split("+")[1], 10) - parseInt(a.split("+")[1], 10); });
+            if (grew.length) console.log("grew by class: " + grew.slice(0, 8).join(" · "));
+        } catch (eH) {}
+        console.log("LEAK? " + bad.join(" | "));
+        process.exit(2);
+    }
     console.log("ok   memory: stable over " + v.cycles + " cycles (" + last.heap + " MB, " + last.nodes + " nodes)");
 }, 1500);
