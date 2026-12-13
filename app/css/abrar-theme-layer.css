@@ -183,9 +183,16 @@ body.font-150 .pp2-note__v { font-size: calc(30px * 1.15); }
 /* design row 37: 1.15 was shorter than the Arabic line box and clipped the descenders on all 20 tiles */
 .adhh-name { font-size: 28px !important; font-weight: 600 !important; line-height: 1.45 !important; color: #FFFFFF !important; flex: 0 0 auto; }
 .adhh-n { font-size: 28px !important; font-weight: 600 !important; color: #FFFFFF !important; letter-spacing: 0 !important; }
+/* a two-line name's tile carries a 28px pictogram next to a 64px one in the same row - it reads as a
+   speck. Measured: 36px is the height that matches, but it grows every row to 180px and pushes the
+   third row 22px past the 550px window, so the pictogram stays 28px here and the size difference is
+   left for the compact-grid design pass. */
 .adhh-tile.is-3l .adhh-ico { height: 28px !important; }
 .adhh-tile.is-3l .adhh-ico svg { width: 28px !important; height: 28px !important; }
-.adhh-tile.is-3l .adhh-name { font-size: 28px !important; line-height: 1.45 !important; }
+/* 13 Dec 2026 (review item 5): this line box was 1.45 !important and it outranks every later rule
+   (.adhh-grid--hk .adhh-name at 1.6 is less specific), so a two-line name at 28px sat in an 81px box
+   for an 89.6px glyph box and every long name was cut by a pixel or two. 1.6 is the measured box. */
+.adhh-tile.is-3l .adhh-name { font-size: 28px !important; line-height: 1.6 !important; }
 .adhh-tile.is-3l .adhh-n { font-size: 28px !important; }
 .adhh-tile.is-done { border-color: rgba(61, 220, 132, .55) !important; }
 .adhh-tile.is-done .adhh-n { color: #3DDC84 !important; }
@@ -444,8 +451,13 @@ body.has-abrar-home .tile { display: none !important; }
    fourth row sits whole below it (the grid's own fade says "more"), so no tile is ever cut in half. */
 /* 13 Dec 2026 (owner): the rows were pinned at 163px, so a two-line door name was squeezed to 72px
    against its own 81px line box and the last letters were cut. The row grows for the name now. */
-.adhh-grid--hk { grid-auto-rows: minmax(163px, auto) !important; }
-.adhh-grid--hk .adhh-tile { padding: 6px 6px 8px !important; }
+/* 13 Dec 2026 (review items 4+5): the 1.6 line box is 8.4px taller per row than 1.45 was, so the fixed
+   163px pitch pushed the third row 36px past the 550px window. The pitch is 168px and the pictogram and
+   the tile's padding give back the difference: three rows sit whole again (measured 3x168 + 2x16 + 8). */
+.adhh-grid--hk { grid-auto-rows: minmax(168px, auto) !important; padding-top: 8px !important; }
+.adhh-grid--hk .adhh-tile { padding: 4px 6px 4px !important; }
+/* the gap gives the 8px back, not the pictogram: at 20px the icons read as specks on a TV */
+.adhh-grid--hk { gap: 12px !important; }
 /* the type is already 28px from the identity block above (the 28px floor); only the line box tightens */
 .adhh-grid--hk .adhh-name { line-height: 1.6 !important; }   /* the Arabic glyph box at 28px measures 44px (1.57em): 1.45 left 3-4px of every name outside its box */
-.adhh-grid--hk .adhh-n { margin-top: 2px !important; }
+.adhh-grid--hk .adhh-n { margin-top: 0 !important; }
