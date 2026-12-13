@@ -43,7 +43,10 @@ body.apl-back .ab-screen { transform: translateX(-28px); }
     font-family: "Plex Arabic", "APL Arabic", sans-serif;
 }
 html[dir="rtl"] .ab-screen__inner { direction: rtl; }
-html[dir="ltr"] .ab-screen__inner { transform-origin: top left; }
+/* 13 Dec 2026 (measured at 1280x720, French and English): the canvas is pinned with right:0 and scaled from
+   the top-LEFT corner in LTR, so at any scale under 1 the whole screen slid 213px to the left and the right
+   third of the TV was empty. In LTR the canvas hangs from the left edge instead. */
+html[dir="ltr"] .ab-screen__inner { transform-origin: top left; right: auto; left: 0; }
 
 /* Interface text size, per element (Settings > Text size). The screens are a fixed 1920x1080 canvas of px
    coordinates, so a zoom on the box cannot reflow them (measured: the box stayed 1920 wide but 86 elements

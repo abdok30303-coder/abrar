@@ -66,6 +66,8 @@
     var SVG = {
         home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.2 12 4l9 7.2"/><path d="M6 10.4V20h12v-9.6"/></svg>',
         prayer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 20v-5.5a6 6 0 0 1 12 0V20"/><path d="M12 5.6V8"/><circle cx="12" cy="4" r="1.1"/></svg>',
+        /* 13 Dec 2026: the listening entry needs its own mark; the icon set in js/icons.js has headphones */
+        headphones: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="3" y="14" width="4.6" height="6.6" rx="1.7"/><rect x="16.4" y="14" width="4.6" height="6.6" rx="1.7"/></svg>',
         mushaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 4h5v15H6a2 2 0 0 0-2 1.5z"/><path d="M20 5.5A2 2 0 0 0 18 4h-5v15h5a2 2 0 0 1 2 1.5z"/></svg>',
         hadith: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
         adhkar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3 3.2 4.5 6 4.5 9a4.5 4.5 0 0 1-9 0c0-3 1.5-5.8 4.5-9z"/><path d="M12 20.5v-2"/></svg>',
@@ -84,6 +86,9 @@
         { key: "home", ar: "الرئيسية", en: "Home", icon: "home", run: function () { if (nav) nav.focus(primaryIdx); } },
         { key: "prayer", ar: "الصلاة", en: "Prayer", icon: "prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
         { key: "mushaf", ar: "المصحف", en: "Mushaf", icon: "mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
+        /* 13 Dec 2026 (owner): the listening page had no entry of its own - it was reachable only from the prayer
+           page's tools card and a home tile. It sits next to the Mushaf, where the owner asked for it. */
+        { key: "listen", ar: "الاستماع", en: "Listen", icon: "headphones", run: function () { if (APL.quranAudio) APL.quranAudio.open(); } },
         { key: "adhkar", ar: "الأذكار", en: "Adhkar", icon: "adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
         { key: "tasbih", ar: "السبحة", en: "Tasbih", icon: "beads", run: function () { openTasbih(); } },
         { key: "hadith", ar: "الحديث", en: "Hadith", icon: "hadith", run: function () { openHadith(); } },

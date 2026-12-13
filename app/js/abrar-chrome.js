@@ -397,6 +397,8 @@
         { ar: "الرئيسية", icon: "home", en: "Home", go: function () { if (APL.abrarHome) APL.abrarHome.open(); } },
         { ar: "الصلاة", icon: "prayer", en: "Prayer", go: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
         { ar: "المصحف", icon: "mushaf", en: "Mushaf", go: function () { if (APL.quran) APL.quran.open(); } },
+        /* 13 Dec 2026 (owner): the listening page, next to the Mushaf */
+        { ar: "الاستماع", icon: "headphones", en: "Listen", go: function () { if (APL.quranAudio) APL.quranAudio.open(); } },
         { ar: "الأذكار", icon: "adhkar", en: "Adhkar", go: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
         { ar: "السبحة", icon: "beads", en: "Tasbih", go: function () { if (APL.openTasbih) APL.openTasbih(); } },
         { ar: "الحديث", icon: "hadith", en: "Hadith", go: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
