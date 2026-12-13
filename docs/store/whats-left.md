@@ -45,7 +45,7 @@ with a Samsung Account.
 ## Review risks worth deciding before submitting
 
 1. **External links.** The About section opens a privacy-policy page in the TV browser, and the complaint
-   row shows a Telegram address (shown, not opened). Store review restricts sending viewers out of the
+   row shows the complaint bot's address (shown, not opened). Store review restricts sending viewers out of the
    app; both need a line in the review notes explaining what they are.
 2. **Third-party content.** Quran text, translations, recitations and 170+ radio streams ship or stream
    inside the app. Each needs its licence stated (the app already credits Talal Itani / ClearQuran under
