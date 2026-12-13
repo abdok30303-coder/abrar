@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.21:  شبكة الدول بقت كلها ظاهرة على شاشة ٧٢٠ — الصفوف الأخيرة كانت بتنزل تحت الشاشة",
                 "✔ 1.0.20:  المحراب وبلدك بقوا داخلين في شاشة ٧٢٠، ومواقيت الصلاة الإنجليزية بقت سطر واحد، وسطر التلميح مابقاش فوق أول كارت، والراديو بقى يتبني وقت ما يفتح فباقي الشاشات بقت أخف",
                 "✔ 1.0.19:  الذكر الطويل بيتحرك بسرعة قراءة، وحافته بتتلاشى لما يكون فيه باقي تحت",
                 "✔ 1.0.18:  رجّعنا ثلاث صيغ أذكار لروايتها الأصلية، وسيبنا التصحيح الواحد المؤكد",
@@ -170,6 +171,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.21:  Every country in the first-run grid is reachable on a 720 screen - the last rows were below the screen",
                 "✔ 1.0.20:  The mihrab and the country grid fit a 720 screen, the English prayer times stay on one line, the hint no longer sits on the first card, and the radio builds when it opens so the other screens are lighter",
                 "✔ 1.0.19:  A long dhikr scrolls at a reading pace, and its edge fades while there is more below",
                 "✔ 1.0.18:  Three dhikr texts are back to their narrated wording, keeping the one confirmed correction",
