@@ -9422,6 +9422,10 @@ APL.countBlocks = function (ms, cls) {
             var cc = cell("sx-pc--clock", "", "", ""); ln = makeLine("weather"); if (ln) cc.appendChild(ln);   /* v8.9.9: the weather stays in the wide panel */
             box.appendChild(panel);
             adoptRw();
+            /* 13 Dec 2026 (review): this branch returned before registerTiles(), so on the wide Home the four
+               cells were on screen and none of them was a tile - focusable = 0. The narrow branch below has
+               always registered; the wide one does now too. */
+            registerTiles();
             return;
         }
         ids.forEach(function (id) { var line = makeLine(id); if (line) box.appendChild(line); });
@@ -10930,7 +10934,10 @@ APL.countBlocks = function (ms, cls) {
         rot = idx;
         curUrl = "";
         connectChain(token).then(function () { onConnected(token); }, function (e) {
-            if (token === session) runtimeFailure("episode", e);
+            /* 13 Dec 2026 (review): runtimeFailure is declared inside openOne, so calling it from here threw a
+               ReferenceError on the one path that matters - the next episode could not connect - and the
+               failure was never reported. lostStream is the module-level handler and does the same work. */
+            if (token === session) lostStream(token, "episode", e);
         });
     }
 
@@ -34759,7 +34766,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         removeWidget();
         activeModal = null;
         if (!bgKeep()) wasPlayingBeforeAlert = false;
-        if (endedAdvanceTimer) { clearTimeout(endedAdvanceTimer); endedAdvanceTimer = null; }
+        /* 13 Dec 2026 (review): the pending advance to the next ayah was cancelled on the way out. Leaving
+           during the gap between two ayahs - the usual moment to press Back - therefore stopped the recitation
+           instead of letting it carry on in the background. The advance is kept whenever background playback
+           is wanted; the timer itself already re-checks bgKeep() before it plays anything. */
+        if (endedAdvanceTimer && !bgKeep()) { clearTimeout(endedAdvanceTimer); endedAdvanceTimer = null; }
         clearAudioFocus();
         if (qaNav && APL.popNav) APL.popNav(qaNav);
         document.body.classList.remove("qa-modal-on");

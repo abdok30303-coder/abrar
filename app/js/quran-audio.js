@@ -2908,7 +2908,11 @@
         removeWidget();
         activeModal = null;
         if (!bgKeep()) wasPlayingBeforeAlert = false;
-        if (endedAdvanceTimer) { clearTimeout(endedAdvanceTimer); endedAdvanceTimer = null; }
+        /* 13 Dec 2026 (review): the pending advance to the next ayah was cancelled on the way out. Leaving
+           during the gap between two ayahs - the usual moment to press Back - therefore stopped the recitation
+           instead of letting it carry on in the background. The advance is kept whenever background playback
+           is wanted; the timer itself already re-checks bgKeep() before it plays anything. */
+        if (endedAdvanceTimer && !bgKeep()) { clearTimeout(endedAdvanceTimer); endedAdvanceTimer = null; }
         clearAudioFocus();
         if (qaNav && APL.popNav) APL.popNav(qaNav);
         document.body.classList.remove("qa-modal-on");

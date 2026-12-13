@@ -389,7 +389,10 @@
         rot = idx;
         curUrl = "";
         connectChain(token).then(function () { onConnected(token); }, function (e) {
-            if (token === session) runtimeFailure("episode", e);
+            /* 13 Dec 2026 (review): runtimeFailure is declared inside openOne, so calling it from here threw a
+               ReferenceError on the one path that matters - the next episode could not connect - and the
+               failure was never reported. lostStream is the module-level handler and does the same work. */
+            if (token === session) lostStream(token, "episode", e);
         });
     }
 

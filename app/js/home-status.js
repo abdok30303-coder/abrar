@@ -411,6 +411,10 @@
             var cc = cell("sx-pc--clock", "", "", ""); ln = makeLine("weather"); if (ln) cc.appendChild(ln);   /* v8.9.9: the weather stays in the wide panel */
             box.appendChild(panel);
             adoptRw();
+            /* 13 Dec 2026 (review): this branch returned before registerTiles(), so on the wide Home the four
+               cells were on screen and none of them was a tile - focusable = 0. The narrow branch below has
+               always registered; the wide one does now too. */
+            registerTiles();
             return;
         }
         ids.forEach(function (id) { var line = makeLine(id); if (line) box.appendChild(line); });
