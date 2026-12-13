@@ -1866,15 +1866,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 return "\n" + (en ? "With manual / Summer Time shift" : "\u0645\u0639 \u062A\u0639\u062F\u064A\u0644 \u064A\u062F\u0648\u064A/\u062A\u0648\u0642\u064A\u062A \u0635\u064A\u0641\u064A");
             }
             if (en) {                                    /* v8.7.69: the English page has no Arabic words */
-                t = s.kind === "aladhan" ? "\u25CF Source: saved"
-                  : s.kind === "calc" ? "\u2248 Source: calculated on the TV" + (s.calibrated ? " (calibrated)" : "")
-                  : "Source: not available";
+                t = s.kind === "aladhan" ? "\u25CF Times saved from the network"
+                  : s.kind === "calc" ? "\u2248 Times worked out on your TV" + (s.calibrated ? " \u00b7 checked against the network" : " \u00b7 may differ by a minute or two")
+                  : "Times are not available yet";
                 if (s.adjusted) t += " \u00B7 with manual / Summer Time shift";
                 return "\n" + t;
             }
-            t = s.kind === "aladhan" ? "\u25CF \u0627\u0644\u0645\u0635\u062F\u0631: \u0645\u062D\u0641\u0648\u0638\u0629"
-                  : s.kind === "calc" ? "\u2248 \u0627\u0644\u0645\u0635\u062F\u0631: \u0645\u062D\u0633\u0648\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629" + (s.calibrated ? " (\u0645\u0639\u0627\u064A\u064E\u0631\u0629 \u0639\u0644\u0649 " + APL.digits(String(s.n)) + " \u064A\u0648\u0645)" : " (\u0628\u062F\u0648\u0646 \u0645\u0639\u0627\u064A\u0631\u0629)")
-                  : "\u0627\u0644\u0645\u0635\u062F\u0631: \u063A\u064A\u0631 \u0645\u062A\u0627\u062D";
+            t = s.kind === "aladhan" ? "\u25CF \u0627\u0644\u0623\u0648\u0642\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A"
+                  : s.kind === "calc" ? "\u2248 \u0627\u0644\u0623\u0648\u0642\u0627\u062A \u0645\u062D\u0633\u0648\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u062A\u0644\u0641\u0632\u064A\u0648\u0646" + (s.calibrated ? " \u00b7 \u0645\u0637\u0627\u0628\u0642\u0629 \u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A" : " \u00b7 \u0645\u0645\u0643\u0646 \u062A\u062E\u062A\u0644\u0641 \u062F\u0642\u064A\u0642\u0629 \u0623\u0648 \u062F\u0642\u064A\u0642\u062A\u064A\u0646")
+                  : "\u0627\u0644\u0623\u0648\u0642\u0627\u062A \u0644\u0633\u0647 \u0645\u0634 \u0645\u062A\u0627\u062D\u0629";
             if (s.adjusted) t += " \u00B7 \u0645\u0639 \u062A\u0639\u062F\u064A\u0644 \u064A\u062F\u0648\u064A/\u062A\u0648\u0642\u064A\u062A \u0635\u064A\u0641\u064A";
             return "\n" + t;
         } catch (e) { return ""; }

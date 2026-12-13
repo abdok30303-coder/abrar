@@ -21423,15 +21423,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 return "\n" + (en ? "With manual / Summer Time shift" : "\u0645\u0639 \u062A\u0639\u062F\u064A\u0644 \u064A\u062F\u0648\u064A/\u062A\u0648\u0642\u064A\u062A \u0635\u064A\u0641\u064A");
             }
             if (en) {                                    /* v8.7.69: the English page has no Arabic words */
-                t = s.kind === "aladhan" ? "\u25CF Source: saved"
-                  : s.kind === "calc" ? "\u2248 Source: calculated on the TV" + (s.calibrated ? " (calibrated)" : "")
-                  : "Source: not available";
+                t = s.kind === "aladhan" ? "\u25CF Times saved from the network"
+                  : s.kind === "calc" ? "\u2248 Times worked out on your TV" + (s.calibrated ? " \u00b7 checked against the network" : " \u00b7 may differ by a minute or two")
+                  : "Times are not available yet";
                 if (s.adjusted) t += " \u00B7 with manual / Summer Time shift";
                 return "\n" + t;
             }
-            t = s.kind === "aladhan" ? "\u25CF \u0627\u0644\u0645\u0635\u062F\u0631: \u0645\u062D\u0641\u0648\u0638\u0629"
-                  : s.kind === "calc" ? "\u2248 \u0627\u0644\u0645\u0635\u062F\u0631: \u0645\u062D\u0633\u0648\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629" + (s.calibrated ? " (\u0645\u0639\u0627\u064A\u064E\u0631\u0629 \u0639\u0644\u0649 " + APL.digits(String(s.n)) + " \u064A\u0648\u0645)" : " (\u0628\u062F\u0648\u0646 \u0645\u0639\u0627\u064A\u0631\u0629)")
-                  : "\u0627\u0644\u0645\u0635\u062F\u0631: \u063A\u064A\u0631 \u0645\u062A\u0627\u062D";
+            t = s.kind === "aladhan" ? "\u25CF \u0627\u0644\u0623\u0648\u0642\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A"
+                  : s.kind === "calc" ? "\u2248 \u0627\u0644\u0623\u0648\u0642\u0627\u062A \u0645\u062D\u0633\u0648\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u062A\u0644\u0641\u0632\u064A\u0648\u0646" + (s.calibrated ? " \u00b7 \u0645\u0637\u0627\u0628\u0642\u0629 \u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A" : " \u00b7 \u0645\u0645\u0643\u0646 \u062A\u062E\u062A\u0644\u0641 \u062F\u0642\u064A\u0642\u0629 \u0623\u0648 \u062F\u0642\u064A\u0642\u062A\u064A\u0646")
+                  : "\u0627\u0644\u0623\u0648\u0642\u0627\u062A \u0644\u0633\u0647 \u0645\u0634 \u0645\u062A\u0627\u062D\u0629";
             if (s.adjusted) t += " \u00B7 \u0645\u0639 \u062A\u0639\u062F\u064A\u0644 \u064A\u062F\u0648\u064A/\u062A\u0648\u0642\u064A\u062A \u0635\u064A\u0641\u064A";
             return "\n" + t;
         } catch (e) { return ""; }
@@ -37438,8 +37438,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             },
             /* 12 Dec 2026 (measured): this row took the cursor and OK did nothing at all - no sound, no
                change, no message. It is a read-out, so its OK now says where the value comes from. */
+            /* 13 Dec 2026 (owner's review): the note said "change the city to change it" and OK did
+               nothing. OK now opens the city picker the note points at, so the row keeps its cursor and
+               the press does what the sentence says. */
             { label: L("المنطقة الزمنية", "Time zone"), value: tzLabel,
-              note: L("المنطقة الزمنية تتبع المدينة · غيّر المدينة لتغييرها", "The time zone follows the city - change the city to change it") },
+              action: L("تغيير المدينة", "Change city"),
+              run: function () { try { if (APL.prayerPage && APL.prayerPage.openCity) APL.prayerPage.openCity(); } catch (e) {} } },
             {
                 label: L("تحديد الموقع تلقائيًا", "Set location automatically"),
                 value: function () { return pref("prayerAuto") === true ? L("مفعّل", "On") : L("مطفأ", "Off"); },
@@ -37600,7 +37604,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             {
                 label: L("ترجمة القرآن الإنجليزية", "English Quran translation"),
                 value: function () { return "Talal Itani · ClearQuran.com · CC BY-ND 4.0"; },
-                note: L("النص الكامل للترخيص داخل التطبيق في LICENSES.md", "The full licence text ships in LICENSES.md inside the app")
+                note: L("الترخيص الكامل موجود جوه التطبيق", "The full licence text is included with the app")
             }
         ];
         /* the version check: fired here, answered later, and the panel is redrawn when it lands */

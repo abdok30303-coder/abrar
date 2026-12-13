@@ -195,8 +195,12 @@
             },
             /* 12 Dec 2026 (measured): this row took the cursor and OK did nothing at all - no sound, no
                change, no message. It is a read-out, so its OK now says where the value comes from. */
+            /* 13 Dec 2026 (owner's review): the note said "change the city to change it" and OK did
+               nothing. OK now opens the city picker the note points at, so the row keeps its cursor and
+               the press does what the sentence says. */
             { label: L("المنطقة الزمنية", "Time zone"), value: tzLabel,
-              note: L("المنطقة الزمنية تتبع المدينة · غيّر المدينة لتغييرها", "The time zone follows the city - change the city to change it") },
+              action: L("تغيير المدينة", "Change city"),
+              run: function () { try { if (APL.prayerPage && APL.prayerPage.openCity) APL.prayerPage.openCity(); } catch (e) {} } },
             {
                 label: L("تحديد الموقع تلقائيًا", "Set location automatically"),
                 value: function () { return pref("prayerAuto") === true ? L("مفعّل", "On") : L("مطفأ", "Off"); },
@@ -357,7 +361,7 @@
             {
                 label: L("ترجمة القرآن الإنجليزية", "English Quran translation"),
                 value: function () { return "Talal Itani · ClearQuran.com · CC BY-ND 4.0"; },
-                note: L("النص الكامل للترخيص داخل التطبيق في LICENSES.md", "The full licence text ships in LICENSES.md inside the app")
+                note: L("الترخيص الكامل موجود جوه التطبيق", "The full licence text is included with the app")
             }
         ];
         /* the version check: fired here, answered later, and the panel is redrawn when it lands */

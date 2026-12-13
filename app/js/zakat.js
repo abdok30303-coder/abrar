@@ -349,7 +349,14 @@
     function drawMenu() {
         body.appendChild(el("h2", "", esc(T("pick"))));
         var list = el("div", "zk-list"); body.appendChild(list);
-        TYPES.forEach(function (t) { var r = el("div", "zk-row", "<div>" + esc(LT(t, 1, 2)) + "<small>" + esc(LT(t, 3, 4)) + "</small></div>"); r.setAttribute("data-t", t[0]); st.items.push(r); list.appendChild(r); });
+        /* 13 Dec 2026 (owner's review): «السجل» opened an empty screen before the first calculation. It
+           appears once there is something in it, and stays out of the menu until then. */
+        var hasHist = false;
+        try { var h0 = lsGet(HKEY, []); hasHist = !!(Array.isArray(h0) && h0.length); } catch (eH) {}
+        TYPES.forEach(function (t) {
+            if (t[0] === "hist" && !hasHist) return;
+            var r = el("div", "zk-row", "<div>" + esc(LT(t, 1, 2)) + "<small>" + esc(LT(t, 3, 4)) + "</small></div>"); r.setAttribute("data-t", t[0]); st.items.push(r); list.appendChild(r);
+        });
         list.style.height = "68%"; moreCue(list);
         var dn = el("div", "zk-ban zk-warn", esc(T("disc"))); dn.style.cssText = "font-size:28px;padding:6px 16px;line-height:1.35"; body.appendChild(dn);
         foot.textContent = ar() ? "▲▼ للتنقل · OK للاختيار · رجوع لتغيير العملة" : TX("▲▼ move · OK select · Back to change the currency");
