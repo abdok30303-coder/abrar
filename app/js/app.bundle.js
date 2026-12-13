@@ -15447,7 +15447,9 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
            1280 box, so the grid centred itself off both edges (-239..1520) and two of the four columns were
            cut. The columns take the width the box has up to the authored 382 and the gaps give way first;
            at 1920 nothing changes. */
-        gridEl.style.cssText = "display:grid;grid-template-columns:repeat(" + COLS + ",minmax(0,382px));grid-auto-rows:104px;gap:24px clamp(24px,4vw,77px);justify-content:center;align-content:center;flex:1";
+        /* the margin is the bars' own 4.1667vw (80 of 1920), so the grid lines up with the nav bar: 80..1840
+           at 1920 and 53..1227 at 1280, instead of touching the edges of the screen */
+        gridEl.style.cssText = "display:grid;grid-template-columns:repeat(" + COLS + ",minmax(0,382px));grid-auto-rows:104px;gap:24px clamp(24px,4vw,77px);justify-content:center;align-content:center;flex:1;width:100%;padding:0 4.1667vw;box-sizing:border-box";
         /* the page counter is "1 / 3": in an RTL box bidi paints it "3 / 1", so it is isolated left to right */
         pageEl = d.createElement("div"); pageEl.style.cssText = "font-size:28px;line-height:42px;opacity:.7;margin-top:12px;height:42px;direction:ltr;unicode-bidi:isolate";
         box.appendChild(headEl); box.appendChild(hintEl); box.appendChild(gridEl); box.appendChild(pageEl);
