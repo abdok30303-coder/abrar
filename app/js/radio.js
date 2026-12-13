@@ -276,7 +276,34 @@
     function onConnected(token) {
         if (token !== session) return;
         preparing = false;
-        playing = true;
+        /* 13 Dec 2026 (owner): AVPlay answers play() whether or not a byte ever arrives - measured on the
+           running app: state said playing, the pill said «الراديو: قيد التشغيل», why was empty and not one
+           request had been made. So the AVPlay engine is not called playing until its own clock moves. The
+           HTML5 engine already proves itself that way (currentTime > 0.4) before it resolves. */
+        if (h5) playing = true;
+        else {
+            playing = false;
+            preparing = true;
+            (function (tok) {
+                var t0 = Date.now();
+                var cf = global.setInterval(function () {
+                    if (tok !== session) { global.clearInterval(cf); return; }
+                    var cp = -1;
+                    try { cp = Number(av.getCurrentTime()); } catch (eC) { cp = -1; }
+                    if (cp > 400) {
+                        global.clearInterval(cf);
+                        playing = true; preparing = false; why = ""; changed();
+                        return;
+                    }
+                    if (Date.now() - t0 > 10000) {
+                        global.clearInterval(cf);
+                        preparing = false; playing = false;
+                        why = "no sound after 10 seconds";
+                        changed();
+                    }
+                }, 300);
+            })(token);
+        }
         mode = h5 ? "html5" : "avplay";
         why = "";
         retryCount = 0;
