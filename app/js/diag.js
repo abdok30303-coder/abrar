@@ -63,7 +63,11 @@
     }
     var shownFor = 0, watch = setInterval(function () {
         if (global.APL_BOOT_OK && !splashUp()) { clearInterval(watch); return; }
-        if (document.hidden || !document.body || ++shownFor < 20) return;
+        /* 13 Dec 2026 (owner): a slow network is not a failure. Once the splash has said "the network is slow"
+           (APL_BOOT_SLOW, set at 10 s), the guard waits a full minute before calling it dead - the viewer is
+           being told what is happening, and the app may still land. */
+        var limit = global.APL_BOOT_SLOW ? 60 : 20;
+        if (document.hidden || !document.body || ++shownFor < limit) return;
         clearInterval(watch);
         show();
     }, 1000);

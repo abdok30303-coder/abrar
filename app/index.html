@@ -60,7 +60,38 @@
          out of the document (js/shell-widgets.js, cacheDom). -->
 
     <div id="toast" class="toast" aria-live="polite"></div>
-    <div id="boot" class="boot"><div class="boot__name">أبرار</div><div class="boot__bar"></div></div>
+    <div id="boot" class="boot">
+        <div class="boot__name">أبرار</div>
+        <div class="boot__bar"></div>
+        <div class="boot__msg" id="boot-msg"></div>
+        <div class="boot__hint" id="boot-hint"></div>
+    </div>
+    <!-- 13 Dec 2026 (owner): a slow network left the viewer on a black screen with one word and a hairline.
+         On a TV that reads as "it broke", and people press the app again and open it twice. Three seconds in
+         it says what it is doing; ten seconds in it says the network is slow and what to do about it. The
+         same 10 s mark tells the start-up guard in diag.js that this is slow, not dead. -->
+    <script>
+    (function () {
+        var msg = document.getElementById("boot-msg"), hint = document.getElementById("boot-hint");
+        var t0 = Date.now();
+        /* an interval, not two timers: whatever the splash is doing when the marks arrive is what matters */
+        var iv = setInterval(function () {
+            var b = document.getElementById("boot");
+            if (!b || (b.classList && b.classList.contains("is-hidden")) || window.APL_BOOT_OK) {
+                clearInterval(iv);
+                return;
+            }
+            var el = Date.now() - t0;
+            if (el >= 10000) {
+                if (msg) msg.textContent = "النت بطيء — لسه بنحمّل";
+                if (hint) hint.textContent = "لو فضلت واقفة، اقفل التطبيق وافتحه تاني";
+                window.APL_BOOT_SLOW = true;
+            } else if (el >= 3000) {
+                if (msg) msg.textContent = "جاري التحميل…";
+            }
+        }, 500);
+    })();
+    </script>
 
     <!-- v1.2.46: visual only. Marks the page while the launcher is not in front (see css/custom.css). -->
     <script>

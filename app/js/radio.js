@@ -226,6 +226,9 @@
                 if (done) return; done = true;
                 clearInterval(poll); clearTimeout(giveUp); abortAttempt = null;
                 if (ok) { h5 = a; resolve(true); return; }
+                /* 13 Dec 2026 (review): h5 was left pointing at the element that just failed, so the next
+                   successful AVPlay connect ran `if (h5) playing = true` and reported a silent radio as playing. */
+                if (h5 === a) h5 = null;
                 try { a.onerror = null; a.pause(); a.removeAttribute("src"); a.load(); } catch (e2) {}
                 reject(new Error("HTML5 audio: " + errorText(e)));
             }
@@ -300,6 +303,11 @@
                         preparing = false; playing = false;
                         why = "no sound after 10 seconds";
                         changed();
+                        /* 13 Dec 2026 (review): the session was left half-open - if the audio started at
+                           second 11 the player was sounding while the state said not playing, and OK opened a
+                           second session on top of it. Close it and let the retry path take over. */
+                        try { closeAvPlay(); } catch (eC2) {}
+                        try { if (tok === session) scheduleRetry(); } catch (eR) {}
                     }
                 }, 300);
             })(token);

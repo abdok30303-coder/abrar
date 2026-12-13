@@ -1113,7 +1113,11 @@ typeof globalThis === "undefined" && (window.globalThis = window);
     }
     var shownFor = 0, watch = setInterval(function () {
         if (global.APL_BOOT_OK && !splashUp()) { clearInterval(watch); return; }
-        if (document.hidden || !document.body || ++shownFor < 20) return;
+        /* 13 Dec 2026 (owner): a slow network is not a failure. Once the splash has said "the network is slow"
+           (APL_BOOT_SLOW, set at 10 s), the guard waits a full minute before calling it dead - the viewer is
+           being told what is happening, and the app may still land. */
+        var limit = global.APL_BOOT_SLOW ? 60 : 20;
+        if (document.hidden || !document.body || ++shownFor < limit) return;
         clearInterval(watch);
         show();
     }, 1000);
@@ -10224,6 +10228,9 @@ APL.countBlocks = function (ms, cls) {
                 if (done) return; done = true;
                 clearInterval(poll); clearTimeout(giveUp); abortAttempt = null;
                 if (ok) { h5 = a; resolve(true); return; }
+                /* 13 Dec 2026 (review): h5 was left pointing at the element that just failed, so the next
+                   successful AVPlay connect ran `if (h5) playing = true` and reported a silent radio as playing. */
+                if (h5 === a) h5 = null;
                 try { a.onerror = null; a.pause(); a.removeAttribute("src"); a.load(); } catch (e2) {}
                 reject(new Error("HTML5 audio: " + errorText(e)));
             }
@@ -10298,6 +10305,11 @@ APL.countBlocks = function (ms, cls) {
                         preparing = false; playing = false;
                         why = "no sound after 10 seconds";
                         changed();
+                        /* 13 Dec 2026 (review): the session was left half-open - if the audio started at
+                           second 11 the player was sounding while the state said not playing, and OK opened a
+                           second session on top of it. Close it and let the retry path take over. */
+                        try { closeAvPlay(); } catch (eC2) {}
+                        try { if (tok === session) scheduleRetry(); } catch (eR) {}
                     }
                 }, 300);
             })(token);
