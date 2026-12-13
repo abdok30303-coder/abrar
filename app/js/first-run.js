@@ -17,7 +17,7 @@
     if (!APL || !sys) return;
 
     var FLAG = "apl.firstrun.city";
-    var box = null, items = [], f = 0, handler = null, listEl = null;
+    var box = null, items = [], f = 0, handler = null, listEl = null, doneEl = null;
     function ar() { return APL.lang === "ar"; }
     function TX(s) { return APL.tx ? APL.tx(s) : s; }   /* French: the English text is the key into lang-fr.js; missing = English */
     function ls() { try { return global.localStorage; } catch (e) { return null; } }
@@ -119,12 +119,33 @@
         markDone();
         if (handler) { global.document.removeEventListener("keydown", handler, true); handler = null; }
         if (box && box.parentNode) box.parentNode.removeChild(box);
+        if (doneEl && doneEl.parentNode) doneEl.parentNode.removeChild(doneEl);
+        doneEl = null;
         box = null; tiles = []; gridEl = null; titleEl = null; hintEl = null; pageEl = null;
     }
+    /* 13 Dec 2026 (owner): the screen used to vanish on OK with no word about what was chosen. It says so
+       for two seconds - "Done · times are set to <city>" - and only then closes and applies the city. The
+       answered flag is written first, so nothing below can bring the question back. */
     function choose(key) {
-        close();                                          /* the flag is written first: a failure below can never bring the question back */
-        try { APL.prayer.setCity(key); } catch (e) {}
-        try { if (APL.toast) APL.toast(ar() ? "تم اختيار المدينة. تقدر تغيّرها من الإعدادات." : TX("City set. You can change it in Settings.")); } catch (e2) {}
+        if (box && box.__closing) return;
+        markDone();
+        if (handler) { global.document.removeEventListener("keydown", handler, true); handler = null; }
+        var name = key;
+        try { var c = global.APL_CITY ? global.APL_CITY(key) : null; if (c) name = ar() ? (c.ar || c.en) : (c.en || c.ar); } catch (e0) {}
+        if (box) {
+            box.__closing = true;
+            var done = global.document.createElement("div");
+            done.className = "fr__done";
+            doneEl = done;
+            done.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:100000;background:#0A0F1A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;text-align:center;padding:0 60px;box-sizing:border-box;direction:" + (ar() ? "rtl" : "ltr");
+            done.textContent = ar() ? "تم · المواقيت على " + name : TX("Done") + " · " + TX("Times are set to") + " " + name;
+            global.document.body.appendChild(done);
+        }
+        global.setTimeout(function () {
+            close();                                      /* removes the dialog; the confirmation overlay goes with it */
+            try { APL.prayer.setCity(key); } catch (e) {}
+            try { if (APL.toast) APL.toast(ar() ? "تم اختيار المدينة. تقدر تغيّرها من الإعدادات." : TX("City set. You can change it in Settings.")); } catch (e2) {}
+        }, 2000);
     }
     function onKey(e) {
         var c = e.keyCode, K = APL.KEY || {};

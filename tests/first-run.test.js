@@ -4,7 +4,7 @@ var fs = require("fs"), assert = require("assert"), vm = require("vm");
 var code = fs.readFileSync(__dirname + "/../app/js/first-run.js", "utf8");
 function mk(prefs, extra) {
     var store = {}; if (prefs) store["apl.prefs"] = JSON.stringify(prefs); Object.keys(extra || {}).forEach(function (k) { store[k] = extra[k]; });
-    var listeners = [], set = [], toasts = [];
+    var listeners = [], set = [], toasts = [], pending = [];
     function el() { var e = { style: {}, children: [], attrs: {}, setAttribute: function (k, v) { this.attrs[k] = v; }, getAttribute: function (k) { return this.attrs[k]; },
         appendChild: function (c) { c.parentNode = this; this.children.push(c); }, removeChild: function (c) { this.children.splice(this.children.indexOf(c), 1); c.parentNode = null; } }; return e; }
     var body = el();
@@ -13,9 +13,10 @@ function mk(prefs, extra) {
         APL_CITIES: [{ key: "cairo", ar: "القاهرة", en: "Cairo", cc: "EG" }, { key: "riyadh", ar: "الرياض", en: "Riyadh", cc: "SA" }, { key: "custom", ar: "", en: "", cc: "" }],
         localStorage: { getItem: function (k) { return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null; }, setItem: function (k, v) { store[k] = String(v); } },
         document: { createElement: el, body: body, addEventListener: function (t, fn) { listeners.push(fn); }, removeEventListener: function (t, fn) { listeners = listeners.filter(function (x) { return x !== fn; }); } },
-        setTimeout: function () {} };
+        setTimeout: function (fn) { pending.push(fn); } };
     w.window = w; vm.runInNewContext(code, w);
-    return { w: w, store: store, set: set, toasts: toasts, body: body, key: function (kc, rep) { var ev = { keyCode: kc, repeat: !!rep, preventDefault: function () {}, stopPropagation: function () {} }; listeners.slice().forEach(function (fn) { fn(ev); }); }, n: function () { return listeners.length; } };
+    return { w: w, store: store, set: set, toasts: toasts, body: body, flush: function () { var q = pending.slice(); pending.length = 0; q.forEach(function (f) { f(); }); },
+        key: function (kc, rep) { var ev = { keyCode: kc, repeat: !!rep, preventDefault: function () {}, stopPropagation: function () {} }; listeners.slice().forEach(function (fn) { fn(ev); }); }, n: function () { return listeners.length; } };
 }
 var a = mk(null);
 assert.ok(a.w.APL.firstRun.shouldShow(), "fresh install is asked");
@@ -25,6 +26,10 @@ assert.ok(a.w.APL.firstRun.open()); assert.strictEqual(a.body.children.length, 1
 var rows = a.body.children[0].children[2].children; assert.strictEqual(rows.length, 2, "the custom entry is not listed");
 a.key(37); a.key(13);   /* Left moves forward in RTL: EG -> SA, OK opens its cities */
 a.key(13);
+/* 13 Dec 2026: choosing shows "Done - times are set to <city>" for two seconds before the screen closes */
+assert.strictEqual(a.set.length, 0, "the city is applied after the confirmation, not before it");
+assert.strictEqual(a.body.children.length, 2, "the confirmation sits over the dialog");
+a.flush();
 assert.deepStrictEqual(a.set, ["riyadh"], "OK chooses the focused city"); assert.strictEqual(a.body.children.length, 0, "screen closed");
 assert.strictEqual(a.n(), 0, "key handler removed"); assert.ok(a.store[a.w.APL.firstRun._flag], "answered flag saved");
 assert.ok(!a.w.APL.firstRun.shouldShow(), "never shown again"); a.w.APL.firstRun.maybeAsk(); assert.strictEqual(a.body.children.length, 0);
@@ -36,7 +41,7 @@ console.log("ok   Back skips and is remembered");
 
 var c = mk(null); c.w.APL.firstRun.open(); c.key(13, true); assert.strictEqual(c.set.length, 0, "a held OK from the launcher does not choose");
 c.key(13); assert.strictEqual(c.set.length, 0, "OK on a country opens its cities, it does not choose");
-c.key(13);
+c.key(13); c.flush();
 assert.strictEqual(c.set.length, 1); console.log("ok   OK key repeat ignored");
 
 assert.ok(!mk({ prayerCity: "cairo" }).w.APL.firstRun.shouldShow(), "a saved city (even Cairo) is never asked");

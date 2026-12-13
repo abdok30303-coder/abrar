@@ -181,7 +181,7 @@ body.font-150 .pp2-note__v { font-size: calc(30px * 1.15); }
 .adhh-tile::before { display: none !important; }
 .adhh-ico { color: #FFFFFF !important; filter: none !important; }
 /* design row 37: 1.15 was shorter than the Arabic line box and clipped the descenders on all 20 tiles */
-.adhh-name { font-size: 28px !important; font-weight: 600 !important; line-height: 1.45 !important; color: #FFFFFF !important; }
+.adhh-name { font-size: 28px !important; font-weight: 600 !important; line-height: 1.45 !important; color: #FFFFFF !important; flex: 0 0 auto; }
 .adhh-n { font-size: 28px !important; font-weight: 600 !important; color: #FFFFFF !important; letter-spacing: 0 !important; }
 .adhh-tile.is-3l .adhh-ico { height: 28px !important; }
 .adhh-tile.is-3l .adhh-ico svg { width: 28px !important; height: 28px !important; }
@@ -442,8 +442,10 @@ body.has-abrar-home .tile { display: none !important; }
    ============================================================ */
 /* 163px is the height at which three rows and their two gaps fill the 550px viewport exactly: the
    fourth row sits whole below it (the grid's own fade says "more"), so no tile is ever cut in half. */
-.adhh-grid--hk { grid-auto-rows: 163px !important; }
+/* 13 Dec 2026 (owner): the rows were pinned at 163px, so a two-line door name was squeezed to 72px
+   against its own 81px line box and the last letters were cut. The row grows for the name now. */
+.adhh-grid--hk { grid-auto-rows: minmax(163px, auto) !important; }
 .adhh-grid--hk .adhh-tile { padding: 6px 6px 8px !important; }
 /* the type is already 28px from the identity block above (the 28px floor); only the line box tightens */
-.adhh-grid--hk .adhh-name { line-height: 1.25 !important; }
+.adhh-grid--hk .adhh-name { line-height: 1.45 !important; }   /* 1.25 was a 35px line box for 28px text: 3px of every one-line door name was cut */
 .adhh-grid--hk .adhh-n { margin-top: 2px !important; }

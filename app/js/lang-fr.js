@@ -1331,6 +1331,7 @@ window.APL_LANG_FR = {
  "Your task list is empty": "Votre liste de tâches est vide",
  "Press OK here to add your first task now.": "Appuyez sur OK ici pour ajouter votre première tâche maintenant.",
  "Done": "Terminé",
+ "Times are set to": "Horaires réglés sur",
  "Past due": "En retard",
  "Missed": "Manquée",
  "Repeats daily": "Se répète tous les jours",

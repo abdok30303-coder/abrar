@@ -126,12 +126,17 @@ body.has-abrar-home #skyB { opacity: 0; }
 /* ---------- rows (all full width, stacked on the spec grid) ---------- */
 .ah-hero, .ah-times, .ah-wis, .ah-go { position: absolute; right: 80px; width: 1760px; box-sizing: border-box; }
 
+
 /* ---------- the hero: one counter for the screen ---------- */
 .ah-hero {
+    /* 13 Dec 2026 (owner): the card stays 260 at every text size - growing it would push the times strip
+       down and the bar off the screen. At 150% the content needs 231 of the 224 the padding left, so the
+       padding gives way instead of the numbers. */
     top: 180px; height: 260px; padding: 18px 40px;
     display: flex; align-items: center; justify-content: space-between; gap: 40px;
 }
 .ah-hero__main { display: flex; flex-direction: column; gap: 2px; }
+body.font-150 .ah-hero { padding-block: 8px; }
 .ah-hero__lab { font-size: 28px; font-weight: 600; line-height: 1.2; color: #C7CDD8; }
 /* review 1: the name at 40px above the counter, the counter at 120px in light gold */
 .ah-hero__line { display: flex; align-items: baseline; gap: 16px; }
@@ -199,7 +204,7 @@ body.has-abrar-home #skyB { opacity: 0; }
 /* v1.46 (owner 12 Dec 2026): "في مساحه فاضيه جنبها". The verse card took 1168 of the row's 1760px and
    left dead space to its left, between two full-width rows. It takes the whole row now, like the
    prayer strip above it and "Continue where you left off" below. */
-.ah-wis { top: 628px; right: 80px; width: 1760px; height: 136px; padding: 14px 34px; display: flex; align-items: center; gap: 28px; }   /* owner 12 Dec 2026: the design system values - the wisdom card was 200px at 604 and the «متابعة» card paid for it */
+.ah-wis { top: 628px; right: 80px; width: 1760px; height: auto; min-height: 136px; padding: 14px 34px; display: flex; align-items: center; gap: 28px; }   /* owner 12 Dec 2026: the design system values - the wisdom card was 200px at 604 and the «متابعة» card paid for it */
 .ah-wis__lab { flex: none; width: 200px; font-size: 28px; font-weight: 600; color: #C7CDD8; }
 .ah-wis__in { flex: 1 1 auto; min-width: 0; height: 108px; overflow: hidden; }   /* 136 - 2x14 padding */
 /* no inner card: the verse sits on the card's own glass, not inside a second box */

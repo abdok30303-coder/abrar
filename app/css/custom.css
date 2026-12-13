@@ -6509,7 +6509,7 @@ body.reduce-motion .adh-card, body.perf .adh-card { animation: none !important; 
 }
 .adhh-name {
     line-height: 1.45 !important;
-    max-height: 2.9em;
+    max-height: 3em;
     overflow: hidden;
     display: -webkit-box;
     -webkit-line-clamp: 2;
