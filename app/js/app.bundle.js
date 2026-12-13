@@ -27203,7 +27203,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var APL = global.APL;
     if (!APL) return;
 
-    var open = false, root = null, nav = null, rows = [];
+    var open = false, root = null, nav = null, rows = [], fitBound = false;
+
+    /* 13 Dec 2026 (measured at 1280x720, Arabic, English and French): this was the only screen whose
+       .ab-screen__inner never took a --ab-s scale. The canvas stayed 1920x1080, so at 1280 it sat at
+       -640..1280, twelve elements were off the left edge, and the bottom of the list was under the
+       screen edge. Same one-line scale every other screen sets on its own root. */
+    function fit() {
+        if (!root) return;
+        var w = global.innerWidth || 1920;
+        root.style.setProperty("--ab-s", String(Math.round((w / 1920) * 10000) / 10000));
+    }
 
     function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function el(tag, cls, html) {
@@ -27263,6 +27273,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function show() {
         if (open) return;
         build();
+        fit();
+        if (!fitBound) { fitBound = true; global.addEventListener("resize", fit); }
         open = true;
         (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");

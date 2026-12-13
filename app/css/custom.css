@@ -2712,6 +2712,13 @@ body.quran-audio-active .hint{
     direction: rtl;
     flex-shrink: 0;
     width: 100%;
+    /* 13 Dec 2026 (measured at 1280x720): the four pills are 1436px of text plus 54px of gaps at the
+       28px floor, and the row is 1038 wide, so on a short screen the row ran past both edges - in
+       French and English the search pill ended at 1385 (104px off a 1280 screen) and the radio pill
+       started at -105. The row now wraps when it cannot fit; at 1920 it all still fits on one line,
+       so nothing changes on the 1080 canvas. */
+    flex-wrap: wrap;
+    row-gap: 6px;
 }
 
 /* Pill Button Base (styled like image-1.png) */
