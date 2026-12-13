@@ -454,10 +454,15 @@ body.has-abrar-home .tile { display: none !important; }
 /* 13 Dec 2026 (review items 4+5): the 1.6 line box is 8.4px taller per row than 1.45 was, so the fixed
    163px pitch pushed the third row 36px past the 550px window. The pitch is 168px and the pictogram and
    the tile's padding give back the difference: three rows sit whole again (measured 3x168 + 2x16 + 8). */
-.adhh-grid--hk { grid-auto-rows: minmax(168px, auto) !important; padding-top: 8px !important; }
+/* 13 Dec 2026 (parent, review item 4): the grid holds one three-line name today and three rows fit with
+   29px to spare, but two three-line rows are the case nobody measured: 217 + 217 + 172 with two gaps and
+   the top padding came to 638 against a 622px window. The gap is 4px and the grid starts at the window's
+   top edge, so the worst case is 614 and keeps the 8px margin. Row heights measured: 172 two-line, 217
+   three-line. */
+.adhh-grid--hk { grid-auto-rows: minmax(168px, auto) !important; padding-top: 0 !important; }
 .adhh-grid--hk .adhh-tile { padding: 4px 6px 4px !important; }
 /* the gap gives the 8px back, not the pictogram: at 20px the icons read as specks on a TV */
-.adhh-grid--hk { gap: 12px !important; }
+.adhh-grid--hk { gap: 4px !important; }
 /* the type is already 28px from the identity block above (the 28px floor); only the line box tightens */
 .adhh-grid--hk .adhh-name { line-height: 1.6 !important; }   /* the Arabic glyph box at 28px measures 44px (1.57em): 1.45 left 3-4px of every name outside its box */
 .adhh-grid--hk .adhh-n { margin-top: 0 !important; }
