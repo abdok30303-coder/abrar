@@ -6667,6 +6667,19 @@ body.quran-audio-active .qa-widget-slot .sx-oc__d { font-size: 28px; line-height
 /* the page's own subtitle is empty on this page and still reserved 38px of the window */
 .aplpage__sub:empty { display: none; }
 
+/* 13 Dec 2026 (parent, measured at 1280x720 and 1280x768 in French): the longest door names were clamped at
+   three lines with an ellipsis, so «Convenances du voyage, du Hajj, de la retraite…» lost its end - the name
+   was 8px wider than its box. In the Latin languages the clamp is gone and the name wraps to as many lines
+   as it needs; the tile grid rows are minmax(172px, auto), so the row grows instead of cutting. The Arabic
+   keeps its three-line clamp, which was measured to fit. */
+html:not([dir="rtl"]) .adhh-grid--hk .adhh-tile .adhh-name.is-long,
+html:not([dir="rtl"]) .aplpage.pw-doors .adhh-grid--hk .adhh-tile .adhh-name.is-long {
+    display: block !important;
+    max-height: none !important;
+    -webkit-line-clamp: none !important;
+    overflow: visible !important;
+}
+
 /* 13 Dec 2026 (parent): the 28px floor wins over 4px of row height - a long door name is 28px in three
    lines, never 24. The legacy layer's 28px !important beats the .is-long rule in this file, so this
    selector is specific enough to win without adding a forced override to a legacy file. The box holds

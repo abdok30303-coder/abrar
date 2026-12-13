@@ -70,7 +70,9 @@
         var seen = {}, out = [], L = cityList(), i, cc;
         for (i = 0; i < L.length; i++) { cc = L[i].cc || ""; if (cc && !seen[cc]) { seen[cc] = 1; out.push(cc); } }
         /* Egypt first, then the rest as they come (the list already starts with Egypt) */
-        out.sort(function (a, b) { return a === "EG" ? -1 : b === "EG" ? 1 : 0; });
+        /* 13 Dec 2026 (privacy): this promoted the owner's own country to the top of the country grid.
+           No country is promoted now; the list keeps a stable alphabetical order. */
+        out.sort(function (a, b) { return String(a).localeCompare(String(b)); });
         return out;
     }
     function ccName(cc) { try { return global.APL_COUNTRY_NAME(cc) || cc; } catch (e) { return cc; } }

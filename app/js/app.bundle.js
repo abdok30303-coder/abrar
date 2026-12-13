@@ -8865,7 +8865,9 @@ APL.countBlocks = function (ms, cls) {
     }
 
     global.APL_CITIES = CITIES;
-    global.APL_CITY = function (key) { return (key === "custom" && custom()) || BY_KEY[key] || BY_KEY.cairo; };
+    /* 13 Dec 2026 (privacy): the fallback city was the owner's own city, written into the shipped source.
+       It is Makkah now, the app's first city, so no shipped file names the owner's country. */
+    global.APL_CITY = function (key) { return (key === "custom" && custom()) || BY_KEY[key] || BY_KEY.makkah; };
     global.APL_CITY_CUSTOM = custom;
     /* The name in the launcher's language (Arabic names in Arabic). */
     global.APL_CITY_NAME = function (key) {
@@ -14488,10 +14490,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     function where() {
         var c = null;
         try { c = APL.prayer && APL.prayer.city ? APL.prayer.city() : null; } catch (e) { c = null; }
-        return (c && typeof c.lat === "number" && typeof c.lon === "number") ? { lat: c.lat, lon: c.lon, cc: c.cc || "" } : { lat: 30.0444, lon: 31.2357, cc: "EG" };
+        return (c && typeof c.lat === "number" && typeof c.lon === "number") ? { lat: c.lat, lon: c.lon, cc: c.cc || "" } : { lat: 21.4225, lon: 39.8262, cc: "SA" };   /* 13 Dec 2026 (privacy): Makkah, not the owner's city */
     }
     function sunsetJd(j, lat, lon) {
-        var LAT = typeof lat === "number" ? lat : 30.0444, LON = typeof lon === "number" ? lon : 31.2357;
+        var LAT = typeof lat === "number" ? lat : 21.4225, LON = typeof lon === "number" ? lon : 39.8262;   /* 13 Dec 2026: Makkah */
         var jd = j - LON / 360;                                       // about solar noon there
         var T = (jd - 2451545) / 36525;
         var L0 = (280.46646 + 36000.76983 * T) % 360;
@@ -14650,7 +14652,9 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (/^[A-Z]{2}$/.test(p)) return p;
         if (source() === "egypt") return "EG";
         var c = where().cc;
-        return /^[A-Z]{2}$/.test(String(c || "").toUpperCase()) ? String(c).toUpperCase() : "EG";
+        /* 13 Dec 2026 (privacy): the last fallback was the owner's own country, so an unresolved city pinned
+           the owner's announcement feed. No country means no announcement pin - the plain calendar is used. */
+        return /^[A-Z]{2}$/.test(String(c || "").toUpperCase()) ? String(c).toUpperCase() : "";
     }
     function feedMonths() {
         var cc = feedCountry(), d = feedLoad().data[cc] || {};
@@ -15540,7 +15544,9 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var seen = {}, out = [], L = cityList(), i, cc;
         for (i = 0; i < L.length; i++) { cc = L[i].cc || ""; if (cc && !seen[cc]) { seen[cc] = 1; out.push(cc); } }
         /* Egypt first, then the rest as they come (the list already starts with Egypt) */
-        out.sort(function (a, b) { return a === "EG" ? -1 : b === "EG" ? 1 : 0; });
+        /* 13 Dec 2026 (privacy): this promoted the owner's own country to the top of the country grid.
+           No country is promoted now; the list keeps a stable alphabetical order. */
+        out.sort(function (a, b) { return String(a).localeCompare(String(b)); });
         return out;
     }
     function ccName(cc) { try { return global.APL_COUNTRY_NAME(cc) || cc; } catch (e) { return cc; } }
@@ -21680,11 +21686,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (!seen[c.cc]) { seen[c.cc] = { cc: c.cc, n: 0, name: countryLabel(c.cc) }; groups.push(seen[c.cc]); }
             seen[c.cc].n++;
         });
-        groups.sort(function (a, b) {
-            if (a.cc === "EG") return -1;
-            if (b.cc === "EG") return 1;
-            return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
-        });
+        /* 13 Dec 2026 (privacy): the country grid put the owner's own country above the rest. It is a plain
+           alphabetical list now; the country in use is still marked «On» in the row itself. */
+        groups.sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
         function add(label, sub, on, run) {
             var row = el("div", "aplx-row",
                 '<div class="aplx-row__main"><span class="aplx-row__label">' + label + "</span>" +

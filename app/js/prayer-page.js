@@ -2625,11 +2625,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (!seen[c.cc]) { seen[c.cc] = { cc: c.cc, n: 0, name: countryLabel(c.cc) }; groups.push(seen[c.cc]); }
             seen[c.cc].n++;
         });
-        groups.sort(function (a, b) {
-            if (a.cc === "EG") return -1;
-            if (b.cc === "EG") return 1;
-            return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
-        });
+        /* 13 Dec 2026 (privacy): the country grid put the owner's own country above the rest. It is a plain
+           alphabetical list now; the country in use is still marked «On» in the row itself. */
+        groups.sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
         function add(label, sub, on, run) {
             var row = el("div", "aplx-row",
                 '<div class="aplx-row__main"><span class="aplx-row__label">' + label + "</span>" +
