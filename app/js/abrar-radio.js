@@ -548,6 +548,15 @@
             reg(langBtn, langRun);
             btns.appendChild(langBtn);
         }
+        /* 13 Dec 2026 (owner): «قصص الصحابة» is its own page of the radio, opened from here the way the
+           non-Arabic stations are - the same pill, the same row, one press away. */
+        if (APL.abrarSahaba) {
+            var sahBtn = el("div", "ard__btn ard__btn--sahaba", L("قصص الصحابة", "Companions' stories"));
+            var sahRun = function () { try { APL.abrarSahaba.open(); } catch (eS) {} };
+            sahBtn.addEventListener("click", sahRun);
+            reg(sahBtn, sahRun);
+            btns.appendChild(sahBtn);
+        }
         top.appendChild(btns);
         wrap.appendChild(top);
         wrap.appendChild(listCard());

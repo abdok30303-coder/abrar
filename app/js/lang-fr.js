@@ -3802,4 +3802,15 @@ window.APL_LANG_FR = {
     "▲▼ scroll · Back": "▲▼ défiler · Retour",
     "✓ set": "✓ défini",
     "✕ Off": "✕ Désactivé",
+    /* 13 Dec 2026: «قصص الصحابة», the radio's new page. The story names themselves come from the data
+       file in English (the source publishes no French), so only the page's own words are here. */
+    "Companions' stories": "R\u00e9cits des Compagnons",
+    "story": "r\u00e9cit",
+    "stories": "r\u00e9cits",
+    "Starting\u2026 ": "D\u00e9marrage\u2026 ",
+    "Story stopped": "R\u00e9cit arr\u00eat\u00e9",
+    "The story needs the internet": "Le r\u00e9cit a besoin d'Internet",
+    "Favourites \u00b7 On": "Favoris \u00b7 Activ\u00e9",
+    "No favourites yet - hold OK on a story to add it": "Aucun favori - maintenez OK sur un r\u00e9cit pour l'ajouter",
+    "Arrows move \u00b7 OK to play or stop \u00b7 hold OK for favourite \u2605 \u00b7 Back to cancel": "Fl\u00e8ches pour se d\u00e9placer \u00b7 OK pour \u00e9couter ou arr\u00eater \u00b7 maintenir OK pour un favori \u2605 \u00b7 Retour pour annuler",
 };

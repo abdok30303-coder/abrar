@@ -27,6 +27,8 @@
   "js/background-engine.js",
   "js/radio-stations.js",
   "js/radio.js",
+  "js/sahaba-data.js",
+  "js/sahaba-stories.js",
   "js/audio-pack.js",
   "js/listen-time.js",
   "js/dst-rules.js",
@@ -90,6 +92,7 @@
   "js/abrar-complaint.js",
   "js/abrar-calc.js",
   "js/abrar-radio.js",
+  "js/abrar-sahaba.js",
   "js/abrar-diag-screen.js",
   "js/perf-hud.js"
  ],

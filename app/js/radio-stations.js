@@ -274,6 +274,16 @@
         kids_kalila: { by: "LibriVox", license: "Public Domain Mark 1.0", url: "https://archive.org/details/kalilawadimna_2608_librivox" }
     };
 
+    /* 13 Dec 2026 (owner): «قصص الصحابة» is a page of the radio and plays on this engine, but its
+       114 stories are not stations: they are not in `list` (so this screen's own station list, its
+       letter strip and its favourites are unchanged), and they answer here only so js/radio.js can
+       play one. A story id carries the «sahaba_» prefix (js/sahaba-stories.js), so it can never
+       collide with a station id. */
+    function story(id) {
+        try { return (APL.sahabaStories && APL.sahabaStories.get) ? APL.sahabaStories.get(id) : null; }
+        catch (e) { return null; }
+    }
+
     APL.radioStations = {
         cats: CATS,
         list: list,
@@ -281,7 +291,7 @@
         isForeign: function (id) { return LANG_OF.hasOwnProperty(id) && id !== "kids_bedtime_en"; } /* v8.9.112: English bedtime stories: in the main kids list AND the English group (his ask) */,
         /* v8.9.104: stations whose addresses are a finite list of episodes (played in order,
            position remembered), as opposed to live streams */
-        episodic: function (id) { return id === "kids_mamaroza" || id === "kids_granny" || id === "kids_kalila"; },
+        episodic: function (id) { return id === "kids_mamaroza" || id === "kids_granny" || id === "kids_kalila" || !!story(id); },
         /* v8.9.104: display name of episode i (0-based) for episode-list stations, "" when unknown */
         epName: function (id, i) {
             var a = EP_NAMES[id];
@@ -298,9 +308,10 @@
             }
             return out;
         },
-        get: function (id) { return id && byId.hasOwnProperty(id) ? byId[id] : null; },
+        get: function (id) { return id && byId.hasOwnProperty(id) ? byId[id] : story(id); },
         urls: function (id) {
             if (!this.get(id)) return [];
+            if (story(id)) return APL.sahabaStories.urls(id);   /* a story: the one address the source published */
             if (EXTRA.hasOwnProperty(id)) return EXTRA[id].slice();   /* v8.7.96: a station that is not on MP3Quran: its own live stream (Shoutcast AAC+, 64 kbps) */
             return ["https://qurango.net/radio/" + id, "https://backup.qurango.net/radio/" + id];
         }

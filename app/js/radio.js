@@ -378,6 +378,11 @@
         if (token !== session) return;
         var n = urls().length;
         if (!n) return;
+        /* 13 Dec 2026: a story of «قصص الصحابة» is an episode list of ONE file. Wrapping it to index 0
+           would start the same story again from the top, forever, so a list of one ends here: its saved
+           position is cleared (the next play starts from the beginning) and the player stops. Every
+           kids' list is longer than one file, so nothing changes for them. */
+        if (n === 1) { epPosSet(0); stop(); return; }
         var idx = (epIndex() + 1) % n;
         epSet(idx);
         epPosSet(0);
