@@ -35293,6 +35293,39 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         document.body.classList.remove("has-abrar-bars-page");
         cur = null;
     }
+    /* ---------- 13 Dec 2026 (owner): one bar, one list.
+       Calc, Khatma, Radio and Settings each carried their own copy of these nine items and marked the
+       current one with a hardcoded index (7, 2, 6, 8) - so adding or reordering an item silently lit
+       the wrong one on four screens. The list lives here now and a screen marks its item by key. */
+    function navItems(currentKey) {
+        return ITEMS.map(function (it) {
+            var key = String(it.en).toLowerCase();
+            return { ar: it.ar, en: it.en, icon: it.icon, key: key,
+                     run: key === currentKey ? function () {} : it.go };
+        });
+    }
+    /* opts: { current: "calculators", reg: function (el, run) {}, cls: "ah-nav abset__nav" } */
+    function buildNav(opts) {
+        opts = opts || {};
+        var bar = document.createElement("div");
+        bar.className = opts.cls || "ah-nav abset__nav";
+        navItems(opts.current).forEach(function (it) {
+            var item = document.createElement("div");
+            item.className = "ah-nav__item" + (it.key === opts.current ? " is-current" : "");
+            item.setAttribute("role", "button");
+            item.innerHTML = ((APL.navIcons || {})[it.icon] || "");
+            var span = document.createElement("span");
+            span.className = "abset__navt";
+            span.textContent = L(it.ar, it.en);
+            item.appendChild(span);
+            item.addEventListener("click", it.run);
+            if (opts.reg) opts.reg(item, it.run);
+            bar.appendChild(item);
+        });
+        return bar;
+    }
+    APL.abrarChrome.navItems = navItems;
+    APL.abrarChrome.buildNav = buildNav;
     APL.abrarChrome.attachBars = attachBars;
     APL.abrarChrome.detachBars = detachBars;
     APL.abrarChrome.setBarCurrent = setCurrent;
@@ -36972,32 +37005,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     var NAV = null;
-    function navItems() {
-        if (NAV) return NAV;
-        NAV = [
-            { ar: "الرئيسية", icon: "home", en: "Home", run: function () { close(); } },
-            { ar: "الصلاة", icon: "prayer", en: "Prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
-            { ar: "المصحف", icon: "mushaf", en: "Mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
-            { ar: "الأذكار", icon: "adhkar", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
-            { ar: "السبحة", icon: "beads", en: "Tasbih", run: function () { if (APL.openTasbih) APL.openTasbih(); } },
-            { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
-            { ar: "الراديو", icon: "radio", en: "Radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
-            { ar: "الحسابات", icon: "calc", en: "Calculators", run: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },
-            { ar: "الإعدادات", icon: "settings", en: "Settings", run: function () {} }
-        ];
-        return NAV;
-    }
+    /* the nine items and their order live in abrar-chrome.js; this screen only says which one is its own */
+    function navItems() { return APL.abrarChrome.navItems("settings"); }
     function buildNavBar() {
-        var bar = el("div", "ah-nav abset__nav");
-        navItems().forEach(function (it, i) {
-            var item = el("div", "ah-nav__item" + (i === 8 ? " is-current" : ""), ((APL.navIcons || {})[it.icon] || ""));
-            item.appendChild(el("span", "abset__navt", L(it.ar, it.en)));
-            item.setAttribute("role", "button");
-            item.addEventListener("click", it.run);
-            reg(item, it.run);
-            bar.appendChild(item);
-        });
-        inner.appendChild(bar);
+        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings", reg: reg }));
     }
 
     /* ---------- the rows take the cursor ----------
@@ -37385,32 +37396,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     var NAV = null;
-    function navItems() {
-        if (NAV) return NAV;
-        NAV = [
-            { ar: "الرئيسية", icon: "home", en: "Home", run: function () { close(); } },
-            { ar: "الصلاة", icon: "prayer", en: "Prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
-            { ar: "المصحف", icon: "mushaf", en: "Mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
-            { ar: "الأذكار", icon: "adhkar", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
-            { ar: "السبحة", icon: "beads", en: "Tasbih", run: function () { if (APL.openTasbih) APL.openTasbih(); } },
-            { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
-            { ar: "الراديو", icon: "radio", en: "Radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
-            { ar: "الحسابات", icon: "calc", en: "Calculators", run: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },
-            { ar: "الإعدادات", icon: "settings", en: "Settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
-        ];
-        return NAV;
-    }
-
+    /* the nine items and their order live in abrar-chrome.js; the Khatma screen sits under the Mushaf */
+    function navItems() { return APL.abrarChrome.navItems("mushaf"); }
     function buildNavBar() {
-        var bar = el("div", "ah-nav abset__nav");
-        navItems().forEach(function (it, i) {
-            var item = el("div", "ah-nav__item" + (i === 2 ? " is-current" : ""), ((APL.navIcons || {})[it.icon] || ""));
-            item.appendChild(el("span", "abset__navt", L(it.ar, it.en)));
-            item.addEventListener("click", it.run);
-            reg(item, it.run);
-            bar.appendChild(item);
-        });
-        inner.appendChild(bar);
+        inner.appendChild(APL.abrarChrome.buildNav({ current: "mushaf", reg: reg }));
     }
 
     function build() {
@@ -37571,33 +37560,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
     ];
 
-    var NAV = null;
-    function navItems() {
-        if (NAV) return NAV;
-        NAV = [
-            { ar: "الرئيسية", icon: "home", en: "Home", run: function () { close(); } },
-            { ar: "الصلاة", icon: "prayer", en: "Prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
-            { ar: "المصحف", icon: "mushaf", en: "Mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
-            { ar: "الأذكار", icon: "adhkar", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
-            { ar: "السبحة", icon: "beads", en: "Tasbih", run: function () { if (APL.openTasbih) APL.openTasbih(); } },
-            { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
-            { ar: "الراديو", icon: "radio", en: "Radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
-            { ar: "الحسابات", icon: "calc", en: "Calculators", run: function () { } },
-            { ar: "الإعدادات", icon: "settings", en: "Settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
-        ];
-        return NAV;
-    }
-
+    /* the nine items and their order live in abrar-chrome.js; this screen only says which one is its own */
+    function navItems() { return APL.abrarChrome.navItems("calculators"); }
     function buildNavBar() {
-        var bar = el("div", "ah-nav abset__nav");
-        navItems().forEach(function (it, i) {
-            var item = el("div", "ah-nav__item" + (i === 7 ? " is-current" : ""), ((APL.navIcons || {})[it.icon] || ""));
-            item.appendChild(el("span", "abset__navt", L(it.ar, it.en)));
-            item.addEventListener("click", it.run);
-            reg(item, it.run);
-            bar.appendChild(item);
-        });
-        inner.appendChild(bar);
+        inner.appendChild(APL.abrarChrome.buildNav({ current: "calculators", reg: reg }));
     }
 
     function cardEl(c) {
@@ -38117,30 +38083,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return c;
     }
 
-    /* ---------- the nine-item bar ---------- */
-    function navItems() {
-        return [
-            { ar: "الرئيسية", icon: "home", en: "Home", run: function () { close(); } },
-            { ar: "الصلاة", icon: "prayer", en: "Prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
-            { ar: "المصحف", icon: "mushaf", en: "Mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
-            { ar: "الأذكار", icon: "adhkar", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
-            { ar: "السبحة", icon: "beads", en: "Tasbih", run: function () { if (APL.openTasbih) APL.openTasbih(); } },
-            { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
-            { ar: "الراديو", icon: "radio", en: "Radio", run: function () { } },
-            { ar: "الحسابات", icon: "calc", en: "Calculators", run: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },
-            { ar: "الإعدادات", icon: "settings", en: "Settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
-        ];
-    }
+    /* ---------- the nine-item bar (the list lives in abrar-chrome.js) ---------- */
+    function navItems() { return APL.abrarChrome.navItems("radio"); }
     function buildNavBar() {
-        var bar = el("div", "ah-nav abset__nav");
-        navItems().forEach(function (it, i) {
-            var item = el("div", "ah-nav__item" + (i === 6 ? " is-current" : ""), ((APL.navIcons || {})[it.icon] || ""));
-            item.appendChild(el("span", "abset__navt", L(it.ar, it.en)));
-            item.addEventListener("click", it.run);
-            reg(item, it.run);
-            bar.appendChild(item);
-        });
-        inner.appendChild(bar);
+        inner.appendChild(APL.abrarChrome.buildNav({ current: "radio", reg: reg }));
     }
 
     function build() {

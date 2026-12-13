@@ -488,32 +488,10 @@
     }
 
     var NAV = null;
-    function navItems() {
-        if (NAV) return NAV;
-        NAV = [
-            { ar: "الرئيسية", icon: "home", en: "Home", run: function () { close(); } },
-            { ar: "الصلاة", icon: "prayer", en: "Prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
-            { ar: "المصحف", icon: "mushaf", en: "Mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
-            { ar: "الأذكار", icon: "adhkar", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
-            { ar: "السبحة", icon: "beads", en: "Tasbih", run: function () { if (APL.openTasbih) APL.openTasbih(); } },
-            { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
-            { ar: "الراديو", icon: "radio", en: "Radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
-            { ar: "الحسابات", icon: "calc", en: "Calculators", run: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },
-            { ar: "الإعدادات", icon: "settings", en: "Settings", run: function () {} }
-        ];
-        return NAV;
-    }
+    /* the nine items and their order live in abrar-chrome.js; this screen only says which one is its own */
+    function navItems() { return APL.abrarChrome.navItems("settings"); }
     function buildNavBar() {
-        var bar = el("div", "ah-nav abset__nav");
-        navItems().forEach(function (it, i) {
-            var item = el("div", "ah-nav__item" + (i === 8 ? " is-current" : ""), ((APL.navIcons || {})[it.icon] || ""));
-            item.appendChild(el("span", "abset__navt", L(it.ar, it.en)));
-            item.setAttribute("role", "button");
-            item.addEventListener("click", it.run);
-            reg(item, it.run);
-            bar.appendChild(item);
-        });
-        inner.appendChild(bar);
+        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings", reg: reg }));
     }
 
     /* ---------- the rows take the cursor ----------

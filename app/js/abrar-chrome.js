@@ -506,6 +506,39 @@
         document.body.classList.remove("has-abrar-bars-page");
         cur = null;
     }
+    /* ---------- 13 Dec 2026 (owner): one bar, one list.
+       Calc, Khatma, Radio and Settings each carried their own copy of these nine items and marked the
+       current one with a hardcoded index (7, 2, 6, 8) - so adding or reordering an item silently lit
+       the wrong one on four screens. The list lives here now and a screen marks its item by key. */
+    function navItems(currentKey) {
+        return ITEMS.map(function (it) {
+            var key = String(it.en).toLowerCase();
+            return { ar: it.ar, en: it.en, icon: it.icon, key: key,
+                     run: key === currentKey ? function () {} : it.go };
+        });
+    }
+    /* opts: { current: "calculators", reg: function (el, run) {}, cls: "ah-nav abset__nav" } */
+    function buildNav(opts) {
+        opts = opts || {};
+        var bar = document.createElement("div");
+        bar.className = opts.cls || "ah-nav abset__nav";
+        navItems(opts.current).forEach(function (it) {
+            var item = document.createElement("div");
+            item.className = "ah-nav__item" + (it.key === opts.current ? " is-current" : "");
+            item.setAttribute("role", "button");
+            item.innerHTML = ((APL.navIcons || {})[it.icon] || "");
+            var span = document.createElement("span");
+            span.className = "abset__navt";
+            span.textContent = L(it.ar, it.en);
+            item.appendChild(span);
+            item.addEventListener("click", it.run);
+            if (opts.reg) opts.reg(item, it.run);
+            bar.appendChild(item);
+        });
+        return bar;
+    }
+    APL.abrarChrome.navItems = navItems;
+    APL.abrarChrome.buildNav = buildNav;
     APL.abrarChrome.attachBars = attachBars;
     APL.abrarChrome.detachBars = detachBars;
     APL.abrarChrome.setBarCurrent = setCurrent;

@@ -402,30 +402,10 @@
         return c;
     }
 
-    /* ---------- the nine-item bar ---------- */
-    function navItems() {
-        return [
-            { ar: "الرئيسية", icon: "home", en: "Home", run: function () { close(); } },
-            { ar: "الصلاة", icon: "prayer", en: "Prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
-            { ar: "المصحف", icon: "mushaf", en: "Mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
-            { ar: "الأذكار", icon: "adhkar", en: "Adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
-            { ar: "السبحة", icon: "beads", en: "Tasbih", run: function () { if (APL.openTasbih) APL.openTasbih(); } },
-            { ar: "الحديث", icon: "hadith", en: "Hadith", run: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
-            { ar: "الراديو", icon: "radio", en: "Radio", run: function () { } },
-            { ar: "الحسابات", icon: "calc", en: "Calculators", run: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },
-            { ar: "الإعدادات", icon: "settings", en: "Settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
-        ];
-    }
+    /* ---------- the nine-item bar (the list lives in abrar-chrome.js) ---------- */
+    function navItems() { return APL.abrarChrome.navItems("radio"); }
     function buildNavBar() {
-        var bar = el("div", "ah-nav abset__nav");
-        navItems().forEach(function (it, i) {
-            var item = el("div", "ah-nav__item" + (i === 6 ? " is-current" : ""), ((APL.navIcons || {})[it.icon] || ""));
-            item.appendChild(el("span", "abset__navt", L(it.ar, it.en)));
-            item.addEventListener("click", it.run);
-            reg(item, it.run);
-            bar.appendChild(item);
-        });
-        inner.appendChild(bar);
+        inner.appendChild(APL.abrarChrome.buildNav({ current: "radio", reg: reg }));
     }
 
     function build() {
