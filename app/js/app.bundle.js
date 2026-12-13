@@ -39185,6 +39185,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function build() {
+        /* a rebuild starts from an empty tile list: the screen is dropped on close (see close()) and built
+           again on the next open, so nothing from the last build may survive in these module references */
+        tiles = []; rendered = false; listBody = null; listRowStart = -1; listCountEl = null;
         root = el("section", "ab-screen ard");
         root.setAttribute("role", "main");
         inner = el("div", "ab-screen__inner ard__inner");
@@ -39342,6 +39345,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-abrar-home");
         APL.popNav(nav);
+        /* 13 Dec 2026 (measured, CPU x6): this screen is 697 elements - 181 station rows - and leaving it in
+           the document made every OTHER screen carry it (home: 1046 elements of which 697 were this closed
+           screen). It is dropped here; open() already rebuilds it (`if (!root) build()`), which costs about
+           236ms on the press that opens the radio, once, instead of 697 elements on every screen always. */
+        try { if (root && root.parentNode) root.parentNode.removeChild(root); } catch (eDrop) {}
+        root = null; inner = null; nav = null; rendered = false;
     }
 
     /* round 23 built the whole radio here, idle after the Home Screen, to save the ~51ms first press.
