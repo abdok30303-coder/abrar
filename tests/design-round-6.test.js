@@ -33,10 +33,17 @@ var onFocus = block(st, "onFocus: function (i) {", "},");
    حجم خط الواجهة with the lit section moving with it. */
 assert.ok(onFocus.indexOf("render(") !== -1, "the panel must follow the focused section: " + onFocus.replace(/\s+/g, " "));
 
-var listKeys = block(st, "if (i < ROW0) {", "if (!inRows()) return false;");
+/* 13 Dec 2026: the bar no longer bails out on one line - it closes the ring (DOWN to the first section, UP
+   to the last), so the end marker is the block that opens the bar branch. The list-side assertion below is
+   unchanged, and the two new directions are asserted with it. */
+var listKeys = block(st, "if (i < ROW0) {", "if (!inRows()) {");
 assert.ok(/if \(i !== secIdx\) \{ secIdx = i; render\(i, i\); \}/.test(listKeys),
     "OK on a section must set the section and draw its panel");
 assert.ok(/code === down && i === ROW0 - 1/.test(listKeys), "Down on the last section is not handled");
+assert.ok(/code === up && i === 0/.test(listKeys), "Up on the first section must enter the bar");
+var barKeys = block(st, "if (!inRows()) {", "if (code === up) {");
+assert.ok(/if \(code === down\) \{ nav\.focus\(0\)/.test(st), "Down on the bar must return to the first section");
+assert.ok(/if \(code === up\) \{ nav\.focus\(ROW0 - 1\)/.test(st), "Up on the bar must go to the last section");
 /* 12 Dec 2026 (measured defect): the fixed index only pointed at the bar when the open section had no
    rows - it landed inside the rows, on a different tile per section. The bar starts after the rows. */
 assert.ok(/nav\.focus\(ROW0 \+ rowCount\(\) \+ \(navItems\(\)\.length - 1\)\)/.test(listKeys),

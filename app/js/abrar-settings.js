@@ -556,6 +556,15 @@
                 if (APL.sound) APL.sound.tick();
                 return true;
             }
+            /* 13 Dec 2026 (owner, measured): UP on the first section did nothing, and DOWN from the bottom bar
+               did nothing either - the bar took the focus and the viewer had no way back up. The list and the
+               bar are one ring now: UP from the first section enters the bar, DOWN from the bar returns to the
+               first section. */
+            if (code === up && i === 0) {
+                nav.focus(ROW0 + rowCount() + (navItems().length - 1));
+                if (APL.sound) APL.sound.tick();
+                return true;
+            }
             if (code !== enter) return false;
             if (!enterSeen(i, e)) {
                 if (i !== secIdx) { secIdx = i; render(i, i); }
@@ -566,7 +575,12 @@
             }
             return true;
         }
-        if (!inRows()) return false;                 /* the bottom bar keeps its own keys */
+        if (!inRows()) {
+            /* the bottom bar: DOWN comes back to the first section, UP to the last one, so the ring closes */
+            if (code === down) { nav.focus(0); if (APL.sound) APL.sound.tick(); return true; }
+            if (code === up) { nav.focus(ROW0 - 1); if (APL.sound) APL.sound.tick(); return true; }
+            return false;                            /* everything else on the bar keeps its own keys */
+        }
         if (code === up) {
             if (i > ROW0) nav.focus(i - 1); else if (APL.sound) APL.sound.edge();   /* the first row is the top */
             return true;
