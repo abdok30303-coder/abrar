@@ -373,19 +373,32 @@
         if (!stale) {
             for (var i = 0; i < this.tiles.length; i++) { if (this._geoFor[i] !== this.tiles[i]) { stale = true; break; } }
         }
-        if (stale) { this._geo = this.tiles.map(box); this._geoFor = this.tiles.slice(); }
+        if (stale) {
+            this._geo = this.tiles.map(box);
+            this._geoFor = this.tiles.slice();
+            var sc = this.scroller();
+            this._geoTop = sc ? sc.scrollTop : 0;
+            this._geoSc = sc;
+        }
         return this._geo;
     };
     Nav.prototype.invalidateGeometry = function () { this._geo = null; this._geoFor = null; this._sc = undefined; };
     Nav.prototype.scroller = function () {
-        if (this._sc !== undefined) return this._sc;
-        var p = this.tiles[0] && this.tiles[0].parentElement, found = null, guard = 0;
+        /* 13 Dec 2026 (measured at 1920x1080 on the Sahaba list): this looked for the scrolling list by
+           walking up from tiles[0] - and on a launcher page tiles[0] is the «تشغيل» button in the header,
+           not in the list. It answered null, so the boxes were never thrown away when the list scrolled:
+           the last row kept the box it had while it was still off screen, Down found nothing under it, and
+           the fixed bottom bar could not be entered at all (114 of 128 tiles reached). It walks up from the
+           tile the cursor is on now, and a miss is not cached, so a later press can still find the list. */
+        if (this._sc) return this._sc;
+        var from = this.current() || this.tiles[0];
+        var p = from && from.parentElement, found = null, guard = 0;
         while (p && p !== document.body && p !== document.documentElement && guard++ < 12) {
             var o = window.getComputedStyle(p).overflowY;
             if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight + 10) { found = p; break; }
             p = p.parentElement;
         }
-        this._sc = found;
+        if (found) this._sc = found;
         return found;
     };
 
@@ -420,6 +433,20 @@
     Nav.prototype.neighbour = function (dir) {
         var from = this.current();
         if (!from) return -1;
+        /* 13 Dec 2026 (measured at 1920x1080 on the Sahaba list): the boxes were only thrown away when a
+           FOCUS moved the list. Once the list reached its end the last row kept the box it had while it was
+           still far below the screen, so Down found nothing underneath and the fixed bottom bar could not be
+           entered at all (114 of 128 tiles). Any scroll since the boxes were taken makes them stale. */
+        var scNow = this.scroller();
+        if (scNow && this._geo && (this._geoSc !== scNow || this._geoTop !== scNow.scrollTop)) this.invalidateGeometry();
+        /* 13 Dec 2026 (measured at 1920x1080 on the Sahaba list): the fixed bottom bar sits ON TOP of the
+           scrolling list. Pressing RIGHT on a bar item landed on a story row hidden behind the bar - the
+           row's centre was a few pixels closer than the next bar item's - so 8 of the 10 bar items could
+           not be reached at all (120 of 128 tiles). A bar is one row: sideways keys stay inside it, and a
+           row in the page does not jump sideways into the bar. Up and Down still cross between them. */
+        var fromBar = null;
+        try { fromBar = from.closest && from.closest(".ah-nav, .ah-top"); } catch (eB) {}
+        var sideways = (dir === "left" || dir === "right");
         var g = this.geometry();
         var a = g[this.index] || box(from);
         var best = -1, bestScore = Infinity, staleVisibility = false;
@@ -427,6 +454,11 @@
             if (i === this.index) continue;
             var c = g[i] || box(this.tiles[i]);
             if (c.hidden) continue;                 /* not on screen: it cannot be the next stop */
+            if (sideways) {
+                var inBar = null;
+                try { inBar = this.tiles[i].closest && this.tiles[i].closest(".ah-nav, .ah-top"); } catch (eC) {}
+                if (fromBar ? inBar !== fromBar : !!inBar) continue;
+            }
             var dx = c.x - a.x, dy = c.y - a.y, primary, cross, ok;
             switch (dir) {
                 case "left":  ok = dx < -4; primary = -dx; cross = igap(a.t, a.b, c.t, c.b) * this.crossWeight + Math.abs(dy) * 0.3; break;

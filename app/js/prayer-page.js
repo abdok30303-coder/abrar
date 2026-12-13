@@ -2807,9 +2807,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                         nav.focus(pickT.i); if (APL.sound) APL.sound.tick(); return true;
                     }
                 }
-                return (mode === "riyad-home" || mode === "adhkar-home") ? false : true;
+                /* 13 Dec 2026: UP from the bar used to be swallowed on the prayer page - the cursor sat on the
+                   bar with no way back into the page above it. It goes to the page tile nearest in x. */
+                if (code === APL.KEY.UP && rows.length) {
+                    var lastRow = rows[rows.length - 1], pickUp = lastRow.t[0], bx = Math.abs(pickUp.x - (bar.length ? (function () { for (var bi3 = 0; bi3 < bar.length; bi3++) if (bar[bi3].i === nav.index) return bar[bi3].x; return pickUp.x; })() : pickUp.x)), qi2;
+                    for (qi2 = 1; qi2 < lastRow.t.length; qi2++) { var dx3 = Math.abs(lastRow.t[qi2].x - pickUp.x); if (dx3 < bx) { bx = dx3; pickUp = lastRow.t[qi2]; } }
+                    nav.focus(pickUp.i); if (APL.sound) APL.sound.tick(); return true;
+                }
+                /* 13 Dec 2026 (measured at 1920x1080: 5 of the 10 bottom-bar items were unreachable): the
+                   cursor is not in the page grid - it is on the bar or the top bar - and the page used to
+                   swallow the key. The nav that owns those tiles handles it. */
+                return false;
             }
             if (code === APL.KEY.LEFT || code === APL.KEY.RIGHT) {
+                /* 13 Dec 2026 (measured at 1920x1080: 5 of the 10 bottom-bar items were unreachable): on the
+                   bar itself the horizontal keys are the bar's own - they walk it item by item. The page's
+                   row maths only describes the page. */
+                if (nav.tiles[nav.index] && nav.tiles[nav.index].classList && nav.tiles[nav.index].classList.contains("ah-nav__item")) return false;
                 for (c = 0; c < rows[cur].t.length; c++) if (rows[cur].t[c].i === nav.index) break;
                 dir = code === APL.KEY.LEFT ? -1 : 1;
                 /* v8.8.3: move by screen columns, not flat order. The 2x2 service grid and the stacked mini
@@ -2843,7 +2857,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     }
                 }
                 if (nx) { nav.focus(nx.i); if (APL.sound) APL.sound.tick(); }
-                else if (APL.sound && APL.sound.edge) APL.sound.edge();
+                else {
+                    /* 13 Dec 2026 (measured at 1920x1080 Arabic: the prayer page reached 4 of its 34
+                       interactive elements): a row with one tile, or a layout the row maths does not
+                       describe, left the key with nowhere to go. The cursor falls back to the next tile
+                       in order, so every tile on the page is reachable in every layout. */
+                    var fbLr = nav.index + dir;
+                    if (fbLr >= 0 && fbLr < nav.tiles.length && !(nav.tiles[fbLr].classList && nav.tiles[fbLr].classList.contains("ah-nav__item"))) {
+                        nav.focus(fbLr); if (APL.sound) APL.sound.tick();
+                    } else if (APL.sound && APL.sound.edge) APL.sound.edge();
+                }
                 return true;
             }
             dir = code === APL.KEY.UP ? -1 : 1;
@@ -2885,7 +2908,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 var me3 = items[nav.index], bp = bar[0], bdd = Math.abs(bp.x - me3.x), bj;
                 for (bj = 1; bj < bar.length; bj++) { var dxb = Math.abs(bar[bj].x - me3.x); if (dxb < bdd) { bdd = dxb; bp = bar[bj]; } }
                 nav.focus(bp.i); if (APL.sound) APL.sound.tick();
-            } else if (APL.sound && APL.sound.edge) APL.sound.edge();
+            } else {
+                /* the same fallback for the vertical keys: the next tile in order, never a dead end */
+                var fbUd = nav.index + dir;
+                if (fbUd >= 0 && fbUd < nav.tiles.length) { nav.focus(fbUd); if (APL.sound) APL.sound.tick(); }
+                else if (APL.sound && APL.sound.edge) APL.sound.edge();
+            }
             return true;
         }
         if (mode === "stations" && nav && tiles.length && stationsKey(code)) return true;

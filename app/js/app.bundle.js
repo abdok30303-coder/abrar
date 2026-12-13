@@ -18411,19 +18411,32 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (!stale) {
             for (var i = 0; i < this.tiles.length; i++) { if (this._geoFor[i] !== this.tiles[i]) { stale = true; break; } }
         }
-        if (stale) { this._geo = this.tiles.map(box); this._geoFor = this.tiles.slice(); }
+        if (stale) {
+            this._geo = this.tiles.map(box);
+            this._geoFor = this.tiles.slice();
+            var sc = this.scroller();
+            this._geoTop = sc ? sc.scrollTop : 0;
+            this._geoSc = sc;
+        }
         return this._geo;
     };
     Nav.prototype.invalidateGeometry = function () { this._geo = null; this._geoFor = null; this._sc = undefined; };
     Nav.prototype.scroller = function () {
-        if (this._sc !== undefined) return this._sc;
-        var p = this.tiles[0] && this.tiles[0].parentElement, found = null, guard = 0;
+        /* 13 Dec 2026 (measured at 1920x1080 on the Sahaba list): this looked for the scrolling list by
+           walking up from tiles[0] - and on a launcher page tiles[0] is the «تشغيل» button in the header,
+           not in the list. It answered null, so the boxes were never thrown away when the list scrolled:
+           the last row kept the box it had while it was still off screen, Down found nothing under it, and
+           the fixed bottom bar could not be entered at all (114 of 128 tiles reached). It walks up from the
+           tile the cursor is on now, and a miss is not cached, so a later press can still find the list. */
+        if (this._sc) return this._sc;
+        var from = this.current() || this.tiles[0];
+        var p = from && from.parentElement, found = null, guard = 0;
         while (p && p !== document.body && p !== document.documentElement && guard++ < 12) {
             var o = window.getComputedStyle(p).overflowY;
             if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight + 10) { found = p; break; }
             p = p.parentElement;
         }
-        this._sc = found;
+        if (found) this._sc = found;
         return found;
     };
 
@@ -18458,6 +18471,20 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     Nav.prototype.neighbour = function (dir) {
         var from = this.current();
         if (!from) return -1;
+        /* 13 Dec 2026 (measured at 1920x1080 on the Sahaba list): the boxes were only thrown away when a
+           FOCUS moved the list. Once the list reached its end the last row kept the box it had while it was
+           still far below the screen, so Down found nothing underneath and the fixed bottom bar could not be
+           entered at all (114 of 128 tiles). Any scroll since the boxes were taken makes them stale. */
+        var scNow = this.scroller();
+        if (scNow && this._geo && (this._geoSc !== scNow || this._geoTop !== scNow.scrollTop)) this.invalidateGeometry();
+        /* 13 Dec 2026 (measured at 1920x1080 on the Sahaba list): the fixed bottom bar sits ON TOP of the
+           scrolling list. Pressing RIGHT on a bar item landed on a story row hidden behind the bar - the
+           row's centre was a few pixels closer than the next bar item's - so 8 of the 10 bar items could
+           not be reached at all (120 of 128 tiles). A bar is one row: sideways keys stay inside it, and a
+           row in the page does not jump sideways into the bar. Up and Down still cross between them. */
+        var fromBar = null;
+        try { fromBar = from.closest && from.closest(".ah-nav, .ah-top"); } catch (eB) {}
+        var sideways = (dir === "left" || dir === "right");
         var g = this.geometry();
         var a = g[this.index] || box(from);
         var best = -1, bestScore = Infinity, staleVisibility = false;
@@ -18465,6 +18492,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             if (i === this.index) continue;
             var c = g[i] || box(this.tiles[i]);
             if (c.hidden) continue;                 /* not on screen: it cannot be the next stop */
+            if (sideways) {
+                var inBar = null;
+                try { inBar = this.tiles[i].closest && this.tiles[i].closest(".ah-nav, .ah-top"); } catch (eC) {}
+                if (fromBar ? inBar !== fromBar : !!inBar) continue;
+            }
             var dx = c.x - a.x, dy = c.y - a.y, primary, cross, ok;
             switch (dir) {
                 case "left":  ok = dx < -4; primary = -dx; cross = igap(a.t, a.b, c.t, c.b) * this.crossWeight + Math.abs(dy) * 0.3; break;
@@ -21873,9 +21905,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                         nav.focus(pickT.i); if (APL.sound) APL.sound.tick(); return true;
                     }
                 }
-                return (mode === "riyad-home" || mode === "adhkar-home") ? false : true;
+                /* 13 Dec 2026: UP from the bar used to be swallowed on the prayer page - the cursor sat on the
+                   bar with no way back into the page above it. It goes to the page tile nearest in x. */
+                if (code === APL.KEY.UP && rows.length) {
+                    var lastRow = rows[rows.length - 1], pickUp = lastRow.t[0], bx = Math.abs(pickUp.x - (bar.length ? (function () { for (var bi3 = 0; bi3 < bar.length; bi3++) if (bar[bi3].i === nav.index) return bar[bi3].x; return pickUp.x; })() : pickUp.x)), qi2;
+                    for (qi2 = 1; qi2 < lastRow.t.length; qi2++) { var dx3 = Math.abs(lastRow.t[qi2].x - pickUp.x); if (dx3 < bx) { bx = dx3; pickUp = lastRow.t[qi2]; } }
+                    nav.focus(pickUp.i); if (APL.sound) APL.sound.tick(); return true;
+                }
+                /* 13 Dec 2026 (measured at 1920x1080: 5 of the 10 bottom-bar items were unreachable): the
+                   cursor is not in the page grid - it is on the bar or the top bar - and the page used to
+                   swallow the key. The nav that owns those tiles handles it. */
+                return false;
             }
             if (code === APL.KEY.LEFT || code === APL.KEY.RIGHT) {
+                /* 13 Dec 2026 (measured at 1920x1080: 5 of the 10 bottom-bar items were unreachable): on the
+                   bar itself the horizontal keys are the bar's own - they walk it item by item. The page's
+                   row maths only describes the page. */
+                if (nav.tiles[nav.index] && nav.tiles[nav.index].classList && nav.tiles[nav.index].classList.contains("ah-nav__item")) return false;
                 for (c = 0; c < rows[cur].t.length; c++) if (rows[cur].t[c].i === nav.index) break;
                 dir = code === APL.KEY.LEFT ? -1 : 1;
                 /* v8.8.3: move by screen columns, not flat order. The 2x2 service grid and the stacked mini
@@ -21909,7 +21955,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     }
                 }
                 if (nx) { nav.focus(nx.i); if (APL.sound) APL.sound.tick(); }
-                else if (APL.sound && APL.sound.edge) APL.sound.edge();
+                else {
+                    /* 13 Dec 2026 (measured at 1920x1080 Arabic: the prayer page reached 4 of its 34
+                       interactive elements): a row with one tile, or a layout the row maths does not
+                       describe, left the key with nowhere to go. The cursor falls back to the next tile
+                       in order, so every tile on the page is reachable in every layout. */
+                    var fbLr = nav.index + dir;
+                    if (fbLr >= 0 && fbLr < nav.tiles.length && !(nav.tiles[fbLr].classList && nav.tiles[fbLr].classList.contains("ah-nav__item"))) {
+                        nav.focus(fbLr); if (APL.sound) APL.sound.tick();
+                    } else if (APL.sound && APL.sound.edge) APL.sound.edge();
+                }
                 return true;
             }
             dir = code === APL.KEY.UP ? -1 : 1;
@@ -21951,7 +22006,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 var me3 = items[nav.index], bp = bar[0], bdd = Math.abs(bp.x - me3.x), bj;
                 for (bj = 1; bj < bar.length; bj++) { var dxb = Math.abs(bar[bj].x - me3.x); if (dxb < bdd) { bdd = dxb; bp = bar[bj]; } }
                 nav.focus(bp.i); if (APL.sound) APL.sound.tick();
-            } else if (APL.sound && APL.sound.edge) APL.sound.edge();
+            } else {
+                /* the same fallback for the vertical keys: the next tile in order, never a dead end */
+                var fbUd = nav.index + dir;
+                if (fbUd >= 0 && fbUd < nav.tiles.length) { nav.focus(fbUd); if (APL.sound) APL.sound.tick(); }
+                else if (APL.sound && APL.sound.edge) APL.sound.edge();
+            }
             return true;
         }
         if (mode === "stations" && nav && tiles.length && stationsKey(code)) return true;
