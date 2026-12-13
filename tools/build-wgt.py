@@ -145,10 +145,19 @@ def _stamp_problem():
         print("build-wgt: WARNING: git is not available here, so the build stamp %r cannot be checked against HEAD" % stamped)
         return
     if stamped != head:
-        sys.exit("build-wgt: the build stamp is %r but the tree is on %r - the package would name a commit "
-                 "it was not built from. Run: python3 tools/make-bundle.py && git add app/js/build.js "
-                 "app/js/app.bundle.js && git commit -m 'build stamp: %s' && build again"
-                 % (stamped, head, head))
+        # the stamp names the code commit; the commit that carries the stamp is a child of it and changes
+        # nothing but the stamp itself, so that one step is allowed and anything else is not
+        try:
+            changed = subprocess.check_output(["git", "-C", ROOT, "diff", "--name-only", stamped, "HEAD"],
+                                              stderr=subprocess.DEVNULL).decode().split()
+        except Exception:
+            changed = None
+        allowed = {"app/js/build.js", "app/js/app.bundle.js"}
+        if changed is None or set(changed) - allowed:
+            sys.exit("build-wgt: the build stamp is %r but the tree is on %r - the package would name a commit "
+                     "it was not built from. Run: python3 tools/make-bundle.py && git add app/js/build.js "
+                     "app/js/app.bundle.js && git commit -m 'build stamp: %s' && build again"
+                     % (stamped, head, head))
 
 
 def _manifest_version():
