@@ -141,11 +141,14 @@
 .pp2-days { display: flex; gap: 12px; margin-top: 14px; }
 /* design round 28 (Muse 26): the two day buttons are explicit targets, 220x76, and the way back to today
    is a 180x72 pill that only appears when the day on screen is not today. */
-.pp2-daybtn { flex: 0 0 220px; width: 220px; height: 76px; border-radius: 16px; box-sizing: border-box;
+.pp2-daybtn { /* 13 Dec 2026: a fixed 220px could not hold the French "Jour précédent" at 28px - it broke
+              over two lines and pushed the arrow onto a third. The button is at least 220 wide and grows to
+              the width its own label needs, and the label never wraps. */
+              flex: 0 0 auto; min-width: 220px; padding: 0 22px; height: 76px; border-radius: 16px; box-sizing: border-box;
               background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .10);
-              font-size: 28px; font-weight: 600; color: #FFFFFF;
-              display: flex; align-items: center; justify-content: center; }
-.pp2-daybtn--back { flex: 0 0 180px; width: 180px; height: 72px; border-color: rgba(255, 255, 255, .30); color: #FFFFFF; }
+              font-size: 28px; font-weight: 600; color: #FFFFFF; white-space: nowrap;
+              display: flex; align-items: center; justify-content: center; gap: 6px; }
+.pp2-daybtn--back { min-width: 180px; height: 72px; border-color: rgba(255, 255, 255, .30); color: #FFFFFF; }
 .pp2-times__day { font-size: 28px; font-weight: 600; color: #FFFFFF; white-space: nowrap; }
 
 /* review: the times are 36px, not 38 */

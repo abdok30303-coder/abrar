@@ -173,7 +173,9 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 /* 12 Dec 2026 (owner): the launcher's own row height - 44px, not 108. At 1732 wide the name and the
    riwaya fit on one line, so the row is one line and the list shows about fourteen of them. */
 .ard__row {
-    min-height: 44px; box-sizing: border-box; border-radius: 14px; padding: 4px 18px;
+    /* 13 Dec 2026: the row was 44px with 4px of padding, so a 28px line at 1.45 (41px) had 36px to sit in
+       and lost 3-4px top and bottom on every title. 52px holds the line with room to spare. */
+    min-height: 52px; box-sizing: border-box; border-radius: 14px; padding: 4px 18px;
     display: flex; align-items: center; gap: 10px;
     background: rgba(255, 255, 255, .05);
     border: 1.5px solid rgba(255, 255, 255, .10);

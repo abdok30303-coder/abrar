@@ -629,7 +629,7 @@
         if (!document.hidden && Date.now() - lastShown > 1500) {
             // Home from anywhere in the launcher (deep in Settings, full screen, Sources…): the Home Screen
             // at rest, on its first app
-            APL.goHome();
+            if (APL.abrarHome && APL.abrarHome.open) APL.abrarHome.open();
         } else {
             lastShown = Date.now();
         }
@@ -644,9 +644,8 @@
         setTimeout(function () { toast(APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en), true); }, delay || 1800);
     };
     APL.allApps = function () { return allApps; };
-    /* v0.2.46: the two entry points the rest of the shell still asks for. There is no grid to go back to,
-       so «home» is Abrar's own Home Screen, and an id opens that screen through its own run(). */
-    APL.goHome = function () { if (APL.abrarHome && APL.abrarHome.open) APL.abrarHome.open(); };
+    /* 13 Dec 2026: the goHome helper is gone. Its two callers were both in this file (the appcontrol Home key and
+       the blue key) and they now open Abrar's own Home Screen directly; nothing outside this file used it. */
     function openById(id) {
         var i, a;
         for (i = 0; i < allApps.length; i++) if (allApps[i].id === id) { a = allApps[i]; break; }
@@ -668,7 +667,7 @@
         var K = APL.KEY;
         /* Abrar: the Blue key brings you home, inside the app. Nothing here
            launches another app, opens the App Switcher or the Control Center. */
-        if (code === K.BLUE) { APL.goHome(); return true; }
+        if (code === K.BLUE) { if (APL.abrarHome && APL.abrarHome.open) APL.abrarHome.open(); return true; }
         return false;
     });
 

@@ -1862,8 +1862,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var en = APL.lang !== "ar", t;
             /* v8.7.70: the normal case (today's AlAdhan times, saved) shows no source line; only a shift, calculated times or no times are said */
             if (s.kind === "aladhan") {
-                if (!s.adjusted) return "";
-                return "\n" + (en ? "With manual / Summer Time shift" : "\u0645\u0639 \u062A\u0639\u062F\u064A\u0644 \u064A\u062F\u0648\u064A/\u062A\u0648\u0642\u064A\u062A \u0635\u064A\u0641\u064A");
+                /* 13 Dec 2026 (owner): the line says where the times come from in every case, not only when
+                   something is unusual - the numbers are worked out either way, and the warning under the
+                   table is the one the owner asked for. */
+                t = en ? "\u25CF Times saved from the network" : "\u25CF \u0627\u0644\u0623\u0648\u0642\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A";
+                if (s.adjusted) t += en ? " \u00b7 with manual / Summer Time shift" : " \u00b7 \u0645\u0639 \u062A\u0639\u062F\u064A\u0644 \u064A\u062F\u0648\u064A/\u062A\u0648\u0642\u064A\u062A \u0635\u064A\u0641\u064A";
+                return "\n" + t;
             }
             if (en) {                                    /* v8.7.69: the English page has no Arabic words */
                 t = s.kind === "aladhan" ? "\u25CF Times saved from the network"
@@ -2184,8 +2188,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* the card is full: the six rows and the day buttons take it, so the line is a single compact
            strip at the bottom rather than the boxed block the class was drawn for. */
         estLine.style.marginTop = "4px";
-        estLine.style.padding = "2px 20px";
-        estLine.style.whiteSpace = "nowrap";
+        estLine.style.padding = "5px 20px";
+        /* 13 Dec 2026: nowrap clipped the French line 35px at the card edge; it wraps to a second line instead. */
+        estLine.style.whiteSpace = "normal";
+        estLine.style.lineHeight = "1.35";
         table.card.appendChild(estLine);
     }
 
