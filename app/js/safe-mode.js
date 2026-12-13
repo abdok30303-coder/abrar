@@ -201,6 +201,9 @@
             open(APL.sources, "isOpen") || open(APL.profilesUI, "isOpen") || open(APL.prayerPage, "isOpen") ||
             open(APL.tasksPage, "isOpen") || open(APL.backup, "isOpen") || open(APL.contextMenu, "isOpen") ||
             open(APL.screensaver, "isActive") || open(APL.alert, "isOpen") ||
+            /* 13 Dec 2026 (owner): the city question and «what's new» were both open, and the alert's OK button
+               sat over two city rows. One overlay at a time: the news waits for the question to close. */
+            open(APL.firstRun, "isOpen") ||
             !!document.querySelector(".mq.is-open"));
     }
     /* v1.46 (owner 12 Dec 2026): the client saw this panel on every boot. The version was written to

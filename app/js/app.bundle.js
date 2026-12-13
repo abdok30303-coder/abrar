@@ -14810,7 +14810,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (!L.length) return false;
         box = d.createElement("div");
         box.setAttribute("role", "dialog");
-        box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:rgba(8,12,24,.94);color:#fff;display:flex;flex-direction:column;align-items:center;padding:48px 0;font-family:inherit;direction:" + (ar() ? "rtl" : "ltr");
+        box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0A0F1A;color:#fff;display:flex;flex-direction:column;align-items:center;padding:48px 0;font-family:inherit;direction:" + (ar() ? "rtl" : "ltr");
         var h = d.createElement("h1"); h.style.cssText = "font-size:44px;margin:0 0 8px"; h.textContent = ar() ? "بلدك / مدينتك؟" : TX("Your country / city?");
         var p = d.createElement("p"); p.style.cssText = "font-size:26px;margin:0 0 20px;opacity:.8";
         p.textContent = ar() ? "علشان مواقيت الصلاة والطقس تطلع صح. اضغط OK للاختيار، أو رجوع للتخطي." : TX("So the prayer times and the weather are right. OK to choose, Back to skip.");
@@ -14830,8 +14830,20 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     /* Called once the Home Screen is up; never throws. */
     function maybeAsk() { try { if (shouldShow()) open(); } catch (e) {} }
 
-    APL.firstRun = { shouldShow: shouldShow, open: open, close: close, maybeAsk: maybeAsk, _flag: FLAG };
-    global.setTimeout(maybeAsk, 6000);
+    APL.firstRun = { shouldShow: shouldShow, open: open, close: close, maybeAsk: maybeAsk, _flag: FLAG,
+        isOpen: function () { return !!box; } };
+    /* 13 Dec 2026 (owner): the question waited six seconds, by which time the viewer had already read Cairo's
+       times and moved on - the city was decided for him by a default. It asks as soon as the Home Screen is
+       up, and while it is open it holds the «what's new» alert back so two overlays never share the screen. */
+    (function askEarly() {
+        var tries = 0;
+        (function tick() {
+            var home = false;
+            try { home = !!(global.APL && APL.abrarHome && APL.abrarHome.isOpen && APL.abrarHome.isOpen()); } catch (e) {}
+            if (home) { maybeAsk(); return; }
+            if (tries++ < 200) global.setTimeout(tick, 50);
+        })();
+    })();
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/first-run.js"]=1;
@@ -27317,6 +27329,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             open(APL.sources, "isOpen") || open(APL.profilesUI, "isOpen") || open(APL.prayerPage, "isOpen") ||
             open(APL.tasksPage, "isOpen") || open(APL.backup, "isOpen") || open(APL.contextMenu, "isOpen") ||
             open(APL.screensaver, "isActive") || open(APL.alert, "isOpen") ||
+            /* 13 Dec 2026 (owner): the city question and «what's new» were both open, and the alert's OK button
+               sat over two city rows. One overlay at a time: the news waits for the question to close. */
+            open(APL.firstRun, "isOpen") ||
             !!document.querySelector(".mq.is-open"));
     }
     /* v1.46 (owner 12 Dec 2026): the client saw this panel on every boot. The version was written to
@@ -34310,7 +34325,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (widgetSlot.style.top !== top + "px") widgetSlot.style.top = top + "px";
             var h = node ? node.offsetHeight : 0, room = vh - margin - top;
             if (h > 0 && room > 0) {
-                var sc = Math.min(0.85, room / h);   /* smaller than before, and never larger than what fits */
+                /* 13 Dec 2026 (owner): the cap was 0.85, so the whole strip was drawn at 85% and every 28px
+                   inside it reached the screen as 23.8px - measured. It is allowed its full size now, and is
+                   only scaled when it genuinely does not fit above the bottom edge. */
+                var sc = Math.min(1, room / h);
                 var tf = "scale(" + sc.toFixed(3) + ")";
                 widgetSlot.style.transformOrigin = "50% 0";
                 if (widgetSlot.style.transform !== tf) widgetSlot.style.transform = tf;

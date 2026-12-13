@@ -78,7 +78,7 @@
         if (!L.length) return false;
         box = d.createElement("div");
         box.setAttribute("role", "dialog");
-        box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:rgba(8,12,24,.94);color:#fff;display:flex;flex-direction:column;align-items:center;padding:48px 0;font-family:inherit;direction:" + (ar() ? "rtl" : "ltr");
+        box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0A0F1A;color:#fff;display:flex;flex-direction:column;align-items:center;padding:48px 0;font-family:inherit;direction:" + (ar() ? "rtl" : "ltr");
         var h = d.createElement("h1"); h.style.cssText = "font-size:44px;margin:0 0 8px"; h.textContent = ar() ? "بلدك / مدينتك؟" : TX("Your country / city?");
         var p = d.createElement("p"); p.style.cssText = "font-size:26px;margin:0 0 20px;opacity:.8";
         p.textContent = ar() ? "علشان مواقيت الصلاة والطقس تطلع صح. اضغط OK للاختيار، أو رجوع للتخطي." : TX("So the prayer times and the weather are right. OK to choose, Back to skip.");
@@ -98,6 +98,18 @@
     /* Called once the Home Screen is up; never throws. */
     function maybeAsk() { try { if (shouldShow()) open(); } catch (e) {} }
 
-    APL.firstRun = { shouldShow: shouldShow, open: open, close: close, maybeAsk: maybeAsk, _flag: FLAG };
-    global.setTimeout(maybeAsk, 6000);
+    APL.firstRun = { shouldShow: shouldShow, open: open, close: close, maybeAsk: maybeAsk, _flag: FLAG,
+        isOpen: function () { return !!box; } };
+    /* 13 Dec 2026 (owner): the question waited six seconds, by which time the viewer had already read Cairo's
+       times and moved on - the city was decided for him by a default. It asks as soon as the Home Screen is
+       up, and while it is open it holds the «what's new» alert back so two overlays never share the screen. */
+    (function askEarly() {
+        var tries = 0;
+        (function tick() {
+            var home = false;
+            try { home = !!(global.APL && APL.abrarHome && APL.abrarHome.isOpen && APL.abrarHome.isOpen()); } catch (e) {}
+            if (home) { maybeAsk(); return; }
+            if (tries++ < 200) global.setTimeout(tick, 50);
+        })();
+    })();
 })(window);

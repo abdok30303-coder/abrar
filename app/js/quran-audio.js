@@ -2712,7 +2712,10 @@
             if (widgetSlot.style.top !== top + "px") widgetSlot.style.top = top + "px";
             var h = node ? node.offsetHeight : 0, room = vh - margin - top;
             if (h > 0 && room > 0) {
-                var sc = Math.min(0.85, room / h);   /* smaller than before, and never larger than what fits */
+                /* 13 Dec 2026 (owner): the cap was 0.85, so the whole strip was drawn at 85% and every 28px
+                   inside it reached the screen as 23.8px - measured. It is allowed its full size now, and is
+                   only scaled when it genuinely does not fit above the bottom edge. */
+                var sc = Math.min(1, room / h);
                 var tf = "scale(" + sc.toFixed(3) + ")";
                 widgetSlot.style.transformOrigin = "50% 0";
                 if (widgetSlot.style.transform !== tf) widgetSlot.style.transform = tf;
