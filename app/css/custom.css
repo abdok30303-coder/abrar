@@ -1895,15 +1895,17 @@ body.font-ui.font-ui .mq__paper .mq__surah-title, body.font-ui.font-ui .mq__pape
 .mq__brand-title { font-size: 28px; line-height: 1.5; }
 .mq__brand-sub { font-size: 28px; line-height: 1.6; }
 .mq__brand-wird { color: var(--mq-muted); font-size: 28px; line-height: 1.6; }
-.mq__offline { font-size: 12px; padding: 3px 9px; margin-top: 5px; }
+/* 13 Dec 2026 (owner): these four sat beside the brand line at 12-16px - the same block, the same screen.
+   The floor is the floor: 28 everywhere text is read. */
+.mq__offline { font-size: 28px; padding: 3px 9px; margin-top: 5px; }
 .mq__menus { grid-row-gap: 3px; }
-.mq__menu { padding: 8px 9px; font-size: 16px; }
+.mq__menu { padding: 8px 9px; font-size: 28px; }
 .mq__menu svg { width: 19px; height: 19px; margin-left: 8px; }
-.mq__side-foot { font-size: 12px; padding-top: 8px; }
+.mq__side-foot { font-size: 28px; padding-top: 8px; }
 .mq__tools { display: none; }
 .mq__handle { display: none; }
 .mq--read .mq__tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-gap: 5px; margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--mq-stroke); }
-.mq__tools .mq__button { text-align: center; padding: 7px 4px; font-size: 15px; border-radius: 13px; white-space: nowrap; }
+.mq__tools .mq__button { text-align: center; padding: 7px 4px; font-size: 28px; border-radius: 13px; white-space: nowrap; }
 .mq__tools .mq__tool--wide { grid-column: span 2; }
 .mq__tools .mq__tool--icon svg { width: 22px; height: 22px; vertical-align: middle; } /* v8.9.112: المصدر والرواية icon-only row */
 .mq--read { padding: 8px; grid-template-columns: minmax(0, 1fr); grid-column-gap: 0; }
