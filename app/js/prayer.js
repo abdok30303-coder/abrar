@@ -1083,7 +1083,12 @@
         namesOn: namesOn,
         scaleOf: scaleOf,
         setAlerts: function (on) { sys.setPref("prayerAlerts", !!on); syncToVetro(true); },
-        refresh: function () { return loadAll(true); },
+        /* 13 Dec 2026 (review): refresh() forced a network fetch for both months, and the Home Screen calls it
+           on every open and on every 60-second re-render - so offline, "loading prayer times" came up for up
+           to 15 seconds each time while the times already on the screen were correct. The cache decides now:
+           fetchMonth skips a saved month that is younger than 7 days (12 hours around a Hijri month change).
+           A caller that really needs the network passes true. */
+        refresh: function (force) { return loadAll(!!force); },
         hhmm: hhmmText,
         left: leftText,
         nameOf: nameOf,

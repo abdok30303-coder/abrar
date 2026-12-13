@@ -12354,7 +12354,12 @@ APL.countBlocks = function (ms, cls) {
         namesOn: namesOn,
         scaleOf: scaleOf,
         setAlerts: function (on) { sys.setPref("prayerAlerts", !!on); syncToVetro(true); },
-        refresh: function () { return loadAll(true); },
+        /* 13 Dec 2026 (review): refresh() forced a network fetch for both months, and the Home Screen calls it
+           on every open and on every 60-second re-render - so offline, "loading prayer times" came up for up
+           to 15 seconds each time while the times already on the screen were correct. The cache decides now:
+           fetchMonth skips a saved month that is younger than 7 days (12 hours around a Hijri month change).
+           A caller that really needs the network passes true. */
+        refresh: function (force) { return loadAll(!!force); },
         hhmm: hhmmText,
         left: leftText,
         nameOf: nameOf,
@@ -36045,8 +36050,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         refs.count = APL.countBlocks(m.next ? m.left : 0, "ah-hero__count");
         if (!m.next) { for (var ci = 0; ci < 3; ci++) refs.count._d[ci].textContent = "--"; }
         main.appendChild(refs.count);
-        /* v1.41: «--:--» with nothing beside it left the reader guessing. Say the reason in one line. */
-        if (!m.next) {
+        /* v1.41: «--:--» with nothing beside it left the reader guessing. Say the reason in one line.
+           13 Dec 2026 (review): it said "check the connection" whenever there was no next prayer, and the
+           engine does not start until 1.8s after boot - so on the first run the card blamed the network
+           while the app was still loading. The line is the reason only once the engine has really failed
+           (APL.prayer.state(): ready and an error); while it is loading the card shows «--:--» and nothing
+           else, and the status line under it already says what is happening. */
+        var pst = (APL.prayer && APL.prayer.state) ? APL.prayer.state() : null;
+        var failed = !!(pst && pst.ready && pst.error);
+        if (!m.next && failed) {
             main.appendChild(el("div", "ah-hero__calc", L("لا توجد مواقيت محفوظة — تحقق من الاتصال",
                 "No saved times — check the connection")));
         }
