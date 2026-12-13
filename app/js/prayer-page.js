@@ -2652,7 +2652,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (cur < 0) {
                 /* the focus is on the bar: UP goes back into the last row of doors. Every other key is the
                    bar's own business, and on the doors page it goes back to the Nav exactly as it did before. */
-                if (mode === "riyad-home" && code === APL.KEY.UP && bar.length && rows.length) {
+                if ((mode === "riyad-home" || mode === "adhkar-home") && code === APL.KEY.UP && bar.length && rows.length) {
                     var mineBar = null, bi2;
                     for (bi2 = 0; bi2 < bar.length; bi2++) if (bar[bi2].i === nav.index) { mineBar = bar[bi2]; break; }
                     if (mineBar) {
@@ -2661,7 +2661,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                         nav.focus(pickT.i); if (APL.sound) APL.sound.tick(); return true;
                     }
                 }
-                return mode === "riyad-home" ? false : true;
+                return (mode === "riyad-home" || mode === "adhkar-home") ? false : true;
             }
             if (code === APL.KEY.LEFT || code === APL.KEY.RIGHT) {
                 for (c = 0; c < rows[cur].t.length; c++) if (rows[cur].t[c].i === nav.index) break;
@@ -2729,7 +2729,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 nav.focus(best.i);
                 if (cur + dir === 0 && bodyEl) bodyEl.scrollTop = 0;        // the first row: show the widget and the title again
                 if (APL.sound) APL.sound.tick();
-            } else if (mode === "riyad-home" && dir > 0 && bar.length) {
+            } else if (dir > 0 && bar.length && (mode === "riyad-home" || mode === "adhkar-home")) {
+                /* 13 Dec 2026 (owner): DOWN from the last row of a grid must reach the bottom bar. On the adhkar
+                   grid it was stuck on the last card and the viewer could not leave the grid with the arrows. */
                 /* DOWN from the last row of doors: the nearest bar item by x, the same place the eye lands */
                 var me3 = items[nav.index], bp = bar[0], bdd = Math.abs(bp.x - me3.x), bj;
                 for (bj = 1; bj < bar.length; bj++) { var dxb = Math.abs(bar[bj].x - me3.x); if (dxb < bdd) { bdd = dxb; bp = bar[bj]; } }
