@@ -6687,6 +6687,19 @@ window.APL_LANG_FR = {
     "Open": "Ouvrir",
     "A new version is available": "Une nouvelle version est disponible",
     "The link needs an internet connection": "Le lien n\u00e9cessite une connexion Internet",
+
+    /* 13 Dec 2026: «قصص الصحابة», the radio's new page. The story names themselves come from the data
+       file in English (the source publishes no French), so only the page's own words are here. */
+    "Companions' stories": "R\u00e9cits des Compagnons",
+    "story": "r\u00e9cit",
+    "stories": "r\u00e9cits",
+    "Starting\u2026 ": "D\u00e9marrage\u2026 ",
+    "Story stopped": "R\u00e9cit arr\u00eat\u00e9",
+    "The story needs the internet": "Le r\u00e9cit a besoin d'Internet",
+    "Favourites \u00b7 On": "Favoris \u00b7 Activ\u00e9",
+    "No favourites yet - hold OK on a story to add it": "Aucun favori - maintenez OK sur un r\u00e9cit pour l'ajouter",
+    "No stories for this letter": "Aucun r\u00e9cit pour cette lettre",
+    "Arrows move \u00b7 letters filter at once \u00b7 OK to play or stop \u00b7 hold OK for favourite \u2605 \u00b7 Back to cancel": "Fl\u00e8ches pour se d\u00e9placer \u00b7 les lettres filtrent aussit\u00f4t \u00b7 OK pour \u00e9couter ou arr\u00eater \u00b7 maintenir OK pour un favori \u2605 \u00b7 Retour pour annuler",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -10463,6 +10476,16 @@ APL.countBlocks = function (ms, cls) {
         kids_kalila: { by: "LibriVox", license: "Public Domain Mark 1.0", url: "https://archive.org/details/kalilawadimna_2608_librivox" }
     };
 
+    /* 13 Dec 2026 (owner): «قصص الصحابة» is a page of the radio and plays on this engine, but its
+       114 stories are not stations: they are not in `list` (so this screen's own station list, its
+       letter strip and its favourites are unchanged), and they answer here only so js/radio.js can
+       play one. A story id carries the «sahaba_» prefix (js/sahaba-stories.js), so it can never
+       collide with a station id. */
+    function story(id) {
+        try { return (APL.sahabaStories && APL.sahabaStories.get) ? APL.sahabaStories.get(id) : null; }
+        catch (e) { return null; }
+    }
+
     APL.radioStations = {
         cats: CATS,
         list: list,
@@ -10470,7 +10493,7 @@ APL.countBlocks = function (ms, cls) {
         isForeign: function (id) { return LANG_OF.hasOwnProperty(id) && id !== "kids_bedtime_en"; } /* v8.9.112: English bedtime stories: in the main kids list AND the English group (his ask) */,
         /* v8.9.104: stations whose addresses are a finite list of episodes (played in order,
            position remembered), as opposed to live streams */
-        episodic: function (id) { return id === "kids_mamaroza" || id === "kids_granny" || id === "kids_kalila"; },
+        episodic: function (id) { return id === "kids_mamaroza" || id === "kids_granny" || id === "kids_kalila" || !!story(id); },
         /* v8.9.104: display name of episode i (0-based) for episode-list stations, "" when unknown */
         epName: function (id, i) {
             var a = EP_NAMES[id];
@@ -10487,9 +10510,10 @@ APL.countBlocks = function (ms, cls) {
             }
             return out;
         },
-        get: function (id) { return id && byId.hasOwnProperty(id) ? byId[id] : null; },
+        get: function (id) { return id && byId.hasOwnProperty(id) ? byId[id] : story(id); },
         urls: function (id) {
             if (!this.get(id)) return [];
+            if (story(id)) return APL.sahabaStories.urls(id);   /* a story: the one address the source published */
             if (EXTRA.hasOwnProperty(id)) return EXTRA[id].slice();   /* v8.7.96: a station that is not on MP3Quran: its own live stream (Shoutcast AAC+, 64 kbps) */
             return ["https://qurango.net/radio/" + id, "https://backup.qurango.net/radio/" + id];
         }
@@ -10878,6 +10902,11 @@ APL.countBlocks = function (ms, cls) {
         if (token !== session) return;
         var n = urls().length;
         if (!n) return;
+        /* 13 Dec 2026: a story of «قصص الصحابة» is an episode list of ONE file. Wrapping it to index 0
+           would start the same story again from the top, forever, so a list of one ends here: its saved
+           position is cleared (the next play starts from the beginning) and the player stops. Every
+           kids' list is longer than one file, so nothing changes for them. */
+        if (n === 1) { epPosSet(0); stop(); return; }
         var idx = (epIndex() + 1) % n;
         epSet(idx);
         epPosSet(0);
@@ -11145,6 +11174,197 @@ APL.countBlocks = function (ms, cls) {
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/radio.js"]=1;
+/* === js/sahaba-data.js === */
+/* ============================================================
+   sahaba-data.js — «قصص الصحابة»: the 114 stories, carried in the package.
+
+   Source (owner, 13 Dec 2026): https://quran-station.com/ar/sahaba — the page's own
+   list, taken once. Its audio files are direct MP3s on list.qurango.net/sahabah/,
+   and every url below is the source's own, unchanged (nothing here was written or
+   guessed). The list ships inside the app, so the page opens with no network; only
+   the audio itself is fetched.
+
+   id   the source's own id (1..119 with gaps: 114 rows), and the order below is the
+        source's order, so the page lists them as the source does.
+   ar   the Arabic name (the Arabic screen shows this one).
+   en   the English name (the English and French screens show this one - the source
+        publishes no French).
+   ============================================================ */
+(function (global) {
+    "use strict";
+    var APL = global.APL = global.APL || {};
+    APL.sahabaData = [
+        { id: 1, ar: "الصحابي مصعب بن عمير", en: "Musab ibn Umair", url: "https://list.qurango.net/sahabah/mosab.mp3" },
+        { id: 2, ar: "الصحابي عبدالله بن عتيك", en: "Abdullah ibn Atik", url: "https://list.qurango.net/sahabah/abdullah-bin-ateek.mp3" },
+        { id: 3, ar: "خليفة رسول الله عليه السلام أبو بكر الصديق", en: "Abu Bakr Al-Siddiq", url: "https://list.qurango.net/sahabah/Abu-Baker.mp3" },
+        { id: 4, ar: "أمير المؤمنين عمر بن الخطاب", en: "Umar ibn Al-Khattab", url: "https://list.qurango.net/sahabah/omar.mp3" },
+        { id: 5, ar: "التابعي عطاء بن أبي رباح", en: "Ata ibn Abi Rabah", url: "https://list.qurango.net/sahabah/ata.mp3" },
+        { id: 6, ar: "التابعي عامر بن عبدالله التميمي", en: "Amir ibn Abdullah Al-Tamimi", url: "https://list.qurango.net/sahabah/amer-tamimi.mp3" },
+        { id: 7, ar: "التابعي عروة بن الزبير", en: "Urwah ibn Al-Zubayr", url: "https://list.qurango.net/sahabah/auroh-zbir.mp3" },
+        { id: 8, ar: "التابعي الربيع بن خثيم", en: "Al-Rabi ibn Khuthaym", url: "https://list.qurango.net/sahabah/arabi-katham.mp3" },
+        { id: 9, ar: "الصحابي أنس بن مالك الأنصاري", en: "Anas ibn Malik Al-Ansari", url: "https://list.qurango.net/sahabah/anas-malik.mp3" },
+        { id: 11, ar: "-الصحابي العلاء بن الحضرمي -الجزء الأول", en: "Al-Ala ibn Al-Hadrami (Part 1)", url: "https://list.qurango.net/sahabah/alala-hadrami-1.mp3" },
+        { id: 12, ar: "-الصحابي العلاء بن الحضرمي -الجزء الثاني", en: "Al-Ala ibn Al-Hadrami (Part 2)", url: "https://list.qurango.net/sahabah/alala-hadrami-2.mp3" },
+        { id: 13, ar: "-الصحابي العلاء بن الحضرمي -الجزء الثالث", en: "Al-Ala ibn Al-Hadrami (Part 3)", url: "https://list.qurango.net/sahabah/alala-hadrami-3.mp3" },
+        { id: 14, ar: "الصحابي المغيرة بن شعبة", en: "Al-Mughirah ibn Shubah", url: "https://list.qurango.net/sahabah/almugerh.mp3" },
+        { id: 15, ar: "الصحابي معاذ بن عمرو بن الجموح وأخوه معوّذ", en: "Muadh ibn Amr ibn Al-Jamuh and Muawwidh", url: "https://list.qurango.net/sahabah/muath-gamoh-b.mp3" },
+        { id: 16, ar: "الصحابي المقداد بن عمرو", en: "Al-Miqdad ibn Amr", url: "https://list.qurango.net/sahabah/mqdad.mp3" },
+        { id: 17, ar: "الصحابي عمرو بن أمية الضمري", en: "Amr ibn Umayyah Al-Damri", url: "https://list.qurango.net/sahabah/amru-aomih.mp3" },
+        { id: 18, ar: "الصحابي أبو عبيدة بن الجراح", en: "Abu Ubaydah ibn Al-Jarrah", url: "https://list.qurango.net/sahabah/abu-aobidah.mp3" },
+        { id: 19, ar: "الصحابي عبدالله بن مسعود", en: "Abdullah ibn Masud", url: "https://list.qurango.net/sahabah/abdullah-masaud.mp3" },
+        { id: 20, ar: "الصحابي سلمان الفارسي", en: "Salman Al-Farisi", url: "https://list.qurango.net/sahabah/salman-farisi.mp3" },
+        { id: 21, ar: "الصحابي عكرمة بن أبي جهل", en: "Ikrimah ibn Abi Jahl", url: "https://list.qurango.net/sahabah/ekremah.mp3" },
+        { id: 22, ar: "الصحابي زيد الخير", en: "Zayd Al-Khayr", url: "https://list.qurango.net/sahabah/zid.mp3" },
+        { id: 23, ar: "الصحابي عدي بن حاتم الطائي", en: "Adi ibn Hatim Al-Tai", url: "https://list.qurango.net/sahabah/auday-taei.mp3" },
+        { id: 24, ar: "الصحابي أبو ذر الغفاري", en: "Abu Dharr Al-Ghifari", url: "https://list.qurango.net/sahabah/abu-thar.mp3" },
+        { id: 25, ar: "الصحابي عبدالله بن أم مكتوم", en: "Abdullah ibn Umm Maktum", url: "https://list.qurango.net/sahabah/abdullah-maktom.mp3" },
+        { id: 26, ar: "الصحابي مجزأة بن ثور السدوسي", en: "Mujza'ah ibn Thawr Al-Sadusi", url: "https://list.qurango.net/sahabah/mujzah.mp3" },
+        { id: 27, ar: "الصحابي سعيد بن عامر الجمحي", en: "Said ibn Amir Al-Jumahi", url: "https://list.qurango.net/sahabah/saed-jmahe.mp3" },
+        { id: 28, ar: "الصحابي أسيد بن الحضير", en: "Usayd ibn Al-Hudayr", url: "https://list.qurango.net/sahabah/ausaid.mp3" },
+        { id: 29, ar: "الصحابي عبدالله بن عباس", en: "Abdullah ibn Abbas", url: "https://list.qurango.net/sahabah/abdullah-abas.mp3" },
+        { id: 30, ar: "الصحابي النعمان بن مقرن المزني", en: "Al-Nu'man ibn Muqarrin Al-Muzani", url: "https://list.qurango.net/sahabah/alnuaman.mp3" },
+        { id: 31, ar: "الصحابي صهيب الرومي", en: "Suhayb Al-Rumi", url: "https://list.qurango.net/sahabah/alromi.mp3" },
+        { id: 32, ar: "الصحابي أبو الدرداء", en: "Abu Al-Darda", url: "https://list.qurango.net/sahabah/Abu-drda.mp3" },
+        { id: 33, ar: "الصحابي زيد بن حارثة", en: "Zayd ibn Harithah", url: "https://list.qurango.net/sahabah/zaid-harithah.mp3" },
+        { id: 34, ar: "الصحابي أسامة بن زيد", en: "Usamah ibn Zayd", url: "https://list.qurango.net/sahabah/osama-zid.mp3" },
+        { id: 35, ar: "الصحابي سعيد بن زيد", en: "Said ibn Zayd", url: "https://list.qurango.net/sahabah/saead-zid.mp3" },
+        { id: 37, ar: "الصحابي عمير بن سعد في كبرة", en: "Umayr ibn Saad (In His Adulthood)", url: "https://list.qurango.net/sahabah/omair-saed-2.mp3" },
+        { id: 38, ar: "الصحابي الطفيل بن عمرو الدوسي", en: "Al-Tufayl ibn Amr Al-Dawsi", url: "https://list.qurango.net/sahabah/tofail.mp3" },
+        { id: 39, ar: "الصحابي عبدالرحمن بن عوف", en: "Abdulrahman ibn Awf", url: "https://list.qurango.net/sahabah/Bin-aouf.mp3" },
+        { id: 40, ar: "الصحابي جعفر بن أبي طالب", en: "Jafar ibn Abi Talib", url: "https://list.qurango.net/sahabah/jafar-taleb.mp3" },
+        { id: 41, ar: "الصحابي أبو سفيان بن الحارث", en: "Abu Sufyan ibn Al-Harith", url: "https://list.qurango.net/sahabah/abu-sofian-harith.mp3" },
+        { id: 42, ar: "الصحابي سعد بن أبي وقاص", en: "Saad ibn Abi Waqqas", url: "https://list.qurango.net/sahabah/saed-waqas.mp3" },
+        { id: 43, ar: "الصحابي حذيفة بن اليمان", en: "Hudhayfah ibn Al-Yaman", url: "https://list.qurango.net/sahabah/huthaifa-yaman.mp3" },
+        { id: 44, ar: "الصحابي عقبة بن عامر الجهني", en: "Uqbah ibn Amir Al-Juhani", url: "https://list.qurango.net/sahabah/auqbah-jhani.mp3" },
+        { id: 45, ar: "الصحابي بلال بن رباح", en: "Bilal ibn Rabah", url: "https://list.qurango.net/sahabah/bilal.mp3" },
+        { id: 46, ar: "الصحابي حبيب بن زيد الأنصاري", en: "Habib ibn Zayd Al-Ansari", url: "https://list.qurango.net/sahabah/zid-ansari.mp3" },
+        { id: 47, ar: "الصحابي أبو طلحة الأنصاري", en: "Abu Talhah Al-Ansari", url: "https://list.qurango.net/sahabah/abu-talhah.mp3" },
+        { id: 48, ar: "الصحابي وحشي بن حرب", en: "Wahshi ibn Harb", url: "https://list.qurango.net/sahabah/wahshy.mp3" },
+        { id: 49, ar: "الصحابي عبدالله بن حذافة السهمي", en: "Abdullah ibn Hudhafah Al-Sahmi", url: "https://list.qurango.net/sahabah/abdullah-sahme.mp3" },
+        { id: 50, ar: "الصحابي حكيم بن حزام", en: "Hakim ibn Hizam", url: "https://list.qurango.net/sahabah/hakim.mp3" },
+        { id: 51, ar: "الصحابي عباد بن بشر", en: "Abbad ibn Bishr", url: "https://list.qurango.net/sahabah/abad-bsher.mp3" },
+        { id: 52, ar: "الصحابي زيد بن ثابت الأنصاري", en: "Zayd ibn Thabit Al-Ansari", url: "https://list.qurango.net/sahabah/zid-thabit.mp3" },
+        { id: 53, ar: "الصحابي ربيعة بن كعب", en: "Rabiah ibn Kaab", url: "https://list.qurango.net/sahabah/rabiah-kab.mp3" },
+        { id: 54, ar: "الصحابي ذو البجادين", en: "Dhu Al-Bijadayn", url: "https://list.qurango.net/sahabah/tho-bagadain.mp3" },
+        { id: 55, ar: "الصحابي أبو العاص بن الربيع", en: "Abu Al-As ibn Al-Rabi", url: "https://list.qurango.net/sahabah/abu-alas-rabie.mp3" },
+        { id: 56, ar: "الصحابي عاصم بن ثابت", en: "Asim ibn Thabit", url: "https://list.qurango.net/sahabah/asem-thabit.mp3" },
+        { id: 57, ar: "الصحابي عتبة بن غزوان", en: "Utbah ibn Ghazwan", url: "https://list.qurango.net/sahabah/autbah-gazwan.mp3" },
+        { id: 58, ar: "الصحابي نعيم بن مسعود", en: "Nuaym ibn Masud", url: "https://list.qurango.net/sahabah/naem-masaud.mp3" },
+        { id: 59, ar: "الصحابي خباب بن الأرت", en: "Khabbab ibn Al-Aratt", url: "https://list.qurango.net/sahabah/kabab-arat.mp3" },
+        { id: 60, ar: "الصحابي الربيع بن زياد الحارثي", en: "Al-Rabi ibn Ziyad Al-Harithi", url: "https://list.qurango.net/sahabah/alrabea-ziad.mp3" },
+        { id: 61, ar: "الصحابي عمير بن وهب", en: "Umayr ibn Wahb", url: "https://list.qurango.net/sahabah/aumair-wahb.mp3" },
+        { id: 63, ar: "الصحابي خالد بن سعيد بن العاص", en: "Khalid ibn Said ibn Al-As", url: "https://list.qurango.net/sahabah/khaled-saed.mp3" },
+        { id: 64, ar: "الصحابي سراقة بن مالك", en: "Suraqah ibn Malik", url: "https://list.qurango.net/sahabah/surqah-malik.mp3" },
+        { id: 65, ar: "الصحابي فيروز الديلمي", en: "Fayruz Al-Daylami", url: "https://list.qurango.net/sahabah/fayroz-delyme.mp3" },
+        { id: 66, ar: "الصحابي ثابت بن قيس الأنصاري", en: "Thabit ibn Qays Al-Ansari", url: "https://list.qurango.net/sahabah/thabit-qys.mp3" },
+        { id: 67, ar: "الصحابي طلحة بن عبيدالله التيمي", en: "Talhah ibn Ubaydullah Al-Taymi", url: "https://list.qurango.net/sahabah/talhah-abdullah.mp3" },
+        { id: 68, ar: "الصحابي أبو هريرة الدوسي", en: "Abu Hurayrah Al-Dawsi", url: "https://list.qurango.net/sahabah/abu-horairah.mp3" },
+        { id: 69, ar: "الصحابي سلمة بن قيس الأشجعي", en: "Salamah ibn Qays Al-Ashjai", url: "https://list.qurango.net/sahabah/salamh-ays.mp3" },
+        { id: 70, ar: "الصحابي معاذ بن جبل", en: "Muadh ibn Jabal", url: "https://list.qurango.net/sahabah/muoath-jabl.mp3" },
+        { id: 71, ar: "الصحابي البراء بن مالك الأنصاري", en: "Al-Bara ibn Malik Al-Ansari", url: "https://list.qurango.net/sahabah/albara-malik.mp3" },
+        { id: 72, ar: "آل ياسر رضي الله عنهم", en: "The Family of Yasir", url: "https://list.qurango.net/sahabah/alyaser.mp3" },
+        { id: 73, ar: "الصحابي سهيل بن عمرو", en: "Suhayl ibn Amr", url: "https://list.qurango.net/sahabah/suahil-amro.mp3" },
+        { id: 74, ar: "الصحابي جابر بن عبدالله الأنصاري", en: "Jabir ibn Abdullah Al-Ansari", url: "https://list.qurango.net/sahabah/jaber-abullah.mp3" },
+        { id: 75, ar: "الصحابي سالم مولى أبي حذيفة", en: "Salim Mawla Abi Hudhayfah", url: "https://list.qurango.net/sahabah/salem-mola.mp3" },
+        { id: 76, ar: "ذو النورين عثمان بن عفان", en: "Uthman ibn Affan", url: "https://list.qurango.net/sahabah/outhman-affan.mp3" },
+        { id: 77, ar: "الصحابي عمرو بن العاص", en: "Amr ibn Al-As", url: "https://list.qurango.net/sahabah/amro-alas.mp3" },
+        { id: 78, ar: "الصحابي أبو لبابة", en: "Abu Lubabah", url: "https://list.qurango.net/sahabah/abu-lobabah.mp3" },
+        { id: 79, ar: "الصحابي جرير بن عبدالله البجلي", en: "Jarir ibn Abdullah Al-Bajali", url: "https://list.qurango.net/sahabah/jarir-abdullah.mp3" },
+        { id: 80, ar: "الصحابي أبي بن كعب الأنصاري", en: "Ubay ibn Kaab Al-Ansari", url: "https://list.qurango.net/sahabah/aby-kab.mp3" },
+        { id: 81, ar: "الصحابي ثمامة بن أثال", en: "Thumamah ibn Uthal", url: "https://list.qurango.net/sahabah/thomamah.mp3" },
+        { id: 82, ar: "الصحابي ميسرة بن مسروق العبسي", en: "Maysarah ibn Masruq Al-Absi", url: "https://list.qurango.net/sahabah/mysarah.mp3" },
+        { id: 83, ar: "الصحابي حمزة بن عبدالمطلب", en: "Hamzah ibn Abdul-Muttalib", url: "https://list.qurango.net/sahabah/hamzah-abdulmotaleb.mp3" },
+        { id: 84, ar: "الصحابي أبو عقيل الأنيقي", en: "Abu Aqil Al-Aniyqi", url: "https://list.qurango.net/sahabah/abu-aqel.mp3" },
+        { id: 85, ar: "الصحابي سعيد بن العاص", en: "Said ibn Al-As", url: "https://list.qurango.net/sahabah/saed-alas.mp3" },
+        { id: 86, ar: "الصحابي جليبيب", en: "Julaybib", url: "https://list.qurango.net/sahabah/jolebeb.mp3" },
+        { id: 87, ar: "الصحابي سعد بن معاذ", en: "Saad ibn Muadh", url: "https://list.qurango.net/sahabah/saed-mouath.mp3" },
+        { id: 89, ar: "الصحابي عبدالله بن الزبير", en: "Abdullah ibn Al-Zubayr", url: "https://list.qurango.net/sahabah/abdullah-zubair.mp3" },
+        { id: 90, ar: "الصحابي القعقاع بن عمرو", en: "Al-Qaqa ibn Amr", url: "https://list.qurango.net/sahabah/alqaqa.mp3" },
+        { id: 91, ar: "الصحابي أبو أيوب الأنصاري", en: "Abu Ayyub Al-Ansari", url: "https://list.qurango.net/sahabah/abu-ayob.mp3" },
+        { id: 92, ar: "الصحابي أبو عبيد بن مسعود الثقفي", en: "Abu Ubayd ibn Masud Al-Thaqafi", url: "https://list.qurango.net/sahabah/abu-aubaidah-masaud.mp3" },
+        { id: 93, ar: "الصحابي الزبير بن العوام", en: "Al-Zubayr ibn Al-Awwam", url: "https://list.qurango.net/sahabah/zubair-auoam.mp3" },
+        { id: 94, ar: "الصحابي سماك بن خرشة", en: "Simak ibn Kharshah", url: "https://list.qurango.net/sahabah/samak.mp3" },
+        { id: 95, ar: "الصحابي خالد بن الوليد", en: "Khalid ibn Al-Walid", url: "https://list.qurango.net/sahabah/khaled-alwaleed.mp3" },
+        { id: 96, ar: "الصحابي المثنى بن حارثة الشيباني", en: "Al-Muthanna ibn Harithah Al-Shaybani", url: "https://list.qurango.net/sahabah/almothana.mp3" },
+        { id: 97, ar: "الصحابي سلمة بن الأكوع", en: "Salamah ibn Al-Akwa", url: "https://list.qurango.net/sahabah/salamah.mp3" },
+        { id: 98, ar: "الصحابي أبو بصير عتبة بن أسيد", en: "Abu Basir Utbah ibn Usayd", url: "https://list.qurango.net/sahabah/abu-baser.mp3" },
+        { id: 99, ar: "الصحابي زيد بن سعنة", en: "Zayd ibn Sanah", url: "https://list.qurango.net/sahabah/zaid-sanah.mp3" },
+        { id: 100, ar: "الصحابي عبدالله بن عمر بن الخطاب", en: "Abdullah ibn Umar ibn Al-Khattab", url: "https://list.qurango.net/sahabah/abdullah-omar.mp3" },
+        { id: 101, ar: "الصحابي عمرو بن الجموح", en: "Amr ibn Al-Jamuh", url: "https://list.qurango.net/sahabah/amro-jamoh.mp3" },
+        { id: 102, ar: "الصحابي طليحة بن خويلد الأسدي", en: "Tulayha ibn Khuwaylid Al-Asadi", url: "https://list.qurango.net/sahabah/tolaiahh.mp3" },
+        { id: 103, ar: "الصحابي عبادة بن الصامت", en: "Ubadah ibn Al-Samit", url: "https://list.qurango.net/sahabah/aubadah.mp3" },
+        { id: 104, ar: "الصحابي يزيد بن أبي سفيان", en: "Yazid ibn Abi Sufyan", url: "https://list.qurango.net/sahabah/yazed-sofian.mp3" },
+        { id: 105, ar: "الصحابي العباس بن عبدالمطلب", en: "Al-Abbas ibn Abdul-Muttalib", url: "https://list.qurango.net/sahabah/alabas.mp3" },
+        { id: 106, ar: "الصحابي أنس بن النضر النجاري", en: "Anas ibn Al-Nadr Al-Najjari", url: "https://list.qurango.net/sahabah/anas-alnjary.mp3" },
+        { id: 107, ar: "الصحابي رافع بن عمير الطائي", en: "Rafi ibn Umayr Al-Tai", url: "https://list.qurango.net/sahabah/rafa-taei.mp3" },
+        { id: 108, ar: "الصحابي عثمان بن مظعون", en: "Uthman ibn Mazun", url: "https://list.qurango.net/sahabah/outhman-mathon.mp3" },
+        { id: 109, ar: "الصحابي كعب بن مالك", en: "Kaab ibn Malik", url: "https://list.qurango.net/sahabah/kab-malik.mp3" },
+        { id: 110, ar: "الصحابي تميم الداري", en: "Tamim Al-Dari", url: "https://list.qurango.net/sahabah/tamim-dary.mp3" },
+        { id: 111, ar: "يوم الرجيع", en: "The Day of Al-Raji", url: "https://list.qurango.net/sahabah/yaom-arajea.mp3" },
+        { id: 112, ar: "الصحابية حليمة السعدية", en: "Halimah Al-Sadiyah", url: "https://list.qurango.net/sahabah/halemah.mp3" },
+        { id: 114, ar: "الصحابية فاطمة الزهراء", en: "Fatimah Al-Zahra", url: "https://list.qurango.net/sahabah/fatemah.mp3" },
+        { id: 115, ar: "الصحابية أسماء بنت أبي بكر", en: "Asma bint Abi Bakr", url: "https://list.qurango.net/sahabah/asma.mp3" },
+        { id: 116, ar: "الصحابية نسيبة المازنية", en: "Nusaybah Al-Maziniyyah", url: "https://list.qurango.net/sahabah/nasebah.mp3" },
+        { id: 117, ar: "الصحابية رملة بنت أبي سفيان", en: "Ramlah bint Abi Sufyan", url: "https://list.qurango.net/sahabah/ramlah.mp3" },
+        { id: 118, ar: "الصحابية الغميصاء بنت ملحان", en: "Al-Ghumaysa bint Milhan", url: "https://list.qurango.net/sahabah/goaysa.mp3" },
+        { id: 119, ar: "الصحابية أم سلمة", en: "Umm Salamah", url: "https://list.qurango.net/sahabah/um-salamah.mp3" }
+    ];
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/sahaba-data.js"]=1;
+/* === js/sahaba-stories.js === */
+/* ============================================================
+   sahaba-stories.js — «قصص الصحابة» as the radio engine sees them.
+
+   The page has its own screen (js/abrar-sahaba.js) and its own data file
+   (js/sahaba-data.js), but it plays on the radio's engine, js/radio.js. The engine
+   asks APL.radioStations two questions about whatever id is in the
+   «radioStation» preference - what are its addresses, and is it a finite list that
+   remembers where it stopped - so a story answers both here and
+   js/radio-stations.js hands the engine this table.
+
+   A story is one MP3, so it is an episode list of one: the engine then keeps its
+   position in «radio_eppos_<id>» (radio.js, epPos/epPosSet) the same way it does for
+   the kids' episode lists, and resumes it on the next play. Nothing new is written
+   for playback - no second player, no second position store.
+   ============================================================ */
+(function (global) {
+    "use strict";
+    var APL = global.APL;
+    if (!APL || !APL.sahabaData) return;
+
+    /* the id the rest of the app sees: the source's id with a prefix, so a story can never be
+       mistaken for a radio station id (those are plain words like «ahmad_alhawashi») */
+    var PREFIX = "sahaba_";
+    var list = [], byId = {}, byUrl = {}, i, o, it;
+
+    for (i = 0; i < APL.sahabaData.length; i++) {
+        o = APL.sahabaData[i];
+        it = { id: PREFIX + o.id, n: o.id, ar: o.ar, en: o.en, url: o.url };
+        list.push(it);
+        byId[it.id] = it;
+        byUrl[it.url] = it;
+    }
+
+    APL.sahabaStories = {
+        prefix: PREFIX,
+        list: list,
+        get: function (id) { return (id && byId.hasOwnProperty(id)) ? byId[id] : null; },
+        /* one address, exactly as the source published it */
+        urls: function (id) { var s = this.get(id); return s ? [s.url] : []; },
+        episodic: function (id) { return !!this.get(id); },
+        epName: function (id, idx) { var s = this.get(id); return (s && idx === 0) ? s.ar : ""; },
+        /* the story a stream address belongs to: the page reads the address that is really playing,
+           not the saved choice, and needs to name it */
+        byUrl: function (url) {
+            var u = String(url || "");
+            return byUrl.hasOwnProperty(u) ? byUrl[u] : null;
+        },
+        name: function (s) { return s ? (APL.lang === "ar" ? s.ar : s.en) : ""; }
+    };
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/sahaba-stories.js"]=1;
 /* === js/audio-pack.js === */
 /* ============================================================
    audio-pack.js — Surat Al-Kahf and the Eid takbeer (Egyptian Quran Radio), played from FILES KEPT OUTSIDE the package.
@@ -38033,6 +38253,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             reg(langBtn, langRun);
             btns.appendChild(langBtn);
         }
+        /* 13 Dec 2026 (owner): «قصص الصحابة» is its own page of the radio, opened from here the way the
+           non-Arabic stations are - the same pill, the same row, one press away. */
+        if (APL.abrarSahaba) {
+            var sahBtn = el("div", "ard__btn ard__btn--sahaba", L("قصص الصحابة", "Companions' stories"));
+            var sahRun = function () { try { APL.abrarSahaba.open(); } catch (eS) {} };
+            sahBtn.addEventListener("click", sahRun);
+            reg(sahBtn, sahRun);
+            btns.appendChild(sahBtn);
+        }
         top.appendChild(btns);
         wrap.appendChild(top);
         wrap.appendChild(listCard());
@@ -38110,6 +38339,314 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-radio.js"]=1;
+/* === js/abrar-sahaba.js === */
+/* ============================================================
+   abrar-sahaba.js — «قصص الصحابة», a page of the radio.
+
+   It is the radio's own shape, not a new one: the same wrap, the same one wide
+   column, the same 52px rows at 28px type, the same empty line, key hint and focus
+   ring (css/abrar-radio.css). This file adds the list and the two buttons above it;
+   it draws no row and no button of its own size.
+
+   No letter strip here, unlike the station list: 106 of the 114 names begin with
+   «الصحابي/الصحابية», so a strip built from their first letter would carry one dead
+   chip. The favourites button is the only filter.
+
+   Playback is the radio's engine, APL.radio — no second player. A story is
+   registered with APL.radioStations (js/sahaba-stories.js), so the engine finds its
+   address, keeps its position per story, and resumes it on the next play. The name
+   on this page comes from the address that is really playing
+   (APL.radio.state().url), never from the saved choice: a station that failed to
+   open leaves the saved choice pointing at something that is not sounding.
+   ============================================================ */
+(function (global) {
+    "use strict";
+
+    var APL = global.APL, sys = APL && APL.sys;
+    if (!APL || !sys) return;
+
+    var root = null, inner = null, nav = null, tiles = [], openFlag = false;
+    var favOnly = false;
+    var FAVKEY = "sahabaFavs";
+    /* the list steps by a row and its gap when it scrolls to the story that is playing */
+    var ROW_STEP = 60;
+
+    function el(tag, cls, html) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (html !== undefined) e.innerHTML = html;
+        return e;
+    }
+    function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
+    function num(n) { return String(n); }
+    function countLabel(n) { return (Number(n) === 1) ? L("قصة", "story") : L("قصة", "stories"); }
+    function S() { return APL.sahabaStories; }
+    function R() { return APL.radio; }
+    function rs() { try { return (R() && R().state()) || {}; } catch (e) { return {}; } }
+    function toast(m) { try { APL.toast(m, true); } catch (e) {} }
+
+    /* ---------- favourites (this page's own list, never the stations' one) ---------- */
+    function favList() {
+        var a = sys.pref(FAVKEY), out = [], i;
+        if (!Array.isArray(a)) return out;
+        for (i = 0; i < a.length; i++) if (typeof a[i] === "string" && S().get(a[i]) && out.indexOf(a[i]) < 0) out.push(a[i]);
+        return out;
+    }
+    function isFav(id) { return favList().indexOf(id) >= 0; }
+    function toggleFav(id) {
+        var f = favList(), at = f.indexOf(id);
+        if (at >= 0) { f.splice(at, 1); toast(L("اتشالت من المفضلة", "Removed from favourites")); }
+        else { f.push(id); toast(L("اتضافت للمفضلة", "Added to favourites")); }
+        sys.setPref(FAVKEY, f);
+        /* the star is the only thing that changed: repaint the rows rather than rebuild the list */
+        if (favOnly) render(nav && nav.index); else paintRows();
+    }
+
+    /* ---------- which story is sounding ----------
+       the address the engine is really on, not the saved choice */
+    function liveStory() {
+        var s = rs();
+        if (!s.playing && !s.starting) return null;
+        return S().byUrl(s.url || "");
+    }
+    function chosenStory() { return S().get(sys.pref("radioStation")); }
+    function focusedStory() {
+        var t = (nav && tiles[nav.index]) || null;
+        return (t && t.sid) ? S().get(t.sid) : null;
+    }
+    /* the button acts on what is sounding; otherwise on the row the ring is on; otherwise on the
+       last story chosen here */
+    function mainStory() { return liveStory() || focusedStory() || chosenStory(); }
+
+    /* ---------- the list ---------- */
+    function all() { return (S() && S().list) || []; }
+    function items() {
+        var base = all(), out = [], i;
+        if (!favOnly) return base.slice();
+        for (i = 0; i < base.length; i++) if (isFav(base[i].id)) out.push(base[i]);
+        return out;
+    }
+
+    function paintRows() {
+        if (!inner) return;
+        var body = inner.querySelector(".ard__lbody"), live = liveStory(), i, row, id, star, dot;
+        if (body) {
+            for (i = 0; i < body.children.length; i++) {
+                row = body.children[i];
+                id = row.getAttribute("data-sid");
+                if (!id) continue;
+                row.classList.toggle("is-playing", !!(live && live.id === id));
+                star = row.querySelector(".ard__rfav");
+                if (star) star.hidden = !isFav(id);
+                dot = row.querySelector(".ard__rdot");
+                if (dot) dot.hidden = !(live && live.id === id);
+            }
+        }
+        paintLive();
+    }
+    function paintLive() {
+        if (!inner) return;
+        var np = inner.querySelector("[data-np]"), btn = inner.querySelector("[data-mainbtn]");
+        if (np) np.innerHTML = npLine();
+        if (btn) btn.innerHTML = mainLabel();
+    }
+    function npLine() {
+        var live = liveStory(), s = rs();
+        if (live) {
+            var head = (s.starting && !s.playing) ? L("جارٍ التشغيل… ", "Starting… ") : L("يُشغَّل الآن: ", "Playing: ");
+            return '<span class="ard__dot is-on"></span>' + head + S().name(live);
+        }
+        return '<span class="ard__dot"></span>' + L("غير مشغّل", "Not playing");
+    }
+    function mainLabel() {
+        var live = liveStory(), m = mainStory();
+        return (live && m && live.id === m.id) ? L("إيقاف", "Stop") : L("تشغيل", "Play");
+    }
+
+    function fillRows(body, list) {
+        var i, o, row, main, star, dot, run, sid;
+        while (body.firstChild) body.removeChild(body.firstChild);
+        if (!list.length) {
+            body.appendChild(el("div", "ard__empty", L("لا مفضلة بعد — اضغط OK مطوّلاً على أي قصة لإضافتها",
+                                                       "No favourites yet - hold OK on a story to add it")));
+            return;
+        }
+        for (i = 0; i < list.length; i++) {
+            o = list[i];
+            row = el("div", "ard__row");
+            row.setAttribute("data-sid", o.id);
+            main = el("div", "ard__rmain");
+            main.appendChild(el("div", "ard__rname", S().name(o)));
+            row.appendChild(main);
+            star = el("span", "ard__rfav", "\u2605");
+            star.hidden = !isFav(o.id);
+            row.appendChild(star);
+            dot = el("span", "ard__rdot");
+            dot.hidden = true;
+            row.appendChild(dot);
+            sid = o.id;
+            run = (function (id) { return function () { pick(id); }; })(sid);
+            row.addEventListener("click", run);
+            tiles.push({ el: row, run: run, sid: sid, hold: (function (id) { return function () { toggleFav(id); }; })(sid) });
+            body.appendChild(row);
+        }
+    }
+
+    /* ---------- playback (the radio's engine) ---------- */
+    function pick(id) {
+        var r = R(), live = liveStory(), o = S().get(id);
+        if (!r || !o) return;
+        /* the radio's own rule: OK on the story that is sounding stops it */
+        if (live && live.id === id) {
+            try { r.stop(); } catch (e0) {}
+            toast(L("تم إيقاف القصة", "Story stopped"));
+            return;
+        }
+        sys.setPref("radioStation", id);
+        toast(L("جاري تشغيل: ", "Playing: ") + S().name(o) + " …");
+        try { r.stop(); } catch (e1) {}
+        /* the same beat the radio screen gives the player between one station and the next */
+        setTimeout(function () {
+            try {
+                r.play().then(paintLive, function (e) {
+                    try { APL.toast((e && e.message) || L("القصة تحتاج إنترنت", "The story needs the internet"), false, "error"); } catch (e2) {}
+                    paintLive();
+                });
+            } catch (e2) {}
+        }, 350);
+    }
+
+    /* ---------- the screen ---------- */
+    function build() {
+        tiles = [];
+        root = el("section", "ab-screen ard sah");
+        root.setAttribute("role", "main");
+        inner = el("div", "ab-screen__inner ard__inner");
+        if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar({ back: function () { close(); }, title: L("الراديو", "Radio") }));
+        root.appendChild(inner);
+        document.body.appendChild(root);
+        nav = new APL.Nav({
+            onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
+            /* Back removes the favourites filter before it leaves the page, like the radio */
+            onBack: function () { if (favOnly) clearFilter(); else close(); },
+            canHold: function (i) { return !!(tiles[i] && tiles[i].hold); },
+            onLongPress: function (i) { if (tiles[i] && tiles[i].hold) tiles[i].hold(); }
+        });
+        global.addEventListener("resize", fit);
+    }
+
+    function fit() {
+        if (!root) return;
+        var w = global.innerWidth || 1920;
+        root.style.setProperty("--ab-s", String(Math.round((w / 1920) * 10000) / 10000));
+    }
+
+    function clearFilter() { favOnly = false; render(0); }
+
+    function render(keepIdx) {
+        if (!inner) return;
+        var keep = (keepIdx !== undefined && keepIdx !== null && keepIdx >= 0) ? keepIdx : 0;
+        tiles = [];
+        var wrap = inner.querySelector(".ard__wrap"), bar = inner.querySelector(".ah-nav");
+        if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
+        if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+
+        wrap = el("div", "ard__wrap ard__wrap--one");
+        var title = el("div", "ard__title", L("قصص الصحابة", "Companions' stories"));
+        title.appendChild(el("span", "ard__lcount", " \u00b7 " + num(all().length) + " " + countLabel(all().length)));
+        wrap.appendChild(title);
+
+        var top = el("div", "ard__top");
+        var np = el("div", "ard__listen");
+        np.setAttribute("data-np", "1");
+        np.innerHTML = npLine();
+        top.appendChild(np);
+
+        var btns = el("div", "ard__btns");
+        var mainBtn = el("div", "ard__btn ard__btn--sah-main");
+        mainBtn.setAttribute("data-mainbtn", "1");
+        mainBtn.innerHTML = mainLabel();
+        var mainRun = function () { var s = mainStory(); if (s) pick(s.id); };
+        mainBtn.addEventListener("click", mainRun);
+        tiles.push({ el: mainBtn, run: mainRun });
+        btns.appendChild(mainBtn);
+
+        var favBtn = el("div", "ard__btn ard__btn--sah-fav" + (favOnly ? " is-on" : ""),
+            favOnly ? L("المفضلة · مفعّل", "Favourites · On") : L("المفضلة", "Favourites"));
+        favBtn.setAttribute("aria-pressed", favOnly ? "true" : "false");
+        var favIndex = tiles.length;
+        var favRun = function () { favOnly = !favOnly; render(favIndex); };
+        favBtn.addEventListener("click", favRun);
+        tiles.push({ el: favBtn, run: favRun });
+        btns.appendChild(favBtn);
+        top.appendChild(btns);
+        wrap.appendChild(top);
+
+        var list = el("div", "ard__list ard__list--flat");
+        var body = el("div", "ard__lbody");
+        list.appendChild(body);
+        wrap.appendChild(list);
+        fillRows(body, items());
+
+        wrap.appendChild(el("div", "ard__hint", L("الأسهم للتنقل · OK للتشغيل والإيقاف · اضغط OK مطوّل للمفضلة ★ · رجوع للإلغاء",
+                                                 "Arrows move · OK to play or stop · hold OK for favourite ★ · Back to cancel")));
+        inner.appendChild(wrap);
+        inner.appendChild(APL.abrarChrome.buildNav({ current: "radio", reg: function (node, run) { tiles.push({ el: node, run: run }); } }));
+        paintRows();
+        scrollToPlaying();
+        if (APL.abrarChrome && APL.abrarChrome.withBarTiles) APL.abrarChrome.withBarTiles(tiles, inner);
+        nav.setTiles(tiles.map(function (t) { return t.el; }), true);
+        nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
+    }
+
+    /* the story that is playing is brought into view when the page opens on 114 rows */
+    function scrollToPlaying() {
+        var body = inner.querySelector(".ard__lbody"), row = inner.querySelector(".ard__row.is-playing");
+        if (!body || !row) return;
+        var rb = row.getBoundingClientRect(), bb = body.getBoundingClientRect();
+        var y = Math.max(0, body.scrollTop + (rb.top - bb.top) - 140);
+        body.scrollTop = Math.round(y / ROW_STEP) * ROW_STEP;
+    }
+
+    /* where the page opens: the main button, as on the radio screen */
+    function primaryIndex() {
+        for (var i = 0; i < tiles.length; i++) if (tiles[i].el && tiles[i].el.getAttribute && tiles[i].el.getAttribute("data-mainbtn")) return i;
+        return 0;
+    }
+
+    function open() {
+        if (APL.closeScreens) APL.closeScreens("sahaba");
+        if (!root) build();
+        openFlag = true;
+        render(0);
+        if (nav) nav.focus(primaryIndex());
+        if (APL.sessionResume) APL.sessionResume.note("sahaba");
+        fit();
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
+        document.body.classList.add("has-abrar-home");
+        APL.pushNav(nav);
+    }
+    function close() {
+        if (!openFlag) return;
+        openFlag = false;
+        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
+        document.body.classList.remove("has-abrar-home");
+        APL.popNav(nav);
+        /* the radio drops its own screen on close for the same reason: a closed screen left in the
+           document is carried by every other screen */
+        try { if (root && root.parentNode) root.parentNode.removeChild(root); } catch (eDrop) {}
+        root = null; inner = null; nav = null;
+    }
+
+    /* the engine's change listener is registered once, at load: radio.js keeps every listener it is
+       handed, so a page that registered on each open would run them all */
+    if (R() && R().onChange) R().onChange(function () { if (openFlag) paintRows(); });
+
+    APL.abrarSahaba = { open: open, close: close, isOpen: function () { return openFlag; } };
+    if (APL.registerScreen) APL.registerScreen("sahaba", APL.abrarSahaba);
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-sahaba.js"]=1;
 /* === js/abrar-diag-screen.js === */
 /* ============================================================
    abrar-diag-screen.js — the viewport, measured on the television itself.

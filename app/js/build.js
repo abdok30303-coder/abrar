@@ -1,7 +1,7 @@
 /* Build manifest for Abrar v1.0.19 (t5-build-260: Tizen 5.0 compat) */
 window.APL_BUILD = {
-  "commit": "a4afe18",
-  "builtAt": "2026-12-13T19:41:51",
+  "commit": "6aff089",
+  "builtAt": "2026-12-13T21:56:54",
   "version": "1.0.21",
   "custom": true,
   "scripts": [
@@ -27,6 +27,8 @@ window.APL_BUILD = {
     "js/background-engine.js",
     "js/radio-stations.js",
     "js/radio.js",
+    "js/sahaba-data.js",
+    "js/sahaba-stories.js",
     "js/audio-pack.js",
     "js/listen-time.js",
     "js/dst-rules.js",
@@ -90,6 +92,7 @@ window.APL_BUILD = {
     "js/abrar-complaint.js",
     "js/abrar-calc.js",
     "js/abrar-radio.js",
+    "js/abrar-sahaba.js",
     "js/abrar-diag-screen.js",
     "js/perf-hud.js"
   ],

@@ -86,15 +86,27 @@ function boot(opts) {
       t.fn();
       return true;
     },
+    /* every timer on one delay, for the engine's polling intervals */
+    fireAll(delay) {
+      let n = 0;
+      timers.filter(x => x.delay === delay).forEach(x => { if (x.kind !== "i") drop(x.id); x.fn(); n++; });
+      return n;
+    },
     flush: () => new Promise(r => setImmediate(r)),
     delays: () => timers.map(t => t.delay)
   };
 }
 
-/* the stub's timers are ours, so a promise chain that waits on one needs the timer fired by hand */
+/* the stub's timers are ours, so a promise chain that waits on one needs the timer fired by hand.
+   13 Dec 2026: the engine no longer calls AVPlay "playing" when play() returns - it waits until the
+   player's own clock moves (radio.js, onConnected). The stub's clock never moved, so every assertion
+   about "playing" here was reading the connect state, not the playing state, and eight of them were
+   red on main while the engine was right. The clock moves now, and the 300 ms poll is fired. */
 async function settle(b) {
   for (let i = 0; i < 12; i++) {
     await b.flush();
+    b.av.pos += 600;
+    b.fireAll(300);
     if (!b.fire(0)) break;
   }
   await b.flush();
