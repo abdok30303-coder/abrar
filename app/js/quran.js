@@ -642,7 +642,12 @@
     var fitCache = {};
     function fitKey() {
         var page = (APL.khatma && APL.khatma.state) ? APL.khatma.state().page : 0;
-        return page + "|" + (readBody ? readBody.clientHeight : 0) + "|" + safeIdx() + "|" + (prefs.fit === false ? "off" : "on") + "|" + (prefs.look || "");
+        /* 13 Dec 2026 (measured): the same page fitted at 96px while the Hafs font was still loading and at
+           93px once it was ready. A size measured with the fallback font must never be reused for the real
+           one, so the font state is part of the key. */
+        var fs = "n/a";
+        try { fs = (global.document && document.fonts && document.fonts.status) || "n/a"; } catch (e) { fs = "n/a"; }
+        return page + "|" + (readBody ? readBody.clientHeight : 0) + "|" + safeIdx() + "|" + (prefs.fit === false ? "off" : "on") + "|" + (prefs.look || "") + "|" + fs;
     }
     function fit() {
         if (!readBody || prefs.fit === false || !readBody.firstChild) return;
@@ -942,8 +947,14 @@
            Refit only if a font was still loading; a second unconditional fit
            on the next frame repeats the same layout and delays navigation. */
         if (prefs.fit === false) global.requestAnimationFrame(scrollToTarget);
+        /* The first fit can run while the Hafs font is still loading, and it then measures the fallback
+           font: the same page came out 96px on one open and 93px on the next. Refit once the font is ready,
+           but never wait for it forever - a font that fails to load must not leave the page unfitted. */
         if (document.fonts && document.fonts.status === "loading" && document.fonts.ready) {
-            document.fonts.ready.then(scrollToTarget);
+            var refitDone = false;
+            function refit() { if (refitDone || !opened || readBody !== currentBody) return; refitDone = true; fit(); }
+            document.fonts.ready.then(refit);
+            global.setTimeout(function () { if (!refitDone) { refitDone = true; } }, 2000);
         }
     }
     function jump(n, origin, originFocus) {
