@@ -238,8 +238,12 @@ body.font-150 .pp2-note__v { font-size: calc(30px * 1.15); }
 /* custom.css locks the page padding with !important (the TV overscan margin), so the inset has to
    win the same way: overscan + 128 above (bar 60..156), overscan + 124 below (bar 924..1020). */
 .aplpage.has-abrar-bars {
-    padding-top: calc(var(--apl-overscan-margin, 48px) + 132px) !important;
-    padding-bottom: calc(var(--apl-overscan-margin, 48px) + 124px) !important;
+    /* 13 Dec 2026 (parent): these insets were fixed pixels, so on a 720-high screen the page gave 180 + 172
+       of 720 (25% and 24%) to its margins and left the occasions list 167px. They are the same numbers as a
+       share of the design height now: 180/1080 = 16.6667vh and 172/1080 = 15.9259vh, which measure 180 and
+       172 on a 1080 screen - nothing moves there - and 120 and 115 on 720, where the list gains 127px. */
+    padding-top: 16.6667vh !important;
+    padding-bottom: 15.9259vh !important;
 }
 .tb-box.has-abrar-bars { top: 180px !important; bottom: 156px !important; }
 .mq.has-abrar-bars { padding-top: 180px !important; padding-bottom: 156px !important; }
