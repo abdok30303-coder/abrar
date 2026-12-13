@@ -47,11 +47,13 @@
            and the beads were cut at the footer. Short screens get smaller chrome, a footer that never wraps
            and never shrinks, and text that keeps its own line. */
         "@media (max-height:800px){" +
-        ".tb-head{padding:8px 24px 2px}.tb-head h1{font-size:30px}.tb-head p{font-size:20px;margin:2px 0 0}" +
-        ".tb-body{padding:6px 24px;min-height:0}.tb-foot{flex:0 0 auto;padding:6px 24px 10px;font-size:20px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-        ".tb-dhikr{font-size:60px;line-height:1.3}.tb-num{font-size:104px;margin-top:0;line-height:1.3}.tb-of{font-size:20px;letter-spacing:2px;margin-top:0;line-height:1.5}" +
-        ".tb-src{font-size:20px;margin-top:4px;white-space:nowrap}.tb-translit{font-size:18px;letter-spacing:3px;white-space:nowrap}.tb-of{white-space:nowrap}.tb-dhikr{white-space:nowrap}" +
-        ".tb-beadcol{flex:0 0 200px;margin-right:200px}.tb-bead img{width:54px}.tb-tasselimg{height:120px}" +
+        /* these carry !important only because the app's numeral sheet already sets .tb-foot and .tb-foot * at 28/32px
+           with !important; a plain media rule loses to it and the 720 set never lands */
+        ".tb-head{padding:8px 24px 2px;overflow:visible}.tb-head h1{font-size:26px !important}.tb-head p{font-size:16px !important;margin:2px 0 0}" +
+        ".tb-body{padding:6px 24px;min-height:0}.tb-foot{flex:0 0 auto;padding:6px 24px 10px;font-size:17px !important;line-height:1.3;white-space:nowrap;overflow:hidden}" +
+        ".tb-dhikr{font-size:44px !important;line-height:1.35}.tb-num{font-size:88px !important;margin-top:0;line-height:1.3}.tb-of{font-size:18px !important;letter-spacing:2px;margin-top:0;line-height:1.5}" +
+        ".tb-src{font-size:17px !important;margin-top:4px;white-space:nowrap}.tb-translit{font-size:16px !important;letter-spacing:2px;white-space:nowrap}.tb-of{white-space:nowrap}.tb-dhikr{white-space:nowrap}" +
+        ".tb-beadcol{flex:0 0 150px;margin-right:150px}.tb-bead img{width:54px}.tb-tasselimg{height:120px}" +
         ".tb-textcol{padding:0 12px;min-width:0}.tb-countwrap{padding:0 20px}" +
         ".tb-box.has-abrar-bars{top:82px !important;bottom:108px !important}" +
         "}" +
