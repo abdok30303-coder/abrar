@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.23:  كل بنود الشريط السفلي بتتوصل بالأسهم، والقايمة بتتمرّر لآخرها لما الفوكس يخرج منها فمفيش حاجة تفضل تحت الشاشة على ٧٢٠، والسبحة ونوافذ الحاسبات بقت جوه الشاشة، واللغة بتتغيّر من غير ما التطبيق يعيد التشغيل، وعملة الزكاة بقت تتبع بلد المدينة",
                 "✔ 1.0.22:  قصص الصحابة في الراديو، وشاشة المساعدة بقت على نفس مقياس الكانفاس، وشرايط الاستماع بتتلف بدل ما تخرج برّه الشاشة على ٧٢٠",
                 "✔ 1.0.21:  شبكة الدول بقت كلها ظاهرة على شاشة ٧٢٠ — الصفوف الأخيرة كانت بتنزل تحت الشاشة",
                 "✔ 1.0.20:  المحراب وبلدك بقوا داخلين في شاشة ٧٢٠، ومواقيت الصلاة الإنجليزية بقت سطر واحد، وسطر التلميح مابقاش فوق أول كارت، والراديو بقى يتبني وقت ما يفتح فباقي الشاشات بقت أخف",
@@ -172,6 +173,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.23:  Every bottom-bar item is reachable with the arrows, a list scrolls to its end when the cursor leaves it so nothing stays under the fold on a 720 screen, the tasbih and the calculator windows fit the screen, the language changes without restarting the app, and the zakat currency follows the city's country",
                 "✔ 1.0.22:  The Companions' stories on the radio, the help screen on the same canvas scale, and the listening pills wrap instead of leaving a 720 screen",
                 "✔ 1.0.21:  Every country in the first-run grid is reachable on a 720 screen - the last rows were below the screen",
                 "✔ 1.0.20:  The mihrab and the country grid fit a 720 screen, the English prayer times stay on one line, the hint no longer sits on the first card, and the radio builds when it opens so the other screens are lighter",
