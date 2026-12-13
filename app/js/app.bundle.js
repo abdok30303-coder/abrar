@@ -21065,8 +21065,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var r = el("div", "aplx-row occ" + cls,
                 '<div class="occ__chip">' + chip + "</div>" +
                 '<div class="aplx-row__main occ__main"><span class="aplx-row__label">' + st.name + "</span></div>" +
-                '<div class="occ__dates"><span class="aplx-row__sub">' + dg(st.hijri) + "</span>" +
-                '<span class="aplx-row__sub">' + (st.exact ? "" : "≈ ") + dg(st.dateText) + "</span></div>" + extra);
+                '<div class="occ__dates"><span class="aplx-row__sub occ__d occ__d--h">' + dg(st.hijri) + "</span>" +
+                '<span class="occ__dot">·</span>' +
+                '<span class="aplx-row__sub occ__d">' + (st.exact ? "" : "≈ ") + dg(st.dateText) + "</span></div>" + extra);
             /* 13 Dec 2026 (owner): the hadith line under each occasion is gone - the row says the name and
                the date, which is what the list is for. st.fadlFull is still built by prayer-state; nothing
                on this screen prints it now. */

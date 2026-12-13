@@ -474,4 +474,8 @@ body.has-abrar-home .hc{ display: none !important; }
 /* 13 Dec 2026 (design review): the occasion row spreads over its width - name in the middle, the two
    dates on the far edge - instead of leaving 60% of the bar empty. */
 .occ .occ__main { flex: 1 1 auto; text-align: center; }
-.occ__dates { display: flex; flex-direction: column; gap: 4px; flex: none; text-align: start; }
+.occ__dates { display: flex; flex-direction: row; align-items: center; gap: 14px; flex: none; white-space: nowrap; }
+/* the Hijri date is the one the occasion is set by, so it carries the brighter tone; the Gregorian
+   beside it is the cross-reference. Same size, two weights of the same grey. */
+.occ__d--h { color: #FFFFFF; }
+.occ__dot { color: #C7CDD8; opacity: .6; }
