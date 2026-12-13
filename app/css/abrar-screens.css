@@ -323,7 +323,10 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
     /* 12 Dec 2026 (owner): the drawer opens from the LEFT, the side the «خيارات» button is on, and it is
        wide enough for a 28px label with its icon (480px). It used to slide in from the right, away from
        the button that opened it. */
-    position: absolute; top: 8px; bottom: 8px; left: 8px; right: auto; width: 480px;
+    /* 13 Dec 2026 (owner): the panel ran the full height of the screen for three rows - ~700px of dead
+       space under the last one. It hugs its content now, and only scrolls if a build has many rows. */
+    position: absolute; top: 8px; bottom: auto; left: 8px; right: auto; width: 480px;
+    max-height: calc(100% - 16px);
     display: flex; flex-direction: column; padding: 18px 14px;
     background: linear-gradient(180deg, #0E1526 0%, #0A1020 55%, #070B12 100%);
     border: 1px solid rgba(255, 255, 255, .1); border-radius: 22px;
