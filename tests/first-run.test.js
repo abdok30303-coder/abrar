@@ -49,7 +49,13 @@ assert.ok(!mk({ prayerCity: "cairo" }).w.APL.firstRun.shouldShow(), "a saved cit
 assert.ok(!mk({ customPlace: { name: "x" } }).w.APL.firstRun.shouldShow(), "a custom place is never asked");
 assert.ok(!mk(null, { "apl.autoloc": JSON.stringify({ city: "x" }) }).w.APL.firstRun.shouldShow(), "auto-location result is never asked");
 var m = mk({ theme: "dark" }); assert.ok(m.w.APL.firstRun.shouldShow(), "other prefs alone do not count as a city");
-var e = mk(null); e.w.APL.lang = "en"; e.w.APL.firstRun.open(); assert.strictEqual(e.body.children[0].children[0].textContent, "Your country?"); 
+var e = mk(null); e.w.APL.lang = "en"; e.w.APL.firstRun.open();
+/* 13 Dec 2026: the title shares its row with the new visible Back button, so the dialog's first child is
+   that row (title first, Back second) and the title is one level deeper than it was. */
+assert.strictEqual(e.body.children[0].children[0].children[0].textContent, "Your country?");
+assert.strictEqual(e.body.children[0].children[0].children[1].textContent, "Back", "the Back button is on screen in English");
+e.key(38); assert.ok(/E8B64C|--ab-focus/.test(e.body.children[0].children[0].children[1].style.boxShadow || ""), "Up from the first row puts the focus on Back");
+e.key(13); assert.strictEqual(e.body.children.length, 0, "OK on the visible Back leaves the question");
 console.log("ok   existing city / autoloc never asked; English text");
 var g = mk(null); g.w.localStorage = null; vm.runInNewContext(code, g.w); assert.ok(!g.w.APL.firstRun.shouldShow(), "no storage: never asks");
 console.log("ok   no storage: never asks");

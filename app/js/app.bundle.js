@@ -15263,7 +15263,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        then its cities, 382x104 tiles at 30px, RTL row by row, the focus on the top-right tile. */
     var COLS = 4, ROWS = 6, PER_PAGE = COLS * ROWS;
     var stage = "cc", ccSel = "", page = 0, g = 0, tiles = [];
-    var titleEl = null, hintEl = null, gridEl = null, pageEl = null;
+    var titleEl = null, hintEl = null, gridEl = null, pageEl = null, backEl = null;
+    /* 13 Dec 2026 (owner): Back worked on the remote key but there was nothing on screen to show it, so a
+       viewer on a remote without a Back key (or who did not think to press it) was stuck in the question.
+       The word «رجوع» sits next to the title; Up from the first row of the grid reaches it and OK presses it. */
+    var onBack = false;
 
     function citiesOf(cc) {
         var L = cityList().filter(function (c) { return (c.cc || "") === cc; });
@@ -15294,8 +15298,9 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             /* 13 Dec 2026 (owner): the ring here was a 3px white outline, not the app's own focus ring -
                2px of the page colour and 5px of the focus colour, the one number the owner settled on. */
             tiles[i].style.outline = "none";
-            tiles[i].style.boxShadow = on ? "0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus, #E8B64C)" : "none";
+            tiles[i].style.boxShadow = (on && !onBack) ? "0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus, #E8B64C)" : "none";
         }
+        if (backEl) backEl.style.boxShadow = onBack ? "0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus, #E8B64C)" : "none";
         if (pageEl) {
             var pages = Math.max(1, Math.ceil(total / PER_PAGE));
             var n1 = APL.digits ? APL.digits(String(page + 1)) : String(page + 1), n2 = APL.digits ? APL.digits(String(pages)) : String(pages);
@@ -15313,6 +15318,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         page = Math.floor(g / PER_PAGE);
         slice = all.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
         gridEl.innerHTML = ""; tiles = [];
+        if (stage === "cc") onBack = false;
         slice.forEach(function (item, i) {
             var t = d.createElement("div");
             t.style.cssText = "width:382px;height:104px;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1.2;border-radius:16px;background:rgba(255,255,255,.06);box-sizing:border-box;text-align:center;padding:0 14px;overflow:hidden;word-break:break-word";
@@ -15337,7 +15343,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (doneEl && doneEl.parentNode) doneEl.parentNode.removeChild(doneEl);
         doneEl = null;
         if (eatKeys) { global.document.removeEventListener("keydown", eatKeys, true); eatKeys = null; }
-        box = null; tiles = []; gridEl = null; titleEl = null; hintEl = null; pageEl = null;
+        box = null; tiles = []; gridEl = null; titleEl = null; hintEl = null; pageEl = null; backEl = null; onBack = false;
     }
     /* 13 Dec 2026 (owner): the screen used to vanish on OK with no word about what was chosen. It says so
        for two seconds and only then closes. The line follows the RESULT: the city is applied first and the
@@ -15371,17 +15377,29 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             if (ok) { try { if (APL.toast) APL.toast(ar() ? "تم اختيار المدينة. تقدر تغيّرها من الإعدادات." : TX("City set. You can change it in Settings.")); } catch (e2) {} }
         }, 2000);
     }
+    /* the one place the screen goes back: a city question returns to its country, the country question leaves */
+    function backAction() {
+        if (stage === "city") {
+            stage = "cc"; g = Math.max(0, countries().indexOf(ccSel)); page = Math.floor(g / PER_PAGE); ccSel = ""; onBack = false; render();
+        } else close();
+    }
     function onKey(e) {
         var c = e.keyCode, K = APL.KEY || {};
         if (c === 447 || c === 448 || c === 449) return;                           /* volume keys stay with the TV */
         e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
         /* RTL: the grid flows right to left, so Left is forward and Right is back */
-        if (c === K.LEFT || c === 37) move(+1);
-        else if (c === K.RIGHT || c === 39) move(-1);
-        else if (c === K.DOWN || c === 40) move(+COLS);
-        else if (c === K.UP || c === 38) move(-COLS);
+        if (c === K.LEFT || c === 37) { if (onBack) { onBack = false; paint(); } else move(+1); }
+        else if (c === K.RIGHT || c === 39) { if (onBack) { onBack = false; paint(); } else move(-1); }
+        else if (c === K.DOWN || c === 40) {
+            if (onBack) { onBack = false; paint(); } else move(+COLS);
+        }
+        else if (c === K.UP || c === 38) {
+            if (onBack) return;
+            if (g - COLS < page * PER_PAGE) { onBack = true; paint(); } else move(-COLS);
+        }
         else if (c === K.ENTER || c === 13) {
             if (e.repeat) return;
+            if (onBack) { backAction(); return; }
             if (stage === "cc") {
                 var all = itemsNow(), cc = all[g];
                 if (!cc) return;
@@ -15393,10 +15411,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         }
         else if (c === K.RETURN || c === K.ESC || c === K.BACKSPACE || c === 10009 || c === 27) {
             if (e.repeat) return;
-            if (stage === "city") {
-                /* back to the country the viewer came from */
-                stage = "cc"; g = Math.max(0, countries().indexOf(ccSel)); page = Math.floor(g / PER_PAGE); ccSel = ""; render();
-            } else close();
+            backAction();
         }
     }
     function open() {
@@ -15408,13 +15423,24 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         box.setAttribute("role", "dialog");
         box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0A0F1A;color:#fff;display:flex;flex-direction:column;align-items:center;padding:40px 0 32px;font-family:inherit;direction:" + (ar() ? "rtl" : "ltr");
         titleEl = d.createElement("h1"); titleEl.style.cssText = "font-size:44px;margin:0 0 8px"; titleEl.textContent = ar() ? "بلدك؟" : TX("Your country?");
+        /* the visible Back: a real element beside the title, focusable from the grid with Up, pressed with OK */
+        backEl = d.createElement("div");
+        backEl.className = "fr__back";
+        backEl.setAttribute("role", "button");
+        backEl.setAttribute("data-fr-back", "1");
+        backEl.style.cssText = "font-size:28px;line-height:1.2;padding:12px 30px;border-radius:16px;background:rgba(255,255,255,.06);box-sizing:border-box;margin:0 0 8px 28px";
+        backEl.style.margin = ar() ? "0 0 8px 28px" : "0 28px 8px 0";
+        backEl.textContent = ar() ? "رجوع" : TX("Back");
+        var headEl = d.createElement("div");
+        headEl.style.cssText = "display:flex;align-items:center;justify-content:center;direction:" + (ar() ? "rtl" : "ltr");
+        headEl.appendChild(titleEl); headEl.appendChild(backEl);
         hintEl = d.createElement("p"); hintEl.style.cssText = "font-size:28px;margin:0 0 20px;opacity:.8";
         hintEl.textContent = ar() ? "علشان مواقيت الصلاة والطقس تطلع صح. اضغط OK للاختيار، أو رجوع للتخطي." : TX("So the prayer times and the weather are right. OK to choose, Back to skip.");
         gridEl = d.createElement("div");
         gridEl.style.cssText = "display:grid;grid-template-columns:repeat(" + COLS + ",382px);grid-auto-rows:104px;gap:24px 77px;justify-content:center;align-content:center;flex:1";
         /* the page counter is "1 / 3": in an RTL box bidi paints it "3 / 1", so it is isolated left to right */
         pageEl = d.createElement("div"); pageEl.style.cssText = "font-size:28px;line-height:42px;opacity:.7;margin-top:12px;height:42px;direction:ltr;unicode-bidi:isolate";
-        box.appendChild(titleEl); box.appendChild(hintEl); box.appendChild(gridEl); box.appendChild(pageEl);
+        box.appendChild(headEl); box.appendChild(hintEl); box.appendChild(gridEl); box.appendChild(pageEl);
         d.body.appendChild(box);
         render();
         handler = onKey; d.addEventListener("keydown", handler, true);
