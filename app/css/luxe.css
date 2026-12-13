@@ -23,6 +23,31 @@ body .mw-box, body .zk-box, body .qd-box, body .rt-box, body .dr-box, body .fh-b
     -webkit-backdrop-filter: none; backdrop-filter: none;
     color: #F7F1E3;
 }
+/* 13 Dec 2026 (measured at 1280x720, Arabic, the inheritance intro): the window is a fixed 1700x920,
+   so on a 720-height screen it was 420 px wider and 200 px taller than the panel it sits in. The
+   disclaimer under the two buttons ran off BOTH edges and the title was cut at the top. The window keeps
+   its designed proportions and is scaled down as a whole - one scale factor for the frame and everything
+   in it, so nothing inside has to be re-laid-out. 1920x1080 is untouched. */
+@media (max-width: 1750px), (max-height: 960px) {
+    body .mw-box, body .zk-box, body .qd-box, body .rt-box, body .dr-box, body .fh-box, body .kd-box {
+        transform: translate(-50%, -50%) scale(.94);
+    }
+}
+@media (max-width: 1500px), (max-height: 860px) {
+    body .mw-box, body .zk-box, body .qd-box, body .rt-box, body .dr-box, body .fh-box, body .kd-box {
+        transform: translate(-50%, -50%) scale(.85);
+    }
+}
+@media (max-width: 1360px), (max-height: 800px) {
+    body .mw-box, body .zk-box, body .qd-box, body .rt-box, body .dr-box, body .fh-box, body .kd-box {
+        transform: translate(-50%, -50%) scale(.75);
+    }
+}
+@media (max-width: 1200px), (max-height: 700px) {
+    body .mw-box, body .zk-box, body .qd-box, body .rt-box, body .dr-box, body .fh-box, body .kd-box {
+        transform: translate(-50%, -50%) scale(.65);
+    }
+}
 /* nothing inside the windows animates: cheap focus moves and scrolling */
 body .mw-box *, body .zk-box *, body .qd-box *, body .rt-box *, body .dr-box *, body .fh-box *, body .kd-box * {
     transition: none !important;
