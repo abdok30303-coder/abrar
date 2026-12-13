@@ -3500,6 +3500,15 @@ body, button, input, select, textarea {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 20px 48px rgba(0, 0, 0, 0.55) !important;
 }
 
+/* The Prayer screen already draws the dark glass gradient above and hides Home
+   beneath it. Skip the full-screen live blur even when Enhanced Glass is on;
+   the gradient, card glints, borders and light-mode pane are unchanged. */
+.aplpage--glass.ab-prayer,
+.rich-fx .aplpage--glass.ab-prayer {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
 /* v8.9.121: the dark !important pane above also won over the Light theme (`.theme-light .aplpage--glass`, line ~878), so the
    Prayer page and the other glass pages stayed black while their texts went dark: invisible titles, dark chips beside white
    tiles. The Light theme gets its own pane back, with the same weight. Dark is untouched. */
