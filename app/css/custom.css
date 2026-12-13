@@ -6669,3 +6669,11 @@ body.quran-audio-active .qa-widget-slot .sx-oc__d { font-size: 28px; line-height
    sizes under the reading floor. Appended here so it beats the .aplpage--glass rules above. */
 .aplpage--glass .occ .aplx-row__label, .occ .aplx-row__label { font-size: 32px; line-height: 52px; }
 .aplpage--glass .occ .aplx-row__sub, .occ .aplx-row__sub { font-size: 28px; line-height: 46px; }
+
+/* 13 Dec 2026 (review item 5): a long door name was written to shrink (24px, 1.22) but the legacy layer's
+   28px !important outranked it, so the name never shrank and the two-line clamp cut the third line
+   (measured: 44px of text hidden). The shrink lives here, with enough specificity to win over the legacy
+   layer, and it is not a new forced override in a legacy file. The clamp allows three lines and the box
+   is measured for 24px: the Arabic line at 24px needs 34.8px, so 1.45 x 24 and a 4.35em box hold three. */
+.adhh-grid--hk .adhh-name { max-height: 3.3em; }
+.adhh-grid--hk .adhh-tile .adhh-name.is-long { font-size: 24px !important; line-height: 1.45 !important; max-height: 4.35em; -webkit-line-clamp: 3; }
