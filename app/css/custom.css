@@ -1402,9 +1402,11 @@ html[dir="rtl"] .aplpage--glass .occ { padding: 12px 14px 12px 24px; }
     color: #1d1d1f;
 }
 
-/* ===================== v1.2.123 — ENHANCED GLASS & MOTION (OPT-IN) =====================
-   Active only when Settings > Appearance > Enhanced Glass & Motion is turned ON (class .rich-fx on body).
-   Default is OFF: zero performance impact when disabled. */
+/* ===================== v1.2.123 — ENHANCED GLASS & MOTION =====================
+   Active when Settings > Appearance > Enhanced Glass & Motion is ON (class .rich-fx on body).
+   It is ON by default since v8.7.28 (js/system.js DEFAULTS.richFx: true) - the "default is off"
+   note that used to sit here was written before that change and was wrong. The live blur is kept on
+   the large single surfaces and removed from repeated rows and tiles (see the measured block below). */
 .rich-fx .aplpage--glass {
     -webkit-backdrop-filter: blur(28px) saturate(180%);
     backdrop-filter: blur(28px) saturate(180%);
