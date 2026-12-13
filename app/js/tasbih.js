@@ -53,8 +53,16 @@
         ".tb-body{padding:6px 24px;min-height:0}.tb-foot{flex:0 0 auto;padding:6px 24px 10px;font-size:17px !important;line-height:1.3;white-space:nowrap;overflow:hidden}" +
         ".tb-dhikr{font-size:44px !important;line-height:1.35}.tb-num{font-size:88px !important;margin-top:0;line-height:1.3}.tb-of{font-size:18px !important;letter-spacing:2px;margin-top:0;line-height:1.5}" +
         ".tb-src{font-size:17px !important;margin-top:4px;white-space:nowrap}.tb-translit{font-size:16px !important;letter-spacing:2px;white-space:nowrap}.tb-of{white-space:nowrap}.tb-dhikr{white-space:nowrap}" +
-        ".tb-beadcol{flex:0 0 150px;margin-right:150px}.tb-bead img{width:54px}.tb-tasselimg{height:120px}" +
+        /* 13 Dec 2026 (owner, measured at 1280x720 in French): the bead column took 300 of the 1040 card
+           (150 for the strip + a 150 margin), so the dhikr had 416px and Ayat al-Kursi ran past the bottom of
+           its block mid-line, with the French translation clipped mid-sentence under it. The strip keeps its
+           beads at 110px and the margin drops to 30: the text column gains 160px. The strip also ends 34px
+           above the card edge so the last bead and the string are not cut. */
+        ".tb-beadcol{flex:0 0 110px;margin-right:30px;padding-bottom:34px;box-sizing:border-box}.tb-bead img{width:54px}.tb-tasselimg{height:120px}" +
         ".tb-textcol{padding:0 12px;min-width:0}.tb-countwrap{padding:0 20px}" +
+        /* the long dhikr at 44px needed nine lines in the 416px column; at 30px in the wider one the whole
+           Ayat al-Kursi fits and the fade only appears when it really still scrolls */
+        ".tb-dhikr-long{font-size:30px;line-height:1.55}" +
         ".tb-box.has-abrar-bars{top:82px !important;bottom:108px !important}" +
         "}" +
         "@font-face{font-family:'TbAmiri';src:url(fonts/amiri.woff2) format('woff2');font-weight:400;font-display:swap}" +

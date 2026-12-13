@@ -318,6 +318,7 @@
         if (i < 0 || i >= this.tiles.length) return;
         if (this._hold && i !== this._hold.idx) this.cancelHold();
         var prev = this.tiles[this.index];
+        var prevEl = prev;
         if (prev) prev.classList.remove("is-focused");
         this.index = i;
         var el = this.tiles[i];
@@ -345,6 +346,13 @@
                     }
                     /* the list moved under the ring: every cached box is stale from here */
                     if (scroller.scrollTop !== scrollWas) this.invalidateGeometry();
+                    /* 14 Dec 2026 (owner, measured at 1280x720 on the prayer page): the walk stopped on the last
+                       tile the cursor can reach in the list and left the lines under it - «الثلث الأخير من
+                       الليل», «يبدأ ١:٣٢ ص» - 72 px below the bottom edge, with nothing focusable under them to
+                       pull the list any further. A TV has no manual scrolling, so that text could never be read.
+                       Measured: max scroll 258, the walk stopped at 186. When the cursor LEAVES a list (it steps
+                       out to the bar), the list goes to its end: everything focusable has been seen, and the
+                       rest of the page becomes readable. */
                 } else if (typeof el.scrollIntoView === "function") {
                     /* 12 Dec 2026 (Gemini, on the code): scrollIntoViewIfNeeded is a Blink legacy method, not
                        a standard. The standard call with block/inline "nearest" scrolls the least amount
@@ -352,6 +360,20 @@
                        tile's top on the Settings list walks 354,432,510,588,666,744,822,936 - identical
                        before and after the change; the Qur'an grid does not move at all (283 throughout). */
                     el.scrollIntoView({ block: "nearest", inline: "nearest" });
+                }
+                /* 14 Dec 2026 (owner, measured at 1280x720 on the prayer page): the walk stopped on the last tile
+                   the cursor can reach in the list and left the lines under it - «الثلث الأخير من الليل»,
+                   «يبدأ ١:٣٢ ص» - 72 px below the bottom edge, with nothing focusable under them to pull the list
+                   any further (max scroll 258, the walk stopped at 186). A TV has no manual scrolling, so that
+                   text could never be read. When the cursor LEAVES a list - it steps out to the bar - the list
+                   goes to its end: everything focusable in it has been seen, and the rest of the page is
+                   readable. 1920x1080 has no scroll to begin with, so nothing changes there. */
+                if (prevEl && !scrollerContains(prevEl, el)) {
+                    var leftList = scrollerOf(prevEl);
+                    if (leftList && leftList.scrollTop < leftList.scrollHeight - leftList.clientHeight) {
+                        leftList.scrollTop = leftList.scrollHeight;
+                        this.invalidateGeometry();
+                    }
                 }
             }
         } catch (e) {}
@@ -383,6 +405,20 @@
         return this._geo;
     };
     Nav.prototype.invalidateGeometry = function () { this._geo = null; this._geoFor = null; this._sc = undefined; };
+    /* the same walk as scroller(), for an element that is not the current one (the stop the cursor just left) */
+    function scrollerContains(prevEl, el) {
+        var sc = scrollerOf(prevEl);
+        return !!(sc && sc.contains(el));
+    }
+    function scrollerOf(el) {
+        var p = el && el.parentElement, found = null, guard = 0;
+        while (p && p !== document.body && p !== document.documentElement && guard++ < 12) {
+            var o = window.getComputedStyle(p).overflowY;
+            if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight + 10) { found = p; break; }
+            p = p.parentElement;
+        }
+        return found;
+    }
     Nav.prototype.scroller = function () {
         /* 13 Dec 2026 (measured at 1920x1080 on the Sahaba list): this looked for the scrolling list by
            walking up from tiles[0] - and on a launcher page tiles[0] is the «تشغيل» button in the header,
