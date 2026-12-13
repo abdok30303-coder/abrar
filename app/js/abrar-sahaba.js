@@ -116,9 +116,12 @@
         }
         return '<span class="ard__dot"></span>' + L("غير مشغّل", "Not playing");
     }
+    /* the button says «إيقاف» only when a press on it would really stop something: the same rule pick()
+       uses, so the label can never promise a stop that turns into a play */
     function mainLabel() {
-        var live = liveStory(), m = mainStory();
-        return (live && m && live.id === m.id) ? L("إيقاف", "Stop") : L("تشغيل", "Play");
+        var m = mainStory(), s = rs();
+        if (!m) return L("تشغيل", "Play");
+        return (m.id === (sys.pref("radioStation") || "") && (s.playing || s.starting || s.wanted)) ? L("إيقاف", "Stop") : L("تشغيل", "Play");
     }
 
     function fillRows(body, list) {
@@ -152,10 +155,12 @@
 
     /* ---------- playback (the radio's engine) ---------- */
     function pick(id) {
-        var r = R(), live = liveStory(), o = S().get(id);
+        var r = R(), s = rs(), o = S().get(id), prev = sys.pref("radioStation") || "";
         if (!r || !o) return;
-        /* the radio's own rule: OK on the story that is sounding stops it */
-        if (live && live.id === id) {
+        /* the radio screen's own rule, taken from js/abrar-radio.js pick(): OK on the station that is
+           chosen AND sounding stops it. It is the engine's state and the saved choice that decide - not
+           the address, which is empty for the first moments of a connect. */
+        if ((id || "") === prev && (s.playing || s.starting || s.wanted)) {
             try { r.stop(); } catch (e0) {}
             toast(L("تم إيقاف القصة", "Story stopped"));
             return;

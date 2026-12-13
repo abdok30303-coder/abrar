@@ -11203,9 +11203,9 @@ APL.countBlocks = function (ms, cls) {
         { id: 7, ar: "التابعي عروة بن الزبير", en: "Urwah ibn Al-Zubayr", url: "https://list.qurango.net/sahabah/auroh-zbir.mp3" },
         { id: 8, ar: "التابعي الربيع بن خثيم", en: "Al-Rabi ibn Khuthaym", url: "https://list.qurango.net/sahabah/arabi-katham.mp3" },
         { id: 9, ar: "الصحابي أنس بن مالك الأنصاري", en: "Anas ibn Malik Al-Ansari", url: "https://list.qurango.net/sahabah/anas-malik.mp3" },
-        { id: 11, ar: "-الصحابي العلاء بن الحضرمي -الجزء الأول", en: "Al-Ala ibn Al-Hadrami (Part 1)", url: "https://list.qurango.net/sahabah/alala-hadrami-1.mp3" },
-        { id: 12, ar: "-الصحابي العلاء بن الحضرمي -الجزء الثاني", en: "Al-Ala ibn Al-Hadrami (Part 2)", url: "https://list.qurango.net/sahabah/alala-hadrami-2.mp3" },
-        { id: 13, ar: "-الصحابي العلاء بن الحضرمي -الجزء الثالث", en: "Al-Ala ibn Al-Hadrami (Part 3)", url: "https://list.qurango.net/sahabah/alala-hadrami-3.mp3" },
+        { id: 11, ar: "الصحابي العلاء بن الحضرمي - الجزء الأول", en: "Al-Ala ibn Al-Hadrami (Part 1)", url: "https://list.qurango.net/sahabah/alala-hadrami-1.mp3" },
+        { id: 12, ar: "الصحابي العلاء بن الحضرمي - الجزء الثاني", en: "Al-Ala ibn Al-Hadrami (Part 2)", url: "https://list.qurango.net/sahabah/alala-hadrami-2.mp3" },
+        { id: 13, ar: "الصحابي العلاء بن الحضرمي - الجزء الثالث", en: "Al-Ala ibn Al-Hadrami (Part 3)", url: "https://list.qurango.net/sahabah/alala-hadrami-3.mp3" },
         { id: 14, ar: "الصحابي المغيرة بن شعبة", en: "Al-Mughirah ibn Shubah", url: "https://list.qurango.net/sahabah/almugerh.mp3" },
         { id: 15, ar: "الصحابي معاذ بن عمرو بن الجموح وأخوه معوّذ", en: "Muadh ibn Amr ibn Al-Jamuh and Muawwidh", url: "https://list.qurango.net/sahabah/muath-gamoh-b.mp3" },
         { id: 16, ar: "الصحابي المقداد بن عمرو", en: "Al-Miqdad ibn Amr", url: "https://list.qurango.net/sahabah/mqdad.mp3" },
@@ -38458,9 +38458,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         return '<span class="ard__dot"></span>' + L("غير مشغّل", "Not playing");
     }
+    /* the button says «إيقاف» only when a press on it would really stop something: the same rule pick()
+       uses, so the label can never promise a stop that turns into a play */
     function mainLabel() {
-        var live = liveStory(), m = mainStory();
-        return (live && m && live.id === m.id) ? L("إيقاف", "Stop") : L("تشغيل", "Play");
+        var m = mainStory(), s = rs();
+        if (!m) return L("تشغيل", "Play");
+        return (m.id === (sys.pref("radioStation") || "") && (s.playing || s.starting || s.wanted)) ? L("إيقاف", "Stop") : L("تشغيل", "Play");
     }
 
     function fillRows(body, list) {
@@ -38494,10 +38497,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* ---------- playback (the radio's engine) ---------- */
     function pick(id) {
-        var r = R(), live = liveStory(), o = S().get(id);
+        var r = R(), s = rs(), o = S().get(id), prev = sys.pref("radioStation") || "";
         if (!r || !o) return;
-        /* the radio's own rule: OK on the story that is sounding stops it */
-        if (live && live.id === id) {
+        /* the radio screen's own rule, taken from js/abrar-radio.js pick(): OK on the station that is
+           chosen AND sounding stops it. It is the engine's state and the saved choice that decide - not
+           the address, which is empty for the first moments of a connect. */
+        if ((id || "") === prev && (s.playing || s.starting || s.wanted)) {
             try { r.stop(); } catch (e0) {}
             toast(L("تم إيقاف القصة", "Story stopped"));
             return;
