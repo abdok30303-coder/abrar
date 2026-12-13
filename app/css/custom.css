@@ -6666,9 +6666,9 @@ body.quran-audio-active .qa-widget-slot .sx-oc__n,
 body.quran-audio-active .qa-widget-slot .sx-oc__d { font-size: 28px; line-height: 46px; white-space: normal; overflow: visible; text-overflow: clip; }
 
 /* 13 Dec 2026 (owner): the occasions rows carried 24px and 16px - the page the owner opens first had three
-   sizes under the reading floor. Appended here so it beats the .aplpage--glass rules above. */
-.aplpage--glass .occ .aplx-row__label, .occ .aplx-row__label { font-size: 32px; line-height: 52px; }
-.aplpage--glass .occ .aplx-row__sub, .occ .aplx-row__sub { font-size: 28px; line-height: 46px; }
+   sizes under the reading floor. The compact block further down carries the same floor (32/28) together with
+   the row box, so the floor lives there only; two font-size declarations for one selector fail
+   tests/css-duplicate-font-size. */
 
 /* 13 Dec 2026 (parent, option A): the hadith doors page needs 593px of grid for three whole rows at the
    28px floor and the page has 564 while the hint line sits under the grid. The hint moves up beside the
@@ -6702,3 +6702,44 @@ body.font-150 .adhh-grid--hk .adhh-n { font-size: calc(28px * 1.35) !important; 
    remote follows - instead of being clipped by a fixed 622px box. */
 .aplpage.pw-doors .adhh-scroll { flex: none !important; height: auto !important; max-height: none !important; overflow: visible !important; -webkit-mask-image: none; mask-image: none; }
 .aplpage.pw-doors .adhh-grid--hk { height: auto !important; }
+
+/* 13 Dec 2026 (parent, approved mock): the occasions page is a compact list, one column of rows, not a
+   two-column card grid. Row 98px, gap 11, five whole rows in the 564px window; the day chip is horizontal
+   (130x48, radius 20) with the number 34 and the unit 28; line one carries the name at 32 and the two dates
+   at 28; line two carries the virtue at 28 on one line, which is what the single column buys - at 1806 wide
+   the longest virtue fits without a clamp, so nothing of it is hidden. */
+.aplx-list.evt-list { grid-template-columns: 1fr !important; gap: 11px !important; }
+.aplpage--glass .occ, .occ {
+    padding: 0 20px !important; gap: 20px !important; border-radius: 20px !important;
+    min-height: 98px !important; align-items: center !important;
+}
+.aplpage--glass .occ .occ__chip, .occ .occ__chip {
+    width: 130px !important; min-width: 130px !important; height: 48px !important; min-height: 48px !important;
+    border-radius: 20px !important; flex-direction: row !important; gap: 8px !important; overflow: visible !important;
+}
+.occ .occ__num { font-size: 34px !important; line-height: 48px !important; overflow: visible !important; }
+.occ .occ__unit { font-size: 28px !important; line-height: 48px !important; margin-top: 0 !important; }
+.occ .occ__word { font-size: 28px !important; line-height: 48px !important; }
+.aplpage--glass .occ .aplx-row__main, .occ .aplx-row__main {
+    display: flex !important; flex-direction: row !important; flex-wrap: wrap !important;
+    align-items: baseline !important; column-gap: 24px !important; row-gap: 0 !important; gap: 0 24px !important;
+}
+.aplpage--glass .occ .aplx-row__label, .occ .aplx-row__label { font-size: 32px !important; line-height: 54px !important; }
+.aplpage--glass .occ .aplx-row__sub, .occ .aplx-row__sub { font-size: 28px !important; line-height: 54px !important; }
+.aplpage--glass .occ .aplx-row__sub.occ__fadl, .occ .aplx-row__sub.occ__fadl {
+    flex: 0 0 100% !important; font-size: 28px !important; line-height: 46px !important;
+    white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important; margin-top: 0 !important;
+}
+
+/* v1.0.1 (owner review 2): the occasions list gets the whole window. The head gap, the body padding
+   and the row border were 34px of nothing between the title and the fifth row, so only four whole
+   rows fit. The mode class is set by prayer-page.js (pw-occ) so no other screen moves. */
+.aplpage.pw-occ .aplpage__head { margin-bottom: 0 !important; }
+.aplpage.pw-occ .aplpage__body { margin-top: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+.aplpage.pw-occ .occ { border-width: 0 !important; }
+.aplpage.pw-occ .occ .aplx-row__label { line-height: 53px !important; }
+.aplpage.pw-occ .aplpage__hint { margin-top: 0 !important; }
+/* a row keeps its measured box: the list is a flex column, and without this the browser shrank every row
+   by a pixel to make the fifth fit, which clipped one pixel off every virtue line. */
+.aplpage.pw-occ .occ { flex: 0 0 auto !important; min-height: 101px !important; }
+.aplpage.pw-occ .aplx-list.evt-list { gap: 10px !important; }

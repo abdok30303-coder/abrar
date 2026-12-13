@@ -22265,7 +22265,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (openFlag) bars(mode === "riyad-home" ? "hadith" : (mode.indexOf("adhkar") === 0 ? "adhkar" : "prayer"));
         /* v1.40: the adhkar page fits 27 sections on one screen, so it takes a tighter top and bottom rhythm
            than the prayer page (the header line is one line and there is no sub-title to clear). */
-        if (root) { root.classList.toggle("pw-adhkar", mode === "adhkar-home"); root.classList.toggle("pw-main", mode === "main"); }
+        if (root) { root.classList.toggle("pw-adhkar", mode === "adhkar-home"); root.classList.toggle("pw-main", mode === "main"); root.classList.toggle("pw-occ", mode === "events"); }
         var keep = Math.min(focusIndex, 999);
         if (hintEl) hintEl.style.cssText = "";   /* the wisdom page enlarges its own hint line */
         /* v8.9.98: a background load can grow the adhkar list under the reader, so remember the dhikr
