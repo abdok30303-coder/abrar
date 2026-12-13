@@ -28,7 +28,7 @@
 
     var CSS = ".tb-box{position:fixed;left:120px;top:60px;right:120px;bottom:60px;z-index:9000;display:flex;flex-direction:column;font-size:30px;line-height:1.35;color:#fff}" +
         ".tb-head{padding:28px 56px 8px}.tb-head h1{margin:0;font-size:46px;color:#d9a184}.tb-head p{margin:6px 0 0;font-size:26px;opacity:.8}" +
-        ".tb-body{flex:1;overflow:hidden;padding:12px 56px;position:relative}.tb-body h2{margin:6px 0 10px;font-size:34px}.tb-foot{padding:10px 56px 22px;font-size:28px;opacity:1}" +
+        ".tb-body{flex:1;overflow:hidden;padding:12px 56px;position:relative;min-height:0}.tb-body h2{margin:6px 0 10px;font-size:34px}.tb-foot{flex:0 0 auto;padding:10px 56px 22px;font-size:28px;opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
         ".tb-box .is-focused:not(.tb-countwrap){background:rgba(177,124,106,.22)!important;border-color:#d9a184!important}" +
         ".tb-row{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;margin:6px 0;border-radius:16px;background:rgba(255,255,255,.06);border:3px solid transparent;box-sizing:border-box}" +
         ".tb-dense .tb-row{font-size:24px;padding:5px 18px;margin:2px 0;border-radius:12px}.tb-dense .tb-row small{font-size:18px}.tb-dense .tb-ban{font-size:18px;padding:2px 18px;margin:0}" +
@@ -42,6 +42,19 @@
         "" +
         ".tb-tasselimg{position:absolute;left:50%;top:0;height:262px;width:auto;transform:translate(-50%,-320px);transition:transform .6s ease-out;z-index:3;will-change:transform}" +  /* the end piece TRAVELS with the strand and arrives as the round completes (video f036->f048; audit r6) */
         ".tb-textcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 30px}" +
+        /* 13 Dec 2026 (owner, measured at 1280x720): the window is drawn for 1920x1080 and the 720 set broke -
+           the footer wrapped to two lines (75px -> 118px), the dhikr name and the count split into four lines,
+           and the beads were cut at the footer. Short screens get smaller chrome, a footer that never wraps
+           and never shrinks, and text that keeps its own line. */
+        "@media (max-height:800px){" +
+        ".tb-head{padding:8px 24px 2px}.tb-head h1{font-size:30px}.tb-head p{font-size:20px;margin:2px 0 0}" +
+        ".tb-body{padding:6px 24px;min-height:0}.tb-foot{flex:0 0 auto;padding:6px 24px 10px;font-size:20px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+        ".tb-dhikr{font-size:60px;line-height:1.3}.tb-num{font-size:104px;margin-top:0;line-height:1.3}.tb-of{font-size:20px;letter-spacing:2px;margin-top:0;line-height:1.5}" +
+        ".tb-src{font-size:20px;margin-top:4px;white-space:nowrap}.tb-translit{font-size:18px;letter-spacing:3px}" +
+        ".tb-beadcol{flex:0 0 200px;margin-right:200px}.tb-bead img{width:54px}.tb-tasselimg{height:120px}" +
+        ".tb-textcol{padding:0 12px;min-width:0}.tb-countwrap{padding:0 20px}" +
+        ".tb-box.has-abrar-bars{top:112px !important;bottom:104px !important}" +
+        "}" +
         "@font-face{font-family:'TbAmiri';src:url(fonts/amiri.woff2) format('woff2');font-weight:400;font-display:swap}" +
         /* the counter face: Amiri's ٠ is a diamond dot identical to the progress diamonds. Every Arabic font draws ٠ as a dot; Noto Kufi's is the
            biggest ROUND one in the package (0.287em vs Cairo 0.13), clearly not a progress diamond */
@@ -74,9 +87,16 @@
         ".tb-box{background:linear-gradient(180deg,#412d2e 0%,#372525 45%,#1f1313 100%);border-color:#b17c6a;-webkit-backdrop-filter:none;backdrop-filter:none}body.perf .tb-box{background:#241818}" +
         /* v8.9.99: the window starts at 60px and the prayer page header sits at 49-100, so a strip of the page
            title showed above the window's top edge. While the window is open the page header is hidden. */
-        "body.tb-modal .aplpage__title,body.tb-modal .aplpage__sub{visibility:hidden}";
+        "body.tb-modal .aplpage__title,body.tb-modal .aplpage__sub{visibility:hidden}" +
+        /* 13 Dec 2026 (owner, measured): opened over the prayer page, the tasbih is an overlay, not a screen -
+           the page behind stayed painted and scrolled up 132px, so its own header sat under the fixed top bar
+           and «Abrar», «Back» and «Options» were printed twice. The screen behind is hidden while the tasbih
+           is open, and the page is put back at the top when it closes. */
+        "body.tb-modal .aplpage{visibility:hidden}";
 
     var box, headT, headS, body, foot, handler, handlerUp, st;
+
+    var hiddenBehind = [];
     /* TEMPORARY - REMOVE WHEN THE TWO PHOTOGRAPHS ARRIVE (owner's instruction, 12 Dec 2026): once he has
        sent the two screenshots of this box, the red handler goes off the tasbih entirely (red returns to
        the app) and the whole measuring box is deleted: DIAG, diag, diagBox, diagOff, diagToggle, redPress,
@@ -782,6 +802,22 @@
         box = el("div", "tb-box apl-gbox"); var head = el("div", "tb-head"); headT = el("h1"); headS = el("p"); head.appendChild(headT); head.appendChild(headS);
         body = el("div", "tb-body"); foot = el("div", "tb-foot"); box.appendChild(head); box.appendChild(body); box.appendChild(foot);
         document.body.appendChild(box); document.body.classList.add("tb-modal");
+        /* 13 Dec 2026 (owner, measured): opened over the prayer page the tasbih is an overlay, not a screen, so
+           the page behind stayed painted and scrolled up 132px - its own header landed under the fixed top bar
+           and «Abrar», «Back» and «Options» were printed twice. The screens behind are hidden inline (a class
+           rule loses to the theme layer) and put back when the tasbih closes. */
+        hiddenBehind = [];
+        try {
+            var behind = document.querySelectorAll(".aplpage, .ab-screen");
+            for (var bi = 0; bi < behind.length; bi++) {
+                if (getComputedStyle(behind[bi]).visibility !== "visible") continue;
+                hiddenBehind.push({ el: behind[bi], vis: behind[bi].style.visibility });
+                behind[bi].style.visibility = "hidden";
+            }
+        } catch (e) {}
+        /* the overlay is fixed; putting the document back at the top keeps the hidden page from sitting 132px up.
+           scrollTop rather than scrollTo: the test runner has no scrollTo and logs it as an error. */
+        try { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) {}
         /* §16.8: the same two bars on every screen. Decorative here: the tasbih keeps its own remote
            mapping (OK counts, arrows change the dhikr), so they are not added to any tile list. */
         try { if (APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "tasbih", back: function () { close(); }, page: box }); } catch (e0) {} handler = APL.diagScreen ? APL.diagScreen.wrapKey(onKey, "Tasbih") : onKey; document.addEventListener("keydown", handler, true);
@@ -828,6 +864,9 @@
         if (box.parentNode) box.parentNode.removeChild(box);
         try { if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars(); } catch (e1) {}
         document.body.classList.remove("tb-modal");
+        try { for (var hi = 0; hi < hiddenBehind.length; hi++) hiddenBehind[hi].el.style.visibility = hiddenBehind[hi].vis; } catch (e) {}
+        hiddenBehind = [];
+        try { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) {}
         box = null; var d = st && st.done; st = null;
         if (d) d();
         function restoreFocus() {
