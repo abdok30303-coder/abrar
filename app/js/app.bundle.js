@@ -18966,16 +18966,45 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             }
         } catch (e) {}
     })();
+    /* 13 Dec 2026 (owner, measured): the day total added the per-tab OBJECTS themselves (+{...} is NaN), so the
+       seven-day strip read zero on every day counted on this page and tsStore deleted the day it had just
+       written. One meaning for the number now: a dhikr counts as (its target - what is left of it), and a day
+       is the sum over every dhikr counted that day. counts is { date, <tab>: { <index>: remaining } } - the
+       shape this page has always written; a plain number is still read as a count so an older store cannot
+       turn into a zero. data is APL.adhkar (the targets live there). */
+    function doneTotal(counts, data) {
+        var t, i, m, list, it, tgt, rem, n = 0;
+        if (!counts || typeof counts !== "object") return 0;
+        for (t in counts) {
+            if (t === "date" || !Object.prototype.hasOwnProperty.call(counts, t)) continue;
+            m = counts[t];
+            if (m && typeof m === "object") {
+                list = (data && data[t]) || [];
+                for (i in m) {
+                    if (!Object.prototype.hasOwnProperty.call(m, i)) continue;
+                    rem = +m[i];
+                    if (!isFinite(rem) || rem < 0) continue;
+                    it = list[+i];
+                    tgt = (it && +it.count > 0) ? Math.floor(+it.count) : 1;
+                    if (rem < tgt) n += Math.floor(tgt - rem);
+                }
+            } else {
+                var v = +m;
+                if (isFinite(v) && v > 0) n += Math.floor(v);
+            }
+        }
+        return n;
+    }
     function tsStore() {
         try {
             var k = adhkarKey(), t, c = {};
-            if (tsRec.date !== k) tsRec = { date: k, counts: {}, tab: "", pos: {} };
+            /* the kept per-day totals survive a new day: replacing the record used to drop `days` with it */
+            if (tsRec.date !== k) tsRec = { date: k, counts: {}, tab: "", pos: {}, days: (tsRec && tsRec.days && typeof tsRec.days === "object") ? tsRec.days : {} };
             for (t in adhkarCounts) { if (t !== "date" && Object.prototype.hasOwnProperty.call(adhkarCounts, t) && adhkarCounts.date === k) c[t] = adhkarCounts[t]; }
             tsRec.counts = c;
             /* v8.9.108 (review 1): the page keeps a short per-day total too, so the seven-day strip can show the
                days counted here and not only the ones counted on the sibha screen (the two stores stay apart). */
-            var tot = 0, x;
-            for (x in c) { if (Object.prototype.hasOwnProperty.call(c, x)) { var v = +c[x]; if (isFinite(v) && v > 0) tot += Math.floor(v); } }
+            var tot = doneTotal(c, APL.adhkar);
             if (!tsRec.days || typeof tsRec.days !== "object") tsRec.days = {};
             if (tot > 0) tsRec.days[k] = tot; else delete tsRec.days[k];
             var ks = Object.keys(tsRec.days).sort();
@@ -19138,7 +19167,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             }
         } catch (e) { tsHist = {}; tsDay = ""; tsCounts = {}; }
         function pageTotal(k) {
-            if (k === tsDay) return tot(tsCounts);   /* today is the live per-dhikr counts */
+            if (k === tsDay) return doneTotal(tsCounts, window.APL && window.APL.adhkar);   /* today is the live per-dhikr counts */
             var v = +tsHist[k];                       /* a past day is one number */
             return (isFinite(v) && v > 0) ? Math.floor(v) : 0;
         }
@@ -19348,7 +19377,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var ar = APL.lang === "ar";
         var list = tsList(), n = list.length;
         if (tsIdx >= n) tsIdx = 0;
-        if (n) { if (tsRec.date !== adhkarKey()) tsRec = { date: adhkarKey(), counts: {}, tab: "", pos: {} }; tsRec.tab = adhkarTab; tsRec.pos[adhkarTab] = tsIdx; tsStore(); }
+        if (n) { if (tsRec.date !== adhkarKey()) tsRec = { date: adhkarKey(), counts: {}, tab: "", pos: {}, days: (tsRec && tsRec.days && typeof tsRec.days === "object") ? tsRec.days : {} }; tsRec.tab = adhkarTab; tsRec.pos[adhkarTab] = tsIdx; tsStore(); }
         var it = list[tsIdx] || { text: "", count: 1 };
         var tgt = it.count || 1;
         var rem = n ? getAdhkarRemaining(adhkarTab, tsIdx, tgt) : 0;
@@ -19863,8 +19892,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         gw.style.cssText = "flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; -ms-overflow-style:none;";
         gw.appendChild(grid);
         bodyEl.appendChild(gw);
-        /* the tiles array is in page order, so the bar's place in it is HK_BAR_AT; start the page with the bar in the middle of the view */
-        gw.scrollTop = Math.max(0, bar.offsetTop - Math.round((gw.clientHeight - bar.offsetHeight) / 2));
+        /* the tiles array is in page order, so the bar's place in it is HK_BAR_AT; start the page with the bar in the middle of the view.
+           13 Dec 2026 (AI panel, reproduced in a DOM with 3 sections): the bar is only built when the library has a
+           tile at HK_BAR_AT (7), so with seven groups or fewer it stayed null and bar.offsetTop threw before
+           fitAdhkarTiles() ran - the page was left half-built. The bar is scrolled to only when it exists, and the
+           focus is clamped to the tiles that were actually drawn. */
+        if (focusIndex >= tiles.length) focusIndex = Math.max(0, tiles.length - 1);
+        if (bar) gw.scrollTop = Math.max(0, bar.offsetTop - Math.round((gw.clientHeight - bar.offsetHeight) / 2));
+        else gw.scrollTop = 0;
         fitAdhkarTiles();
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
     }
