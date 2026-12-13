@@ -383,9 +383,7 @@ html[dir="rtl"] .ah-top__clock { direction: rtl; }
 /* v1.41: the times page has its own big next-prayer card, so its launcher title is redundant. The other
    pages on the same shell (the hadith doors) need their title: the screen had none at all. */
 .ab-prayer.pw-main .aplpage__title { display: none !important; }
-.ab-prayer .aplpage__head { margin-bottom: 8px !important; }
-
-/* ============================================================
+.ab-prayer .aplpage__head { margin-bottom: 8px !important; }/* ============================================================
    12 Dec 2026 — the launcher's own layers, gone from every Abrar screen.
    Owner, twice: «طبقة صلاة لانشر الخلفية لسه موجودة ومتمسحتش», and the client's
    photograph of the calculators shows it: the cards read light blue because the
@@ -398,8 +396,7 @@ body.has-abrar-home .bgblur,
 body.has-abrar-home .status,
 body.has-abrar-home .statusx,
 body.has-abrar-home .pw,
-body.has-abrar-home .hc,
-body.has-abrar-home .tile { display: none !important; }
+body.has-abrar-home .hc{ display: none !important; }
 
 /* ============================================================
    12 Dec 2026 (client's crop of the mushaf): the reading page was cut at the right

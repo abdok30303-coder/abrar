@@ -55,8 +55,9 @@ def _deflate(raw, name):
 # settings-tree.js, background/daemon.sh, background/ramadan-cannon.sh - because a list of files that are not there
 # only suggests files are being shipped. tests/build-wgt.test.js fails if a name here is not in the tree.
 EXCLUDE_NAMES = {"TV-TEST.md", "CHANGELOG.md", "apl-diag.sh",
-                 # the launcher's API-key template and two raw scripts nothing loads: kept in the repo, never shipped
-                 "keys.local.js", "track-poster.js", "track-viewer.js"}
+                 # one raw script nothing loads: kept in the repo, never shipped (keys.local.js and
+                 # track-poster.js were removed from the tree on 13 Dec 2026 with the rest of the dead weight)
+                 "track-viewer.js"}
 EXCLUDE_EXT = {".cs", ".csproj"}
 EXCLUDE_PATHS = set()          # nothing under a subdirectory is excluded today
 EXCLUDE_PREFIX = ("js/_p_",)   # local scratch files, never tracked
