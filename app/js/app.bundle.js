@@ -20599,8 +20599,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var en = APL.lang !== "ar", t;
             /* v8.7.70: the normal case (today's AlAdhan times, saved) shows no source line; only a shift, calculated times or no times are said */
             if (s.kind === "aladhan") {
-                if (!s.adjusted) return "";
-                return "\n" + (en ? "With manual / Summer Time shift" : "\u0645\u0639 \u062A\u0639\u062F\u064A\u0644 \u064A\u062F\u0648\u064A/\u062A\u0648\u0642\u064A\u062A \u0635\u064A\u0641\u064A");
+                /* 13 Dec 2026 (owner): the line says where the times come from in every case, not only when
+                   something is unusual - the numbers are worked out either way, and the warning under the
+                   table is the one the owner asked for. */
+                t = en ? "\u25CF Times saved from the network" : "\u25CF \u0627\u0644\u0623\u0648\u0642\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A";
+                if (s.adjusted) t += en ? " \u00b7 with manual / Summer Time shift" : " \u00b7 \u0645\u0639 \u062A\u0639\u062F\u064A\u0644 \u064A\u062F\u0648\u064A/\u062A\u0648\u0642\u064A\u062A \u0635\u064A\u0641\u064A";
+                return "\n" + t;
             }
             if (en) {                                    /* v8.7.69: the English page has no Arabic words */
                 t = s.kind === "aladhan" ? "\u25CF Times saved from the network"
@@ -20921,8 +20925,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* the card is full: the six rows and the day buttons take it, so the line is a single compact
            strip at the bottom rather than the boxed block the class was drawn for. */
         estLine.style.marginTop = "4px";
-        estLine.style.padding = "2px 20px";
-        estLine.style.whiteSpace = "nowrap";
+        estLine.style.padding = "5px 20px";
+        /* 13 Dec 2026: nowrap clipped the French line 35px at the card edge; it wraps to a second line instead. */
+        estLine.style.whiteSpace = "normal";
+        estLine.style.lineHeight = "1.35";
         table.card.appendChild(estLine);
     }
 
@@ -25265,7 +25271,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (!document.hidden && Date.now() - lastShown > 1500) {
             // Home from anywhere in the launcher (deep in Settings, full screen, Sources…): the Home Screen
             // at rest, on its first app
-            APL.goHome();
+            if (APL.abrarHome && APL.abrarHome.open) APL.abrarHome.open();
         } else {
             lastShown = Date.now();
         }
@@ -25280,9 +25286,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         setTimeout(function () { toast(APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en), true); }, delay || 1800);
     };
     APL.allApps = function () { return allApps; };
-    /* v0.2.46: the two entry points the rest of the shell still asks for. There is no grid to go back to,
-       so «home» is Abrar's own Home Screen, and an id opens that screen through its own run(). */
-    APL.goHome = function () { if (APL.abrarHome && APL.abrarHome.open) APL.abrarHome.open(); };
+    /* 13 Dec 2026: the goHome helper is gone. Its two callers were both in this file (the appcontrol Home key and
+       the blue key) and they now open Abrar's own Home Screen directly; nothing outside this file used it. */
     function openById(id) {
         var i, a;
         for (i = 0; i < allApps.length; i++) if (allApps[i].id === id) { a = allApps[i]; break; }
@@ -25304,7 +25309,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var K = APL.KEY;
         /* Abrar: the Blue key brings you home, inside the app. Nothing here
            launches another app, opens the App Switcher or the Control Center. */
-        if (code === K.BLUE) { APL.goHome(); return true; }
+        if (code === K.BLUE) { if (APL.abrarHome && APL.abrarHome.open) APL.abrarHome.open(); return true; }
         return false;
     });
 
@@ -29578,15 +29583,41 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        first page) can fit at the ceiling; test it first on a cold open rather
        than forcing a layout at each of seven smaller sizes. On a page turn,
        the size from the last page is still a better starting point. */
+    /* 13 Dec 2026 (measured, CPU x6): a page turn spent 150-177ms in this function - the full 16..96
+       search costs about seven layouts of the whole page, and each font-size + scrollHeight read is
+       11-13ms. Mushaf pages carry the same number of lines, so the size that fitted the last page is
+       within a step or two of this one: the search now starts from a +/-2 window around it and falls
+       back to the full range only when the answer sits on the window's edge. A page already fitted at
+       this geometry is remembered, so going back to it costs one read. use(px) only sets font-size
+       (it never rewrites the text), so the cache key is the page, the box height, the safe margin and
+       the look. */
+    var fitCache = {};
+    function fitKey() {
+        var page = (APL.khatma && APL.khatma.state) ? APL.khatma.state().page : 0;
+        /* 13 Dec 2026 (measured): the same page fitted at 96px while the Hafs font was still loading and at
+           93px once it was ready. A size measured with the fallback font must never be reused for the real
+           one, so the font state is part of the key. */
+        var fs = "n/a";
+        try { fs = (global.document && document.fonts && document.fonts.status) || "n/a"; } catch (e) { fs = "n/a"; }
+        return page + "|" + (readBody ? readBody.clientHeight : 0) + "|" + safeIdx() + "|" + (prefs.fit === false ? "off" : "on") + "|" + (prefs.look || "") + "|" + fs;
+    }
     function fit() {
         if (!readBody || prefs.fit === false || !readBody.firstChild) return;
-        var lo = 16, hi = 96, best = 16, mid;
+        var lo = 16, hi = 96, best = 16, mid, key = fitKey();
         function use(px) {
             var size = px + "px";
             if (readBody.style.fontSize !== size) readBody.style.fontSize = size;
         }
         function fits(px) { use(px); return readBody.scrollHeight <= readBody.clientHeight + 1; }
-        function finish(px) { use(px); fitSize = px; readBody.scrollTop = 0; }
+        function finish(px) {
+            use(px); fitSize = px; readBody.scrollTop = 0;
+            if (Object.keys(fitCache).length > 240) fitCache = {};
+            fitCache[key] = px;
+        }
+        if (fitCache[key] !== undefined) {
+            if (fits(fitCache[key])) { finish(fitCache[key]); return; }
+            delete fitCache[key];
+        }
         var known = fitSize >= lo && fitSize <= hi;
         readBody.style.overflowY = "hidden";
         if (!known) {
@@ -29599,6 +29630,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             finish(fitSize - 1); return;
         } else {
             hi = fitSize - 2;
+        }
+        /* the narrow window first: two or three reads instead of seven */
+        if (fitSize) {
+            var wlo = Math.max(lo, fitSize - 2), whi = Math.min(hi, fitSize + 2);
+            if (fits(whi)) { finish(whi); return; }
+            if (fits(wlo)) {
+                best = wlo; lo = wlo + 1; hi = whi - 1;
+                while (lo <= hi) {
+                    mid = (lo + hi) >> 1;
+                    if (fits(mid)) { best = mid; lo = mid + 1; } else hi = mid - 1;
+                }
+                finish(best); return;
+            }
+            hi = wlo - 1;
         }
         while (lo <= hi) {
             mid = (lo + hi) >> 1;
@@ -29854,8 +29899,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            Refit only if a font was still loading; a second unconditional fit
            on the next frame repeats the same layout and delays navigation. */
         if (prefs.fit === false) global.requestAnimationFrame(scrollToTarget);
+        /* The first fit can run while the Hafs font is still loading, and it then measures the fallback
+           font: the same page came out 96px on one open and 93px on the next. Refit once the font is ready,
+           but never wait for it forever - a font that fails to load must not leave the page unfitted. */
         if (document.fonts && document.fonts.status === "loading" && document.fonts.ready) {
-            document.fonts.ready.then(scrollToTarget);
+            var refitDone = false;
+            function refit() { if (refitDone || !opened || readBody !== currentBody) return; refitDone = true; fit(); }
+            document.fonts.ready.then(refit);
+            global.setTimeout(function () { if (!refitDone) { refitDone = true; } }, 2000);
         }
     }
     function jump(n, origin, originFocus) {

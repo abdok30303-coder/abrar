@@ -1402,9 +1402,11 @@ html[dir="rtl"] .aplpage--glass .occ { padding: 12px 14px 12px 24px; }
     color: #1d1d1f;
 }
 
-/* ===================== v1.2.123 — ENHANCED GLASS & MOTION (OPT-IN) =====================
-   Active only when Settings > Appearance > Enhanced Glass & Motion is turned ON (class .rich-fx on body).
-   Default is OFF: zero performance impact when disabled. */
+/* ===================== v1.2.123 — ENHANCED GLASS & MOTION =====================
+   Active when Settings > Appearance > Enhanced Glass & Motion is ON (class .rich-fx on body).
+   It is ON by default since v8.7.28 (js/system.js DEFAULTS.richFx: true) - the "default is off"
+   note that used to sit here was written before that change and was wrong. The live blur is kept on
+   the large single surfaces and removed from repeated rows and tiles (see the measured block below). */
 .rich-fx .aplpage--glass {
     -webkit-backdrop-filter: blur(28px) saturate(180%);
     backdrop-filter: blur(28px) saturate(180%);
@@ -1418,6 +1420,17 @@ html[dir="rtl"] .aplpage--glass .occ { padding: 12px 14px 12px 24px; }
     backdrop-filter: blur(20px) saturate(160%);
     background: rgba(255, 255, 255, 0.12);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+/* 13 Dec 2026 (measured, CPU x6): a live blur on every repeated row or tile was the most expensive
+   paint in the app - the Occasions page carried 18 rows with blur(20px) (3.28M px2 of blurred
+   backdrop) and Riyad 20 tiles with blur(26px) (1.33M px2). The blur is kept on the large single
+   surfaces (the page panel, the prayer cards); on the repeated ones a slightly more opaque flat
+   fill reads the same at TV distance and samples nothing per frame. */
+.rich-fx .aplpage--glass .aplx-row,
+.rich-fx .adhh-tile {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.10);
 }
 /* v8.7.28: the white ring around the focused icon is drawn only when Settings > Focus Highlight is on (off by default) */
 body.rich-fx:not(.no-focus-fx) .tile.is-focused .tile__card {
