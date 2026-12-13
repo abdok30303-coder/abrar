@@ -477,5 +477,5 @@ body.has-abrar-home .hc{ display: none !important; }
 .occ__dates { display: flex; flex-direction: row; align-items: center; gap: 14px; flex: none; white-space: nowrap; }
 /* the Hijri date is the one the occasion is set by, so it carries the brighter tone; the Gregorian
    beside it is the cross-reference. Same size, two weights of the same grey. */
-.occ__d--h { color: #FFFFFF; }
+.occ .occ__dates .occ__d--h { color: #FFFFFF; }   /* 13 Dec 2026: the one-class rule lost to `.aplpage .aplx-row__sub` - measured rgb(110,110,115) on both dates */
 .occ__dot { color: #C7CDD8; opacity: .6; }
