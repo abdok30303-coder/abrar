@@ -1,8 +1,8 @@
 {
- "version": "1.0.2",
+ "version": "1.0.3",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v1.0.2 (t5-build): Tizen 5.0 minimum, package abrarsalah, Back on Home closes the app, the error screen shows no raw detail, prayer times in the chosen digits, the help close hint is a real button, the diagnostic panel opens with two red presses.",
+ "notes": "v1.0.3 (t5-build): Tizen 5.0 minimum, package abrarsalah, Back on Home closes the app, the error screen shows no raw detail, prayer times in the chosen digits, the help close hint is a real button, the diagnostic panel opens with two red presses.",
  "custom": true,
  "scripts": [
   "js/errlog.js",

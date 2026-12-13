@@ -27479,6 +27479,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.3:  فحص التحديث في «الإعدادات › عن أبرار»: لما ينزل إصدار أحدث بيظهر سطر «فيه نسخة جديدة» ويفتح صفحة الإصدار · أرقام الإصدار بقت بمجموعة واحدة (عربي أو لاتيني) حسب إعداد الأرقام",
                 "✔ 1.0.2:  شاشة «عندك مشكلة؟» في الإعدادات: كود QR ولينك البوت، تبعت منه المشكلة وموديل تلفزيونك · صفحة الحديث بقت بتنزّل صح: العشرين باب كلهم بيتوصلوا بالسهم، والنافذة مابتخرجش بره الشاشة",
                 "✔ 1.0.1:  الأسهم تحت مابقتش تنط فوق صف طويل في المناسبات، وصفحة المناسبات بقت قائمة واحدة مضغوطة: خمس مناسبات كاملة في الشاشة، والفضل كامل من غير قص، والاسم ٣٢ والتواريخ ٢٨",
                 "✔ 1.0.0:  الأذان مابقاش بيتكرر بعد إعادة تشغيل التطبيق · الرئيسية مابقاش تنزّل المواقيت من الشبكة كل مرة · شاشة أول تشغيل بتقول نتيجة اختيار المدينة الحقيقية · صفحة الحديث ٣ صفوف كاملة بأسماء ٢٨px · المناسبات بخطوط أكبر · شاشة بوت أوضح.",
@@ -27518,6 +27519,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.3:  Update check in Settings › About: when a newer version is published, one row says «a new version is available» and opens its release page · the version number now uses one set of digits (Arabic or Latin) as the Digits setting asks",
                 "✔ 1.0.2:  A «Something wrong?» screen in Settings: a QR code and the bot's address to send the problem and your TV model · the hadith page scrolls properly: all twenty chapters are reachable with the arrows, and the window no longer runs past the screen",
                 "✔ 1.0.1:  Down no longer jumps over a tall row on the occasions page, and the page is one compact column: five whole occasions on screen, the whole virtue never clipped, the name at 32 and the dates at 28",
                 "✔ 1.0.0:  The adhan no longer repeats after a restart · Home no longer re-downloads the prayer times every time it opens · the first-run screen says what really happened when the city is set · the hadith page fits three whole rows with 28px names · larger type on the occasions page · a clearer boot screen.",
