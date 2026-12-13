@@ -13,7 +13,6 @@
      cream now and gold marks the row the cursor is on - which is also the answer to the other
      finding: the rows were not focusable at all, so nothing told the reader this was a list. The rows
      are the tiles now, UP/DOWN walk them, and OK still closes the screen, as the line under them says.
-   - the «بدون اتصال · الأوقات تقديرية» chip is hidden here: this is a help screen, not a prayer time.
    ============================================================ */
 (function (global) {
     "use strict";
@@ -47,7 +46,7 @@
         root = el("section", "ab-screen abhelp");
         root.setAttribute("role", "main");
         var inner = el("div", "ab-screen__inner abhelp__inner");
-        if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar({ back: function () { close(); }, hideEst: true }));
+        if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar({ back: function () { close(); } }));
         var head = el("div", "abhelp__head");
         head.appendChild(el("h1", "abhelp__title", L("أزرار الريموت", "Remote buttons")));
         inner.appendChild(head);

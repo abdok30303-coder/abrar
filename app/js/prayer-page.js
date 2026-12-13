@@ -2126,6 +2126,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             }
             else if (isNow) chip = el("span", "ab-chip ab-chip--now", L("الآن", "Now"));
             else if (isPast) chip = el("span", "ab-chip ab-chip--off", L("مضت", "Past"));
+            /* 13 Dec 2026 (owner: «الصفوف الفاضية بتبان ناقصة»): a prayer still to come carried no badge
+               at all, so the last two rows of the table read as broken next to the four that had one.
+               Every row now has a badge of the same height; this one says the time has not come. */
+            else chip = el("span", "ab-chip ab-chip--muted", L("لم يحن", "Later"));
             if (chip) row.appendChild(chip);
             rows.appendChild(row);
         });
@@ -2160,6 +2164,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         table.next = next;
         table.foot = foot;
         table.card.appendChild(foot);
+        /* 13 Dec 2026 (owner): the app computes the times on the device, so «بدون اتصال» said nothing and
+           the chip left the top bar. The warning that does matter - these numbers are worked out here and
+           can differ from the mosque's calendar - sits under the times it is about, and only when the
+           times really are calculated rather than downloaded for the month. */
+        /* the line stays on every path: whether the number came from the device or from a calculation
+           service, it is worked out, not observed, and it can differ from the mosque's own calendar. */
+        var estLine = el("div", "pp2-est", L("الأوقات محسوبة، وممكن تختلف عن تقويم المسجد", "Times are worked out, and may differ from the mosque's calendar"));
+        /* the card is full: the six rows and the day buttons take it, so the line is a single compact
+           strip at the bottom rather than the boxed block the class was drawn for. */
+        estLine.style.marginTop = "4px";
+        estLine.style.padding = "2px 20px";
+        estLine.style.whiteSpace = "nowrap";
+        table.card.appendChild(estLine);
     }
 
     function pp2SyncTodayButton(table) {

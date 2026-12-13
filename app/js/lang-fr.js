@@ -11,6 +11,8 @@
    « Red{n} » est volontairement laissé en anglais.
    ============================================================ */
 window.APL_LANG_FR = {
+ "Later": "Plus tard",
+ "Times are worked out, and may differ from the mosque's calendar": "Les horaires sont calculés et peuvent différer du calendrier de la mosquée",
  "Less than a minute": "Moins d'une minute",
  "Abrar's private folder": "Dossier privé d'Abrar",
  "Every day": "Chaque jour",

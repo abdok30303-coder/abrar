@@ -208,21 +208,9 @@
         /* «٣ رجب ١٤٤٨ هـ» -> «٣ رجب ١٤٤٨هـ»: the suffix is normalised once, never doubled */
         return barNum(String(s).replace(/\s*(هـ|AH)\s*$/i, "").replace(/\s+$/, "")) + "\u0647\u0640";
     }
-    /* main 12 Dec 2026: the bar says when the times on screen are estimates AND the TV has no connection.
-       Cached times from the month fetch are not estimates, so a TV that is offline with a saved month
-       carries no chip - the chip means "these numbers are approximate", not "the network is down". */
-    function timesEstimated() {
-        try { return !!(APL.prayer && APL.prayer.source && APL.prayer.source().kind === "calc"); } catch (e) { return false; }
-    }
-    /* 13 Dec 2026 (owner: «التطبيق بيحسب الأوقات أوف لاين يعني مش مهم تكتب لا يوجد اتصال»): the chip no
-       longer talks about the network at all. It says one thing - these numbers are worked out on the
-       device - and only when that is true. No online/offline listener: nothing on screen depends on it. */
-    function syncEst() {
-        var show = timesEstimated();
-        var l = document.querySelectorAll(".ah-top__est");
-        for (var i = 0; i < l.length; i++) l[i].style.display = show ? "" : "none";
-    }
-
+    /* 13 Dec 2026 (owner): the top bar carries the city, the date and the clock and nothing else. The
+       one warning that matters - that the times are worked out on the device - sits under the times
+       themselves on the prayer screen (js/prayer-page.js). Nothing here reads the network any more. */
     function barParts() {
         var city = "";
         try { city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
@@ -279,10 +267,6 @@
         if (p.hijri) mid.appendChild(el("span", "ah-top__date", p.hijri));
         /* 12 Dec 2026 (owner): a help screen is not a prayer time. «بدون اتصال · الأوقات تقديرية»
            has nothing to qualify on a screen that only explains keys, so the caller can leave it out. */
-        if (!(opts && opts.hideEst)) {
-            mid.appendChild(el("span", "ah-top__est", L("الأوقات تقديرية", "Approx. times")));
-            syncEst();
-        }
         bar.appendChild(mid);
 
         var left = el("div", "ah-top__side");

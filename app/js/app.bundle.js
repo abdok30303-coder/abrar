@@ -2906,6 +2906,8 @@ window.APL_LANG_AR_EXTRA = {
    « Red{n} » est volontairement laissé en anglais.
    ============================================================ */
 window.APL_LANG_FR = {
+ "Later": "Plus tard",
+ "Times are worked out, and may differ from the mosque's calendar": "Les horaires sont calculés et peuvent différer du calendrier de la mosquée",
  "Less than a minute": "Moins d'une minute",
  "Abrar's private folder": "Dossier privé d'Abrar",
  "Every day": "Chaque jour",
@@ -21689,6 +21691,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             }
             else if (isNow) chip = el("span", "ab-chip ab-chip--now", L("الآن", "Now"));
             else if (isPast) chip = el("span", "ab-chip ab-chip--off", L("مضت", "Past"));
+            /* 13 Dec 2026 (owner: «الصفوف الفاضية بتبان ناقصة»): a prayer still to come carried no badge
+               at all, so the last two rows of the table read as broken next to the four that had one.
+               Every row now has a badge of the same height; this one says the time has not come. */
+            else chip = el("span", "ab-chip ab-chip--muted", L("لم يحن", "Later"));
             if (chip) row.appendChild(chip);
             rows.appendChild(row);
         });
@@ -21723,6 +21729,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         table.next = next;
         table.foot = foot;
         table.card.appendChild(foot);
+        /* 13 Dec 2026 (owner): the app computes the times on the device, so «بدون اتصال» said nothing and
+           the chip left the top bar. The warning that does matter - these numbers are worked out here and
+           can differ from the mosque's calendar - sits under the times it is about, and only when the
+           times really are calculated rather than downloaded for the month. */
+        /* the line stays on every path: whether the number came from the device or from a calculation
+           service, it is worked out, not observed, and it can differ from the mosque's own calendar. */
+        var estLine = el("div", "pp2-est", L("الأوقات محسوبة، وممكن تختلف عن تقويم المسجد", "Times are worked out, and may differ from the mosque's calendar"));
+        /* the card is full: the six rows and the day buttons take it, so the line is a single compact
+           strip at the bottom rather than the boxed block the class was drawn for. */
+        estLine.style.marginTop = "4px";
+        estLine.style.padding = "2px 20px";
+        estLine.style.whiteSpace = "nowrap";
+        table.card.appendChild(estLine);
     }
 
     function pp2SyncTodayButton(table) {
@@ -28210,7 +28229,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
      cream now and gold marks the row the cursor is on - which is also the answer to the other
      finding: the rows were not focusable at all, so nothing told the reader this was a list. The rows
      are the tiles now, UP/DOWN walk them, and OK still closes the screen, as the line under them says.
-   - the «بدون اتصال · الأوقات تقديرية» chip is hidden here: this is a help screen, not a prayer time.
    ============================================================ */
 (function (global) {
     "use strict";
@@ -28244,7 +28262,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         root = el("section", "ab-screen abhelp");
         root.setAttribute("role", "main");
         var inner = el("div", "ab-screen__inner abhelp__inner");
-        if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar({ back: function () { close(); }, hideEst: true }));
+        if (APL.abrarChrome) inner.appendChild(APL.abrarChrome.topBar({ back: function () { close(); } }));
         var head = el("div", "abhelp__head");
         head.appendChild(el("h1", "abhelp__title", L("أزرار الريموت", "Remote buttons")));
         inner.appendChild(head);
@@ -35738,21 +35756,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* «٣ رجب ١٤٤٨ هـ» -> «٣ رجب ١٤٤٨هـ»: the suffix is normalised once, never doubled */
         return barNum(String(s).replace(/\s*(هـ|AH)\s*$/i, "").replace(/\s+$/, "")) + "\u0647\u0640";
     }
-    /* main 12 Dec 2026: the bar says when the times on screen are estimates AND the TV has no connection.
-       Cached times from the month fetch are not estimates, so a TV that is offline with a saved month
-       carries no chip - the chip means "these numbers are approximate", not "the network is down". */
-    function timesEstimated() {
-        try { return !!(APL.prayer && APL.prayer.source && APL.prayer.source().kind === "calc"); } catch (e) { return false; }
-    }
-    /* 13 Dec 2026 (owner: «التطبيق بيحسب الأوقات أوف لاين يعني مش مهم تكتب لا يوجد اتصال»): the chip no
-       longer talks about the network at all. It says one thing - these numbers are worked out on the
-       device - and only when that is true. No online/offline listener: nothing on screen depends on it. */
-    function syncEst() {
-        var show = timesEstimated();
-        var l = document.querySelectorAll(".ah-top__est");
-        for (var i = 0; i < l.length; i++) l[i].style.display = show ? "" : "none";
-    }
-
+    /* 13 Dec 2026 (owner): the top bar carries the city, the date and the clock and nothing else. The
+       one warning that matters - that the times are worked out on the device - sits under the times
+       themselves on the prayer screen (js/prayer-page.js). Nothing here reads the network any more. */
     function barParts() {
         var city = "";
         try { city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
@@ -35809,10 +35815,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (p.hijri) mid.appendChild(el("span", "ah-top__date", p.hijri));
         /* 12 Dec 2026 (owner): a help screen is not a prayer time. «بدون اتصال · الأوقات تقديرية»
            has nothing to qualify on a screen that only explains keys, so the caller can leave it out. */
-        if (!(opts && opts.hideEst)) {
-            mid.appendChild(el("span", "ah-top__est", L("الأوقات تقديرية", "Approx. times")));
-            syncEst();
-        }
         bar.appendChild(mid);
 
         var left = el("div", "ah-top__side");
