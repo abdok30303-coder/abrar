@@ -26788,6 +26788,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.14:  شاشات ٧٢٠p: الشريط العلوي سطر واحد، ونص السبحة وخرزها جوه الشاشة، وتذييل الشرح كامل مش مقصوص",
                 "✔ 1.0.13:  الشاشات الفرنساوية بقت جوه إطارها، وسطر مصدر الأوقات بيظهر دايمًا، والسبحة مبقتش تطبع صفحة الصلاة وراها، وحجم خط المصحف بقى ثابت",
                 "✔ 1.0.12:  شيلنا شاشات لانشر قديمة مالهاش لازمة، وكلام أوضح عن الراديو ومحوّل التاريخ",
                 "✔ 1.0.11:  لوحات الإعدادات بقت على قد محتواها، وكلام أوضح عن مصدر الأوقات، وسد ٣ طرق مسدودة",
@@ -26838,6 +26839,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.14:  720p screens: one-line top bar, the tasbih's text and beads inside the screen, and the remote hint whole instead of cut",
                 "✔ 1.0.13:  The French screens fit their frames, the source line under the prayer times always shows, the tasbih no longer prints the prayer page behind it, and the mushaf keeps one font size",
                 "✔ 1.0.12:  Removed old launcher screens nobody could reach, and clearer wording for the radio and the date converter",
                 "✔ 1.0.11:  Settings panels fit their content, clearer wording about where the times come from, and three dead ends closed",
@@ -26890,6 +26892,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* 13 Dec 2026: French had no list of its own and read the English one. The three newest entries are
        written in French and the older ones stay English rather than half-translated. */
     var NEWS_FR = [
+                "\u2714 1.0.14:  \u00c9crans 720p : barre du haut sur une ligne, texte et grains du chapelet dans l'\u00e9cran, et l'aide de la t\u00e9l\u00e9commande enti\u00e8re au lieu d'\u00eatre coup\u00e9e",
                 "\u2714 1.0.13:  Les \u00e9crans fran\u00e7ais tiennent dans leur cadre, la ligne de source sous les horaires s'affiche toujours, le chapelet ne double plus la barre du haut, et le Mushaf garde une seule taille de texte",
                 "\u2714 1.0.12:  Retrait d'anciens \u00e9crans du lanceur que personne ne pouvait atteindre, et un texte plus clair pour la radio et le convertisseur de dates",
                 "\u2714 1.0.11:  Les panneaux de r\u00e9glages prennent la taille de leur contenu, un texte plus clair sur l'origine des horaires, et trois impasses ferm\u00e9es"
