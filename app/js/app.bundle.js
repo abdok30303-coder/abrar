@@ -18458,8 +18458,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             switch (dir) {
                 case "left":  ok = dx < -4; primary = -dx; cross = igap(a.t, a.b, c.t, c.b) * this.crossWeight + Math.abs(dy) * 0.3; break;
                 case "right": ok = dx > 4;  primary = dx;  cross = igap(a.t, a.b, c.t, c.b) * this.crossWeight + Math.abs(dy) * 0.3; break;
-                case "up":    ok = dy < -4; primary = -dy; cross = igap(a.l, a.r, c.l, c.r) * this.crossWeight + Math.abs(dx) * 0.3; break;
-                case "down":  ok = dy > 4;  primary = dy;  cross = igap(a.l, a.r, c.l, c.r) * this.crossWeight + Math.abs(dx) * 0.3; break;
+                /* 13 Dec 2026 (review): up/down measured the distance between CENTRES, so a tall row below
+                   lost to anything whose centre happened to be closer - on the hadith doors page at 150% the
+                   fixed nav bar (centre 972) beat the fourth row of doors (centre 1047) and five doors could
+                   not be reached with Down at all. The distance to the near edge is the right measure when
+                   the candidate is wholly beyond the current box; when the boxes overlap on that axis the
+                   centre distance is kept, which is exactly what the old code did. */
+                case "up":    ok = dy < -4; primary = (c.b <= a.t) ? (a.t - c.b) : -dy; cross = igap(a.l, a.r, c.l, c.r) * this.crossWeight + Math.abs(dx) * 0.3; break;
+                case "down":  ok = dy > 4;  primary = (c.t >= a.b) ? (c.t - a.b) : dy;  cross = igap(a.l, a.r, c.l, c.r) * this.crossWeight + Math.abs(dx) * 0.3; break;
             }
             if (ok && this.rows && (dir === "left" || dir === "right") &&
                 gap(a.y, c.t, c.b) > 0 && gap(c.y, a.t, a.b) > 0) ok = false;   // not on the same row

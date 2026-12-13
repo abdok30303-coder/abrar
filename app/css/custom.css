@@ -6683,3 +6683,22 @@ body.quran-audio-active .qa-widget-slot .sx-oc__d { font-size: 28px; line-height
    selector is specific enough to win without adding a forced override to a legacy file. The box holds
    three lines at the measured 44.8px line (4.85em) and the clamp allows three. */
 .adhh-grid--hk .adhh-tile .adhh-name.is-long { font-size: 28px !important; line-height: 1.6 !important; max-height: 4.85em; -webkit-line-clamp: 3; }
+
+/* 13 Dec 2026 (parent): the hadith doors page ignored the text-size setting - 125% and 150% changed nothing
+   on it. The type follows the setting now, with the Arabic line box measured at each size (32px needs 52,
+   38px needs 62, so 1.66 covers both) and the boxes that hold two, three and four lines of it. */
+/* the line box rounds up: 28px needs 46 not 44.8, 32px needs 53 not 51.2, 38px needs 64 not 62 - measured
+   as a 1px clip on twenty names at 100% and eleven at 150% before the box had the slack */
+.aplpage.pw-doors .adhh-grid--hk .adhh-tile .adhh-name { line-height: 1.65 !important; max-height: 3.3em; }
+/* a long name keeps its three lines at the same specificity, or the two-line box above would clamp it */
+.aplpage.pw-doors .adhh-grid--hk .adhh-tile .adhh-name.is-long { max-height: 4.95em; -webkit-line-clamp: 3; }
+body.big-text .adhh-grid--hk .adhh-name { font-size: calc(28px * 1.15) !important; line-height: 1.68 !important; max-height: 3.38em; }
+body.font-150 .adhh-grid--hk .adhh-name { font-size: calc(28px * 1.35) !important; line-height: 1.7 !important; max-height: 3.44em; }
+body.big-text .aplpage.pw-doors .adhh-grid--hk .adhh-tile .adhh-name.is-long { font-size: calc(28px * 1.15) !important; line-height: 1.68 !important; max-height: 5.06em; }
+body.font-150 .aplpage.pw-doors .adhh-grid--hk .adhh-tile .adhh-name.is-long { font-size: calc(28px * 1.35) !important; line-height: 1.7 !important; max-height: 6.9em; -webkit-line-clamp: 4; }
+body.big-text .adhh-grid--hk .adhh-n { font-size: calc(28px * 1.15) !important; line-height: 1.66 !important; }
+body.font-150 .adhh-grid--hk .adhh-n { font-size: calc(28px * 1.35) !important; line-height: 1.66 !important; }
+/* the grid is taller than its window at those sizes, so it flows into the page body - the scroller the
+   remote follows - instead of being clipped by a fixed 622px box. */
+.aplpage.pw-doors .adhh-scroll { flex: none !important; height: auto !important; max-height: none !important; overflow: visible !important; -webkit-mask-image: none; mask-image: none; }
+.aplpage.pw-doors .adhh-grid--hk { height: auto !important; }
