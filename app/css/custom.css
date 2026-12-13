@@ -6658,6 +6658,12 @@ body.quran-audio-active .qa-widget-slot .sx-oc__d { font-size: 28px; line-height
    empty left half of the title row: same line, same size, and the grid window grows to the page's real
    bottom (the nav bar stays clear). */
 .aplpage.pw-doors .aplpage__hint { position: fixed; top: 196px; left: 90px; right: auto; margin: 0; max-width: 780px; text-align: left; }
+/* 13 Dec 2026 (measured at 1920x1080, English and French): that line is pinned beside the title, and it was
+   pinned on the LEFT - which is where the title sits in a left-to-right language. On the Arabic page the
+   title is on the right and the line was clear of it; in English and French the line was drawn across the
+   title (hint 196..244 over title 181..251). It follows the reading direction now: it takes the side the
+   title is not on. */
+html[dir="ltr"] .aplpage.pw-doors .aplpage__hint { left: auto; right: 90px; text-align: right; }
 /* 13 Dec 2026 (measured at 1280x720, English): that line sits in the title band on a 1080 screen, but at 720
    the doors start at 215 and the hint drew straight across the top card ("OK: open a door · Back" over the
    first tile). On a short screen it takes its own line above the grid instead of over it. */
