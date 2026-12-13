@@ -132,7 +132,15 @@
         var all = list(), last = all.filter(function (b) { return b.reason === "auto"; })[0];
         var day = 24 * 3600 * 1000;
         if (last && Date.now() - last.at < day) return;
-        add(make("auto"));
+        var pack = add(make("auto"));
+        /* 13 Dec 2026 (panel, measured): with the 3MB hadith cache inside every snapshot the daily backup could
+           never be written and nothing said so - the screen showed no backup at all and the user found out only
+           when a restore was refused. The cache is out of the snapshot now, and a failure still leaves a trace
+           in the error log (Settings > Performance > Error Log) instead of silence. */
+        if (pack && pack.saved === false && global.APL_ERRLOG && global.APL_ERRLOG.push) {
+            global.APL_ERRLOG.push("backup", "the daily backup was not saved (storage full)", "backup.autoDaily");
+        }
+        return pack;
     }
 
     /* ---------- restore ---------- */

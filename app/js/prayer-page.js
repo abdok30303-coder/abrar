@@ -2286,6 +2286,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return el("div", "pp2-est", text);
     }
 
+    /* 13 Dec 2026 (panel, verified): this read `occ && occ.length` and `occ[0]`, but APL.islamic.occasions()
+       returns {today, hijri, exact, all, core, next, ramadan} - an object with no length - so the condition was
+       always false and the nearest-occasion card had never been drawn on the prayer screen. Every other reader
+       takes `all` (occasionsStrip below, home-status.js). The repeating fasts are left out here for the same
+       reason the strip leaves them out: they come round every week and belong in the full list. */
+    function pp2Occasion() {
+        try {
+            var o = (APL.islamic && APL.islamic.occasions) ? APL.islamic.occasions() : null;
+            var list = (o && o.all) ? o.all.filter(function (st) { return st && st.ev && st.ev.key !== "white" && st.ev.key !== "monthu"; }) : [];
+            if (!list.length) return null;
+            var st = list[0], nm = st.ev.names || [];
+            var name = nm.length ? (APL.lang === "ar" ? nm[0] : (APL.lang === "fr" && nm[2] ? nm[2] : nm[1])) : (st.name || "");
+            var days = (typeof st.days === "number" && st.days > 0) ? st.days : 0;
+            return el("div", "pp2-occ", name + (days ? " \u00b7 " + dg(days) + " " + L("\u064a\u0648\u0645", "days") : ""));
+        } catch (e) { return null; }
+    }
+
     function buildMain() {
         bodyEl.innerHTML = ""; tiles = [];
         titleEl.textContent = L("الصلاة", "Prayer");
@@ -2325,13 +2342,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         tiles.push({ el: setCard, run: setRun });
         links.appendChild(setCard);
         right.appendChild(links);
-        try {
-            var occ = APL.islamic && APL.islamic.occasions ? APL.islamic.occasions() : null;
-            if (occ && occ.length) {
-                var oc = occ[0];
-                right.appendChild(el("div", "pp2-occ", (oc.name || oc.title || "") + (oc.days !== undefined ? " \u00b7 " + oc.days + " " + L("\u064a\u0648\u0645", "days") : "")));
-            }
-        } catch (e) {}
+        var oc = pp2Occasion();
+        if (oc) right.appendChild(oc);
         var left = el("div", "pp2__left");
         left.appendChild(pp2Times());
         var est = estLine(); if (est) left.appendChild(est);
