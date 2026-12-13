@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.19:  الذكر الطويل بيتحرك بسرعة قراءة، وحافته بتتلاشى لما يكون فيه باقي تحت",
                 "✔ 1.0.18:  رجّعنا ثلاث صيغ أذكار لروايتها الأصلية، وسيبنا التصحيح الواحد المؤكد",
                 "✔ 1.0.17:  أذكار الصباح والمساء بالفرنساوي، وتصحيح أربع صياغات عربية على نص حصن المسلم",
                 "✔ 1.0.16:  عناوين كروت الأذكار وأسماء الإذاعات بقت كاملة — الحروف النازلة كانت بتتقص ٣px",
@@ -168,6 +169,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.19:  A long dhikr scrolls at a reading pace, and its edge fades while there is more below",
                 "✔ 1.0.18:  Three dhikr texts are back to their narrated wording, keeping the one confirmed correction",
                 "✔ 1.0.17:  The morning and evening adhkar in French, and four Arabic corrections against Hisn al-Muslim",
                 "✔ 1.0.16:  Adhkar card titles and radio station names are whole again - their descenders were being cut by 3px",
@@ -225,6 +227,7 @@
     /* 13 Dec 2026: French had no list of its own and read the English one. The three newest entries are
        written in French and the older ones stay English rather than half-translated. */
     var NEWS_FR = [
+                "\u2714 1.0.19:  Une invocation longue d\u00e9file \u00e0 une allure de lecture, et son bord s'estompe quand il reste du texte",
                 "\u2714 1.0.18:  Trois textes d'invocations retrouvent leur formulation rapport\u00e9e, avec la seule correction confirm\u00e9e",
                 "\u2714 1.0.17:  Les invocations du matin et du soir en fran\u00e7ais, et quatre corrections arabes d'apr\u00e8s Hisn al-Muslim",
                 "\u2714 1.0.16:  Les titres des cartes d'adhkar et les noms des radios sont entiers - leurs jambages \u00e9taient coup\u00e9s de 3px",
