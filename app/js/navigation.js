@@ -857,6 +857,18 @@
         clearRings();
     };
     try { global.addEventListener("resize", function () { global.APL.invalidateNavGeometry(); }); } catch (eR) {}
+    /* v1.0.4 (owner 13 Dec 2026, a TV showing the whole app inside a small card at the top-left): a Tizen
+       window can change size WITHOUT a resize event - the preview card the TV draws while an app starts is
+       exactly that - and every screen computes its scale from innerWidth once, when it is built. So the
+       screens were left at the preview's scale. One synthetic resize covers them all: the screens already
+       listen for it, and this only makes it fire when the document box changes, when the app becomes
+       visible again, and on the first frames after start. */
+    (function () {
+        function refit() { try { global.dispatchEvent(new Event("resize")); } catch (e1) {} }
+        try { document.addEventListener("visibilitychange", function () { if (!document.hidden) refit(); }); } catch (e2) {}
+        try { if (global.ResizeObserver) new global.ResizeObserver(refit).observe(document.documentElement); } catch (e3) {}
+        [0, 250, 900, 2500].forEach(function (ms) { try { global.setTimeout(refit, ms); } catch (e4) {} });
+    })();
     /* 12 Dec 2026 (Muse, measured): the home screen stayed composed under every sub-screen - .ah-hero
        1760x260, .ah-times 1760x136, .ah-wis and .ah-go - with .ah-hero still carrying is-focused while the
        calculators were on screen. Every frame on every screen was paying for a blurred, shadowed card under
