@@ -13,7 +13,7 @@
 .ab-screen .abc__card:focus {
     outline: none !important;
     border-color: transparent !important;
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important;
 }
 .ab-screen .abk__card.is-focused,
 .ab-screen .abk__card:focus,
@@ -34,7 +34,7 @@
        where an outline is drawn as a hard rectangle. 3px gold ring + a 28px soft halo, nothing else. */
     outline: none !important;
     outline-offset: 0 !important;
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important;
 }
 
 /* ---- v1.41, the reading paper --------------------------------------------------------------
@@ -47,7 +47,7 @@
 .mq__paper:focus {
     /* v1.43 (D11): the paper carries the same ring as every other target. The v1.41 note said a
        surface, not an action - the review says the ring is the app's one focus mark, so it is here. */
-    outline: none !important; box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
+    outline: none !important; box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important;
     border-color: rgba(255, 255, 255, .16) !important;
 }
 
@@ -94,7 +94,7 @@ html body .mq__paper.mq__focus.is-focused,
 html body .mq__paper:focus {
     /* v1.43 (D11): the paper carries the same ring as every other target. The v1.41 note said a
        surface, not an action - the review says the ring is the app's one focus mark, so it is here. */
-    outline: none !important; box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
+    outline: none !important; box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important;
     border-color: rgba(255, 255, 255, .16) !important;
 }
 
@@ -150,9 +150,9 @@ html body .pp2-daybtn.is-focused,
 html body .pp2-link.is-focused,
 html body .pp2-btn.is-focused,
 html body .ah-times__cell.is-focused {
-    outline: none !important; box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
+    outline: none !important; box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important;
     outline-offset: 3px !important;
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important;
 }
 
 /* ... except the reading paper, which is a surface and not an action (kept after the ring rule) */
@@ -162,7 +162,7 @@ html body .mq__paper.mq__focus.is-focused,
 html body .mq__paper:focus {
     /* v1.43 (D11): the paper carries the same ring as every other target. The v1.41 note said a
        surface, not an action - the review says the ring is the app's one focus mark, so it is here. */
-    outline: none !important; box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
+    outline: none !important; box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important;
 }
 
 /* ---- v1.41: the palette renders as designed ------------------------------------------------
@@ -193,12 +193,12 @@ html body .abc__card:focus {
     outline: none !important;
     outline-offset: 0 !important;
     border-color: transparent !important;
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important;
 }
 
 /* The counter fills a clipped modal; keep the focus belt and gold edge inside it. */
 html body .tb-box .tb-countwrap.is-focused {
     outline: none !important;
-    box-shadow: inset 0 0 0 2px #0A0F1A, inset 0 0 0 5px var(--ab-focus) !important;
+    box-shadow: inset 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), inset 0 0 0 5px var(--ab-focus) !important;
     transition: none !important;
 }

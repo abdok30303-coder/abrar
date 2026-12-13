@@ -17,7 +17,7 @@
 .ab-screen {
     position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 45;
     opacity: 0; visibility: hidden; pointer-events: none;
-    background: linear-gradient(180deg, #0A1020 0%, #070B12 45%, #05070C 100%);
+    background: linear-gradient(180deg, var(--ab-bg-top) 0%, var(--ab-bg) 45%, var(--ab-bg-deep) 100%);
     /* design row 10 (Muse): this is the second page shell - .ab-screen - and it had its own move (a 280ms
        fade, no direction) while .aplpage had another. One transition on both shells: 200ms, 28px, in from
        the right and back out to the left. The .aplpage half lives in custom.css; keep the numbers equal. */
@@ -295,10 +295,10 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
    a white fill with nothing readable on it. The fill was here; the ink was inherited, and an icon
    that draws with currentColor has nothing of its own if that inheritance is lost. The ink is
    written out for the item, its label and its icon, so the current item cannot come out blank. */
-.ah-nav__item.is-current { color: #0A0F1A; background: #FFFFFF; }
-.ah-nav__item.is-current span { color: #0A0F1A; }
-.ah-nav__item.is-current svg, .ah-nav__item.is-current svg * { color: #0A0F1A; stroke: #0A0F1A; fill: none; }
-.ah-nav__item.is-current svg [fill]:not([fill="none"]) { fill: #0A0F1A; }
+.ah-nav__item.is-current { color: var(--ab-focus-ring-in, #0A0F1A); background: #FFFFFF; }
+.ah-nav__item.is-current span { color: var(--ab-focus-ring-in, #0A0F1A); }
+.ah-nav__item.is-current svg, .ah-nav__item.is-current svg * { color: var(--ab-focus-ring-in, #0A0F1A); stroke: var(--ab-focus-ring-in, #0A0F1A); fill: none; }
+.ah-nav__item.is-current svg [fill]:not([fill="none"]) { fill: var(--ab-focus-ring-in, #0A0F1A); }
 
 /* ---------- focus: one 4px gold ring, no white frame anywhere ---------- */
 .ah-hero.is-focused, .ah-times.is-focused, .ah-wis.is-focused, .ah-go.is-focused,
@@ -306,12 +306,12 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
 .ah-ico.is-focused, .ah-ico:focus {
     /* the ring is the last box-shadow on the rule - a drop shadow after it simply replaced it */
     outline: none;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, .35), 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .35), 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus);
     transition: none;
 }
 .ah-nav__item.is-focused, .ah-nav__item:focus {
     outline: none;
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus);
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus);
     transition: none;
 }
 
@@ -386,7 +386,7 @@ body.font-150 .ah-hero__calc { font-size: calc(28px * 1.35); line-height: 1.66; 
 .ah-drawer__row.is-focused {
     /* the app's one ring, not an inner hairline: the drawer's focused row had no ring the eye could find */
     background: rgba(245, 200, 66, .16); color: #FFFFFF;
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus);
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus);
 }
 .ah-drawer__row.is-focused .ah-drawer__ico { color: #F5C842; }
 

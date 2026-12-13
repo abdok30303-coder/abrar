@@ -66,7 +66,7 @@ html body .abc__card:focus {
     outline-width: 0 !important;
     outline-offset: 0 !important;
     border-color: transparent !important;
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important;
 }
 /* v1.41: «ابدأ» stays quiet. The card is the action and the ring already says where the cursor is;
    a second gold fill inside the same card was a second cursor. It only ever lit on the focused card,

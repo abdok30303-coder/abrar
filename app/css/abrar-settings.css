@@ -75,7 +75,7 @@ html[dir="ltr"] .abset__chev svg { transform: scaleX(-1); }
 .abset__sec.is-sel.is-focused .abset__secn, .abset__sec.is-sel:focus .abset__secn,
 .abset__sec.is-sel.is-focused .abset__chev, .abset__sec.is-sel:focus .abset__chev { color: #FFFFFF; }
 .abset__sec.is-focused, .abset__sec:focus {
-    outline: none; box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus); transition: none;
+    outline: none; box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus); transition: none;
     border-color: transparent;
 }
 
@@ -98,7 +98,7 @@ html[dir="ltr"] .abset__chev svg { transform: scaleX(-1); }
 }
 .abset__row:last-of-type { border-bottom: 0; }
 .abset__row.is-focused, .abset__row:focus {
-    outline: none; box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus); transition: none; border-radius: 14px;
+    outline: none; box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus); transition: none; border-radius: 14px;
 }
 .abset__lbl { flex: 1 1 auto; min-width: 0; font-size: 28px; font-weight: 600; color: #FFFFFF; }
 /* Interface text size (Settings > Text size): the row is 96px tall and holds one line, so the label and its
@@ -182,7 +182,7 @@ html[dir="rtl"] .abhelp__inner { direction: rtl; }
 .abhelp__d { font-size: 30px; font-weight: 500; color: #FFFFFF; }
 /* 12 Dec 2026 (owner): the gold is the cursor, not the key names. The row the cursor is on takes the
    app's one focus ring (the universal `html body .is-focused` rule in abrar-focus-fix.css: a 2px
-   #0A0F1A belt, then 5px #F5C842) and its key name turns gold; everywhere else the names are cream,
+   var(--ab-focus-ring-in, #0A0F1A) belt, then 5px #F5C842) and its key name turns gold; everywhere else the names are cream,
    so gold appears exactly once on the screen.
    Measured before: every key name was gold (8 of 8), the key column was 300px and left each
    description 293px for a 30px line. 220px gives the description 373px.

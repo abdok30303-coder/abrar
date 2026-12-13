@@ -4,7 +4,7 @@
    Nothing is requested until it is turned on. Requests: one for the country's popular titles,
    then one per streaming service the first time an app of that service is focused.
    Everything is cached in localStorage for 12 h; any failure answers "no artwork" (the app keeps
-   its own picture). Country: pref "backdropCountry", default EG.
+   its own picture). Country: pref "backdropCountry", no default.
    API used by launcher.js: start(cb) known(app) pick(app) next(app, n) list() status().
    ============================================================ */
 (function (global) {
@@ -20,7 +20,10 @@
     ];
     var state = { at: 0, country: "", general: [], by: {}, loading: false }, pending = {}, onReady = null, started = false;
 
-    function country() { var c = APL.sys && APL.sys.pref && APL.sys.pref("backdropCountry"); return /^[A-Za-z]{2}$/.test(c || "") ? c.toUpperCase() : "EG"; }
+    /* 13 Dec 2026 (privacy): the default here was a country code written into the shipped source, which put
+       the owner's own country in the package for every installer. It reads the pref and nothing else now; a
+       pref that is missing or malformed means no country, and the artwork list is the general one. */
+    function country() { var c = APL.sys && APL.sys.pref && APL.sys.pref("backdropCountry"); return /^[A-Za-z]{2}$/.test(c || "") ? c.toUpperCase() : ""; }
     function lang() { return APL.lang === "ar" ? "ar" : "en"; }
     function lsGet() { try { return JSON.parse(global.localStorage.getItem(LS)); } catch (e) { return null; } }
     function lsSet() { try { global.localStorage.setItem(LS, JSON.stringify({ at: state.at, country: state.country, general: state.general, by: state.by })); } catch (e) {} }

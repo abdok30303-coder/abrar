@@ -27,6 +27,13 @@
     --ab-bg-deep: #05070C;
     --ab-bg-top: #0A1020;
     --ab-scrim: rgba(3, 5, 10, .72);
+    /* 13 Dec 2026 (Muse, step zero for themes): the two surfaces that were still painted with literal
+       colours. Same values, so the default look does not move by a pixel; a theme that sets these changes
+       the page shell and the glass card instead of nothing. */
+    --ab-card-glass-a: rgba(32, 38, 52, 0.88);
+    --ab-card-glass-b: rgba(18, 22, 32, 0.94);
+    /* the dark belt inside the gold focus ring: the one part of the ring a theme could not reach */
+    --ab-focus-ring-in: #0A0F1A;
     /* the screen's two glows, defined once (owner, 12 Dec 2026): the same pair was written out in
        three files - .ab-screen::before, the .aplpage/.rd-box/.tb-box/.hk-box background and body::after.
        One definition, three users. */
@@ -166,7 +173,7 @@ body::after {
     /* 12 Dec 2026 (owner): a box-shadow ring follows border-radius on Chromium 85 (Tizen 6.5); an outline
        is painted as a hard rectangle there. 3px gold + a 28px halo. */
     outline: none !important;
-    box-shadow: 0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus) !important;
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important;
     outline-offset: 0 !important;
     /* v0.2.1 (design round 6, Muse): the dark belt. The ring lands on white cards, on the paper theme
        and on bright wallpapers, where a gold line on its own has nothing to separate it from the

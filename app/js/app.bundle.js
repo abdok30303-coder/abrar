@@ -17381,7 +17381,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
    Nothing is requested until it is turned on. Requests: one for the country's popular titles,
    then one per streaming service the first time an app of that service is focused.
    Everything is cached in localStorage for 12 h; any failure answers "no artwork" (the app keeps
-   its own picture). Country: pref "backdropCountry", default EG.
+   its own picture). Country: pref "backdropCountry", no default.
    API used by launcher.js: start(cb) known(app) pick(app) next(app, n) list() status().
    ============================================================ */
 (function (global) {
@@ -17397,7 +17397,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     ];
     var state = { at: 0, country: "", general: [], by: {}, loading: false }, pending = {}, onReady = null, started = false;
 
-    function country() { var c = APL.sys && APL.sys.pref && APL.sys.pref("backdropCountry"); return /^[A-Za-z]{2}$/.test(c || "") ? c.toUpperCase() : "EG"; }
+    /* 13 Dec 2026 (privacy): the default here was a country code written into the shipped source, which put
+       the owner's own country in the package for every installer. It reads the pref and nothing else now; a
+       pref that is missing or malformed means no country, and the artwork list is the general one. */
+    function country() { var c = APL.sys && APL.sys.pref && APL.sys.pref("backdropCountry"); return /^[A-Za-z]{2}$/.test(c || "") ? c.toUpperCase() : ""; }
     function lang() { return APL.lang === "ar" ? "ar" : "en"; }
     function lsGet() { try { return JSON.parse(global.localStorage.getItem(LS)); } catch (e) { return null; } }
     function lsSet() { try { global.localStorage.setItem(LS, JSON.stringify({ at: state.at, country: state.country, general: state.general, by: state.by })); } catch (e) {} }
@@ -23116,7 +23119,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var foot = el("div", "tsk-foot");
         foot.appendChild(el("div", "tsk-foot__right", APL.t("Tasks reset automatically after midnight")));
         foot.appendChild(el("div", "tsk-foot__left", esc(syncLine(st.lastSync))));
-        bodyEl.appendChild(foot);
+        /* 13 Dec 2026 (measured at 1280x768): the foot sat inside the scrolling body, so the two lines
+           («Tasks reset automatically after midnight», «Not synced yet») were under the body's own edge -
+           18px below it in Arabic, 45 in English and 108 in French - and only reachable by scrolling.
+           It is the page's footer, not list content: it goes on the page, under the body, so it is on
+           screen in every language and the body takes the space that is left. */
+        root.appendChild(foot);
 
         /* review: Tasks is a sub-screen — a Back button in the head, and the nav bar stays on Home */
         var head = titleEl && titleEl.parentNode ? titleEl.parentNode.parentNode : null;
