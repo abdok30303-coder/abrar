@@ -26246,7 +26246,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     (function () {
         var st = document.createElement("style"); st.id = "apl-gbox-css";
         st.appendChild(document.createTextNode(
-            ".apl-gbox{border:3px solid #ffd36b;border-radius:28px;box-shadow:0 0 0 2000px rgba(0,0,0,.5);background:rgba(16,22,34,.9);-webkit-backdrop-filter:blur(44px) saturate(1.5);backdrop-filter:blur(44px) saturate(1.5);color:#fff;overflow:hidden}" +
+            ".apl-gbox{border:3px solid #ffd36b;border-radius:28px;box-shadow:0 0 0 2000px rgba(0,0,0,.5);background:linear-gradient(160deg,rgba(24,32,48,.97),rgba(9,14,22,.98));color:#fff;overflow:hidden}" +
             ".apl-gbox .is-focused{transform:none!important;box-shadow:none!important;transition:none!important}" +
             "body.no-wblur .apl-gbox{background:rgba(11,18,28,.97);-webkit-backdrop-filter:none;backdrop-filter:none}" +
             "body.perf .apl-gbox{background:rgba(11,18,28,.97);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 2000px rgba(0,0,0,.6)}"));
