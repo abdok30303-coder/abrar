@@ -2992,12 +2992,12 @@ body.quran-audio-active .hint {
 }
 .qa-modal-header h3 {
     margin: 0;
-    font-size: 26px;
+    font-size: 28px;          /* 13 Dec 2026 (owner): 26 -> 28 */
     font-weight: 700;
     color: #ffffff;
 }
 .qa-modal-subhead {
-    font-size: 15px;
+    font-size: 28px;          /* 13 Dec 2026 (owner): 15 -> 28 */
     color: rgba(255, 255, 255, 0.6);
     margin-top: 4px;
 }
@@ -3011,7 +3011,10 @@ body.quran-audio-active .hint {
     background: rgba(255, 255, 255, 0.1);
     border: none;
     color: #ffffff;
-    font-size: 18px;
+    /* 13 Dec 2026 (owner): the close button measured 48x23 with 13px text - unreadable from three metres */
+    font-size: 28px;
+    min-width: 96px;
+    min-height: 72px;
     padding: 6px 14px;
     border-radius: 8px;
     cursor: pointer;
@@ -3203,7 +3206,7 @@ body.quran-audio-active .hint {
     border: 1px solid rgba(255, 255, 255, .16);
     border-radius: 12px;
     padding: 14px 20px;
-    font-size: 20px;
+    font-size: 28px;            /* 13 Dec 2026 (owner): the search field was 20px */
     color: #ffffff;
     outline: none;
     box-sizing: border-box;
@@ -3227,7 +3230,8 @@ body.quran-audio-active .hint {
 .qa-search-msg {
     text-align: center;
     color: rgba(255, 255, 255, 0.5);
-    font-size: 18px;
+    font-size: 28px;            /* 13 Dec 2026 (owner): the empty and loading lines were 18px */
+    line-height: 1.4;
     padding: 40px;
 }
 .qa-sr-item {
@@ -4708,11 +4712,11 @@ body.qa-modal-on .qa-widget-slot { display: none !important; }
 }
 .qa-modal-inner--rec > :not(.cg__glass) { position: relative; z-index: 1; }
 .qa-modal-inner--rec .qa-modal-header { padding-bottom: 6px; margin-bottom: 6px; }
-.qa-modal-inner--rec .qa-modal-header h3 { font-size: 19px; }
+.qa-modal-inner--rec .qa-modal-header h3 { font-size: 28px; }   /* 13 Dec 2026 (owner): 19 -> 28 */
 .qa-modal-inner--rec .qa-modal-subhead, .qa-modal-inner--rec .qa-ab-tag, .qa-modal-inner--rec .qa-ab-hint { font-size: 11px; }
 .qa-modal-inner--rec .qa-ab-name { font-size: 18px; }
 .qa-modal-inner--rec .qa-ab-meta, .qa-modal-inner--rec .qa-reciter-count { font-size: 12px; }
-.qa-modal-inner--rec .qa-modal-x { font-size: 13px; padding: 4px 10px; }
+.qa-modal-inner--rec .qa-modal-x { font-size: 28px; padding: 6px 14px; }   /* 13 Dec 2026 (owner): 13 -> 28 */
 .qa-modal-inner--rec .qa-active-banner { padding: 7px 14px; }
 .qa-modal-inner--rec .qa-reciter-grid { max-height: 68vh; gap: 7px; padding: 5px 3px 14px; }   /* the list fills the taller modal */
 .qa-modal-inner--rec .qa-reciter-item { padding: 8px 12px; border-radius: 10px; }

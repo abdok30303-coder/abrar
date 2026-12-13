@@ -2293,6 +2293,7 @@ window.APL_LANG_AR_EXTRA = {
     "Could not reach the internet to detect the location.": "مقدرتش أوصل للإنترنت لتحديد الموقع.",
     "Could not tell the time zone of this place. Choose the city yourself.": "معرفتش المنطقة الزمنية للمكان ده. اختار المدينة بنفسك.",
     "Off. The city is the one you chose.": "مقفول. المدينة هي اللي اخترتها.",
+    "Off. Prayer times follow {name}. Check the city if the TV clock is on another time zone.": "مقفول. المواقيت على {name}. لو ساعة التلفزيون على توقيت تاني، تأكد من المدينة.",
     "not changed: the Internet address and the screen disagree": "مفيش تغيير: عنوان الإنترنت والشاشة مش متفقين",
     "not detected yet": "لسه ما اتحددش",
     "by Internet address": "من عنوان الإنترنت",
@@ -4459,6 +4460,7 @@ window.APL_LANG_FR = {
  "Could not reach the internet to detect the location.": "Impossible d'accéder à Internet pour détecter la position.",
  "Could not tell the time zone of this place. Choose the city yourself.": "Impossible de déterminer le fuseau horaire de ce lieu. Choisissez la ville vous-même.",
  "Off. The city is the one you chose.": "Désactivé. La ville est celle que vous avez choisie.",
+ "Off. Prayer times follow {name}. Check the city if the TV clock is on another time zone.": "Désactivé. Les horaires suivent {name}. Vérifiez la ville si l'horloge du téléviseur est sur un autre fuseau.",
  "not changed: the Internet address and the screen disagree": "non modifié : l'adresse Internet et l'écran ne concordent pas",
  "not detected yet": "pas encore détecté",
  "by Internet address": "par adresse Internet",
@@ -14639,7 +14641,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 
     /* ---------- what Settings shows ---------- */
     function describe() {
-        if (!enabled()) return T("Off. The city is the one you chose.");
+        /* 13 Dec 2026 (owner): this line said «the city is the one you chose» to people who never chose one -
+           a first start has Cairo before anything is picked. It says what the times follow now, and what to
+           check, without claiming a decision the viewer did not make. */
+        if (!enabled()) {
+            var c0 = curCity();
+            return T("Off. Prayer times follow {name}. Check the city if the TV clock is on another time zone.",
+                     { name: c0 ? nameOf(c0) : T("the city") });
+        }
         var rec = load(), c = curCity();
         if (!c) return T("Loading…");
         var nm = nameOf(c), cn = countryName(c.cc);

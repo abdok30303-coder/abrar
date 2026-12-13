@@ -1591,6 +1591,7 @@ window.APL_LANG_FR = {
  "Could not reach the internet to detect the location.": "Impossible d'accéder à Internet pour détecter la position.",
  "Could not tell the time zone of this place. Choose the city yourself.": "Impossible de déterminer le fuseau horaire de ce lieu. Choisissez la ville vous-même.",
  "Off. The city is the one you chose.": "Désactivé. La ville est celle que vous avez choisie.",
+ "Off. Prayer times follow {name}. Check the city if the TV clock is on another time zone.": "Désactivé. Les horaires suivent {name}. Vérifiez la ville si l'horloge du téléviseur est sur un autre fuseau.",
  "not changed: the Internet address and the screen disagree": "non modifié : l'adresse Internet et l'écran ne concordent pas",
  "not detected yet": "pas encore détecté",
  "by Internet address": "par adresse Internet",

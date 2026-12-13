@@ -1147,6 +1147,7 @@ window.APL_LANG_AR_EXTRA = {
     "Could not reach the internet to detect the location.": "مقدرتش أوصل للإنترنت لتحديد الموقع.",
     "Could not tell the time zone of this place. Choose the city yourself.": "معرفتش المنطقة الزمنية للمكان ده. اختار المدينة بنفسك.",
     "Off. The city is the one you chose.": "مقفول. المدينة هي اللي اخترتها.",
+    "Off. Prayer times follow {name}. Check the city if the TV clock is on another time zone.": "مقفول. المواقيت على {name}. لو ساعة التلفزيون على توقيت تاني، تأكد من المدينة.",
     "not changed: the Internet address and the screen disagree": "مفيش تغيير: عنوان الإنترنت والشاشة مش متفقين",
     "not detected yet": "لسه ما اتحددش",
     "by Internet address": "من عنوان الإنترنت",

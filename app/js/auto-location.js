@@ -323,7 +323,14 @@
 
     /* ---------- what Settings shows ---------- */
     function describe() {
-        if (!enabled()) return T("Off. The city is the one you chose.");
+        /* 13 Dec 2026 (owner): this line said «the city is the one you chose» to people who never chose one -
+           a first start has Cairo before anything is picked. It says what the times follow now, and what to
+           check, without claiming a decision the viewer did not make. */
+        if (!enabled()) {
+            var c0 = curCity();
+            return T("Off. Prayer times follow {name}. Check the city if the TV clock is on another time zone.",
+                     { name: c0 ? nameOf(c0) : T("the city") });
+        }
         var rec = load(), c = curCity();
         if (!c) return T("Loading…");
         var nm = nameOf(c), cn = countryName(c.cc);
