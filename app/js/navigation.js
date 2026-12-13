@@ -151,7 +151,7 @@
         h.release = setTimeout(function () { if (self._hold === h) self.holdEnd(); }, GAP_MS);
     };
 
-    Nav.prototype.setTiles = function (tiles, keepIndex) {
+    Nav.prototype.setTiles = function (tiles, keepIndex, deferFocus) {
         var prev = this.current();
         if (prev) prev.classList.remove("is-focused");
         this.tiles = tiles;
@@ -171,7 +171,7 @@
         }
         var i = keepIndex && this.index >= 0 ? Math.min(this.index, tiles.length - 1) : 0;
         this.index = -1;
-        if (tiles.length) this.focus(i);
+        if (tiles.length && !deferFocus) this.focus(i);
     };
 
     /* design round 25 (Muse 15): ONE function puts the ring on the screen, and it takes the ring off
@@ -910,15 +910,16 @@
             return false;
         } catch (e) { return true; }
     }
-    global.APL.showScreen = function (root) {
+    global.APL.showScreen = function (root, fresh) {
         if (!root) return root;
         global.APL.invalidateNavGeometry();
+        if (fresh === true) root.style.transition = "none";
         try { root.classList.add("is-open"); } catch (e) {}
         try { syncHome(); } catch (eH) {}
         try {
             /* 12 Dec 2026 (Gemini): forcing one reflow between the class and the inline state is what makes
                the swap land on Chromium 85 without having to disable the transition for good. */
-            void root.offsetHeight;
+            if (fresh !== true) void root.offsetHeight;
             /* the transition is what left the screen at its old state: with it on, the computed opacity
                stayed 0 and visibility hidden for as long as the screen was open. The open state is not
                animated - it is applied - but the transition is put back on the next frame, because a

@@ -18675,7 +18675,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         h.release = setTimeout(function () { if (self._hold === h) self.holdEnd(); }, GAP_MS);
     };
 
-    Nav.prototype.setTiles = function (tiles, keepIndex) {
+    Nav.prototype.setTiles = function (tiles, keepIndex, deferFocus) {
         var prev = this.current();
         if (prev) prev.classList.remove("is-focused");
         this.tiles = tiles;
@@ -18695,7 +18695,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         }
         var i = keepIndex && this.index >= 0 ? Math.min(this.index, tiles.length - 1) : 0;
         this.index = -1;
-        if (tiles.length) this.focus(i);
+        if (tiles.length && !deferFocus) this.focus(i);
     };
 
     /* design round 25 (Muse 15): ONE function puts the ring on the screen, and it takes the ring off
@@ -19434,15 +19434,16 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             return false;
         } catch (e) { return true; }
     }
-    global.APL.showScreen = function (root) {
+    global.APL.showScreen = function (root, fresh) {
         if (!root) return root;
         global.APL.invalidateNavGeometry();
+        if (fresh === true) root.style.transition = "none";
         try { root.classList.add("is-open"); } catch (e) {}
         try { syncHome(); } catch (eH) {}
         try {
             /* 12 Dec 2026 (Gemini): forcing one reflow between the class and the inline state is what makes
                the swap land on Chromium 85 without having to disable the transition for good. */
-            void root.offsetHeight;
+            if (fresh !== true) void root.offsetHeight;
             /* the transition is what left the screen at its old state: with it on, the computed opacity
                stayed 0 and visibility hidden for as long as the screen was open. The open state is not
                animated - it is applied - but the transition is put back on the next frame, because a
@@ -36389,9 +36390,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { if (APL.abrarChrome && APL.abrarChrome.barParts) return APL.abrarChrome.barParts(); } catch (e) {}
         return null;
     }
-    function clockText() {
-        var p = barParts();
-        if (p) return p.clock;
+    function clockText(bp) {
+        if (bp) return bp.clock;
         var c = cc(), t = "";
         if (c && c.hhmm) { try { t = c.hhmm(zone(), new global.Date()); } catch (e) { t = ""; } }
         if (!t) { var d = new global.Date(); t = pad(d.getHours()) + ":" + pad(d.getMinutes()); }
@@ -36401,14 +36401,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        abrar-chrome.js, where every top bar reads them. One line, one function - the Home Screen used to
        print a different one from the Mushaf. These three keep their names because the rest of this file
        calls them; the fallback below only runs if the shared bar was never loaded. */
-    function dateText() {
-        var bp = barParts();
+    function dateText(bp) {
         if (bp) return bp.date;
         var d = new global.Date();
         return d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear();
     }
-    function hijriText() {
-        var bp = barParts();
+    function hijriText(bp) {
         if (bp) return String(bp.hijri).replace(/\s*هـ\s*$/, " هـ");   /* design row 37: one space before «هـ», like the other four screens */
         var s = "";
         try { if (p() && p().hijri) s = p().hijri() || ""; } catch (e) { s = ""; }
@@ -36577,13 +36575,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         left.appendChild(menu);
 
         var center = el("div", "ah-top__center");
-        refs.city = el("span", "ah-top__city", cityName());
-        refs.clock = el("span", "ah-top__clock", clockText());
+        var bp = barParts();
+        refs.city = el("span", "ah-top__city", bp ? bp.city : cityName());
+        refs.clock = el("span", "ah-top__clock", clockText(bp));
         /* v1.41: three boxes with a gap, like the shared bar: one string collapsed its spaces next to
            Arabic-Indic digits and the date read as one word («١١ديسمبر٢٠٢٦»). */
         /* design row 33: one element, non-breaking spaces (see abrar-chrome.js) */
-        refs.date = el("span", "ah-top__date", String(dateText()).replace(/[\s\u00A0]+/g, "\u00A0"));
-        refs.hijri = el("span", "ah-top__date", hijriText());
+        refs.date = el("span", "ah-top__date", String(dateText(bp)).replace(/[\s\u00A0]+/g, "\u00A0"));
+        refs.hijri = el("span", "ah-top__date", hijriText(bp));
         center.appendChild(refs.city);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.date);
@@ -36940,7 +36939,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     /* ---------- render / live update ---------- */
-    function render() {
+    function render(first) {
         if (!inner) return;
         var keep = (nav && nav.index >= 0) ? nav.index : primaryIdx;
         var keepKey = (nav && nav.index >= 0) ? tileKey(allTiles()[nav.index]) : "";
@@ -36960,12 +36959,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (nav) {
             /* the status rows are rebuilt by js/home-status.js on its own schedule, so the cursor is
                restored by the tile's KEY first and only falls back to the index */
-            nav.setTiles(allTiles().map(function (t) { return t.el; }), true);
-            var byKey = indexOfKey(keepKey);
-            /* the 60 s rebuild must not take the ring from a screen on top of Home */
-            var heldRing60 = heldRing();
-            nav.focus(byKey >= 0 ? byKey : Math.min(keep, allTiles().length - 1));
-            restoreRing(heldRing60);
+            nav.setTiles(allTiles().map(function (t) { return t.el; }), true, first === true);
+            if (first !== true) {
+                var byKey = indexOfKey(keepKey);
+                /* the 60 s rebuild must not take the ring from a screen on top of Home */
+                var heldRing60 = heldRing();
+                nav.focus(byKey >= 0 ? byKey : Math.min(keep, allTiles().length - 1));
+                restoreRing(heldRing60);
+            }
             /* 12 Dec 2026 (focus bug the owner could feel): the async prayer refresh can land while the
                screen root is still out of the document, so the ring is put on a tile that is not on
                screen - the class is there, nothing is drawn, and no key brings it back. After the rebuild
@@ -37010,20 +37011,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         global.setTimeout(function () { if (openFlag && !homeRingVisible()) reassertRing(); }, 900);
     }
 
+    function updateText(node, value) {
+        if (node.textContent !== value) node.textContent = value;
+    }
     function update() {
-        if (refs.clock) refs.clock.textContent = clockText();
-        if (refs.city) refs.city.textContent = cityName();
+        var bp = barParts();
+        if (refs.clock) updateText(refs.clock, clockText(bp));
+        if (refs.city) updateText(refs.city, bp ? bp.city : cityName());
         if (refs.date) {
             /* the tick rebuilds the three boxes; assigning textContent would flatten them back into one word.
                round 22: only when the words actually changed - the date changes once a day, and rebuilding
                it every second was four DOM writes a second nobody could see. */
-            var dtx = String(dateText());
+            var dtx = String(dateText(bp));
             if (refs.date._dtx !== dtx) {
                 refs.date._dtx = dtx;
                 refs.date.textContent = String(dtx).replace(/[\s\u00A0]+/g, "\u00A0");
             }
         }
-        if (refs.hijri) refs.hijri.textContent = hijriText();
+        if (refs.hijri) updateText(refs.hijri, hijriText(bp));
         if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
         if (refs.heroPct && model) refs.heroPct.textContent = elapsedLine(elapsedMs(model));
         goPosText();
@@ -37065,14 +37070,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function open() {
         if (global.APL_MARK) global.APL_MARK("home:open");
-        if (!root) build();
+        var fresh = !root;
+        if (fresh) build();
         var first = !openFlag;   /* v1.30: the screen opens on its own content, never on the top bar */
         openFlag = true;
-        render();
+        render(first);
         if (global.APL_MARK) global.APL_MARK("home:render");
-        if (first && nav) nav.focus(primaryIdx);
         fit();
-        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
+        (APL.showScreen ? APL.showScreen(root, fresh) : root.classList.add("is-open"));
+        /* On the first open the layout is now visible. Focus the hero once,
+           instead of focusing hidden tiles and laying out the screen again. */
+        if (first && nav) nav.focus(primaryIdx);
         reassertRingSoon();
         /* two frames after the class goes on is the first frame the user can actually see */
         if (global.APL_MARK && global.requestAnimationFrame) {
@@ -37188,7 +37196,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        second before Abrar's own screen replaced it. The splash is a plain layer: the Home Screen can be
        built underneath it and be the first thing under the splash when it lifts. */
     if (document.readyState === "complete") global.setTimeout(autoOpen, 0);
-    else global.addEventListener("load", function () { global.setTimeout(autoOpen, 0); });
+    else {
+        /* The shipped bundle completes before the next task. Build Home then,
+           without waiting for auxiliary loads. Keep the load hook as fallback. */
+        global.setTimeout(function () { if (global.APL_BUNDLE_END) autoOpen(); }, 0);
+        global.addEventListener("load", function () { global.setTimeout(autoOpen, 0); });
+    }
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-home.js"]=1;
