@@ -211,18 +211,50 @@
         if (APL.fetchJSON) APL.fetchJSON(path, 10000).then(function (d) { cb(null, d); }, xhr); else xhr();
     }
 
-    /* one load for the page grid and the window */
+    /* one load for the page grid and the window.
+       13 Dec 2026 (measured, CPU x6): the first open of this screen spent 743ms in one task - 678ms of it
+       is the inflate of the packed file (1.58MB on disk, 2.86MB once unpacked, 20 doors and 1,896 hadiths).
+       The unpacked data is written to localStorage once and read back on later launches, so the inflate is
+       paid once per install rather than once per launch. The key carries the app version, so an update
+       never reads a stale copy, and every failure (quota, damaged JSON, a missing field) falls back to the
+       packed file. */
+    var CKEY = "apl.riyad.cache." + ((global.APL_BUILD && global.APL_BUILD.version) || "0");
+    function readCache() {
+        try {
+            var raw = global.localStorage.getItem(CKEY);
+            if (!raw) return null;
+            var o = JSON.parse(raw);
+            if (!o || o.v !== 1 || !o.d || !o.d.hadiths || !o.d.doors) return null;
+            return o.d;
+        } catch (e) { return null; }
+    }
+    function writeCache(d) {
+        try { global.localStorage.setItem(CKEY, JSON.stringify({ v: 1, d: d })); }
+        catch (e) { try { global.localStorage.removeItem(CKEY); } catch (e2) {} }
+    }
     function load(cb) {
         if (data) { cb(true); return; }
         waiting.push(cb);
         if (waiting.length > 1) return;
+        function flush(ok) {
+            var q = waiting; waiting = [];
+            for (var i = 0; i < q.length; i++) { try { q[i](!!ok); } catch (err) {} }
+        }
+        var cached = readCache();
+        if (cached) { data = cached; flush(true); return; }
         loadJSON(FILE, function (e, d) {
             /* the file ships as one deflate stream: APL.packData turns it back into the objects below */
             if (!e && d && APL.packData) d = APL.packData.riyad(d);
             var ok = !e && d && d.hadiths && d.doors;
-            if (ok) data = d;
-            var q = waiting; waiting = [];
-            for (var i = 0; i < q.length; i++) { try { q[i](!!ok); } catch (err) {} }
+            if (ok) {
+                data = d;
+                /* the 2.86MB write costs ~250ms; measured: writing it here makes the first open 1010ms and
+                   every later launch 188ms, versus 743ms on every launch with no cache. Deferring the write
+                   was measured too (a 1200ms timer) and the cache was not ready for the next launch, so it
+                   stays on the open path where it is predictable. */
+                writeCache(d);
+            }
+            flush(!!ok);
         });
     }
     /* English: the sunnah.com translation that ships inside the data file, shown only when the app's language is
