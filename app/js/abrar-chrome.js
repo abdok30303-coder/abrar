@@ -271,7 +271,12 @@
         var bar = el("div", "ah-top");
         var right = el("div", "ah-top__side");
         var brand = el("div", "ah-brand", "<span>" + L("أبرار", "Abrar") + "</span>");
-        right.appendChild(brand);
+        /* 14 Dec 2026 (Muse via the owner): the brand and the city read as one name, so they sit in one
+           group with an 8px gap - the same rhythm .ah-top__center uses inside itself at 720. The bar's
+           column-gap now separates the group from the centre, not «Abrar» from «Makkah». */
+        var brandgroup = el("div", "ah-top__brandgroup");
+        brandgroup.appendChild(brand);
+        right.appendChild(brandgroup);
         /* the screen's own name rides in the top bar: the radio and the tasbih fill the screen, so a title
            in the flow would eat the cards' height */
         if (opts && opts.title) right.appendChild(el("span", "ah-top__page", opts.title));
@@ -280,7 +285,7 @@
         var mid = el("div", "ah-top__center");
         /* v0.2.1: the shared bar prints the same line as the Home Screen, from barParts() */
         var p = barParts();
-        if (p.city) mid.appendChild(el("span", "ah-top__city", p.city));
+        if (p.city) brandgroup.appendChild(el("span", "ah-top__city", p.city));
         if (p.city && p.date) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
         /* v1.41: the date is three spans, not one string. With Arabic-Indic digits the space between «11»
            and «ديسمبر» collapsed in the bar and the date read as one word; separate boxes with a real gap

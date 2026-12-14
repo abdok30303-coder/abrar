@@ -296,7 +296,6 @@
         /* design row 33: one element, non-breaking spaces (see abrar-chrome.js) */
         refs.date = el("span", "ah-top__date", String(dateText(bp)).replace(/[\s\u00A0]+/g, "\u00A0"));
         refs.hijri = el("span", "ah-top__date", hijriText(bp));
-        center.appendChild(refs.city);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.date);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
@@ -305,7 +304,11 @@
         center.appendChild(refs.hijri);
 
         var brand = el("div", "ah-brand", "<span>" + L("أبرار", "Abrar") + "</span>");
-        bar.appendChild(brand); bar.appendChild(center); bar.appendChild(left);
+        /* 14 Dec 2026 (Muse via the owner): «Abrar» and the city are one name, so one group with an 8px
+           gap; the brand still anchors the left letter because the group is the bar's first child. */
+        var brandgroup = el("div", "ah-top__brandgroup");
+        brandgroup.appendChild(brand); brandgroup.appendChild(refs.city);
+        bar.appendChild(brandgroup); bar.appendChild(center); bar.appendChild(left);
         inner.appendChild(bar);
 
         /* 13 Dec 2026 (owner): the radio keeps playing when the viewer leaves its screen - that is what a

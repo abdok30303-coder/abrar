@@ -101,6 +101,10 @@ body.has-abrar-home #skyB { opacity: 0; }
    temperature landed on «AM». The columns keep a real floor now, and the clock keeps its own width. */
 .ah-top { column-gap: 24px; }
 .ah-top__clock { flex: 0 0 auto; }
+/* 14 Dec 2026 (Muse via the owner): «Abrar» and «Makkah» are one name, not two columns - one group with
+   an 8px gap at both sizes, so the bar's column-gap separates the group from the centre instead. The group
+   does not shrink: the 8px is the design, not what space-between had left over. */
+.ah-top__brandgroup { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; white-space: nowrap; }
 .ah-top__center { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 500; color: var(--ab-text-2); min-width: 0; }
 /* 12 Dec 2026: the centre's items wrapped their own text when the row got tight (English put the clock
    on two lines and the Hijri date on two), so a long bar read as a broken one. One line each now. */
