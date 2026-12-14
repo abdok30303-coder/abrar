@@ -14,6 +14,11 @@ function mk(prefs, extra) {
         localStorage: { getItem: function (k) { return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null; }, setItem: function (k, v) { store[k] = String(v); } },
         document: { createElement: el, body: body, addEventListener: function (t, fn) { listeners.push(fn); }, removeEventListener: function (t, fn) { listeners = listeners.filter(function (x) { return x !== fn; }); } },
         setTimeout: function (fn) { pending.push(fn); } };
+    /* 14 Dec 2026: the screen listens on the window (global.addEventListener), not only on the document - the
+       sandbox had no window-level listeners at all, so open() threw «global.addEventListener is not a function»
+       before a single key was pressed. Both are the same key bus here. */
+    w.addEventListener = function (t, fn) { listeners.push(fn); };
+    w.removeEventListener = function (t, fn) { listeners = listeners.filter(function (x) { return x !== fn; }); };
     w.window = w; vm.runInNewContext(code, w);
     return { w: w, store: store, set: set, toasts: toasts, body: body, flush: function () { var q = pending.slice(); pending.length = 0; q.forEach(function (f) { f(); }); },
         key: function (kc, rep) { var ev = { keyCode: kc, repeat: !!rep, preventDefault: function () {}, stopPropagation: function () {} }; listeners.slice().forEach(function (fn) { fn(ev); }); }, n: function () { return listeners.length; } };
