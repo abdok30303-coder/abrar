@@ -37776,7 +37776,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function setPref(k, v) { try { sys.setPref(k, v); } catch (e) {} }
     function num(n) { return String(n); }
     function p() { return APL.prayer; }
-    function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
+    /* 14 Dec 2026 (hunter): setTiles is handed the elements, not these {el, run} pairs, so a row's action is
+       written on the node as well. If a press ever reaches onSelect with the element and no pair, the row
+       still runs instead of doing nothing. */
+    function reg(node, run) { tiles.push({ el: node, run: run }); try { node.__navRun = run; } catch (e) {} return node; }
 
     /* ---------- values ---------- */
     /* v1.41: Arabic, English and French in one row. The French column is written as the French reader says
@@ -38668,7 +38671,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 /* back on this screen after a change made elsewhere (a new city): draw the rows again */
                 refreshIfTop();
             },
-            onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
+            onSelect: function (i, e) {
+                var t = tiles[i];
+                if (t && t.run) { t.run(); return; }
+                var el = (e && e.nodeType === 1) ? e : null;
+                if (el && el.__navRun) el.__navRun();
+            },
             /* 12 Dec 2026 (measured): Back from inside a section's rows closed the whole Settings screen -
                the viewer lost the section he was in and had to open Settings again. It is one step back
                now: rows -> the section list -> (from the list) the screen itself. */
