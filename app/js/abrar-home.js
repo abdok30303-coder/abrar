@@ -486,6 +486,9 @@
        the card keeps the launcher's own markup (text + .sx-ayah__s) and only
        hides itself if that markup arrives without a source. */
     function buildWisdom() {
+        /* Muse, 14 Dec 2026: with no text card the two rows above take its row back, so the flag the layout
+           reads is set here, on every render, from the same choice the card itself reads. */
+        try { document.body.classList.toggle("wis-none", homeTextKind() === "none"); } catch (eW) {}
         var card = el("div", "ab-card ah-wis");
         var lab = el("div", "ah-wis__lab", wisdomLabel());
         var box = el("div", "ah-wis__in");

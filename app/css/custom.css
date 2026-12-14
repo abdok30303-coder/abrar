@@ -6837,3 +6837,27 @@ body.font-150 .adhh-grid--hk .adhh-n { font-size: calc(28px * 1.35) !important; 
    blockifies a flex item, so display:-webkit-box computed to flow-root and the clamp never ran. Keep the
    verse a plain block box so the clamp applies. No size, font or colour change. */
 .ah-wis__in .sx-ayah, .ah-wis__in .sx-ev { display: block; }
+
+/* owner 14 Dec 2026 (via Muse, measured numbers): with the home text set to «بدون» the card is gone, and
+   leaving 276px of nothing under the times strip reads as a fault. The two rows above take that row back and
+   grow in the ratio they already had (260:136): 180..637 and 661..900, 24px gaps, and the bottom bar stays
+   at 924 where it was. The type grows with the card (x1.758) instead of leaving big boxes with small words. */
+body.wis-none .ah-wis { display: none; }
+body.wis-none .ah-hero  { top: 180px; height: 457px; align-items: center; justify-content: center; }
+body.wis-none .ah-times { top: 661px; height: 239px; padding: 8px 32px; align-items: center; justify-content: center; }
+body.wis-none .ah-hero__lab,
+body.wis-none .ah-hero__range,
+body.wis-none .ah-hero__calc { font-size: 49px; }
+body.wis-none .ah-hero__name,
+body.wis-none .ah-hero__adhan { font-size: 70px; }
+/* the counter is capped below the x1.758 the rest takes, so it stays on one line; the gap between its
+   numbers gives way instead of the size */
+body.wis-none .ab-count { gap: 28px; }
+body.wis-none .ab-count__d { font-size: 178px; }
+body.wis-none .ab-count__u { font-size: 56px; }
+body.wis-none .ah-times__row { width: 100%; }
+body.wis-none .ah-t { height: 196px; }
+body.wis-none .ah-t__st { font-size: 40px; min-height: 0; }
+body.wis-none .ah-t__n { font-size: 44px; }
+body.wis-none .ah-t__d { font-size: 66px; }
+body.wis-none .ah-t__s { font-size: 40px; }

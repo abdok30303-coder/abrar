@@ -407,6 +407,10 @@
         { ar: "الأذكار", icon: "adhkar", en: "Adhkar", go: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
         { ar: "السبحة", icon: "beads", en: "Tasbih", go: function () { if (APL.openTasbih) APL.openTasbih(); } },
         { ar: "الحديث", icon: "hadith", en: "Hadith", go: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
+        /* 14 Dec 2026 (owner): «الحكم» is in the bar on the Home, and this bar - the one every other screen
+           carries - was one item short of it, so the Home showed the ten-item bar on top of its own eleven
+           and «الحكم» looked like it had been removed. Both bars carry it now, after «الحديث». */
+        { ar: "الحكم", icon: "hekam", en: "Wisdom", go: function () { if (APL.prayerPage && APL.prayerPage.openHekam) APL.prayerPage.openHekam(); } },
         { ar: "الراديو", icon: "radio", en: "Radio", go: function () { if (APL.abrarRadio) APL.abrarRadio.open(); } },
         { ar: "الحسابات", icon: "calc", en: "Calculators", go: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },   /* owner, 12 Dec 2026: the bar carries a short label; «Calculators» needed 195px in a 192px cell, and the screen holds tools (inheritance, zakat, qada, kaffara, prayer tracking), not only calculators. The screen title keeps the full name. */
         { ar: "الإعدادات", icon: "settings", en: "Settings", go: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
