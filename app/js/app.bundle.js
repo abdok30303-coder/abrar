@@ -20913,11 +20913,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     var HK_BAR_AT = 7;   /* 5 columns x 4 rows: index 7 is row 2, column 3 - the true center cell of the grid */
     function openHekam() {
+        /* 14 Dec 2026 (owner, measured): this opened nothing at all. render() draws the wisdom grid into a
+           page that was never shown, so the press moved the ring onto a tile inside a closed page and the
+           screen lost its ring entirely - measured at 2000ms: one screen in the document (Home, visible and
+           uncovered), no page, no ring on screen. Its sibling openRiyad() opens the page first; the missing
+           line was ensureOpen(). readerHostedPage makes Back close the page when it was opened only to host
+           this grid, the same way the hadith and the adhkar already behave. */
+        var wasOpen = openFlag;
+        ensureOpen();
+        readerHostedPage = !wasOpen;
         if (!root) buildDom();
         mainReturn = focusIndex;
         mode = "hikam-home";
         focusIndex = HK_BAR_AT;   /* the remote starts ON the random button, without pressing it */
         render();
+        /* 14 Dec 2026 (owner): the bar that comes with this page marked «الصلاة», because the page that
+           hosts the grid is the prayer page - but the viewer pressed «الحكم». The bar is the shared one,
+           so the screen on top says which item is current. */
+        try { bars("wisdom"); } catch (eHk) {}
     }
     /* Wisdom & Sermons: section squares like the adhkar page; OK opens the section on its first wisdom in the reading window
        (js/hikam.js). The last square opens the full library list (the older reader) so nothing in the library is lost. */
@@ -23426,7 +23439,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (mode === "stations" && stLang) { stLang = false; focusIndex = 1; render(); return; }      /* v8.7.69: back from the languages to the normal list */
         if (mode === "stations") { mode = "main"; focusIndex = stationReturn; render(); return; }
                 if (mode === "tools") { focusIndex = mainReturn; mode = "main"; render(); return; }
-                if (mode === "hikam-home") { focusIndex = mainReturn; mode = "main"; render(); return; }
+                /* 14 Dec 2026 (owner): Back from the wisdom grid left the viewer on the prayer page - the
+                   page had been opened only to host the grid. Same line its sibling riyad-home already has. */
+                if (mode === "hikam-home") { if (leaveToWhereWeCame()) return; focusIndex = mainReturn; mode = "main"; render(); return; }
                 if (mode === "riyad-home") { if (leaveToWhereWeCame()) return; focusIndex = mainReturn; mode = "main"; render(); return; }
                 if (mode === "hekam") { mode = "hikam-home"; focusIndex = HK_BAR_AT; render(); return; }
                 if (mode === "city" && cityCC) { cityCC = null; focusIndex = 0; render(); return; }      // v8.7.28: back from a country's cities to the countries
@@ -23445,7 +23460,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function render() {
         if (mode !== "main") pp2Table = null;
         if (root && mode !== "riyad-home" && root.classList.contains("pw-doors")) root.classList.remove("pw-doors");
-        if (openFlag) bars(mode === "riyad-home" ? "hadith" : (mode.indexOf("adhkar") === 0 ? "adhkar" : "prayer"));
+        /* 14 Dec 2026 (owner): the wisdom grid had no key of its own here, so the bar marked «الصلاة» while
+           the viewer was reading «الحكم». Each hosted grid names its own item now. */
+        if (openFlag) bars(mode === "riyad-home" ? "hadith" : (mode === "hikam-home" ? "wisdom" : (mode.indexOf("adhkar") === 0 ? "adhkar" : "prayer")));
         /* v1.40: the adhkar page fits 27 sections on one screen, so it takes a tighter top and bottom rhythm
            than the prayer page (the header line is one line and there is no sub-title to clear). */
         if (root) { root.classList.toggle("pw-adhkar", mode === "adhkar-home"); root.classList.toggle("pw-main", mode === "main"); root.classList.toggle("pw-occ", mode === "events"); }
