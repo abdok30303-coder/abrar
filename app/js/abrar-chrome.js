@@ -170,17 +170,33 @@
         return barNum(h12 + ":" + pad(mi)) + " " + (h < 12 ? L("ص", "AM") : L("م", "PM")) + driftNote();
     }
     function barDate() {
-        var day, mon, year;
+        var day, mon, year, dow;
         try {
             var c = APL.cityClock;
-            if (c && c.parts) { var q = c.parts(barZone(), new Date()); day = q.d; mon = q.mo; year = q.y; }
+            /* 14 Dec 2026 (owner, on his TV): the bar used to print the day's name, and it printed the wrong
+               one («الأربعاء ١٤ ديسمبر ٢٠٢٦» on a Monday). The name is back, and it comes from the SAME parts
+               call as the date - the city's own clock answers y/mo/d and the weekday of that same instant -
+               so the name and the date can never disagree again. */
+            /* 14 Dec 2026 (hunter, measured at 6:47pm): the bar read «الاثنين ١٤ ديسمبر ٢٠٢٦ • ٦ رجب ١٤٤٨هـ» - the
+               Gregorian day and the weekday from the city's clock, the Hijri date from APL.prayer.hijri(), which
+               moves a day at maghrib. Two sources for «today» in one line. The date follows the Hijri's own day
+               now: when the Hijri advances, the Gregorian date and its name advance with it. */
+            var when = new Date();
+            try {
+                if (APL.islamic && APL.islamic.today && APL.islamic.todayAfterMaghrib) {
+                    var sh = APL.islamic.todayAfterMaghrib() - APL.islamic.today();
+                    if (sh) when = new Date(when.getTime() + sh * 86400000);
+                }
+            } catch (eS) {}
+            if (c && c.parts) { var q = c.parts(barZone(), when); day = q.d; mon = q.mo; year = q.y; dow = q.dow; }
         } catch (e) {}
-        if (day === undefined) { var d = new Date(); day = d.getDate(); mon = d.getMonth() + 1; year = d.getFullYear(); }
+        if (day === undefined) { var d = when || new Date(); day = d.getDate(); mon = d.getMonth() + 1; year = d.getFullYear(); dow = d.getDay(); }
+        var dn = (typeof dow === "number") ? (APL.lang === "ar" ? DAY_AR[dow] : (APL.lang === "fr" ? DAY_FR : DAY_EN)[dow]) : "";
         if (APL.lang === "ar") {
             /* v1.41: a hard space, or Arabic-Indic digits swallow the gap and «١٢ديسمبر٢٠٢٦» reads as one word */
-            return barNum(day + "\u00A0" + MON_AR[mon - 1] + "\u00A0" + year);
+            return (dn ? dn + " " : "") + barNum(day + "\u00A0" + MON_AR[mon - 1] + "\u00A0" + year);
         }
-        return day + " " + (APL.lang === "fr" ? MON_FR[mon - 1] : MON_EN[mon - 1]) + " " + year;
+        return (dn ? dn + " " : "") + day + " " + (APL.lang === "fr" ? MON_FR : MON_EN)[mon - 1] + " " + year;
     }
     /* design round 28 (Muse 26): a day that is not today needs the same line every other screen prints -
        «السبت • ١٢ ديسمبر ٢٠٢٦» - from one place, so the prayer page can never show «أمس» once and a raw
@@ -211,6 +227,37 @@
     /* 13 Dec 2026 (owner): the top bar carries the city, the date and the clock and nothing else. The
        one warning that matters - that the times are worked out on the device - sits under the times
        themselves on the prayer screen (js/prayer-page.js). Nothing here reads the network any more. */
+    /* the bar's temperature: the number only, in the same digit set as the clock, and gone (not empty) when
+       there is no reading. weather.js fetches in the background, so the bar polls the reading it already holds
+       every 30 seconds instead of asking the screen to reload. */
+    function wxReading() {
+        try {
+            var w = APL.weather && APL.weather.get ? APL.weather.get() : null;
+            if (!w || w.temp === undefined || w.temp === null) return null;
+            if (APL.weather.failed && APL.weather.failed()) return null;
+            return w;
+        } catch (e) { return null; }
+    }
+    function wxIcon(code, day) {
+        var clear = (code === 0 || code === 1) && day;
+        if (clear) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M18.4 5.6l-1.5 1.5M7.1 16.9l-1.5 1.5"/></svg>';
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10.2a3.8 3.8 0 0 0 .3-7.6A5.4 5.4 0 0 0 7 9.6 3.6 3.6 0 0 0 7 18z"/></svg>';
+    }
+    function wxPaint(node) {
+        if (!node) return;
+        var w = wxReading();
+        if (!w) { node.classList.add("is-off"); return; }
+        node.classList.remove("is-off");
+        var day = true;
+        try { var h = new Date().getHours(); day = h >= 6 && h < 19; } catch (eD) {}
+        var svg = node.querySelector("svg"), b = node.querySelector("b");
+        if (svg) svg.outerHTML = wxIcon(w.code | 0, day);
+        if (b) b.textContent = (APL.digits ? APL.digits(String(Math.round(w.temp))) : String(Math.round(w.temp)));
+    }
+    function wxTick() {
+        try { [].slice.call(document.querySelectorAll(".ah-top__wx")).forEach(wxPaint); } catch (e) {}
+    }
+    try { global.setInterval(wxTick, 30000); } catch (eI) {}
     function barParts() {
         var city = "";
         try { city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
@@ -254,6 +301,14 @@
         clk.appendChild(el("span", "ah-top__clocknum", (APL.digits ? APL.digits(cp.num) : cp.num)));
         if (cp.period) clk.appendChild(el("span", "ah-top__clockperiod", cp.period));
         mid.appendChild(clk);
+        /* Muse, 14 Dec 2026 (owner): the temperature rides beside the clock in the bar - no card, no border,
+           and no focus. It is a span, nothing registers it in the nav, and with no reading it is display:none
+           rather than a dash. */
+        try {
+            var wxEl = el("span", "ah-top__wx is-off", wxIcon(0, true) + "<b></b>");
+            mid.appendChild(wxEl);
+            wxPaint(wxEl);
+        } catch (eWX) {}
         /* the city badge is not part of the clock: it rides beside it in its own box, so the clock stays
            «٣:٢٠ م» and the badge stays readable (measured: the whole line, badge and all, was landing in
            the clock's number box and the period vanished) */
@@ -374,7 +429,8 @@
         } catch (e) {}
         return list;
     }
-    APL.abrarChrome = { topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine,
+    APL.abrarChrome = {
+        wxTick: wxTick, topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine,
                         withBarTiles: withBarTiles };
 })(window);
 
@@ -402,6 +458,10 @@
         { ar: "الأذكار", icon: "adhkar", en: "Adhkar", go: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
         { ar: "السبحة", icon: "beads", en: "Tasbih", go: function () { if (APL.openTasbih) APL.openTasbih(); } },
         { ar: "الحديث", icon: "hadith", en: "Hadith", go: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
+        /* 14 Dec 2026 (owner): «الحكم» is in the bar on the Home, and this bar - the one every other screen
+           carries - was one item short of it, so the Home showed the ten-item bar on top of its own eleven
+           and «الحكم» looked like it had been removed. Both bars carry it now, after «الحديث». */
+        { ar: "الحكم", icon: "hekam", en: "Wisdom", go: function () { if (APL.prayerPage && APL.prayerPage.openHekam) APL.prayerPage.openHekam(); } },
         { ar: "الراديو", icon: "radio", en: "Radio", go: function () { if (APL.abrarRadio) APL.abrarRadio.open(); } },
         { ar: "الحسابات", icon: "calc", en: "Calculators", go: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },   /* owner, 12 Dec 2026: the bar carries a short label; «Calculators» needed 195px in a 192px cell, and the screen holds tools (inheritance, zakat, qada, kaffara, prayer tracking), not only calculators. The screen title keeps the full name. */
         { ar: "الإعدادات", icon: "settings", en: "Settings", go: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }

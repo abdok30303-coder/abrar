@@ -70,6 +70,7 @@
         headphones: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="3" y="14" width="4.6" height="6.6" rx="1.7"/><rect x="16.4" y="14" width="4.6" height="6.6" rx="1.7"/></svg>',
         mushaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 4h5v15H6a2 2 0 0 0-2 1.5z"/><path d="M20 5.5A2 2 0 0 0 18 4h-5v15h5a2 2 0 0 1 2 1.5z"/></svg>',
         hadith: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+        hekam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9a3 3 0 0 1 3 3v14H8a2 2 0 0 1-2-2z"/><path d="M6 3.5v15"/><path d="M9.5 8h5M9.5 11.5h5"/></svg>',
         adhkar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3 3.2 4.5 6 4.5 9a4.5 4.5 0 0 1-9 0c0-3 1.5-5.8 4.5-9z"/><path d="M12 20.5v-2"/></svg>',
         radio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 16.5a6.4 6.4 0 0 0 0-9"/><path d="M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 19.2a10.2 10.2 0 0 0 0-14.4"/></svg>',
         calc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h1.5M14 12h1.5M8.5 16h1.5M14 16h1.5"/></svg>',
@@ -92,6 +93,9 @@
         { key: "adhkar", ar: "الأذكار", en: "Adhkar", icon: "adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
         { key: "tasbih", ar: "السبحة", en: "Tasbih", icon: "beads", run: function () { openTasbih(); } },
         { key: "hadith", ar: "الحديث", en: "Hadith", icon: "hadith", run: function () { openHadith(); } },
+        /* 14 Dec 2026 (owner): «الحكم» in the bar, right after «الحديث», as a second door to the SAME wisdom
+           page the «حكم ومواعظ» button opens (prayer-page openHekam) - no new screen and no new card. */
+        { key: "hekam", ar: "الحكم", en: "Wisdom", icon: "hekam", run: function () { if (APL.prayerPage && APL.prayerPage.openHekam) APL.prayerPage.openHekam(); } },
         { key: "radio", ar: "الراديو", en: "Radio", icon: "radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
         { key: "calc", ar: "الحسابات", en: "Calculators", icon: "calc", run: function () { if (APL.abrarCalc) APL.abrarCalc.open(); else openCalculators(); } },
         { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
@@ -403,6 +407,10 @@
         refs.heroFill.style.width = Math.round(m.pct) + "%";
         track.appendChild(refs.heroFill);
         side.appendChild(track);
+        /* owner 14 Dec 2026 (Muse): how long ago the last adhan was, under the window's own line. It is the
+           third child of the side column and the only thing that moves when it appears. */
+        refs.elapsed = el("div", "ah-hero__elapsed", "");
+        side.appendChild(refs.elapsed);
 
         card.appendChild(main);
         card.appendChild(side);
@@ -482,8 +490,11 @@
        the card keeps the launcher's own markup (text + .sx-ayah__s) and only
        hides itself if that markup arrives without a source. */
     function buildWisdom() {
+        /* Muse, 14 Dec 2026: with no text card the two rows above take its row back, so the flag the layout
+           reads is set here, on every render, from the same choice the card itself reads. */
+        try { document.body.classList.toggle("wis-none", homeTextKind() === "none"); } catch (eW) {}
         var card = el("div", "ab-card ah-wis");
-        var lab = el("div", "ah-wis__lab", L("آية اليوم", "Verse of the day"));
+        var lab = el("div", "ah-wis__lab", wisdomLabel());
         var box = el("div", "ah-wis__in");
         refs.hk = box;
         fillWisdom(box, card);
@@ -503,16 +514,74 @@
         reg(card, run);
         return card;
     }
-    function fillWisdom(box, card) {
-        var html = "";
-        /* the only text this card shows is a verse from the shipped Quran data, with its reference */
-        try {
-            if (APL.dailyAyah) {
-                var v = APL.dailyAyah.today();
-                if (!v) { APL.dailyAyah.load(function () { if (refs.hk) { fillWisdom(refs.hk, refs.hk.parentNode); if (refs.hk.parentNode) refs.hk.parentNode.classList.remove("is-empty"); } }); }
-                else html = APL.dailyAyah.markup(v) || "";
-            }
-        } catch (e) { html = ""; }
+    /* ---------- the card's text: a verse, a hadith, a wisdom, or nothing (owner 14 Dec 2026) ----------
+       One choice, saved as the pref "homeText", and the same choice the mihrab reads. The hadith comes from
+       the shipped Riyad as-Salihin pack and the wisdom from the shipped hekam sections; both are picked by
+       the day of the year so the card changes daily without a timer and without a network call. */
+    function homeTextKind() {
+        var k = "ayah";
+        try { if (APL.sys && APL.sys.pref) k = APL.sys.pref("homeText") || "ayah"; } catch (e) {}
+        return (k === "hadith" || k === "hikma" || k === "none") ? k : "ayah";
+    }
+    function hkEsc(v) {
+        return String(v === undefined || v === null ? "" : v).replace(/[&<>"]/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+        });
+    }
+    function hkBox(text, src) {
+        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + hkEsc(text) + '</div>' +
+               '<div class="sx-ayah__s">' + hkEsc(src) + '</div></div>';
+    }
+    function dayIndex(n) {
+        if (!n || n < 1) return 0;
+        var d = new Date();
+        var k = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+        return ((k % n) + n) % n;
+    }
+    function hadithMarkup(cb) {
+        var run = function () {
+            try {
+                APL.riyad.load(function (ok) {
+                    if (!ok || !APL.riyad.text) { cb(""); return; }
+                    var n = APL.riyad.count(1), t = APL.riyad.text(1, dayIndex(n));
+                    cb(t ? hkBox(t, L("من رياض الصالحين", "From Riyad as-Salihin")) : "");
+                });
+            } catch (e) { cb(""); }
+        };
+        if (APL.riyad) { run(); return; }
+        if (APL.lazyLoad) { APL.lazyLoad("js/riyad.js", function () { run(); }); return; }
+        cb("");
+    }
+    function hikmaMarkup(cb) {
+        var get = function (url, done) {
+            try {
+                if (APL.fetchJSON) { APL.fetchJSON(url, 10000).then(function (d) { done(d); }, function () { done(null); }); return; }
+            } catch (e) {}
+            done(null);
+        };
+        get("data/hekam/sections.json", function (secs) {
+            if (!secs || !secs.length) { cb(""); return; }
+            var s = secs[dayIndex(secs.length)];
+            get("data/hekam/" + s.file, function (d) {
+                var items = (d && d.items) || [];
+                if (!items.length) { cb(""); return; }
+                var it = items[dayIndex(items.length)];
+                cb(hkBox(it.text || "", it.ref || d.name || ""));
+            });
+        });
+    }
+    function wisdomLabel() {
+        var k = homeTextKind();
+        if (k === "hadith") return L("حديث اليوم", "Hadith of the day");
+        if (k === "hikma") return L("حكمة اليوم", "Wisdom of the day");
+        return L("آية اليوم", "Verse of the day");
+    }
+    /* the one place that puts text into the card: the ayah path, the hadith path and the wisdom path all
+       land here, so the empty state and the fit are written once. */
+    /* the one place that puts text into the card: the ayah path, the hadith path and the wisdom path all
+       land here, so the empty state and the fit are written once. */
+    function paintWisdom(box, card, html) {
+        if (!box) return;
         if (!html || html.indexOf("sx-ayah__s") < 0) {
             box.innerHTML = "";
             if (card) card.classList.add("is-empty");
@@ -529,11 +598,46 @@
            out the fit is run again. */
         if (global.requestAnimationFrame) global.requestAnimationFrame(function () { try { fitWisdom(box); } catch (eF) {} });
     }
+    /* The home re-renders while these load, and a box that is replaced mid-fetch would never be painted.
+       The text is kept per kind for the session, so the second render paints from memory at once - and the
+       card does not read the 3MB hadith pack again on every render. */
+    var hkCache = {};
+    function fillWisdom(box, card) {
+        var kind = homeTextKind();
+        if (kind === "none") { paintWisdom(box, card, ""); return; }
+        if (kind !== "ayah") {
+            if (hkCache[kind]) { paintWisdom(box, card, hkCache[kind]); return; }
+            /* the box this fetch started for can be gone by the time it lands: the home re-renders while the
+               3MB hadith pack or a hekam section is still being read. refs.hk is the box on screen now. */
+            var land = function (h) {
+                if (h) hkCache[kind] = h;
+                var live = (refs && refs.hk) || box;
+                paintWisdom(live, (live && live.parentNode) || card, h);
+            };
+            if (kind === "hadith") { hadithMarkup(land); return; }
+            hikmaMarkup(land);
+            return;
+        }
+        var html = "";
+        /* the only text this card shows is a verse from the shipped Quran data, with its reference */
+        try {
+            if (APL.dailyAyah) {
+                var v = APL.dailyAyah.today();
+                if (!v) { APL.dailyAyah.load(function () { if (refs.hk) { fillWisdom(refs.hk, refs.hk.parentNode); if (refs.hk.parentNode) refs.hk.parentNode.classList.remove("is-empty"); } }); }
+                else html = APL.dailyAyah.markup(v) || "";
+            }
+        } catch (e) { html = ""; }
+        paintWisdom(box, card, html);
+    }
     /* review 9: 44px, two lines at most; a longer text steps down a little, it is never cut mid-verse */
     function fitWisdom(box) {
         var t = box.querySelector(".sx-ayah__t");
         if (!t) return;
-        var size = 48;
+        /* 14 Dec 2026 (owner 5:30): the text card took the row the «متابعة» card held, so this fit no longer
+           has to squeeze the verse into 108px and started reaching 48px - bigger than the card's own type.
+           The ceiling is the design system's 40px from abrar-screens.css, which is the size the card was
+           drawn at; the fit still steps down below it for a long text. */
+        var size = 40;
         t.style.fontSize = size + "px";
         while (size > 28 && box.scrollHeight > box.clientHeight + 1) {
             size -= 1;
@@ -662,13 +766,17 @@
         inner.appendChild(buildWisdom());
         var tasksCard = buildTasksCard();
         if (tasksCard) inner.appendChild(tasksCard);
-        inner.appendChild(buildAction());
+        /* 14 Dec 2026 (owner, 5:30): the «متابعة من حيث توقفت» card is gone from the screen - the text card
+           takes its place. buildAction() is kept for the reading position logic but is no longer mounted. */
         buildNavBar();
         if (nav) {
             /* the status rows are rebuilt by js/home-status.js on its own schedule, so the cursor is
                restored by the tile's KEY first and only falls back to the index */
             nav.setTiles(allTiles().map(function (t) { return t.el; }), true, first === true);
-            if (first !== true) {
+            /* 14 Dec 2026 (measured on the remote): a Home rebuild under an open page put the ring back on a
+               Home tile, so Settings opened with no cursor on it and the first Down landed on the second
+               section. A Home that something else is covering draws itself but does not take the cursor. */
+            if (first !== true && !(APL.homeCovered && APL.homeCovered())) {
                 var byKey = indexOfKey(keepKey);
                 /* the 60 s rebuild must not take the ring from a screen on top of Home */
                 var heldRing60 = heldRing();
@@ -722,8 +830,46 @@
     function updateText(node, value) {
         if (node.textContent !== value) node.textContent = value;
     }
+    /* the time since the last adhan, in the reader's own words: «مضى ٤ ساعات و٢٠ دقيقة» / "4 h 20 min ago" /
+       "il y a 4 h 20 min". Arabic-Indic digits in Arabic only, the same rule as every other number here. */
+    function elapsedText() {
+        var mins = -1;
+        try {
+            var list = (APL.prayer && APL.prayer.list) ? APL.prayer.list() : [], now = Date.now(), i, best = null;
+            for (i = 0; i < list.length; i++) {
+                if (list[i].key === "sunrise" || !list[i].at) continue;
+                var t = list[i].at.getTime();
+                if (t <= now && (best === null || t > best)) best = t;
+            }
+            if (best !== null) mins = Math.floor((now - best) / 60000);
+        } catch (e) { mins = -1; }
+        if (mins < 0) return "";
+        var h = Math.floor(mins / 60), m = mins % 60;
+        var n = function (v) { return APL.digits ? APL.digits(String(v)) : String(v); };
+        if (APL.lang === "ar") {
+            if (mins < 1) return "مضت دقيقة واحدة";
+            /* «مضت ساعة» for one hour, «مضى ٤ ساعات» above it: the verb and the noun agree with the number, and
+               the digit is left out where the word already says it */
+            if (h === 1) return "مضت ساعة" + (m ? " و" + (m === 1 ? "دقيقة واحدة" : n(m) + (m <= 10 ? " دقايق" : " دقيقة")) : "");
+            var out = "مضى ";
+            if (h) out += n(h) + (h === 2 ? " ساعتان" : (h <= 10 ? " ساعات" : " ساعة"));
+            if (h && m) out += " و";
+            if (m) out += (m === 1 ? "دقيقة واحدة" : n(m) + (m === 2 ? " دقيقتان" : (m <= 10 ? " دقايق" : " دقيقة")));
+            return out;
+        }
+        if (APL.lang === "fr") {
+            if (mins < 1) return "il y a 1 minute";
+            return "il y a " + (h ? h + " h " : "") + (m || (h ? 0 : 1)) + " min";
+        }
+        if (mins < 1) return "1 minute ago";
+        return (h ? h + " h " : "") + (m || (h ? 0 : 1)) + " min ago";
+    }
     function update() {
         var bp = barParts();
+        if (refs.elapsed) {
+            var et = elapsedText();
+            if (refs.elapsed._t !== et) { refs.elapsed._t = et; refs.elapsed.textContent = et; }
+        }
         if (refs.clock) updateText(refs.clock, clockText(bp));
         if (refs.city) updateText(refs.city, bp ? bp.city : cityName());
         if (refs.date) {
@@ -777,6 +923,11 @@
 
     function open() {
         if (global.APL_MARK) global.APL_MARK("home:open");
+        /* 14 Dec 2026 (measured, Muse 26): the bar's «Home» button did nothing on the calculator screen -
+           the calculator stays open over Home, so the press changed no pixel. Every other screen's open()
+           closes what is under it (APL.closeScreens); Home's did not, because Home is the one screen that is
+           always there. It closes the others now and keeps itself. */
+        if (APL.closeScreens) APL.closeScreens("home");
         var fresh = !root;
         if (fresh) build();
         var first = !openFlag;   /* v1.30: the screen opens on its own content, never on the top bar */
@@ -813,7 +964,11 @@
                     /* v0.2.1 (AI round 11, session-resume): the TV tore the webview down on the screen the
                        reader was on; the Home Screen is up and quiet, so put that screen back - silently,
                        once, and only if it is still a screen this build can open. */
-                    if (APL.sessionResume && APL.sessionResume.resume) {
+                    /* 14 Dec 2026 (measured): this ran on EVERY Home open, not only at start-up. Pressing the
+                       bar's «Home» from the calculator closed the calculator, and 250ms later this reopened
+                       it from the record the calculator itself had written - so the press changed nothing on
+                       the glass. It runs only on the cold-start open now, the one that builds the screen. */
+                    if (fresh && APL.sessionResume && APL.sessionResume.resume) {
                         global.setTimeout(function () { try { APL.sessionResume.resume(); } catch (eR) {} }, 250);
                     }
                 });
@@ -851,6 +1006,25 @@
        key, so it could never open on his set. The opener now lives in abrar-diag-screen.js, next to the red
        key it reads: two red presses. ?debug=1, #diag and APL.diagScreen.show() still open it. */
 
+    /* 14 Dec 2026 (Muse): the mihrab shows the same text as the home card, from the same choice and the same
+       data - one reader, two screens, so they can never show different things. Plain strings, not markup. */
+    APL.homeTextGet = function (cb) {
+        var kind = homeTextKind();
+        if (kind === "none") { cb(null); return; }
+        var done = function (html) {
+            if (!html) { cb(null); return; }
+            var t = document.createElement("div");
+            t.innerHTML = html;
+            var b = t.querySelector(".sx-ayah__t"), s2 = t.querySelector(".sx-ayah__s");
+            var text = b ? b.textContent.trim() : "";
+            cb(text ? { text: text, src: s2 ? s2.textContent.trim() : "", kind: kind } : null);
+        };
+        if (kind === "hadith") { hadithMarkup(done); return; }
+        if (kind === "hikma") { hikmaMarkup(done); return; }
+        var html = "";
+        try { if (APL.dailyAyah) { var v = APL.dailyAyah.today(); html = v ? (APL.dailyAyah.markup(v) || "") : ""; } } catch (e) {}
+        done(html);
+    };
     APL.navIcons = SVG;          /* v8.9.122: every screen's bar reads the icons from here */
     APL.abrarHome = {
         /* js/home-status.js registers its rows and cards here: they become Home tiles and the cursor

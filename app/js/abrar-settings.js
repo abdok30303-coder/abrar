@@ -47,7 +47,10 @@
     function setPref(k, v) { try { sys.setPref(k, v); } catch (e) {} }
     function num(n) { return String(n); }
     function p() { return APL.prayer; }
-    function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
+    /* 14 Dec 2026 (hunter): setTiles is handed the elements, not these {el, run} pairs, so a row's action is
+       written on the node as well. If a press ever reaches onSelect with the element and no pair, the row
+       still runs instead of doing nothing. */
+    function reg(node, run) { tiles.push({ el: node, run: run }); try { node.__navRun = run; } catch (e) {} return node; }
 
     /* ---------- values ---------- */
     /* v1.41: Arabic, English and French in one row. The French column is written as the French reader says
@@ -135,7 +138,9 @@
         if (v === "ar") return "العربية";
         if (v === "en") return "English";
         if (v === "fr") return "Français";
-        return APL.lang === "ar" ? "العربية (تلقائي)" : "Automatic";
+        /* 14 Dec 2026 (infinall): «Automatic» went to the screen raw, so the French interface showed one English
+           word between two French ones. It goes through the same translator as every other English string. */
+        return APL.lang === "ar" ? "العربية (تلقائي)" : (APL.tx ? APL.tx("Automatic") : "Automatic");
     }
     var LANG_CYCLE = ["ar", "en", "fr", "auto"];
     function langNext() {
@@ -148,7 +153,6 @@
            was reading something keeps their place. The reload stays as the fallback for an old bundle. */
         var want = APL.resolveLang ? APL.resolveLang(next) : next;
         if (APL.setLang && APL.setLang(want)) {
-            try { if (APL.abrarHome && APL.abrarHome.open) APL.abrarHome.open(); } catch (e1) {}
             try { render(); } catch (e2) { try { open(); } catch (e3) {} }
             return;
         }
@@ -237,7 +241,8 @@
     }
     function rowsMethod() {
         return [
-            { label: L("طريقة الحساب", "Calculation method"), value: methodName, action: L("تغيير", "Change"), run: methodNext },
+            { label: L("طريقة الحساب", "Calculation method"), value: methodName, action: L("تغيير", "Change"),
+              run: function () { openPick("method", nav ? nav.index : null); } },
             {
                 label: L("مذهب العصر", "Asr school"),
                 value: function () { return school() ? L("الحنفي", "Hanafi") : L("الشافعي", "Shafi'i"); },
@@ -252,7 +257,8 @@
     }
     function rowsLang() {
         return [
-            { label: L("لغة الواجهة", "Interface language"), value: langLabel, action: L("تغيير", "Change"), run: langNext }
+            { label: L("لغة الواجهة", "Interface language"), value: langLabel, action: L("تغيير", "Change"),
+              run: function () { openPick("lang", nav ? nav.index : null); } }
         ];
     }
     function rowsFont() {
@@ -406,6 +412,28 @@
             };
         });
     }
+    /* design round 20 (Muse, 14 Dec 2026): the four looks of the launcher itself - colours, corner
+       radius, border and background texture - chosen here. The choice is a pref (uiTheme) and it is
+       written on <html data-theme> at once by js/abrar-ui-theme.js, so nothing reloads. */
+    function uiThemeRows() {
+        var list = [];
+        try { list = APL.uiThemes ? APL.uiThemes() : []; } catch (e) { list = []; }
+        return list.map(function (t) {
+            var cur = "";
+            try { cur = APL.uiTheme ? APL.uiTheme() : "glass"; } catch (e) { cur = "glass"; }
+            return {
+                label: L(t.ar, t.en),
+                swatch: t.swatch,
+                value: function () {
+                    var now = "glass";
+                    try { now = APL.uiTheme ? APL.uiTheme() : "glass"; } catch (e) { now = "glass"; }
+                    return now === t.key ? L("مختار", "Selected") : "";
+                },
+                action: cur === t.key ? null : L("اختيار", "Choose"),
+                run: function () { try { APL.setUiTheme(t.key); } catch (e) {} }
+            };
+        });
+    }
     /* the four designs of the wisdom reader, in the order the reader itself cycles them (js/hikam.js SKINS) */
     var HIKAM_LOOK_KEY = "apl.hikam.skin.v1";
     var HIKAM_LOOK = ["majlis", "minbar", "mushaf", "lawha"];
@@ -427,6 +455,26 @@
     }
     function rowsLook() {
         return [
+            /* 14 Dec 2026 (owner, via Muse): the theme, the text colour and the home text sit together at the
+               top of «المظهر», each showing its current value and each opening a list. */
+            {
+                label: L("الثيم", "Theme"),
+                value: function () { return uiThemeName(); },
+                action: L("تغيير", "Change"),
+                run: function () { openPick("uiTheme", nav ? nav.index : null); }
+            },
+            {
+                label: L("لون النص", "Text colour"),
+                value: function () { return textColorName(); },
+                action: L("تغيير", "Change"),
+                run: function () { openPick("textColor", nav ? nav.index : null); }
+            },
+            {
+                label: L("نص الرئيسية", "Home text"),
+                value: function () { return homeTextName(); },
+                action: L("تغيير", "Change"),
+                run: function () { openPick("homeText", nav ? nav.index : null); }
+            },
             /* 12 Dec 2026 (owner): the Living Mihrab had no door and no settings after the launcher's
                desktop was deleted. Its six settings are a screen of their own (js/mihrab-screen.js);
                this row is the way in. The section list stays at the eight it was laid out for - a ninth
@@ -476,9 +524,15 @@
         { ar: "حجم خط الواجهة", en: "Interface text size", rows: rowsFont },
         { ar: "الصوت والتنبيهات", en: "Sound and alerts", rows: rowsSound },
         { ar: "المظهر", en: "Appearance", rows: rowsLook },
-        { ar: "لون النص", en: "Text colour", rows: themeRows },
         { ar: "عن أبرار", en: "About Abrar", rows: rowsAbout }
     ];
+    /* 14 Dec 2026 (measured): SEC_COUNT was the literal 8 and stayed 8 when the «الثيم» section was added, so
+       the list thought it ended at «لون النص»: Down from there jumped into the bottom bar and the ninth section
+       «عن أبرار» could not be reached at all (measured: Down from index 7 landed on the bar, index 21, while
+       the tile right below it, index 8, was skipped). The count follows the list now, so the next section added
+       cannot break it again. */
+    SEC_COUNT = SECTIONS.length;
+    ROW0 = SEC_COUNT;
 
     /* ---------- drawing ---------- */
     var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
@@ -500,8 +554,182 @@
         return s;
     }
 
+    /* ---------- the open picker (design: Muse, 14 Dec 2026) ----------
+       A row with a handful of named choices opens a list of them instead of cycling through them: one row
+       per choice, Up/Down walk it, OK takes it and closes, Back leaves it. Eight rows fit the column exactly
+       (8 x 64 + 7 x 6 = 554 of 624), so a picker of eight never needs to scroll and never eats the safe area
+       the way a ninth section did. It draws in the section column itself, with the same row geometry and the
+       same focus ring as the sections around it. */
+    var pick = null;   /* { kind, options: [{ id, label, note }], at, opener } */
+    function langOptions() {
+        return [
+            { id: "ar", label: "العربية", note: "" },
+            { id: "en", label: "English", note: "" },
+            { id: "fr", label: "Français", note: "" },
+            { id: "auto", label: L("تلقائي", "Automatic"), note: "" }
+        ];
+    }
+    /* owner 14 Dec 2026: one choice for the home card's text, and the mihrab reads the same key. */
+    function homeTextOptions() {
+        return [
+            { id: "ayah", label: L("آية", "Ayah"), note: "" },
+            { id: "hadith", label: L("حديث", "Hadith"), note: "" },
+            { id: "hikma", label: L("حكمة", "Wisdom"), note: "" },
+            { id: "none", label: L("بدون", "None"), note: "" }
+        ];
+    }
+    function homeTextName() {
+        var cur = pref("homeText") || "ayah", i, o = homeTextOptions();
+        for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
+        return o[0].label;
+    }
+    /* Muse, 14 Dec 2026: «الثيم» and «لون النص» were sections of their own with four rows each, and the
+       owner went looking for the text colour under the theme and did not find it. Both are rows inside
+       «المظهر» now and each opens a list, so the panel stays eight rows and the panel never scrolls. */
+    function uiThemeOptions() {
+        var list = [];
+        try { list = APL.uiThemes ? APL.uiThemes() : []; } catch (e) { list = []; }
+        return list.map(function (t) { return { id: String(t.key), label: L(t.ar, t.en), note: "" }; });
+    }
+    function uiThemeNow() { try { return APL.uiTheme ? APL.uiTheme() : "glass"; } catch (e) { return "glass"; } }
+    function uiThemeName() {
+        var cur = uiThemeNow(), o = uiThemeOptions(), i;
+        for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
+        return o.length ? o[0].label : "";
+    }
+    function textColorOptions() {
+        var list = [];
+        try { list = APL.uiTextThemes ? APL.uiTextThemes() : []; } catch (e) { list = []; }
+        return list.map(function (t) { return { id: String(t.key), label: L(t.ar, t.en), note: "" }; });
+    }
+    function textColorNow() { return themeNow(); }
+    function textColorName() {
+        var cur = textColorNow(), o = textColorOptions(), i;
+        for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
+        return o.length ? o[0].label : "";
+    }
+    function rowsHomeText() {
+        return [{
+            label: L("نص الرئيسية", "Home text"),
+            value: function () { return homeTextName(); },
+            action: L("تغيير", "Change"),
+            run: function () { openPick("homeText", nav ? nav.index : null); }
+        }];
+    }
+    function methodOptions() {
+        var list = global.APL_METHODS || [], out = [], i, j, m;
+        for (i = 0; i < METHOD_CYCLE.length; i++) {
+            var id = METHOD_CYCLE[i];
+            if (id === "auto") { out.push({ id: "auto", label: L("تلقائي", "Automatic"), note: "" }); continue; }
+            for (j = 0; j < list.length; j++) {
+                if (String(list[j].id) === String(id)) {
+                    m = list[j];
+                    out.push({ id: String(id), label: APL.lang === "ar" ? m.ar : m.en,
+                               note: (m.fajr !== undefined ? m.fajr + "° · " + m.isha + "°" : "") });
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+    function curMethodId() {
+        var v = pref("prayerMethod");
+        return (v === undefined || v === null || v === "auto") ? "auto" : String(parseInt(v, 10));
+    }
+    function openPick(kind, openerIdx) {
+        var opts = kind === "lang" ? langOptions()
+                 : kind === "homeText" ? homeTextOptions()
+                 : kind === "uiTheme" ? uiThemeOptions()
+                 : kind === "textColor" ? textColorOptions()
+                 : methodOptions();
+        var curId = kind === "lang" ? (pref("language") || "auto")
+                  : kind === "homeText" ? (pref("homeText") || "ayah")
+                  : kind === "uiTheme" ? uiThemeNow()
+                  : kind === "textColor" ? textColorNow()
+                  : curMethodId();
+        var at = 0, i;
+        for (i = 0; i < opts.length; i++) if (opts[i].id === curId) { at = i; break; }
+        pick = { kind: kind, options: opts, at: at, opener: (openerIdx === undefined ? null : openerIdx), sec: secIdx };
+        render(at);
+    }
+    /* the section the picker was opened from must still be the open one when it closes: the rows are
+       rebuilt with the list, and a focus that lands on the list on the way back used to switch sections */
+    var secLock = 0;
+    function lockSec() { secLock = Date.now(); }
+    function closePick() {
+        if (!pick) return;
+        var back = pick.opener, keepSec = pick.sec;
+        pick = null;
+        secIdx = keepSec;
+        lockSec();
+        render(back);
+        if (back !== null && back !== undefined) nav.focus(back);
+    }
+    function pickApply(idx) {
+        if (!pick) return;
+        var o = pick.options[idx];
+        if (!o) return;
+        var back = pick.opener, kind = pick.kind, keepSec = pick.sec;
+        pick = null;
+        secIdx = keepSec;
+        lockSec();
+        if (kind === "lang") {
+            /* 14 Dec 2026 (hunter, 1280x720, real remote): this opened the Home after saving, so choosing a
+               language closed Settings and looked like it had worked because the screen changed - while the
+               interface stayed in the old language. Settings stays where it is and redraws itself in the new
+               language, with the cursor back on the language row. */
+            setPref("language", o.id);
+            var want = APL.resolveLang ? APL.resolveLang(o.id) : o.id;
+            if (APL.setLang && APL.setLang(want)) {
+                try { render(back); } catch (e2) { try { open(); } catch (e3) {} }
+                if (back !== null && back !== undefined) { try { nav.focus(back); } catch (e4) {} }
+                return;
+            }
+            global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
+            return;
+        }
+        if (kind === "uiTheme") {
+            try { if (APL.setUiTheme) APL.setUiTheme(o.id); } catch (e1) {}
+            render(back);
+            if (back !== null && back !== undefined) nav.focus(back);
+            return;
+        }
+        if (kind === "textColor") {
+            /* safe-mode.js listens on this pref and repaints the body class at once */
+            setPref("uiTextColor", o.id);
+            render(back);
+            if (back !== null && back !== undefined) nav.focus(back);
+            return;
+        }
+        if (kind === "homeText") {
+            setPref("homeText", o.id);
+            try { if (APL.abrarHome && APL.abrarHome.refresh) APL.abrarHome.refresh(); } catch (e1) {}
+            render(back);
+            if (back !== null && back !== undefined) nav.focus(back);
+            return;
+        }
+        setPref("prayerMethod", o.id);
+        reloadTimes();
+        render(back);
+        if (back !== null && back !== undefined) nav.focus(back);
+    }
+
     function buildList() {
         listEl.innerHTML = "";
+        if (pick) {
+            pick.options.forEach(function (o, i) {
+                var prow = el("div", "abset__sec abset__pick" + (i === pick.at ? " is-sel" : ""));
+                prow.appendChild(el("span", "abset__secn", o.label));
+                if (o.note) prow.appendChild(el("span", "abset__pnote", o.note));
+                /* the mark is a tick on its own: «✓ مختار» read as a value of the row, not as a mark */
+                if (i === pick.at) prow.appendChild(el("span", "abset__tick", "\u2713"));
+                var prun = function () { pickApply(i); };
+                prow.addEventListener("click", prun);
+                reg(prow, prun);
+                listEl.appendChild(prow);
+            });
+            return;
+        }
         SECTIONS.forEach(function (sec, i) {
             var row = el("div", "abset__sec" + (i === secIdx ? " is-sel" : ""));
             row.appendChild(el("span", "abset__secn", L(sec.ar, sec.en)));
@@ -545,7 +773,8 @@
                 run = function () { say(r.note); };
             } else if (r.action) {
                 act.appendChild(el("span", "abset__btn", r.action));
-                run = function () { r.run(); render(null, focusIndex); };
+                /* the picker draws itself; a second render here would put the cursor back on the row */
+                run = function () { r.run(); if (!pick) render(null, focusIndex); };
                 act.appendChild(el("span", ""));
                 row.addEventListener("click", run);
             }
@@ -558,7 +787,12 @@
         });
 
         var foot = el("div", "abset__foot");
-        var st = stamp();
+        /* 14 Dec 2026 (owner, 1280): «آخر تحديث للموقع» printed under every panel, and under «المظهر»'s eight
+           rows it was cut by the panel's 624px edge. It is the location's own line, so it stays in the location
+           section - where it also fits. */
+        var sec0 = SECTIONS[secIdx] || {};
+        var isPlace = sec0.en === "City and location" || sec0.ar === "المدينة والموقع";
+        var st = isPlace ? stamp() : "";
         if (st) foot.appendChild(el("div", "abset__f1", st));
         /* 13 Dec 2026 (owner's review): «أبرار · إصدار …» sat under all eight panels and said the same
            thing eight times. The version lives in «عن أبرار», where someone looking for it goes. */
@@ -572,7 +806,11 @@
     /* the nine items and their order live in abrar-chrome.js; this screen only says which one is its own */
     function navItems() { return APL.abrarChrome.navItems("settings"); }
     function buildNavBar() {
-        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings", reg: reg }));
+        /* 14 Dec 2026: the bar is drawn and clickable but it is not a tile on this screen. The cursor lives in
+           the section list (a closed ring) and the panel beside it; the way out of Settings is Back. A bar the
+           arrows can enter is a bar the arrows can strand the cursor on - measured on the remote: Down on the
+           bar did nothing and Up walked into the panel's rows and stopped. */
+        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings" }));
     }
 
     /* ---------- the rows take the cursor ----------
@@ -596,31 +834,40 @@
     function onKey(code, e) {
         var K = APL.KEY || {};
         var up = K.UP || 38, down = K.DOWN || 40, left = K.LEFT || 37, right = K.RIGHT || 39, enter = K.ENTER || 13;
-        if (!nav || !rowCount()) return false;
+        if (!nav) return false;
+        if (!pick && !rowCount()) return false;
         var i = nav.index;
         if (i < 0) return false;
         refreshIfTop();
+        if (pick) {
+            /* the picker's rows are the column: the arrows move between them, OK takes one, Back leaves.
+               14 Dec 2026 (Muse, measured): the section list wraps and the picker did not, so Down on the last
+               method stopped dead. Both wrap now - one rule for the column, whether it lists sections or
+               choices. */
+            if (code === enter) { if (!enterSeen(i, e)) pickApply(i); return true; }
+            var pn = pick.options.length;
+            if (code === down && i === pn - 1) { nav.focus(0); if (APL.sound) APL.sound.tick(); return true; }
+            if (code === up && i === 0) { nav.focus(pn - 1); if (APL.sound) APL.sound.tick(); return true; }
+            return false;
+        }
         if (i < ROW0) {
             /* Enter on a section opens its rows. On the list itself the arrows keep their ordinary behaviour.
                v0.2.1 (design round 6, Muse): the section also OPENS here and only here. Walking the seven
                sections with the arrows used to rebuild the panel on every step - six rebuilds of the same
                content while the cursor crossed the list, and the flicker that came with them. */
+            /* 14 Dec 2026 (Muse, measured on the remote): the list is a CLOSED ring. Down on the last section
+               goes back to the first, Up on the first goes to the last, and no arrow ever leaves the list. It
+               used to hand the cursor to the bottom bar, and from there the bar's own Down did nothing and Up
+               wandered into the rows of the left panel (12, 11, 10, 9 ... and then six presses with no
+               movement at all): the viewer had no way back to the sections. The bar is left with Back, which
+               is what a viewer reaches for anyway. */
             if (code === down && i === ROW0 - 1) {
-                /* the way out of the list is the page's own entry in the bar below, not its first item.
-                   12 Dec 2026 (Claude, on the code): the index was a fixed SEC_COUNT + 8, which is only
-                   right when the open section has no rows - with rows it landed inside them, on a different
-                   tile for every section and never on «الإعدادات». The bar starts after the rows, and its
-                   own entry is the last of its nine items. */
-                nav.focus(ROW0 + rowCount() + (navItems().length - 1));
+                nav.focus(0);
                 if (APL.sound) APL.sound.tick();
                 return true;
             }
-            /* 13 Dec 2026 (owner, measured): UP on the first section did nothing, and DOWN from the bottom bar
-               did nothing either - the bar took the focus and the viewer had no way back up. The list and the
-               bar are one ring now: UP from the first section enters the bar, DOWN from the bar returns to the
-               first section. */
             if (code === up && i === 0) {
-                nav.focus(ROW0 + rowCount() + (navItems().length - 1));
+                nav.focus(ROW0 - 1);
                 if (APL.sound) APL.sound.tick();
                 return true;
             }
@@ -690,6 +937,8 @@
             onKey: onKey,
             onFocus: function (i) {
                 focusIndex = i;
+                if (pick) return;
+                if (secLock && Date.now() - secLock < 600) return;   /* the picker just closed: keep the section */
                 /* 12 Dec 2026 (owner's decision): the lit section and the rows beside it must always be the
                    same section. On a TV the highlight is the only proof the viewer has - a ring on one
                    section with another section's rows beside it is no proof at all. Walking the list now
@@ -698,11 +947,17 @@
                 /* back on this screen after a change made elsewhere (a new city): draw the rows again */
                 refreshIfTop();
             },
-            onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
+            onSelect: function (i, e) {
+                var t = tiles[i];
+                if (t && t.run) { t.run(); return; }
+                var el = (e && e.nodeType === 1) ? e : null;
+                if (el && el.__navRun) el.__navRun();
+            },
             /* 12 Dec 2026 (measured): Back from inside a section's rows closed the whole Settings screen -
                the viewer lost the section he was in and had to open Settings again. It is one step back
                now: rows -> the section list -> (from the list) the screen itself. */
             onBack: function () {
+                if (pick) { closePick(); if (APL.sound) APL.sound.back(); return true; }
                 if (inRows()) { nav.focus(secIdx); if (APL.sound) APL.sound.back(); return true; }
                 close();
                 return true;
@@ -739,9 +994,14 @@
         if (!inner) return;
         var keep = (forceIdx !== undefined && forceIdx !== null) ? forceIdx : ((nav && nav.index >= 0) ? nav.index : focusIndex);
         if (keepIdx !== undefined && keepIdx !== null) keep = keepIdx;
+        /* 14 Dec 2026 (measured): a render that came while nav.index was -1 (setTiles clears it, then
+           refocuses) kept the -1 and called focus(-1), which returns without doing anything - the screen
+           ended up with no ring at all until the Home Screen put one back on its own tile. */
+        if (!(keep >= 0)) keep = 0;
         tiles = [];
+        ROW0 = pick ? pick.options.length : SEC_COUNT;
         buildList();
-        buildPanel();
+        if (pick) panelRows = []; else buildPanel();
         /* the nav bar is rebuilt with the tiles: it is not part of the section list */
         var bar = inner.querySelector(".abset__nav");
         if (bar) bar.parentNode.removeChild(bar);
@@ -775,6 +1035,17 @@
         (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
+        /* 14 Dec 2026 (Muse, measured on the remote): the screen opened with the ring still on the Home tile
+           underneath, so nothing on Settings looked focused and the first Down moved the cursor to the SECOND
+           section - «المدينة والموقع» could only be reached by pressing Up. The ring is put back on the open
+           section once the screen is really on the glass. */
+        var raf = global.requestAnimationFrame || function (f) { return global.setTimeout(f, 16); };
+        raf(function () {
+            if (!openFlag || !root) return;
+            var cur = document.querySelector(".is-focused");
+            if (cur && root.contains && root.contains(cur)) return;
+            nav.focus(nav.index >= 0 ? nav.index : secIdx);
+        });
     }
 
     function close() {

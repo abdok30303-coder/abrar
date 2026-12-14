@@ -271,6 +271,13 @@
                 if (err) reject(err); else resolve(d);
             }
             var full = (path.indexOf("tafsir/") === 0 || path.indexOf("tafsir-en/") === 0) ? "data/" + path : DIR + path;      /* v7.2.1/v8.5.0: data/tafsir/N.json; v0.2.0: data/tafsir-en/N.json */
+            if (APL.dataPack && APL.dataPack.has(full)) {        /* v1.0.24: packed data, expanded on demand */
+                APL.dataPack.getP(full).then(function (d) {
+                    try { if (check && !check(d)) throw new Error("invalid " + path); finish(null, d); }
+                    catch (e) { finish(e); }
+                }, finish);
+                return;
+            }
             r.open("GET", global.APL_ASSET ? global.APL_ASSET(full) : full, true);
             r.timeout = 15000;
             r.onload = function () {
@@ -911,12 +918,21 @@
                     openAyahTafsir(sNum, aNum, sName, aText);
                 };
             })(i, info.surah, info.ayah, info.name, split.body);
-            verse.appendChild(document.createTextNode(split.body));
+            verse.appendChild(verseNodes(split.body));
             /* design row 31: on the paper page the mark was gold and the number inside it gold too, 1.85:1.
                The mark stays gold; the digits get their own span so they can be dark (10.9:1). */
-            var anEl = el("span", "mq__ayah-number", " \uFD3E");
-            anEl.appendChild(el("span", "mq__ayah-digits", ayaNum(info.ayah)));
-            anEl.appendChild(document.createTextNode("\uFD3F "));
+            /* 14 Dec 2026 (owner, on his TV): with the digits in their own span the shaper never sees the
+               sign and the number together, so Tizen painted the number beside the rosette. One text node
+               lets the font substitute its composite glyph: measured advance for "\u06DD" + digits is
+               1.279em, exactly the sign alone. */
+            var anEl = el("span", "mq__ayah-number", "");
+            if (quranFaceInUse()) {
+                anEl.textContent = " \u06DD" + ayaNum(info.ayah) + " ";
+            } else {
+                /* no mushaf face on this device: the rosette is drawn, the digits sit inside it */
+                anEl.textContent = ayaNum(info.ayah);
+                ayahRingStyle(anEl);
+            }
             verse.appendChild(anEl);
             flow.appendChild(verse); flow.appendChild(document.createTextNode(" "));
         }
@@ -1423,7 +1439,8 @@
                 prevText = rawTxt;
 
                 var blockWrap = el("div", "mq__tafsir-block");
-                var badge = el("div", "mq__surah-note", "الآية ﴿" + dg(a) + "﴾");
+                var badge = el("div", "mq__surah-note", quranFaceInUse() ? ("الآية \u06DD" + dg(a)) : "الآية ");
+                if (!quranFaceInUse()) { var bd = el("span", "", dg(a)); ayahRingStyle(bd); badge.appendChild(bd); }
                 blockWrap.appendChild(badge);
 
                 txt.split("\n").forEach(function (para) {
@@ -1461,7 +1478,86 @@
     var EN_CREDIT = "Translation by Talal Itani, ClearQuran.com (CC BY-ND 4.0).";
 
     /* ===== v8.5.0: Direct Verse Tafsir modal overlay ===== */
-    function stripAyahMark(t) { return String(t).replace(/[\s\u00a0]*\ufd3f[^\ufd3e\ufd3f]*\ufd3e[\s\u00a0]*$/, ""); }
+    /* 14 Dec 2026 (owner 2:31am, measured): Amiri Quran draws the waqf marks (U+06D6..U+06ED) 1.74em above
+       the baseline - higher than any letter - so at the default 2.0em leading a mark from one line lands on
+       the kasra of the line above (0.22em of overlap). At 0.70em the ink top is 1.22em and the line above
+       keeps 0.30em clear, and the mark is still readable. The characters are unchanged and only wrapped, so
+       textContent, search and copy see exactly what they saw before. */
+    var WAQF_MARK = /[\u06D6-\u06ED]/;
+    function verseNodes(text) {
+        var frag = document.createDocumentFragment();
+        if (!WAQF_MARK.test(text)) { frag.appendChild(document.createTextNode(text)); return frag; }
+        var parts = String(text).split(/([\u06D6-\u06ED])/), i, p;
+        for (i = 0; i < parts.length; i++) {
+            p = parts[i];
+            if (!p) continue;
+            if (p.length === 1 && WAQF_MARK.test(p)) {
+                var sp = document.createElement("span");
+                sp.className = "mq__waqf";
+                sp.style.fontSize = "0.7em";
+                sp.textContent = p;
+                frag.appendChild(sp);
+            } else frag.appendChild(document.createTextNode(p));
+        }
+        return frag;
+    }
+    /* 14 Dec 2026 (owner, on his TV, second report): «الرقم بيظهر قبل رمز الدائرة». U+06DD + the digits only
+       draws the number INSIDE the rosette when the mushaf face is really what paints the run and its shaper
+       substitutes the composite glyph. Where the fallback font draws the sign, an RTL run puts the digits
+       before it - «٢۝» instead of «۝٢» - which is exactly what he sees. The mark is not trusted to the font
+       any more: when the face is not in use the digits get a drawn ring of their own, which looks the same on
+       every device. */
+    var quranFaceOK = null;
+    function mqMeasure(text, fam) {
+        var d = global.document, s = d.createElement("span");
+        s.style.cssText = "position:absolute;left:-9999px;top:0;font-size:100px;white-space:pre";
+        s.style.fontFamily = fam;
+        s.textContent = text;
+        d.body.appendChild(s);
+        var w = s.getBoundingClientRect().width;
+        d.body.removeChild(s);
+        return w;
+    }
+    /* 14 Dec 2026 (owner, third reading of the same report): the device can HAVE the mushaf face and still
+       draw the sign and the number side by side - a shaper that does not substitute the composite glyph. So
+       "is the font there" is not the question. The question is whether the sign swallows the number:
+         width(«\u06DD») vs width(«\u06DD» + a digit)
+       an enclosing sign takes the digit inside it and the run does not grow; where the digit is painted
+       beside the sign the run grows by about the digit's own width. */
+    function probeQuranFace() {
+        try {
+            var d = global.document;
+            if (!d || !d.body || !d.fonts || !d.fonts.check) { quranFaceOK = false; return; }
+            if (!d.fonts.check('41px "APL Hafs"')) return;          /* not loaded yet: still unknown */
+            var fam = '"APL Hafs", serif';
+            var wSign = mqMeasure("\u06DD", fam);
+            var wBoth = mqMeasure("\u06DD\u0661", fam);
+            var wDigit = mqMeasure("\u0661", fam);
+            if (!(wSign > 0) || !(wDigit > 0)) { quranFaceOK = false; return; }
+            quranFaceOK = (wBoth - wSign) < (wDigit * 0.5);
+        } catch (eQF) { quranFaceOK = false; }
+    }
+    /* asked for at load and settled within four seconds whatever happens */
+    (function askForTheFace() {
+        try {
+            var d = global.document;
+            if (d && d.fonts && d.fonts.load) {
+                d.fonts.load('41px "APL Hafs"').then(probeQuranFace, function () { quranFaceOK = false; });
+            }
+            global.setTimeout(function () { if (quranFaceOK === null) { probeQuranFace(); if (quranFaceOK === null) quranFaceOK = false; } }, 4000);
+        } catch (eAF) {}
+    })();
+    function quranFaceInUse() {
+        if (quranFaceOK === null) probeQuranFace();
+        return quranFaceOK !== false;                                /* unknown: keep what the app always did */
+    }
+    /* the drawn ring: the number in a circle we own, not a glyph we hope for */
+    function ayahRingStyle(e) {
+        e.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-width:1.15em;height:1.15em;" +
+            "border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box;font-size:.62em;line-height:1;" +
+            "vertical-align:middle;margin:0 .2em;padding:0 .1em";
+    }
+    function stripAyahMark(t) { return String(t).replace(/[\s\u00a0]*(?:\ufd3f[^\ufd3e\ufd3f]*\ufd3e|\u06dd[\u0660-\u0669]*)[\s\u00a0]*$/, ""); }
     function openAyahTafsir(surah, ayah, surahName, ayahText) {
         if (tafModal && tafModal.parentNode) {
             if (tafModal._nav) APL.popNav(tafModal._nav);
@@ -1506,7 +1602,8 @@
                 aText = split.body;
             }
         }
-        var verseTextEl = el("div", "mq__tf-verse-text", (aText ? aText + " ﴿" + dg(tfModalAyah) + "﴾" : "الآية " + dg(tfModalAyah)));
+        var verseTextEl = el("div", "mq__tf-verse-text", (quranFaceInUse() ? (aText ? aText + " \u06DD" + dg(tfModalAyah) : "الآية " + dg(tfModalAyah)) : (aText ? aText + " " : "الآية ")));
+        if (!quranFaceInUse()) { var tfRing = el("span", "", dg(tfModalAyah)); ayahRingStyle(tfRing); verseTextEl.appendChild(tfRing); }
         verseCard.appendChild(verseTextEl);
         body.appendChild(verseCard);
 

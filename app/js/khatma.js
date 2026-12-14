@@ -60,7 +60,9 @@
         /* a device that already had a log before this key existed gets the longest run the log still holds */
         if (!o.best) o.best = longestRun(o.log);
         o.kahf = (o.kahf && typeof o.kahf === "object") ? o.kahf : {};
-        o.start = o.start || dayKey();
+        /* 14 Dec 2026 (infinall): whatever string was stored was taken as the start date - a corrupted value
+           then made every day count in this file meaningless. Only a real yyyy-mm-dd is accepted. */
+        o.start = /^\d{4}-\d{2}-\d{2}$/.test(String(o.start || "")) ? String(o.start) : dayKey();
         return o;
     }
     function save() {
@@ -111,11 +113,15 @@
         var a = String(S.start || dayKey()).split("-"), b = dayKey().split("-");
         var d1 = new Date(+a[0], (+a[1] || 1) - 1, +a[2] || 1), d2 = new Date(+b[0], (+b[1] || 1) - 1, +b[2] || 1);
         var n = Math.round((d2 - d1) / 86400000) + 1;
-        return (isFinite(n) && n > 0) ? n : 1;
+        /* 14 Dec 2026 (infinall): a start date in the future came back as ONE day, so the panel counted a day
+           that had not begun. A khatma that has not started yet is zero days in. */
+        return (isFinite(n) && n > 0) ? n : 0;
     }
     function readSinceStart() {
         var n = 0, keys = Object.keys(S.log), i, k, from = String(S.start || ""), to = dayKey();
-        for (i = 0; i < keys.length; i++) { k = keys[i]; if (k >= from && k <= to) n += (parseInt(S.log[k], 10) || 0); }
+        /* 14 Dec 2026 (infinall): a negative number in the log was added as it was, so a corrupted day could
+           cancel pages the reader really read. A day's count is never below zero. */
+        for (i = 0; i < keys.length; i++) { k = keys[i]; if (k >= from && k <= to) n += Math.max(0, parseInt(S.log[k], 10) || 0); }
         return n;
     }
     /* v8.9.108 (review 1): changing the plan used to re-count every past day at the new rate, so raising the
@@ -124,14 +130,17 @@
     function duePages() {
         var due = daysSinceStart() * S.plan;
         if (S.planAt && typeof S.dueAt === "number" && isFinite(S.dueAt)) {
-            var p = String(S.planAt).slice(0, 10).split("-"), now = new Date();
+            /* 14 Dec 2026 (infinall): the rest of this file counts days on the city's clock; this line used the
+               device's, so a TV set to another zone could count one day more or less than the reader's own. */
+            var p = String(S.planAt).slice(0, 10).split("-"), now = cityDate();
             var from = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
             var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
             var after = Math.round((today - from) / 86400000);
             if (!isFinite(after) || after < 0) after = 0;
             due = S.dueAt + after * S.plan;
         }
-        return Math.min(PAGES, due);
+        /* 14 Dec 2026 (infinall): a stored dueAt/plan pair that came out negative made duePages() negative. */
+        return Math.max(0, Math.min(PAGES, due));
     }
     function behind() { return Math.max(0, duePages() - readSinceStart()); }
     function catchUpNeed() { return Math.min(PAGES - S.page + 1, S.plan + behind()); }

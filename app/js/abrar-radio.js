@@ -464,6 +464,12 @@
         document.body.appendChild(root);
 
         nav = new APL.Nav({
+            /* 14 Dec 2026 (owner, on his TV): «لما اتنقل لذاعات بلغات أخرى وقصص الصحابة الريموت بينزل تحت».
+               The three mode buttons sit on one row at y=196 and the letter rail starts at y=240, and this nav
+               let Left and Right cross rows: the letter 44px below the button won the horizontal move, so the
+               two buttons could not be entered from anywhere (measured: from the first button Left landed on
+               «ب», from the second on «خ»). Rows are rows now - Left and Right stay on the row they are on. */
+            rows: true,
             onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
             /* 12 Dec 2026 (owner): the launcher filters the stations the moment the remote lands on a letter -
                no OK. The strip keeps the focus; only the rows under it change. */

@@ -98,7 +98,10 @@
     }
     function occursOn(t, dayIso) {
         if (t.repeat === "daily") return true;
-        if (t.repeat === "weekly") return weekdayOf(dayIso) === t.wd;
+        /* review (infinall, 14 Dec 2026): a stored row can carry wd as the string "5" - the picker wrote a string
+           and nothing normalised it - and === against the number never matched, so a weekly reminder stayed
+           silent for ever with nothing on screen to say why. Compare as a number, and normalise on load. */
+        if (t.repeat === "weekly") return weekdayOf(dayIso) === Number(t.wd);
         return true;
     }
     function taskTime(t, dayIso) {
@@ -121,6 +124,11 @@
         try {
             var raw = JSON.parse(global.localStorage.getItem(STORAGE_KEY) || "[]");
             tasks = Array.isArray(raw) ? raw.filter(function (t) { return t && t.id && t.title && t.time; }) : [];
+            /* review (infinall, 14 Dec 2026): wd arrives as a string from the picker and older rows still hold it
+               that way; one normalisation here covers every reader (occursOn, the day lists, the daemon feed). */
+            tasks.forEach(function (t) {
+                if (t.wd !== undefined && t.wd !== null && t.wd !== "") t.wd = Number(t.wd);
+            });
         } catch (e) {
             tasks = [];
         }

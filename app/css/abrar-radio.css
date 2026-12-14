@@ -28,17 +28,17 @@ html[dir="rtl"] .ard__inner { direction: rtl; }
     background: rgba(255, 255, 255, .30);
 }
 .ard__dot.is-on { background: #FFFFFF; }
-.ard__statet { font-size: 28px; font-weight: 600; color: #C7CDD8; letter-spacing: 0; }
-.ard__dot.is-on + .ard__statet { color: #FFFFFF; }
+.ard__statet { font-size: 28px; font-weight: 600; color: var(--ab-text-2); letter-spacing: 0; }
+.ard__dot.is-on + .ard__statet { color: var(--ab-text); }
 
 .ard__name {
     margin-top: auto;
-    font-size: 40px; font-weight: 700; line-height: 1.2; color: #FFFFFF;
+    font-size: 40px; font-weight: 700; line-height: 1.2; color: var(--ab-text);
     max-height: 96px; overflow: hidden;
 }
 .ard__sub {
     margin-top: 10px;
-    font-size: 28px; font-weight: 500; line-height: 1.35; color: #C7CDD8;
+    font-size: 28px; font-weight: 500; line-height: 1.35; color: var(--ab-text-2);
     max-height: 76px; overflow: hidden;
 }
 
@@ -48,28 +48,28 @@ html[dir="rtl"] .ard__inner { direction: rtl; }
     width: 92px; height: 92px; border-radius: 26px; box-sizing: border-box;
     background: rgba(255, 255, 255, .075);
     border: 1.5px solid rgba(255, 255, 255, .16);
-    display: flex; align-items: center; justify-content: center; color: #FFFFFF;
+    display: flex; align-items: center; justify-content: center; color: var(--ab-text);
 }
 .ard__tbico svg { width: 40px; height: 40px; }
 .ard__tbtn--main .ard__tbico { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .16); }
-.ard__tblab { font-size: 28px; font-weight: 600; color: #FFFFFF; letter-spacing: 0; }
+.ard__tblab { font-size: 28px; font-weight: 600; color: var(--ab-text); letter-spacing: 0; }
 
 .ard__restart {
     margin-top: 18px; height: 64px; box-sizing: border-box; border-radius: 18px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 28px; font-weight: 600; color: #FFFFFF;
+    font-size: 28px; font-weight: 600; color: var(--ab-text);
     background: rgba(255, 255, 255, .055);
     border: 1.5px solid rgba(255, 255, 255, .10);
 }
 .ard__listen {
     margin-top: 26px; padding-top: 0; text-align: center;
-    font-size: 28px; line-height: 1.45; font-weight: 500; color: #C7CDD8;
+    font-size: 28px; line-height: 1.45; font-weight: 500; color: var(--ab-text-2);
     font-variant-numeric: tabular-nums;
 }
 /* number+unit stick together (8px), blocks stand apart (20+20 = 40px) around the dot */
 .ard__hm { display: inline-flex; align-items: baseline; }
 html[dir="rtl"] .ard__hm { direction: rtl; }
-.ard__hmn { font-weight: 600; color: #FFFFFF; }
+.ard__hmn { font-weight: 600; color: var(--ab-text); }
 .ard__hmu { margin-right: 8px; }
 .ard__hmsep { display: inline-block; margin: 0 20px; color: #8A93A3; }
 .ard__lstrow { display: block; }
@@ -85,14 +85,14 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
     background: rgba(255, 255, 255, .055);
     border: 1.5px solid rgba(255, 255, 255, .10);
 }
-.ard__vollab { font-size: 30px; font-weight: 600; color: #FFFFFF; flex: none; }
+.ard__vollab { font-size: 30px; font-weight: 600; color: var(--ab-text); flex: none; }
 .ard__volbar {
     position: relative; flex: 1; height: 16px; border-radius: 8px;
     background: rgba(255, 255, 255, .14); overflow: hidden;
 }
 .ard__volbar i { position: absolute; top: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .78); border-radius: 8px; }
 .ard__volnum {
-    font-size: 48px; font-weight: 700; color: #FFFFFF; flex: none;
+    font-size: 48px; font-weight: 700; color: var(--ab-text); flex: none;
     font-variant-numeric: tabular-nums;
 }
 
@@ -107,14 +107,14 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 .ard__cat {
     min-height: 58px; height: auto; box-sizing: border-box; border-radius: 16px; padding: 6px 18px;
     display: flex; align-items: center;
-    font-size: 28px; font-weight: 600; color: #FFFFFF;
+    font-size: 28px; font-weight: 600; color: var(--ab-text);
     background: rgba(255, 255, 255, .045);
     border: 1.5px solid rgba(255, 255, 255, .10);
 }
 /* The owner's rule: solid gold marks the cursor, one element per screen. The category in view
    is marked by a lighter surface and a brighter edge, and turns gold only while the cursor is
    on it — then the fill and the ring describe the same element, not two. */
-.ard__cat.is-on { color: #FFFFFF; background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .16); }
+.ard__cat.is-on { color: var(--ab-text); background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .16); }
 .ard .ard__cat.is-on.is-focused, .ard .ard__cat.is-on:focus {
     color: #1A1405; background: #F5C842; border-color: transparent;
 }
@@ -128,8 +128,8 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
     display: flex; align-items: baseline; justify-content: space-between;
     padding: 0 8px 14px;
 }
-.ard__ltitle { font-size: 30px; font-weight: 600; color: #FFFFFF; }
-.ard__lcount { font-size: 28px; font-weight: 500; color: #C7CDD8; font-variant-numeric: tabular-nums; }
+.ard__ltitle { font-size: 30px; font-weight: 600; color: var(--ab-text); }
+.ard__lcount { font-size: 28px; font-weight: 500; color: var(--ab-text-2); font-variant-numeric: tabular-nums; }
 .ard__lwrap { flex: 1; display: flex; flex-direction: row; gap: 10px; min-height: 0; }
 .ard__lcol {
     width: 58px; flex: none; display: flex; flex-direction: column; gap: 2px;
@@ -154,7 +154,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
        28px inside 57px would clip, so the chip grows with the text (72px). */
     width: 60px; height: 72px; box-sizing: border-box; flex: none; border-radius: 18px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 28px; font-weight: 600; color: #FFFFFF;
+    font-size: 28px; font-weight: 600; color: var(--ab-text);
     background: rgba(255, 255, 255, .06);
     border: 1.5px solid rgba(255, 255, 255, .12);
 }
@@ -184,7 +184,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 .ard__row.is-playing { background: rgba(255, 255, 255, .10); border-color: rgba(255, 255, 255, .30); }
 .ard__rmain { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; }
 .ard__rname {
-    font-size: 28px; font-weight: 600; color: #FFFFFF;
+    font-size: 28px; font-weight: 600; color: var(--ab-text);
     /* the flat list row is 1732 wide and one line tall, so the name is one line with an ellipsis as the
        safety net - the two-line clamp existed for the old 386px column */
     line-height: 1.4;
@@ -194,7 +194,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
     min-width: 0;
 }
 .ard__rsub {
-    font-size: 28px; font-weight: 500; color: #C7CDD8;
+    font-size: 28px; font-weight: 500; color: var(--ab-text-2);
     line-height: 1.4;
     white-space: nowrap;
     overflow: hidden;
@@ -203,7 +203,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
     max-width: 52%;
 }
 .ard__rdot { width: 12px; height: 12px; border-radius: 50%; background: #FFFFFF; flex: none; }
-.ard__empty { font-size: 28px; font-weight: 500; color: #C7CDD8; line-height: 1.5; padding: 40px 8px; }
+.ard__empty { font-size: 28px; font-weight: 500; color: var(--ab-text-2); line-height: 1.5; padding: 40px 8px; }
 
 /* ---------- one focus ring, the owner's recipe ---------- */
 .ard .ard__cat.is-focused, .ard .ard__cat:focus,
@@ -228,7 +228,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
     justify-content: center;
     font-size: 28px;
     font-weight: 600;
-    color: #FFFFFF;
+    color: var(--ab-text);
     border: 1px solid rgba(255, 255, 255, .16);
     border-radius: 16px;
     background: rgba(255, 255, 255, .05);
@@ -281,7 +281,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 .ard__btn {
     height: 57px; box-sizing: border-box; flex: none; border-radius: 18px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 28px; font-weight: 600; color: #FFFFFF;
+    font-size: 28px; font-weight: 600; color: var(--ab-text);
     background: rgba(255, 255, 255, .07); border: 1.5px solid rgba(255, 255, 255, .12);
 }
 /* 13 Dec 2026 (measured in French): these pills were fixed widths and a longer label ran outside the
@@ -297,7 +297,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 
 /* 12 Dec 2026 (owner): the launcher's page title sits at the top of its stations screen; the strip alone
    does not say what the screen is. 44px, right aligned, above the listening line. */
-.ard__title { padding: 0; font-size: 34px; line-height: 1.3; font-weight: 700; color: #FFFFFF; text-align: right; }
+.ard__title { padding: 0; font-size: 34px; line-height: 1.3; font-weight: 700; color: var(--ab-text); text-align: right; }
 
 /* Interface text size (Settings > Text size) on the Radio screen. Station names and their sub lines are one line
    with an ellipsis by design, so growing them can only shorten the ellipsis, never push anything off the row. */

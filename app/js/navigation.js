@@ -51,6 +51,7 @@
            jumping diagonally into another row. UP/DOWN stay the normal geometric choice. Works in RTL too
            (on-screen x). Found with tools/arrows-audit.py (Control Center, Tasks, Search). */
         this.rows = opts.rows === true;
+        this.looseRows = !!opts.looseRows;
     }
 
     /* ---------- long press on OK ----------
@@ -60,7 +61,11 @@
        a release is therefore pointless: it's a single press, and the action fires right away. */
     var LONG_MS = 600;
     var GAP_MS = 45;
-    var HOLD_MIN_MS = 250;     // a repeat before this delay may still be a double press
+    /* review (infinall, 14 Dec 2026): 250 was below LONG_MS, so two presses 250-600ms apart - the M8 sends its
+       release 250-340ms late, so the second press lands while the first is still pending - read as "the repeat
+       that confirms a long press" and opened the long-press menu on a double click. A repeat can only confirm a
+       hold after the hold itself would have fired. */
+    var HOLD_MIN_MS = LONG_MS + 150;
     var seenKeyUp = false;     // the remote does send "key released"
     var swallowEnter = 0;      // after a long press: OK ignored while it stays pressed
     var holding = null;        // screen waiting for OK to be released
@@ -166,10 +171,19 @@
     Nav.prototype.setTiles = function (tiles, keepIndex, deferFocus) {
         if (this._hold && this.tiles[this._hold.idx] !== tiles[this._hold.idx]) this.cancelHold();
         var prev = this.current();
+        var oldTiles = this.tiles || [];
         if (prev) prev.classList.remove("is-focused");
+        var prevIdx = this.index;
         this.tiles = tiles;
         this.invalidateGeometry();
-        clearRings();
+        /* 14 Dec 2026 (measured, on the remote): clearRings() swept the WHOLE document, so a Home Screen that
+           rebuilt underneath an open page wiped that page's ring - the viewer saw a screen with no cursor for
+           about half a second and then the Home tile lit up under the page. Only this nav's own tiles are
+           cleared here; a ring on another screen is that screen's business. */
+        for (var z = 0; z < oldTiles.length; z++) {
+            try { if (oldTiles[z] && oldTiles[z].classList) oldTiles[z].classList.remove("is-focused"); } catch (eZT) {}
+        }
+        if (ringEl && oldTiles.indexOf(ringEl) >= 0) ringEl = null;
         /* v8.9.108 (Voice Guide): a screen reader sees roles and names, not a CSS class. A tile with no role is a button; an icon-only tile
            takes its name from title / data-title. Nothing here changes how the arrows or OK behave. */
         for (var k = 0; k < tiles.length; k++) {
@@ -182,7 +196,15 @@
                 }
             } catch (eA) {}
         }
-        var i = keepIndex && this.index >= 0 ? Math.min(this.index, tiles.length - 1) : 0;
+        /* v1.0.24 (infinall finding 1): keepIndex kept the NUMBER of the tile, not the tile. A list that
+           rebuilds with a row added or removed above the cursor left the ring on whatever tile slid into that
+           number, so OK opened something the viewer was not looking at. The ring now follows the element it
+           was on; the number is only the fallback for a tile that left the list. */
+        var i = 0;
+        if (keepIndex && prevIdx >= 0) {
+            var at = prev ? Array.prototype.indexOf.call(tiles, prev) : -1;
+            i = at >= 0 ? at : Math.min(prevIdx, tiles.length - 1);
+        }
         this.index = -1;
         if (tiles.length && !deferFocus) this.focus(i);
     };
@@ -199,6 +221,14 @@
     var ringEl = null;
     function setFocus(el) {
         if (!el) return;
+        /* 14 Dec 2026 (measured on the remote): a Home Screen that something else is covering still painted
+           its own ring - a rebuild or a re-assert under Settings took the cursor off the open page, which is
+           why Settings opened with nothing focused and the first Down landed on the second section. A covered
+           Home never takes the ring. */
+        try {
+            var hr = global.APL && global.APL.abrarHome && global.APL.abrarHome.root ? global.APL.abrarHome.root() : null;
+            if (hr && hr.contains && hr.contains(el) && global.APL && global.APL.homeCovered && global.APL.homeCovered()) return;
+        } catch (eH) {}
         if (!ringEl || ringEl === el) {
             /* first ring of this screen, or the same element again: one sweep, not one per press */
             try {
@@ -213,7 +243,19 @@
         el.classList.add("is-focused");
         ringEl = el;
     }
-    function clearRings() { ringEl = null; }
+    /* 14 Dec 2026 (infinall 6): the sweep was moved out of here when the ring became one variable, but the
+       variable was only forgotten - the element kept .is-focused until some later setFocus swept the
+       document, and a screen that closed with no focus after it left a second ring on the glass. This is the
+       one place that must actually take the class off, exactly as the comment above it says. */
+    function clearRings() {
+        try {
+            if (document.querySelectorAll) {
+                var all = document.querySelectorAll(".is-focused");
+                for (var i = 0; i < all.length; i++) all[i].classList.remove("is-focused");
+            }
+        } catch (e) {}
+        ringEl = null;
+    }
     /* design row 10 (Muse): a page that arrives slides in from the right (the lists inside it already do,
        +26 px at 220 ms), and a page that leaves on Back slides out to the left. Nothing here decides when a
        screen closes - the Back key marks the next 300 ms so the page on its way out animates the other way,
@@ -284,7 +326,10 @@
             if (!d || !d.querySelectorAll) return false;
             /* the Home Screen is itself an .ab-screen, so it is excluded by identity, not by class */
             var homeRoot = global.APL && global.APL.abrarHome && global.APL.abrarHome.root ? global.APL.abrarHome.root() : null;
-            var open = d.querySelectorAll(".aplpage.is-open, .ab-screen.is-open, .mq.is-open, .cc.is-open");
+            /* 14 Dec 2026 (measured): the first-run question («بلدك؟», a full-screen dialog) was not in this
+               list, so the Home Screen kept rebuilding and taking the ring under it. It covers the screen, so it
+               counts like every other full-screen page. */
+            var open = d.querySelectorAll(".aplpage.is-open, .ab-screen.is-open, .mq.is-open, .cc.is-open, .fr.is-open");
             for (var i = 0; i < open.length; i++) if (open[i] !== homeRoot) return true;
             return false;
         } catch (e) { return false; }
@@ -523,7 +568,15 @@
             var onCol = igap(a.l, a.r, c.l, c.r) === 0;
             var bucket = 0;   /* 0 = the preferred one for this direction, 1 = the fallback */
             if (this.rows) {
-                if (sideways && !onRow) bucket = 1;
+                /* 14 Dec 2026 (owner, on his TV, the radio): a row with nothing beside it used to fall through
+                   to a tile one row away - the letter rail under the three mode buttons - so Left at the end of
+                   a row jumped into the row below instead of doing nothing. Off-row is no longer a sideways
+                   candidate unless the screen asks for it with looseRows, which the tasks screen does: its
+                   empty row sits alone in the second column and has nothing beside it on its own row. */
+                if (sideways && !onRow) {
+                    if (!this.looseRows) continue;
+                    bucket = 1;
+                }
                 if (!sideways && onCol) bucket = 2;
             }
             var curBest = bucket === 1 ? offBest : best, curScore = bucket === 1 ? offScore : bestScore;
@@ -563,7 +616,15 @@
        and then firing whatever the previous screen had focused. Screens with a long press keep their own path. */
     Nav.prototype.handleKey = function (e) {
         var code = e.keyCode;
-        if (this.onKey && this.onKey(code, e) === true) { e.preventDefault(); return; }
+        /* 14 Dec 2026 (owner, on his TV, twice): «زرار الصلاة وأنا فاتح صفحة الحديث مبيفتحش»، and on the
+           doors pages only two or three of the eleven bar buttons responded to OK. A page's own key handler
+           claims the key first, and it has no idea the cursor has stepped out of its content onto the bar, so
+           it swallowed OK there. The bar belongs to the nav, not to the page: while the cursor is on a bar
+           tile the page's handler is not asked at all, and the nav's own select runs the button. */
+        var curTile = this.current();
+        var onBar = false;
+        try { onBar = !!(curTile && curTile.closest && curTile.closest(".ah-nav, .ah-top")); } catch (eBar) {}
+        if (!onBar && this.onKey && this.onKey(code, e) === true) { e.preventDefault(); return; }
         /* v8.9.108 (review 1): the guard is per screen and per item. One module-wide stamp let an OK on one screen
            swallow the next OK on another screen within 180 ms, and screens with a long press - the Home tiles,
            where the double activation was actually reported - were left out of the guard entirely. */
@@ -970,7 +1031,14 @@
        inline as well, and cleared again when the screen closes. */
     global.APL.invalidateNavGeometry = function () {
         try { for (var i = 0; i < stack.length; i++) if (stack[i].invalidateGeometry) stack[i].invalidateGeometry(); } catch (e) {}
+        /* 14 Dec 2026 (measured on the remote): this runs on every resize, and it cleared the ring of the
+           screen on top without putting it back - Settings opened and lost its cursor about a quarter of a
+           second later, so nothing looked focused and the first Down moved to the second section. The boxes
+           are what is stale here, not the cursor: the top screen keeps its ring. */
+        var keep = null;
+        try { var t = top(); if (t && t.tiles && t.index >= 0) keep = { nav: t, i: t.index }; } catch (eT) {}
         clearRings();
+        if (keep) { try { keep.nav.focus(keep.i); } catch (eF) {} }
     };
     try { global.addEventListener("resize", function () { global.APL.invalidateNavGeometry(); }); } catch (eR) {}
     /* v1.0.4 (owner 13 Dec 2026, a TV showing the whole app inside a small card at the top-left): a Tizen

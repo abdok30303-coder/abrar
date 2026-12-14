@@ -15,7 +15,7 @@ html[dir="rtl"] .abq__inner { direction: rtl; }
     display: flex; align-items: center; box-sizing: border-box;
 }
 .abq__title {
-    margin: 0; font-size: 40px; font-weight: 700; line-height: 1.6; color: #FFFFFF;
+    margin: 0; font-size: 40px; font-weight: 700; line-height: 1.6; color: var(--ab-text);
     font-family: "Plex Arabic", "APL Tajawal", sans-serif;
     min-height: 64px; display: flex; align-items: center;
 }
@@ -38,8 +38,8 @@ html[dir="rtl"] .abq__inner { direction: rtl; }
     font-size: 44px; font-weight: 700; line-height: 1.5; color: #FFD36B;
     letter-spacing: .5px; direction: ltr; unicode-bidi: isolate;
 }
-.abq__line { font-size: 32px; line-height: 1.6; color: #FFFFFF; }
-.abq__hint { font-size: 28px; line-height: 1.6; color: #C7CDD8; }
+.abq__line { font-size: 32px; line-height: 1.6; color: var(--ab-text); }
+.abq__hint { font-size: 28px; line-height: 1.6; color: var(--ab-text-2); }
 
 body.big-text .abq__title { font-size: 50px; }
 body.big-text .abq__link { font-size: 55px; }

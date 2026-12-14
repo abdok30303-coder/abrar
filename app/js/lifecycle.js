@@ -46,7 +46,17 @@
     };
 
     Scope.prototype._arm = function (t) {
-        var self = this, ms = t.once ? Math.max(0, t.due - Date.now()) : t.ms;
+        var self = this, ms;
+        /* 14 Dec 2026 (infinall): _arm ignored the module's own suspended flag, so a scope created while the app
+           was hidden (a screen opened from the background, an adhan wake) armed its timers anyway - suspension
+           only ever covered the scopes that already existed. A timer registered now waits for resume() like
+           every other one, and keeps the time it had left. */
+        if (suspended && !t.keep) {
+            if (t.once) t.remain = Math.max(0, t.due - Date.now());
+            t.id = 0;
+            return;
+        }
+        ms = t.once ? Math.max(0, t.due - Date.now()) : t.ms;
         t.id = (t.once ? setTimeout : setInterval)(function () {
             if (t.once) self.clear(t);
             try {

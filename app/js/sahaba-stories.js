@@ -31,6 +31,14 @@
         byUrl[it.url] = it;
     }
 
+    /* 14 Dec 2026 (owner): 106 of the 114 names begin with «الصحابي» / «الصحابية», and the viewer wants the
+       companion's own name on the screen. The prefix is stripped where the name is SHOWN, in one place: the
+       data file keeps the source's wording, and the id, the address and everything saved are untouched, so
+       nothing that plays or is remembered changes. */
+    function bareName(ar) {
+        return String(ar || "").replace(/^\s*\u0627\u0644\u0635\u062d\u0627\u0628\u064a(\u0629)?\s+/, "");
+    }
+
     APL.sahabaStories = {
         prefix: PREFIX,
         list: list,
@@ -38,13 +46,14 @@
         /* one address, exactly as the source published it */
         urls: function (id) { var s = this.get(id); return s ? [s.url] : []; },
         episodic: function (id) { return !!this.get(id); },
-        epName: function (id, idx) { var s = this.get(id); return (s && idx === 0) ? s.ar : ""; },
+        epName: function (id, idx) { var s = this.get(id); return (s && idx === 0) ? bareName(s.ar) : ""; },
+        bareName: bareName,
         /* the story a stream address belongs to: the page reads the address that is really playing,
            not the saved choice, and needs to name it */
         byUrl: function (url) {
             var u = String(url || "");
             return byUrl.hasOwnProperty(u) ? byUrl[u] : null;
         },
-        name: function (s) { return s ? (APL.lang === "ar" ? s.ar : s.en) : ""; }
+        name: function (s) { return s ? (APL.lang === "ar" ? bareName(s.ar) : s.en) : ""; }
     };
 })(window);

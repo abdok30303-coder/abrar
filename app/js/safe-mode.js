@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.24:  الكارت اللي فوق الساعة بقى اختيار — آية اليوم أو حديث أو حكمة أو «بدون»، و«بدون» بيرجّع المساحة لكارت الصلاة القادمة والمواقيت، وأربع ثيمات (زجاج، مشربية، ليل، سيبيا)، وآية المصحف اللي بتتلا بقت متعلّمة بقلم تظليل بلون المصحف، والحرارة جنب الساعة والتاريخ بيمشي مع اليوم الهجري، وسطر «مضى» بيقول فات قد إيه على آخر أذان، والباقة فضلت ١٤٫٨ ميجا رغم الثيمات والبيانات الجديدة",
                 "✔ 1.0.23:  كل بنود الشريط السفلي بتتوصل بالأسهم، والقايمة بتتمرّر لآخرها لما الفوكس يخرج منها فمفيش حاجة تفضل تحت الشاشة على ٧٢٠، والسبحة ونوافذ الحاسبات بقت جوه الشاشة، واللغة بتتغيّر من غير ما التطبيق يعيد التشغيل، وعملة الزكاة بقت تتبع بلد المدينة",
                 "✔ 1.0.22:  قصص الصحابة في الراديو، وشاشة المساعدة بقت على نفس مقياس الكانفاس، وشرايط الاستماع بتتلف بدل ما تخرج برّه الشاشة على ٧٢٠",
                 "✔ 1.0.21:  شبكة الدول بقت كلها ظاهرة على شاشة ٧٢٠ — الصفوف الأخيرة كانت بتنزل تحت الشاشة",
@@ -173,6 +174,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.24:  The card above the clock is a choice - the day's ayah, a hadith, a wisdom or nothing - and with nothing chosen the next-prayer card and the times take its row back, four looks (glass, mashrabiya, night, sepia), the playing ayah marked with a highlighter stroke in the mushaf's own gold, the temperature beside the clock and a date that follows the Hijri day, a line saying how long since the last adhan, and a package that stays at 14.8 MB with the four looks and the new data in it",
                 "✔ 1.0.23:  Every bottom-bar item is reachable with the arrows, a list scrolls to its end when the cursor leaves it so nothing stays under the fold on a 720 screen, the tasbih and the calculator windows fit the screen, the language changes without restarting the app, and the zakat currency follows the city's country",
                 "✔ 1.0.22:  The Companions' stories on the radio, the help screen on the same canvas scale, and the listening pills wrap instead of leaving a 720 screen",
                 "✔ 1.0.21:  Every country in the first-run grid is reachable on a 720 screen - the last rows were below the screen",
@@ -235,6 +237,7 @@
     /* 13 Dec 2026: French had no list of its own and read the English one. The three newest entries are
        written in French and the older ones stay English rather than half-translated. */
     var NEWS_FR = [
+                "\u2714 1.0.24 :  La carte au-dessus de l'horloge devient un choix - la sourate du jour, un hadith, une sagesse ou rien ; sans elle, la carte de la pri\u00e8re suivante et les horaires reprennent sa place ; quatre th\u00e8mes (verre, moucharabieh, nuit, s\u00e9pia), la sourate en cours de lecture marqu\u00e9e d'un surligneur dans l'or du Mushaf, la temp\u00e9rature \u00e0 c\u00f4t\u00e9 de l'horloge et une date qui suit le jour h\u00e9girien, une ligne qui dit depuis quand le dernier adhan est pass\u00e9, et un paquet qui reste \u00e0 14,8 Mo malgr\u00e9 les quatre th\u00e8mes et les nouvelles donn\u00e9es",
                 "\u2714 1.0.19:  Une invocation longue d\u00e9file \u00e0 une allure de lecture, et son bord s'estompe quand il reste du texte",
                 "\u2714 1.0.18:  Trois textes d'invocations retrouvent leur formulation rapport\u00e9e, avec la seule correction confirm\u00e9e",
                 "\u2714 1.0.17:  Les invocations du matin et du soir en fran\u00e7ais, et quatre corrections arabes d'apr\u00e8s Hisn al-Muslim",
@@ -247,7 +250,7 @@
     ];
     function newsList() {
         if (APL.lang === "ar") return NEWS_AR;
-        if (APL.lang === "fr") return NEWS_FR.concat(NEWS_EN.slice(3));
+        if (APL.lang === "fr") return NEWS_FR.concat(NEWS_EN.slice(4));
         return NEWS_EN;
     }
     function showNews() {
@@ -260,6 +263,19 @@
         /* v7.0.7: also an open folder (has-folder), moving icons (is-editing) and the prayer blackout (has-blackout) */
         if (/(^| )(has-(cc|sources|search|settings|profiles|wdg|aplpage|folder|blackout)|is-editing)( |$)/.test(document.body.className)) return false;
         if (open(APL.prayerPage, "isBlackout") || open(APL.kidLimits, "reason")) return false;
+        /* 14 Dec 2026 (measured, not guessed): the list below named a handful of screens and missed the
+           listening page, the mushaf, the radio, the mihrab, the sahaba and the calculators. With the
+           listening page open the home still looked "bare", so the «what's new» panel opened OVER it eight
+           seconds in - and its one-button nav plus the Home nav took the remote: the ring jumped from the
+           player to the Home screen's hero card and DOWN stopped working. Ask the one-screen register for
+           every screen it holds instead of keeping a list that can go stale. */
+        try {
+            var scr = (global.APL && global.APL.screens) || [];
+            for (var si = 0; si < scr.length; si++) {
+                var nm = scr[si] && scr[si].name;
+                if (nm && nm !== "home" && global.APL.screenIsOpen && global.APL.screenIsOpen(nm)) return false;
+            }
+        } catch (eScr) {}
         return !(
             !!document.querySelector(".khr.is-open, .pflow.is-open, .veil.is-on") ||
             open(APL.abrarSettings, "isOpen") || 

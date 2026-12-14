@@ -628,6 +628,8 @@
         doors: doors,
         name: nameOf,
         count: function (di) { return hadithsOf(di).length; },
+        /* 14 Dec 2026: the home text card shows one hadith; the rows themselves stay private */
+        text: function (di, i) { var h = hadithsOf(di); var it = h[i]; return it ? bodyOf(it) : ""; },
         icon: iconSvg
     };
 })(window);

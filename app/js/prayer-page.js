@@ -1714,10 +1714,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             nextScale();
             render();
         }));
-        row.appendChild(pwBtn(HK("عرض كامل بالرئيسية"), "size", !!sys.pref("prayerWidgetFull"), false, function () {
-            sys.setPref("prayerWidgetFull", !sys.pref("prayerWidgetFull"));
-            render();
-        }));
+        /* 14 Dec 2026 (hunter, measured): «عرض كامل بالرئيسية» changed nothing on screen - the wide widget it
+           builds lives in the old statusx markup, which the current Home hides, and the same session's pixel
+           hash was identical with the pref on and off. A switch that does nothing is worse than no switch, so
+           the row is gone. The pref itself stays (js/system.js) so an older build's setting is not lost. */
 
         var curShow = sys.pref("prayerWidgetShow");
         var showLabel = curShow === "ayah" ? HK("آية اليوم") :
@@ -3523,7 +3523,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            not - so a second open (a tile pressed twice, a shortcut from another screen) pushed the page's key
            handler a second time, and the single close popped one copy. The prayer page then kept the remote on
            whatever screen came next. Opening an open page only redraws it. */
-        if (openFlag) { render(); return; }
+        /* 14 Dec 2026 (owner, on his TV): «لما أدوس على زر الصلاة وأنا فاتح صفحة الحديث مبيفتحش الصلاة».
+           The prayer page owns the hadith, adhkar, hikam and tools sub-pages, so from any of them it is already
+           open and this line just redrew the sub-page - the bar's «الصلاة» button was dead on every one of
+           them. Opening an open page now returns it to its main screen. */
+        if (openFlag) { mode = "main"; focusIndex = 0; render(); return; }
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("prayer");
         if (!root) buildDom();

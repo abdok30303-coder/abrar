@@ -22,8 +22,8 @@
 /* design round 10: the title is 40px on every list screen, the one size the scale names for it.
    The adhkar page measured 46px (its glass rule) and the base was 48, so the same title had three
    sizes across screens. */
-.aplpage__sub { font-size: 28px; font-weight: 500; line-height: 1.45; color: #C7CDD8; }
-.aplpage__hint { font-size: 28px; color: #C7CDD8; }
+.aplpage__sub { font-size: 28px; font-weight: 500; line-height: 1.45; color: var(--ab-text-2); }
+.aplpage__hint { font-size: 28px; color: var(--ab-text-2); }
 
 /* ---------- 5. cards and rows on the glass tokens ---------- */
 .aplpage .aplx-card,
@@ -36,9 +36,9 @@
     border-radius: 32px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
 }
-.aplpage .aplx-card__label { font-size: 28px; font-weight: 600; color: #C7CDD8; letter-spacing: .3px; }
-.aplpage .aplx-card__value { font-size: 30px; font-weight: 600; color: #FFFFFF; }
-.aplpage .aplx-card__note { font-size: 28px; font-weight: 500; color: #C7CDD8; }
+.aplpage .aplx-card__label { font-size: 28px; font-weight: 600; color: var(--ab-text-2); letter-spacing: .3px; }
+.aplpage .aplx-card__value { font-size: 30px; font-weight: 600; color: var(--ab-text); }
+.aplpage .aplx-card__note { font-size: 28px; font-weight: 500; color: var(--ab-text-2); }
 .aplx-badge { border-radius: 14px; height: 44px; font-size: 28px; font-weight: 600; }
 
 /* ---------- 6. focus: one ring, no scale on cards and rows ---------- */
@@ -79,42 +79,42 @@
    nothing floating in the middle of the card */
 .pp2-next { box-sizing: border-box; padding: 22px 36px 18px; height: 620px; display: flex; flex-direction: column; gap: 8px; }
 .pp2-next__mid { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
-.pp2-next__name { font-size: 48px; font-weight: 700; color: #FFFFFF; }
+.pp2-next__name { font-size: 48px; font-weight: 700; color: var(--ab-text); }
 /* gold is a cursor, a nav pill, one primary action or an ayah mark - never a functional time */
-.pp2-next__time { display: flex; align-items: baseline; gap: 10px; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.pp2-next__time { display: flex; align-items: baseline; gap: 10px; color: var(--ab-text); font-variant-numeric: tabular-nums; }
 .pp2-next__num { font-size: 120px; font-weight: 700; line-height: 1; }   /* design row 21: one hero number (120) per screen */
-.pp2-next__suf { font-size: 28px; font-weight: 600; line-height: 1; color: #C7CDD8; }
+.pp2-next__suf { font-size: 28px; font-weight: 600; line-height: 1; color: var(--ab-text-2); }
 .pp2-next__sub { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 28px; order: -1; }
-.pp2-next__now { color: #C7CDD8; font-weight: 600; }
-.pp2-next__alert { color: #C7CDD8; }
+.pp2-next__now { color: var(--ab-text-2); font-weight: 600; }
+.pp2-next__alert { color: var(--ab-text-2); }
 .pp2-next__foot { display: flex; flex-direction: column; align-items: stretch; gap: 22px; margin-top: auto; }
 .pp2-next__foot .ab-count { justify-content: center; }
-.pp2-next__cap { font-size: 28px; font-weight: 600; color: #C7CDD8; }
-.pp2-next__count { font-size: 96px; font-weight: 700; color: #FFFFFF; line-height: 1; }
+.pp2-next__cap { font-size: 28px; font-weight: 600; color: var(--ab-text-2); }
+.pp2-next__count { font-size: 96px; font-weight: 700; color: var(--ab-text); line-height: 1; }
 
-.pp2-note { font-size: 28px; color: #C7CDD8; padding: 0 4px; }
-.pp2-note.is-on { color: #FFFFFF; }
+.pp2-note { font-size: 28px; color: var(--ab-text-2); padding: 0 4px; }
+.pp2-note.is-on { color: var(--ab-text); }
 /* panel 11: a titled card instead of a loose line */
 .pp2-note--box { margin-top: 14px; padding: 12px 18px; border-radius: 16px; background: rgba(255, 255, 255, .06);
                  border: 1px solid rgba(255, 255, 255, .16); }
-.pp2-note__t { font-size: 28px; font-weight: 600; color: #C7CDD8; line-height: 1.45; }
-.pp2-note__v { font-size: 30px; font-weight: 600; color: #FFFFFF; line-height: 1.3; margin-top: 2px; }   /* v8.9.122: gold is for focus and four functions, not for a fact */
+.pp2-note__t { font-size: 28px; font-weight: 600; color: var(--ab-text-2); line-height: 1.45; }
+.pp2-note__v { font-size: 30px; font-weight: 600; color: var(--ab-text); line-height: 1.3; margin-top: 2px; }   /* v8.9.122: gold is for focus and four functions, not for a fact */
 
 .pp2-times { box-sizing: border-box; padding: 26px 30px; }
 .pp2-times__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
-.pp2-times__title { font-size: 32px; font-weight: 600; color: #FFFFFF; margin: 0; }
-.pp2-times__city { font-size: 28px; color: #C7CDD8; }
+.pp2-times__title { font-size: 32px; font-weight: 600; color: var(--ab-text); margin: 0; }
+.pp2-times__city { font-size: 28px; color: var(--ab-text-2); }
 .pp2-row .ab-chip { font-size: 28px; }
 /* design round 26 (Muse 22): the solid white chip is reserved for the «you are here» pill. These two
    sit inside a row that already carries its own state, and in the light theme a white chip disappeared
    into the surface. A 10% surface with a 30% edge and white 28px/700 text (9.43:1) says the same thing
    without a second white fill. */
-.ab-chip--next { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .30); font-weight: 700; font-size: 28px; }
+.ab-chip--next { background: rgba(255, 255, 255, .10); color: var(--ab-text); border: 1px solid rgba(255, 255, 255, .30); font-weight: 700; font-size: 28px; }
 .pp2-row { display: flex; align-items: center; gap: 20px; height: 94px; padding: 0 24px; margin-bottom: 12px; box-sizing: border-box;
            background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .10); border-radius: 18px; }
 .pp2-row.is-next { background: rgba(255, 255, 255, .10); border: 1.5px solid rgba(255, 255, 255, .16); }   /* v8.9.122: the surface, not gold, marks the row */
-.pp2-row__name { min-width: 140px; flex: none; white-space: nowrap; font-size: 32px; font-weight: 600; color: #FFFFFF; display: flex; align-items: center; gap: 10px; }
-.pp2-row__jumu { font-size: 28px; font-weight: 700; color: #FFFFFF; background: rgba(255, 255, 255, .16);
+.pp2-row__name { min-width: 140px; flex: none; white-space: nowrap; font-size: 32px; font-weight: 600; color: var(--ab-text); display: flex; align-items: center; gap: 10px; }
+.pp2-row__jumu { font-size: 28px; font-weight: 700; color: var(--ab-text); background: rgba(255, 255, 255, .16);
                  border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; padding: 2px 12px; }
 /* 13 Dec 2026 (measured at 1280x720, English): the cell was allowed to wrap, and "11:49 AM" did not fit
    the width the flex left it, so three of the six times became two lines - the row stayed 66px, the cell
@@ -122,16 +122,16 @@
    nowrap alone moved the problem rather than fixing it: at 1280x768 English "11:49 AM" needs 208px and
    the flex left it 198, so the text then spilled 10px past its cell. The floor is the widest time at
    38px, which keeps every time in one column and lets the name give the space back. */
-.pp2-row__time { flex: 1; min-width: 220px; font-size: 38px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pp2-occ { font-size: 28px; color: #C7CDD8; padding: 0 4px; }
+.pp2-row__time { flex: 1; min-width: 220px; font-size: 38px; font-weight: 700; color: var(--ab-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pp2-occ { font-size: 28px; color: var(--ab-text-2); padding: 0 4px; }
 .pp2__links { display: flex; gap: 20px; }
 .pp2-link { /* 13 Dec 2026: two equal halves could not hold the French "Outils de prière et d'écoute"
             (380px of text in a 417px card, plus the arrow and the padding), so it broke over two lines.
             Each card starts from the width its own label needs and the leftover space is shared. */
             flex: 1 1 auto; box-sizing: border-box; height: 96px; padding: 0 28px; display: flex; align-items: center;
-            justify-content: space-between; gap: 12px; font-size: 28px; font-weight: 600; color: #FFFFFF; }
+            justify-content: space-between; gap: 12px; font-size: 28px; font-weight: 600; color: var(--ab-text); }
 .pp2-link > span:first-child { white-space: nowrap; }
-.pp2-link__arrow { color: #FFFFFF; font-size: 36px; line-height: 1; }
+.pp2-link__arrow { color: var(--ab-text); font-size: 36px; line-height: 1; }
 
 /* the prayer page fills the whole 1080: the two columns stretch, the times rows grow,
    and the right column spreads its cards instead of leaving a strip of empty screen */
@@ -156,16 +156,16 @@
               the width its own label needs, and the label never wraps. */
               flex: 0 0 auto; min-width: 220px; padding: 0 22px; height: 76px; border-radius: 16px; box-sizing: border-box;
               background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .10);
-              font-size: 28px; font-weight: 600; color: #FFFFFF; white-space: nowrap;
+              font-size: 28px; font-weight: 600; color: var(--ab-text); white-space: nowrap;
               display: flex; align-items: center; justify-content: center; gap: 6px; }
-.pp2-daybtn--back { min-width: 180px; height: 72px; border-color: rgba(255, 255, 255, .30); color: #FFFFFF; }
-.pp2-times__day { font-size: 28px; font-weight: 600; color: #FFFFFF; white-space: nowrap; }
+.pp2-daybtn--back { min-width: 180px; height: 72px; border-color: rgba(255, 255, 255, .30); color: var(--ab-text); }
+.pp2-times__day { font-size: 28px; font-weight: 600; color: var(--ab-text); white-space: nowrap; }
 
 /* review: the times are 36px, not 38 */
 .pp2-row__time { font-size: 48px; font-weight: 700; }   /* v1.43 (D17) */
 .pp2-row.is-next-wait { background: rgba(255, 255, 255, .10); border: 1.5px solid rgba(255, 255, 255, .16); }
 .pp2-row.is-now { background: rgba(255, 255, 255, .16); border: 2px solid rgba(255, 255, 255, .16); }
-.pp2-row__wait { font-size: 32px; font-weight: 600; color: #FFFFFF; }
+.pp2-row__wait { font-size: 32px; font-weight: 600; color: var(--ab-text); }
 
 /* Interface text size (Settings > Text size) on the Prayer screen: the rows are 94px tall and the time column
    is flexible, so names, times and the notes grow inside them. The 120px hero number and the buttons keep their
@@ -183,7 +183,7 @@ body.font-150 .pp2-times__city, body.font-150 .pp2-note__t, body.font-150 .pp2-n
 body.font-150 .pp2-next__suf, body.font-150 .pp2-next__sub { font-size: calc(28px * 1.15); }
 body.big-text .pp2-note__v { font-size: calc(30px * 1.15); }
 body.font-150 .pp2-note__v { font-size: calc(30px * 1.15); }
-.ab-chip--now { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .30); font-weight: 700; font-size: 28px; }
+.ab-chip--now { background: rgba(255, 255, 255, .10); color: var(--ab-text); border: 1px solid rgba(255, 255, 255, .30); font-weight: 700; font-size: 28px; }
 
 /* ---------- the adhkar grid: the identity layer on the launcher's own tiles ----------
    Same tiles, same grid, same remote order. Colour, type and glass only:
@@ -195,10 +195,10 @@ body.font-150 .pp2-note__v { font-size: calc(30px * 1.15); }
     box-shadow: none !important;
 }
 .adhh-tile::before { display: none !important; }
-.adhh-ico { color: #FFFFFF !important; filter: none !important; }
+.adhh-ico { color: var(--ab-text) !important; filter: none !important; }
 /* design row 37: 1.15 was shorter than the Arabic line box and clipped the descenders on all 20 tiles */
-.adhh-name { font-size: 28px !important; font-weight: 600 !important; line-height: 1.45 !important; color: #FFFFFF !important; flex: 0 0 auto; }
-.adhh-n { font-size: 28px !important; font-weight: 600 !important; color: #FFFFFF !important; letter-spacing: 0 !important; }
+.adhh-name { font-size: 28px !important; font-weight: 600 !important; line-height: 1.45 !important; color: var(--ab-text) !important; flex: 0 0 auto; }
+.adhh-n { font-size: 28px !important; font-weight: 600 !important; color: var(--ab-text) !important; letter-spacing: 0 !important; }
 /* a two-line name's tile carries a 28px pictogram next to a 64px one in the same row - it reads as a
    speck. Measured: 36px is the height that matches, but it grows every row to 180px and pushes the
    third row 22px past the 550px window, so the pictogram stays 28px here and the size difference is
@@ -221,7 +221,7 @@ body.font-150 .pp2-note__v { font-size: calc(30px * 1.15); }
 .adhh-day.on { border-color: rgba(255, 255, 255, .30) !important; background: rgba(255, 255, 255, .10) !important; }
 .adhh-day { font-size: 28px; }
 /* every hint line on the launcher pages is functional text: 22px, not 12 */
-.aplpage__hint { font-size: 28px !important; font-weight: 500 !important; color: #C7CDD8 !important; }
+.aplpage__hint { font-size: 28px !important; font-weight: 500 !important; color: var(--ab-text-2) !important; }
 /* v1.40: the adhkar page buys its vertical space back from the page chrome, not from the text */
 .aplpage.pw-adhkar .aplpage__title { display: block !important; }
 .aplpage.pw-adhkar .aplpage__titlewrap { flex-direction: row !important; align-items: baseline !important; gap: 16px !important; }
@@ -295,10 +295,10 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
     /* opaque: the Home screen behind must never show through the beads */
     background: linear-gradient(180deg, #0A1020 0%, #070B12 45%, #05070C 100%) !important;
 }
-.tb-head h1 { color: #FFFFFF !important; font-size: 48px !important; font-weight: 700 !important; font-family: "Plex Arabic", "APL Arabic", sans-serif !important; }
-.tb-head p { color: #C7CDD8 !important; font-size: 28px !important; opacity: 1 !important; }
-.tb-foot, .tb-foot * { font-size: 28px !important; color: #C7CDD8 !important; }
-.tb-count { color: #FFFFFF !important; }
+.tb-head h1 { color: var(--ab-text) !important; font-size: 48px !important; font-weight: 700 !important; font-family: "Plex Arabic", "APL Arabic", sans-serif !important; }
+.tb-head p { color: var(--ab-text-2) !important; font-size: 28px !important; opacity: 1 !important; }
+.tb-foot, .tb-foot * { font-size: 28px !important; color: var(--ab-text-2) !important; }
+.tb-count { color: var(--ab-text) !important; }
 /* the tasbih has ONE hero number on screen, so it is the gold one (§16.28) */
 .tb-box .tb-num { color: #F5C842 !important; }
 .tb-box * { font-family: "Plex Arabic", "APL Arabic", "Plex Sans", sans-serif; }
@@ -318,19 +318,19 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 .tb-countwrap { background: linear-gradient(180deg, #0B1220 0%, #070B12 55%, #05070C 100%) !important; }
 .tb-textcol { padding: 0 140px !important; }
 .tb-num { color: #F5C842 !important; }
-.tb-of { font-size: 28px !important; color: #C7CDD8 !important; }
+.tb-of { font-size: 28px !important; color: var(--ab-text-2) !important; }
 /* the «اضغط للعدّ» line was added for the bead-less screen; the launcher's tasbih carries the bead
    strand and the footer's own hint instead, so it goes with the beads' return */
 /* .tb-textcol::after { ... }  -- removed */
-.tb-foot { font-size: 28px !important; color: #C7CDD8 !important; opacity: .92 !important; }
+.tb-foot { font-size: 28px !important; color: var(--ab-text-2) !important; opacity: .92 !important; }
 
 /* Owner decision 11 Dec 2026: the Mushaf keeps its cream paper (Quran text reads on light paper, dark glass
    would strain the eye) but the launcher's green frame is the launcher's identity, not Abrar's. */
 .mq { --mq-stroke: rgba(255, 255, 255, .16) !important; }
 
 /* v1.40: the Mushaf header names the page and puts the surah list and the reading options in reach */
-.mq__eyebrow { font-size: 40px; font-weight: 700; line-height: 1.15; color: #FFFFFF; }   /* v1.43 (D20): the screen title */
-.mq__button--ghost { font-size: 28px; font-weight: 600; color: #FFFFFF; padding: 12px 22px; border-radius: 18px;
+.mq__eyebrow { font-size: 40px; font-weight: 700; line-height: 1.15; color: var(--ab-text); }   /* v1.43 (D20): the screen title */
+.mq__button--ghost { font-size: 28px; font-weight: 600; color: var(--ab-text); padding: 12px 22px; border-radius: 18px;
     border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); white-space: nowrap; }
 .mq__card, .mq__head, .mq__footer, .mq__brand { border-color: rgba(255, 255, 255, .16) !important; }
 
@@ -382,7 +382,7 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 .tb-dhikr-longin, .tb-dhikr-arb { max-width: 840px !important; margin-left: auto !important; margin-right: auto !important; }
 
 /* the current screen's name, next to the brand in the top bar */
-.ah-top__page { font-size: 28px; font-weight: 600; color: #C7CDD8; margin-right: 20px; }
+.ah-top__page { font-size: 28px; font-weight: 600; color: var(--ab-text-2); margin-right: 20px; }
 
 /* clock: digits on the right, period on their left, and no bidi reordering between them */
 .ah-top__clock { display: inline-flex; align-items: baseline; direction: inherit; }
@@ -406,11 +406,11 @@ html[dir="rtl"] .ah-top__clock { direction: rtl; }
    The mushaf's own menu buttons and emblem were still painted with --mq-green (#A6E22E), the
    launcher's colour, and it read as a second identity next to the gold. The cream paper keeps
    its warm text colours; everything drawn on Abrar's glass is white. */
-.mq__emblem, .mq__emblem svg, .mq__emblem path { color: #FFFFFF !important; fill: #FFFFFF !important; }
+.mq__emblem, .mq__emblem svg, .mq__emblem path { color: var(--ab-text) !important; fill: #FFFFFF !important; }
 .mq .mq__focus.mq__button, .mq .mq__menu, .mq .mq__menus .mq__focus {
-    color: #FFFFFF !important; border-color: rgba(255, 255, 255, .16) !important;
+    color: var(--ab-text) !important; border-color: rgba(255, 255, 255, .16) !important;
 }
-.mq .mq__focus.mq__button svg, .mq .mq__menu svg { color: #FFFFFF !important; fill: currentColor !important; }
+.mq .mq__focus.mq__button svg, .mq .mq__menu svg { color: var(--ab-text) !important; fill: currentColor !important; }
 
 /* §553: the prayer screen is a content-first screen, so it carries no page title. Removing the
    100px headline is what lets the six times fit above the nav bar instead of scrolling. */
@@ -467,7 +467,7 @@ body.has-abrar-home .hc{ display: none !important; }
     /* the ring sits inside the row: the drawer scrolls, and an 8px outer ring on the first or last row would
        be cut by the panel's own edge. Same gold, same 2px weight as the app's focus ring. */
     background: rgba(245, 200, 66, .16);
-    color: #FFFFFF;
+    color: var(--ab-text);
     box-shadow: inset 0 0 0 2px #F5C842 !important;
 }
 .mq__side .mq__button--green { background: rgba(245, 200, 66, .1); color: #F5C842; }
@@ -508,8 +508,8 @@ body.has-abrar-home .hc{ display: none !important; }
 .occ__dates { display: flex; flex-direction: row; align-items: center; gap: 14px; flex: none; white-space: nowrap; }
 /* the Hijri date is the one the occasion is set by, so it carries the brighter tone; the Gregorian
    beside it is the cross-reference. Same size, two weights of the same grey. */
-.occ .occ__dates .occ__d--h { color: #FFFFFF; }   /* 13 Dec 2026: the one-class rule lost to `.aplpage .aplx-row__sub` - measured rgb(110,110,115) on both dates */
-.occ__dot { color: #C7CDD8; opacity: .6; }
+.occ .occ__dates .occ__d--h { color: var(--ab-text); }   /* 13 Dec 2026: the one-class rule lost to `.aplpage .aplx-row__sub` - measured rgb(110,110,115) on both dates */
+.occ__dot { color: var(--ab-text-2); opacity: .6; }
 
 /* 13 Dec 2026 (measured): one line is not enough if the text then spills. At the row's real 48px
    "11:49 AM" needs 208px and the flex leaves the cell 198, so at 1280x720 and 1280x768 English the

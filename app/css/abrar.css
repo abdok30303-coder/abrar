@@ -162,7 +162,7 @@ body::after {
 .ab-chip--warn { color: var(--ab-warn); background: rgba(255, 176, 32, .14); border: 1px solid rgba(255, 176, 32, .50); }
 .ab-chip--err { color: var(--ab-err); background: rgba(255, 90, 90, .14); border: 1px solid rgba(255, 90, 90, .50); }
 .ab-chip--off { color: #9AA3AF; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .12); }   /* panel 2 + 5: --ab-off (#6B7280) measured 3.05:1 on the row surface, #9AA3AF measures 5.79:1; the gold border went white too - a past badge is a state, and gold is the focus ring */   /* panel 2: --ab-off (#6B7280) measured 3.05:1 on the row surface; #9AA3AF measures 5.78:1 - above 4.5 */
-.ab-chip--muted { color: #C7CDD8; background: transparent; border: 1px solid rgba(255, 255, 255, .16); }   /* panel 4: a row that is not a prayer says so in the state slot, in grey, never gold */
+.ab-chip--muted { color: var(--ab-text-2); background: transparent; border: 1px solid rgba(255, 255, 255, .16); }   /* panel 4: a row that is not a prayer says so in the state slot, in grey, never gold */
 
 /* ---------- buttons ---------- */
 .ab-btn { min-width: 280px; height: 76px; border-radius: 16px; font-size: 28px; font-weight: 600; border: 0; color: var(--ab-on-gold); background: var(--ab-gold-btn); box-shadow: 0 10px 26px rgba(0, 0, 0, .35); }

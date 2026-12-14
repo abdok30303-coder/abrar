@@ -91,6 +91,7 @@
        Loaded once, only when this option is on (meta.json 8 KB + one juz file). No tafsir here: the OCR tafsir has no reliable verse mapping. */
     var ayahCache = null, ayahLoading = false;
     function getJ(path, cb) {
+        if (APL.dataPack && APL.dataPack.has(path)) { APL.dataPack.get(path, cb); return; }   /* v1.0.24: packed */
         var r = new XMLHttpRequest();
         r.open("GET", global.APL_ASSET ? global.APL_ASSET(path) : path, true); r.timeout = 15000;
         r.onload = function () { try { cb(null, JSON.parse(r.responseText)); } catch (e) { cb(e); } };
@@ -372,7 +373,11 @@
                         /* v8.9.97: in tafsir mode the dome holds the ayah AND the tafsir side by side; only the first block was measured, so a long tafsir clipped at the top.
                            Now the tallest block decides, every text block shrinks together, and the floor is 22px (18px for the tafsir, which is the secondary text). */
                         var blocks = inn.querySelectorAll(".sx-ayah__t"), two = inn.children.length > 1, floor = 22, tall = function () { var m = 0, q; for (q = 0; q < inn.children.length; q++) m = Math.max(m, inn.children[q].offsetHeight); return m; };
-                        while (inn.firstElementChild && tall() > inn.clientHeight && fs > (two ? 18 : floor) && n++ < 40) {
+                        /* 14 Dec 2026 (hunter, measured): the dome clipped 19px of its content because tall() read each block's
+                           offsetHeight, which leaves out the source line's margin and rounds down. scrollHeight of the
+                           box is the whole content - text, source and the space between them - the same figure fitWisdom
+                           uses, so the loop shrinks against what actually has to fit. */
+                        while (inn.firstElementChild && inn.scrollHeight > inn.clientHeight + 1 && fs > (two ? 18 : floor) && n++ < 40) {
                             fs -= 1.5;
                             for (var bi = 0; bi < blocks.length; bi++) { blocks[bi].style.fontSize = (bi === 0 ? Math.max(fs, floor) : fs) + "px"; blocks[bi].style.lineHeight = "1.4"; }
                         }   /* floor 22px: below that it is unreadable on the TV; long text clips rather than shrinks to nothing */

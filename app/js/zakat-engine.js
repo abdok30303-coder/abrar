@@ -10,23 +10,36 @@
     var RATE = 0.025, GOLD_NISAB_G = 85, SILVER_NISAB_G = 595, FITR_KG = 2.04;   /* v8.9.99: the gold nisab is 85 g of PURE (24k) gold, a fixed decision; the 85 g of 21k basis (74.375 g pure) is gone */
     /* v8.9.108 (audit): one number reader. A string may carry thousands separators or spaces and Arabic-Indic / Persian digits and
        decimal mark ("1,000,000", "١٠٠٠٠٠٠", "١٢٫٥"); it is turned into a plain number first. Anything else is NaN (not a number). */
+    /* 14 Dec 2026 (infinall): every comma and space was stripped before the check, so a typo like «1,2,3»
+       read as 123 and «1,00» as 100 - a wrong amount judged with full confidence. A thousands separator is
+       accepted only in its proper shape (groups of three after the first group); anything else is not a
+       number. */
     function norm(x) {
         if (typeof x === "number") return x;
         if (x === null || x === undefined) return NaN;
         var s = String(x).trim().replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x660); })
             .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x6F0); })
-            .replace(/\u066B/g, ".").replace(/[\u066C,\s\u00A0']/g, "");
-        return /^(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+            .replace(/\u066B/g, ".");
+        var grouped = /^\d{1,3}(?:[,\u066C\u00A0' ]\d{3})+(?:\.\d+)?$/;
+        var plain = /^(?:\d+(?:\.\d*)?|\.\d+)$/;
+        if (grouped.test(s)) return Number(s.replace(/[,\u066C\u00A0' ]/g, ""));
+        return plain.test(s) ? Number(s) : NaN;
     }
-    function bad(x) { return !(x === null || x === undefined || x === "") && !isFinite(norm(x)); }
+    /* 14 Dec 2026 (infinall): a negative amount was quietly turned into zero - a debt typed with a minus sign
+       was ignored and a negative sum read as nothing owed. It is an input error and says so. */
+    function bad(x) { return !(x === null || x === undefined || x === "") && (!isFinite(norm(x)) || norm(x) < 0); }
     function num(x) { x = norm(x); return isFinite(x) && x > 0 ? x : 0; }
     function r2(x) { return Math.round(x * 100) / 100; }
     function r3(x) { return Math.round(x * 1000) / 1000; }
 
     /* cash, savings and trade goods, minus debts due now. goldPrice = price of 1 g of 24k gold (optional). */
     function money(cash, debts, goldPrice) {
-        var net = Math.max(0, num(cash) - num(debts)), gp = num(goldPrice), nisab = gp ? r2(GOLD_NISAB_G * gp) : null;
-        var due = nisab === null ? null : net >= nisab;
+        var net = Math.max(0, num(cash) - num(debts)), gp = num(goldPrice);
+        /* 14 Dec 2026 (infinall): the nisab was rounded to two decimals BEFORE the comparison, so a nisab of
+           10.49376 was judged as 10.49 and a net of 10.492 came out «due» - zakat on a sum below the nisab.
+           The comparison uses the exact nisab; the rounded one is what the screen shows. */
+        var nisabExact = gp ? GOLD_NISAB_G * gp : null, nisab = nisabExact === null ? null : r2(nisabExact);
+        var due = nisabExact === null ? null : net >= nisabExact;
         return { invalid: bad(cash) || bad(debts) || bad(goldPrice), net: r2(net), nisab: nisab, due: due, zakat: due === true ? r2(net * RATE) : (due === null ? null : 0), zakatIfDue: r2(net * RATE) };
     }
     /* weights in grams by karat {24,22,21,18}; price = price of 1 g of 24k gold (optional) */
@@ -45,8 +58,10 @@
     /* trade shares: market value now (like trade goods, nisab = 85 g gold).
        investment shares (held for yearly profit): 2.5% of the net profit received in the year (the view most used for these). */
     function stocks(tradeValue, yearlyProfit, goldPrice) {
-        var tv = num(tradeValue), gp = num(goldPrice), nisab = gp ? r2(GOLD_NISAB_G * gp) : null;
-        var tradeDue = nisab === null ? null : tv >= nisab;
+        var tv = num(tradeValue), gp = num(goldPrice);
+        /* 14 Dec 2026 (infinall): same rounding-before-comparison as money() - judged on the exact nisab. */
+        var nisabExact = gp ? GOLD_NISAB_G * gp : null, nisab = nisabExact === null ? null : r2(nisabExact);
+        var tradeDue = nisabExact === null ? null : tv >= nisabExact;
         var profit = num(yearlyProfit);
         return { trade: { value: r2(tv), nisab: nisab, due: tradeDue, zakat: tradeDue === true ? r2(tv * RATE) : (tradeDue === null ? null : 0) }, invest: { profit: r2(profit), zakat: r2(profit * RATE) },
             total: tradeDue === null && tv > 0 ? null : r2((tradeDue === false ? 0 : tv * RATE) + profit * RATE), totalCertain: tradeDue !== null || tv === 0 };
@@ -65,9 +80,13 @@
         if (!gp && gl.pureGrams > 0) miss.push("gold");
         if (!sp && sv.grams > 0) miss.push("silver");
         var assets = num(a.cash) + goldV + silverV + num(a.shares) + num(a.crypto) + num(a.property) + num(a.business) + num(a.owed) + num(a.pension);
-        var liab = num(debts), net = Math.max(0, assets - liab), nisab = gp ? r2(GOLD_NISAB_G * gp) : null;
-        if (basis === "silver") nisab = sp ? r2(SILVER_NISAB_G * sp) : null;
-        var due = nisab === null ? null : net >= nisab;
+        var liab = num(debts), net = Math.max(0, assets - liab);
+        /* 14 Dec 2026 (infinall): the sum was judged against a nisab already rounded to two decimals. Exact
+           for the comparison, rounded for the line the screen prints. */
+        var nisabExact = gp ? GOLD_NISAB_G * gp : null;
+        if (basis === "silver") nisabExact = sp ? SILVER_NISAB_G * sp : null;
+        var nisab = nisabExact === null ? null : r2(nisabExact);
+        var due = nisabExact === null ? null : net >= nisabExact;
         if (miss.length) due = null;   /* an unpriced asset could still lift the sum over the nisab: never a plain "no" */
         return { basis: basis === "silver" ? "silver" : "gold", assets: r2(assets), goldValue: r2(goldV), silverValue: r2(silverV), liabilities: r2(liab), net: r2(net), nisab: nisab, silverNisab: sp ? r2(SILVER_NISAB_G * sp) : null, goldNisab: gp ? r2(GOLD_NISAB_G * gp) : null,
             due: due, zakat: due === true ? r2(net * RATE) : (due === null ? null : 0), zakatIfDue: r2(net * RATE), missing: miss };

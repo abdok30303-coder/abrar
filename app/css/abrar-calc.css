@@ -11,14 +11,14 @@ html[dir="rtl"] .abc__inner { direction: rtl; }
 
 .abc__title {
     position: absolute; top: 180px; right: 80px; margin: 0;
-    font-size: 40px; font-weight: 700; line-height: 1.1; color: #FFFFFF;
+    font-size: 40px; font-weight: 700; line-height: 1.1; color: var(--ab-text);
     font-family: "Plex Arabic", "APL Tajawal", sans-serif;
 }
 .abc__note {
     position: absolute; top: 228px; right: 80px; width: 1760px; height: 40px;
     display: flex; align-items: center; gap: 12px;
 }
-.abc__notet { font-size: 32px; font-weight: 500; color: #C7CDD8; }
+.abc__notet { font-size: 32px; font-weight: 500; color: var(--ab-text-2); }
 
 .abc__grid {
     position: absolute; top: 286px; right: 80px; width: 1760px; height: 512px;
@@ -45,12 +45,12 @@ html[dir="rtl"] .abc__inner { direction: rtl; }
     display: flex; align-items: center; justify-content: center;
     background: rgba(255, 255, 255, .06);
     border: 1.5px solid rgba(255, 255, 255, .10);
-    color: #FFFFFF;
+    color: var(--ab-text);
 }
 .abc__ic svg { width: 54px; height: 54px; }
 .abc__body { flex: 1 1 auto; min-width: 0; }
-.abc__t { font-size: 32px; font-weight: 700; color: #FFFFFF; }
-.abc__d { font-size: 28px; font-weight: 500; color: #FFFFFF; margin-top: 10px; }
+.abc__t { font-size: 32px; font-weight: 700; color: var(--ab-text); }
+.abc__d { font-size: 28px; font-weight: 500; color: var(--ab-text); margin-top: 10px; }
 /* 12 Dec 2026 (client photo, then Muse's measured spec): this rule was the one winning the cascade, and
    it drew TWO frames - a gold outline and a second gold shadow at 7px, with the card's own 2px border
    inside them. One mechanism: the shadow pair, 3px dark belt then gold at 8px, no outline, border
@@ -74,7 +74,7 @@ html body .abc__card:focus {
 
 .abc__foot {
     position: absolute; top: 812px; right: 80px; width: 1760px; height: 56px;
-    display: flex; align-items: center; font-size: 28px; font-weight: 500; color: #C7CDD8;
+    display: flex; align-items: center; font-size: 28px; font-weight: 500; color: var(--ab-text-2);
 }
 .abset__nav { top: 924px; }
 

@@ -4359,6 +4359,16 @@ body.txt-mauve { --g1: #8a7dff; --g2: #f06fc0; --gm1: #b4a9ff; --gm2: #ff9ad6; -
 body.txt-g-goldlight { --g1: #FFF0B0; --g2: #FFC873; --gm1: #FFF7CC; --gm2: #FFD79A; --gs1: #FFF2BC; --gs2: #FFD082; --gl1: #8A6A1E; --gl2: #A8792C; --gmid: #FFC873; --gglow: rgba(255,200,115,0.5); --gtint: rgba(255,200,115,0.20); }
 body.txt-g-golddeep { --g1: #F2D67C; --g2: #D4AF37; --gm1: #F7E4A4; --gm2: #E0C159; --gs1: #F4DA8A; --gs2: #D9B544; --gl1: #7A5C00; --gl2: #8A6A10; --gmid: #D4AF37; --gglow: rgba(212,175,55,0.5); --gtint: rgba(212,175,55,0.20); }
 body.txt-g-silver { --g1: #FFFFFF; --g2: #C7CDD8; --gm1: #FFFFFF; --gm2: #DCE1E8; --gs1: #F2F4F7; --gs2: #CDD3DC; --gl1: #4A5058; --gl2: #6A7078; --gmid: #C7CDD8; --gglow: rgba(199,205,216,0.5); --gtint: rgba(199,205,216,0.20); }
+
+/* design round 21 (Muse, 14 Dec 2026): the four text colours now reach the launcher's own text.
+   Everything below these three lines only ever matched the pre-v9 home markup (.hc__*, .pw__*, .amb__*,
+   .statusx__*), which the current home no longer uses, so picking a colour changed nothing on screen.
+   The current home draws its text with var(--ab-text) from abrar-themes.css, and --ab-text is declared on
+   html[data-theme=...]; declaring it on body puts it nearer to every .ah-* element and wins.
+   White stays the default: no rule, no override. Values are the block's own --g1 / --gm2, not new ones. */
+body.txt-g-goldlight { --ab-text: #FFF0B0; }
+body.txt-g-golddeep { --ab-text: #F2D67C; }
+body.txt-g-silver { --ab-text: #C7CDD8; }   /* owner 14 Dec: the warm silver uses the block's --g2, so it cannot be mistaken for white */
 body.txt-mauve .hc__t, body.txt-mauve .hc__s, body.txt-mauve .hc__dow, body.txt-mauve .hc__greg, body.txt-mauve .hc__hijri, body.txt-mauve .hc__greet,
 body.txt-mauve .shelfinfo__title, body.txt-mauve .shelfinfo__meta, body.txt-mauve .saver__time, body.txt-mauve .saver__label {
     background-image: -webkit-linear-gradient(left, var(--g1), var(--g2)); background-image: linear-gradient(to right, var(--g1), var(--g2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; text-shadow: none; -webkit-filter: drop-shadow(0 2px 5px rgba(0,0,0,.85)); filter: drop-shadow(0 2px 5px rgba(0,0,0,.85));
@@ -4755,11 +4765,25 @@ body.glass-clear .qa-modal-inner--rec { background: rgba(14, 16, 22, 0.55) !impo
 .qa-ab-tag, .qa-ab-hint, .qa-ab-meta { color: #c6ff5c !important; border-color: rgba(141, 255, 122, 0.6) !important; }
 
 /* v8.7.87: every Quran player window (surahs, reciters, search, options) now has the same frosted pane, neon focus and size treatment */
-.qa-modal-inner--rec.qa-modal-inner--surah { width: 66%; max-width: 960px; }
-.qa-modal-inner--surah .qa-surah-grid { max-height: 27vh; gap: 7px; padding: 5px 3px 14px; }
-.qa-modal-inner--surah .qa-surah-item { padding: 7px 10px; border-radius: 10px; }
-.qa-modal-inner--surah .qa-item-name { font-size: 15px !important; }
-.qa-modal-inner--surah .qa-item-num, .qa-modal-inner--surah .qa-item-meta { font-size: 11px; }
+/* 14 Dec 2026 (owner, on his TV): «اختيار السور في صفحة الاستماع عارض صفحة صغيرة، عاوزها تبقى زي صفحة
+   اختيار القاري كده بحجم أكبر». The surah window was shrunk on purpose (66% wide, a 27vh list, 15px names,
+   four columns), so it read as a different, smaller panel from the reciter window next to it. It is the same
+   window as the reciter picker now: 73% wide (capped 1400), a 52vh list, two columns, 88px rows and the same
+   name size. Measured at 1280x720: the panel goes from 811 to 1230 wide, the item from 185x42 to 578x88 and
+   the name from 16px to 28px - the reciter picker's own numbers. */
+/* the panel is the reciter picker's own box, stated the same way, so the two windows are the same window */
+.qa-modal-inner--rec.qa-modal-inner--surah {
+    width: 1400px !important;
+    max-width: 1400px !important;
+    max-height: 960px !important;
+    padding: 24px 30px !important;
+}
+.qa-modal-inner--surah .qa-surah-grid { max-height: 68vh; gap: 7px; padding: 5px 3px 14px; grid-template-columns: repeat(2, 1fr); }
+.qa-modal-inner--surah .qa-surah-item { padding: 8px 12px; border-radius: 10px; font-size: 28px; min-height: 88px; }   /* the reciter row's own height, so the two lists line up */
+/* the surah name is the row's only label, so it keeps the size the row was built around; the reciter row's
+   own name sits at 15px next to a 28px number */
+.qa-modal-inner--surah .qa-item-name { font-size: 28px !important; }
+.qa-modal-inner--surah .qa-item-num, .qa-modal-inner--surah .qa-item-meta { font-size: 16px; }
 .qa-modal-inner--rec.qa-modal-inner--search, .qa-modal-inner--rec.qa-modal-inner--more, .qa-modal-inner--rec.qa-modal-inner--tahfeez { width: 60%; max-width: 860px; max-height: 56vh; }
 .qa-modal-inner--tahfeez .qa-more-row { flex-wrap: wrap; }
 .qa-tah-val { min-width: 130px; text-align: center; font-weight: 700; color: #ffd700; padding: 0 10px; }
@@ -5865,7 +5889,7 @@ html.lang-fr .svc-mini__name { font-size: 15px; }
 .mq__tf-head { border-bottom: 0; padding-bottom: 18px; position: relative; }
 .mq__tf-head:after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, transparent, rgba(232, 182, 76, .85), transparent); }
 .mq__tf-title { font-size: 40px; color: #f3d489; text-shadow: 0 2px 14px rgba(232, 182, 76, .35); }
-.mq__tf-meta { font-size: 26px; color: #e8c98a; margin-top: 6px; }
+.mq__tf-meta { font-size: 28px; color: #e8c98a; margin-top: 6px; }   /* design round (Muse, 14 Dec 2026): 26px was under the 28px floor; the line says where in the surah you are. Measured: 44->48px tall at 1080, 40->43 at 720, no clip, no extra wrap. */
 .mq__tf-body { overflow: hidden; padding: 22px 4px 6px; gap: 22px; }
 .mq__tf-verse-card { flex: none; position: relative; background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03)); border: 2px solid rgba(232, 182, 76, .75); border-radius: 26px; padding: 26px 40px;
     box-shadow: inset 0 0 60px rgba(232, 182, 76, .12), 0 0 0 6px rgba(20, 14, 18, .8), 0 0 0 7px rgba(232, 182, 76, .35), 0 18px 50px rgba(0, 0, 0, .5); }
@@ -6758,3 +6782,140 @@ body.font-150 .adhh-grid--hk .adhh-n { font-size: calc(28px * 1.35) !important; 
 /* 13 Dec 2026 (owner): the first occasion row started 2px above the window's top edge, so its top border
    was cut. Two pixels of padding inside the list put the whole row back in the window. */
 .aplpage.pw-occ .aplx-list.evt-list { padding-top: 2px !important; }
+
+/* ===================== design round 21 (Muse, 14 Dec 2026): the ayah highlight is a pen, not a box =====
+   The owner: «عاوزينها تشبه هاي لايت قلم حقيقي بدل حواف بارزة». So there is no border, no outline, no
+   shadow and no bar under the text any more: one flat translucent gold wash, and the gold comes from the
+   theme (--ab-hl-a / --ab-hl-b in css/abrar-themes.css) so it moves with all four themes instead of the
+   green that was pinned here.
+
+   TWO STATES, DIFFERENT OPACITY ONLY (never a frame):
+     .is-active-ayah  the ayah being played          -> --ab-hl-a  (stronger)
+     .is-target       the ayah opened or jumped to   -> --ab-hl-b  (weaker)
+     both at once                                    -> --ab-hl-a
+   Note from the builder: recitation and navigation both end on .is-active-ayah, so those two cannot be
+   told apart; the pair that really exists in the markup is played vs selected.
+
+   The wash keeps the v8.7.87 trimmed-band geometry (.3em in, .2em out) so line fragments of the same
+   ayah cannot stack into darker strips, and the top and bottom are ramped over .12em: the edge reads as
+   ink rather than the rim of a box. Bookmark marks (a 3px underline) are a different, meaningful mark
+   and are left alone. */
+.mq__paper { --hlc: var(--ab-hl-a) !important; }   /* the old green under-bar variable now follows the theme */
+.mq__ayah.is-target, .mq__ayah.is-active-ayah { border: 0 !important; outline: 0 !important; }
+.mq__paper .mq__ayah.is-target,
+.mq__paper.hl-on .mq__ayah.is-target,
+.hi-contrast .mq__ayah.is-target,
+.hi-contrast .mq__paper .mq__ayah.is-target {
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) .3em, var(--ab-hl-b) .42em, var(--ab-hl-b) calc(100% - .32em), rgba(0,0,0,0) calc(100% - .2em)) !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.mq__paper.hl-on .mq__ayah.is-active-ayah,
+.mq__paper.hl-on .mq__ayah.is-target.is-active-ayah,
+.theme-light .mq__paper.hl-on .mq__ayah.is-active-ayah,
+.theme-light .mq__paper.hl-on .mq__ayah.is-target.is-active-ayah,
+.hi-contrast .mq__paper.hl-on .mq__ayah.is-active-ayah {
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) .3em, var(--ab-hl-a) .42em, var(--ab-hl-a) calc(100% - .32em), rgba(0,0,0,0) calc(100% - .2em)) !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* design round (Muse, 14 Dec 2026): the home text card clipped the verse silently - the line ran past the card
+   edge and stopped mid-word with no «…». Clamped to the card's own one line: the font, the line-height and the
+   colours are untouched, only the cut becomes a visible ellipsis. Raise -webkit-line-clamp when the card grows
+   for the hadith and the wisdom. */
+.ah-wis__in .sx-ayah__t {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+}
+
+/* The card is a flex row, so .sx-ayah became a flex container and the verse a flex item - and Chrome
+   blockifies a flex item, so display:-webkit-box computed to flow-root and the clamp never ran. Keep the
+   verse a plain block box so the clamp applies. No size, font or colour change. */
+.ah-wis__in .sx-ayah, .ah-wis__in .sx-ev { display: block; }
+
+/* owner 14 Dec 2026 (via Muse, measured numbers): with the home text set to «بدون» the card is gone, and
+   leaving 276px of nothing under the times strip reads as a fault. The two rows above take that row back and
+   grow in the ratio they already had (260:136): 180..637 and 661..900, 24px gaps, and the bottom bar stays
+   at 924 where it was. The type grows with the card (x1.758) instead of leaving big boxes with small words. */
+body.wis-none .ah-wis { display: none; }
+body.wis-none .ah-hero  { top: 180px; height: 457px; align-items: center; justify-content: center; }
+body.wis-none .ah-times { top: 661px; height: 239px; padding: 8px 0; align-items: center; justify-content: center; }
+body.wis-none .ah-hero__range,
+body.wis-none .ah-hero__calc { font-size: 28px; }
+body.wis-none .ah-hero__name,
+body.wis-none .ah-hero__adhan { font-size: 70px; }
+/* the counter is capped below the x1.758 the rest takes, so it stays on one line; the gap between its
+   numbers gives way instead of the size */
+/* design round (Muse, 14 Dec 2026): in the «بدون» state the hero grows to 457 and the countdown grew with it
+   (717x245, digits 178px), squeezing the label column to 250 design px: «الصلاة القادمة» wrapped and
+   «أذان الظهر ١١:٥٠ ص» took 5 lines. The card grows, the type does not. */
+body.wis-none .ah-hero__lab { font-size: 28px; }
+body.wis-none .ah-hero__name, body.wis-none .ah-hero__adhan { font-size: 40px; }
+body.wis-none .ab-count__d { font-size: 120px !important; line-height: 165px !important; }
+body.wis-none .ah-hero__main { grid-template-columns: minmax(auto, 1fr) auto; }
+body.wis-none .ah-hero__lab,
+body.wis-none .ah-hero__line,
+body.wis-none .ah-hero__line * { white-space: nowrap; }
+body.wis-none .ah-times__row { width: 100%; gap: 16px; }   /* Muse: 5 x 339 + 4 x 16 = 1759 of the strip's 1760 */
+body.wis-none .ah-t { flex: 0 0 339px; height: 202px; padding: 0 24px; gap: 8px; justify-content: center; }
+body.wis-none .ah-t__st { font-size: 40px; min-height: 0; }
+body.wis-none .ah-t__n { font-size: 44px; }
+body.wis-none .ah-t__d { font-size: 66px; }
+body.wis-none .ah-t__s { font-size: 40px; }
+.ah-wis__in > .sx-ayah, .ah-wis__in > .sx-ev { flex: 0 0 auto; height: auto; }   /* the flex column centres the text only if the block is not stretched to the card */
+
+/* design round 22 (Muse, 14 Dec 2026): the playing-ayah highlight is invisible on the mushaf page.
+   custom.css hands --hlc the theme token --ab-hl-a, so the band is the theme's accent at .28-.34; the page
+   it sits on is the same cream (#F0E4CE) in all four themes, so the band measured 1.08 (glass), 1.22
+   (mashrabiya), 1.16 (night) and 1.23 (sepia) against the paper - a highlight nobody can see. The page never
+   changes, so the mark is pinned to the page instead of the theme: the soft tint stays, and a solid 4px
+   under-bar in the page's own dark gold (#9A7B24, 3.2:1 on the cream) carries the mark. */
+html body .mq__paper.hl-on .mq__ayah.is-active-ayah,
+html body .mq__paper.hl-on .mq__ayah.is-target.is-active-ayah {
+    box-shadow: inset 0 -4px 0 0 #9A7B24 !important;
+}
+
+/* Muse, 14 Dec 2026 (owner): the bar temperature - icon 40, gap 12, number 40/1 weight 600, the bar's own
+   ink, and nothing at all when there is no reading. */
+.ah-top__wx { display: flex; align-items: center; gap: 12px; color: var(--ab-text); }
+.ah-top__wx svg { width: 40px; height: 40px; flex: none; }
+.ah-top__wx b { font-size: 40px; line-height: 1; font-weight: 600; }
+.ah-top__wx.is-off { display: none; }
+
+/* Muse, 14 Dec 2026 (owner): the mihrab band 608..919 on 1080, 425..559 on 720, holds the same text as the
+   home card. The card hugs its content and is centred in the band; the text clamps to 4 lines (2 at 720) with
+   a visible «…». */
+/* 14 Dec 2026 (owner, 720): the mihrab is not scaled like the Home - its own text is sized per screen - so a
+   band at a fixed 608px fell 175px below the fold on a 720p TV. The band is a share of the screen now
+   (608/1080, 311/1080, 120/1920) and the type follows the same share, with Muse's 720 numbers in the short
+   viewport. */
+.amb__txt { position: absolute; top: 56.3vh; height: 28.8vh; right: 6.25vw; left: 6.25vw;
+            display: flex; align-items: center; justify-content: center; }
+.amb__txt-card { box-sizing: border-box; max-width: 100%; padding: 24px 40px; border-radius: 24px;
+                 background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14);
+                 direction: rtl; text-align: center; color: var(--ab-text); }
+.amb__txt-body { font-size: 3.7vh; line-height: 1.34; font-weight: 500;
+                 display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.amb__txt-src { font-size: 2.96vh; line-height: 1.3; font-weight: 600; opacity: .85; margin-top: 10px; }
+.amb__txt.is-off { display: none; }
+
+/* the short viewport (a 720p TV): Muse's numbers for this screen, and two lines instead of four */
+@media (max-height: 800px) {
+  /* owner, 14 Dec 2026 (decision (أ), via Muse): on a 720 screen the mihrab has no room for the text card
+     without it lying on the ring - measured 80px of overlap even with the ring shrunk to 180 - so the verse
+     is not shown on the mihrab at 720 at all. It still shows on 1080, where the band is 608..919 and the card
+     659..868 with no overlap. The Home card is not affected; «بدون» is unchanged. */
+  .amb__txt { display: none; }
+  .amb__txt-body { font-size: 28px; -webkit-line-clamp: 2; }
+  .amb__txt-src { font-size: 24px; margin-top: 4px; }
+  .amb__txt-card { padding: 4px 24px; border-radius: 16px; }
+}
+
+/* owner 14 Dec 2026 (Muse): the time since the last adhan, under the window line. One step quieter than the
+   window's own text (--ab-text-2) so the white counter stays the hero, and never wrapped. */
+.ah-hero__elapsed { font-size: 28px; line-height: 1.2; font-weight: 500; color: var(--ab-text-3, #B7BECB); white-space: nowrap; }

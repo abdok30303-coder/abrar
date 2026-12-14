@@ -337,23 +337,400 @@ typeof globalThis === "undefined" && (window.globalThis = window);
 })(typeof window !== "undefined" ? window : globalThis);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/inflate.js"]=1;
-/* === js/data-pack.js === */
+/* === js/lzma.js === */
 /* ============================================================
-   data-pack.js — the compact form of the shipped data files (v8.9.119).
+   lzma.js — LZMA1 (raw stream) decompression, no dependency.
 
-   data/riyad/riyad.json holds 1896 hadiths. Written as objects with long keys it was 3.6 MB, and a TV reads the
-   whole file into memory to show one hadith. It is now stored as one array per hadith, in the order named by the
-   file's own "f" header, with the repeated strings (the باب line, the commentary source) kept once in a table and
-   pointed at by index. Nothing is lost: this file turns it back into the objects the pages already read.
+   The data files ship inside data/pack/*.pk, one LZMA1 stream per block (js/data-pack.js reads the container and
+   hands the block here). LZMA codes the Arabic text ~27% smaller than the deflate the zip already applies, and
+   the package carries the data itself: nothing is fetched and nothing is removed.
 
-     APL.packData.riyad(d)   the parsed file in ({"v":3,"enc":"dfl","d":"<base64>"}), the same file with
-                             d.hadiths[] as objects out
+     APL.lzma.decode(bytes, outLen, props)   Uint8Array of a raw LZMA1 stream -> Uint8Array of outLen bytes
+                                             props = {lc, lp, pb, dict}
+
+   Plain decoder: literal / match / rep states, the range coder of the LZMA SDK. Every probability table is a
+   Uint16Array; the output is a Uint8Array of the exact length the container records.
    ============================================================ */
 (function (global) {
     "use strict";
     var APL = global.APL = global.APL || {};
 
-    /* base64 -> bytes. atob is there on the TV; the loop is the fallback for a browser that has none. */
+    var PROB_INIT = 1024;          /* 1 << 11 */
+    var NUM_STATES = 12;
+    var NUM_POS_BITS_MAX = 4;
+    var NUM_LEN_TO_POS_STATES = 4;
+    var NUM_ALIGN_BITS = 4;
+    var START_POS_MODEL_INDEX = 4;
+    var END_POS_MODEL_INDEX = 14;
+    var NUM_FULL_DISTANCES = 1 << (END_POS_MODEL_INDEX >> 1);   /* 128 */
+    var MATCH_MIN_LEN = 2;
+
+    function u16(n) { var a = new Uint16Array(n), i; for (i = 0; i < n; i++) a[i] = PROB_INIT; return a; }
+
+    /* one length coder: choice, choice2, low[16][8], mid[16][8], high[256] = 514 probabilities */
+    function lenCoder() {
+        return { p: u16(2 + 128 + 128 + 256) };
+    }
+
+    function decode(src, outLen, props) {
+        var lc = props.lc | 0, lp = props.lp | 0, pb = props.pb | 0;
+        var lcMask = (1 << lp) - 1, pbMask = (1 << pb) - 1;
+        var n = src.length;
+        var inPos = 5;                       /* the range coder starts after the 0 byte + 4 code bytes */
+        var range = 4294967295, code = 0;
+        var i;
+
+        if (n < 5 || src[0] !== 0) return null;
+        code = ((src[1] << 24) | (src[2] << 16) | (src[3] << 8) | src[4]) >>> 0;
+
+        function nextByte() { return inPos < n ? src[inPos++] : 0; }
+        function normalize() {
+            if (range < 16777216) {          /* kTopValue = 1 << 24 */
+                range = (range << 8) >>> 0;
+                code = ((code << 8) | nextByte()) >>> 0;
+            }
+        }
+        function bit(probs, idx) {
+            var p = probs[idx];
+            var bound = (range >>> 11) * p;
+            var b;
+            if (code < bound) {
+                range = bound;
+                probs[idx] = p + ((2048 - p) >>> 5);
+                b = 0;
+            } else {
+                range = (range - bound) >>> 0;
+                code = (code - bound) >>> 0;
+                probs[idx] = p - (p >>> 5);
+                b = 1;
+            }
+            if (range < 16777216) {
+                range = (range << 8) >>> 0;
+                code = ((code << 8) | nextByte()) >>> 0;
+            }
+            return b;
+        }
+        function tree(probs, base, numBits) {
+            var m = 1, k;
+            for (k = 0; k < numBits; k++) m = (m << 1) | bit(probs, base + m);
+            return m - (1 << numBits);
+        }
+        function treeRev(probs, base, numBits) {
+            var m = 1, sym = 0, k, b;
+            for (k = 0; k < numBits; k++) {
+                b = bit(probs, base + m);
+                m = (m << 1) | b;
+                sym |= b << k;
+            }
+            return sym;
+        }
+        function direct(numBits) {
+            var res = 0, t;
+            while (numBits-- > 0) {
+                range = (range >>> 1) >>> 0;
+                code = (code - range) >>> 0;
+                t = (code >>> 31) ? 4294967295 : 0;
+                code = (code + (range & t)) >>> 0;
+                res = res * 2 + (t ? 0 : 1);
+                if (range < 16777216) {
+                    range = (range << 8) >>> 0;
+                    code = ((code << 8) | nextByte()) >>> 0;
+                }
+            }
+            return res;
+        }
+        function decodeLen(coder, posState) {
+            var p = coder.p;
+            if (bit(p, 0) === 0) return tree(p, 2 + posState * 8, 3);
+            if (bit(p, 1) === 0) return 8 + tree(p, 2 + 128 + posState * 8, 3);
+            return 16 + tree(p, 2 + 256, 8);
+        }
+
+        var out = new Uint8Array(outLen);
+        var isMatch = u16(NUM_STATES << NUM_POS_BITS_MAX);
+        var isRep = u16(NUM_STATES);
+        var isRepG0 = u16(NUM_STATES);
+        var isRepG1 = u16(NUM_STATES);
+        var isRepG2 = u16(NUM_STATES);
+        var isRep0Long = u16(NUM_STATES << NUM_POS_BITS_MAX);
+        var posSlot = u16(NUM_LEN_TO_POS_STATES << 6);
+        var specPos = u16(NUM_FULL_DISTANCES - END_POS_MODEL_INDEX);
+        var align = u16(1 << NUM_ALIGN_BITS);
+        var lenC = lenCoder(), repLenC = lenCoder();
+        var literal = u16(0x300 << (lc + lp));
+
+        var state = 0, rep0 = 0, rep1 = 0, rep2 = 0, rep3 = 0;
+        var pos = 0, prevByte, litState, base, symbol, matchByte, matchBit, b, len, dist, lenToPos, slot, numDirect, srcPos, k;
+
+        while (pos < outLen) {
+            var posState = pos & pbMask;
+            if (bit(isMatch, (state << 4) + posState) === 0) {
+                prevByte = pos > 0 ? out[pos - 1] : 0;
+                litState = ((pos & lcMask) << lc) + (prevByte >>> (8 - lc));
+                base = 0x300 * litState;
+                symbol = 1;
+                if (state >= 7) {
+                    matchByte = out[pos - rep0 - 1];
+                    for (;;) {
+                        matchBit = (matchByte >>> 7) & 1;
+                        matchByte = (matchByte << 1) & 255;
+                        b = bit(literal, base + ((1 + matchBit) << 8) + symbol);
+                        symbol = (symbol << 1) | b;
+                        if (matchBit !== b) {
+                            while (symbol < 0x100) symbol = (symbol << 1) | bit(literal, base + symbol);
+                            break;
+                        }
+                        if (symbol >= 0x100) break;
+                    }
+                } else {
+                    while (symbol < 0x100) symbol = (symbol << 1) | bit(literal, base + symbol);
+                }
+                out[pos++] = symbol & 255;
+                state = state < 4 ? 0 : (state < 10 ? state - 3 : state - 6);
+                continue;
+            }
+            if (bit(isRep, state) === 1) {
+                if (bit(isRepG0, state) === 0) {
+                    if (bit(isRep0Long, (state << 4) + posState) === 0) {
+                        state = state < 7 ? 9 : 11;
+                        if (rep0 >= pos) return null;
+                        out[pos] = out[pos - rep0 - 1];
+                        pos++;
+                        continue;
+                    }
+                } else {
+                    if (bit(isRepG1, state) === 0) {
+                        dist = rep1;
+                    } else {
+                        if (bit(isRepG2, state) === 0) {
+                            dist = rep2;
+                        } else {
+                            dist = rep3;
+                            rep3 = rep2;
+                        }
+                        rep2 = rep1;
+                    }
+                    rep1 = rep0;
+                    rep0 = dist;
+                }
+                len = decodeLen(repLenC, posState) + MATCH_MIN_LEN;
+                state = state < 7 ? 8 : 11;
+            } else {
+                rep3 = rep2; rep2 = rep1; rep1 = rep0;
+                len = decodeLen(lenC, posState) + MATCH_MIN_LEN;
+                state = state < 7 ? 7 : 10;
+                lenToPos = len - MATCH_MIN_LEN;
+                if (lenToPos > NUM_LEN_TO_POS_STATES - 1) lenToPos = NUM_LEN_TO_POS_STATES - 1;
+                slot = tree(posSlot, lenToPos << 6, 6);
+                if (slot < START_POS_MODEL_INDEX) {
+                    rep0 = slot;
+                } else {
+                    numDirect = (slot >>> 1) - 1;
+                    rep0 = ((2 | (slot & 1)) << numDirect) >>> 0;
+                    if (slot < END_POS_MODEL_INDEX) {
+                        rep0 = (rep0 + treeRev(specPos, rep0 - slot - 1, numDirect)) >>> 0;
+                    } else {
+                        rep0 = (rep0 + direct(numDirect - NUM_ALIGN_BITS) * 16) >>> 0;
+                        rep0 = (rep0 + treeRev(align, 0, NUM_ALIGN_BITS)) >>> 0;
+                    }
+                }
+                if (rep0 === 4294967295) break;   /* end marker */
+            }
+            if (rep0 >= pos) return null;         /* a distance before the start of the block */
+            srcPos = pos - rep0 - 1;
+            for (k = 0; k < len && pos < outLen; k++) out[pos++] = out[srcPos++];
+        }
+        return pos === outLen ? out : null;
+    }
+
+    /* UTF-8 -> string. TextDecoder is in Chromium 63; the loop is the fallback. */
+    function text(bytes) {
+        if (global.TextDecoder) {
+            try { return new global.TextDecoder("utf-8").decode(bytes); } catch (e) {}
+        }
+        var s = "", i = 0, n = bytes.length, c, c2, c3, c4;
+        while (i < n) {
+            c = bytes[i++];
+            if (c < 0x80) { s += String.fromCharCode(c); continue; }
+            if (c < 0xE0) { c2 = bytes[i++] & 63; s += String.fromCharCode(((c & 31) << 6) | c2); continue; }
+            if (c < 0xF0) {
+                c2 = bytes[i++] & 63; c3 = bytes[i++] & 63;
+                s += String.fromCharCode(((c & 15) << 12) | (c2 << 6) | c3);
+                continue;
+            }
+            c2 = bytes[i++] & 63; c3 = bytes[i++] & 63; c4 = bytes[i++] & 63;
+            c = ((c & 7) << 18) | (c2 << 12) | (c3 << 6) | c4;
+            c -= 0x10000;
+            s += String.fromCharCode(0xD800 + (c >> 10), 0xDC00 + (c & 1023));
+        }
+        return s;
+    }
+
+    APL.lzma = { decode: decode, text: text };
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lzma.js"]=1;
+/* === js/data-pack.js === */
+/* ============================================================
+   data-pack.js — the shipped data files, packed (v1.0.24).
+
+   The .wgt is a zip, so every data file was already deflate-compressed inside it; gzipping it again would only
+   make the zip store an already-compressed file. LZMA1 codes this Arabic text ~27% smaller than deflate, so
+   data/** ships as one container per folder (data/pack/<group>.pk, made by tools/pack-data.py) and this module
+   expands a block on demand, on the TV, with js/lzma.js. The data stays inside the package: nothing is fetched,
+   nothing is removed, and a file is expanded at most once per run.
+
+     APL.dataPack.has(path)          true when path lives in a packed container (synchronous: callers decide
+                                     before they open a request)
+     APL.dataPack.get(path, cb)      cb(err, object) - the same JSON the file used to hold
+     APL.dataPack.getP(path)         the same as a Promise
+     APL.dataPack.stats()            {blocks, ms} for the diagnostic panel
+
+   A container is "ABPK", then the properties, then an index of blocks: each block names the files it holds and
+   where each one sits in the block's decoded bytes. js/lzma.js turns a block back into those bytes.
+   ============================================================ */
+(function (global) {
+    "use strict";
+    var APL = global.APL = global.APL || {};
+
+    /* the folders tools/pack-data.py packs. A path under any other folder is read as a plain file. */
+    var GROUPS = { hekam: 1, tafsir: 1, "tafsir-muyassar": 1, "tafsir-en": 1, quran: 1, ramadan: 1 };
+    var DIR = "data/pack/";
+    var BLOCK_CACHE = 6;      /* decoded blocks kept: a page re-reads the same block while it is open */
+    var OBJ_CACHE = 10;       /* parsed files kept, so a file is expanded at most once per run */
+
+    var containers = {};      /* group -> {buf, view, props, entries:{path:{b,off,len}}, blocks:[{comp,raw,at}], ok, err} */
+    var waiting = {};         /* group -> [cb] */
+    var blocks = {};          /* "group:index" -> Uint8Array */
+    var blockOrder = [];
+    var objs = {};            /* path -> parsed value */
+    var objOrder = [];
+    var stats = { blocks: 0, ms: 0, files: 0 };
+
+    function asset(p) { try { return global.APL_ASSET ? global.APL_ASSET(p) : p; } catch (e) { return p; } }
+
+    function groupOf(path) {
+        if (typeof path !== "string" || path.indexOf("data/") !== 0) return null;
+        var rest = path.slice(5), i = rest.indexOf("/");
+        if (i < 0) return null;
+        var g = rest.slice(0, i);
+        return GROUPS[g] === 1 ? g : null;
+    }
+    function has(path) { return groupOf(path) !== null; }
+
+    function remember(path, obj) {
+        if (objs[path] !== undefined) return;
+        objs[path] = obj;
+        objOrder.push(path);
+        while (objOrder.length > OBJ_CACHE) delete objs[objOrder.shift()];
+    }
+
+    function parse(buf) {
+        var view = new DataView(buf);
+        var magic = String.fromCharCode(view.getUint8(0), view.getUint8(1), view.getUint8(2), view.getUint8(3));
+        if (magic !== "ABPK") throw new Error("not a data pack");
+        var c = {
+            buf: buf, view: view,
+            props: { lc: view.getUint8(5), lp: view.getUint8(6), pb: view.getUint8(7), dict: view.getUint32(8, true) },
+            entries: {}, blocks: [], name: null
+        };
+        var at = 14, nBlocks = view.getUint16(12, true), i, j, n, nl, name, off, len;
+        for (i = 0; i < nBlocks; i++) {
+            n = view.getUint16(at, true); at += 2;
+            for (j = 0; j < n; j++) {
+                nl = view.getUint16(at, true); at += 2;
+                name = "";
+                for (var k = 0; k < nl; k++) name += String.fromCharCode(view.getUint8(at + k));
+                at += nl;
+                off = view.getUint32(at, true); len = view.getUint32(at + 4, true); at += 8;
+                c.entries[name] = { b: i, off: off, len: len };
+            }
+            c.blocks.push({ comp: view.getUint32(at, true), raw: view.getUint32(at + 4, true), at: view.getUint32(at + 8, true) });
+            at += 12;
+        }
+        return c;
+    }
+
+    function loadContainer(g, cb) {
+        var c = containers[g];
+        if (c && c.ok) { cb(null, c); return; }
+        if (c && c.err) { cb(c.err); return; }
+        if (waiting[g]) { waiting[g].push(cb); return; }
+        waiting[g] = [cb];
+        var url = asset(DIR + g + ".pk");
+        var x = new global.XMLHttpRequest();
+        x.open("GET", url, true);
+        x.responseType = "arraybuffer";
+        x.timeout = 20000;
+        function done(err, parsed) {
+            var cbs = waiting[g] || [];
+            delete waiting[g];
+            containers[g] = parsed ? parsed : { ok: false, err: err || new Error("no pack: " + g) };
+            for (var i = 0; i < cbs.length; i++) { try { cbs[i](err, parsed); } catch (e) {} }
+        }
+        x.onload = function () {
+            try {
+                if (x.status !== 0 && (x.status < 200 || x.status >= 300)) throw new Error("HTTP " + x.status);
+                if (!x.response || !x.response.byteLength) throw new Error("empty pack: " + g);
+                var parsed = parse(x.response);
+                parsed.ok = true;
+                parsed.name = g;
+                done(null, parsed);
+            } catch (e) { done(e); }
+        };
+        x.onerror = x.ontimeout = x.onabort = function () { done(new Error("pack unavailable: " + g)); };
+        try { x.send(); } catch (e) { done(e); }
+    }
+
+    function decodedBlock(c, index, cb) {
+        var kk = c.name + ":" + index;
+        var have = blocks[kk];
+        if (have) { cb(null, have); return; }
+        var blk = c.blocks[index];
+        if (!blk) { cb(new Error("no block " + index)); return; }
+        var src = new Uint8Array(c.buf, blk.at, blk.comp);
+        var t0 = Date.now(), out;
+        try {
+            out = APL.lzma.decode(src, blk.raw, c.props);
+        } catch (e) { cb(e); return; }
+        if (!out) { cb(new Error("block did not expand: " + index)); return; }
+        stats.blocks++; stats.ms += Date.now() - t0;
+        blocks[kk] = out;
+        blockOrder.push(kk);
+        while (blockOrder.length > BLOCK_CACHE) delete blocks[blockOrder.shift()];
+        cb(null, out);
+    }
+
+    function get(path, cb) {
+        if (objs[path] !== undefined) { cb(null, objs[path]); return; }
+        var g = groupOf(path);
+        if (!g) { cb(new Error("not packed: " + path)); return; }
+        loadContainer(g, function (err, c) {
+            if (err) { cb(err); return; }
+            var e = c.entries[path];
+            if (!e) { cb(new Error("not in the pack: " + path)); return; }
+            decodedBlock(c, e.b, function (err2, out) {
+                if (err2) { cb(err2); return; }
+                try {
+                    var d = JSON.parse(APL.lzma.text(out.subarray(e.off, e.off + e.len)));
+                    stats.files++;
+                    remember(path, d);
+                    cb(null, d);
+                } catch (ex) { cb(ex); }
+            });
+        });
+    }
+
+    function getP(path) {
+        return new Promise(function (resolve, reject) {
+            get(path, function (err, d) { if (err) reject(err); else resolve(d); });
+        });
+    }
+
+    /* ---- APL.packData: the Riyad rows -> objects (v8.9.119, still the shape js/riyad.js reads) ----------------
+       data/riyad/riyad.json holds the book as one array per hadith, in the order named by the file's own "f"
+       header, with the repeated strings (the باب line, the commentary source) kept once in a table. Nothing is
+       lost: riyad() turns it back into the objects the pages already read. */
     var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     function bytes(s) {
         if (global.atob) {
@@ -371,7 +748,8 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         return res.subarray(0, k);
     }
 
-    /* the shipped file is one deflate stream: {"v":3,"enc":"dfl","d":"<base64>"} */
+    /* the older shipped form: {"v":3,"enc":"dfl","d":"<base64 deflate>"}. Kept so a file written that way still
+       reads; the pack stores the JSON itself, so unpack() passes it through. */
     function unpack(d) {
         if (!d || typeof d.d !== "string" || !APL.inflate) return d;
         try { return JSON.parse(APL.inflate.text(APL.inflate.raw(bytes(d.d)))); }
@@ -398,6 +776,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
     }
 
     APL.packData = { riyad: riyad, unpack: unpack, bytes: bytes };
+    APL.dataPack = { has: has, get: get, getP: getP, stats: function () { return { blocks: stats.blocks, ms: stats.ms, files: stats.files }; } };
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/data-pack.js"]=1;
@@ -557,8 +936,41 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         try {
             var pr = global.EventTarget && global.EventTarget.prototype, add = pr && pr.addEventListener, rem = pr && pr.removeEventListener;
             if (!add || !rem) return;
-            pr.addEventListener = function () { lNow++; return add.apply(this, arguments); };
-            pr.removeEventListener = function () { lNow--; return rem.apply(this, arguments); };
+            /* 14 Dec 2026 (infinall): the counter was a bare +1/-1. A removeEventListener for a listener that was
+               never added (a different function, a different capture flag, a target that never got it) pulled the
+               number down, and the same function added twice counted twice but came off once - so the one number
+               this diagnostic exists for drifted in both directions and could hide a real leak. A listener is
+               counted once per (target, type, capture, function) and only its own remove takes it off. A
+               {once:true} listener removes itself and is never counted. */
+            var live = new WeakMap(), lid = 0;
+            function lk(type, fn, opts) {
+                var cap = false;
+                try { cap = !!(opts && (typeof opts === "object" ? opts.capture : opts)); } catch (e) { cap = false; }
+                var id = 0;
+                if (fn && (typeof fn === "function" || typeof fn === "object")) {
+                    try { id = fn.__aplLid || (fn.__aplLid = ++lid); } catch (e2) { id = 0; }
+                }
+                return type + "|" + (cap ? 1 : 0) + "|" + id;
+            }
+            pr.addEventListener = function (type, fn, opts) {
+                try {
+                    var self_ = !!opts && typeof opts === "object" && opts.once;
+                    if (!self_) {
+                        var m = live.get(this);
+                        if (!m) { m = {}; live.set(this, m); }
+                        var k = lk(type, fn, opts);
+                        if (!m[k]) { m[k] = 1; lNow++; }
+                    }
+                } catch (e3) {}
+                return add.apply(this, arguments);
+            };
+            pr.removeEventListener = function (type, fn, opts) {
+                try {
+                    var m2 = live.get(this), k2 = lk(type, fn, opts);
+                    if (m2 && m2[k2]) { delete m2[k2]; lNow--; }
+                } catch (e4) {}
+                return rem.apply(this, arguments);
+            };
             lcOn = true;
         } catch (e) {}
     }
@@ -573,11 +985,16 @@ typeof globalThis === "undefined" && (window.globalThis = window);
             " slow=" + (slowest ? slowest.name + " " + slowest.ms + "ms@" + slowest.at : "-"));
         gN = 0; gMax = 0; gLast = []; slowest = null;
     }
-    function frameWatch() {
+    function frameWatch(again) {
         var raf = global.requestAnimationFrame;
         if (!raf) return;
         if (!diag()) { rafOn = false; return; }
-        if (!rafOn) { rafOn = true; rafLast = 0; countListeners(); }
+        /* 14 Dec 2026 (infinall round 1): fire() calls this on every tick and the old guard only covered the
+           setup - the raf() below started a NEW chain every time, so two then three frame loops ran beside the
+           live one and the diagnostic became the load. `again` is the chain's own re-arm; any other caller
+           returns while a chain is live. */
+        if (rafOn && !again) return;
+        if (!again) { rafOn = true; rafLast = 0; countListeners(); }
         raf(function () {
             var t = Date.now();
             if (rafLast) {
@@ -591,7 +1008,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
                 }
             }
             rafLast = t;
-            frameWatch();
+            frameWatch(true);
         });
     }
     function mark() {
@@ -621,7 +1038,12 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         for (i = 0; i < due.length; i++) {
             j = due[i];
             if (jobs[j.name] !== j) continue;          // cancelled or replaced by an earlier job of this round
-            j.next = Date.now() + j.ms;
+            /* 14 Dec 2026 (infinall round 1): a job may run up to WINDOW early, and the old line scheduled the
+               next one from that early moment - every round moved the schedule earlier and the drift added up.
+               Advance from the due time instead; if that is already behind, snap a full interval ahead rather
+               than firing a catch-up burst. */
+            j.next = j.next + j.ms;
+            if (j.next <= Date.now()) j.next = Date.now() + j.ms;
             var t0 = Date.now();
             try { j.fn(); } catch (e) { (function (err) { global.setTimeout(function () { throw err; }, 0); })(e); }
             var took = Date.now() - t0;
@@ -673,6 +1095,14 @@ typeof globalThis === "undefined" && (window.globalThis = window);
        otherwise the promise is rejected (and the request aborted where the browser can) so the callers' own
        error paths run: before, a stalled request left the weather "busy" for ever. */
     function fetchJSON(url, ms, opts) {
+        /* v1.0.24: the data files ship packed (data/pack/*.pk). APL.dataPack expands one file on demand with the
+           data still inside the package, so a packed path never reaches the network layer at all. */
+        if (APL.dataPack && APL.dataPack.has(url)) {
+            if (APL.netBusy) APL.netBusy(true, (opts && opts.busyWord) || "");
+            var packed = APL.dataPack.getP(url);
+            if (APL.netBusy) { var packedOff = function () { APL.netBusy(false); }; packed.then(packedOff, packedOff); }
+            return packed;
+        }
         if (APL.netBusy) APL.netBusy(true, (opts && opts.busyWord) || "");   /* v8.9.108 (audit B42): the line comes from the fetch layer */
         var pr = new Promise(function (resolve, reject) {
             var done = false, ctl = null, o = opts || {};
@@ -845,7 +1275,17 @@ typeof globalThis === "undefined" && (window.globalThis = window);
     };
 
     Scope.prototype._arm = function (t) {
-        var self = this, ms = t.once ? Math.max(0, t.due - Date.now()) : t.ms;
+        var self = this, ms;
+        /* 14 Dec 2026 (infinall): _arm ignored the module's own suspended flag, so a scope created while the app
+           was hidden (a screen opened from the background, an adhan wake) armed its timers anyway - suspension
+           only ever covered the scopes that already existed. A timer registered now waits for resume() like
+           every other one, and keeps the time it had left. */
+        if (suspended && !t.keep) {
+            if (t.once) t.remain = Math.max(0, t.due - Date.now());
+            t.id = 0;
+            return;
+        }
+        ms = t.once ? Math.max(0, t.due - Date.now()) : t.ms;
         t.id = (t.once ? setTimeout : setInterval)(function () {
             if (t.once) self.clear(t);
             try {
@@ -6057,6 +6497,11 @@ window.APL_LANG_FR = {
  "OK for another one · browse the 53 sections · Back to exit": "OK pour une autre · parcourir les 53 sections · Retour pour quitter",
  "Full width on Home": "Pleine largeur sur l'accueil",
  "Verse of the day": "Verset du jour",
+ "Ayah": "Verset",
+ "Hadith": "Hadith",
+ "Home text": "Texte d'accueil",
+ "Hadith of the day": "Hadith du jour",
+ "From Riyad as-Salihin": "Extrait de Riyad as-Salihin",
  "Verse and tafsir": "Verset et tafsir",
  "Wisdom of the day": "Sagesse du jour",
  "My next occasion": "Ma prochaine occasion",
@@ -9128,6 +9573,7 @@ APL.countBlocks = function (ms, cls) {
        Loaded once, only when this option is on (meta.json 8 KB + one juz file). No tafsir here: the OCR tafsir has no reliable verse mapping. */
     var ayahCache = null, ayahLoading = false;
     function getJ(path, cb) {
+        if (APL.dataPack && APL.dataPack.has(path)) { APL.dataPack.get(path, cb); return; }   /* v1.0.24: packed */
         var r = new XMLHttpRequest();
         r.open("GET", global.APL_ASSET ? global.APL_ASSET(path) : path, true); r.timeout = 15000;
         r.onload = function () { try { cb(null, JSON.parse(r.responseText)); } catch (e) { cb(e); } };
@@ -9409,7 +9855,11 @@ APL.countBlocks = function (ms, cls) {
                         /* v8.9.97: in tafsir mode the dome holds the ayah AND the tafsir side by side; only the first block was measured, so a long tafsir clipped at the top.
                            Now the tallest block decides, every text block shrinks together, and the floor is 22px (18px for the tafsir, which is the secondary text). */
                         var blocks = inn.querySelectorAll(".sx-ayah__t"), two = inn.children.length > 1, floor = 22, tall = function () { var m = 0, q; for (q = 0; q < inn.children.length; q++) m = Math.max(m, inn.children[q].offsetHeight); return m; };
-                        while (inn.firstElementChild && tall() > inn.clientHeight && fs > (two ? 18 : floor) && n++ < 40) {
+                        /* 14 Dec 2026 (hunter, measured): the dome clipped 19px of its content because tall() read each block's
+                           offsetHeight, which leaves out the source line's margin and rounds down. scrollHeight of the
+                           box is the whole content - text, source and the space between them - the same figure fitWisdom
+                           uses, so the loop shrinks against what actually has to fit. */
+                        while (inn.firstElementChild && inn.scrollHeight > inn.clientHeight + 1 && fs > (two ? 18 : floor) && n++ < 40) {
                             fs -= 1.5;
                             for (var bi = 0; bi < blocks.length; bi++) { blocks[bi].style.fontSize = (bi === 0 ? Math.max(fs, floor) : fs) + "px"; blocks[bi].style.lineHeight = "1.4"; }
                         }   /* floor 22px: below that it is unreadable on the TV; long text clips rather than shrinks to nothing */
@@ -11396,6 +11846,14 @@ APL.countBlocks = function (ms, cls) {
         byUrl[it.url] = it;
     }
 
+    /* 14 Dec 2026 (owner): 106 of the 114 names begin with «الصحابي» / «الصحابية», and the viewer wants the
+       companion's own name on the screen. The prefix is stripped where the name is SHOWN, in one place: the
+       data file keeps the source's wording, and the id, the address and everything saved are untouched, so
+       nothing that plays or is remembered changes. */
+    function bareName(ar) {
+        return String(ar || "").replace(/^\s*\u0627\u0644\u0635\u062d\u0627\u0628\u064a(\u0629)?\s+/, "");
+    }
+
     APL.sahabaStories = {
         prefix: PREFIX,
         list: list,
@@ -11403,14 +11861,15 @@ APL.countBlocks = function (ms, cls) {
         /* one address, exactly as the source published it */
         urls: function (id) { var s = this.get(id); return s ? [s.url] : []; },
         episodic: function (id) { return !!this.get(id); },
-        epName: function (id, idx) { var s = this.get(id); return (s && idx === 0) ? s.ar : ""; },
+        epName: function (id, idx) { var s = this.get(id); return (s && idx === 0) ? bareName(s.ar) : ""; },
+        bareName: bareName,
         /* the story a stream address belongs to: the page reads the address that is really playing,
            not the saved choice, and needs to name it */
         byUrl: function (url) {
             var u = String(url || "");
             return byUrl.hasOwnProperty(u) ? byUrl[u] : null;
         },
-        name: function (s) { return s ? (APL.lang === "ar" ? s.ar : s.en) : ""; }
+        name: function (s) { return s ? (APL.lang === "ar" ? bareName(s.ar) : s.en) : ""; }
     };
 })(window);
 
@@ -12075,7 +12534,10 @@ APL.countBlocks = function (ms, cls) {
         var m = methodInfo();
         return APL.t("Prayer times: {method}. Timezone {tz}.", { method: APL.lang === "ar" ? m.ar : m.en, tz: tz() });
     }
-    function tzHours(isoDay) { var o = at(isoDay, "12:00"); return o ? cairoOffset(o) / 3600000 : 2; }
+    /* 14 Dec 2026 (infinall): a failed offset calculation fell back to +2 for every city in the world, so a
+       TV that could not work out the zone got confident-looking times that were hours off. It says it cannot
+       compute them instead. */
+    function tzHours(isoDay) { var o = at(isoDay, "12:00"); return o ? cairoOffset(o) / 3600000 : null; }
     function alertsOn() { return sys.pref("prayerAlerts") !== false; }
     var wLegacy = false;   /* v8.9.86: true only while the classic Home widget is being built - it keeps its 8.9.80 look (Dhuhr name, clock-format setting) */
     function isFriday() {
@@ -12281,10 +12743,16 @@ APL.countBlocks = function (ms, cls) {
             if (loadedMonths[mk] && !isStale(y, m)) return Promise.resolve(true);
         }
         var c = city();
+        /* 14 Dec 2026 (infinall): the record was saved with locSig() read when the ANSWER arrived, so a city or
+           method changed while the request was in flight filed the old city's times under the new signature and
+           marked the month loaded - the app then trusted them for a week. The signature is taken when the
+           request goes out, and an answer that comes back under a different signature is dropped. */
+        var reqSig = locSig();
         var url = "https://api.aladhan.com/v1/calendar?latitude=" + c.lat + "&longitude=" + c.lon +
                   "&method=" + methodId() + "&school=" + schoolId() + hlParam() + calParam() +
                   "&month=" + m + "&year=" + y;
         return APL.fetchJSON(url, 15000, { busyWord: APL.lang === "ar" ? "مواقيت الصلاة" : TX("prayer times") }).then(function (j) {   // v1.2.115: 15 s limit; v8.9.108 (B42): the shared line names it
+            if (locSig() !== reqSig) throw new Error("settings changed while the answer was in flight");   /* 14 Dec 2026: the answer belongs to the settings it was asked with */
             var list = (j && j.data) || [];
             if (!list.length) throw new Error("empty answer");
             var store = {};
@@ -12300,6 +12768,12 @@ APL.countBlocks = function (ms, cls) {
                 Object.keys(API_KEY).forEach(function (k) {
                     out[k] = String(t[API_KEY[k]] || "").replace(/\s*\(.*\)\s*$/, "").trim();
                 });
+                /* 14 Dec 2026 (infinall): an answer that leaves a prayer time empty stored "" as if it were a
+                   time, and one good prayer was enough for the whole day to be accepted. A day needs all five
+                   in HH:MM or it is not a day. */
+                if (!/^\d{1,2}:\d{2}$/.test(out.fajr) || !/^\d{1,2}:\d{2}$/.test(out.dhuhr) ||
+                    !/^\d{1,2}:\d{2}$/.test(out.asr) || !/^\d{1,2}:\d{2}$/.test(out.maghrib) ||
+                    !/^\d{1,2}:\d{2}$/.test(out.isha)) return;
                 out.hijri = (item.date.hijri && item.date.hijri.date) || "";
                 out.hijriAr = (item.date.hijri && item.date.hijri.month && item.date.hijri.month.ar) || "";
                 out.hijriEn = (item.date.hijri && item.date.hijri.month && item.date.hijri.month.en) || "";
@@ -12308,7 +12782,7 @@ APL.countBlocks = function (ms, cls) {
                 store[isoDay] = out;
                 days[isoDay] = out;
             });
-            try { global.localStorage.setItem(monthKey(y, m), JSON.stringify({ at: Date.now(), city: locSig(), days: store })); } catch (e) {}
+            try { global.localStorage.setItem(monthKey(y, m), JSON.stringify({ at: Date.now(), city: reqSig, days: store })); } catch (e) {}
             /* v1.22: the Settings footer says when the times were last brought down from the network, so the
                screen needs a real stamp rather than a guess. */
             try { global.localStorage.setItem("apl.prayer.syncedAt", String(Date.now())); } catch (e) {}
@@ -12432,7 +12906,9 @@ APL.countBlocks = function (ms, cls) {
         var decl = Math.asin(sin(obliq) * sin(appLong)) / R;                              // declination
         var yy = Math.pow(Math.tan(obliq / 2 * R), 2);
         var eqt = 4 * (yy * sin(2 * L0) - 2 * ecc * sin(M) + 4 * ecc * yy * sin(M) * cos(2 * L0) - 0.5 * yy * yy * sin(4 * L0) - 1.25 * ecc * ecc * sin(2 * M)) / R;   // equation of time, minutes
-        var noon = 12 - eqt / 60 - lon / 15 + tzHours(isoDay);   // local solar noon in the city's own time zone (v8.7.21)
+        var tzh = tzHours(isoDay);
+        if (tzh === null) return null;                          /* no zone, no times: never a guessed +2 */
+        var noon = 12 - eqt / 60 - lon / 15 + tzh;              // local solar noon in the city's own time zone (v8.7.21)
         function span(angle) {                                                          // hours from noon to the sun at -angle (angle > 0 = below the horizon)
             var c = (-sin(angle) - sin(decl) * sin(lat)) / (cos(decl) * cos(lat));
             if (c < -1 || c > 1) return null;
@@ -13180,9 +13656,21 @@ APL.countBlocks = function (ms, cls) {
 
     /* of(rows, now) -> { nowMs, list, current, next, prev, states, left, span, pct }
        states is keyed "key@timestamp" so two days of the same prayer stay apart. */
+    /* 14 Dec 2026 (infinall): a prayer stays «now» only while its own day is the one on the clock. If the
+       caller passes rows it could not load today's times for, the newest row is yesterday's Isha and the
+       screen went on showing it as the current prayer hours after it had passed. Twelve hours is longer than
+       any window between two prayers anywhere the app is used, so a row older than that is stale data, not
+       a prayer whose time has come. */
+    var STALE_MS = 12 * 3600000;
     function of(rows, now) {
+        /* 14 Dec 2026 (infinall): an unreadable clock used to make every comparison false, so the screen
+           printed a state that looked perfectly normal (nothing current, everything passed) instead of
+           saying anything was wrong. The real clock is the only sane fallback. */
         var nowMs = ts(now === undefined || now === null ? new Date() : now);
-        var list = (rows || []).filter(function (r) { return r && r.at !== undefined && !isNaN(ts(r.at)); })
+        if (isNaN(nowMs)) nowMs = Date.now();
+        /* a row without a key cannot be matched to a prayer in the strip; it used to pass the filter and
+           then take «now» with key undefined. */
+        var list = (rows || []).filter(function (r) { return r && r.key && r.at !== undefined && !isNaN(ts(r.at)); })
             .map(function (r) { return { key: r.key, name: r.name, time: r.time, at: ts(r.at), dayIso: r.dayIso }; })
             .sort(function (a, b) { return a.at - b.at; });
 
@@ -13190,13 +13678,17 @@ APL.countBlocks = function (ms, cls) {
            takes the counter. Only the five prayers do. */
         var prayers = list.filter(function (r) { return r.key !== "sunrise"; });
         var out = { nowMs: nowMs, list: list, prayers: prayers, current: null, next: null, prev: null, states: {}, left: 0, span: 0, pct: 0 };
-        var i;
-        for (i = 0; i < prayers.length; i++) if (prayers[i].at <= nowMs) out.current = prayers[i];
+        var i, currentIdx = -1;
+        for (i = 0; i < prayers.length; i++) if (prayers[i].at <= nowMs) currentIdx = i;
+        if (currentIdx >= 0 && nowMs - prayers[currentIdx].at > STALE_MS) currentIdx = -1;
+        if (currentIdx >= 0) out.current = prayers[currentIdx];
         out.prev = out.current;
         for (i = 0; i < prayers.length; i++) if (prayers[i].at > nowMs) { out.next = prayers[i]; break; }
         for (i = 0; i < prayers.length; i++) {
             var r = prayers[i];
-            out.states[r.key + "@" + r.at] = (r.at > nowMs) ? "upcoming" : (out.current && r.at === out.current.at ? "now" : "passed");
+            /* 14 Dec 2026 (infinall): two rows at the same minute (a duplicated day, a night prayer carried
+               over) both matched on the timestamp and both came out «now». The row itself is the identity. */
+            out.states[r.key + "@" + r.at] = (r.at > nowMs) ? "upcoming" : (i === currentIdx ? "now" : "passed");
         }
         if (out.current && out.next) {
             out.left = Math.max(0, out.next.at - nowMs);
@@ -15531,6 +16023,16 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 
     var FLAG = "apl.firstrun.city";
     var box = null, items = [], f = 0, handler = null, listEl = null, doneEl = null, eatKeys = null;
+    /* 14 Dec 2026 (measured at 1280x720): this screen drew its own ring but never entered the app's focus
+       register. navigation.js adds its key handler on document in the capture phase at load, before this
+       screen exists, and a handler added later on the same target runs AFTER it - so Down moved the ring on
+       the page behind the question (activeElement was the hero card, then the bottom bar) and OK opened the
+       screen behind it while «بلدك؟» stayed on the glass. The keys are taken on the window now (window
+       capture runs before document capture) and the screen is pushed on the nav stack, so topNav() is this
+       screen and nothing behind it can be reached. */
+    var frNav = { tiles: [], index: 0, root: null,
+        onKey: function () { return true; },                 /* this screen reads its own keys; nothing geometric */
+        focus: function () {}, invalidateGeometry: function () {}, setTiles: function () {} };
     function ar() { return APL.lang === "ar"; }
     function TX(s) { return APL.tx ? APL.tx(s) : s; }   /* French: the English text is the key into lang-fr.js; missing = English */
     function ls() { try { return global.localStorage; } catch (e) { return null; } }
@@ -15625,9 +16127,37 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             t.textContent = stage === "cc" ? ccName(item) : (ar() ? (item.ar || item.en) : (item.en || item.ar));
             if (stage === "city") t.setAttribute("data-k", item.key);
             t.setAttribute("data-cc", stage === "cc" ? item : "");
+            t.setAttribute("tabindex", "-1");
+            t.className = "fr__tile";
+            t.setAttribute("role", "button");
             gridEl.appendChild(t); tiles.push(t);
         });
         paint();
+        fitGrid();
+        /* the ring this screen draws is its own; the DOM focus goes with it, so a screen reader and the
+           app's own activeElement both stay inside the question */
+        frNav.tiles = tiles;
+        frNav.index = Math.max(0, g - page * PER_PAGE);
+        try {
+            var cur = onBack ? backEl : tiles[frNav.index];
+            if (cur && cur.focus) cur.focus({ preventScroll: true });
+        } catch (eFoc) {}
+    }
+    /* 14 Dec 2026 (measured at 1280x720): the box is 40px of padding, the title line, the hint, six grid rows
+       and the page counter. The rows are sized from the WIDTH (clamp(52px, 5.4167vw, 104px)), so at 720 the six
+       of them plus the rest came to 773px and «١ من ١١» sat at y=699..741 - cut by the bottom of the screen.
+       The rows give way until the counter is on the glass; 1920x1080 has the room and keeps its authored rows. */
+    function fitGrid() {
+        if (!box || !gridEl || !pageEl) return;
+        try {
+            gridEl.style.gridAutoRows = "";
+            var vh = global.innerHeight || 1080;
+            var over = pageEl.getBoundingClientRect().bottom - vh;
+            if (over <= 0) return;
+            var cs = global.getComputedStyle(gridEl);
+            var rowH = parseFloat(cs.gridAutoRows) || 69;
+            gridEl.style.gridAutoRows = Math.max(40, Math.floor(rowH - Math.ceil(over / ROWS))) + "px";
+        } catch (eFG) {}
     }
     function move(delta) {
         var all = itemsNow(), n = all.length, next = g + delta;
@@ -15638,11 +16168,13 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     }
     function close() {
         markDone();
-        if (handler) { global.document.removeEventListener("keydown", handler, true); handler = null; }
+        if (handler) { global.removeEventListener("keydown", handler, true); handler = null; }
+        try { if (APL.popNav) APL.popNav(frNav); } catch (ePO) {}
+        frNav.tiles = [];
         if (box && box.parentNode) box.parentNode.removeChild(box);
         if (doneEl && doneEl.parentNode) doneEl.parentNode.removeChild(doneEl);
         doneEl = null;
-        if (eatKeys) { global.document.removeEventListener("keydown", eatKeys, true); eatKeys = null; }
+        if (eatKeys) { global.removeEventListener("keydown", eatKeys, true); eatKeys = null; }
         box = null; tiles = []; gridEl = null; titleEl = null; hintEl = null; pageEl = null; backEl = null; onBack = false;
     }
     /* 13 Dec 2026 (owner): the screen used to vanish on OK with no word about what was chosen. It says so
@@ -15656,11 +16188,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         try { APL.prayer.setCity(key); ok = true; } catch (e0) { ok = false; }
         var name = key;
         try { var c = global.APL_CITY ? global.APL_CITY(key) : null; if (c) name = ar() ? (c.ar || c.en) : (c.en || c.ar); } catch (e1) {}
-        if (handler) { global.document.removeEventListener("keydown", handler, true); handler = null; }
+        if (handler) { global.removeEventListener("keydown", handler, true); handler = null; }
         /* the overlay covers the screen for two seconds: it eats every key, so Back cannot reach the app
            underneath a screen the viewer cannot see */
         eatKeys = function (e) { e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); };
-        global.document.addEventListener("keydown", eatKeys, true);
+        global.addEventListener("keydown", eatKeys, true);
         if (box) {
             box.__closing = true;
             var done = global.document.createElement("div");
@@ -15721,11 +16253,13 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         stage = "cc"; ccSel = ""; page = 0; g = 0; tiles = [];
         box = d.createElement("div");
         box.setAttribute("role", "dialog");
+        box.className = "fr is-open";          /* the app's own register of what is covering the screen */
         box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0A0F1A;color:#fff;display:flex;flex-direction:column;align-items:center;padding:40px 0 32px;font-family:inherit;direction:" + (ar() ? "rtl" : "ltr");
         titleEl = d.createElement("h1"); titleEl.style.cssText = "font-size:44px;margin:0 0 8px"; titleEl.textContent = ar() ? "بلدك؟" : TX("Your country?");
         /* the visible Back: a real element beside the title, focusable from the grid with Up, pressed with OK */
         backEl = d.createElement("div");
         backEl.className = "fr__back";
+        backEl.setAttribute("tabindex", "-1");
         backEl.setAttribute("role", "button");
         backEl.setAttribute("data-fr-back", "1");
         backEl.style.cssText = "font-size:28px;line-height:1.2;padding:12px 30px;border-radius:16px;background:rgba(255,255,255,.06);box-sizing:border-box;margin:0 0 8px 28px";
@@ -15752,7 +16286,8 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         box.appendChild(headEl); box.appendChild(hintEl); box.appendChild(gridEl); box.appendChild(pageEl);
         d.body.appendChild(box);
         render();
-        handler = onKey; d.addEventListener("keydown", handler, true);
+        handler = onKey; global.addEventListener("keydown", handler, true);
+        try { if (APL.pushNav) APL.pushNav(frNav); } catch (ePN) {}
         return true;
     }
     /* Called once the Home Screen is up; never throws. */
@@ -16281,6 +16816,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 
     /* ---------------- the Quran files (read only) ---------------- */
     function getJSON(path) {
+        if (APL.dataPack && APL.dataPack.has(DIR + path)) return APL.dataPack.getP(DIR + path);   /* v1.0.24: packed */
         return new Promise(function (resolve, reject) {
             var r = new global.XMLHttpRequest(), done = false;
             function fin(err, d) {
@@ -16681,7 +17217,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     }
     function occursOn(t, dayIso) {
         if (t.repeat === "daily") return true;
-        if (t.repeat === "weekly") return weekdayOf(dayIso) === t.wd;
+        /* review (infinall, 14 Dec 2026): a stored row can carry wd as the string "5" - the picker wrote a string
+           and nothing normalised it - and === against the number never matched, so a weekly reminder stayed
+           silent for ever with nothing on screen to say why. Compare as a number, and normalise on load. */
+        if (t.repeat === "weekly") return weekdayOf(dayIso) === Number(t.wd);
         return true;
     }
     function taskTime(t, dayIso) {
@@ -16704,6 +17243,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         try {
             var raw = JSON.parse(global.localStorage.getItem(STORAGE_KEY) || "[]");
             tasks = Array.isArray(raw) ? raw.filter(function (t) { return t && t.id && t.title && t.time; }) : [];
+            /* review (infinall, 14 Dec 2026): wd arrives as a string from the picker and older rows still hold it
+               that way; one normalisation here covers every reader (occursOn, the day lists, the daemon feed). */
+            tasks.forEach(function (t) {
+                if (t.wd !== undefined && t.wd !== null && t.wd !== "") t.wd = Number(t.wd);
+            });
         } catch (e) {
             tasks = [];
         }
@@ -18123,6 +18667,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
            jumping diagonally into another row. UP/DOWN stay the normal geometric choice. Works in RTL too
            (on-screen x). Found with tools/arrows-audit.py (Control Center, Tasks, Search). */
         this.rows = opts.rows === true;
+        this.looseRows = !!opts.looseRows;
     }
 
     /* ---------- long press on OK ----------
@@ -18132,7 +18677,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        a release is therefore pointless: it's a single press, and the action fires right away. */
     var LONG_MS = 600;
     var GAP_MS = 45;
-    var HOLD_MIN_MS = 250;     // a repeat before this delay may still be a double press
+    /* review (infinall, 14 Dec 2026): 250 was below LONG_MS, so two presses 250-600ms apart - the M8 sends its
+       release 250-340ms late, so the second press lands while the first is still pending - read as "the repeat
+       that confirms a long press" and opened the long-press menu on a double click. A repeat can only confirm a
+       hold after the hold itself would have fired. */
+    var HOLD_MIN_MS = LONG_MS + 150;
     var seenKeyUp = false;     // the remote does send "key released"
     var swallowEnter = 0;      // after a long press: OK ignored while it stays pressed
     var holding = null;        // screen waiting for OK to be released
@@ -18238,10 +18787,19 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     Nav.prototype.setTiles = function (tiles, keepIndex, deferFocus) {
         if (this._hold && this.tiles[this._hold.idx] !== tiles[this._hold.idx]) this.cancelHold();
         var prev = this.current();
+        var oldTiles = this.tiles || [];
         if (prev) prev.classList.remove("is-focused");
+        var prevIdx = this.index;
         this.tiles = tiles;
         this.invalidateGeometry();
-        clearRings();
+        /* 14 Dec 2026 (measured, on the remote): clearRings() swept the WHOLE document, so a Home Screen that
+           rebuilt underneath an open page wiped that page's ring - the viewer saw a screen with no cursor for
+           about half a second and then the Home tile lit up under the page. Only this nav's own tiles are
+           cleared here; a ring on another screen is that screen's business. */
+        for (var z = 0; z < oldTiles.length; z++) {
+            try { if (oldTiles[z] && oldTiles[z].classList) oldTiles[z].classList.remove("is-focused"); } catch (eZT) {}
+        }
+        if (ringEl && oldTiles.indexOf(ringEl) >= 0) ringEl = null;
         /* v8.9.108 (Voice Guide): a screen reader sees roles and names, not a CSS class. A tile with no role is a button; an icon-only tile
            takes its name from title / data-title. Nothing here changes how the arrows or OK behave. */
         for (var k = 0; k < tiles.length; k++) {
@@ -18254,7 +18812,15 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 }
             } catch (eA) {}
         }
-        var i = keepIndex && this.index >= 0 ? Math.min(this.index, tiles.length - 1) : 0;
+        /* v1.0.24 (infinall finding 1): keepIndex kept the NUMBER of the tile, not the tile. A list that
+           rebuilds with a row added or removed above the cursor left the ring on whatever tile slid into that
+           number, so OK opened something the viewer was not looking at. The ring now follows the element it
+           was on; the number is only the fallback for a tile that left the list. */
+        var i = 0;
+        if (keepIndex && prevIdx >= 0) {
+            var at = prev ? Array.prototype.indexOf.call(tiles, prev) : -1;
+            i = at >= 0 ? at : Math.min(prevIdx, tiles.length - 1);
+        }
         this.index = -1;
         if (tiles.length && !deferFocus) this.focus(i);
     };
@@ -18271,6 +18837,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     var ringEl = null;
     function setFocus(el) {
         if (!el) return;
+        /* 14 Dec 2026 (measured on the remote): a Home Screen that something else is covering still painted
+           its own ring - a rebuild or a re-assert under Settings took the cursor off the open page, which is
+           why Settings opened with nothing focused and the first Down landed on the second section. A covered
+           Home never takes the ring. */
+        try {
+            var hr = global.APL && global.APL.abrarHome && global.APL.abrarHome.root ? global.APL.abrarHome.root() : null;
+            if (hr && hr.contains && hr.contains(el) && global.APL && global.APL.homeCovered && global.APL.homeCovered()) return;
+        } catch (eH) {}
         if (!ringEl || ringEl === el) {
             /* first ring of this screen, or the same element again: one sweep, not one per press */
             try {
@@ -18285,7 +18859,19 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         el.classList.add("is-focused");
         ringEl = el;
     }
-    function clearRings() { ringEl = null; }
+    /* 14 Dec 2026 (infinall 6): the sweep was moved out of here when the ring became one variable, but the
+       variable was only forgotten - the element kept .is-focused until some later setFocus swept the
+       document, and a screen that closed with no focus after it left a second ring on the glass. This is the
+       one place that must actually take the class off, exactly as the comment above it says. */
+    function clearRings() {
+        try {
+            if (document.querySelectorAll) {
+                var all = document.querySelectorAll(".is-focused");
+                for (var i = 0; i < all.length; i++) all[i].classList.remove("is-focused");
+            }
+        } catch (e) {}
+        ringEl = null;
+    }
     /* design row 10 (Muse): a page that arrives slides in from the right (the lists inside it already do,
        +26 px at 220 ms), and a page that leaves on Back slides out to the left. Nothing here decides when a
        screen closes - the Back key marks the next 300 ms so the page on its way out animates the other way,
@@ -18356,7 +18942,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             if (!d || !d.querySelectorAll) return false;
             /* the Home Screen is itself an .ab-screen, so it is excluded by identity, not by class */
             var homeRoot = global.APL && global.APL.abrarHome && global.APL.abrarHome.root ? global.APL.abrarHome.root() : null;
-            var open = d.querySelectorAll(".aplpage.is-open, .ab-screen.is-open, .mq.is-open, .cc.is-open");
+            /* 14 Dec 2026 (measured): the first-run question («بلدك؟», a full-screen dialog) was not in this
+               list, so the Home Screen kept rebuilding and taking the ring under it. It covers the screen, so it
+               counts like every other full-screen page. */
+            var open = d.querySelectorAll(".aplpage.is-open, .ab-screen.is-open, .mq.is-open, .cc.is-open, .fr.is-open");
             for (var i = 0; i < open.length; i++) if (open[i] !== homeRoot) return true;
             return false;
         } catch (e) { return false; }
@@ -18595,7 +19184,15 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             var onCol = igap(a.l, a.r, c.l, c.r) === 0;
             var bucket = 0;   /* 0 = the preferred one for this direction, 1 = the fallback */
             if (this.rows) {
-                if (sideways && !onRow) bucket = 1;
+                /* 14 Dec 2026 (owner, on his TV, the radio): a row with nothing beside it used to fall through
+                   to a tile one row away - the letter rail under the three mode buttons - so Left at the end of
+                   a row jumped into the row below instead of doing nothing. Off-row is no longer a sideways
+                   candidate unless the screen asks for it with looseRows, which the tasks screen does: its
+                   empty row sits alone in the second column and has nothing beside it on its own row. */
+                if (sideways && !onRow) {
+                    if (!this.looseRows) continue;
+                    bucket = 1;
+                }
                 if (!sideways && onCol) bucket = 2;
             }
             var curBest = bucket === 1 ? offBest : best, curScore = bucket === 1 ? offScore : bestScore;
@@ -18635,7 +19232,15 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        and then firing whatever the previous screen had focused. Screens with a long press keep their own path. */
     Nav.prototype.handleKey = function (e) {
         var code = e.keyCode;
-        if (this.onKey && this.onKey(code, e) === true) { e.preventDefault(); return; }
+        /* 14 Dec 2026 (owner, on his TV, twice): «زرار الصلاة وأنا فاتح صفحة الحديث مبيفتحش»، and on the
+           doors pages only two or three of the eleven bar buttons responded to OK. A page's own key handler
+           claims the key first, and it has no idea the cursor has stepped out of its content onto the bar, so
+           it swallowed OK there. The bar belongs to the nav, not to the page: while the cursor is on a bar
+           tile the page's handler is not asked at all, and the nav's own select runs the button. */
+        var curTile = this.current();
+        var onBar = false;
+        try { onBar = !!(curTile && curTile.closest && curTile.closest(".ah-nav, .ah-top")); } catch (eBar) {}
+        if (!onBar && this.onKey && this.onKey(code, e) === true) { e.preventDefault(); return; }
         /* v8.9.108 (review 1): the guard is per screen and per item. One module-wide stamp let an OK on one screen
            swallow the next OK on another screen within 180 ms, and screens with a long press - the Home tiles,
            where the double activation was actually reported - were left out of the guard entirely. */
@@ -19042,7 +19647,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        inline as well, and cleared again when the screen closes. */
     global.APL.invalidateNavGeometry = function () {
         try { for (var i = 0; i < stack.length; i++) if (stack[i].invalidateGeometry) stack[i].invalidateGeometry(); } catch (e) {}
+        /* 14 Dec 2026 (measured on the remote): this runs on every resize, and it cleared the ring of the
+           screen on top without putting it back - Settings opened and lost its cursor about a quarter of a
+           second later, so nothing looked focused and the first Down moved to the second section. The boxes
+           are what is stale here, not the cursor: the top screen keeps its ring. */
+        var keep = null;
+        try { var t = top(); if (t && t.tiles && t.index >= 0) keep = { nav: t, i: t.index }; } catch (eT) {}
         clearRings();
+        if (keep) { try { keep.nav.focus(keep.i); } catch (eF) {} }
     };
     try { global.addEventListener("resize", function () { global.APL.invalidateNavGeometry(); }); } catch (eR) {}
     /* v1.0.4 (owner 13 Dec 2026, a TV showing the whole app inside a small card at the top-left): a Tizen
@@ -20905,10 +21517,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             nextScale();
             render();
         }));
-        row.appendChild(pwBtn(HK("عرض كامل بالرئيسية"), "size", !!sys.pref("prayerWidgetFull"), false, function () {
-            sys.setPref("prayerWidgetFull", !sys.pref("prayerWidgetFull"));
-            render();
-        }));
+        /* 14 Dec 2026 (hunter, measured): «عرض كامل بالرئيسية» changed nothing on screen - the wide widget it
+           builds lives in the old statusx markup, which the current Home hides, and the same session's pixel
+           hash was identical with the pref on and off. A switch that does nothing is worse than no switch, so
+           the row is gone. The pref itself stays (js/system.js) so an older build's setting is not lost. */
 
         var curShow = sys.pref("prayerWidgetShow");
         var showLabel = curShow === "ayah" ? HK("آية اليوم") :
@@ -22714,7 +23326,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            not - so a second open (a tile pressed twice, a shortcut from another screen) pushed the page's key
            handler a second time, and the single close popped one copy. The prayer page then kept the remote on
            whatever screen came next. Opening an open page only redraws it. */
-        if (openFlag) { render(); return; }
+        /* 14 Dec 2026 (owner, on his TV): «لما أدوس على زر الصلاة وأنا فاتح صفحة الحديث مبيفتحش الصلاة».
+           The prayer page owns the hadith, adhkar, hikam and tools sub-pages, so from any of them it is already
+           open and this line just redrew the sub-page - the bar's «الصلاة» button was dead on every one of
+           them. Opening an open page now returns it to its main screen. */
+        if (openFlag) { mode = "main"; focusIndex = 0; render(); return; }
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("prayer");
         if (!root) buildDom();
@@ -22942,7 +23558,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var APL = global.APL, sys = APL && APL.sys;
     if (!APL || !sys) return;
 
-    var root, titleEl, subEl, bodyEl, hintEl, nav, tiles = [];
+    var root, titleEl, subEl, bodyEl, hintEl, nav, tiles = [], barTiles = [], barEl = null;
     var mode = "main";          // "main" | "edit" | "kbd"
     var openFlag = false, clearArmedAt = 0;
     var tickTimer = null;
@@ -23641,10 +24257,34 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         root.appendChild(hintEl);
         document.body.appendChild(root);
 
+        /* 14 Dec 2026 (owner, measured): this screen built no bottom bar at all - zero references to
+           buildNav/attachBars in the file - so the remote had nothing to reach on it. The bar the eye saw
+           was the Home screen's, painted behind the page. Same nine items and the same builder as the
+           calculators, the radio and the settings screens. */
+        if (APL.abrarChrome && APL.abrarChrome.buildNav) {
+            /* the bar goes on the body, not inside the page: .ah-nav is position:absolute against the
+               1920x1080 canvas (top:924px; right:80px) and the page root is its own scaled box - measured
+               inside the page it landed at x=-561. This is where attachBars puts it for the other screens. */
+            barEl = APL.abrarChrome.buildNav({
+                current: "tasks",
+                /* the same class set attachBars gives the other screens: ab-bar--nav carries the scaled-canvas
+                   geometry (measured plain: 1232x64 at y=642; with it: 1173x64 at y=616, like the rest). */
+                cls: "ah-nav abset__nav ab-bar ab-bar--nav",
+                reg: function (node, run) { barTiles.push({ el: node, run: run }); }
+            });
+            /* .aplpage is z-index 60 and position:fixed, so a bar with no z-index sits under the page and
+               takes no hit (measured: elementFromPoint over the bar returned the page). 70 is above the
+               page and below the app's dialogs (alert = 125). */
+            barEl.style.zIndex = "70";
+            document.body.appendChild(barEl);
+        }
+
         nav = new APL.Nav({
             rows: true,     /* v7.0.5: LEFT/RIGHT stay in the row */
+            looseRows: true,   /* 14 Dec 2026: the empty row is alone in the second column - it is reachable only
+                                  sideways from the first column, so this screen keeps the off-row fallback */
             onFocus: function (i) { focusIndex = i; },
-            onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
+            onSelect: function (i) { var t = allTiles()[i]; if (t && t.run) t.run(); },
             onKey: function (code) {
                 var cur = nav.current();
                 if (mode === "edit" && cur && cur._step && (code === APL.KEY.LEFT || code === APL.KEY.RIGHT)) {
@@ -23662,12 +24302,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
     }
 
+    /* the page's own tiles first, the bar's nine after them: one list, so the remote walks off the last
+       page tile and into the bar without a special case. */
+    function allTiles() { return tiles.concat(barTiles); }
     function render() {
         var keep = Math.max(0, focusIndex);
         if (mode === "kbd") buildKeyboard();
         else if (mode === "edit") buildEdit();
         else buildMain();
-        nav.setTiles(tiles.map(function (t) { return t.el; }), true);
+        nav.setTiles(allTiles().map(function (t) { return t.el; }), true);
         /* 13 Dec 2026 (owner): the screen opened with the ring on the empty row - «there is nothing here» -
            and no way forward. It opens on «إضافة مهمة» instead, and on the first task once there is one. */
         var startAt = 0;
@@ -23706,6 +24349,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         clearInterval(tickTimer);
         (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-aplpage");
+        if (barEl && barEl.parentNode) barEl.parentNode.removeChild(barEl);
         APL.popNav(nav);
     }
 
@@ -24698,7 +25342,32 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     /* ---------- confirmation box (tvOS alert) ---------- */
-    var alertRoot, alertTitle, alertMsg, alertMore, alertExtra, alertBtns, alertNav, alertSpec = null, alertOpener = null, alertHidden = [];
+    var alertRoot, alertBox, alertTitle, alertMsg, alertMore, alertExtra, alertBtns, alertNav, alertSpec = null, alertOpener = null, alertHidden = [];
+
+    /* 14 Dec 2026 (measured at 1280x720): .aplalert__box keeps its authored 1000px height inside a 720px
+       screen, so «الجديد» opened with its title above the glass and its only button at y=750 - below it. The
+       viewer saw a dark screen whose remote did nothing, because the ring sat on a button that was not on the
+       screen, and only Back got out of it. The box is clamped to the viewport, so the title and the buttons
+       are on the glass at every resolution; 1920x1080 keeps the authored 1000px. */
+    function clampAlertBox() {
+        if (!alertBox) return;
+        try {
+            alertBox.style.maxHeight = "";
+            var vh = global.innerHeight || 1080;
+            var room = Math.max(240, vh - 48);
+            if (alertBox.getBoundingClientRect().height > room) alertBox.style.maxHeight = room + "px";
+        } catch (eCB) {}
+    }
+    /* an overlay that takes the ring must have that ring on the glass: the button it is on has to be inside
+       the viewport, not above or below it */
+    function alertRingOnGlass() {
+        try {
+            var el = (alertBtns && alertBtns.querySelector(".is-focused")) || (alertRoot && alertRoot.querySelector(".is-focused"));
+            if (!el) return null;
+            var r = el.getBoundingClientRect(), vh = global.innerHeight || 1080;
+            return r.height > 0 && r.top >= -1 && r.bottom <= vh + 1;
+        } catch (eRG) { return null; }
+    }
 
     /* v8.9.108 (Voice Guide): the rest of the page is hidden from a screen reader while the box is open (only what this code hid is restored) */
     function hideRest(on) {
@@ -24732,7 +25401,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         alertBtns = el("div", "aplalert__buttons");
         box.appendChild(alertTitle); box.appendChild(alertMsg); box.appendChild(alertMore); box.appendChild(alertExtra); box.appendChild(alertBtns);
         alertRoot.appendChild(box);
+        alertBox = box;
         document.body.appendChild(alertRoot);
+        try { global.addEventListener("resize", clampAlertBox); } catch (eAR) {}
         alertNav = new APL.Nav({
             onSelect: function (i) {
                 var b = alertSpec && alertSpec.buttons[i];
@@ -24796,10 +25467,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             return e;
         });
         alertRoot.classList.add("is-open");
+        clampAlertBox();
         updateMore();
         global.setTimeout(updateMore, 60);
         alertNav.setTiles(btns);
         alertNav.focus(spec.focus || 0);
+        /* the clamp is measured after the content is in; if the ring still lands off the glass (a very short
+           screen, a long message, a tall extra node) the box gives up more room and the ring is put back */
+        if (alertRingOnGlass() === false) {
+            try {
+                var vh2 = global.innerHeight || 1080;
+                alertBox.style.maxHeight = Math.max(200, vh2 - 160) + "px";
+            } catch (eC2) {}
+            alertNav.focus(spec.focus || 0);
+            try { global.APL_ALERT_OFFGLASS = (alertRingOnGlass() === false); } catch (eC3) {}
+        } else {
+            try { global.APL_ALERT_OFFGLASS = false; } catch (eC4) {}
+        }
         if (!alertNavPushed) { APL.pushNav(alertNav); alertNavPushed = true; }
     }
 
@@ -25512,7 +26196,29 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (!now) { if (!el.hidden) el.hidden = true; return; }
         var txt = "\u266a " + now;
         if (el.textContent !== txt) el.textContent = txt;
+        sizeAudioBadge(el);
         el.hidden = false;
+    }
+    /* 14 Dec 2026 (measured at 720/1080/1920): the badge sat on body at a fixed 26px with a fixed 80px
+       offset, outside the screen's own scale, so it did not shrink with the screen and it landed on top of
+       the «خيارات» button - 151x62 px of overlap at 1920 and 95x33 at 720. It is sized and placed from the
+       same ratio the screens use now, on the side the brand sits, and its text is cut with an ellipsis
+       rather than growing wider than its room. */
+    function sizeAudioBadge(el) {
+        try {
+            var w = global.innerWidth || 1920;
+            var s = w / 1920;   /* the screens scale up as well as down (a 4K panel is twice 1920) */
+            el.style.top = Math.round(64 * s) + "px";
+            el.style.insetInlineStart = Math.round(210 * s) + "px";
+            el.style.insetInlineEnd = "auto";
+            el.style.fontSize = Math.round(26 * s) + "px";
+            el.style.padding = Math.round(12 * s) + "px " + Math.round(24 * s) + "px";
+            el.style.maxWidth = Math.round(420 * s) + "px";
+            el.style.overflow = "hidden";
+            el.style.textOverflow = "ellipsis";
+            el.style.whiteSpace = "nowrap";
+            el.style.boxSizing = "border-box";
+        } catch (eSB) {}
     }
     /* v0.2.46: the launcher's clock card and js/home-clock.js are gone, so this only keeps the two
        things Abrar still uses on coming back to the screen: the sound badge and the Home widget refresh. */
@@ -27407,6 +28113,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.24:  الكارت اللي فوق الساعة بقى اختيار — آية اليوم أو حديث أو حكمة أو «بدون»، و«بدون» بيرجّع المساحة لكارت الصلاة القادمة والمواقيت، وأربع ثيمات (زجاج، مشربية، ليل، سيبيا)، وآية المصحف اللي بتتلا بقت متعلّمة بقلم تظليل بلون المصحف، والحرارة جنب الساعة والتاريخ بيمشي مع اليوم الهجري، وسطر «مضى» بيقول فات قد إيه على آخر أذان، والباقة فضلت ١٤٫٨ ميجا رغم الثيمات والبيانات الجديدة",
                 "✔ 1.0.23:  كل بنود الشريط السفلي بتتوصل بالأسهم، والقايمة بتتمرّر لآخرها لما الفوكس يخرج منها فمفيش حاجة تفضل تحت الشاشة على ٧٢٠، والسبحة ونوافذ الحاسبات بقت جوه الشاشة، واللغة بتتغيّر من غير ما التطبيق يعيد التشغيل، وعملة الزكاة بقت تتبع بلد المدينة",
                 "✔ 1.0.22:  قصص الصحابة في الراديو، وشاشة المساعدة بقت على نفس مقياس الكانفاس، وشرايط الاستماع بتتلف بدل ما تخرج برّه الشاشة على ٧٢٠",
                 "✔ 1.0.21:  شبكة الدول بقت كلها ظاهرة على شاشة ٧٢٠ — الصفوف الأخيرة كانت بتنزل تحت الشاشة",
@@ -27467,6 +28174,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.24:  The card above the clock is a choice - the day's ayah, a hadith, a wisdom or nothing - and with nothing chosen the next-prayer card and the times take its row back, four looks (glass, mashrabiya, night, sepia), the playing ayah marked with a highlighter stroke in the mushaf's own gold, the temperature beside the clock and a date that follows the Hijri day, a line saying how long since the last adhan, and a package that stays at 14.8 MB with the four looks and the new data in it",
                 "✔ 1.0.23:  Every bottom-bar item is reachable with the arrows, a list scrolls to its end when the cursor leaves it so nothing stays under the fold on a 720 screen, the tasbih and the calculator windows fit the screen, the language changes without restarting the app, and the zakat currency follows the city's country",
                 "✔ 1.0.22:  The Companions' stories on the radio, the help screen on the same canvas scale, and the listening pills wrap instead of leaving a 720 screen",
                 "✔ 1.0.21:  Every country in the first-run grid is reachable on a 720 screen - the last rows were below the screen",
@@ -27529,6 +28237,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* 13 Dec 2026: French had no list of its own and read the English one. The three newest entries are
        written in French and the older ones stay English rather than half-translated. */
     var NEWS_FR = [
+                "\u2714 1.0.24 :  La carte au-dessus de l'horloge devient un choix - la sourate du jour, un hadith, une sagesse ou rien ; sans elle, la carte de la pri\u00e8re suivante et les horaires reprennent sa place ; quatre th\u00e8mes (verre, moucharabieh, nuit, s\u00e9pia), la sourate en cours de lecture marqu\u00e9e d'un surligneur dans l'or du Mushaf, la temp\u00e9rature \u00e0 c\u00f4t\u00e9 de l'horloge et une date qui suit le jour h\u00e9girien, une ligne qui dit depuis quand le dernier adhan est pass\u00e9, et un paquet qui reste \u00e0 14,8 Mo malgr\u00e9 les quatre th\u00e8mes et les nouvelles donn\u00e9es",
                 "\u2714 1.0.19:  Une invocation longue d\u00e9file \u00e0 une allure de lecture, et son bord s'estompe quand il reste du texte",
                 "\u2714 1.0.18:  Trois textes d'invocations retrouvent leur formulation rapport\u00e9e, avec la seule correction confirm\u00e9e",
                 "\u2714 1.0.17:  Les invocations du matin et du soir en fran\u00e7ais, et quatre corrections arabes d'apr\u00e8s Hisn al-Muslim",
@@ -27541,7 +28250,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     ];
     function newsList() {
         if (APL.lang === "ar") return NEWS_AR;
-        if (APL.lang === "fr") return NEWS_FR.concat(NEWS_EN.slice(3));
+        if (APL.lang === "fr") return NEWS_FR.concat(NEWS_EN.slice(4));
         return NEWS_EN;
     }
     function showNews() {
@@ -27554,6 +28263,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* v7.0.7: also an open folder (has-folder), moving icons (is-editing) and the prayer blackout (has-blackout) */
         if (/(^| )(has-(cc|sources|search|settings|profiles|wdg|aplpage|folder|blackout)|is-editing)( |$)/.test(document.body.className)) return false;
         if (open(APL.prayerPage, "isBlackout") || open(APL.kidLimits, "reason")) return false;
+        /* 14 Dec 2026 (measured, not guessed): the list below named a handful of screens and missed the
+           listening page, the mushaf, the radio, the mihrab, the sahaba and the calculators. With the
+           listening page open the home still looked "bare", so the «what's new» panel opened OVER it eight
+           seconds in - and its one-button nav plus the Home nav took the remote: the ring jumped from the
+           player to the Home screen's hero card and DOWN stopped working. Ask the one-screen register for
+           every screen it holds instead of keeping a list that can go stale. */
+        try {
+            var scr = (global.APL && global.APL.screens) || [];
+            for (var si = 0; si < scr.length; si++) {
+                var nm = scr[si] && scr[si].name;
+                if (nm && nm !== "home" && global.APL.screenIsOpen && global.APL.screenIsOpen(nm)) return false;
+            }
+        } catch (eScr) {}
         return !(
             !!document.querySelector(".khr.is-open, .pflow.is-open, .veil.is-on") ||
             open(APL.abrarSettings, "isOpen") || 
@@ -27742,7 +28464,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var APL = global.APL, fitBound = false;
     if (!APL || !APL.Nav) return;
 
-    var open = false, root = null, nav = null, rows = [];
+    var open = false, root = null, nav = null, rows = [], barRows = [];
 
     function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function el(tag, cls, html) {
@@ -27846,6 +28568,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         inner.appendChild(head);
         root._list = el("div", "abmih__list");
         inner.appendChild(root._list);
+        /* 14 Dec 2026 (owner, measured): this screen built no bottom bar - zero references to
+           buildNav/attachBars in the file - so the remote had nothing to reach. Same builder and the same
+           nine items as the calculators, the radio and the settings screens. */
+        if (APL.abrarChrome && APL.abrarChrome.buildNav) {
+            inner.appendChild(APL.abrarChrome.buildNav({
+                current: "mihrab",
+                reg: function (node, run) { barRows.push({ el: node, _barRun: run }); }
+            }));
+        }
         root.appendChild(inner);
         document.body.appendChild(root);
         fit();
@@ -27853,7 +28584,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         nav = new APL.Nav({
             rows: true,
             onSelect: function (i) {
-                var r = rows[i];
+                var all = rows.concat(barTiles());
+                var r = all[i];
+                if (r && String(r.className || "").indexOf("ah-nav__item") >= 0) { r.click(); return; }
                 if (!r || !r._data || r._data.heading) return;
                 if (r._data.sw) r._data.sw.set(!r._data.sw.on());
                 else if (r._data.run) r._data.run();
@@ -27867,6 +28600,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
     }
 
+    /* the bar's own items, read from the DOM: build() runs once and close() clears the arrays, so a
+       cached list went stale and the nav kept only the rows (measured: 19 tiles, 0 bar items). */
+    function barTiles() {
+        return root && root.querySelectorAll ? [].slice.call(root.querySelectorAll(".ah-nav .ah-nav__item")) : [];
+    }
     function refresh(focus) {
         var list = root._list;
         list.textContent = "";
@@ -27892,7 +28630,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             list.appendChild(row);
             rows.push(row);
         });
-        nav.setTiles(rows);
+        nav.setTiles(rows.concat(barTiles()));
         if (rows.length) nav.focus(Math.max(0, Math.min(focus || 0, rows.length - 1)));
     }
 
@@ -27912,7 +28650,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { APL.popNav(nav); } catch (e) {}
         document.body.classList.remove("has-abrar-home");
         if (root && root.parentNode) root.parentNode.removeChild(root);
-        root = null; nav = null; rows = [];
+        root = null; nav = null; rows = []; barRows = [];
         function restore() {
             if (open) return;
             var parent = APL.topNav ? APL.topNav() : null;
@@ -28147,6 +28885,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var APL = global.APL;
     if (!APL || !APL.sys) return;
     var box = null, imgA = null, imgB = null, tintA = null, tintB = null, elG = null, elInner = null;
+    var elTxt = null, elTxtCard = null, elTxtBody = null, elTxtSrc = null, txtTimer = 0, txtBound = false;
     var elT = null, elD = null, elN = null, elC = null, elP = null, elRing = null, elRow = null, elRingName = null;
     var timer = 0, drift = 0, rot = 0, front = 0, phaseNow = "", noMotion = false, pi = 0, pcur = 0, rowKey = "";
     var CIRC = 439.8;
@@ -28234,7 +28973,40 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         elRow = div("amb__row");
         elInner.appendChild(head); elInner.appendChild(mid); elInner.appendChild(elRow);
         box.appendChild(elInner);
+        /* Muse, 14 Dec 2026 (owner): the same verse, hadith or wisdom as the home card, in the empty band under
+           the clock. It changes every ten minutes - a still text on an OLED burns the pixels - with no motion
+           and no fade: the content changes, the box does not. «بدون» leaves the band empty. */
+        var mkT = function (cls) { var n = document.createElement("div"); n.className = cls; return n; };
+        elTxt = mkT("amb__txt");
+        elTxtCard = mkT("amb__txt-card");
+        elTxtBody = mkT("amb__txt-body");
+        elTxtSrc = mkT("amb__txt-src");
+        elTxtCard.appendChild(elTxtBody); elTxtCard.appendChild(elTxtSrc);
+        elTxt.appendChild(elTxtCard);
+        box.appendChild(elTxt);
         root.appendChild(box);
+        txtFill();
+        if (txtTimer) clearInterval(txtTimer);
+        txtTimer = setInterval(txtFill, 600000);
+        /* the choice can change while the screen saver is up: «بدون» empties the band at once, not at the next
+           ten-minute turn */
+        if (!txtBound) {
+            txtBound = true;
+            try { if (APL.sys && APL.sys.onPref) APL.sys.onPref("homeText", txtFill); } catch (eP) {}
+        }
+    }
+
+    function txtFill() {
+        if (!elTxt || !elTxtBody) return;
+        var show = function (d) {
+            if (!d || !d.text) { elTxt.classList.add("is-off"); elTxtBody.textContent = ""; elTxtSrc.textContent = ""; return; }
+            elTxt.classList.remove("is-off");
+            elTxtBody.textContent = d.text;
+            elTxtSrc.textContent = d.src || "";
+            elTxtSrc.style.display = d.src ? "" : "none";
+        };
+        try { if (APL.homeTextGet) { APL.homeTextGet(show); return; } } catch (e) {}
+        show(null);
     }
 
     /* v8.8.2: the next picture is kept in preImg (a local variable could be dropped by the browser during the 10 minutes), and the switch waits up to
@@ -28322,7 +29094,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var hj = "";
         try { hj = (APL.abrarChrome && APL.abrarChrome.barParts) ? APL.abrarChrome.barParts().hijri : ""; } catch (e) { hj = ""; }
         if (!hj) { try { hj = (APL.prayer && APL.prayer.hijri && APL.prayer.hijri()) || ""; } catch (e2) { hj = ""; } }
-        setV(elD, "textContent", (isAr() ? DAYS[d.getDay()] : DAYS_EN[d.getDay()]) + (hj ? " \u2022 " + hj : ""));
+        /* 14 Dec 2026 (hunter): the weekday came from the device clock and the Hijri date from the city's own
+           calendar, which moves a day at maghrib - so one line could say Monday beside tomorrow's date. Both
+           read the same "today" now: the Islamic calendar's day, shifted at maghrib exactly as the date is. */
+        var dow = d.getDay();
+        try { if (APL.islamic && APL.islamic.todayAfterMaghrib) dow = (APL.islamic.todayAfterMaghrib() + 1) % 7; } catch (eD) { dow = d.getDay(); }
+        setV(elD, "textContent", (isAr() ? DAYS[dow] : DAYS_EN[dow]) + (hj ? " \u2022 " + hj : ""));
         try {
             n = APL.prayer && APL.prayer.next ? APL.prayer.next() : null;
             L = APL.prayer && APL.prayer.list ? APL.prayer.list() : [];
@@ -28549,7 +29326,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* a device that already had a log before this key existed gets the longest run the log still holds */
         if (!o.best) o.best = longestRun(o.log);
         o.kahf = (o.kahf && typeof o.kahf === "object") ? o.kahf : {};
-        o.start = o.start || dayKey();
+        /* 14 Dec 2026 (infinall): whatever string was stored was taken as the start date - a corrupted value
+           then made every day count in this file meaningless. Only a real yyyy-mm-dd is accepted. */
+        o.start = /^\d{4}-\d{2}-\d{2}$/.test(String(o.start || "")) ? String(o.start) : dayKey();
         return o;
     }
     function save() {
@@ -28600,11 +29379,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var a = String(S.start || dayKey()).split("-"), b = dayKey().split("-");
         var d1 = new Date(+a[0], (+a[1] || 1) - 1, +a[2] || 1), d2 = new Date(+b[0], (+b[1] || 1) - 1, +b[2] || 1);
         var n = Math.round((d2 - d1) / 86400000) + 1;
-        return (isFinite(n) && n > 0) ? n : 1;
+        /* 14 Dec 2026 (infinall): a start date in the future came back as ONE day, so the panel counted a day
+           that had not begun. A khatma that has not started yet is zero days in. */
+        return (isFinite(n) && n > 0) ? n : 0;
     }
     function readSinceStart() {
         var n = 0, keys = Object.keys(S.log), i, k, from = String(S.start || ""), to = dayKey();
-        for (i = 0; i < keys.length; i++) { k = keys[i]; if (k >= from && k <= to) n += (parseInt(S.log[k], 10) || 0); }
+        /* 14 Dec 2026 (infinall): a negative number in the log was added as it was, so a corrupted day could
+           cancel pages the reader really read. A day's count is never below zero. */
+        for (i = 0; i < keys.length; i++) { k = keys[i]; if (k >= from && k <= to) n += Math.max(0, parseInt(S.log[k], 10) || 0); }
         return n;
     }
     /* v8.9.108 (review 1): changing the plan used to re-count every past day at the new rate, so raising the
@@ -28613,14 +29396,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function duePages() {
         var due = daysSinceStart() * S.plan;
         if (S.planAt && typeof S.dueAt === "number" && isFinite(S.dueAt)) {
-            var p = String(S.planAt).slice(0, 10).split("-"), now = new Date();
+            /* 14 Dec 2026 (infinall): the rest of this file counts days on the city's clock; this line used the
+               device's, so a TV set to another zone could count one day more or less than the reader's own. */
+            var p = String(S.planAt).slice(0, 10).split("-"), now = cityDate();
             var from = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
             var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
             var after = Math.round((today - from) / 86400000);
             if (!isFinite(after) || after < 0) after = 0;
             due = S.dueAt + after * S.plan;
         }
-        return Math.min(PAGES, due);
+        /* 14 Dec 2026 (infinall): a stored dueAt/plan pair that came out negative made duePages() negative. */
+        return Math.max(0, Math.min(PAGES, due));
     }
     function behind() { return Math.max(0, duePages() - readSinceStart()); }
     function catchUpNeed() { return Math.min(PAGES - S.page + 1, S.plan + behind()); }
@@ -29085,6 +29871,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function rwLoad() {
         if (RW.data || RW.loading) return;
         RW.loading = true;
+        if (APL.dataPack && APL.dataPack.has("data/ramadan/ramadan.json")) {        /* v1.0.24: packed */
+            APL.dataPack.get("data/ramadan/ramadan.json", function (e, j) {
+                RW.loading = false;
+                if (!e && j && j.items && j.items.length) { RW.data = j.items; rwSync(true); }
+            });
+            return;
+        }
         var r = new XMLHttpRequest();
         r.open("GET", global.APL_ASSET ? global.APL_ASSET("data/ramadan/ramadan.json") : "data/ramadan/ramadan.json", true);
         r.timeout = 15000;
@@ -29906,6 +30699,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (err) reject(err); else resolve(d);
             }
             var full = (path.indexOf("tafsir/") === 0 || path.indexOf("tafsir-en/") === 0) ? "data/" + path : DIR + path;      /* v7.2.1/v8.5.0: data/tafsir/N.json; v0.2.0: data/tafsir-en/N.json */
+            if (APL.dataPack && APL.dataPack.has(full)) {        /* v1.0.24: packed data, expanded on demand */
+                APL.dataPack.getP(full).then(function (d) {
+                    try { if (check && !check(d)) throw new Error("invalid " + path); finish(null, d); }
+                    catch (e) { finish(e); }
+                }, finish);
+                return;
+            }
             r.open("GET", global.APL_ASSET ? global.APL_ASSET(full) : full, true);
             r.timeout = 15000;
             r.onload = function () {
@@ -30546,12 +31346,21 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     openAyahTafsir(sNum, aNum, sName, aText);
                 };
             })(i, info.surah, info.ayah, info.name, split.body);
-            verse.appendChild(document.createTextNode(split.body));
+            verse.appendChild(verseNodes(split.body));
             /* design row 31: on the paper page the mark was gold and the number inside it gold too, 1.85:1.
                The mark stays gold; the digits get their own span so they can be dark (10.9:1). */
-            var anEl = el("span", "mq__ayah-number", " \uFD3E");
-            anEl.appendChild(el("span", "mq__ayah-digits", ayaNum(info.ayah)));
-            anEl.appendChild(document.createTextNode("\uFD3F "));
+            /* 14 Dec 2026 (owner, on his TV): with the digits in their own span the shaper never sees the
+               sign and the number together, so Tizen painted the number beside the rosette. One text node
+               lets the font substitute its composite glyph: measured advance for "\u06DD" + digits is
+               1.279em, exactly the sign alone. */
+            var anEl = el("span", "mq__ayah-number", "");
+            if (quranFaceInUse()) {
+                anEl.textContent = " \u06DD" + ayaNum(info.ayah) + " ";
+            } else {
+                /* no mushaf face on this device: the rosette is drawn, the digits sit inside it */
+                anEl.textContent = ayaNum(info.ayah);
+                ayahRingStyle(anEl);
+            }
             verse.appendChild(anEl);
             flow.appendChild(verse); flow.appendChild(document.createTextNode(" "));
         }
@@ -31058,7 +31867,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 prevText = rawTxt;
 
                 var blockWrap = el("div", "mq__tafsir-block");
-                var badge = el("div", "mq__surah-note", "الآية ﴿" + dg(a) + "﴾");
+                var badge = el("div", "mq__surah-note", quranFaceInUse() ? ("الآية \u06DD" + dg(a)) : "الآية ");
+                if (!quranFaceInUse()) { var bd = el("span", "", dg(a)); ayahRingStyle(bd); badge.appendChild(bd); }
                 blockWrap.appendChild(badge);
 
                 txt.split("\n").forEach(function (para) {
@@ -31096,7 +31906,86 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var EN_CREDIT = "Translation by Talal Itani, ClearQuran.com (CC BY-ND 4.0).";
 
     /* ===== v8.5.0: Direct Verse Tafsir modal overlay ===== */
-    function stripAyahMark(t) { return String(t).replace(/[\s\u00a0]*\ufd3f[^\ufd3e\ufd3f]*\ufd3e[\s\u00a0]*$/, ""); }
+    /* 14 Dec 2026 (owner 2:31am, measured): Amiri Quran draws the waqf marks (U+06D6..U+06ED) 1.74em above
+       the baseline - higher than any letter - so at the default 2.0em leading a mark from one line lands on
+       the kasra of the line above (0.22em of overlap). At 0.70em the ink top is 1.22em and the line above
+       keeps 0.30em clear, and the mark is still readable. The characters are unchanged and only wrapped, so
+       textContent, search and copy see exactly what they saw before. */
+    var WAQF_MARK = /[\u06D6-\u06ED]/;
+    function verseNodes(text) {
+        var frag = document.createDocumentFragment();
+        if (!WAQF_MARK.test(text)) { frag.appendChild(document.createTextNode(text)); return frag; }
+        var parts = String(text).split(/([\u06D6-\u06ED])/), i, p;
+        for (i = 0; i < parts.length; i++) {
+            p = parts[i];
+            if (!p) continue;
+            if (p.length === 1 && WAQF_MARK.test(p)) {
+                var sp = document.createElement("span");
+                sp.className = "mq__waqf";
+                sp.style.fontSize = "0.7em";
+                sp.textContent = p;
+                frag.appendChild(sp);
+            } else frag.appendChild(document.createTextNode(p));
+        }
+        return frag;
+    }
+    /* 14 Dec 2026 (owner, on his TV, second report): «الرقم بيظهر قبل رمز الدائرة». U+06DD + the digits only
+       draws the number INSIDE the rosette when the mushaf face is really what paints the run and its shaper
+       substitutes the composite glyph. Where the fallback font draws the sign, an RTL run puts the digits
+       before it - «٢۝» instead of «۝٢» - which is exactly what he sees. The mark is not trusted to the font
+       any more: when the face is not in use the digits get a drawn ring of their own, which looks the same on
+       every device. */
+    var quranFaceOK = null;
+    function mqMeasure(text, fam) {
+        var d = global.document, s = d.createElement("span");
+        s.style.cssText = "position:absolute;left:-9999px;top:0;font-size:100px;white-space:pre";
+        s.style.fontFamily = fam;
+        s.textContent = text;
+        d.body.appendChild(s);
+        var w = s.getBoundingClientRect().width;
+        d.body.removeChild(s);
+        return w;
+    }
+    /* 14 Dec 2026 (owner, third reading of the same report): the device can HAVE the mushaf face and still
+       draw the sign and the number side by side - a shaper that does not substitute the composite glyph. So
+       "is the font there" is not the question. The question is whether the sign swallows the number:
+         width(«\u06DD») vs width(«\u06DD» + a digit)
+       an enclosing sign takes the digit inside it and the run does not grow; where the digit is painted
+       beside the sign the run grows by about the digit's own width. */
+    function probeQuranFace() {
+        try {
+            var d = global.document;
+            if (!d || !d.body || !d.fonts || !d.fonts.check) { quranFaceOK = false; return; }
+            if (!d.fonts.check('41px "APL Hafs"')) return;          /* not loaded yet: still unknown */
+            var fam = '"APL Hafs", serif';
+            var wSign = mqMeasure("\u06DD", fam);
+            var wBoth = mqMeasure("\u06DD\u0661", fam);
+            var wDigit = mqMeasure("\u0661", fam);
+            if (!(wSign > 0) || !(wDigit > 0)) { quranFaceOK = false; return; }
+            quranFaceOK = (wBoth - wSign) < (wDigit * 0.5);
+        } catch (eQF) { quranFaceOK = false; }
+    }
+    /* asked for at load and settled within four seconds whatever happens */
+    (function askForTheFace() {
+        try {
+            var d = global.document;
+            if (d && d.fonts && d.fonts.load) {
+                d.fonts.load('41px "APL Hafs"').then(probeQuranFace, function () { quranFaceOK = false; });
+            }
+            global.setTimeout(function () { if (quranFaceOK === null) { probeQuranFace(); if (quranFaceOK === null) quranFaceOK = false; } }, 4000);
+        } catch (eAF) {}
+    })();
+    function quranFaceInUse() {
+        if (quranFaceOK === null) probeQuranFace();
+        return quranFaceOK !== false;                                /* unknown: keep what the app always did */
+    }
+    /* the drawn ring: the number in a circle we own, not a glyph we hope for */
+    function ayahRingStyle(e) {
+        e.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-width:1.15em;height:1.15em;" +
+            "border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box;font-size:.62em;line-height:1;" +
+            "vertical-align:middle;margin:0 .2em;padding:0 .1em";
+    }
+    function stripAyahMark(t) { return String(t).replace(/[\s\u00a0]*(?:\ufd3f[^\ufd3e\ufd3f]*\ufd3e|\u06dd[\u0660-\u0669]*)[\s\u00a0]*$/, ""); }
     function openAyahTafsir(surah, ayah, surahName, ayahText) {
         if (tafModal && tafModal.parentNode) {
             if (tafModal._nav) APL.popNav(tafModal._nav);
@@ -31141,7 +32030,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 aText = split.body;
             }
         }
-        var verseTextEl = el("div", "mq__tf-verse-text", (aText ? aText + " ﴿" + dg(tfModalAyah) + "﴾" : "الآية " + dg(tfModalAyah)));
+        var verseTextEl = el("div", "mq__tf-verse-text", (quranFaceInUse() ? (aText ? aText + " \u06DD" + dg(tfModalAyah) : "الآية " + dg(tfModalAyah)) : (aText ? aText + " " : "الآية ")));
+        if (!quranFaceInUse()) { var tfRing = el("span", "", dg(tfModalAyah)); ayahRingStyle(tfRing); verseTextEl.appendChild(tfRing); }
         verseCard.appendChild(verseTextEl);
         body.appendChild(verseCard);
 
@@ -32331,6 +33221,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { audioEl.pause(); } catch (e) {}
         onAudioEnded();
     }
+    var playToken = 0;   /* 14 Dec 2026 (infinall): identifies the current play() request - see its catch below */
     function surahPlayCurrent(rec) {
         fallbackTried = false;
         haltChain(); chainResume = false; curWanted = false;
@@ -32361,9 +33252,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         isLoading = true;
         updateControlsUI();
+        /* 14 Dec 2026 (infinall): the catch below belonged to whichever play() was rejected, not to the current
+           request - a late rejection from a surah the viewer had already left reset isLoading/isPlaying of the
+           new one and left the player showing "stopped" while it was loading. One token per request; an old
+           rejection is ignored. */
+        var myPlay = ++playToken;
         var p = audioEl.play();
         if (p && p.catch) {
             p.catch(function (err) {
+                if (myPlay !== playToken) return;
                 isLoading = false;
                 isPlaying = false;
                 updateControlsUI();
@@ -32389,6 +33286,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             qSleepTimer = setTimeout(function () {
                 qSleepTimer = null; qSleepMin = 0;
                 if (audioEl) { try { audioEl.pause(); } catch (e) {} }
+                /* 14 Dec 2026 (infinall): the timer paused the <audio> element only. With the chain player
+                   (WebAudio, ayah by ayah) the next ayah was already queued and kept playing after the
+                   countdown said the recitation had stopped. */
+                try { haltChain(); } catch (e2) {}
+                chainResume = false; curWanted = false;
+                isPlaying = false;
+                updateControlsUI();
                 if (APL.toast) APL.toast(T("تم إيقاف التلاوة (انتهى المؤقّت)", "Recitation stopped (timer ended)"), true);
             }, min * 60000);
         }
@@ -32448,7 +33352,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 audioEl.src = target;
                 try { audioEl.load(); } catch (e) {}
                 var p = audioEl.play();
-                if (p && p.catch) p.catch(function () {});
+                /* 14 Dec 2026 (infinall): a fallback that failed too was swallowed, so the player sat on its
+                   spinner for ever with nothing said. It says so now, and stops loading. */
+                if (p && p.catch) p.catch(function (err2) {
+                    isLoading = false;
+                    isPlaying = false;
+                    updateControlsUI();
+                    toastErr((APL.lang === "ar" ? "تعذّر تشغيل التلاوة: " : TX("Could not start the recitation: ")) +
+                             String((err2 && (err2.name || err2.message)) || "unknown"));
+                });
                 return true;
             }
             return false;
@@ -32470,6 +33382,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (boundaryPause) { boundaryPause = false; return; }   /* v8.9.90+: the pause is ours, at a surah edge: the advance timer set right after it must survive */
             if (endedAdvanceTimer) { clearTimeout(endedAdvanceTimer); endedAdvanceTimer = null; }
             if (chainTick) { clearInterval(chainTick); chainTick = null; }   /* no 50 ms watcher while paused; "playing" starts it again */
+            /* 14 Dec 2026 (infinall): a pause during loading left the 12s stall watchdog armed and isLoading true,
+               so twelve seconds later it swapped the source and called play() again - the recitation came back on
+               its own after the viewer had stopped it. Stopping stops everything that was waiting on the load. */
+            if (stallWatchdog) { clearTimeout(stallWatchdog); stallWatchdog = null; }
+            isLoading = false;
             isPlaying = false;
             updateControlsUI();
         });
@@ -32479,7 +33396,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             updateControlsUI();
             if (stallWatchdog) clearTimeout(stallWatchdog);
             stallWatchdog = setTimeout(function () {
-                if (isLoading && audioEl && audioEl.src && !fallbackTried) {
+                if (isLoading && audioEl && audioEl.src && !fallbackTried && !audioEl.paused) {
                     tryFallback("12s stall watchdog");
                 }
             }, 12000);
@@ -32695,13 +33612,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             });
             return;
         }
-        var xhrT = new XMLHttpRequest();
-        xhrT.open("GET", (tfKind === "saadi" ? "data/tafsir/" : "data/tafsir-muyassar/") + surah + ".json", true);
-        xhrT.responseType = "json";
-        xhrT.onload = function () {
-            if (xhrT.status === 200 && xhrT.response && xhrT.response.ayahs) {
-                lruSet(tafsirSurahCache, tafsirOrder, sKey, xhrT.response.ayahs, 2);
-                var tf = xhrT.response.ayahs[String(ayah)];
+        var tfUrl = (tfKind === "saadi" ? "data/tafsir/" : "data/tafsir-muyassar/") + surah + ".json";
+        var tfDone = function (resp) {      /* v1.0.24: one body for a packed file and for an XHR */
+            if (resp && resp.ayahs) {
+                lruSet(tafsirSurahCache, tafsirOrder, sKey, resp.ayahs, 2);
+                var tf = resp.ayahs[String(ayah)];
                 if (tf) {
                     tText = String(tf).replace(/\{[0-9]+\}\s*/g, "").replace(/\{([^}]+)\}/g, "$1").trim();
                 }
@@ -32711,6 +33626,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 cb(vText, tText);
             });
         };
+        if (APL.dataPack && APL.dataPack.has(tfUrl)) { APL.dataPack.get(tfUrl, function (e, d) { tfDone(e ? null : d); }); return; }
+        var xhrT = new XMLHttpRequest();
+        xhrT.open("GET", tfUrl, true);
+        xhrT.responseType = "json";
+        xhrT.onload = function () { tfDone(xhrT.status === 200 ? xhrT.response : null); };
         xhrT.onerror = function () {
             loadOfflineVerseText(surah, ayah, function (vt) {
                 cb(vt || "", "");
@@ -32724,17 +33644,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             getVerseFromJuz(surah, ayah, cb);
             return;
         }
+        var metaDone = function (resp) {
+            if (resp) { metaData = resp; getVerseFromJuz(surah, ayah, cb); } else { cb(""); }
+        };
+        if (APL.dataPack && APL.dataPack.has("data/quran/meta.json")) { APL.dataPack.get("data/quran/meta.json", function (e, d) { metaDone(e ? null : d); }); return; }
         var xhrM = new XMLHttpRequest();
         xhrM.open("GET", "data/quran/meta.json", true);
         xhrM.responseType = "json";
-        xhrM.onload = function () {
-            if (xhrM.status === 200 && xhrM.response) {
-                metaData = xhrM.response;
-                getVerseFromJuz(surah, ayah, cb);
-            } else {
-                cb("");
-            }
-        };
+        xhrM.onload = function () { metaDone(xhrM.status === 200 ? xhrM.response : null); };
         xhrM.onerror = function () { cb(""); };
         xhrM.send();
     }
@@ -32757,18 +33674,21 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 return;
             }
             var padJuz = juzNum < 10 ? "0" + juzNum : String(juzNum);
-            var xhrJ = new XMLHttpRequest();
-            xhrJ.open("GET", "data/quran/juz/" + padJuz + ".json", true);
-            xhrJ.responseType = "json";
-            xhrJ.onload = function () {
-                if (xhrJ.status === 200 && xhrJ.response) {
-                    lruSet(juzCache, juzOrder, juzNum, xhrJ.response, 3);
+            var juzUrl = "data/quran/juz/" + padJuz + ".json";
+            var juzDone = function (resp) {
+                if (resp) {
+                    lruSet(juzCache, juzOrder, juzNum, resp, 3);
                     var vInJuz = globalIdx - metaData.juz[juzNum - 1];
-                    cb(xhrJ.response.verses[vInJuz] || "");
+                    cb(resp.verses[vInJuz] || "");
                 } else {
                     cb("");
                 }
             };
+            if (APL.dataPack && APL.dataPack.has(juzUrl)) { APL.dataPack.get(juzUrl, function (e, d) { juzDone(e ? null : d); }); return; }
+            var xhrJ = new XMLHttpRequest();
+            xhrJ.open("GET", juzUrl, true);
+            xhrJ.responseType = "json";
+            xhrJ.onload = function () { juzDone(xhrJ.status === 200 ? xhrJ.response : null); };
             xhrJ.onerror = function () { cb(""); };
             xhrJ.send();
         } catch (e) { cb(""); }
@@ -33390,15 +34310,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (c) return c[ayah] || "";
         if (!enLoading[surah]) {
             enLoading[surah] = true;
-            var xhr = new XMLHttpRequest();
-            xhr.open("GET", "data/tafsir-en/" + surah + ".json", true);
-            xhr.timeout = 8000;
             var fin = function (ok) {
                 window.setTimeout(function () { enLoading[surah] = false; }, ok ? 0 : 20000);   /* a failed surah is retried after 20 s */
             };
-            xhr.onload = function () {
-                var d = null;
-                try { d = JSON.parse(xhr.responseText); } catch (e0) { d = null; }
+            var enDone = function (d) {      /* v1.0.24: one body for a packed file and for an XHR */
                 var src = d && d.ayahs, m = {}, k;
                 if (src && typeof src === "object") {
                     for (k in src) if (Object.prototype.hasOwnProperty.call(src, k)) m[k] = String(src[k]);
@@ -33407,6 +34322,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     fin(true);
                     if (isOpen && curSurah === surah) renderVerseArea();
                 } else { fin(false); }
+            };
+            var enUrl = "data/tafsir-en/" + surah + ".json";
+            if (APL.dataPack && APL.dataPack.has(enUrl)) { APL.dataPack.get(enUrl, function (e, d) { enDone(e ? null : d); }); return ""; }
+            var xhr = new XMLHttpRequest();
+            xhr.open("GET", enUrl, true);
+            xhr.timeout = 8000;
+            xhr.onload = function () {
+                var d = null;
+                try { d = JSON.parse(xhr.responseText); } catch (e0) { d = null; }
+                enDone(d);
             };
             xhr.onerror = function () { fin(false); };
             xhr.ontimeout = function () { fin(false); };
@@ -33709,12 +34634,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 }
             }
             if (!searchData) {
-                var xhrS = new XMLHttpRequest();
-                xhrS.open("GET", "data/quran/search.json", true);
-                xhrS.responseType = "json";
-                xhrS.onload = function () {
-                    if (xhrS.status === 200 && xhrS.response && xhrS.response.search) {
-                        searchData = xhrS.response.search;
+                var searchDone = function (resp) {      /* v1.0.24: one body for a packed file and for an XHR */
+                    if (resp && resp.search) {
+                        searchData = resp.search;
                         normalizedSearchData = [];
                         for (var si = 0; si < searchData.length; si++) {
                             normalizedSearchData.push(normalizeArabic(searchData[si]));
@@ -33722,23 +34644,34 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     }
                     checkDone();
                 };
-                xhrS.onerror = checkDone;
-                xhrS.send();
+                if (APL.dataPack && APL.dataPack.has("data/quran/search.json")) {
+                    APL.dataPack.get("data/quran/search.json", function (e, d) { searchDone(e ? null : d); });
+                } else {
+                    var xhrS = new XMLHttpRequest();
+                    xhrS.open("GET", "data/quran/search.json", true);
+                    xhrS.responseType = "json";
+                    xhrS.onload = function () { searchDone(xhrS.status === 200 ? xhrS.response : null); };
+                    xhrS.onerror = checkDone;
+                    xhrS.send();
+                }
             } else {
                 needed--;
             }
             if (!metaData) {
-                var xhrM = new XMLHttpRequest();
-                xhrM.open("GET", "data/quran/meta.json", true);
-                xhrM.responseType = "json";
-                xhrM.onload = function () {
-                    if (xhrM.status === 200 && xhrM.response) {
-                        metaData = xhrM.response;
-                    }
+                var metaDone2 = function (resp) {
+                    if (resp) { metaData = resp; }
                     checkDone();
                 };
-                xhrM.onerror = checkDone;
-                xhrM.send();
+                if (APL.dataPack && APL.dataPack.has("data/quran/meta.json")) {
+                    APL.dataPack.get("data/quran/meta.json", function (e, d) { metaDone2(e ? null : d); });
+                } else {
+                    var xhrM = new XMLHttpRequest();
+                    xhrM.open("GET", "data/quran/meta.json", true);
+                    xhrM.responseType = "json";
+                    xhrM.onload = function () { metaDone2(xhrM.status === 200 ? xhrM.response : null); };
+                    xhrM.onerror = checkDone;
+                    xhrM.send();
+                }
             } else {
                 needed--;
             }
@@ -35204,17 +36137,33 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return barNum(h12 + ":" + pad(mi)) + " " + (h < 12 ? L("ص", "AM") : L("م", "PM")) + driftNote();
     }
     function barDate() {
-        var day, mon, year;
+        var day, mon, year, dow;
         try {
             var c = APL.cityClock;
-            if (c && c.parts) { var q = c.parts(barZone(), new Date()); day = q.d; mon = q.mo; year = q.y; }
+            /* 14 Dec 2026 (owner, on his TV): the bar used to print the day's name, and it printed the wrong
+               one («الأربعاء ١٤ ديسمبر ٢٠٢٦» on a Monday). The name is back, and it comes from the SAME parts
+               call as the date - the city's own clock answers y/mo/d and the weekday of that same instant -
+               so the name and the date can never disagree again. */
+            /* 14 Dec 2026 (hunter, measured at 6:47pm): the bar read «الاثنين ١٤ ديسمبر ٢٠٢٦ • ٦ رجب ١٤٤٨هـ» - the
+               Gregorian day and the weekday from the city's clock, the Hijri date from APL.prayer.hijri(), which
+               moves a day at maghrib. Two sources for «today» in one line. The date follows the Hijri's own day
+               now: when the Hijri advances, the Gregorian date and its name advance with it. */
+            var when = new Date();
+            try {
+                if (APL.islamic && APL.islamic.today && APL.islamic.todayAfterMaghrib) {
+                    var sh = APL.islamic.todayAfterMaghrib() - APL.islamic.today();
+                    if (sh) when = new Date(when.getTime() + sh * 86400000);
+                }
+            } catch (eS) {}
+            if (c && c.parts) { var q = c.parts(barZone(), when); day = q.d; mon = q.mo; year = q.y; dow = q.dow; }
         } catch (e) {}
-        if (day === undefined) { var d = new Date(); day = d.getDate(); mon = d.getMonth() + 1; year = d.getFullYear(); }
+        if (day === undefined) { var d = when || new Date(); day = d.getDate(); mon = d.getMonth() + 1; year = d.getFullYear(); dow = d.getDay(); }
+        var dn = (typeof dow === "number") ? (APL.lang === "ar" ? DAY_AR[dow] : (APL.lang === "fr" ? DAY_FR : DAY_EN)[dow]) : "";
         if (APL.lang === "ar") {
             /* v1.41: a hard space, or Arabic-Indic digits swallow the gap and «١٢ديسمبر٢٠٢٦» reads as one word */
-            return barNum(day + "\u00A0" + MON_AR[mon - 1] + "\u00A0" + year);
+            return (dn ? dn + " " : "") + barNum(day + "\u00A0" + MON_AR[mon - 1] + "\u00A0" + year);
         }
-        return day + " " + (APL.lang === "fr" ? MON_FR[mon - 1] : MON_EN[mon - 1]) + " " + year;
+        return (dn ? dn + " " : "") + day + " " + (APL.lang === "fr" ? MON_FR : MON_EN)[mon - 1] + " " + year;
     }
     /* design round 28 (Muse 26): a day that is not today needs the same line every other screen prints -
        «السبت • ١٢ ديسمبر ٢٠٢٦» - from one place, so the prayer page can never show «أمس» once and a raw
@@ -35245,6 +36194,37 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* 13 Dec 2026 (owner): the top bar carries the city, the date and the clock and nothing else. The
        one warning that matters - that the times are worked out on the device - sits under the times
        themselves on the prayer screen (js/prayer-page.js). Nothing here reads the network any more. */
+    /* the bar's temperature: the number only, in the same digit set as the clock, and gone (not empty) when
+       there is no reading. weather.js fetches in the background, so the bar polls the reading it already holds
+       every 30 seconds instead of asking the screen to reload. */
+    function wxReading() {
+        try {
+            var w = APL.weather && APL.weather.get ? APL.weather.get() : null;
+            if (!w || w.temp === undefined || w.temp === null) return null;
+            if (APL.weather.failed && APL.weather.failed()) return null;
+            return w;
+        } catch (e) { return null; }
+    }
+    function wxIcon(code, day) {
+        var clear = (code === 0 || code === 1) && day;
+        if (clear) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M18.4 5.6l-1.5 1.5M7.1 16.9l-1.5 1.5"/></svg>';
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10.2a3.8 3.8 0 0 0 .3-7.6A5.4 5.4 0 0 0 7 9.6 3.6 3.6 0 0 0 7 18z"/></svg>';
+    }
+    function wxPaint(node) {
+        if (!node) return;
+        var w = wxReading();
+        if (!w) { node.classList.add("is-off"); return; }
+        node.classList.remove("is-off");
+        var day = true;
+        try { var h = new Date().getHours(); day = h >= 6 && h < 19; } catch (eD) {}
+        var svg = node.querySelector("svg"), b = node.querySelector("b");
+        if (svg) svg.outerHTML = wxIcon(w.code | 0, day);
+        if (b) b.textContent = (APL.digits ? APL.digits(String(Math.round(w.temp))) : String(Math.round(w.temp)));
+    }
+    function wxTick() {
+        try { [].slice.call(document.querySelectorAll(".ah-top__wx")).forEach(wxPaint); } catch (e) {}
+    }
+    try { global.setInterval(wxTick, 30000); } catch (eI) {}
     function barParts() {
         var city = "";
         try { city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
@@ -35288,6 +36268,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         clk.appendChild(el("span", "ah-top__clocknum", (APL.digits ? APL.digits(cp.num) : cp.num)));
         if (cp.period) clk.appendChild(el("span", "ah-top__clockperiod", cp.period));
         mid.appendChild(clk);
+        /* Muse, 14 Dec 2026 (owner): the temperature rides beside the clock in the bar - no card, no border,
+           and no focus. It is a span, nothing registers it in the nav, and with no reading it is display:none
+           rather than a dash. */
+        try {
+            var wxEl = el("span", "ah-top__wx is-off", wxIcon(0, true) + "<b></b>");
+            mid.appendChild(wxEl);
+            wxPaint(wxEl);
+        } catch (eWX) {}
         /* the city badge is not part of the clock: it rides beside it in its own box, so the clock stays
            «٣:٢٠ م» and the badge stays readable (measured: the whole line, badge and all, was landing in
            the clock's number box and the period vanished) */
@@ -35408,7 +36396,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         } catch (e) {}
         return list;
     }
-    APL.abrarChrome = { topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine,
+    APL.abrarChrome = {
+        wxTick: wxTick, topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine,
                         withBarTiles: withBarTiles };
 })(window);
 
@@ -35436,6 +36425,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { ar: "الأذكار", icon: "adhkar", en: "Adhkar", go: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
         { ar: "السبحة", icon: "beads", en: "Tasbih", go: function () { if (APL.openTasbih) APL.openTasbih(); } },
         { ar: "الحديث", icon: "hadith", en: "Hadith", go: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
+        /* 14 Dec 2026 (owner): «الحكم» is in the bar on the Home, and this bar - the one every other screen
+           carries - was one item short of it, so the Home showed the ten-item bar on top of its own eleven
+           and «الحكم» looked like it had been removed. Both bars carry it now, after «الحديث». */
+        { ar: "الحكم", icon: "hekam", en: "Wisdom", go: function () { if (APL.prayerPage && APL.prayerPage.openHekam) APL.prayerPage.openHekam(); } },
         { ar: "الراديو", icon: "radio", en: "Radio", go: function () { if (APL.abrarRadio) APL.abrarRadio.open(); } },
         { ar: "الحسابات", icon: "calc", en: "Calculators", go: function () { if (APL.abrarCalc && APL.abrarCalc.open) APL.abrarCalc.open(); } },   /* owner, 12 Dec 2026: the bar carries a short label; «Calculators» needed 195px in a 192px cell, and the screen holds tools (inheritance, zakat, qada, kaffara, prayer tracking), not only calculators. The screen title keeps the full name. */
         { ar: "الإعدادات", icon: "settings", en: "Settings", go: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
@@ -35878,6 +36871,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         headphones: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="3" y="14" width="4.6" height="6.6" rx="1.7"/><rect x="16.4" y="14" width="4.6" height="6.6" rx="1.7"/></svg>',
         mushaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 4h5v15H6a2 2 0 0 0-2 1.5z"/><path d="M20 5.5A2 2 0 0 0 18 4h-5v15h5a2 2 0 0 1 2 1.5z"/></svg>',
         hadith: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+        hekam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9a3 3 0 0 1 3 3v14H8a2 2 0 0 1-2-2z"/><path d="M6 3.5v15"/><path d="M9.5 8h5M9.5 11.5h5"/></svg>',
         adhkar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3 3.2 4.5 6 4.5 9a4.5 4.5 0 0 1-9 0c0-3 1.5-5.8 4.5-9z"/><path d="M12 20.5v-2"/></svg>',
         radio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 16.5a6.4 6.4 0 0 0 0-9"/><path d="M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 19.2a10.2 10.2 0 0 0 0-14.4"/></svg>',
         calc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h1.5M14 12h1.5M8.5 16h1.5M14 16h1.5"/></svg>',
@@ -35900,6 +36894,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { key: "adhkar", ar: "الأذكار", en: "Adhkar", icon: "adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
         { key: "tasbih", ar: "السبحة", en: "Tasbih", icon: "beads", run: function () { openTasbih(); } },
         { key: "hadith", ar: "الحديث", en: "Hadith", icon: "hadith", run: function () { openHadith(); } },
+        /* 14 Dec 2026 (owner): «الحكم» in the bar, right after «الحديث», as a second door to the SAME wisdom
+           page the «حكم ومواعظ» button opens (prayer-page openHekam) - no new screen and no new card. */
+        { key: "hekam", ar: "الحكم", en: "Wisdom", icon: "hekam", run: function () { if (APL.prayerPage && APL.prayerPage.openHekam) APL.prayerPage.openHekam(); } },
         { key: "radio", ar: "الراديو", en: "Radio", icon: "radio", run: function () { if (APL.abrarRadio) APL.abrarRadio.open(); else if (APL.prayerPage) APL.prayerPage.openStations(); } },
         { key: "calc", ar: "الحسابات", en: "Calculators", icon: "calc", run: function () { if (APL.abrarCalc) APL.abrarCalc.open(); else openCalculators(); } },
         { key: "settings", ar: "الإعدادات", en: "Settings", icon: "settings", run: function () { if (APL.abrarSettings) APL.abrarSettings.open(); } }
@@ -36211,6 +37208,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         refs.heroFill.style.width = Math.round(m.pct) + "%";
         track.appendChild(refs.heroFill);
         side.appendChild(track);
+        /* owner 14 Dec 2026 (Muse): how long ago the last adhan was, under the window's own line. It is the
+           third child of the side column and the only thing that moves when it appears. */
+        refs.elapsed = el("div", "ah-hero__elapsed", "");
+        side.appendChild(refs.elapsed);
 
         card.appendChild(main);
         card.appendChild(side);
@@ -36290,8 +37291,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        the card keeps the launcher's own markup (text + .sx-ayah__s) and only
        hides itself if that markup arrives without a source. */
     function buildWisdom() {
+        /* Muse, 14 Dec 2026: with no text card the two rows above take its row back, so the flag the layout
+           reads is set here, on every render, from the same choice the card itself reads. */
+        try { document.body.classList.toggle("wis-none", homeTextKind() === "none"); } catch (eW) {}
         var card = el("div", "ab-card ah-wis");
-        var lab = el("div", "ah-wis__lab", L("آية اليوم", "Verse of the day"));
+        var lab = el("div", "ah-wis__lab", wisdomLabel());
         var box = el("div", "ah-wis__in");
         refs.hk = box;
         fillWisdom(box, card);
@@ -36311,16 +37315,74 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         reg(card, run);
         return card;
     }
-    function fillWisdom(box, card) {
-        var html = "";
-        /* the only text this card shows is a verse from the shipped Quran data, with its reference */
-        try {
-            if (APL.dailyAyah) {
-                var v = APL.dailyAyah.today();
-                if (!v) { APL.dailyAyah.load(function () { if (refs.hk) { fillWisdom(refs.hk, refs.hk.parentNode); if (refs.hk.parentNode) refs.hk.parentNode.classList.remove("is-empty"); } }); }
-                else html = APL.dailyAyah.markup(v) || "";
-            }
-        } catch (e) { html = ""; }
+    /* ---------- the card's text: a verse, a hadith, a wisdom, or nothing (owner 14 Dec 2026) ----------
+       One choice, saved as the pref "homeText", and the same choice the mihrab reads. The hadith comes from
+       the shipped Riyad as-Salihin pack and the wisdom from the shipped hekam sections; both are picked by
+       the day of the year so the card changes daily without a timer and without a network call. */
+    function homeTextKind() {
+        var k = "ayah";
+        try { if (APL.sys && APL.sys.pref) k = APL.sys.pref("homeText") || "ayah"; } catch (e) {}
+        return (k === "hadith" || k === "hikma" || k === "none") ? k : "ayah";
+    }
+    function hkEsc(v) {
+        return String(v === undefined || v === null ? "" : v).replace(/[&<>"]/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+        });
+    }
+    function hkBox(text, src) {
+        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + hkEsc(text) + '</div>' +
+               '<div class="sx-ayah__s">' + hkEsc(src) + '</div></div>';
+    }
+    function dayIndex(n) {
+        if (!n || n < 1) return 0;
+        var d = new Date();
+        var k = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+        return ((k % n) + n) % n;
+    }
+    function hadithMarkup(cb) {
+        var run = function () {
+            try {
+                APL.riyad.load(function (ok) {
+                    if (!ok || !APL.riyad.text) { cb(""); return; }
+                    var n = APL.riyad.count(1), t = APL.riyad.text(1, dayIndex(n));
+                    cb(t ? hkBox(t, L("من رياض الصالحين", "From Riyad as-Salihin")) : "");
+                });
+            } catch (e) { cb(""); }
+        };
+        if (APL.riyad) { run(); return; }
+        if (APL.lazyLoad) { APL.lazyLoad("js/riyad.js", function () { run(); }); return; }
+        cb("");
+    }
+    function hikmaMarkup(cb) {
+        var get = function (url, done) {
+            try {
+                if (APL.fetchJSON) { APL.fetchJSON(url, 10000).then(function (d) { done(d); }, function () { done(null); }); return; }
+            } catch (e) {}
+            done(null);
+        };
+        get("data/hekam/sections.json", function (secs) {
+            if (!secs || !secs.length) { cb(""); return; }
+            var s = secs[dayIndex(secs.length)];
+            get("data/hekam/" + s.file, function (d) {
+                var items = (d && d.items) || [];
+                if (!items.length) { cb(""); return; }
+                var it = items[dayIndex(items.length)];
+                cb(hkBox(it.text || "", it.ref || d.name || ""));
+            });
+        });
+    }
+    function wisdomLabel() {
+        var k = homeTextKind();
+        if (k === "hadith") return L("حديث اليوم", "Hadith of the day");
+        if (k === "hikma") return L("حكمة اليوم", "Wisdom of the day");
+        return L("آية اليوم", "Verse of the day");
+    }
+    /* the one place that puts text into the card: the ayah path, the hadith path and the wisdom path all
+       land here, so the empty state and the fit are written once. */
+    /* the one place that puts text into the card: the ayah path, the hadith path and the wisdom path all
+       land here, so the empty state and the fit are written once. */
+    function paintWisdom(box, card, html) {
+        if (!box) return;
         if (!html || html.indexOf("sx-ayah__s") < 0) {
             box.innerHTML = "";
             if (card) card.classList.add("is-empty");
@@ -36337,11 +37399,46 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            out the fit is run again. */
         if (global.requestAnimationFrame) global.requestAnimationFrame(function () { try { fitWisdom(box); } catch (eF) {} });
     }
+    /* The home re-renders while these load, and a box that is replaced mid-fetch would never be painted.
+       The text is kept per kind for the session, so the second render paints from memory at once - and the
+       card does not read the 3MB hadith pack again on every render. */
+    var hkCache = {};
+    function fillWisdom(box, card) {
+        var kind = homeTextKind();
+        if (kind === "none") { paintWisdom(box, card, ""); return; }
+        if (kind !== "ayah") {
+            if (hkCache[kind]) { paintWisdom(box, card, hkCache[kind]); return; }
+            /* the box this fetch started for can be gone by the time it lands: the home re-renders while the
+               3MB hadith pack or a hekam section is still being read. refs.hk is the box on screen now. */
+            var land = function (h) {
+                if (h) hkCache[kind] = h;
+                var live = (refs && refs.hk) || box;
+                paintWisdom(live, (live && live.parentNode) || card, h);
+            };
+            if (kind === "hadith") { hadithMarkup(land); return; }
+            hikmaMarkup(land);
+            return;
+        }
+        var html = "";
+        /* the only text this card shows is a verse from the shipped Quran data, with its reference */
+        try {
+            if (APL.dailyAyah) {
+                var v = APL.dailyAyah.today();
+                if (!v) { APL.dailyAyah.load(function () { if (refs.hk) { fillWisdom(refs.hk, refs.hk.parentNode); if (refs.hk.parentNode) refs.hk.parentNode.classList.remove("is-empty"); } }); }
+                else html = APL.dailyAyah.markup(v) || "";
+            }
+        } catch (e) { html = ""; }
+        paintWisdom(box, card, html);
+    }
     /* review 9: 44px, two lines at most; a longer text steps down a little, it is never cut mid-verse */
     function fitWisdom(box) {
         var t = box.querySelector(".sx-ayah__t");
         if (!t) return;
-        var size = 48;
+        /* 14 Dec 2026 (owner 5:30): the text card took the row the «متابعة» card held, so this fit no longer
+           has to squeeze the verse into 108px and started reaching 48px - bigger than the card's own type.
+           The ceiling is the design system's 40px from abrar-screens.css, which is the size the card was
+           drawn at; the fit still steps down below it for a long text. */
+        var size = 40;
         t.style.fontSize = size + "px";
         while (size > 28 && box.scrollHeight > box.clientHeight + 1) {
             size -= 1;
@@ -36470,13 +37567,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         inner.appendChild(buildWisdom());
         var tasksCard = buildTasksCard();
         if (tasksCard) inner.appendChild(tasksCard);
-        inner.appendChild(buildAction());
+        /* 14 Dec 2026 (owner, 5:30): the «متابعة من حيث توقفت» card is gone from the screen - the text card
+           takes its place. buildAction() is kept for the reading position logic but is no longer mounted. */
         buildNavBar();
         if (nav) {
             /* the status rows are rebuilt by js/home-status.js on its own schedule, so the cursor is
                restored by the tile's KEY first and only falls back to the index */
             nav.setTiles(allTiles().map(function (t) { return t.el; }), true, first === true);
-            if (first !== true) {
+            /* 14 Dec 2026 (measured on the remote): a Home rebuild under an open page put the ring back on a
+               Home tile, so Settings opened with no cursor on it and the first Down landed on the second
+               section. A Home that something else is covering draws itself but does not take the cursor. */
+            if (first !== true && !(APL.homeCovered && APL.homeCovered())) {
                 var byKey = indexOfKey(keepKey);
                 /* the 60 s rebuild must not take the ring from a screen on top of Home */
                 var heldRing60 = heldRing();
@@ -36530,8 +37631,46 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function updateText(node, value) {
         if (node.textContent !== value) node.textContent = value;
     }
+    /* the time since the last adhan, in the reader's own words: «مضى ٤ ساعات و٢٠ دقيقة» / "4 h 20 min ago" /
+       "il y a 4 h 20 min". Arabic-Indic digits in Arabic only, the same rule as every other number here. */
+    function elapsedText() {
+        var mins = -1;
+        try {
+            var list = (APL.prayer && APL.prayer.list) ? APL.prayer.list() : [], now = Date.now(), i, best = null;
+            for (i = 0; i < list.length; i++) {
+                if (list[i].key === "sunrise" || !list[i].at) continue;
+                var t = list[i].at.getTime();
+                if (t <= now && (best === null || t > best)) best = t;
+            }
+            if (best !== null) mins = Math.floor((now - best) / 60000);
+        } catch (e) { mins = -1; }
+        if (mins < 0) return "";
+        var h = Math.floor(mins / 60), m = mins % 60;
+        var n = function (v) { return APL.digits ? APL.digits(String(v)) : String(v); };
+        if (APL.lang === "ar") {
+            if (mins < 1) return "مضت دقيقة واحدة";
+            /* «مضت ساعة» for one hour, «مضى ٤ ساعات» above it: the verb and the noun agree with the number, and
+               the digit is left out where the word already says it */
+            if (h === 1) return "مضت ساعة" + (m ? " و" + (m === 1 ? "دقيقة واحدة" : n(m) + (m <= 10 ? " دقايق" : " دقيقة")) : "");
+            var out = "مضى ";
+            if (h) out += n(h) + (h === 2 ? " ساعتان" : (h <= 10 ? " ساعات" : " ساعة"));
+            if (h && m) out += " و";
+            if (m) out += (m === 1 ? "دقيقة واحدة" : n(m) + (m === 2 ? " دقيقتان" : (m <= 10 ? " دقايق" : " دقيقة")));
+            return out;
+        }
+        if (APL.lang === "fr") {
+            if (mins < 1) return "il y a 1 minute";
+            return "il y a " + (h ? h + " h " : "") + (m || (h ? 0 : 1)) + " min";
+        }
+        if (mins < 1) return "1 minute ago";
+        return (h ? h + " h " : "") + (m || (h ? 0 : 1)) + " min ago";
+    }
     function update() {
         var bp = barParts();
+        if (refs.elapsed) {
+            var et = elapsedText();
+            if (refs.elapsed._t !== et) { refs.elapsed._t = et; refs.elapsed.textContent = et; }
+        }
         if (refs.clock) updateText(refs.clock, clockText(bp));
         if (refs.city) updateText(refs.city, bp ? bp.city : cityName());
         if (refs.date) {
@@ -36585,6 +37724,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function open() {
         if (global.APL_MARK) global.APL_MARK("home:open");
+        /* 14 Dec 2026 (measured, Muse 26): the bar's «Home» button did nothing on the calculator screen -
+           the calculator stays open over Home, so the press changed no pixel. Every other screen's open()
+           closes what is under it (APL.closeScreens); Home's did not, because Home is the one screen that is
+           always there. It closes the others now and keeps itself. */
+        if (APL.closeScreens) APL.closeScreens("home");
         var fresh = !root;
         if (fresh) build();
         var first = !openFlag;   /* v1.30: the screen opens on its own content, never on the top bar */
@@ -36621,7 +37765,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     /* v0.2.1 (AI round 11, session-resume): the TV tore the webview down on the screen the
                        reader was on; the Home Screen is up and quiet, so put that screen back - silently,
                        once, and only if it is still a screen this build can open. */
-                    if (APL.sessionResume && APL.sessionResume.resume) {
+                    /* 14 Dec 2026 (measured): this ran on EVERY Home open, not only at start-up. Pressing the
+                       bar's «Home» from the calculator closed the calculator, and 250ms later this reopened
+                       it from the record the calculator itself had written - so the press changed nothing on
+                       the glass. It runs only on the cold-start open now, the one that builds the screen. */
+                    if (fresh && APL.sessionResume && APL.sessionResume.resume) {
                         global.setTimeout(function () { try { APL.sessionResume.resume(); } catch (eR) {} }, 250);
                     }
                 });
@@ -36659,6 +37807,25 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        key, so it could never open on his set. The opener now lives in abrar-diag-screen.js, next to the red
        key it reads: two red presses. ?debug=1, #diag and APL.diagScreen.show() still open it. */
 
+    /* 14 Dec 2026 (Muse): the mihrab shows the same text as the home card, from the same choice and the same
+       data - one reader, two screens, so they can never show different things. Plain strings, not markup. */
+    APL.homeTextGet = function (cb) {
+        var kind = homeTextKind();
+        if (kind === "none") { cb(null); return; }
+        var done = function (html) {
+            if (!html) { cb(null); return; }
+            var t = document.createElement("div");
+            t.innerHTML = html;
+            var b = t.querySelector(".sx-ayah__t"), s2 = t.querySelector(".sx-ayah__s");
+            var text = b ? b.textContent.trim() : "";
+            cb(text ? { text: text, src: s2 ? s2.textContent.trim() : "", kind: kind } : null);
+        };
+        if (kind === "hadith") { hadithMarkup(done); return; }
+        if (kind === "hikma") { hikmaMarkup(done); return; }
+        var html = "";
+        try { if (APL.dailyAyah) { var v = APL.dailyAyah.today(); html = v ? (APL.dailyAyah.markup(v) || "") : ""; } } catch (e) {}
+        done(html);
+    };
     APL.navIcons = SVG;          /* v8.9.122: every screen's bar reads the icons from here */
     APL.abrarHome = {
         /* js/home-status.js registers its rows and cards here: they become Home tiles and the cursor
@@ -36770,7 +37937,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function setPref(k, v) { try { sys.setPref(k, v); } catch (e) {} }
     function num(n) { return String(n); }
     function p() { return APL.prayer; }
-    function reg(node, run) { tiles.push({ el: node, run: run }); return node; }
+    /* 14 Dec 2026 (hunter): setTiles is handed the elements, not these {el, run} pairs, so a row's action is
+       written on the node as well. If a press ever reaches onSelect with the element and no pair, the row
+       still runs instead of doing nothing. */
+    function reg(node, run) { tiles.push({ el: node, run: run }); try { node.__navRun = run; } catch (e) {} return node; }
 
     /* ---------- values ---------- */
     /* v1.41: Arabic, English and French in one row. The French column is written as the French reader says
@@ -36858,7 +38028,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (v === "ar") return "العربية";
         if (v === "en") return "English";
         if (v === "fr") return "Français";
-        return APL.lang === "ar" ? "العربية (تلقائي)" : "Automatic";
+        /* 14 Dec 2026 (infinall): «Automatic» went to the screen raw, so the French interface showed one English
+           word between two French ones. It goes through the same translator as every other English string. */
+        return APL.lang === "ar" ? "العربية (تلقائي)" : (APL.tx ? APL.tx("Automatic") : "Automatic");
     }
     var LANG_CYCLE = ["ar", "en", "fr", "auto"];
     function langNext() {
@@ -36871,7 +38043,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            was reading something keeps their place. The reload stays as the fallback for an old bundle. */
         var want = APL.resolveLang ? APL.resolveLang(next) : next;
         if (APL.setLang && APL.setLang(want)) {
-            try { if (APL.abrarHome && APL.abrarHome.open) APL.abrarHome.open(); } catch (e1) {}
             try { render(); } catch (e2) { try { open(); } catch (e3) {} }
             return;
         }
@@ -36960,7 +38131,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function rowsMethod() {
         return [
-            { label: L("طريقة الحساب", "Calculation method"), value: methodName, action: L("تغيير", "Change"), run: methodNext },
+            { label: L("طريقة الحساب", "Calculation method"), value: methodName, action: L("تغيير", "Change"),
+              run: function () { openPick("method", nav ? nav.index : null); } },
             {
                 label: L("مذهب العصر", "Asr school"),
                 value: function () { return school() ? L("الحنفي", "Hanafi") : L("الشافعي", "Shafi'i"); },
@@ -36975,7 +38147,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function rowsLang() {
         return [
-            { label: L("لغة الواجهة", "Interface language"), value: langLabel, action: L("تغيير", "Change"), run: langNext }
+            { label: L("لغة الواجهة", "Interface language"), value: langLabel, action: L("تغيير", "Change"),
+              run: function () { openPick("lang", nav ? nav.index : null); } }
         ];
     }
     function rowsFont() {
@@ -37129,6 +38302,28 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             };
         });
     }
+    /* design round 20 (Muse, 14 Dec 2026): the four looks of the launcher itself - colours, corner
+       radius, border and background texture - chosen here. The choice is a pref (uiTheme) and it is
+       written on <html data-theme> at once by js/abrar-ui-theme.js, so nothing reloads. */
+    function uiThemeRows() {
+        var list = [];
+        try { list = APL.uiThemes ? APL.uiThemes() : []; } catch (e) { list = []; }
+        return list.map(function (t) {
+            var cur = "";
+            try { cur = APL.uiTheme ? APL.uiTheme() : "glass"; } catch (e) { cur = "glass"; }
+            return {
+                label: L(t.ar, t.en),
+                swatch: t.swatch,
+                value: function () {
+                    var now = "glass";
+                    try { now = APL.uiTheme ? APL.uiTheme() : "glass"; } catch (e) { now = "glass"; }
+                    return now === t.key ? L("مختار", "Selected") : "";
+                },
+                action: cur === t.key ? null : L("اختيار", "Choose"),
+                run: function () { try { APL.setUiTheme(t.key); } catch (e) {} }
+            };
+        });
+    }
     /* the four designs of the wisdom reader, in the order the reader itself cycles them (js/hikam.js SKINS) */
     var HIKAM_LOOK_KEY = "apl.hikam.skin.v1";
     var HIKAM_LOOK = ["majlis", "minbar", "mushaf", "lawha"];
@@ -37150,6 +38345,26 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function rowsLook() {
         return [
+            /* 14 Dec 2026 (owner, via Muse): the theme, the text colour and the home text sit together at the
+               top of «المظهر», each showing its current value and each opening a list. */
+            {
+                label: L("الثيم", "Theme"),
+                value: function () { return uiThemeName(); },
+                action: L("تغيير", "Change"),
+                run: function () { openPick("uiTheme", nav ? nav.index : null); }
+            },
+            {
+                label: L("لون النص", "Text colour"),
+                value: function () { return textColorName(); },
+                action: L("تغيير", "Change"),
+                run: function () { openPick("textColor", nav ? nav.index : null); }
+            },
+            {
+                label: L("نص الرئيسية", "Home text"),
+                value: function () { return homeTextName(); },
+                action: L("تغيير", "Change"),
+                run: function () { openPick("homeText", nav ? nav.index : null); }
+            },
             /* 12 Dec 2026 (owner): the Living Mihrab had no door and no settings after the launcher's
                desktop was deleted. Its six settings are a screen of their own (js/mihrab-screen.js);
                this row is the way in. The section list stays at the eight it was laid out for - a ninth
@@ -37199,9 +38414,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { ar: "حجم خط الواجهة", en: "Interface text size", rows: rowsFont },
         { ar: "الصوت والتنبيهات", en: "Sound and alerts", rows: rowsSound },
         { ar: "المظهر", en: "Appearance", rows: rowsLook },
-        { ar: "لون النص", en: "Text colour", rows: themeRows },
         { ar: "عن أبرار", en: "About Abrar", rows: rowsAbout }
     ];
+    /* 14 Dec 2026 (measured): SEC_COUNT was the literal 8 and stayed 8 when the «الثيم» section was added, so
+       the list thought it ended at «لون النص»: Down from there jumped into the bottom bar and the ninth section
+       «عن أبرار» could not be reached at all (measured: Down from index 7 landed on the bar, index 21, while
+       the tile right below it, index 8, was skipped). The count follows the list now, so the next section added
+       cannot break it again. */
+    SEC_COUNT = SECTIONS.length;
+    ROW0 = SEC_COUNT;
 
     /* ---------- drawing ---------- */
     var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
@@ -37223,8 +38444,182 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return s;
     }
 
+    /* ---------- the open picker (design: Muse, 14 Dec 2026) ----------
+       A row with a handful of named choices opens a list of them instead of cycling through them: one row
+       per choice, Up/Down walk it, OK takes it and closes, Back leaves it. Eight rows fit the column exactly
+       (8 x 64 + 7 x 6 = 554 of 624), so a picker of eight never needs to scroll and never eats the safe area
+       the way a ninth section did. It draws in the section column itself, with the same row geometry and the
+       same focus ring as the sections around it. */
+    var pick = null;   /* { kind, options: [{ id, label, note }], at, opener } */
+    function langOptions() {
+        return [
+            { id: "ar", label: "العربية", note: "" },
+            { id: "en", label: "English", note: "" },
+            { id: "fr", label: "Français", note: "" },
+            { id: "auto", label: L("تلقائي", "Automatic"), note: "" }
+        ];
+    }
+    /* owner 14 Dec 2026: one choice for the home card's text, and the mihrab reads the same key. */
+    function homeTextOptions() {
+        return [
+            { id: "ayah", label: L("آية", "Ayah"), note: "" },
+            { id: "hadith", label: L("حديث", "Hadith"), note: "" },
+            { id: "hikma", label: L("حكمة", "Wisdom"), note: "" },
+            { id: "none", label: L("بدون", "None"), note: "" }
+        ];
+    }
+    function homeTextName() {
+        var cur = pref("homeText") || "ayah", i, o = homeTextOptions();
+        for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
+        return o[0].label;
+    }
+    /* Muse, 14 Dec 2026: «الثيم» and «لون النص» were sections of their own with four rows each, and the
+       owner went looking for the text colour under the theme and did not find it. Both are rows inside
+       «المظهر» now and each opens a list, so the panel stays eight rows and the panel never scrolls. */
+    function uiThemeOptions() {
+        var list = [];
+        try { list = APL.uiThemes ? APL.uiThemes() : []; } catch (e) { list = []; }
+        return list.map(function (t) { return { id: String(t.key), label: L(t.ar, t.en), note: "" }; });
+    }
+    function uiThemeNow() { try { return APL.uiTheme ? APL.uiTheme() : "glass"; } catch (e) { return "glass"; } }
+    function uiThemeName() {
+        var cur = uiThemeNow(), o = uiThemeOptions(), i;
+        for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
+        return o.length ? o[0].label : "";
+    }
+    function textColorOptions() {
+        var list = [];
+        try { list = APL.uiTextThemes ? APL.uiTextThemes() : []; } catch (e) { list = []; }
+        return list.map(function (t) { return { id: String(t.key), label: L(t.ar, t.en), note: "" }; });
+    }
+    function textColorNow() { return themeNow(); }
+    function textColorName() {
+        var cur = textColorNow(), o = textColorOptions(), i;
+        for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
+        return o.length ? o[0].label : "";
+    }
+    function rowsHomeText() {
+        return [{
+            label: L("نص الرئيسية", "Home text"),
+            value: function () { return homeTextName(); },
+            action: L("تغيير", "Change"),
+            run: function () { openPick("homeText", nav ? nav.index : null); }
+        }];
+    }
+    function methodOptions() {
+        var list = global.APL_METHODS || [], out = [], i, j, m;
+        for (i = 0; i < METHOD_CYCLE.length; i++) {
+            var id = METHOD_CYCLE[i];
+            if (id === "auto") { out.push({ id: "auto", label: L("تلقائي", "Automatic"), note: "" }); continue; }
+            for (j = 0; j < list.length; j++) {
+                if (String(list[j].id) === String(id)) {
+                    m = list[j];
+                    out.push({ id: String(id), label: APL.lang === "ar" ? m.ar : m.en,
+                               note: (m.fajr !== undefined ? m.fajr + "° · " + m.isha + "°" : "") });
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+    function curMethodId() {
+        var v = pref("prayerMethod");
+        return (v === undefined || v === null || v === "auto") ? "auto" : String(parseInt(v, 10));
+    }
+    function openPick(kind, openerIdx) {
+        var opts = kind === "lang" ? langOptions()
+                 : kind === "homeText" ? homeTextOptions()
+                 : kind === "uiTheme" ? uiThemeOptions()
+                 : kind === "textColor" ? textColorOptions()
+                 : methodOptions();
+        var curId = kind === "lang" ? (pref("language") || "auto")
+                  : kind === "homeText" ? (pref("homeText") || "ayah")
+                  : kind === "uiTheme" ? uiThemeNow()
+                  : kind === "textColor" ? textColorNow()
+                  : curMethodId();
+        var at = 0, i;
+        for (i = 0; i < opts.length; i++) if (opts[i].id === curId) { at = i; break; }
+        pick = { kind: kind, options: opts, at: at, opener: (openerIdx === undefined ? null : openerIdx), sec: secIdx };
+        render(at);
+    }
+    /* the section the picker was opened from must still be the open one when it closes: the rows are
+       rebuilt with the list, and a focus that lands on the list on the way back used to switch sections */
+    var secLock = 0;
+    function lockSec() { secLock = Date.now(); }
+    function closePick() {
+        if (!pick) return;
+        var back = pick.opener, keepSec = pick.sec;
+        pick = null;
+        secIdx = keepSec;
+        lockSec();
+        render(back);
+        if (back !== null && back !== undefined) nav.focus(back);
+    }
+    function pickApply(idx) {
+        if (!pick) return;
+        var o = pick.options[idx];
+        if (!o) return;
+        var back = pick.opener, kind = pick.kind, keepSec = pick.sec;
+        pick = null;
+        secIdx = keepSec;
+        lockSec();
+        if (kind === "lang") {
+            /* 14 Dec 2026 (hunter, 1280x720, real remote): this opened the Home after saving, so choosing a
+               language closed Settings and looked like it had worked because the screen changed - while the
+               interface stayed in the old language. Settings stays where it is and redraws itself in the new
+               language, with the cursor back on the language row. */
+            setPref("language", o.id);
+            var want = APL.resolveLang ? APL.resolveLang(o.id) : o.id;
+            if (APL.setLang && APL.setLang(want)) {
+                try { render(back); } catch (e2) { try { open(); } catch (e3) {} }
+                if (back !== null && back !== undefined) { try { nav.focus(back); } catch (e4) {} }
+                return;
+            }
+            global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
+            return;
+        }
+        if (kind === "uiTheme") {
+            try { if (APL.setUiTheme) APL.setUiTheme(o.id); } catch (e1) {}
+            render(back);
+            if (back !== null && back !== undefined) nav.focus(back);
+            return;
+        }
+        if (kind === "textColor") {
+            /* safe-mode.js listens on this pref and repaints the body class at once */
+            setPref("uiTextColor", o.id);
+            render(back);
+            if (back !== null && back !== undefined) nav.focus(back);
+            return;
+        }
+        if (kind === "homeText") {
+            setPref("homeText", o.id);
+            try { if (APL.abrarHome && APL.abrarHome.refresh) APL.abrarHome.refresh(); } catch (e1) {}
+            render(back);
+            if (back !== null && back !== undefined) nav.focus(back);
+            return;
+        }
+        setPref("prayerMethod", o.id);
+        reloadTimes();
+        render(back);
+        if (back !== null && back !== undefined) nav.focus(back);
+    }
+
     function buildList() {
         listEl.innerHTML = "";
+        if (pick) {
+            pick.options.forEach(function (o, i) {
+                var prow = el("div", "abset__sec abset__pick" + (i === pick.at ? " is-sel" : ""));
+                prow.appendChild(el("span", "abset__secn", o.label));
+                if (o.note) prow.appendChild(el("span", "abset__pnote", o.note));
+                /* the mark is a tick on its own: «✓ مختار» read as a value of the row, not as a mark */
+                if (i === pick.at) prow.appendChild(el("span", "abset__tick", "\u2713"));
+                var prun = function () { pickApply(i); };
+                prow.addEventListener("click", prun);
+                reg(prow, prun);
+                listEl.appendChild(prow);
+            });
+            return;
+        }
         SECTIONS.forEach(function (sec, i) {
             var row = el("div", "abset__sec" + (i === secIdx ? " is-sel" : ""));
             row.appendChild(el("span", "abset__secn", L(sec.ar, sec.en)));
@@ -37268,7 +38663,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 run = function () { say(r.note); };
             } else if (r.action) {
                 act.appendChild(el("span", "abset__btn", r.action));
-                run = function () { r.run(); render(null, focusIndex); };
+                /* the picker draws itself; a second render here would put the cursor back on the row */
+                run = function () { r.run(); if (!pick) render(null, focusIndex); };
                 act.appendChild(el("span", ""));
                 row.addEventListener("click", run);
             }
@@ -37281,7 +38677,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
 
         var foot = el("div", "abset__foot");
-        var st = stamp();
+        /* 14 Dec 2026 (owner, 1280): «آخر تحديث للموقع» printed under every panel, and under «المظهر»'s eight
+           rows it was cut by the panel's 624px edge. It is the location's own line, so it stays in the location
+           section - where it also fits. */
+        var sec0 = SECTIONS[secIdx] || {};
+        var isPlace = sec0.en === "City and location" || sec0.ar === "المدينة والموقع";
+        var st = isPlace ? stamp() : "";
         if (st) foot.appendChild(el("div", "abset__f1", st));
         /* 13 Dec 2026 (owner's review): «أبرار · إصدار …» sat under all eight panels and said the same
            thing eight times. The version lives in «عن أبرار», where someone looking for it goes. */
@@ -37295,7 +38696,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* the nine items and their order live in abrar-chrome.js; this screen only says which one is its own */
     function navItems() { return APL.abrarChrome.navItems("settings"); }
     function buildNavBar() {
-        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings", reg: reg }));
+        /* 14 Dec 2026: the bar is drawn and clickable but it is not a tile on this screen. The cursor lives in
+           the section list (a closed ring) and the panel beside it; the way out of Settings is Back. A bar the
+           arrows can enter is a bar the arrows can strand the cursor on - measured on the remote: Down on the
+           bar did nothing and Up walked into the panel's rows and stopped. */
+        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings" }));
     }
 
     /* ---------- the rows take the cursor ----------
@@ -37319,31 +38724,40 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function onKey(code, e) {
         var K = APL.KEY || {};
         var up = K.UP || 38, down = K.DOWN || 40, left = K.LEFT || 37, right = K.RIGHT || 39, enter = K.ENTER || 13;
-        if (!nav || !rowCount()) return false;
+        if (!nav) return false;
+        if (!pick && !rowCount()) return false;
         var i = nav.index;
         if (i < 0) return false;
         refreshIfTop();
+        if (pick) {
+            /* the picker's rows are the column: the arrows move between them, OK takes one, Back leaves.
+               14 Dec 2026 (Muse, measured): the section list wraps and the picker did not, so Down on the last
+               method stopped dead. Both wrap now - one rule for the column, whether it lists sections or
+               choices. */
+            if (code === enter) { if (!enterSeen(i, e)) pickApply(i); return true; }
+            var pn = pick.options.length;
+            if (code === down && i === pn - 1) { nav.focus(0); if (APL.sound) APL.sound.tick(); return true; }
+            if (code === up && i === 0) { nav.focus(pn - 1); if (APL.sound) APL.sound.tick(); return true; }
+            return false;
+        }
         if (i < ROW0) {
             /* Enter on a section opens its rows. On the list itself the arrows keep their ordinary behaviour.
                v0.2.1 (design round 6, Muse): the section also OPENS here and only here. Walking the seven
                sections with the arrows used to rebuild the panel on every step - six rebuilds of the same
                content while the cursor crossed the list, and the flicker that came with them. */
+            /* 14 Dec 2026 (Muse, measured on the remote): the list is a CLOSED ring. Down on the last section
+               goes back to the first, Up on the first goes to the last, and no arrow ever leaves the list. It
+               used to hand the cursor to the bottom bar, and from there the bar's own Down did nothing and Up
+               wandered into the rows of the left panel (12, 11, 10, 9 ... and then six presses with no
+               movement at all): the viewer had no way back to the sections. The bar is left with Back, which
+               is what a viewer reaches for anyway. */
             if (code === down && i === ROW0 - 1) {
-                /* the way out of the list is the page's own entry in the bar below, not its first item.
-                   12 Dec 2026 (Claude, on the code): the index was a fixed SEC_COUNT + 8, which is only
-                   right when the open section has no rows - with rows it landed inside them, on a different
-                   tile for every section and never on «الإعدادات». The bar starts after the rows, and its
-                   own entry is the last of its nine items. */
-                nav.focus(ROW0 + rowCount() + (navItems().length - 1));
+                nav.focus(0);
                 if (APL.sound) APL.sound.tick();
                 return true;
             }
-            /* 13 Dec 2026 (owner, measured): UP on the first section did nothing, and DOWN from the bottom bar
-               did nothing either - the bar took the focus and the viewer had no way back up. The list and the
-               bar are one ring now: UP from the first section enters the bar, DOWN from the bar returns to the
-               first section. */
             if (code === up && i === 0) {
-                nav.focus(ROW0 + rowCount() + (navItems().length - 1));
+                nav.focus(ROW0 - 1);
                 if (APL.sound) APL.sound.tick();
                 return true;
             }
@@ -37413,6 +38827,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             onKey: onKey,
             onFocus: function (i) {
                 focusIndex = i;
+                if (pick) return;
+                if (secLock && Date.now() - secLock < 600) return;   /* the picker just closed: keep the section */
                 /* 12 Dec 2026 (owner's decision): the lit section and the rows beside it must always be the
                    same section. On a TV the highlight is the only proof the viewer has - a ring on one
                    section with another section's rows beside it is no proof at all. Walking the list now
@@ -37421,11 +38837,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 /* back on this screen after a change made elsewhere (a new city): draw the rows again */
                 refreshIfTop();
             },
-            onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
+            onSelect: function (i, e) {
+                var t = tiles[i];
+                if (t && t.run) { t.run(); return; }
+                var el = (e && e.nodeType === 1) ? e : null;
+                if (el && el.__navRun) el.__navRun();
+            },
             /* 12 Dec 2026 (measured): Back from inside a section's rows closed the whole Settings screen -
                the viewer lost the section he was in and had to open Settings again. It is one step back
                now: rows -> the section list -> (from the list) the screen itself. */
             onBack: function () {
+                if (pick) { closePick(); if (APL.sound) APL.sound.back(); return true; }
                 if (inRows()) { nav.focus(secIdx); if (APL.sound) APL.sound.back(); return true; }
                 close();
                 return true;
@@ -37462,9 +38884,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (!inner) return;
         var keep = (forceIdx !== undefined && forceIdx !== null) ? forceIdx : ((nav && nav.index >= 0) ? nav.index : focusIndex);
         if (keepIdx !== undefined && keepIdx !== null) keep = keepIdx;
+        /* 14 Dec 2026 (measured): a render that came while nav.index was -1 (setTiles clears it, then
+           refocuses) kept the -1 and called focus(-1), which returns without doing anything - the screen
+           ended up with no ring at all until the Home Screen put one back on its own tile. */
+        if (!(keep >= 0)) keep = 0;
         tiles = [];
+        ROW0 = pick ? pick.options.length : SEC_COUNT;
         buildList();
-        buildPanel();
+        if (pick) panelRows = []; else buildPanel();
         /* the nav bar is rebuilt with the tiles: it is not part of the section list */
         var bar = inner.querySelector(".abset__nav");
         if (bar) bar.parentNode.removeChild(bar);
@@ -37498,6 +38925,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
+        /* 14 Dec 2026 (Muse, measured on the remote): the screen opened with the ring still on the Home tile
+           underneath, so nothing on Settings looked focused and the first Down moved the cursor to the SECOND
+           section - «المدينة والموقع» could only be reached by pressing Up. The ring is put back on the open
+           section once the screen is really on the glass. */
+        var raf = global.requestAnimationFrame || function (f) { return global.setTimeout(f, 16); };
+        raf(function () {
+            if (!openFlag || !root) return;
+            var cur = document.querySelector(".is-focused");
+            if (cur && root.contains && root.contains(cur)) return;
+            nav.focus(nav.index >= 0 ? nav.index : secIdx);
+        });
     }
 
     function close() {
@@ -38551,6 +39989,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         document.body.appendChild(root);
 
         nav = new APL.Nav({
+            /* 14 Dec 2026 (owner, on his TV): «لما اتنقل لذاعات بلغات أخرى وقصص الصحابة الريموت بينزل تحت».
+               The three mode buttons sit on one row at y=196 and the letter rail starts at y=240, and this nav
+               let Left and Right cross rows: the letter 44px below the button won the horizontal move, so the
+               two buttons could not be entered from anywhere (measured: from the first button Left landed on
+               «ب», from the second on «خ»). Rows are rows now - Left and Right stay on the row they are on. */
+            rows: true,
             onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
             /* 12 Dec 2026 (owner): the launcher filters the stations the moment the remote lands on a letter -
                no OK. The strip keeps the focus; only the rows under it change. */
@@ -38953,7 +40397,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var mainBtn = el("div", "ard__btn ard__btn--sah-main");
         mainBtn.setAttribute("data-mainbtn", "1");
         mainBtn.innerHTML = mainLabel();
-        var mainRun = function () { var s = mainStory(); if (s) pick(s.id); };
+        /* 14 Dec 2026 (infinall): on a fresh device mainStory() is null three times over - no story is
+           sounding, the ring is on this very button (a row carries the sid, not the button) and no story was
+           ever chosen here - so the button that says «تشغيل» did nothing at all: no toast, no change. It
+           falls back to the first story in the list, which is what the button means when nothing is playing. */
+        var mainRun = function () { var s = mainStory() || items()[0]; if (s) pick(s.id); };
         mainBtn.addEventListener("click", mainRun);
         tiles.push({ el: mainBtn, run: mainRun });
         btns.appendChild(mainBtn);
@@ -39780,5 +41228,46 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/perf-hud.js"]=1;
+/* === js/abrar-ui-theme.js === */
+/* ============================================================================================
+   abrar-ui-theme.js · design/themes · Muse, 14 Dec 2026
+   The four looks live in css/abrar-themes.css, keyed on <html data-theme="...">. This file owns the
+   choice: it reads the pref, writes the attribute on the document element, and re-applies it when
+   the pref changes - no reload, and the same path at boot and from Settings.
+   Pref: uiTheme = glass | mashrabiya | night | sepia   (glass is the shipped default)
+   ============================================================================================ */
+(function (global) {
+    var APL = global.APL = global.APL || {};
+    var KEY = "uiTheme";
+    var LIST = [
+        { key: "glass",      ar: "زجاج وذهب",  en: "Glass & gold",  fr: "Verre et or",   swatch: "linear-gradient(90deg,#0A1020,#F5C842)" },
+        { key: "mashrabiya", ar: "مشربية",     en: "Mashrabiya",    fr: "Moucharabieh",  swatch: "linear-gradient(90deg,#04140D,#C9A227)" },
+        { key: "night",      ar: "مسجد ليلي",  en: "Night mosque",  fr: "Mosquée de nuit", swatch: "linear-gradient(90deg,#060B24,#DCE6F5)" },
+        { key: "sepia",      ar: "ورق ومصحف",  en: "Parchment",     fr: "Parchemin",     swatch: "linear-gradient(90deg,#221A12,#D08A5A)" }
+    ];
+    var cur = "glass";
+    function known(k) { for (var i = 0; i < LIST.length; i++) if (LIST[i].key === k) return true; return false; }
+    function store() { return APL.sys || global.sys || null; }   /* the pref store is APL.sys in this build */
+    function stored() { try { var s = store(); return String((s && s.pref(KEY)) || "glass"); } catch (e) { return "glass"; } }
+    function apply() {
+        var k = stored();
+        if (!known(k)) k = "glass";          /* an older build's value lands on the default, never nowhere */
+        cur = k;
+        try { global.document.documentElement.setAttribute("data-theme", k); } catch (e) {}
+    }
+    APL.uiTheme = function () { return cur; };
+    APL.uiThemes = function () { return LIST; };
+    APL.setUiTheme = function (k) {
+        if (!known(k)) k = "glass";
+        try { var s = store(); if (s && s.setPref) s.setPref(KEY, k); } catch (e) {}
+        apply();
+    };
+    apply();
+    try { var s = store(); if (s && s.onPref) s.onPref(KEY, apply); } catch (e) {}
+    try { global.document.addEventListener("DOMContentLoaded", apply); } catch (e) {}
+    try { global.addEventListener("load", apply); } catch (e) {}
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/abrar-ui-theme.js"]=1;
 /* bundle end: boot.js checks this ran (cgn-18) */
 window.APL_BUNDLE_END = true;

@@ -47,6 +47,7 @@
 
     /* ---------------- the Quran files (read only) ---------------- */
     function getJSON(path) {
+        if (APL.dataPack && APL.dataPack.has(DIR + path)) return APL.dataPack.getP(DIR + path);   /* v1.0.24: packed */
         return new Promise(function (resolve, reject) {
             var r = new global.XMLHttpRequest(), done = false;
             function fin(err, d) {

@@ -65,8 +65,41 @@
         try {
             var pr = global.EventTarget && global.EventTarget.prototype, add = pr && pr.addEventListener, rem = pr && pr.removeEventListener;
             if (!add || !rem) return;
-            pr.addEventListener = function () { lNow++; return add.apply(this, arguments); };
-            pr.removeEventListener = function () { lNow--; return rem.apply(this, arguments); };
+            /* 14 Dec 2026 (infinall): the counter was a bare +1/-1. A removeEventListener for a listener that was
+               never added (a different function, a different capture flag, a target that never got it) pulled the
+               number down, and the same function added twice counted twice but came off once - so the one number
+               this diagnostic exists for drifted in both directions and could hide a real leak. A listener is
+               counted once per (target, type, capture, function) and only its own remove takes it off. A
+               {once:true} listener removes itself and is never counted. */
+            var live = new WeakMap(), lid = 0;
+            function lk(type, fn, opts) {
+                var cap = false;
+                try { cap = !!(opts && (typeof opts === "object" ? opts.capture : opts)); } catch (e) { cap = false; }
+                var id = 0;
+                if (fn && (typeof fn === "function" || typeof fn === "object")) {
+                    try { id = fn.__aplLid || (fn.__aplLid = ++lid); } catch (e2) { id = 0; }
+                }
+                return type + "|" + (cap ? 1 : 0) + "|" + id;
+            }
+            pr.addEventListener = function (type, fn, opts) {
+                try {
+                    var self_ = !!opts && typeof opts === "object" && opts.once;
+                    if (!self_) {
+                        var m = live.get(this);
+                        if (!m) { m = {}; live.set(this, m); }
+                        var k = lk(type, fn, opts);
+                        if (!m[k]) { m[k] = 1; lNow++; }
+                    }
+                } catch (e3) {}
+                return add.apply(this, arguments);
+            };
+            pr.removeEventListener = function (type, fn, opts) {
+                try {
+                    var m2 = live.get(this), k2 = lk(type, fn, opts);
+                    if (m2 && m2[k2]) { delete m2[k2]; lNow--; }
+                } catch (e4) {}
+                return rem.apply(this, arguments);
+            };
             lcOn = true;
         } catch (e) {}
     }
@@ -81,11 +114,16 @@
             " slow=" + (slowest ? slowest.name + " " + slowest.ms + "ms@" + slowest.at : "-"));
         gN = 0; gMax = 0; gLast = []; slowest = null;
     }
-    function frameWatch() {
+    function frameWatch(again) {
         var raf = global.requestAnimationFrame;
         if (!raf) return;
         if (!diag()) { rafOn = false; return; }
-        if (!rafOn) { rafOn = true; rafLast = 0; countListeners(); }
+        /* 14 Dec 2026 (infinall round 1): fire() calls this on every tick and the old guard only covered the
+           setup - the raf() below started a NEW chain every time, so two then three frame loops ran beside the
+           live one and the diagnostic became the load. `again` is the chain's own re-arm; any other caller
+           returns while a chain is live. */
+        if (rafOn && !again) return;
+        if (!again) { rafOn = true; rafLast = 0; countListeners(); }
         raf(function () {
             var t = Date.now();
             if (rafLast) {
@@ -99,7 +137,7 @@
                 }
             }
             rafLast = t;
-            frameWatch();
+            frameWatch(true);
         });
     }
     function mark() {
@@ -129,7 +167,12 @@
         for (i = 0; i < due.length; i++) {
             j = due[i];
             if (jobs[j.name] !== j) continue;          // cancelled or replaced by an earlier job of this round
-            j.next = Date.now() + j.ms;
+            /* 14 Dec 2026 (infinall round 1): a job may run up to WINDOW early, and the old line scheduled the
+               next one from that early moment - every round moved the schedule earlier and the drift added up.
+               Advance from the due time instead; if that is already behind, snap a full interval ahead rather
+               than firing a catch-up burst. */
+            j.next = j.next + j.ms;
+            if (j.next <= Date.now()) j.next = Date.now() + j.ms;
             var t0 = Date.now();
             try { j.fn(); } catch (e) { (function (err) { global.setTimeout(function () { throw err; }, 0); })(e); }
             var took = Date.now() - t0;
@@ -181,6 +224,14 @@
        otherwise the promise is rejected (and the request aborted where the browser can) so the callers' own
        error paths run: before, a stalled request left the weather "busy" for ever. */
     function fetchJSON(url, ms, opts) {
+        /* v1.0.24: the data files ship packed (data/pack/*.pk). APL.dataPack expands one file on demand with the
+           data still inside the package, so a packed path never reaches the network layer at all. */
+        if (APL.dataPack && APL.dataPack.has(url)) {
+            if (APL.netBusy) APL.netBusy(true, (opts && opts.busyWord) || "");
+            var packed = APL.dataPack.getP(url);
+            if (APL.netBusy) { var packedOff = function () { APL.netBusy(false); }; packed.then(packedOff, packedOff); }
+            return packed;
+        }
         if (APL.netBusy) APL.netBusy(true, (opts && opts.busyWord) || "");   /* v8.9.108 (audit B42): the line comes from the fetch layer */
         var pr = new Promise(function (resolve, reject) {
             var done = false, ctl = null, o = opts || {};
