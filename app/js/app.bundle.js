@@ -35892,6 +35892,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             out.push(bars[j]);
         }
         qaNav.setTiles(out, true, true);
+        /* setTiles sweeps the old ring off the page's tiles; the player's ring is its own, so it is put back on the
+           element that had it. Measured before this line: the page opened with 23 tiles and 0 rings. */
+        if (ring) { try { if (APL.setFocus) APL.setFocus(ring); else ring.classList.add("is-focused"); } catch (eR) {} }
         qaNav.index = -1;
         for (i = 0; i < qaNav.tiles.length; i++) if (qaNav.tiles[i] && qaNav.tiles[i].classList && qaNav.tiles[i].classList.contains("is-focused")) { qaNav.index = i; break; }
     }
