@@ -1580,8 +1580,13 @@
            the middle. The interface face draws the same digits where the viewer expects them. */
         var uiFam = "";
         try { uiFam = global.getComputedStyle(d.body).fontFamily || ""; } catch (eUF) {}
+        /* the number's line box is centred in the mark's box, but the rosette's ink is NOT: measured on the
+           Fatiha page at 1080, the box was y 206..277 (centre 241.5) while the glyph's own ink ran 232..292
+           (centre 266.5) - the glyph sits on the text baseline, and this face's ascent puts it low. So the
+           digits are pushed down by that measured 25.5px, as a percentage of their own font size (71%) so the
+           offset follows the font size at every screen size. */
         dig.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;" +
-            "font-size:.55em;font-weight:600;line-height:1" + (uiFam ? ";font-family:" + uiFam : "");
+            "font-size:.55em;font-weight:600;line-height:1;transform:translateY(36.6%)" + (uiFam ? ";font-family:" + uiFam : "");
         e.appendChild(rose);
         e.appendChild(dig);
     }
