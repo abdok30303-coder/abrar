@@ -6884,12 +6884,23 @@ html body .mq__paper.hl-on .mq__ayah.is-target.is-active-ayah {
 /* Muse, 14 Dec 2026 (owner): the mihrab band 608..919 on 1080, 425..559 on 720, holds the same text as the
    home card. The card hugs its content and is centred in the band; the text clamps to 4 lines (2 at 720) with
    a visible «…». */
-.amb__txt { position: absolute; top: 608px; height: 311px; right: 120px; left: 120px;
+/* 14 Dec 2026 (owner, 720): the mihrab is not scaled like the Home - its own text is sized per screen - so a
+   band at a fixed 608px fell 175px below the fold on a 720p TV. The band is a share of the screen now
+   (608/1080, 311/1080, 120/1920) and the type follows the same share, with Muse's 720 numbers in the short
+   viewport. */
+.amb__txt { position: absolute; top: 56.3vh; height: 28.8vh; right: 6.25vw; left: 6.25vw;
             display: flex; align-items: center; justify-content: center; }
 .amb__txt-card { box-sizing: border-box; max-width: 100%; padding: 24px 40px; border-radius: 24px;
                  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14);
                  direction: rtl; text-align: center; color: var(--ab-text); }
-.amb__txt-body { font-size: 40px; line-height: 1.34; font-weight: 500;
+.amb__txt-body { font-size: 3.7vh; line-height: 1.34; font-weight: 500;
                  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-.amb__txt-src { font-size: 32px; line-height: 1.3; font-weight: 600; opacity: .85; margin-top: 10px; }
+.amb__txt-src { font-size: 2.96vh; line-height: 1.3; font-weight: 600; opacity: .85; margin-top: 10px; }
 .amb__txt.is-off { display: none; }
+
+/* the short viewport (a 720p TV): Muse's numbers for this screen, and two lines instead of four */
+@media (max-height: 800px) {
+  .amb__txt-body { font-size: 28px; -webkit-line-clamp: 2; }
+  .amb__txt-src { font-size: 24px; margin-top: 4px; }
+  .amb__txt-card { padding: 4px 24px; border-radius: 16px; }
+}
