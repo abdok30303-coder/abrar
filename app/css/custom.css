@@ -6812,16 +6812,18 @@ body.font-150 .adhh-grid--hk .adhh-n { font-size: calc(28px * 1.35) !important; 
     -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 
-/* 14 Dec 2026 (owner, on his TV): the ayah ran off the card and was cut with no sign that anything was
-   missing - «وَالْجُوعِ» and then nothing, with no «…». The text box was 1460px inside a 973px card and it
-   never wrapped, because as a flex item it kept its max-content width. It shrinks to the card now, wraps,
-   and a text that still does not fit ends in «…» instead of stopping silently. Font size and colour are
-   untouched: this is the wrap and the ellipsis only. */
-.statusx--wide .sx-ayah, .statusx--wide .sx-ev, .sx-ayah, .sx-ev { min-width: 0; max-width: 100%; }
-html[dir] body.sx-unified .statusx--wide .sx-ayah__t,
-.statusx--wide .sx-ayah__t,
-.sx-ayah__t {
-    min-width: 0; max-width: 100%;
-    white-space: normal; overflow-wrap: anywhere; word-break: break-word;
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+/* design round (Muse, 14 Dec 2026): the home text card clipped the verse silently - the line ran past the card
+   edge and stopped mid-word with no «…». Clamped to the card's own one line: the font, the line-height and the
+   colours are untouched, only the cut becomes a visible ellipsis. Raise -webkit-line-clamp when the card grows
+   for the hadith and the wisdom. */
+.ah-wis__in .sx-ayah__t {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
 }
+
+/* The card is a flex row, so .sx-ayah became a flex container and the verse a flex item - and Chrome
+   blockifies a flex item, so display:-webkit-box computed to flow-root and the clamp never ran. Keep the
+   verse a plain block box so the clamp applies. No size, font or colour change. */
+.ah-wis__in .sx-ayah, .ah-wis__in .sx-ev { display: block; }
