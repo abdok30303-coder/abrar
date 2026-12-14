@@ -81,11 +81,16 @@
             " slow=" + (slowest ? slowest.name + " " + slowest.ms + "ms@" + slowest.at : "-"));
         gN = 0; gMax = 0; gLast = []; slowest = null;
     }
-    function frameWatch() {
+    function frameWatch(again) {
         var raf = global.requestAnimationFrame;
         if (!raf) return;
         if (!diag()) { rafOn = false; return; }
-        if (!rafOn) { rafOn = true; rafLast = 0; countListeners(); }
+        /* 14 Dec 2026 (infinall round 1): fire() calls this on every tick and the old guard only covered the
+           setup - the raf() below started a NEW chain every time, so two then three frame loops ran beside the
+           live one and the diagnostic became the load. `again` is the chain's own re-arm; any other caller
+           returns while a chain is live. */
+        if (rafOn && !again) return;
+        if (!again) { rafOn = true; rafLast = 0; countListeners(); }
         raf(function () {
             var t = Date.now();
             if (rafLast) {
@@ -99,7 +104,7 @@
                 }
             }
             rafLast = t;
-            frameWatch();
+            frameWatch(true);
         });
     }
     function mark() {
@@ -129,7 +134,12 @@
         for (i = 0; i < due.length; i++) {
             j = due[i];
             if (jobs[j.name] !== j) continue;          // cancelled or replaced by an earlier job of this round
-            j.next = Date.now() + j.ms;
+            /* 14 Dec 2026 (infinall round 1): a job may run up to WINDOW early, and the old line scheduled the
+               next one from that early moment - every round moved the schedule earlier and the drift added up.
+               Advance from the due time instead; if that is already behind, snap a full interval ahead rather
+               than firing a catch-up burst. */
+            j.next = j.next + j.ms;
+            if (j.next <= Date.now()) j.next = Date.now() + j.ms;
             var t0 = Date.now();
             try { j.fn(); } catch (e) { (function (err) { global.setTimeout(function () { throw err; }, 0); })(e); }
             var took = Date.now() - t0;
