@@ -870,6 +870,12 @@
         if (APL.sound && APL.sound.tick && c >= 37 && c <= 40) APL.sound.tick();
     }
     var tbNav = null, tbBar = null;
+    /* 14 Dec 2026 (owner's decision, recorded): on this screen Down steps the dhikr - that is the owner's own
+       remote map («arrows change the dhikr, OK counts»), and it is NOT changed to satisfy the app-wide rule that
+       Down from the last content tile enters the bar. The bar is part of the tile list (it is registered, its
+       eleven buttons are real tiles), but no key on this screen moves the cursor onto it: the tasbih is a modal
+       with one job, and RETURN leaves it. If the owner wants the bar reachable from here, that is his call - the
+       code below is where it would change. */
     /* The screen's own ring stays the tasbih's: this only keeps the Nav's tile list equal to what is really on
        screen - its rows, or the counter on the count screen - plus the bar the screen is wearing, so nothing
        claims to be focused that is not, and the bar is part of the same list the movement rules read. */

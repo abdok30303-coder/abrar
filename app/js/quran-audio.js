@@ -2467,8 +2467,10 @@
             if (e.stopPropagation) e.stopPropagation();
         } else if (code === (K && K.UP) || code === 38) {
             if (focusArea === "bar") {
-                /* 14 Dec 2026 (owner): Up from the bar comes back to the row the viewer left, not to the top bar */
+                /* 14 Dec 2026 (owner): Up from the bar comes back to the button the viewer left, not to the top bar
+                   and not to the first button of the row (measured before: 12 -> 0). */
                 focusArea = "player";
+                if (typeof qaLastPlayerIdx === "number" && qaLastPlayerIdx >= 0) focusIdx = qaLastPlayerIdx;
                 updateFocus();
             } else if (focusArea === "player") {
                 focusArea = "top";
@@ -2498,7 +2500,7 @@
                     var bt = qaNav.tiles[bi];
                     if (bt && bt.closest && bt.closest(".ah-nav")) { fb = bi; break; }
                 }
-                if (fb >= 0) { focusArea = "bar"; qaNav.focus(fb); }
+                if (fb >= 0) { qaLastPlayerIdx = focusIdx; focusArea = "bar"; qaNav.focus(fb); }
             }
             e.preventDefault();
             if (e.stopPropagation) e.stopPropagation();
@@ -2512,6 +2514,7 @@
         }
     }
 
+    var qaLastPlayerIdx = -1;   /* the player button the cursor left when it went down to the bar */
     var surahPickList = null;   /* the surah picker's current rows (31 for Muhammad Rifat, otherwise all 114) */
 
     /* keyup completes the reciter picker's OK press: a short press chooses the reciter, a long one already favorited */

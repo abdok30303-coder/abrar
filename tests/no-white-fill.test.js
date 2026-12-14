@@ -24,7 +24,10 @@ function bodies(sel) {
     while ((m = re.exec(all))) out.push(m[2]);
     return out;
 }
-var WHITE = /background(-color)?:\s*(#fff\b|#FFFFFF|white\b|rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*1\s*\))/i;
+/* 14 Dec 2026: the bar's pill is written as `background: var(--ab-nav-on, #FFFFFF)` - a variable with a white
+   fallback - and this test only understood a literal colour, so it failed while the pill on screen was white
+   (checked by eye on the 1080 screenshot). A var() whose fallback is white counts as white here. */
+var WHITE = /background(-color)?:\s*(#fff\b|#FFFFFF|white\b|rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*1\s*\)|var\([^,)]+,\s*(#fff\b|#FFFFFF|white\b)\s*\))/i;
 var TEN = /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*(0?\.1|\.10)\s*\)/;
 
 [".ab-chip--now", ".ab-chip--next"].forEach(function (sel) {
