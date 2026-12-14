@@ -1073,7 +1073,12 @@
         try { if (tbNav && APL.popNav) APL.popNav(tbNav); tbNav = null; } catch (ePop) {}
         if (handlerUp) document.removeEventListener("keyup", handlerUp, true);
         if (box.parentNode) box.parentNode.removeChild(box);
-        try { if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars(); } catch (e1) {}
+        /* 14 Dec 2026: the bars this window replaced belong to the page underneath, which is still open -
+           put them back instead of leaving the page bare (measured on the adhkar sections). */
+        try {
+            if (APL.abrarChrome && APL.abrarChrome.restoreBars) APL.abrarChrome.restoreBars();
+            else if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars();
+        } catch (e1) {}
         document.body.classList.remove("tb-modal");
         try { for (var hi = 0; hi < hiddenBehind.length; hi++) hiddenBehind[hi].el.style.visibility = hiddenBehind[hi].vis; } catch (e) {}
         hiddenBehind = [];

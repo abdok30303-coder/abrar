@@ -36716,6 +36716,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
 
     var cur = null;
+    /* 14 Dec 2026 (owner: «ساعات البار بيختفي»): a window that brings its own bars (the tasbih) attaches
+       over the page's bars, and when it closed it detached them - the page underneath was still open with
+       no bars at all. Measured: adhkar sections -> ENTER a section -> RETURN left the adhkar page open and
+       the two bars gone from the document. The set that was on screen is kept here and put back. */
+    var prevSet = null;
 
     function hook(nav, extras) {
         if (!nav || nav.__abrarHooked) { if (nav) nav.__abrarExtras = extras; return; }
@@ -36735,6 +36740,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* opts: { current, back, nav, page } */
     function attachBars(opts) {
         opts = opts || {};
+        prevSet = cur ? { current: cur.current, page: cur.page, nav: cur.nav, back: cur.back } : null;
         detachBars();
         var top = APL.abrarChrome.topBar({ back: opts.back });
         top.classList.add("ab-bar", "ab-bar--top");
@@ -36765,7 +36771,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (opts.nav) hook(opts.nav, extras);
         /* the Home screen's own bars must not show through a page that brings its own */
         document.body.classList.add("has-abrar-bars-page");
-        cur = { top: top, bar: bar, extras: extras, page: opts.page, nav: opts.nav };
+        cur = { top: top, bar: bar, extras: extras, page: opts.page, nav: opts.nav, current: opts.current, back: opts.back };
         return cur;
     }
     function setCurrent(key) {
@@ -36776,6 +36782,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { if (document.querySelector(".mq.is-open")) key = "mushaf"; } catch (e) {}
         var items = cur.bar.querySelectorAll(".ah-nav__item");
         for (var i = 0; i < items.length; i++) items[i].classList.toggle("is-current", ITEMS[i] && ITEMS[i].en.toLowerCase() === key);
+    }
+    /* put the set that was on screen before the window opened back, or nothing if there was none */
+    function restoreBars() {
+        var p = prevSet;
+        prevSet = null;
+        if (!p || !p.current) { detachBars(); return false; }
+        attachBars(p);
+        return true;
     }
     function detachBars() {
         if (!cur) return;
@@ -36829,6 +36843,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     APL.abrarChrome.buildNav = buildNav;
     APL.abrarChrome.attachBars = attachBars;
     APL.abrarChrome.detachBars = detachBars;
+    APL.abrarChrome.restoreBars = restoreBars;
     APL.abrarChrome.setBarCurrent = setCurrent;
 })(window);
 
