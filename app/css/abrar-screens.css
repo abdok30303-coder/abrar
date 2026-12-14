@@ -462,15 +462,10 @@ body.big-text .pp2-row { height: auto; min-height: 94px; flex: none; }
        body > .ah-nav. The same sizes are copied here for the bar a screen builds itself - item height,
        gap, padding and icon size - with no geometry (no top/left/right/width/height), so the bar stays
        where the screen puts it. */
-    /* 14 Dec 2026 (owner, measured at 1280x720 in fr): eleven items with a 26px icon, a 6px gap and 6px of
-       padding need 1301px for the bar's 1173 - so every label was ellipsised inside its own box and the text
-       ran into the next item's icon («Mushaf🔊», «Calculatrices⚙»). The bar gives its own space back instead of
-       shrinking the 20px label: a 24px icon, a 3px gap and 4px of padding take 385px of chrome down to 318,
-       and the French «Calculatrices» is «Calculs» in the bar (the screen keeps its full name). */
-    .ah-nav { gap: 3px; column-gap: 3px; }
-    .ah-nav__item { height: 52px; gap: 3px; padding: 0 4px; }
+    .ah-nav { gap: 6px; column-gap: 6px; }
+    .ah-nav__item { height: 52px; gap: 6px; padding: 0 6px; }
     .ah-nav__item span, .abset__navt { font-size: 20px; }
-    .ah-nav__item svg { width: 24px; height: 24px; }
+    .ah-nav__item svg { width: 26px; height: 26px; }
 
 
 }
