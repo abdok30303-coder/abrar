@@ -50,7 +50,11 @@
         /* these carry !important only because the app's numeral sheet already sets .tb-foot and .tb-foot * at 28/32px
            with !important; a plain media rule loses to it and the 720 set never lands */
         ".tb-head{padding:8px 24px 2px;overflow:visible}.tb-head h1{font-size:26px !important}.tb-head p{font-size:16px !important;margin:2px 0 0}" +
-        ".tb-body{padding:6px 24px;min-height:0}.tb-foot{flex:0 0 auto;padding:6px 24px 10px;font-size:17px !important;line-height:1.3;white-space:nowrap;overflow:hidden}" +
+        ".tb-body{padding:6px 24px;min-height:0}" +
+        /* 14 Dec 2026 (owner, measured at 1280x720 fr): this block dropped the remote guide to 17px - below the
+           app's 22px floor and under the 32px the theme gives it - and kept it on one nowrap line, so 1381px of
+           French were cut to 1036 with an ellipsis (345px gone). The size is the theme's now, and the line wraps. */
+        ".tb-foot{flex:0 0 auto;padding:6px 24px 10px;line-height:1.3;white-space:normal;overflow:visible;text-align:center}" +
         ".tb-dhikr{font-size:44px !important;line-height:1.35}.tb-num{font-size:88px !important;margin-top:0;line-height:1.3}.tb-of{font-size:18px !important;letter-spacing:2px;margin-top:0;line-height:1.5}" +
         ".tb-src{font-size:17px !important;margin-top:4px;white-space:nowrap}.tb-translit{font-size:16px !important;letter-spacing:2px;white-space:nowrap}.tb-of{white-space:nowrap}.tb-dhikr{white-space:nowrap}" +
         /* 13 Dec 2026 (owner, measured at 1280x720 in French): the bead column took 300 of the 1040 card
