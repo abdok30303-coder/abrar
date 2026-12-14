@@ -19803,8 +19803,44 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             return false;
         } catch (e) { return true; }
     }
+    /* 14 Dec 2026 (owner): a closed screen kept the white «you are here» pill on its own bar, so the
+       document held two .is-current elements - the visible bar's and the hidden screen's. Any count or
+       rule that reads .is-current saw two answers. The mark is taken off the bar while its screen is
+       closed and put back, by position, when the screen opens again. */
+    function dropCurrent(root) {
+        try {
+            var els = root.querySelectorAll(".is-current");
+            var idx = [];
+            for (var i = 0; i < els.length; i++) {
+                var list = els[i].parentNode ? els[i].parentNode.children : null;
+                idx.push(list ? Array.prototype.indexOf.call(list, els[i]) : -1);
+                els[i].classList.remove("is-current");
+            }
+            root.__curIdx = idx;
+        } catch (e) {}
+    }
+    function restoreCurrent(root) {
+        try {
+            var idx = root.__curIdx || [], i;
+            for (i = 0; i < idx.length; i++) {
+                var els = root.querySelectorAll(".ah-nav");
+                for (var b = 0; b < els.length; b++) {
+                    var it = els[b].children[idx[i]];
+                    if (it && it.classList) it.classList.add("is-current");
+                }
+            }
+            root.__curIdx = null;
+        } catch (e) {}
+    }
     global.APL.showScreen = function (root, fresh) {
         if (!root) return root;
+        try { restoreCurrent(root); } catch (eC) {}
+        /* every screen that is not open loses the pill, so the document holds exactly one .is-current:
+           the one on the screen the viewer is looking at */
+        try {
+            var closed = document.querySelectorAll(".ab-screen");
+            for (var ci = 0; ci < closed.length; ci++) if (closed[ci] !== root) dropCurrent(closed[ci]);
+        } catch (eCl) {}
         global.APL.invalidateNavGeometry();
         if (fresh === true) root.style.transition = "none";
         try { root.classList.add("is-open"); } catch (e) {}
@@ -19848,6 +19884,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     };
     global.APL.hideScreen = function (root) {
         if (!root) return root;
+        try { dropCurrent(root); } catch (eC) {}
         global.APL.invalidateNavGeometry();
         try { root.classList.remove("is-open"); } catch (e) {}
         try {
