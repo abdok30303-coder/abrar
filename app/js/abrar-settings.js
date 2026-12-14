@@ -504,6 +504,13 @@
         { ar: "لون النص", en: "Text colour", rows: themeRows },
         { ar: "عن أبرار", en: "About Abrar", rows: rowsAbout }
     ];
+    /* 14 Dec 2026 (measured): SEC_COUNT was the literal 8 and stayed 8 when the «الثيم» section was added, so
+       the list thought it ended at «لون النص»: Down from there jumped into the bottom bar and the ninth section
+       «عن أبرار» could not be reached at all (measured: Down from index 7 landed on the bar, index 21, while
+       the tile right below it, index 8, was skipped). The count follows the list now, so the next section added
+       cannot break it again. */
+    SEC_COUNT = SECTIONS.length;
+    ROW0 = SEC_COUNT;
 
     /* ---------- drawing ---------- */
     var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
