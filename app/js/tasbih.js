@@ -84,8 +84,8 @@
         /* a card that scrolls says so: its bottom edge fades out instead of stopping on a hard line */
         ".tb-dhikr-long--scroll{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%)}" +
         /* 13 Dec 2026 (owner): the translation under the Arabic, on screen from the first frame, two lines at most */
-        ".tb-dhikr-tr{font-size:26px;line-height:1.45;color:rgba(255,255,255,.82);margin-top:12px;max-width:840px;margin-left:auto;margin-right:auto;overflow:hidden;text-align:center}" +
-        ".tb-dhikr-tr--clip{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 22px),transparent 100%)}" +
+        ".tb-dhikr-tr{font-size:26px;line-height:1.45;color:rgba(255,255,255,.82);margin-top:12px;max-width:840px;margin-left:auto;margin-right:auto;overflow:hidden;text-align:center;flex:0 0 auto}" +
+        ".tb-dhikr-tr--clip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}" +
         /* the short screen's sizes come after the rule above, or the 26px wins and the line eats the card */
         "@media (max-height:800px){.tb-dhikr-tr{font-size:17px;line-height:1.35;margin-top:6px}}" +
         /* 14 Dec 2026 (owner): a fade over the second line read as a cut sentence. On a short screen the
@@ -562,39 +562,51 @@
             }
         } catch (eBead) {}
         if (longFit) { /* the adhkar are long readings: start large and step down to fit, never below 32px */
-            /* v8.9.98: the space the reading actually has is the wrap minus what the count block below it really
-               takes. The old fixed 360 reserve under-counted in English, where the translation sits under the Arabic
-               in the same block: the ayah clipped at the top and auto-scrolled, so its first lines were never on
-               screen while the English was read. Measure instead of assuming. */
-            var reserve = 300;
-            try { reserve = (num.offsetHeight || 0) + (of.offsetHeight || 0) + (dias.offsetHeight || 0) + 90 + (trLine ? (trLine.offsetHeight || 0) + 12 : 0); } catch (e) { reserve = 300; }
-            var limit = Math.max(220, wrap.clientHeight - reserve), fs = 44; /* space the column actually has (the column itself grows with content, so it cannot be the measure) */
-            longFit.style.fontSize = fs + "px";
-            while (longFit.scrollHeight > limit && fs > 32) { fs -= 2; longFit.style.fontSize = fs + "px"; } /*: a little shrink is allowed, never tiny (elderly readers) */
-            if (trLine) {
-                /* two lines at most: the card is 220px of a 1080 screen and the reading is the Arabic, so the
-                   translation is a reference line, not a second reading. Measured, not assumed: the line box comes
-                   from the computed style, and the fade only goes on when the text is actually cut. */
-                try {
-                    var cs = getComputedStyle(trLine), lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) || 26) * 1.45;
-                    var maxH = Math.round(lh * 2) + 2;
-                    if (trLine.scrollHeight > maxH + 2) { trLine.style.maxHeight = maxH + "px"; trLine.classList.add("tb-dhikr-tr--clip"); }
-                } catch (eTR) {}
-            }
-            if (longFit.scrollHeight > limit) { /* still too long at 32px (ayaat al-kursi): SCROLL it, never shrink further */
-                var over = longFit.scrollHeight - limit;
-                longFit.style.height = limit + "px"; longFit.style.overflow = "hidden";
-                var inn = longFit.firstChild;
-                /* 13 Dec 2026 (owner): the speed was a flat 40px a second, so the French card - a longer line than the
-                   English one in the same box - went by faster than anyone could read it. The pace follows the text
-                   now: about 16 characters a second (a calm reading speed for a second language on a TV), never
-                   under 12s for the whole card. The bottom edge fades while the card scrolls, so the reader can see
-                   there is more below. */
-                longFit.classList.add("tb-dhikr-long--scroll");
-                var chars = (longFit.textContent || "").length;
-                var secs = Math.max(12, Math.round(chars / 16));
-                setTimeout(function () { inn.style.transition = "transform " + secs + "s linear"; inn.style.transform = "translateY(" + (-over) + "px)"; }, 1600);
-            }
+            /* 14 Dec 2026 (Muse, measured at 1280x720 and 1920x1080): the translation box was fitted LAST, so the
+               reserve the Arabic was fitted into counted a box that had not been cut yet, and the same card came
+               out two different ways (Arabic 375 / translation 39 in one run, 337 / 77 in the next). The
+               translation is pinned to its two lines first, then the Arabic takes exactly the space that is left,
+               and the whole fit runs again once the Amiri webfont and the theme layer have landed. */
+            var fitLong = function () {
+                if (!longFit || !longFit.parentNode) return;
+                if (trLine) {
+                    try {
+                        var cs = getComputedStyle(trLine), lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) || 26) * 1.45;
+                        var maxH = Math.round(lh * 2) + 2;
+                        if (trLine.scrollHeight > maxH + 2) { trLine.style.maxHeight = maxH + "px"; trLine.classList.add("tb-dhikr-tr--clip"); }
+                        else { trLine.style.maxHeight = ""; trLine.classList.remove("tb-dhikr-tr--clip"); }
+                    } catch (eTR) {}
+                }
+                var reserve = 300;
+                /* the counter's own line box overflows its offsetHeight by ~9px, which is the 7px the card used to
+                   hang over: counted here so the card never scrolls */
+                try { reserve = (num.offsetHeight || 0) + (of.offsetHeight || 0) + (dias.offsetHeight || 0) + 100 + (trLine ? (trLine.offsetHeight || 0) + 12 : 0); } catch (e) { reserve = 300; }
+                var limit = Math.max(220, wrap.clientHeight - reserve), fs = 44;
+                longFit.style.height = ""; longFit.style.overflow = "";
+                longFit.style.fontSize = fs + "px";
+                while (longFit.scrollHeight > limit && fs > 32) { fs -= 2; longFit.style.fontSize = fs + "px"; }
+                if (longFit.scrollHeight > limit) { /* still too long at 32px (ayaat al-kursi): SCROLL it, never shrink further */
+                    var over = longFit.scrollHeight - limit;
+                    longFit.style.height = limit + "px"; longFit.style.overflow = "hidden";
+                    var inn = longFit.firstChild;
+                    if (!longFit.classList.contains("tb-dhikr-long--scroll")) {
+                        /* 13 Dec 2026 (owner): the speed was a flat 40px a second, so the French card - a longer line than the
+                           English one in the same box - went by faster than anyone could read it. The pace follows the text
+                           now: about 16 characters a second (a calm reading speed for a second language on a TV), never
+                           under 12s for the whole card. The bottom edge fades while the card scrolls, so the reader can see
+                           there is more below. */
+                        longFit.classList.add("tb-dhikr-long--scroll");
+                        var chars = (longFit.textContent || "").length;
+                        var secs = Math.max(12, Math.round(chars / 16));
+                        setTimeout(function () { inn.style.transition = "transform " + secs + "s linear"; inn.style.transform = "translateY(" + (-over) + "px)"; }, 1600);
+                    }
+                } else {
+                    longFit.classList.remove("tb-dhikr-long--scroll");
+                }
+            };
+            fitLong();
+            try { if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(function () { fitLong(); }); } catch (eF) {}
+            setTimeout(function () { fitLong(); }, 600);
         }
         /* 12 Dec 2026 (Claude, on the code): the line named the YELLOW key for reset, and the 6-button
            remote has no colour keys at all - there was no way to reset. Reset is on a held LEFT now (a
