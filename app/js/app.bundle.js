@@ -39631,7 +39631,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var mainBtn = el("div", "ard__btn ard__btn--sah-main");
         mainBtn.setAttribute("data-mainbtn", "1");
         mainBtn.innerHTML = mainLabel();
-        var mainRun = function () { var s = mainStory(); if (s) pick(s.id); };
+        /* 14 Dec 2026 (infinall): on a fresh device mainStory() is null three times over - no story is
+           sounding, the ring is on this very button (a row carries the sid, not the button) and no story was
+           ever chosen here - so the button that says «تشغيل» did nothing at all: no toast, no change. It
+           falls back to the first story in the list, which is what the button means when nothing is playing. */
+        var mainRun = function () { var s = mainStory() || items()[0]; if (s) pick(s.id); };
         mainBtn.addEventListener("click", mainRun);
         tiles.push({ el: mainBtn, run: mainRun });
         btns.appendChild(mainBtn);
