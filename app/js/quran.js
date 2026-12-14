@@ -926,7 +926,13 @@
                lets the font substitute its composite glyph: measured advance for "\u06DD" + digits is
                1.279em, exactly the sign alone. */
             var anEl = el("span", "mq__ayah-number", "");
-            anEl.textContent = " \u06DD" + ayaNum(info.ayah) + " ";
+            if (quranFaceInUse()) {
+                anEl.textContent = " \u06DD" + ayaNum(info.ayah) + " ";
+            } else {
+                /* no mushaf face on this device: the rosette is drawn, the digits sit inside it */
+                anEl.textContent = ayaNum(info.ayah);
+                ayahRingStyle(anEl);
+            }
             verse.appendChild(anEl);
             flow.appendChild(verse); flow.appendChild(document.createTextNode(" "));
         }
@@ -1493,6 +1499,52 @@
             } else frag.appendChild(document.createTextNode(p));
         }
         return frag;
+    }
+    /* 14 Dec 2026 (owner, on his TV, second report): «الرقم بيظهر قبل رمز الدائرة». U+06DD + the digits only
+       draws the number INSIDE the rosette when the mushaf face is really what paints the run and its shaper
+       substitutes the composite glyph. Where the fallback font draws the sign, an RTL run puts the digits
+       before it - «٢۝» instead of «۝٢» - which is exactly what he sees. The mark is not trusted to the font
+       any more: when the face is not in use the digits get a drawn ring of their own, which looks the same on
+       every device. */
+    var quranFaceOK = null;
+    /* the width probe: does the mushaf stack paint U+06DD with a face of its own, or fall back to serif? */
+    function probeQuranFace() {
+        try {
+            var d = global.document;
+            if (!d || !d.body || !d.fonts || !d.fonts.check) { quranFaceOK = false; return; }
+            if (!d.fonts.check('41px "APL Hafs"')) return;          /* not loaded yet: still unknown */
+            var probe = d.createElement("span");
+            probe.style.cssText = "position:absolute;left:-9999px;top:0;font-size:100px;white-space:nowrap";
+            probe.textContent = "\u06DD";
+            probe.style.fontFamily = '"APL Hafs", serif';
+            d.body.appendChild(probe);
+            var wFace = probe.getBoundingClientRect().width;
+            probe.style.fontFamily = "serif";
+            var wSerif = probe.getBoundingClientRect().width;
+            d.body.removeChild(probe);
+            quranFaceOK = Math.abs(wFace - wSerif) > 0.5;
+        } catch (eQF) { quranFaceOK = false; }
+    }
+    /* the face is asked for at load, and the answer is settled within four seconds whatever happens: a face
+       that never arrives leaves the sign to a fallback font, and that is the case the ring is drawn for */
+    (function askForTheFace() {
+        try {
+            var d = global.document;
+            if (d && d.fonts && d.fonts.load) {
+                d.fonts.load('41px "APL Hafs"').then(probeQuranFace, function () { quranFaceOK = false; });
+            }
+            global.setTimeout(function () { if (quranFaceOK === null) { probeQuranFace(); if (quranFaceOK === null) quranFaceOK = false; } }, 4000);
+        } catch (eAF) {}
+    })();
+    function quranFaceInUse() {
+        if (quranFaceOK === null) probeQuranFace();
+        return quranFaceOK !== false;                                /* unknown: keep what the app always did */
+    }
+    /* the drawn ring: the number in a circle we own, not a glyph we hope for */
+    function ayahRingStyle(e) {
+        e.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-width:1.15em;height:1.15em;" +
+            "border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box;font-size:.62em;line-height:1;" +
+            "vertical-align:middle;margin:0 .2em;padding:0 .1em";
     }
     function stripAyahMark(t) { return String(t).replace(/[\s\u00a0]*(?:\ufd3f[^\ufd3e\ufd3f]*\ufd3e|\u06dd[\u0660-\u0669]*)[\s\u00a0]*$/, ""); }
     function openAyahTafsir(surah, ayah, surahName, ayahText) {
