@@ -6,7 +6,7 @@
    - Chip: Ramadan day + a live countdown: suhoor ends (Fajr) / iftar (Maghrib) / Isha / Taraweeh.
    - Reminders (toasts, once a day each): suhoor 45 min before Fajr, iftar at Maghrib, Taraweeh 15 min after Isha.
    - Cannon: existing local PCM WAV, isolated one-shot Pulse sample via Vetro.
-     background/ramadan-cannon.sh waits for the existing prayer alert, never changes
+     (the iftar cannon was the launcher's and left with it: Maghrib plays the adhan)
      volume/mute, never touches daemon/radio/AVPlay. HTML5 fallback for preview/unreachable Vetro.
    - 30-day khatma: one tap sets the daily goal to 21 pages (js/khatma.js) and the panel shows where you should be today.
    Not touched on purpose: radio, daemon, HDMI, permissions, audio core.
@@ -24,7 +24,7 @@
         try { o = JSON.parse(global.localStorage.getItem(KEY) || "null"); } catch (e) { o = null; }
         if (!o || typeof o !== "object") o = {};
         if (["auto", "on", "off"].indexOf(o.mode) < 0) o.mode = "auto";
-        o.cannon = o.cannon !== false; o.tar = o.tar !== false; o.sehri = o.sehri !== false;
+        o.tar = o.tar !== false; o.sehri = o.sehri !== false;
         o.fired = (o.fired && typeof o.fired === "object") ? o.fired : {};
         return o;
     }
@@ -81,26 +81,6 @@
         chip.textContent = APL.enx("\uD83C\uDF19 رمضان • يوم " + dg(dayNo()) + (s ? " • " + s : ""));
     }
 
-    var cannonAudio = null, cannonLast = Q("لسه ما اتجرّبش على التلفزيون", "Not tried on the TV yet"), cannonPending = false;
-    function htmlCannon() {
-        try {
-            var src = global.APL_ASSET ? global.APL_ASSET("sounds/ramadan-cannon.mp3") : "sounds/ramadan-cannon.mp3";
-            if (!cannonAudio) { cannonAudio = new global.Audio(src); cannonAudio.preload = "auto"; }
-            cannonAudio.currentTime = 0;
-            var p = cannonAudio.play();
-            cannonLast = Q("طلب تشغيل HTML5؛ سماعه على التلفزيون مش مؤكّد", "HTML5 play requested; hearing it on the TV is not confirmed");
-            if (p && p.catch) p.catch(function () { cannonLast = Q("HTML5 رفض التشغيل؛ جرّب Vetro", "HTML5 refused to play; try Vetro"); });
-        } catch (e) { cannonLast = Q("تعذّر تشغيل المدفع من HTML5", "Could not play the cannon from HTML5"); }
-    }
-    /* Abrar plays the iftar cannon itself, as a sound in the app: the launcher's root script is gone. */
-    function cannonStatus() { return Promise.resolve(cannonLast); }
-    function cannon(manual) {
-        if ((!S.cannon && !manual) || cannonPending) return;
-        cannonPending = true;
-        cannonLast = Q("CANNON_PLAYING — الصوت بيتشغّل جوه أبرار", "CANNON_PLAYING: the sound plays inside Abrar");
-        try { htmlCannon(); } catch (e) {}
-        cannonPending = false;
-    }
     function once(name, fn) {
         var k = dayKey() + ":" + name;
         if (S.fired[k]) return;
@@ -139,29 +119,13 @@
             var st = kh.state(), shouldBe = Math.min(kh.pages, d * 21);
             msg += Q("\nالختمة: صفحة ", "\nKhatma: page ") + dg(st.page) + (active() ? Q(" (المفروض توصل صفحة " + dg(shouldBe) + " النهاردة لو ختمة ٣٠ يوم)", " (should be at page " + dg(shouldBe) + " today for a 30-day khatma)") : "");
         }
-        msg += Q("\nمدفع أوفلاين بمسار Pulse مستقل عن الأذان وباقي الأصوات، والأذان ليه الأولوية. مفيش تغيير في صوت التلفزيون أو ملفاته.\nالحالة: ", "\nOffline cannon on its own Pulse path, separate from the adhan and other sounds; the adhan has priority. No change to the TV volume or files.\nStatus: ") + cannonLast + "\nUntested on the TV";
         APL.alert({
             title: Q("وضع رمضان", "Ramadan Mode"), message: msg, focus: focus || 0,
             buttons: [
                 { label: Q("الوضع: ", "Mode: ") + modeName(S.mode), run: function () { S.mode = S.mode === "auto" ? "on" : (S.mode === "on" ? "off" : "auto"); save(); tick(); panel(0); } },
-                { label: Q("مدفع الإفطار: ", "Iftar cannon: ") + onoff(S.cannon), run: function () { S.cannon = !S.cannon; save(); panel(1); } },
-                { label: Q("تنبيه السحور: ", "Suhoor alert: ") + onoff(S.sehri), run: function () { S.sehri = !S.sehri; save(); panel(2); } },
-                { label: Q("تنبيه التراويح: ", "Taraweeh alert: ") + onoff(S.tar), run: function () { S.tar = !S.tar; save(); panel(3); } },
-                { label: Q("ختمة رمضان (٣٠ يوم)", "Ramadan khatma (30 days)"), run: function () { if (kh) { kh.setPlan(21); say(Q("هدف الختمة: ٢١ صفحة في اليوم", "Khatma goal: 21 pages a day")); } panel(4); } },
-                { label: Q("جرّبه دلوقتي (مدفع + تنبيه)", "Try it now (cannon + alert)"), run: function () {
-                    say(APL.lang === "ar" ? "حان موعد الإفطار، تقبّل الله صيامكم" : TX("Time to break your fast. May Allah accept your fasting"));
-                    if (APL.prayerAlert && APL.prayerAlert.play) {
-                        APL.prayerAlert.play("maghrib_ramadan");
-                    } else {
-                        cannon(true);
-                    }
-                    panel(5);
-                } },
-                { label: Q("جرّبه دلوقتي (المدفع بس)", "Try it now (cannon only)"), run: function () {
-                    if (APL.prayerAlert && APL.prayerAlert.play) APL.prayerAlert.play("cannon"); else cannon(true);
-                    panel(6);
-                } },
-                { label: Q("حالة تشغيل المدفع", "Cannon status"), run: function () { cannonStatus().then(function (s) { APL.alert({ title: Q("حالة المدفع", "Cannon status"), message: s + Q("\nطلب تشغيل ناجح مش ضمان إن الصوت مسموع؛ جرّبه على الشاشة.\nCANNON_FINISHED = مسار Pulse خلّص الطلب.\nNO_PACTL / NO_PULSE = المسار مش متاح.\nSKIPPED_ALERT_BUSY = الأذان ليه الأولوية.", "\nA successful request does not guarantee the sound was heard; try it on the screen.\nCANNON_FINISHED = the Pulse path finished the request.\nNO_PACTL / NO_PULSE = the path is not available.\nSKIPPED_ALERT_BUSY = the adhan has priority."), buttons: [{ label: Q("رجوع", "Back"), run: function () { panel(7); } }] }); }); } },
+                { label: Q("تنبيه السحور: ", "Suhoor alert: ") + onoff(S.sehri), run: function () { S.sehri = !S.sehri; save(); panel(1); } },
+                { label: Q("تنبيه التراويح: ", "Taraweeh alert: ") + onoff(S.tar), run: function () { S.tar = !S.tar; save(); panel(2); } },
+                { label: Q("ختمة رمضان (٣٠ يوم)", "Ramadan khatma (30 days)"), run: function () { if (kh) { kh.setPlan(21); say(Q("هدف الختمة: ٢١ صفحة في اليوم", "Khatma goal: 21 pages a day")); } panel(3); } },
                 { label: Q("افتح المصحف", "Open the Mushaf"), run: function () { if (kh) kh.open(); } },
                 { label: Q("خلاص", "Done") }
             ]
@@ -687,5 +651,5 @@
         /* for the tests: show item i and say whether its text fits the card at the smallest font */
         _show: function (i) { RW.cur = RW.data[i]; rwPaint(rwState()); var t = RW.el.querySelector(".rw__text"), bd = RW.el.querySelector(".rw__body"); return { fs: parseInt(t.style.fontSize, 10), over: bd.scrollHeight > bd.clientHeight + 1, n: RW.data.length }; } };
 
-    APL.ramadan = { panel: panel, active: active, day: dayNo, state: function () { return S; }, cannon: cannon, cannonStatus: cannonStatus, cannonOn: function () { return S.cannon !== false; } };
+    APL.ramadan = { panel: panel, active: active, day: dayNo, state: function () { return S; } };
 })(window);

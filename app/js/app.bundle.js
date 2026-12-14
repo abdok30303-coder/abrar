@@ -2873,7 +2873,6 @@ window.APL_LANG_AR_EXTRA = {
     "Last alert: {k} · was playing: {p} · resumed after: {r}": "آخر تنبيه: {k} · كان شغّال: {p} · رجع بعده: {r}",
     "nothing": "لا شيء",
     "Maghrib (Ramadan)": "المغرب (رمضان)",
-    "Ramadan cannon": "مدفع رمضان",
     "Recording": "تسجيل",
     "Task": "مهمة",
     "This week": "هذا الأسبوع",
@@ -6140,13 +6139,6 @@ window.APL_LANG_FR = {
  "Taraweeh time": "Heure des Tarawih",
  "Fajr in ": "Fajr dans ",
  "Ramadan • Day ": "Ramadan • Jour ",
- "Not tested on the TV yet": "Pas encore testé sur la TV",
- "HTML5 play requested; hearing it on the TV is not confirmed": "Lecture HTML5 demandée; l'écoute sur la TV n'est pas confirmée",
- "HTML5 refused to play; try Vetro": "HTML5 a refusé de lire; essayez Vetro",
- "Could not play the cannon from HTML5": "Impossible de jouer le canon depuis HTML5",
- "Asking to play the cannon; the adhan has priority": "Demande de lecture du canon; l'adhan est prioritaire",
- "CANNON_QUEUED: the play request was sent; this does not confirm the sound was heard": "CANNON_QUEUED: la demande de lecture a été envoyée; cela ne confirme pas que le son a été entendu",
- "CANNON_PLAYING: the sound plays inside Abrar": "CANNON_PLAYING : le son est joué dans Abrar",
  " left to Fajr: suhoor time": " avant le Fajr: heure du souhour",
  "It is time for iftar. May Allah accept your fast": "C'est l'heure de l'iftar. Qu'Allah accepte votre jeûne",
  "It is time for Taraweeh prayer": "C'est l'heure de la prière des Tarawih",
@@ -6159,18 +6151,11 @@ window.APL_LANG_FR = {
  "\nKhatma: page ": "\nKhatma: page ",
  " (you should reach page ": " (vous devriez atteindre la page ",
  " today for a 30-day khatma)": " aujourd'hui pour une khatma en 30 jours)",
- "\nOffline cannon on its own Pulse path, separate from the adhan and the other sounds; the adhan has priority. No change to the TV's sound or files.\nStatus: ": "\nCanon hors ligne sur son propre chemin Pulse, séparé de l'adhan et des autres sons; l'adhan est prioritaire. Aucun changement au son ni aux fichiers de la TV.\nÉtat: ",
  "Mode: ": "Mode: ",
- "Iftar cannon: ": "Canon de l'iftar: ",
  "Suhoor alert: ": "Alerte du souhour: ",
  "Taraweeh alert: ": "Alerte des Tarawih: ",
  "Ramadan khatma (30 days)": "Khatma du Ramadan (30 jours)",
  "Khatma goal: 21 pages a day": "Objectif de khatma: 21 pages par jour",
- "Try it now (cannon + alert)": "Essayer maintenant (canon + alerte)",
- "Try it now (cannon only)": "Essayer maintenant (canon seul)",
- "Cannon playback status": "État de lecture du canon",
- "Cannon status": "État du canon",
- "\nA successful play request does not guarantee the sound is heard; try it on the TV.\nCANNON_FINISHED = the Pulse path finished the request.\nNO_PACTL / NO_PULSE = the path is not available.\nSKIPPED_ALERT_BUSY = the adhan has priority.": "\nUne demande de lecture réussie ne garantit pas que le son est entendu; essayez-le sur la TV.\nCANNON_FINISHED = le chemin Pulse a terminé la demande.\nNO_PACTL / NO_PULSE = le chemin n'est pas disponible.\nSKIPPED_ALERT_BUSY = l'adhan est prioritaire.",
  "Open the Mushaf": "Ouvrir le Mushaf",
  "Iqama in ": "Iqama dans ",
  "May Allah accept your prayers": "Qu'Allah accepte vos prières",
@@ -6300,7 +6285,6 @@ window.APL_LANG_FR = {
  "Present": "Présent",
  "Ready": "Prêt",
  "Hafs Mushaf": "Mushaf Hafs",
- "Ramadan mode": "Mode Ramadan",
  "Memory": "Mémoire",
  "Error log": "Journal d'erreurs",
  "No USB stick": "Aucune clé USB",
@@ -6311,13 +6295,10 @@ window.APL_LANG_FR = {
  " errors": " erreurs",
  " all good": " tout va bien",
  "UTC+": "UTC+",
- "Not tried on the TV yet": "Pas encore essayé sur la TV",
  "Auto (Ramadan only)": "Auto (Ramadan uniquement)",
  "not Ramadan right now": "pas Ramadan actuellement",
  " • day ": " • jour ",
  " (should be at page ": " (devrait être à la page ",
- "\nOffline cannon on its own Pulse path, separate from the adhan and other sounds; the adhan has priority. No change to the TV volume or files.\nStatus: ": "\nCanon hors ligne sur son propre chemin Pulse, séparé de l'adhan et des autres sons; l'adhan est prioritaire. Aucun changement au volume ni aux fichiers de la TV.\nÉtat: ",
- "\nA successful request does not guarantee the sound was heard; try it on the screen.\nCANNON_FINISHED = the Pulse path finished the request.\nNO_PACTL / NO_PULSE = the path is not available.\nSKIPPED_ALERT_BUSY = the adhan has priority.": "\nUne demande réussie ne garantit pas que le son a été entendu; essayez-le à l'écran.\nCANNON_FINISHED = le chemin Pulse a terminé la demande.\nNO_PACTL / NO_PULSE = le chemin n'est pas disponible.\nSKIPPED_ALERT_BUSY = l'adhan est prioritaire.",
  "Quran audio": "Audio du Coran",
  "It is time for the adhan": "C'est l'heure de l'adhan",
  "Wudu": "Wud\u00fb",
@@ -6474,7 +6455,6 @@ window.APL_LANG_FR = {
  "▲▼◀▶ move · OK opens the site in the TV browser · Back": "▲▼◀▶ se déplacer · OK ouvre le site dans le navigateur de la TV · Retour",
  "Last alert: {k} · was playing: {p} · resumed after: {r}": "Dernière alerte : {k} · en lecture alors : {p} · reprise après : {r}",
  "Maghrib (Ramadan)": "Maghrib (Ramadan)",
- "Ramadan cannon": "Canon du Ramadan",
  "Recording": "Enregistrement",
  "HDMI Switch Record": "Journal du changement HDMI",
  "No input switch has been tried since this version was installed.": "Aucun changement d'entrée n'a été tenté depuis l'installation de cette version.",
@@ -6903,12 +6883,6 @@ window.APL_LANG_FR = {
 "وقت التراويح": "Taraweeh time",
 "الفجر بعد ": "Fajr in ",
 "رمضان • يوم ": "Ramadan • Day ",
-"لسه ما اتجرّبش على التلفزيون": "Not tested on the TV yet",
-"طلب تشغيل HTML5؛ سماعه على التلفزيون مش مؤكّد": "HTML5 play requested; hearing it on the TV is not confirmed",
-"HTML5 رفض التشغيل؛ جرّب Vetro": "HTML5 refused to play; try Vetro",
-"تعذّر تشغيل المدفع من HTML5": "Could not play the cannon from HTML5",
-"بنطلب تشغيل المدفع؛ الأذان ليه الأولوية": "Asking to play the cannon; the adhan has priority",
-"CANNON_QUEUED — طلب التشغيل اتبعت؛ ده مش تأكيد سماع الصوت": "CANNON_QUEUED: the play request was sent; this does not confirm the sound was heard",
 " على الفجر: وقت السحور": " left to Fajr: suhoor time",
 "حان موعد الإفطار، تقبّل الله صيامكم": "It is time for iftar. May Allah accept your fast",
 "حان وقت صلاة التراويح": "It is time for Taraweeh prayer",
@@ -6923,19 +6897,12 @@ window.APL_LANG_FR = {
 "\nالختمة: صفحة ": "\nKhatma: page ",
 " (المفروض توصل صفحة ": " (you should reach page ",
 " النهاردة لو ختمة ٣٠ يوم)": " today for a 30-day khatma)",
-"\nمدفع أوفلاين بمسار Pulse مستقل عن الأذان وباقي الأصوات، والأذان ليه الأولوية. مفيش تغيير في صوت التلفزيون أو ملفاته.\nالحالة: ": "\nOffline cannon on its own Pulse path, separate from the adhan and the other sounds; the adhan has priority. No change to the TV's sound or files.\nStatus: ",
 "وضع رمضان": "Ramadan Mode",
 "الوضع: ": "Mode: ",
-"مدفع الإفطار: ": "Iftar cannon: ",
 "تنبيه السحور: ": "Suhoor alert: ",
 "تنبيه التراويح: ": "Taraweeh alert: ",
 "ختمة رمضان (٣٠ يوم)": "Ramadan khatma (30 days)",
 "هدف الختمة: ٢١ صفحة في اليوم": "Khatma goal: 21 pages a day",
-"جرّبه دلوقتي (مدفع + تنبيه)": "Try it now (cannon + alert)",
-"جرّبه دلوقتي (المدفع بس)": "Try it now (cannon only)",
-"حالة تشغيل المدفع": "Cannon playback status",
-"حالة المدفع": "Cannon status",
-"\nطلب تشغيل ناجح مش ضمان إن الصوت مسموع؛ جرّبه على الشاشة.\nCANNON_FINISHED = مسار Pulse خلّص الطلب.\nNO_PACTL / NO_PULSE = المسار مش متاح.\nSKIPPED_ALERT_BUSY = الأذان ليه الأولوية.": "\nA successful play request does not guarantee the sound is heard; try it on the TV.\nCANNON_FINISHED = the Pulse path finished the request.\nNO_PACTL / NO_PULSE = the path is not available.\nSKIPPED_ALERT_BUSY = the adhan has priority.",
 "افتح المصحف": "Open the Mushaf",
 "الإقامة بعد ": "Iqama in ",
 "تعود الشاشة بعد ": "The screen returns in ",
@@ -12265,17 +12232,8 @@ APL.countBlocks = function (ms, cls) {
     }
 
     /* Push rolling 30-day prayer timestamps + alert config to Vetro persistent daemon */
-    /* v8.7.22: the Ramadan cannon switch (Ramadan mode panel) now also decides the Maghrib alert key */
-    function cannonOn() { try { return !(APL.ramadan && APL.ramadan.cannonOn && !APL.ramadan.cannonOn()); } catch (e) { return true; } }
-    /* v8.9.135: the cannon is a Ramadan SOUND, so only the Hijri month decides it, never the Ramadan mode switch.
-       "Always on" outside Ramadan is a preview (ramadan.js:170 keeps its reminders off then), and it used to change the
-       real Maghrib alert for the rest of the year: one tap in the Ramadan panel and every Maghrib became cannon + adhan,
-       which is how the cannon was heard on 2026-12-08 (28 Jumada II 1448). The cannon's own switch still silences it
-       (cannonOn), and syncToVetro below marks Ramadan per day the same way, so the background schedule agrees. */
-    function ramadanMonthNow() {
-        try { var h = (APL.islamic && APL.islamic.hijriToday) ? APL.islamic.hijriToday() : null; return !!(h && h.m === 9); } catch (e) { return false; }
-    }
-    function alertKeyFor(key) { return (key === "maghrib" && ramadanMonthNow() && cannonOn()) ? "maghrib_ramadan" : key; }
+    /* 14 Dec 2026 (owner): the iftar cannon left Abrar with the launcher leftovers, so the Maghrib alert is
+       always the plain adhan and there is no second alert key any more. */
     var retryAt = 0, retryStep = 0;
     function backOff() { retryStep = Math.min(retryStep + 1, 5); retryAt = Date.now() + Math.min(15000 * Math.pow(2, retryStep - 1), 300000); }
     document.addEventListener("visibilitychange", function () { if (!document.hidden) { retryAt = 0; } });
@@ -12295,15 +12253,7 @@ APL.countBlocks = function (ms, cls) {
                 if (!when) continue;
                 var sec = Math.floor(when.getTime() / 1000);
                 if (sec >= minSec) {
-                    var isRam = false;
-                    try {
-                        var q = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dIso);
-                        if (q && APL.islamic && APL.islamic.toHijri) {
-                            var h = APL.islamic.toHijri(+q[1], +q[2], +q[3]);
-                            if (h && h.m === 9) isRam = true;
-                        }
-                    } catch (e) {}
-                    var alertKey = (k === "maghrib" && isRam && cannonOn()) ? "maghrib_ramadan" : k;
+                    var alertKey = k;
                     entries.push({
                         epoch: sec,
                         id: k + "@" + dIso + "_" + dMap[k],
@@ -12316,7 +12266,7 @@ APL.countBlocks = function (ms, cls) {
         var pauseRad = sys.pref("radioDuringAlert") !== false;
         var vol = parseFloat(sys.pref("prayerAlertVolume"));
         if (!(vol >= 0.1 && vol <= 1.5)) vol = 0.92;
-        var sig = [locSig(), (APL.islamic && APL.islamic.stateSig ? APL.islamic.stateSig() : ""), adjSig(), entries.length, entries[0] ? entries[0].id : "", on ? 1 : 0, pauseRad ? 1 : 0, vol, cannonOn() ? 1 : 0].join("|");
+        var sig = [locSig(), (APL.islamic && APL.islamic.stateSig ? APL.islamic.stateSig() : ""), adjSig(), entries.length, entries[0] ? entries[0].id : "", on ? 1 : 0, pauseRad ? 1 : 0, vol].join("|");
         if (!force && sig === syncedSig && entries.length > 0) return;
 
         if (!force && Date.now() < retryAt) return;          // Vetro was not ready: wait before asking again
@@ -12789,8 +12739,7 @@ APL.countBlocks = function (ms, cls) {
         var doPlay = function () {
             if (lastFired === stamp) return;
             markFired(stamp);
-            var alertKey = alertKeyFor(key);   /* v8.9.135: the Hijri month alone picks the cannon (see alertKeyFor) */
-            if (APL.prayerAlert && APL.prayerAlert.play) APL.prayerAlert.play(alertKey);
+            if (APL.prayerAlert && APL.prayerAlert.play) APL.prayerAlert.play(key);
             if (APL.toast) APL.toast(APL.t("It is time for {prayer}", { prayer: nameOf(key) }) + " — " + hhmmText(t[key]));
             showAdhanDua();
         };
@@ -12969,7 +12918,6 @@ APL.countBlocks = function (ms, cls) {
         source: function () { var d = days[todayKey()], cb = calib(), c = city(); return { kind: !d ? "none" : (d.calc ? "calc" : "aladhan"), calibrated: !!(d && d.calc && cb && c && cb.city === c.key), n: cb ? cb.n : 0, adjusted: anyAdj() }; },   // v3.4.1
         _calcDay: calcDay,
         _dueKeys: dueKeys,          /* v8.9.108: the one-adhan-per-minute rule, tested on its own */
-        _alertKeyFor: alertKeyFor,  /* v8.9.135: the cannon only in Ramadan, whatever the mode switch says, tested on its own */
         _extrasTick: extrasTick,    /* v8.9.120: the two Home Screen status lines (the sunnah-fast one has a switch), tested on its own */
         _at: at,
         upcoming: upcoming,   /* v8.9.126: the next N days of times for the alarm path, offline included */
@@ -13383,16 +13331,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         asr: "sounds/prayer/asr.mp3",
         maghrib: "sounds/prayer/maghrib.mp3",
         isha: "sounds/prayer/isha.mp3",
-        task: "sounds/task-alert.mp3",
-        cannon: "sounds/ramadan-cannon.mp3",
-        "ramadan-cannon": "sounds/ramadan-cannon.mp3"
+        task: "sounds/task-alert.mp3"
     };
     var el = null, playingKey = "", resumeTimer = null;
     /* v8.9.136: a prayer alert does not bring back what it paused. The manager heard the Isha alert and then the
        radio's own adhan (the station broadcasts it at the same minute), which sounds like takbeer right after the
        alert. Only a non-prayer alert resumes now, and every alert records what was playing and what came back, for
        Settings > Alert Readiness Check. */
-    var PRAYER_KEYS = { fajr: 1, dhuhr: 1, asr: 1, maghrib: 1, isha: 1, maghrib_ramadan: 1 };
+    var PRAYER_KEYS = { fajr: 1, dhuhr: 1, asr: 1, maghrib: 1, isha: 1 };
     function isPrayerAlert(key) { return !!PRAYER_KEYS[String(key || "")]; }
     var wasPlaying = [];
     function sourcesPlaying() {
@@ -13502,43 +13448,6 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     }
 
     function playHtml(key) {
-        if (key === "maghrib_ramadan") {
-            var cannonSrc = asset("sounds/ramadan-cannon.mp3");
-            var adhanSrc = asset(FILES.maghrib);
-            var startSeq = function () {
-                var a = audio();
-                a.volume = volume();
-                playingKey = "maghrib_ramadan";
-                a.src = cannonSrc;
-                var onCannonEnd = function () {
-                    a.removeEventListener("ended", onCannonEnd);
-                    a.src = adhanSrc;
-                    a.addEventListener("ended", finish);
-                    a.play().catch(function () { beep(); finish(true); });   /* v8.9.136: same: no adhan played, give the sources back */
-                };
-                a.removeEventListener("ended", finish);
-                a.addEventListener("ended", onCannonEnd);
-                a.play().catch(function () {
-                    a.removeEventListener("ended", onCannonEnd);   /* v8.9.97: else the adhan starts a second time when it ends */
-                    a.src = adhanSrc;
-                    a.addEventListener("ended", finish);
-                    a.play().catch(function () { beep(); finish(true); });   /* v8.9.136: same: no adhan played, give the sources back */
-                });
-                clearTimeout(resumeTimer);
-                resumeTimer = setTimeout(finish, 26000);
-            };
-            pauseAudioPack().then(function (apPaused) {
-                if (APL.radio && APL.radio.pauseForAlert && APL.radio.isPlaying()) {
-                    APL.radio.pauseForAlert().then(function (paused) {
-                        if (paused && APL.toast) APL.toast(APL.t("Quran Radio paused"), true);
-                        setTimeout(startSeq, paused || apPaused ? 600 : 0);
-                    }, startSeq);
-                } else {
-                    if (apPaused) setTimeout(startSeq, 600); else startSeq();
-                }
-            });
-            return;
-        }
         var src = asset(FILES[key] || FILES.isha);
         var start = function () {
             var a = audio();
@@ -13613,7 +13522,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        cancelled and no alert is muted outside that minute. */
     var heldAlert = null;          /* kept for the diagnostic: the alert whose sound the prayer took */
     var afterQueue = [];           /* cards waiting for the prayer alert to end */
-    function prayerPriority(key) { return isPrayerAlert(key) || key === "cannon"; }
+    function prayerPriority(key) { return isPrayerAlert(key); }
     function prayerBusy() { return !!playingKey && prayerPriority(playingKey); }
     /* show a card now, or - while the prayer alert owns the speaker - the moment it ends */
     function afterPrayerAlert(fn) {
@@ -13630,7 +13539,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 
     function play(key) {
         var rawKey = key;
-        var validKey = (rawKey === "maghrib_ramadan") ? "maghrib_ramadan" : (FILES[key] ? key : "isha");
+        var validKey = FILES[key] ? key : "isha";
         /* priority, before anything is paused or started */
         if (prayerPriority(validKey)) {
             if (playingKey && !prayerPriority(playingKey)) heldAlert = { key: playingKey, at: Date.now() };
@@ -13648,8 +13557,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         markAlert(validKey);
         wasPlaying = sourcesPlaying();   /* v8.9.136: recorded before anything is paused, for the diagnostic line */
         var pauseRad = sys.pref("radioDuringAlert") !== false;
-        var isMagRam = (validKey === "maghrib_ramadan");
-        var resumeHold = isMagRam ? 22000 : DAEMON_ALERT_MS;
+        var resumeHold = DAEMON_ALERT_MS;
         var hidden = hiddenNow();
 
         /* failure before anything was paused: hidden = record why and stop, visible = HTML fallback as before */
@@ -13677,7 +13585,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 return pauseRadioFirst(pauseRad).then(function (paused) {
                     playingKey = validKey;
                     clearTimeout(resumeTimer);
-                    resumeTimer = setTimeout(function () { playingKey = ""; }, isMagRam ? 24000 : 12000);
+                    resumeTimer = setTimeout(function () { playingKey = ""; }, 12000);
                     var started;
                     attempted = true;
                     try { started = Promise.resolve(APL.bgAudio.playAlert(validKey, volume(), pauseRad)); } catch (e1) { started = Promise.reject(e1); }
@@ -14004,7 +13912,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         try { play(FILES[key] ? key : "isha"); } catch (e) {}
         try {
             if (APL.adhanScreen && APL.adhanScreen.show) {
-                APL.adhanScreen.show({ key: key, holdMs: key === "maghrib_ramadan" ? 26000 : 22000 });
+                APL.adhanScreen.show({ key: key, holdMs: 22000 });
             }
         } catch (e0) {}
         return key;
@@ -14102,7 +14010,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     var APL = global.APL;
     if (!APL) return;
 
-    var NAMES = { fajr: "Fajr", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", maghrib_ramadan: "Maghrib", cannon: "Maghrib", isha: "Isha" };
+    var NAMES = { fajr: "Fajr", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", isha: "Isha" };
     var root = null, nameEl = null, stateEl = null, holdTimer = 0, closeTimer = 0, opts = null, styled = false, zombie = null;
 
     function t(s) { return APL.t ? APL.t(s) : s; }
@@ -28150,7 +28058,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
    - Chip: Ramadan day + a live countdown: suhoor ends (Fajr) / iftar (Maghrib) / Isha / Taraweeh.
    - Reminders (toasts, once a day each): suhoor 45 min before Fajr, iftar at Maghrib, Taraweeh 15 min after Isha.
    - Cannon: existing local PCM WAV, isolated one-shot Pulse sample via Vetro.
-     background/ramadan-cannon.sh waits for the existing prayer alert, never changes
+     (the iftar cannon was the launcher's and left with it: Maghrib plays the adhan)
      volume/mute, never touches daemon/radio/AVPlay. HTML5 fallback for preview/unreachable Vetro.
    - 30-day khatma: one tap sets the daily goal to 21 pages (js/khatma.js) and the panel shows where you should be today.
    Not touched on purpose: radio, daemon, HDMI, permissions, audio core.
@@ -28168,7 +28076,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { o = JSON.parse(global.localStorage.getItem(KEY) || "null"); } catch (e) { o = null; }
         if (!o || typeof o !== "object") o = {};
         if (["auto", "on", "off"].indexOf(o.mode) < 0) o.mode = "auto";
-        o.cannon = o.cannon !== false; o.tar = o.tar !== false; o.sehri = o.sehri !== false;
+        o.tar = o.tar !== false; o.sehri = o.sehri !== false;
         o.fired = (o.fired && typeof o.fired === "object") ? o.fired : {};
         return o;
     }
@@ -28225,26 +28133,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         chip.textContent = APL.enx("\uD83C\uDF19 رمضان • يوم " + dg(dayNo()) + (s ? " • " + s : ""));
     }
 
-    var cannonAudio = null, cannonLast = Q("لسه ما اتجرّبش على التلفزيون", "Not tried on the TV yet"), cannonPending = false;
-    function htmlCannon() {
-        try {
-            var src = global.APL_ASSET ? global.APL_ASSET("sounds/ramadan-cannon.mp3") : "sounds/ramadan-cannon.mp3";
-            if (!cannonAudio) { cannonAudio = new global.Audio(src); cannonAudio.preload = "auto"; }
-            cannonAudio.currentTime = 0;
-            var p = cannonAudio.play();
-            cannonLast = Q("طلب تشغيل HTML5؛ سماعه على التلفزيون مش مؤكّد", "HTML5 play requested; hearing it on the TV is not confirmed");
-            if (p && p.catch) p.catch(function () { cannonLast = Q("HTML5 رفض التشغيل؛ جرّب Vetro", "HTML5 refused to play; try Vetro"); });
-        } catch (e) { cannonLast = Q("تعذّر تشغيل المدفع من HTML5", "Could not play the cannon from HTML5"); }
-    }
-    /* Abrar plays the iftar cannon itself, as a sound in the app: the launcher's root script is gone. */
-    function cannonStatus() { return Promise.resolve(cannonLast); }
-    function cannon(manual) {
-        if ((!S.cannon && !manual) || cannonPending) return;
-        cannonPending = true;
-        cannonLast = Q("CANNON_PLAYING — الصوت بيتشغّل جوه أبرار", "CANNON_PLAYING: the sound plays inside Abrar");
-        try { htmlCannon(); } catch (e) {}
-        cannonPending = false;
-    }
     function once(name, fn) {
         var k = dayKey() + ":" + name;
         if (S.fired[k]) return;
@@ -28283,29 +28171,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var st = kh.state(), shouldBe = Math.min(kh.pages, d * 21);
             msg += Q("\nالختمة: صفحة ", "\nKhatma: page ") + dg(st.page) + (active() ? Q(" (المفروض توصل صفحة " + dg(shouldBe) + " النهاردة لو ختمة ٣٠ يوم)", " (should be at page " + dg(shouldBe) + " today for a 30-day khatma)") : "");
         }
-        msg += Q("\nمدفع أوفلاين بمسار Pulse مستقل عن الأذان وباقي الأصوات، والأذان ليه الأولوية. مفيش تغيير في صوت التلفزيون أو ملفاته.\nالحالة: ", "\nOffline cannon on its own Pulse path, separate from the adhan and other sounds; the adhan has priority. No change to the TV volume or files.\nStatus: ") + cannonLast + "\nUntested on the TV";
         APL.alert({
             title: Q("وضع رمضان", "Ramadan Mode"), message: msg, focus: focus || 0,
             buttons: [
                 { label: Q("الوضع: ", "Mode: ") + modeName(S.mode), run: function () { S.mode = S.mode === "auto" ? "on" : (S.mode === "on" ? "off" : "auto"); save(); tick(); panel(0); } },
-                { label: Q("مدفع الإفطار: ", "Iftar cannon: ") + onoff(S.cannon), run: function () { S.cannon = !S.cannon; save(); panel(1); } },
-                { label: Q("تنبيه السحور: ", "Suhoor alert: ") + onoff(S.sehri), run: function () { S.sehri = !S.sehri; save(); panel(2); } },
-                { label: Q("تنبيه التراويح: ", "Taraweeh alert: ") + onoff(S.tar), run: function () { S.tar = !S.tar; save(); panel(3); } },
-                { label: Q("ختمة رمضان (٣٠ يوم)", "Ramadan khatma (30 days)"), run: function () { if (kh) { kh.setPlan(21); say(Q("هدف الختمة: ٢١ صفحة في اليوم", "Khatma goal: 21 pages a day")); } panel(4); } },
-                { label: Q("جرّبه دلوقتي (مدفع + تنبيه)", "Try it now (cannon + alert)"), run: function () {
-                    say(APL.lang === "ar" ? "حان موعد الإفطار، تقبّل الله صيامكم" : TX("Time to break your fast. May Allah accept your fasting"));
-                    if (APL.prayerAlert && APL.prayerAlert.play) {
-                        APL.prayerAlert.play("maghrib_ramadan");
-                    } else {
-                        cannon(true);
-                    }
-                    panel(5);
-                } },
-                { label: Q("جرّبه دلوقتي (المدفع بس)", "Try it now (cannon only)"), run: function () {
-                    if (APL.prayerAlert && APL.prayerAlert.play) APL.prayerAlert.play("cannon"); else cannon(true);
-                    panel(6);
-                } },
-                { label: Q("حالة تشغيل المدفع", "Cannon status"), run: function () { cannonStatus().then(function (s) { APL.alert({ title: Q("حالة المدفع", "Cannon status"), message: s + Q("\nطلب تشغيل ناجح مش ضمان إن الصوت مسموع؛ جرّبه على الشاشة.\nCANNON_FINISHED = مسار Pulse خلّص الطلب.\nNO_PACTL / NO_PULSE = المسار مش متاح.\nSKIPPED_ALERT_BUSY = الأذان ليه الأولوية.", "\nA successful request does not guarantee the sound was heard; try it on the screen.\nCANNON_FINISHED = the Pulse path finished the request.\nNO_PACTL / NO_PULSE = the path is not available.\nSKIPPED_ALERT_BUSY = the adhan has priority."), buttons: [{ label: Q("رجوع", "Back"), run: function () { panel(7); } }] }); }); } },
+                { label: Q("تنبيه السحور: ", "Suhoor alert: ") + onoff(S.sehri), run: function () { S.sehri = !S.sehri; save(); panel(1); } },
+                { label: Q("تنبيه التراويح: ", "Taraweeh alert: ") + onoff(S.tar), run: function () { S.tar = !S.tar; save(); panel(2); } },
+                { label: Q("ختمة رمضان (٣٠ يوم)", "Ramadan khatma (30 days)"), run: function () { if (kh) { kh.setPlan(21); say(Q("هدف الختمة: ٢١ صفحة في اليوم", "Khatma goal: 21 pages a day")); } panel(3); } },
                 { label: Q("افتح المصحف", "Open the Mushaf"), run: function () { if (kh) kh.open(); } },
                 { label: Q("خلاص", "Done") }
             ]
@@ -28831,7 +28703,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* for the tests: show item i and say whether its text fits the card at the smallest font */
         _show: function (i) { RW.cur = RW.data[i]; rwPaint(rwState()); var t = RW.el.querySelector(".rw__text"), bd = RW.el.querySelector(".rw__body"); return { fs: parseInt(t.style.fontSize, 10), over: bd.scrollHeight > bd.clientHeight + 1, n: RW.data.length }; } };
 
-    APL.ramadan = { panel: panel, active: active, day: dayNo, state: function () { return S; }, cannon: cannon, cannonStatus: cannonStatus, cannonOn: function () { return S.cannon !== false; } };
+    APL.ramadan = { panel: panel, active: active, day: dayNo, state: function () { return S; } };
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/ramadan.js"]=1;

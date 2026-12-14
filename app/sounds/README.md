@@ -9,4 +9,3 @@ What lives in this folder:
 
 - `prayer/` — the adhan and the prayer alerts
 - `task-alert.wav` — a reminder that came due
-- `ramadan-cannon.wav` — the cannon at iftar in Ramadan

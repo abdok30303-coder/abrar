@@ -17,7 +17,7 @@
     var APL = global.APL;
     if (!APL) return;
 
-    var NAMES = { fajr: "Fajr", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", maghrib_ramadan: "Maghrib", cannon: "Maghrib", isha: "Isha" };
+    var NAMES = { fajr: "Fajr", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", isha: "Isha" };
     var root = null, nameEl = null, stateEl = null, holdTimer = 0, closeTimer = 0, opts = null, styled = false, zombie = null;
 
     function t(s) { return APL.t ? APL.t(s) : s; }

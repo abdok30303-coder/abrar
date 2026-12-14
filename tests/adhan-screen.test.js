@@ -91,7 +91,6 @@ assert.strictEqual(w3.exited(), 1, "the app is terminated");
 assert.strictEqual((w3.ctx.diag || []).pop().how, "exit", "the way out is recorded for the readiness check");
 
 /* 5. the name map, and the guard timer for an audio element that never reports its end */
-assert.strictEqual(w2.ctx.APL.adhanScreen.nameOf("maghrib_ramadan"), "Maghrib", "the Ramadan maghrib key maps to Maghrib");
 assert.strictEqual(w2.ctx.APL.adhanScreen.nameOf("nonsense"), "Prayer", "an unknown key falls back to Prayer");
 var w4 = world({});
 w4.ctx.APL.adhanScreen.show({ key: "isha", holdMs: 22000 });

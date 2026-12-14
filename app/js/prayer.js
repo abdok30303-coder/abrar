@@ -319,17 +319,8 @@
     }
 
     /* Push rolling 30-day prayer timestamps + alert config to Vetro persistent daemon */
-    /* v8.7.22: the Ramadan cannon switch (Ramadan mode panel) now also decides the Maghrib alert key */
-    function cannonOn() { try { return !(APL.ramadan && APL.ramadan.cannonOn && !APL.ramadan.cannonOn()); } catch (e) { return true; } }
-    /* v8.9.135: the cannon is a Ramadan SOUND, so only the Hijri month decides it, never the Ramadan mode switch.
-       "Always on" outside Ramadan is a preview (ramadan.js:170 keeps its reminders off then), and it used to change the
-       real Maghrib alert for the rest of the year: one tap in the Ramadan panel and every Maghrib became cannon + adhan,
-       which is how the cannon was heard on 2026-12-08 (28 Jumada II 1448). The cannon's own switch still silences it
-       (cannonOn), and syncToVetro below marks Ramadan per day the same way, so the background schedule agrees. */
-    function ramadanMonthNow() {
-        try { var h = (APL.islamic && APL.islamic.hijriToday) ? APL.islamic.hijriToday() : null; return !!(h && h.m === 9); } catch (e) { return false; }
-    }
-    function alertKeyFor(key) { return (key === "maghrib" && ramadanMonthNow() && cannonOn()) ? "maghrib_ramadan" : key; }
+    /* 14 Dec 2026 (owner): the iftar cannon left Abrar with the launcher leftovers, so the Maghrib alert is
+       always the plain adhan and there is no second alert key any more. */
     var retryAt = 0, retryStep = 0;
     function backOff() { retryStep = Math.min(retryStep + 1, 5); retryAt = Date.now() + Math.min(15000 * Math.pow(2, retryStep - 1), 300000); }
     document.addEventListener("visibilitychange", function () { if (!document.hidden) { retryAt = 0; } });
@@ -349,15 +340,7 @@
                 if (!when) continue;
                 var sec = Math.floor(when.getTime() / 1000);
                 if (sec >= minSec) {
-                    var isRam = false;
-                    try {
-                        var q = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dIso);
-                        if (q && APL.islamic && APL.islamic.toHijri) {
-                            var h = APL.islamic.toHijri(+q[1], +q[2], +q[3]);
-                            if (h && h.m === 9) isRam = true;
-                        }
-                    } catch (e) {}
-                    var alertKey = (k === "maghrib" && isRam && cannonOn()) ? "maghrib_ramadan" : k;
+                    var alertKey = k;
                     entries.push({
                         epoch: sec,
                         id: k + "@" + dIso + "_" + dMap[k],
@@ -370,7 +353,7 @@
         var pauseRad = sys.pref("radioDuringAlert") !== false;
         var vol = parseFloat(sys.pref("prayerAlertVolume"));
         if (!(vol >= 0.1 && vol <= 1.5)) vol = 0.92;
-        var sig = [locSig(), (APL.islamic && APL.islamic.stateSig ? APL.islamic.stateSig() : ""), adjSig(), entries.length, entries[0] ? entries[0].id : "", on ? 1 : 0, pauseRad ? 1 : 0, vol, cannonOn() ? 1 : 0].join("|");
+        var sig = [locSig(), (APL.islamic && APL.islamic.stateSig ? APL.islamic.stateSig() : ""), adjSig(), entries.length, entries[0] ? entries[0].id : "", on ? 1 : 0, pauseRad ? 1 : 0, vol].join("|");
         if (!force && sig === syncedSig && entries.length > 0) return;
 
         if (!force && Date.now() < retryAt) return;          // Vetro was not ready: wait before asking again
@@ -843,8 +826,7 @@
         var doPlay = function () {
             if (lastFired === stamp) return;
             markFired(stamp);
-            var alertKey = alertKeyFor(key);   /* v8.9.135: the Hijri month alone picks the cannon (see alertKeyFor) */
-            if (APL.prayerAlert && APL.prayerAlert.play) APL.prayerAlert.play(alertKey);
+            if (APL.prayerAlert && APL.prayerAlert.play) APL.prayerAlert.play(key);
             if (APL.toast) APL.toast(APL.t("It is time for {prayer}", { prayer: nameOf(key) }) + " — " + hhmmText(t[key]));
             showAdhanDua();
         };
@@ -1023,7 +1005,6 @@
         source: function () { var d = days[todayKey()], cb = calib(), c = city(); return { kind: !d ? "none" : (d.calc ? "calc" : "aladhan"), calibrated: !!(d && d.calc && cb && c && cb.city === c.key), n: cb ? cb.n : 0, adjusted: anyAdj() }; },   // v3.4.1
         _calcDay: calcDay,
         _dueKeys: dueKeys,          /* v8.9.108: the one-adhan-per-minute rule, tested on its own */
-        _alertKeyFor: alertKeyFor,  /* v8.9.135: the cannon only in Ramadan, whatever the mode switch says, tested on its own */
         _extrasTick: extrasTick,    /* v8.9.120: the two Home Screen status lines (the sunnah-fast one has a switch), tested on its own */
         _at: at,
         upcoming: upcoming,   /* v8.9.126: the next N days of times for the alarm path, offline included */

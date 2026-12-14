@@ -118,7 +118,6 @@ w.ctx.alarmSync().then(function (n) {
                             assert.strictEqual(w.ctx.daemonPlayed(stamp("dhuhr", just), "dhuhr", just.getTime()), true, "same prayer, same time");
                             assert.strictEqual(w.ctx.daemonPlayed(stamp("fajr", just), "dhuhr", just.getTime()), false, "another prayer");
                             assert.strictEqual(w.ctx.daemonPlayed(stamp("dhuhr", at(-90)), "dhuhr", just.getTime()), false, "an hour and a half away");
-                            assert.strictEqual(w.ctx.daemonPlayed(stamp("maghrib_ramadan", just), "maghrib", just.getTime()), true, "the Ramadan maghrib key counts");
                             assert.strictEqual(w.ctx.daemonPlayed("", "dhuhr", just.getTime()), false, "no stamp at all");
 
                             console.log("prayer-alert-route: 8 groups ok");

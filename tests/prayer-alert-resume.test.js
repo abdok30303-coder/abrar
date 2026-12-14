@@ -74,10 +74,10 @@ function world(opts) {
 (async function () {
     var w = world(), P = w.P;
     ok(typeof P._isPrayerAlert === "function", "the prayer-alert rule is exposed for testing");
-    ["fajr", "dhuhr", "asr", "maghrib", "isha", "maghrib_ramadan"].forEach(function (k) {
+    ["fajr", "dhuhr", "asr", "maghrib", "isha"].forEach(function (k) {
         ok(P._isPrayerAlert(k) === true, k + " is a prayer alert");
     });
-    ["task", "cannon", "ramadan-cannon", "", "nonsense"].forEach(function (k) {
+    ["task", "", "nonsense"].forEach(function (k) {
         ok(P._isPrayerAlert(k) === false, "\"" + k + "\" is not a prayer alert");
     });
     ok(P._sourcesPlaying().join(",") === "radio,recording,quran", "what is playing is reported for the diagnostic line (got " + P._sourcesPlaying().join(",") + ")");

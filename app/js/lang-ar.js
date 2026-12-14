@@ -1706,7 +1706,6 @@ window.APL_LANG_AR_EXTRA = {
     "Last alert: {k} · was playing: {p} · resumed after: {r}": "آخر تنبيه: {k} · كان شغّال: {p} · رجع بعده: {r}",
     "nothing": "لا شيء",
     "Maghrib (Ramadan)": "المغرب (رمضان)",
-    "Ramadan cannon": "مدفع رمضان",
     "Recording": "تسجيل",
     "Task": "مهمة",
     "This week": "هذا الأسبوع",

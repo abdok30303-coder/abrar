@@ -20,16 +20,14 @@
         asr: "sounds/prayer/asr.mp3",
         maghrib: "sounds/prayer/maghrib.mp3",
         isha: "sounds/prayer/isha.mp3",
-        task: "sounds/task-alert.mp3",
-        cannon: "sounds/ramadan-cannon.mp3",
-        "ramadan-cannon": "sounds/ramadan-cannon.mp3"
+        task: "sounds/task-alert.mp3"
     };
     var el = null, playingKey = "", resumeTimer = null;
     /* v8.9.136: a prayer alert does not bring back what it paused. The manager heard the Isha alert and then the
        radio's own adhan (the station broadcasts it at the same minute), which sounds like takbeer right after the
        alert. Only a non-prayer alert resumes now, and every alert records what was playing and what came back, for
        Settings > Alert Readiness Check. */
-    var PRAYER_KEYS = { fajr: 1, dhuhr: 1, asr: 1, maghrib: 1, isha: 1, maghrib_ramadan: 1 };
+    var PRAYER_KEYS = { fajr: 1, dhuhr: 1, asr: 1, maghrib: 1, isha: 1 };
     function isPrayerAlert(key) { return !!PRAYER_KEYS[String(key || "")]; }
     var wasPlaying = [];
     function sourcesPlaying() {
@@ -139,43 +137,6 @@
     }
 
     function playHtml(key) {
-        if (key === "maghrib_ramadan") {
-            var cannonSrc = asset("sounds/ramadan-cannon.mp3");
-            var adhanSrc = asset(FILES.maghrib);
-            var startSeq = function () {
-                var a = audio();
-                a.volume = volume();
-                playingKey = "maghrib_ramadan";
-                a.src = cannonSrc;
-                var onCannonEnd = function () {
-                    a.removeEventListener("ended", onCannonEnd);
-                    a.src = adhanSrc;
-                    a.addEventListener("ended", finish);
-                    a.play().catch(function () { beep(); finish(true); });   /* v8.9.136: same: no adhan played, give the sources back */
-                };
-                a.removeEventListener("ended", finish);
-                a.addEventListener("ended", onCannonEnd);
-                a.play().catch(function () {
-                    a.removeEventListener("ended", onCannonEnd);   /* v8.9.97: else the adhan starts a second time when it ends */
-                    a.src = adhanSrc;
-                    a.addEventListener("ended", finish);
-                    a.play().catch(function () { beep(); finish(true); });   /* v8.9.136: same: no adhan played, give the sources back */
-                });
-                clearTimeout(resumeTimer);
-                resumeTimer = setTimeout(finish, 26000);
-            };
-            pauseAudioPack().then(function (apPaused) {
-                if (APL.radio && APL.radio.pauseForAlert && APL.radio.isPlaying()) {
-                    APL.radio.pauseForAlert().then(function (paused) {
-                        if (paused && APL.toast) APL.toast(APL.t("Quran Radio paused"), true);
-                        setTimeout(startSeq, paused || apPaused ? 600 : 0);
-                    }, startSeq);
-                } else {
-                    if (apPaused) setTimeout(startSeq, 600); else startSeq();
-                }
-            });
-            return;
-        }
         var src = asset(FILES[key] || FILES.isha);
         var start = function () {
             var a = audio();
@@ -250,7 +211,7 @@
        cancelled and no alert is muted outside that minute. */
     var heldAlert = null;          /* kept for the diagnostic: the alert whose sound the prayer took */
     var afterQueue = [];           /* cards waiting for the prayer alert to end */
-    function prayerPriority(key) { return isPrayerAlert(key) || key === "cannon"; }
+    function prayerPriority(key) { return isPrayerAlert(key); }
     function prayerBusy() { return !!playingKey && prayerPriority(playingKey); }
     /* show a card now, or - while the prayer alert owns the speaker - the moment it ends */
     function afterPrayerAlert(fn) {
@@ -267,7 +228,7 @@
 
     function play(key) {
         var rawKey = key;
-        var validKey = (rawKey === "maghrib_ramadan") ? "maghrib_ramadan" : (FILES[key] ? key : "isha");
+        var validKey = FILES[key] ? key : "isha";
         /* priority, before anything is paused or started */
         if (prayerPriority(validKey)) {
             if (playingKey && !prayerPriority(playingKey)) heldAlert = { key: playingKey, at: Date.now() };
@@ -285,8 +246,7 @@
         markAlert(validKey);
         wasPlaying = sourcesPlaying();   /* v8.9.136: recorded before anything is paused, for the diagnostic line */
         var pauseRad = sys.pref("radioDuringAlert") !== false;
-        var isMagRam = (validKey === "maghrib_ramadan");
-        var resumeHold = isMagRam ? 22000 : DAEMON_ALERT_MS;
+        var resumeHold = DAEMON_ALERT_MS;
         var hidden = hiddenNow();
 
         /* failure before anything was paused: hidden = record why and stop, visible = HTML fallback as before */
@@ -314,7 +274,7 @@
                 return pauseRadioFirst(pauseRad).then(function (paused) {
                     playingKey = validKey;
                     clearTimeout(resumeTimer);
-                    resumeTimer = setTimeout(function () { playingKey = ""; }, isMagRam ? 24000 : 12000);
+                    resumeTimer = setTimeout(function () { playingKey = ""; }, 12000);
                     var started;
                     attempted = true;
                     try { started = Promise.resolve(APL.bgAudio.playAlert(validKey, volume(), pauseRad)); } catch (e1) { started = Promise.reject(e1); }
@@ -641,7 +601,7 @@
         try { play(FILES[key] ? key : "isha"); } catch (e) {}
         try {
             if (APL.adhanScreen && APL.adhanScreen.show) {
-                APL.adhanScreen.show({ key: key, holdMs: key === "maghrib_ramadan" ? 26000 : 22000 });
+                APL.adhanScreen.show({ key: key, holdMs: 22000 });
             }
         } catch (e0) {}
         return key;
