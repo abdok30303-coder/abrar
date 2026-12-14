@@ -20,7 +20,7 @@ APP = os.path.join(ROOT, "app")
 RELEASES = os.environ.get("WGT_OUT_DIR") or os.path.join(ROOT, "releases")
 
 
-SKIP_EXT = (".webp", ".jpg", ".jpeg", ".woff2", ".png", ".mp3", ".ogg")
+SKIP_EXT = (".webp", ".jpg", ".jpeg", ".woff2", ".png", ".mp3", ".ogg", ".pk")
 
 
 def _deflate(raw, name):
@@ -76,9 +76,21 @@ except IOError:
     pass
 
 
+# v1.0.24 (package size): the data files that ship inside data/pack/<group>.pk. The sources stay in the repo -
+# they are what tools/pack-data.py packs and what the tests read - but the package carries the container only.
+PACKED = set()
+for _g in ("hekam", "tafsir", "tafsir-muyassar", "tafsir-en", "quran", "riyad", "ramadan"):
+    if os.path.isfile(os.path.join(APP, "data", "pack", _g + ".pk")):
+        for _dp, _dn, _fn in os.walk(os.path.join(APP, "data", _g)):
+            for _f in _fn:
+                if _f.endswith(".json"):
+                    PACKED.add(os.path.relpath(os.path.join(_dp, _f), APP).replace(os.sep, "/"))
+
+
 def _skip(rel):
     base = os.path.basename(rel)
     return (rel in EXCLUDE_NAMES or base in EXCLUDE_NAMES or rel in EXCLUDE_PATHS or rel in BUNDLE_ONLY
+            or rel in PACKED
             or os.path.splitext(base)[1].lower() in EXCLUDE_EXT
             or any(rel.startswith(pf) for pf in EXCLUDE_PREFIX))
 

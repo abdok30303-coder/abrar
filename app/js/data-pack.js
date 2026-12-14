@@ -1,19 +1,163 @@
 /* ============================================================
-   data-pack.js — the compact form of the shipped data files (v8.9.119).
+   data-pack.js — the shipped data files, packed (v1.0.24).
 
-   data/riyad/riyad.json holds 1896 hadiths. Written as objects with long keys it was 3.6 MB, and a TV reads the
-   whole file into memory to show one hadith. It is now stored as one array per hadith, in the order named by the
-   file's own "f" header, with the repeated strings (the باب line, the commentary source) kept once in a table and
-   pointed at by index. Nothing is lost: this file turns it back into the objects the pages already read.
+   The .wgt is a zip, so every data file was already deflate-compressed inside it; gzipping it again would only
+   make the zip store an already-compressed file. LZMA1 codes this Arabic text ~27% smaller than deflate, so
+   data/** ships as one container per folder (data/pack/<group>.pk, made by tools/pack-data.py) and this module
+   expands a block on demand, on the TV, with js/lzma.js. The data stays inside the package: nothing is fetched,
+   nothing is removed, and a file is expanded at most once per run.
 
-     APL.packData.riyad(d)   the parsed file in ({"v":3,"enc":"dfl","d":"<base64>"}), the same file with
-                             d.hadiths[] as objects out
+     APL.dataPack.has(path)          true when path lives in a packed container (synchronous: callers decide
+                                     before they open a request)
+     APL.dataPack.get(path, cb)      cb(err, object) - the same JSON the file used to hold
+     APL.dataPack.getP(path)         the same as a Promise
+     APL.dataPack.stats()            {blocks, ms} for the diagnostic panel
+
+   A container is "ABPK", then the properties, then an index of blocks: each block names the files it holds and
+   where each one sits in the block's decoded bytes. js/lzma.js turns a block back into those bytes.
    ============================================================ */
 (function (global) {
     "use strict";
     var APL = global.APL = global.APL || {};
 
-    /* base64 -> bytes. atob is there on the TV; the loop is the fallback for a browser that has none. */
+    /* the folders tools/pack-data.py packs. A path under any other folder is read as a plain file. */
+    var GROUPS = { hekam: 1, tafsir: 1, "tafsir-muyassar": 1, "tafsir-en": 1, quran: 1, ramadan: 1 };
+    var DIR = "data/pack/";
+    var BLOCK_CACHE = 6;      /* decoded blocks kept: a page re-reads the same block while it is open */
+    var OBJ_CACHE = 10;       /* parsed files kept, so a file is expanded at most once per run */
+
+    var containers = {};      /* group -> {buf, view, props, entries:{path:{b,off,len}}, blocks:[{comp,raw,at}], ok, err} */
+    var waiting = {};         /* group -> [cb] */
+    var blocks = {};          /* "group:index" -> Uint8Array */
+    var blockOrder = [];
+    var objs = {};            /* path -> parsed value */
+    var objOrder = [];
+    var stats = { blocks: 0, ms: 0, files: 0 };
+
+    function asset(p) { try { return global.APL_ASSET ? global.APL_ASSET(p) : p; } catch (e) { return p; } }
+
+    function groupOf(path) {
+        if (typeof path !== "string" || path.indexOf("data/") !== 0) return null;
+        var rest = path.slice(5), i = rest.indexOf("/");
+        if (i < 0) return null;
+        var g = rest.slice(0, i);
+        return GROUPS[g] === 1 ? g : null;
+    }
+    function has(path) { return groupOf(path) !== null; }
+
+    function remember(path, obj) {
+        if (objs[path] !== undefined) return;
+        objs[path] = obj;
+        objOrder.push(path);
+        while (objOrder.length > OBJ_CACHE) delete objs[objOrder.shift()];
+    }
+
+    function parse(buf) {
+        var view = new DataView(buf);
+        var magic = String.fromCharCode(view.getUint8(0), view.getUint8(1), view.getUint8(2), view.getUint8(3));
+        if (magic !== "ABPK") throw new Error("not a data pack");
+        var c = {
+            buf: buf, view: view,
+            props: { lc: view.getUint8(5), lp: view.getUint8(6), pb: view.getUint8(7), dict: view.getUint32(8, true) },
+            entries: {}, blocks: [], name: null
+        };
+        var at = 14, nBlocks = view.getUint16(12, true), i, j, n, nl, name, off, len;
+        for (i = 0; i < nBlocks; i++) {
+            n = view.getUint16(at, true); at += 2;
+            for (j = 0; j < n; j++) {
+                nl = view.getUint16(at, true); at += 2;
+                name = "";
+                for (var k = 0; k < nl; k++) name += String.fromCharCode(view.getUint8(at + k));
+                at += nl;
+                off = view.getUint32(at, true); len = view.getUint32(at + 4, true); at += 8;
+                c.entries[name] = { b: i, off: off, len: len };
+            }
+            c.blocks.push({ comp: view.getUint32(at, true), raw: view.getUint32(at + 4, true), at: view.getUint32(at + 8, true) });
+            at += 12;
+        }
+        return c;
+    }
+
+    function loadContainer(g, cb) {
+        var c = containers[g];
+        if (c && c.ok) { cb(null, c); return; }
+        if (c && c.err) { cb(c.err); return; }
+        if (waiting[g]) { waiting[g].push(cb); return; }
+        waiting[g] = [cb];
+        var url = asset(DIR + g + ".pk");
+        var x = new global.XMLHttpRequest();
+        x.open("GET", url, true);
+        x.responseType = "arraybuffer";
+        x.timeout = 20000;
+        function done(err, parsed) {
+            var cbs = waiting[g] || [];
+            delete waiting[g];
+            containers[g] = parsed ? parsed : { ok: false, err: err || new Error("no pack: " + g) };
+            for (var i = 0; i < cbs.length; i++) { try { cbs[i](err, parsed); } catch (e) {} }
+        }
+        x.onload = function () {
+            try {
+                if (x.status !== 0 && (x.status < 200 || x.status >= 300)) throw new Error("HTTP " + x.status);
+                if (!x.response || !x.response.byteLength) throw new Error("empty pack: " + g);
+                var parsed = parse(x.response);
+                parsed.ok = true;
+                parsed.name = g;
+                done(null, parsed);
+            } catch (e) { done(e); }
+        };
+        x.onerror = x.ontimeout = x.onabort = function () { done(new Error("pack unavailable: " + g)); };
+        try { x.send(); } catch (e) { done(e); }
+    }
+
+    function decodedBlock(c, index, cb) {
+        var kk = c.name + ":" + index;
+        var have = blocks[kk];
+        if (have) { cb(null, have); return; }
+        var blk = c.blocks[index];
+        if (!blk) { cb(new Error("no block " + index)); return; }
+        var src = new Uint8Array(c.buf, blk.at, blk.comp);
+        var t0 = Date.now(), out;
+        try {
+            out = APL.lzma.decode(src, blk.raw, c.props);
+        } catch (e) { cb(e); return; }
+        if (!out) { cb(new Error("block did not expand: " + index)); return; }
+        stats.blocks++; stats.ms += Date.now() - t0;
+        blocks[kk] = out;
+        blockOrder.push(kk);
+        while (blockOrder.length > BLOCK_CACHE) delete blocks[blockOrder.shift()];
+        cb(null, out);
+    }
+
+    function get(path, cb) {
+        if (objs[path] !== undefined) { cb(null, objs[path]); return; }
+        var g = groupOf(path);
+        if (!g) { cb(new Error("not packed: " + path)); return; }
+        loadContainer(g, function (err, c) {
+            if (err) { cb(err); return; }
+            var e = c.entries[path];
+            if (!e) { cb(new Error("not in the pack: " + path)); return; }
+            decodedBlock(c, e.b, function (err2, out) {
+                if (err2) { cb(err2); return; }
+                try {
+                    var d = JSON.parse(APL.lzma.text(out.subarray(e.off, e.off + e.len)));
+                    stats.files++;
+                    remember(path, d);
+                    cb(null, d);
+                } catch (ex) { cb(ex); }
+            });
+        });
+    }
+
+    function getP(path) {
+        return new Promise(function (resolve, reject) {
+            get(path, function (err, d) { if (err) reject(err); else resolve(d); });
+        });
+    }
+
+    /* ---- APL.packData: the Riyad rows -> objects (v8.9.119, still the shape js/riyad.js reads) ----------------
+       data/riyad/riyad.json holds the book as one array per hadith, in the order named by the file's own "f"
+       header, with the repeated strings (the باب line, the commentary source) kept once in a table. Nothing is
+       lost: riyad() turns it back into the objects the pages already read. */
     var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     function bytes(s) {
         if (global.atob) {
@@ -31,7 +175,8 @@
         return res.subarray(0, k);
     }
 
-    /* the shipped file is one deflate stream: {"v":3,"enc":"dfl","d":"<base64>"} */
+    /* the older shipped form: {"v":3,"enc":"dfl","d":"<base64 deflate>"}. Kept so a file written that way still
+       reads; the pack stores the JSON itself, so unpack() passes it through. */
     function unpack(d) {
         if (!d || typeof d.d !== "string" || !APL.inflate) return d;
         try { return JSON.parse(APL.inflate.text(APL.inflate.raw(bytes(d.d)))); }
@@ -58,4 +203,5 @@
     }
 
     APL.packData = { riyad: riyad, unpack: unpack, bytes: bytes };
+    APL.dataPack = { has: has, get: get, getP: getP, stats: function () { return { blocks: stats.blocks, ms: stats.ms, files: stats.files }; } };
 })(window);

@@ -253,6 +253,13 @@
     function rwLoad() {
         if (RW.data || RW.loading) return;
         RW.loading = true;
+        if (APL.dataPack && APL.dataPack.has("data/ramadan/ramadan.json")) {        /* v1.0.24: packed */
+            APL.dataPack.get("data/ramadan/ramadan.json", function (e, j) {
+                RW.loading = false;
+                if (!e && j && j.items && j.items.length) { RW.data = j.items; rwSync(true); }
+            });
+            return;
+        }
         var r = new XMLHttpRequest();
         r.open("GET", global.APL_ASSET ? global.APL_ASSET("data/ramadan/ramadan.json") : "data/ramadan/ramadan.json", true);
         r.timeout = 15000;

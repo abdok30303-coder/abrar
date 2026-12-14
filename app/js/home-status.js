@@ -91,6 +91,7 @@
        Loaded once, only when this option is on (meta.json 8 KB + one juz file). No tafsir here: the OCR tafsir has no reliable verse mapping. */
     var ayahCache = null, ayahLoading = false;
     function getJ(path, cb) {
+        if (APL.dataPack && APL.dataPack.has(path)) { APL.dataPack.get(path, cb); return; }   /* v1.0.24: packed */
         var r = new XMLHttpRequest();
         r.open("GET", global.APL_ASSET ? global.APL_ASSET(path) : path, true); r.timeout = 15000;
         r.onload = function () { try { cb(null, JSON.parse(r.responseText)); } catch (e) { cb(e); } };
