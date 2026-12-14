@@ -37349,6 +37349,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (!t) { var d = new global.Date(); t = pad(d.getHours()) + ":" + pad(d.getMinutes()); }
         return hhmm(t);
     }
+    /* 14 Dec 2026 (measured): the bar's clock string carries its timezone badge («٣:٤٢ م • بتوقيت مكة») and the
+       Home bar has two places that write it - the build and the tick. One function splits it, so the badge is
+       its own box in both, and the tick cannot put it back inside the clock. */
+    function clockSplit(bp) {
+        var raw = String(clockText(bp) || ""), segs = raw.split(/[\u00b7\u2022]/);
+        return { time: segs.shift().trim(), badge: segs.join(" \u00b7 ").trim() };
+    }
     /* design round 10 (Muse): the month names, the hijri suffix and the clock moved into
        abrar-chrome.js, where every top bar reads them. One line, one function - the Home Screen used to
        print a different one from the Mushaf. These three keep their names because the rest of this file
@@ -37507,7 +37514,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var center = el("div", "ah-top__center");
         var bp = barParts();
         refs.city = el("span", "ah-top__city", bp ? bp.city : cityName());
-        refs.clock = el("span", "ah-top__clock", clockText(bp));
+        /* 14 Dec 2026 (measured on ar/en/fr@1920): clockText() carries the whole «٣:٣٩ م • بتوقيت مكة», and the
+           Home bar put it in one box - so the timezone note rode inside the clock span and the shared bar's
+           own split never ran here. The badge is its own box, as in the shared bar. */
+        var cks = clockSplit(bp);
+        refs.clock = el("span", "ah-top__clock", cks.time);
         /* v1.41: three boxes with a gap, like the shared bar: one string collapsed its spaces next to
            Arabic-Indic digits and the date read as one word («١١ديسمبر٢٠٢٦»). */
         /* design row 33: one element, non-breaking spaces (see abrar-chrome.js) */
@@ -37518,14 +37529,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         center.appendChild(refs.date);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.clock);
+        refs.tz = el("span", "ah-top__tz", cks.badge);
+        if (cks.badge) center.appendChild(refs.tz);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         /* 14 Dec 2026 (owner): «درجة الحرارة مش ظاهرة في البار العلوي». The shared bar has carried a
            temperature node (js/abrar-chrome.js .ah-top__wx, painted by its own 30 s tick) since 13 Dec, but
            the Home screen builds its OWN top bar and never added the node - so the one bar the viewer sees
            first was the one without it. Same node, same painter. */
         refs.wx = el("span", "ah-top__wx is-off", '<svg viewBox="0 0 24 24" aria-hidden="true"></svg><b></b>');
+        /* 14 Dec 2026 (measured): the separator after the temperature was a sibling of a node that hides itself
+           when there is no reading, so with no reading the bar printed «••» - two dots in a row, in all three
+           languages. The separator rides inside the temperature's own box and hides with it. */
+        refs.wx.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.wx);
-        center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.hijri);
         try { if (APL.paintWeather) APL.paintWeather(); } catch (eWx) {}
 
@@ -38106,7 +38122,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var et = elapsedText();
             if (refs.elapsed._t !== et) { refs.elapsed._t = et; refs.elapsed.textContent = et; }
         }
-        if (refs.clock) updateText(refs.clock, clockText(bp));
+        if (refs.clock) {
+            var cks2 = clockSplit(bp);
+            updateText(refs.clock, cks2.time);
+            if (refs.tz) updateText(refs.tz, cks2.badge);
+        }
         if (refs.city) updateText(refs.city, bp ? bp.city : cityName());
         if (refs.date) {
             /* the tick rebuilds the three boxes; assigning textContent would flatten them back into one word.
