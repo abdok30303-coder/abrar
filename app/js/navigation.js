@@ -1196,6 +1196,12 @@
     global.APL.showScreen = function (root, fresh) {
         if (!root) return root;
         try { restoreCurrent(root); } catch (eC) {}
+        /* the bar declares its current item while the screen is built hidden; the pill is painted only
+           now that the screen is really opening */
+        try {
+            var decl = root.querySelectorAll("[data-current]");
+            for (var di = 0; di < decl.length; di++) decl[di].classList.add("is-current");
+        } catch (eDc) {}
         /* every screen that is not open loses the pill, so the document holds exactly one .is-current:
            the one on the screen the viewer is looking at */
         try {
@@ -1246,6 +1252,12 @@
     global.APL.hideScreen = function (root) {
         if (!root) return root;
         try { dropCurrent(root); } catch (eC) {}
+        /* the screen underneath comes back: its own mark is painted again (a page that closes without
+           going through showScreen left Home with no pill at all - measured 0) */
+        try {
+            var under = document.querySelectorAll(".ab-screen.is-open");
+            for (var ui = 0; ui < under.length; ui++) if (under[ui] !== root) restoreCurrent(under[ui]);
+        } catch (eUn) {}
         global.APL.invalidateNavGeometry();
         try { root.classList.remove("is-open"); } catch (e) {}
         try {

@@ -561,7 +561,12 @@
         bar.className = opts.cls || "ah-nav abset__nav";
         navItems(opts.current).forEach(function (it) {
             var item = document.createElement("div");
-            item.className = "ah-nav__item" + (it.key === opts.current ? " is-current" : "");
+            /* 14 Dec 2026 (owner): the mark is declared, not painted, while the screen is still being
+               built hidden - otherwise a closed screen's bar carried .is-current in the document and every
+               count saw two answers. showScreen() turns the declaration into the white pill when the screen
+               actually opens. */
+            item.className = "ah-nav__item";
+            if (it.key === opts.current) item.setAttribute("data-current", "1");
             item.setAttribute("role", "button");
             item.innerHTML = ((APL.navIcons || {})[it.icon] || "");
             var span = document.createElement("span");

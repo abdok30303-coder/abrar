@@ -19836,6 +19836,12 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     global.APL.showScreen = function (root, fresh) {
         if (!root) return root;
         try { restoreCurrent(root); } catch (eC) {}
+        /* the bar declares its current item while the screen is built hidden; the pill is painted only
+           now that the screen is really opening */
+        try {
+            var decl = root.querySelectorAll("[data-current]");
+            for (var di = 0; di < decl.length; di++) decl[di].classList.add("is-current");
+        } catch (eDc) {}
         /* every screen that is not open loses the pill, so the document holds exactly one .is-current:
            the one on the screen the viewer is looking at */
         try {
@@ -19886,6 +19892,12 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     global.APL.hideScreen = function (root) {
         if (!root) return root;
         try { dropCurrent(root); } catch (eC) {}
+        /* the screen underneath comes back: its own mark is painted again (a page that closes without
+           going through showScreen left Home with no pill at all - measured 0) */
+        try {
+            var under = document.querySelectorAll(".ab-screen.is-open");
+            for (var ui = 0; ui < under.length; ui++) if (under[ui] !== root) restoreCurrent(under[ui]);
+        } catch (eUn) {}
         global.APL.invalidateNavGeometry();
         try { root.classList.remove("is-open"); } catch (e) {}
         try {
@@ -36754,7 +36766,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         bar.className = opts.cls || "ah-nav abset__nav";
         navItems(opts.current).forEach(function (it) {
             var item = document.createElement("div");
-            item.className = "ah-nav__item" + (it.key === opts.current ? " is-current" : "");
+            /* 14 Dec 2026 (owner): the mark is declared, not painted, while the screen is still being
+               built hidden - otherwise a closed screen's bar carried .is-current in the document and every
+               count saw two answers. showScreen() turns the declaration into the white pill when the screen
+               actually opens. */
+            item.className = "ah-nav__item";
+            if (it.key === opts.current) item.setAttribute("data-current", "1");
             item.setAttribute("role", "button");
             item.innerHTML = ((APL.navIcons || {})[it.icon] || "");
             var span = document.createElement("span");
