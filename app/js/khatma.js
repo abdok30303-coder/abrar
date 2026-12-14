@@ -111,7 +111,9 @@
         var a = String(S.start || dayKey()).split("-"), b = dayKey().split("-");
         var d1 = new Date(+a[0], (+a[1] || 1) - 1, +a[2] || 1), d2 = new Date(+b[0], (+b[1] || 1) - 1, +b[2] || 1);
         var n = Math.round((d2 - d1) / 86400000) + 1;
-        return (isFinite(n) && n > 0) ? n : 1;
+        /* 14 Dec 2026 (infinall): a start date in the future came back as ONE day, so the panel counted a day
+           that had not begun. A khatma that has not started yet is zero days in. */
+        return (isFinite(n) && n > 0) ? n : 0;
     }
     function readSinceStart() {
         var n = 0, keys = Object.keys(S.log), i, k, from = String(S.start || ""), to = dayKey();
@@ -124,7 +126,9 @@
     function duePages() {
         var due = daysSinceStart() * S.plan;
         if (S.planAt && typeof S.dueAt === "number" && isFinite(S.dueAt)) {
-            var p = String(S.planAt).slice(0, 10).split("-"), now = new Date();
+            /* 14 Dec 2026 (infinall): the rest of this file counts days on the city's clock; this line used the
+               device's, so a TV set to another zone could count one day more or less than the reader's own. */
+            var p = String(S.planAt).slice(0, 10).split("-"), now = cityDate();
             var from = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
             var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
             var after = Math.round((today - from) / 86400000);
