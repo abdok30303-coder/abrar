@@ -3523,7 +3523,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            not - so a second open (a tile pressed twice, a shortcut from another screen) pushed the page's key
            handler a second time, and the single close popped one copy. The prayer page then kept the remote on
            whatever screen came next. Opening an open page only redraws it. */
-        if (openFlag) { render(); return; }
+        /* 14 Dec 2026 (owner, on his TV): «لما أدوس على زر الصلاة وأنا فاتح صفحة الحديث مبيفتحش الصلاة».
+           The prayer page owns the hadith, adhkar, hikam and tools sub-pages, so from any of them it is already
+           open and this line just redrew the sub-page - the bar's «الصلاة» button was dead on every one of
+           them. Opening an open page now returns it to its main screen. */
+        if (openFlag) { mode = "main"; focusIndex = 0; render(); return; }
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("prayer");
         if (!root) buildDom();

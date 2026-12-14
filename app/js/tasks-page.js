@@ -719,6 +719,8 @@
 
         nav = new APL.Nav({
             rows: true,     /* v7.0.5: LEFT/RIGHT stay in the row */
+            looseRows: true,   /* 14 Dec 2026: the empty row is alone in the second column - it is reachable only
+                                  sideways from the first column, so this screen keeps the off-row fallback */
             onFocus: function (i) { focusIndex = i; },
             onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
             onKey: function (code) {

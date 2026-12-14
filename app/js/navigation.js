@@ -51,6 +51,7 @@
            jumping diagonally into another row. UP/DOWN stay the normal geometric choice. Works in RTL too
            (on-screen x). Found with tools/arrows-audit.py (Control Center, Tasks, Search). */
         this.rows = opts.rows === true;
+        this.looseRows = !!opts.looseRows;
     }
 
     /* ---------- long press on OK ----------
@@ -523,7 +524,15 @@
             var onCol = igap(a.l, a.r, c.l, c.r) === 0;
             var bucket = 0;   /* 0 = the preferred one for this direction, 1 = the fallback */
             if (this.rows) {
-                if (sideways && !onRow) bucket = 1;
+                /* 14 Dec 2026 (owner, on his TV, the radio): a row with nothing beside it used to fall through
+                   to a tile one row away - the letter rail under the three mode buttons - so Left at the end of
+                   a row jumped into the row below instead of doing nothing. Off-row is no longer a sideways
+                   candidate unless the screen asks for it with looseRows, which the tasks screen does: its
+                   empty row sits alone in the second column and has nothing beside it on its own row. */
+                if (sideways && !onRow) {
+                    if (!this.looseRows) continue;
+                    bucket = 1;
+                }
                 if (!sideways && onCol) bucket = 2;
             }
             var curBest = bucket === 1 ? offBest : best, curScore = bucket === 1 ? offScore : bestScore;

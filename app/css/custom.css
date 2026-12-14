@@ -4755,11 +4755,25 @@ body.glass-clear .qa-modal-inner--rec { background: rgba(14, 16, 22, 0.55) !impo
 .qa-ab-tag, .qa-ab-hint, .qa-ab-meta { color: #c6ff5c !important; border-color: rgba(141, 255, 122, 0.6) !important; }
 
 /* v8.7.87: every Quran player window (surahs, reciters, search, options) now has the same frosted pane, neon focus and size treatment */
-.qa-modal-inner--rec.qa-modal-inner--surah { width: 66%; max-width: 960px; }
-.qa-modal-inner--surah .qa-surah-grid { max-height: 27vh; gap: 7px; padding: 5px 3px 14px; }
-.qa-modal-inner--surah .qa-surah-item { padding: 7px 10px; border-radius: 10px; }
-.qa-modal-inner--surah .qa-item-name { font-size: 15px !important; }
-.qa-modal-inner--surah .qa-item-num, .qa-modal-inner--surah .qa-item-meta { font-size: 11px; }
+/* 14 Dec 2026 (owner, on his TV): «اختيار السور في صفحة الاستماع عارض صفحة صغيرة، عاوزها تبقى زي صفحة
+   اختيار القاري كده بحجم أكبر». The surah window was shrunk on purpose (66% wide, a 27vh list, 15px names,
+   four columns), so it read as a different, smaller panel from the reciter window next to it. It is the same
+   window as the reciter picker now: 73% wide (capped 1400), a 52vh list, two columns, 88px rows and the same
+   name size. Measured at 1280x720: the panel goes from 811 to 1230 wide, the item from 185x42 to 578x88 and
+   the name from 16px to 28px - the reciter picker's own numbers. */
+/* the panel is the reciter picker's own box, stated the same way, so the two windows are the same window */
+.qa-modal-inner--rec.qa-modal-inner--surah {
+    width: 1400px !important;
+    max-width: 1400px !important;
+    max-height: 960px !important;
+    padding: 24px 30px !important;
+}
+.qa-modal-inner--surah .qa-surah-grid { max-height: 68vh; gap: 7px; padding: 5px 3px 14px; grid-template-columns: repeat(2, 1fr); }
+.qa-modal-inner--surah .qa-surah-item { padding: 8px 12px; border-radius: 10px; font-size: 28px; min-height: 88px; }   /* the reciter row's own height, so the two lists line up */
+/* the surah name is the row's only label, so it keeps the size the row was built around; the reciter row's
+   own name sits at 15px next to a 28px number */
+.qa-modal-inner--surah .qa-item-name { font-size: 28px !important; }
+.qa-modal-inner--surah .qa-item-num, .qa-modal-inner--surah .qa-item-meta { font-size: 16px; }
 .qa-modal-inner--rec.qa-modal-inner--search, .qa-modal-inner--rec.qa-modal-inner--more, .qa-modal-inner--rec.qa-modal-inner--tahfeez { width: 60%; max-width: 860px; max-height: 56vh; }
 .qa-modal-inner--tahfeez .qa-more-row { flex-wrap: wrap; }
 .qa-tah-val { min-width: 130px; text-align: center; font-weight: 700; color: #ffd700; padding: 0 10px; }

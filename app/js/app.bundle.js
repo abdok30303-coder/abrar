@@ -18123,6 +18123,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
            jumping diagonally into another row. UP/DOWN stay the normal geometric choice. Works in RTL too
            (on-screen x). Found with tools/arrows-audit.py (Control Center, Tasks, Search). */
         this.rows = opts.rows === true;
+        this.looseRows = !!opts.looseRows;
     }
 
     /* ---------- long press on OK ----------
@@ -18595,7 +18596,15 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             var onCol = igap(a.l, a.r, c.l, c.r) === 0;
             var bucket = 0;   /* 0 = the preferred one for this direction, 1 = the fallback */
             if (this.rows) {
-                if (sideways && !onRow) bucket = 1;
+                /* 14 Dec 2026 (owner, on his TV, the radio): a row with nothing beside it used to fall through
+                   to a tile one row away - the letter rail under the three mode buttons - so Left at the end of
+                   a row jumped into the row below instead of doing nothing. Off-row is no longer a sideways
+                   candidate unless the screen asks for it with looseRows, which the tasks screen does: its
+                   empty row sits alone in the second column and has nothing beside it on its own row. */
+                if (sideways && !onRow) {
+                    if (!this.looseRows) continue;
+                    bucket = 1;
+                }
                 if (!sideways && onCol) bucket = 2;
             }
             var curBest = bucket === 1 ? offBest : best, curScore = bucket === 1 ? offScore : bestScore;
@@ -22714,7 +22723,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            not - so a second open (a tile pressed twice, a shortcut from another screen) pushed the page's key
            handler a second time, and the single close popped one copy. The prayer page then kept the remote on
            whatever screen came next. Opening an open page only redraws it. */
-        if (openFlag) { render(); return; }
+        /* 14 Dec 2026 (owner, on his TV): «لما أدوس على زر الصلاة وأنا فاتح صفحة الحديث مبيفتحش الصلاة».
+           The prayer page owns the hadith, adhkar, hikam and tools sub-pages, so from any of them it is already
+           open and this line just redrew the sub-page - the bar's «الصلاة» button was dead on every one of
+           them. Opening an open page now returns it to its main screen. */
+        if (openFlag) { mode = "main"; focusIndex = 0; render(); return; }
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("prayer");
         if (!root) buildDom();
@@ -23643,6 +23656,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
         nav = new APL.Nav({
             rows: true,     /* v7.0.5: LEFT/RIGHT stay in the row */
+            looseRows: true,   /* 14 Dec 2026: the empty row is alone in the second column - it is reachable only
+                                  sideways from the first column, so this screen keeps the off-row fallback */
             onFocus: function (i) { focusIndex = i; },
             onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
             onKey: function (code) {
@@ -38551,6 +38566,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         document.body.appendChild(root);
 
         nav = new APL.Nav({
+            /* 14 Dec 2026 (owner, on his TV): «لما اتنقل لذاعات بلغات أخرى وقصص الصحابة الريموت بينزل تحت».
+               The three mode buttons sit on one row at y=196 and the letter rail starts at y=240, and this nav
+               let Left and Right cross rows: the letter 44px below the button won the horizontal move, so the
+               two buttons could not be entered from anywhere (measured: from the first button Left landed on
+               «ب», from the second on «خ»). Rows are rows now - Left and Right stay on the row they are on. */
+            rows: true,
             onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
             /* 12 Dec 2026 (owner): the launcher filters the stations the moment the remote lands on a letter -
                no OK. The strip keeps the focus; only the rows under it change. */
