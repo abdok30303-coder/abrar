@@ -961,6 +961,13 @@ body.night .bg.is-slide > img { animation: none; }
 }
 .pw__ico svg { width: 52%; height: 52%; }
 .pw__name { margin-top: 10px; font-size: 22px; font-weight: 700; color: rgba(255, 255, 255, 0.92); white-space: nowrap; }
+/* 14 Dec 2026 (measured, fr@1920 in the listening panel): the strip is three 119px cells to a row and
+   «Lever du soleil» is 193px at 28px - it spilled 37px each side over Fajr and Dhuhr. Two lines fitted
+   but grew the row from 110 to 156 and pushed the strip 46px down, so the one label that is a phrase and
+   not a prayer name is set smaller: 17px is 117px, inside its cell, and the strip keeps its height and
+   its row rhythm. The !important is deliberate: half a dozen later rules set .pw__name by context (18,
+   22, 24, 25, 26, 28, 29, 30px), and this is the only label that cannot fit whatever the context. */
+.pw__col--sunrise .pw__name { font-size: 17px !important; }
 .pw__time { display: inline-flex; gap: 6px; align-items: baseline; white-space: nowrap; font-size: 19px; font-weight: 600; color: rgba(255, 255, 255, 0.82); }
 .pw__t { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
 .pw__s { font-size: 0.9em; }
