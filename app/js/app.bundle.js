@@ -32008,8 +32008,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var dig = d.createElement("span");
         dig.className = "mq__ayah-num";
         dig.textContent = num;
+        /* the digit is NOT drawn in the mushaf face: in fonts/AmiriQuran.woff2 the Arabic-Indic digits sit on a
+           baseline made for the mushaf's own line grid, and at this size inside a 1.078em box the glyph painted
+           outside the rosette - measured: the box was 85x71px with the digit at 39.9px and nothing visible in
+           the middle. The interface face draws the same digits where the viewer expects them. */
+        var uiFam = "";
+        try { uiFam = global.getComputedStyle(d.body).fontFamily || ""; } catch (eUF) {}
         dig.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;display:grid;place-items:center;" +
-            "font-size:.6em;line-height:1";
+            "font-size:.44em;line-height:1" + (uiFam ? ";font-family:" + uiFam : "");
         e.appendChild(rose);
         e.appendChild(dig);
     }
