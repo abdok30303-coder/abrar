@@ -40221,6 +40221,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
+        /* 14 Dec 2026 (owner, measured on the radio): the focus was set BEFORE the screen was shown, and
+           setFocus() in js/navigation.js refuses the ring while the Home still covers the screen - so the
+           screen opened with the only ring in the document still painted on the covered Home card and
+           nothing at all on the radio. Measured: 1 ring, the Home hero, hidden at 0,0; after this re-assert,
+           1 ring on the radio's own button. */
+        if (nav && tiles.length) nav.focus(nav.index >= 0 ? nav.index : 0);
     }
     function close() {
         if (!openFlag) return;
