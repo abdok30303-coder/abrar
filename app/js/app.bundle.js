@@ -16014,6 +16014,16 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 
     var FLAG = "apl.firstrun.city";
     var box = null, items = [], f = 0, handler = null, listEl = null, doneEl = null, eatKeys = null;
+    /* 14 Dec 2026 (measured at 1280x720): this screen drew its own ring but never entered the app's focus
+       register. navigation.js adds its key handler on document in the capture phase at load, before this
+       screen exists, and a handler added later on the same target runs AFTER it - so Down moved the ring on
+       the page behind the question (activeElement was the hero card, then the bottom bar) and OK opened the
+       screen behind it while «بلدك؟» stayed on the glass. The keys are taken on the window now (window
+       capture runs before document capture) and the screen is pushed on the nav stack, so topNav() is this
+       screen and nothing behind it can be reached. */
+    var frNav = { tiles: [], index: 0, root: null,
+        onKey: function () { return true; },                 /* this screen reads its own keys; nothing geometric */
+        focus: function () {}, invalidateGeometry: function () {}, setTiles: function () {} };
     function ar() { return APL.lang === "ar"; }
     function TX(s) { return APL.tx ? APL.tx(s) : s; }   /* French: the English text is the key into lang-fr.js; missing = English */
     function ls() { try { return global.localStorage; } catch (e) { return null; } }
@@ -16108,9 +16118,20 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             t.textContent = stage === "cc" ? ccName(item) : (ar() ? (item.ar || item.en) : (item.en || item.ar));
             if (stage === "city") t.setAttribute("data-k", item.key);
             t.setAttribute("data-cc", stage === "cc" ? item : "");
+            t.setAttribute("tabindex", "-1");
+            t.className = "fr__tile";
+            t.setAttribute("role", "button");
             gridEl.appendChild(t); tiles.push(t);
         });
         paint();
+        /* the ring this screen draws is its own; the DOM focus goes with it, so a screen reader and the
+           app's own activeElement both stay inside the question */
+        frNav.tiles = tiles;
+        frNav.index = Math.max(0, g - page * PER_PAGE);
+        try {
+            var cur = onBack ? backEl : tiles[frNav.index];
+            if (cur && cur.focus) cur.focus({ preventScroll: true });
+        } catch (eFoc) {}
     }
     function move(delta) {
         var all = itemsNow(), n = all.length, next = g + delta;
@@ -16121,11 +16142,13 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     }
     function close() {
         markDone();
-        if (handler) { global.document.removeEventListener("keydown", handler, true); handler = null; }
+        if (handler) { global.removeEventListener("keydown", handler, true); handler = null; }
+        try { if (APL.popNav) APL.popNav(frNav); } catch (ePO) {}
+        frNav.tiles = [];
         if (box && box.parentNode) box.parentNode.removeChild(box);
         if (doneEl && doneEl.parentNode) doneEl.parentNode.removeChild(doneEl);
         doneEl = null;
-        if (eatKeys) { global.document.removeEventListener("keydown", eatKeys, true); eatKeys = null; }
+        if (eatKeys) { global.removeEventListener("keydown", eatKeys, true); eatKeys = null; }
         box = null; tiles = []; gridEl = null; titleEl = null; hintEl = null; pageEl = null; backEl = null; onBack = false;
     }
     /* 13 Dec 2026 (owner): the screen used to vanish on OK with no word about what was chosen. It says so
@@ -16139,11 +16162,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         try { APL.prayer.setCity(key); ok = true; } catch (e0) { ok = false; }
         var name = key;
         try { var c = global.APL_CITY ? global.APL_CITY(key) : null; if (c) name = ar() ? (c.ar || c.en) : (c.en || c.ar); } catch (e1) {}
-        if (handler) { global.document.removeEventListener("keydown", handler, true); handler = null; }
+        if (handler) { global.removeEventListener("keydown", handler, true); handler = null; }
         /* the overlay covers the screen for two seconds: it eats every key, so Back cannot reach the app
            underneath a screen the viewer cannot see */
         eatKeys = function (e) { e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); };
-        global.document.addEventListener("keydown", eatKeys, true);
+        global.addEventListener("keydown", eatKeys, true);
         if (box) {
             box.__closing = true;
             var done = global.document.createElement("div");
@@ -16204,11 +16227,13 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         stage = "cc"; ccSel = ""; page = 0; g = 0; tiles = [];
         box = d.createElement("div");
         box.setAttribute("role", "dialog");
+        box.className = "fr is-open";          /* the app's own register of what is covering the screen */
         box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0A0F1A;color:#fff;display:flex;flex-direction:column;align-items:center;padding:40px 0 32px;font-family:inherit;direction:" + (ar() ? "rtl" : "ltr");
         titleEl = d.createElement("h1"); titleEl.style.cssText = "font-size:44px;margin:0 0 8px"; titleEl.textContent = ar() ? "بلدك؟" : TX("Your country?");
         /* the visible Back: a real element beside the title, focusable from the grid with Up, pressed with OK */
         backEl = d.createElement("div");
         backEl.className = "fr__back";
+        backEl.setAttribute("tabindex", "-1");
         backEl.setAttribute("role", "button");
         backEl.setAttribute("data-fr-back", "1");
         backEl.style.cssText = "font-size:28px;line-height:1.2;padding:12px 30px;border-radius:16px;background:rgba(255,255,255,.06);box-sizing:border-box;margin:0 0 8px 28px";
@@ -16235,7 +16260,8 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         box.appendChild(headEl); box.appendChild(hintEl); box.appendChild(gridEl); box.appendChild(pageEl);
         d.body.appendChild(box);
         render();
-        handler = onKey; d.addEventListener("keydown", handler, true);
+        handler = onKey; global.addEventListener("keydown", handler, true);
+        try { if (APL.pushNav) APL.pushNav(frNav); } catch (ePN) {}
         return true;
     }
     /* Called once the Home Screen is up; never throws. */
@@ -18878,7 +18904,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             if (!d || !d.querySelectorAll) return false;
             /* the Home Screen is itself an .ab-screen, so it is excluded by identity, not by class */
             var homeRoot = global.APL && global.APL.abrarHome && global.APL.abrarHome.root ? global.APL.abrarHome.root() : null;
-            var open = d.querySelectorAll(".aplpage.is-open, .ab-screen.is-open, .mq.is-open, .cc.is-open");
+            /* 14 Dec 2026 (measured): the first-run question («بلدك؟», a full-screen dialog) was not in this
+               list, so the Home Screen kept rebuilding and taking the ring under it. It covers the screen, so it
+               counts like every other full-screen page. */
+            var open = d.querySelectorAll(".aplpage.is-open, .ab-screen.is-open, .mq.is-open, .cc.is-open, .fr.is-open");
             for (var i = 0; i < open.length; i++) if (open[i] !== homeRoot) return true;
             return false;
         } catch (e) { return false; }
