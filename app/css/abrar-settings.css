@@ -248,8 +248,8 @@ html[dir="rtl"] .abmih__inner { direction: rtl; }
     direction: ltr;
     width: 420px;
     max-width: 100%;
-    border-radius: var(--ab-r-2, 14px);
-    overflow: hidden;
+    /* no overflow:hidden here: the cursor is a gold ring drawn 5px OUTSIDE the cell, and a clipping box cut its
+       top and both sides, leaving a line under the label instead of a ring (measured on the 1280x720 shot). */
 }
 .abset__langcell {
     flex: 0 0 140px;
