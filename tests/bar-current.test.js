@@ -12,6 +12,11 @@
 
    The rendering evidence is the measurement recorded in the ledger row (counts 1/1/1/1 and the focus
    at 200/1200/2400/4500ms), not this file.
+
+   This is a STATIC guard: it reads the sources. Nothing here renders a screen or presses a key, so a
+   green run does not mean the behaviour was seen - the visual check is done by measuring the running
+   app (a headless Chrome probe that presses real keydowns and counts .is-current), and its numbers are
+   what go in the report.
 */
 "use strict";
 var assert = require("assert");
