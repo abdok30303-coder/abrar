@@ -6852,9 +6852,16 @@ body.wis-none .ah-hero__name,
 body.wis-none .ah-hero__adhan { font-size: 70px; }
 /* the counter is capped below the x1.758 the rest takes, so it stays on one line; the gap between its
    numbers gives way instead of the size */
-body.wis-none .ab-count { gap: 28px; }
-body.wis-none .ab-count__d { font-size: 178px; }
-body.wis-none .ab-count__u { font-size: 56px; }
+/* design round (Muse, 14 Dec 2026): in the «بدون» state the hero grows to 457 and the countdown grew with it
+   (717x245, digits 178px), squeezing the label column to 250 design px: «الصلاة القادمة» wrapped and
+   «أذان الظهر ١١:٥٠ ص» took 5 lines. The card grows, the type does not. */
+body.wis-none .ah-hero__lab { font-size: 28px; }
+body.wis-none .ah-hero__name, body.wis-none .ah-hero__adhan { font-size: 40px; }
+body.wis-none .ab-count__d { font-size: 120px !important; line-height: 165px !important; }
+body.wis-none .ah-hero__main { grid-template-columns: minmax(auto, 1fr) auto; }
+body.wis-none .ah-hero__lab,
+body.wis-none .ah-hero__line,
+body.wis-none .ah-hero__line * { white-space: nowrap; }
 body.wis-none .ah-times__row { width: 100%; gap: 16px; }   /* Muse: 5 x 339 + 4 x 16 = 1759 of the strip's 1760 */
 body.wis-none .ah-t { flex: 0 0 339px; height: 202px; padding: 0 24px; gap: 8px; justify-content: center; }
 body.wis-none .ah-t__st { font-size: 40px; min-height: 0; }
