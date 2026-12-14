@@ -37,7 +37,11 @@
     var APL = global.APL;
     if (!APL || !APL.Nav) return;
 
-    var root = null, inner = null, nav = null, openFlag = false, ticker = null, primaryIdx = 0;
+    var root = null, inner = null, nav = null, openFlag = false, ticker = null, primaryIdx = 0, openIdx = -1;
+    /* 14 Dec 2026 (owner): the two tiles the screen cares about by identity - the counter (bar's Home button)
+       and the «آية اليوم» card (where the screen opens). Held as elements because the nav's list leaves out
+       hidden tiles, so an index into `tiles` is not an index into the nav. */
+    var heroEl = null, wisEl = null;
     var tiles = [], refs = {}, model = null;
 
     function el(tag, cls, html) {
@@ -84,7 +88,7 @@
     };
 
     var NAV_ITEMS = [
-        { key: "home", ar: "الرئيسية", en: "Home", icon: "home", run: function () { if (nav) nav.focus(primaryIdx); } },
+        { key: "home", ar: "الرئيسية", en: "Home", icon: "home", run: function () { focusTile(heroEl, primaryIdx); } },
         { key: "prayer", ar: "الصلاة", en: "Prayer", icon: "prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
         { key: "mushaf", ar: "المصحف", en: "Mushaf", icon: "mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
         /* 13 Dec 2026 (owner): the listening page had no entry of its own - it was reachable only from the prayer
@@ -175,6 +179,24 @@
        happens to sit at the same index. */
     var extraTiles = [];
     function allTiles() { return tiles.concat(extraTiles); }
+
+    /* 14 Dec 2026 (owner): a card that is display:none is not a tile the remote can reach. The radio line
+       is hidden whenever nothing is playing and it sat in the list as a 0x0 box at index 0, so the ring
+       could land on nothing. The nav sees only the tiles that are actually drawn. */
+    function navTileIndex(el) {
+        if (!nav || !nav.tiles || !el) return -1;
+        try { return nav.tiles.indexOf(el); } catch (e) { return -1; }
+    }
+    function focusTile(el, fallback) {
+        if (!nav) return;
+        var i = navTileIndex(el);
+        nav.focus(i >= 0 ? i : (typeof fallback === "number" ? fallback : 0));
+    }
+    function navTiles() {
+        return allTiles().filter(function (t) {
+            try { return !t || !t.el || t.el.style.display !== "none"; } catch (e) { return true; }
+        });
+    }
     function tileKey(t) {
         if (!t) return "";
         if (t.key) return t.key;
@@ -182,7 +204,7 @@
     }
     function indexOfKey(k) {
         if (!k) return -1;
-        var a = allTiles();
+        var a = navTiles();
         for (var i = 0; i < a.length; i++) if (tileKey(a[i]) === k) return i;
         return -1;
     }
@@ -205,15 +227,15 @@
     function applyTiles(keepKey, keepIdx) {
         if (!nav) return;
         var held = heldRing();
-        nav.setTiles(allTiles().map(function (t) { return t.el; }), true);
+        nav.setTiles(navTiles().map(function (t) { return t.el; }), true);
         if (held) { restoreRing(held); return; }
         var byKey = indexOfKey(keepKey);
-        var want = byKey >= 0 ? byKey : Math.min(typeof keepIdx === "number" ? keepIdx : 0, Math.max(0, allTiles().length - 1));
+        var want = byKey >= 0 ? byKey : Math.min(typeof keepIdx === "number" ? keepIdx : 0, Math.max(0, navTiles().length - 1));
         nav.focus(want);
     }
     /* js/home-status.js calls this every time it rebuilds its rows */
     function setExtraTiles(list) {
-        var keepKey = nav && nav.index >= 0 ? tileKey(allTiles()[nav.index]) : "";
+        var keepKey = nav && nav.index >= 0 ? tileKey(navTiles()[nav.index]) : "";
         var keepIdx = nav ? nav.index : 0;
         extraTiles = (list || []).filter(function (t) { return t && t.el; });
         applyTiles(keepKey, keepIdx);
@@ -761,16 +783,20 @@
     function renderHome(first) {
         if (!inner) return;
         var keep = (nav && nav.index >= 0) ? nav.index : primaryIdx;
-        var keepKey = (nav && nav.index >= 0) ? tileKey(allTiles()[nav.index]) : "";
+        var keepKey = (nav && nav.index >= 0) ? tileKey(navTiles()[nav.index]) : "";
         model = buildModel();
         inner.innerHTML = "";
         tiles = [];
         refs = {};
         buildTop();
-        primaryIdx = tiles.length;   /* the hero card is where the screen opens (v1.30) */
-        inner.appendChild(buildHero());
+        primaryIdx = tiles.length;
+        heroEl = buildHero();
+        inner.appendChild(heroEl);
         inner.appendChild(buildTimes());
-        inner.appendChild(buildWisdom());
+        /* 14 Dec 2026 (owner): the screen opens on the «آية اليوم» card, not on the counter. The Home button
+           in the bar still goes to the hero; only the open moves. */
+        wisEl = buildWisdom();
+        inner.appendChild(wisEl);
         var tasksCard = buildTasksCard();
         if (tasksCard) inner.appendChild(tasksCard);
         /* 14 Dec 2026 (owner, 5:30): the «متابعة من حيث توقفت» card is gone from the screen - the text card
@@ -779,7 +805,7 @@
         if (nav) {
             /* the status rows are rebuilt by js/home-status.js on its own schedule, so the cursor is
                restored by the tile's KEY first and only falls back to the index */
-            nav.setTiles(allTiles().map(function (t) { return t.el; }), true, first === true);
+            nav.setTiles(navTiles().map(function (t) { return t.el; }), true, first === true);
             /* 14 Dec 2026 (measured on the remote): a Home rebuild under an open page put the ring back on a
                Home tile, so Settings opened with no cursor on it and the first Down landed on the second
                section. A Home that something else is covering draws itself but does not take the cursor. */
@@ -787,7 +813,7 @@
                 var byKey = indexOfKey(keepKey);
                 /* the 60 s rebuild must not take the ring from a screen on top of Home */
                 var heldRing60 = heldRing();
-                nav.focus(byKey >= 0 ? byKey : Math.min(keep, allTiles().length - 1));
+                nav.focus(byKey >= 0 ? byKey : Math.min(keep, navTiles().length - 1));
                 restoreRing(heldRing60);
             }
             /* 12 Dec 2026 (focus bug the owner could feel): the async prayer refresh can land while the
@@ -922,7 +948,7 @@
         root.appendChild(inner);
         document.body.appendChild(root);
         nav = new APL.Nav({
-            onSelect: function (i) { var t = allTiles()[i]; if (t && t.run) t.run(); },
+            onSelect: function (i) { var t = navTiles()[i]; if (t && t.run) t.run(); },
             onBack: function (code) { if (code === APL.KEY.RETURN && APL.exitApp) APL.exitApp(); }
         });
         global.addEventListener("resize", fit);
@@ -945,7 +971,10 @@
         (APL.showScreen ? APL.showScreen(root, fresh) : root.classList.add("is-open"));
         /* On the first open the layout is now visible. Focus the hero once,
            instead of focusing hidden tiles and laying out the screen again. */
-        if (first && nav) nav.focus(primaryIdx);
+        /* 14 Dec 2026 (owner): every open of this screen lands on «آية اليوم» - the first one and the ones
+           that come back to it from another screen (open() closes whatever was on top). A 60 s rebuild does
+           not come through here, so it never steals the ring. */
+        focusTile(wisEl, primaryIdx);
         reassertRingSoon();
         /* two frames after the class goes on is the first frame the user can actually see */
         if (global.APL_MARK && global.requestAnimationFrame) {
