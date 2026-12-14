@@ -596,7 +596,11 @@
         try {
             var bare = (name === "read" || name === "tafsir");
             if (bare && APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars();
-            else if (!bare && APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "mushaf", back: function () { close(); }, page: root });
+            /* 14 Dec 2026 (owner): attachBars only adds the bottom bar's buttons to the focus list when it
+               is handed the screen's nav (abrar-chrome.js: `if (opts.nav) hook(opts.nav, extras)`). Without
+               it the bar was drawn and unreachable: the Mushaf screen had 2 focus tiles and 0 for the bar,
+               so DOWN from the last verse did nothing. */
+            else if (!bare && APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "mushaf", back: function () { close(); }, page: root, nav: nav });
         } catch (eBars) {}
         applySideInline();   /* v7.1.0/v8.4.1: full screen reader for Mushaf and books */
         if (name !== "read" && name !== "tafsir" && brandTitle) { brandTitle.textContent = T("المصحف الشريف"); brandSub.textContent = T("رواية حفص عن عاصم"); brandWird.textContent = ""; }
@@ -1905,6 +1909,29 @@
         }
         return false;
     }
+    /* 14 Dec 2026 (owner, Muse decision on #4): the reader carries no bars, so on entering it one line says how
+       to leave. Five seconds in the user's language, then it fades out. Back from the reading view goes to the
+       surah list - one level up - and a second Back goes Home. */
+    var hintTimer = 0, hintEl = null;
+    function clearHint() {
+        if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }
+        if (hintEl && hintEl.parentNode) hintEl.parentNode.removeChild(hintEl);
+        hintEl = null;
+    }
+    function hintLine() {
+        if (!root) return;
+        clearHint();
+        hintEl = el("div", "mq-hint", Q("زر الرجوع يرجّعك لقائمة السور", "Press Back to return to the surah list"));
+        root.appendChild(hintEl);
+        hintTimer = setTimeout(function () {
+            hintTimer = 0;
+            if (!hintEl) return;
+            hintEl.classList.add("is-out");
+            var dying = hintEl;
+            setTimeout(function () { if (dying && dying.parentNode) dying.parentNode.removeChild(dying); }, 420);
+        }, 5000);
+    }
+
     function open(page, mode) {
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("quran");
@@ -1942,6 +1969,7 @@
                 prefs.ayah >= data.pages[prefs.page - 1] && prefs.ayah < data.pages[prefs.page]) target = prefs.ayah;
             if (pendingAyah !== null) { target = pendingAyah; savedScroll = 0; pendingAyah = null; }
             show(mode || "read");
+            if ((mode || "read") === "read" || mode === "tafsir") hintLine();
             /* §16.8: the two bars go up when the reader is really on screen, not before the text loads */
             try { if (APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "mushaf", back: function () { close(); }, page: root }); } catch (e0) {}
         }, function () {
@@ -1957,6 +1985,7 @@
     }
     function close() {
         if (!opened) return;
+        clearHint();
         rememberScroll(); opened = false; generation++; returnTo = null; target = -1;
         document.body.classList.remove("has-quran"); document.body.classList.remove("has-mushaf-read");
         try { if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars(); } catch (e1) {}

@@ -70,7 +70,15 @@ assert.ok(cb.indexOf('"حديث" : TX("Hadith")') !== -1, "«حديث» is not i
 assert.ok(cb.indexOf('"حديث" : TX("Hadith")') < cb.indexOf('"حكم ومواعظ" : TX("Wisdom & Sermons")'),
     "«حديث» must come before «حكم ومواعظ» in contentButtons()");
 assert.ok(/mode = "riyad-home"/.test(pp) && /else if \(mode === "riyad-home"\) buildRiyadHome\(\)/.test(pp), "the riyad-home page mode is not wired");
-assert.ok(/if \(mode === "riyad-home"\) \{ focusIndex = mainReturn; mode = "main";/.test(pp), "Back from the doors screen must return to the Prayer page");
+/* 14 Dec 2026 (owner's decision, measured): Back from the doors screen goes back to where the viewer came
+   from, not always to the Prayer page. Opened from the Prayer page it still returns to that page; opened from
+   the Home bar - where the page was only opened to host the reader - it closes the page as well, because
+   landing on a screen the viewer never chose took a second Back (measured: Home -> hadith -> Back left the
+   Prayer page open, focus on pp2-next). Both branches are asserted here. */
+assert.ok(/if \(mode === "riyad-home"\) \{ if \(leaveToWhereWeCame\(\)\) return; focusIndex = mainReturn; mode = "main";/.test(pp),
+    "Back from the doors screen must close a page opened only to host it, and return to the Prayer page otherwise");
+assert.ok(/function leaveToWhereWeCame\(\)/.test(pp) && /readerHostedPage = !wasOpen/.test(pp),
+    "the reader must remember whether the Prayer page was already open");
 assert.ok(/APL\.lazyLoad\("js\/riyad\.js"/.test(pp), "the page must lazy-load js/riyad.js");
 assert.ok(/adhh-grid adhh-grid--hk/.test(pp.slice(pp.indexOf("function paintRiyadGrid"), pp.indexOf("function buildHikamHome"))), "the doors screen must use the Wisdom home's own tile grid");
 var css = fs.readFileSync(path.join(root, "css", "custom.css"), "utf8");

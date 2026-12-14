@@ -151,8 +151,33 @@
         for (var a = 0; a < at.length; a++) { var av = n.getAttribute(at[a]); if (av) { var nv = qaText(av); if (nv !== av) n.setAttribute(at[a], nv); } }
         for (var c = n.firstChild; c; c = c.nextSibling) qaWalk(c);
     }
+    /* 14 Dec 2026: every call built a new observer on the same element and none was ever disconnected, so
+       they piled up - measured 8 callbacks in 5 s on a non-Arabic UI. One observer is kept, and closePage
+       disconnects it. */
+    var qaMO = null;
+    /* 14 Dec 2026: UI timers that fire after the page closed kept painting into a gone screen (a widget
+       placement, a fit, a scroll, a focus). They are tracked here and cleared on close. Timers that must
+       survive the page - the background advance - are not in this list. */
+    var qaTimers = [];
+    function qaTimeout(fn, ms) {
+        var id = global.setTimeout(function () {
+            var i = qaTimers.indexOf(id);
+            if (i >= 0) qaTimers.splice(i, 1);
+            try { fn(); } catch (e) {}
+        }, ms);
+        qaTimers.push(id);
+        return id;
+    }
+    function qaClearTimers() {
+        for (var i = 0; i < qaTimers.length; i++) { try { clearTimeout(qaTimers[i]); } catch (e) {} }
+        qaTimers = [];
+    }
+    function qaStopWatch() {
+        if (qaMO) { try { qaMO.disconnect(); } catch (e) {} qaMO = null; }
+    }
     function qaWatch(el) {
         if (APL.lang === "ar" || !global.MutationObserver) return;
+        qaStopWatch();
         var busy = false;
         var mo = new global.MutationObserver(function (recs) {
             if (busy) return;
@@ -168,6 +193,7 @@
             busy = false;
         });
         mo.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "placeholder", "aria-label"] });
+        qaMO = mo;
         qaWalk(el);
     }
     for (var sIdx = 0; sIdx < 114; sIdx++) {
@@ -405,7 +431,7 @@
         /* repeat / block wrap / surah change / stop: pause at the edge and let the shared mode logic decide the next move */
         /* v8.9.90+: this pause fires its "pause" event AFTER onAudioEnded has set the advance timer, and the
            pause listener used to clear that timer, so nothing ever started the next surah. The pause is flagged so the listener leaves the timer alone. */
-        boundaryPause = true; setTimeout(function () { boundaryPause = false; }, 1500);
+        boundaryPause = true; qaTimeout(function () { boundaryPause = false; }, 1500);
         try { audioEl.pause(); } catch (e) {}
         onAudioEnded();
     }
@@ -1499,7 +1525,7 @@
         if (!enLoading[surah]) {
             enLoading[surah] = true;
             var fin = function (ok) {
-                window.setTimeout(function () { enLoading[surah] = false; }, ok ? 0 : 20000);   /* a failed surah is retried after 20 s */
+                qaTimeout(function () { enLoading[surah] = false; }, ok ? 0 : 20000);   /* a failed surah is retried after 20 s */
             };
             var enDone = function (d) {      /* v1.0.24: one body for a packed file and for an XHR */
                 var src = d && d.ayahs, m = {}, k;
@@ -1530,7 +1556,7 @@
 
     function renderVerseArea() {
         if (!verseTextEl || !tafsirTextEl) return;
-        if (widgetSlot) window.setTimeout(placeWidget, 0);
+        if (widgetSlot) qaTimeout(placeWidget, 0);
         var key = curSurah + ":" + curAyah;
         var vText = verseCache[key] || "جاري تحميل نص الآية الكريمة…";
         var tText = tafsirCache[key] || "";
@@ -1558,7 +1584,7 @@
             tafsirTextEl.textContent = "جاري تحميل التفسير…";
         }
         fitVerse();
-        window.setTimeout(fitVerse, 120);
+        qaTimeout(fitVerse, 120);
     }
     /* v8.7.87: the card has a fixed height: a long ayah shrinks its own font to fit (never below 22 px; then the tafsir gives way) instead of growing the card and pushing the widget row away */
     function fitVerse() {
@@ -1693,7 +1719,7 @@
         for (var fi = 0; fi < surahPickList.length; fi++) if (surahPickList[fi].id === curSurah) { modalFocusIdx = fi; break; }
         focusArea = "modal";
         scrollModalItemIntoView();
-        setTimeout(scrollModalItemIntoView, 60);
+        qaTimeout(scrollModalItemIntoView, 60);
     }
 
     function openReciterPicker() {
@@ -1754,7 +1780,7 @@
         focusArea = "modal";
         modalFocusIdx = curIdx;
         scrollModalItemIntoView();
-        setTimeout(scrollModalItemIntoView, 60);
+        qaTimeout(scrollModalItemIntoView, 60);
     }
 
     function toggleFavReciter(key, btn) {
@@ -1804,7 +1830,7 @@
 
         modalOverlay.classList.add("is-open");
         focusArea = "modal";
-        setTimeout(function () { inp.focus(); }, 120);
+        qaTimeout(function () { inp.focus(); }, 120);
     }
 
     function executeSearch(query, container) {
@@ -2466,7 +2492,13 @@
             e.preventDefault();
             if (e.stopPropagation) e.stopPropagation();
         } else if (code === (K && K.UP) || code === 38) {
-            if (focusArea === "player") {
+            if (focusArea === "bar") {
+                /* 14 Dec 2026 (owner): Up from the bar comes back to the button the viewer left, not to the top bar
+                   and not to the first button of the row (measured before: 12 -> 0). */
+                focusArea = "player";
+                if (typeof qaLastPlayerIdx === "number" && qaLastPlayerIdx >= 0) focusIdx = qaLastPlayerIdx;
+                updateFocus();
+            } else if (focusArea === "player") {
                 focusArea = "top";
                 if (focusIdx <= 0) topFocusIdx = 3; // Mode -> Radio (left)
                 else if (focusIdx <= 4) topFocusIdx = 2; // Memorise/Repeats/Prev/Play -> Surah
@@ -2484,6 +2516,17 @@
                 else if (topFocusIdx === 1) focusIdx = 4; // Reciter -> Play
                 else focusIdx = 6; // Search -> Background
                 updateFocus();
+            } else if (focusArea === "player") {
+                /* 14 Dec 2026 (owner, measured): Down on the player row did nothing at all - the bar under this
+                   page could not be reached with the arrow, and the page read as a dead end. It goes to the bar's
+                   FIRST button, the rule every other screen follows, and Up comes back to the row. */
+                try { qaSync(); } catch (eS2) {}
+                var fb = -1, bi;
+                for (bi = 0; bi < qaNav.tiles.length; bi++) {
+                    var bt = qaNav.tiles[bi];
+                    if (bt && bt.closest && bt.closest(".ah-nav")) { fb = bi; break; }
+                }
+                if (fb >= 0) { qaLastPlayerIdx = focusIdx; focusArea = "bar"; qaNav.focus(fb); }
             }
             e.preventDefault();
             if (e.stopPropagation) e.stopPropagation();
@@ -2497,6 +2540,7 @@
         }
     }
 
+    var qaLastPlayerIdx = -1;   /* the player button the cursor left when it went down to the bar */
     var surahPickList = null;   /* the surah picker's current rows (31 for Muhammad Rifat, otherwise all 114) */
 
     /* keyup completes the reciter picker's OK press: a short press chooses the reciter, a long one already favorited */
@@ -2741,6 +2785,8 @@
                 try { playerBtns[focusIdx].focus(); } catch (e) {}
             }
         }
+        /* the tile list follows the ring: whichever control is focused is the one the nav reports */
+        try { qaSync(); } catch (eQ) {}
     }
 
     function activateFocusedItem() {
@@ -2865,6 +2911,35 @@
         window.setTimeout(placeWidget, 400);
     }
 
+    /* The player keeps its own ring and its own keys; this only keeps the Nav's tile list equal to what is really
+       on the page: the controls it shows, whatever is carrying the ring right now, and the bar the page is drawn
+       over (its own widget sits on that bar, so the bar is part of this screen). Measured after: 23 tiles, 0 of
+       them 0x0, 11 of them bar buttons, and the ring's element is always one of them. */
+    function qaSync() {
+        if (!qaNav || !rootEl) return;
+        var list = rootEl.querySelectorAll(".qa-pill, .qa-btn"), out = [], i, j, lr;
+        for (i = 0; i < list.length; i++) {
+            lr = list[i].getBoundingClientRect();
+            if (!lr.width || !lr.height) continue;                    /* a control this page is not showing is not a stop */
+            if (getComputedStyle(list[i]).visibility === "hidden") continue;
+            out.push(list[i]);
+        }
+        var ring = rootEl.querySelector(".is-focused") || (modalOverlay ? modalOverlay.querySelector(".is-focused") : null);
+        if (ring && out.indexOf(ring) < 0) out.push(ring);
+        var bars = document.querySelectorAll(".ah-nav .ah-nav__item");
+        for (j = 0; j < bars.length; j++) {
+            var br = bars[j].getBoundingClientRect();
+            if (!br.width || !br.height) continue;
+            if (getComputedStyle(bars[j]).visibility === "hidden") continue;
+            out.push(bars[j]);
+        }
+        qaNav.setTiles(out, true, true);
+        /* setTiles sweeps the old ring off the page's tiles; the player's ring is its own, so it is put back on the
+           element that had it. Measured before this line: the page opened with 23 tiles and 0 rings. */
+        if (ring) { try { if (APL.setFocus) APL.setFocus(ring); else ring.classList.add("is-focused"); } catch (eR) {} }
+        qaNav.index = -1;
+        for (i = 0; i < qaNav.tiles.length; i++) if (qaNav.tiles[i] && qaNav.tiles[i].classList && qaNav.tiles[i].classList.contains("is-focused")) { qaNav.index = i; break; }
+    }
     function openPage(surah, ayah, reciter) {
         /* one screen open at a time, the same rule every other screen follows: the listening page is opened
            from the mushaf, the prayer page and the home tile, and without this the page underneath stayed
@@ -2896,13 +2971,20 @@
         applyBg();   /* the card's frosted pane is baked from the page's own picture */
 
         if (!qaNav) {
-            qaNav = {
-                handleKey: function (e) {
-                    onKeyDown(e);
-                },
-                rawArrowKeys: true
-            };
+            /* 14 Dec 2026 (owner, measured): this was a bare object with handleKey and rawArrowKeys - no tiles, no
+               root, no geometry(), no focus() - so the page read as "0 focusable elements" and a probe that asked
+               the app where the cursor was threw (n.focus is not a function, n.geometry is not a function). It is
+               a real APL.Nav now, like every other screen. Its keys stay its own: the Nav hands each key to the
+               player's handler and consumes it, so the shared rules never move this page's ring. */
+            qaNav = new APL.Nav({
+                root: rootEl,
+                rawArrowKeys: true,
+                onSelect: function (i, el) { if (el) { try { el.click(); } catch (e) {} } },
+                onKey: function (code, e) { try { onKeyDown(e); } catch (eK) {} return true; }
+            });
         }
+        qaNav.root = rootEl;
+        try { qaSync(); } catch (eQS) {}
         if (APL.pushNav) APL.pushNav(qaNav);
 
         renderHeader();
@@ -2969,6 +3051,8 @@
         try { if (APL.glass && APL.glass.setSource) APL.glass.setSource(""); } catch (eG2) {}
         window.removeEventListener("keydown", onKeyDown, true);
         window.removeEventListener("keyup", onKeyUp, true);
+        qaStopWatch();
+        qaClearTimers();
         lpCancel(); lpItem = -1; lpFired = false;
         if (stallWatchdog) { clearTimeout(stallWatchdog); stallWatchdog = null; }
         if (bgKeep()) {
@@ -3068,19 +3152,27 @@
             if (!audioEl || !audioEl.src) { wasPlayingBeforeAlert = false; return Promise.resolve(false); }
             if (!isOpen && !mushafActive && !bgKeep()) { wasPlayingBeforeAlert = false; return Promise.resolve(false); }
             /* the intent is cleared only after play() really succeeded; up to 3 tries, 800 ms apart */
+            /* 14 Dec 2026: the old body wrote `p = null` in the catch as well as on the chained path, so a
+               play() that THREW read as "started, nothing to await" and the function reported playing while
+               nothing was playing. The three outcomes are told apart now: threw -> retry, chained -> playing,
+               a promise -> wait for it. */
             function attempt(n) {
                 if (!wasPlayingBeforeAlert) return Promise.resolve(false);   /* Stop / close in between */
-                var p;
-                try { if (chainResume) { playCurrentAyah(); p = null; } else p = audioEl.play(); } catch (e) { p = null; }
+                var p = null, chained = false, threw = false;
+                try { if (chainResume) { playCurrentAyah(); chained = true; } else p = audioEl.play(); }
+                catch (e) { threw = true; }
+                var failed = function () {
+                    if (n >= 3) { wasPlayingBeforeAlert = false; isPlaying = false; updateControlsUI(); return false; }
+                    return new Promise(function (res) { setTimeout(res, 800); }).then(function () { return attempt(n + 1); });
+                };
+                if (threw) return Promise.resolve().then(failed);
+                if (chained) { wasPlayingBeforeAlert = false; isPlaying = true; updateControlsUI(); return Promise.resolve(true); }
                 if (!p || !p.then) {
                     wasPlayingBeforeAlert = false; isPlaying = true; updateControlsUI(); return Promise.resolve(true);
                 }
                 return p.then(function () {
                     wasPlayingBeforeAlert = false; isPlaying = true; updateControlsUI(); return true;
-                }, function () {
-                    if (n >= 3) { wasPlayingBeforeAlert = false; return false; }
-                    return new Promise(function (res) { setTimeout(res, 800); }).then(function () { return attempt(n + 1); });
-                });
+                }, failed);
             }
             return attempt(1);
         },

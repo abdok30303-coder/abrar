@@ -365,7 +365,14 @@
             main.appendChild(el("div", "ard__rname", sn.name));
             if (sn.sub) main.appendChild(el("div", "ard__rsub", sn.sub));
             row.appendChild(main);
-            if (favList().indexOf(o.id) >= 0) row.appendChild(el("span", "ard__rfav", "\u2605"));
+            /* 14 Dec 2026 (owner): «نجمة المفضلة مش على كارت الإذاعة» - the star was only drawn on a station
+               that was already a favourite, so a viewer had no way to see the mark, let alone what it means,
+               and the only way to make one was a long press (which the design rules forbid as the sole path).
+               Every station carries the star now: hollow when it is not a favourite, filled when it is. */
+            var isFav = favList().indexOf(o.id) >= 0;
+            var star = el("span", "ard__rfav" + (isFav ? " is-on" : ""), isFav ? "\u2605" : "\u2606");
+            star.setAttribute("aria-label", isFav ? L("في المفضلة", "In favourites") : L("مش في المفضلة", "Not in favourites"));
+            row.appendChild(star);
             if (on) row.appendChild(el("span", "ard__rdot"));
             sid = o.id;
             run = (function (id) { return function () { pick(id); }; })(sid);
@@ -612,6 +619,12 @@
         (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
+        /* 14 Dec 2026 (owner, measured on the radio): the focus was set BEFORE the screen was shown, and
+           setFocus() in js/navigation.js refuses the ring while the Home still covers the screen - so the
+           screen opened with the only ring in the document still painted on the covered Home card and
+           nothing at all on the radio. Measured: 1 ring, the Home hero, hidden at 0,0; after this re-assert,
+           1 ring on the radio's own button. */
+        if (nav && tiles.length) nav.focus(nav.index >= 0 ? nav.index : 0);
     }
     function close() {
         if (!openFlag) return;

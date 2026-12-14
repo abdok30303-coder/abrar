@@ -259,69 +259,12 @@
     function showNews() {
         APL.alert({ title: APL.t("What's New"), message: newsList().join("\n"), buttons: [{ label: APL.t("OK") }] });
     }
-    /* v7.0.4: "What's New" only shows on the bare home screen. If something is open (a page, Settings,
-       the Mushaf reader, a menu) it waits and tries again; the version is marked seen only once shown. */
-    function homeIsBare() {
-        function open(o, f) { try { return !!(o && o[f] && o[f]()); } catch (e) { return false; } }
-        /* v7.0.7: also an open folder (has-folder), moving icons (is-editing) and the prayer blackout (has-blackout) */
-        if (/(^| )(has-(cc|sources|search|settings|profiles|wdg|aplpage|folder|blackout)|is-editing)( |$)/.test(document.body.className)) return false;
-        if (open(APL.prayerPage, "isBlackout") || open(APL.kidLimits, "reason")) return false;
-        /* 14 Dec 2026 (measured, not guessed): the list below named a handful of screens and missed the
-           listening page, the mushaf, the radio, the mihrab, the sahaba and the calculators. With the
-           listening page open the home still looked "bare", so the «what's new» panel opened OVER it eight
-           seconds in - and its one-button nav plus the Home nav took the remote: the ring jumped from the
-           player to the Home screen's hero card and DOWN stopped working. Ask the one-screen register for
-           every screen it holds instead of keeping a list that can go stale. */
-        try {
-            var scr = (global.APL && global.APL.screens) || [];
-            for (var si = 0; si < scr.length; si++) {
-                var nm = scr[si] && scr[si].name;
-                if (nm && nm !== "home" && global.APL.screenIsOpen && global.APL.screenIsOpen(nm)) return false;
-            }
-        } catch (eScr) {}
-        return !(
-            !!document.querySelector(".khr.is-open, .pflow.is-open, .veil.is-on") ||
-            open(APL.abrarSettings, "isOpen") || 
-            open(APL.sources, "isOpen") || open(APL.profilesUI, "isOpen") || open(APL.prayerPage, "isOpen") ||
-            open(APL.tasksPage, "isOpen") || open(APL.backup, "isOpen") || open(APL.contextMenu, "isOpen") ||
-            open(APL.screensaver, "isActive") || open(APL.alert, "isOpen") ||
-            /* 13 Dec 2026 (owner): the city question and «what's new» were both open, and the alert's OK button
-               sat over two city rows. One overlay at a time: the news waits for the question to close. */
-            open(APL.firstRun, "isOpen") ||
-            !!document.querySelector(".mq.is-open"));
-    }
-    /* v1.46 (owner 12 Dec 2026): the client saw this panel on every boot. The version was written to
-       localStorage before the panel was shown, so on a screen where that write does not stick - or where
-       the running version differs from the one written - it came back every time. The answer is kept in
-       two places now: localStorage and the app's own preferences (which are mirrored to IndexedDB), and
-       either one matching the running version counts as seen. */
-    function newsSeen(v) {
-        var ls = "";
-        try { ls = global.localStorage.getItem("apl.newsSeen") || ""; } catch (e) {}
-        if (ls === v) return true;
-        try { if (APL.sys && APL.sys.pref && APL.sys.pref("newsSeen") === v) return true; } catch (e2) {}
-        return false;
-    }
-    function newsMark(v) {
-        try { global.localStorage.setItem("apl.newsSeen", v); } catch (e) {}
-        try { if (APL.sys && APL.sys.setPref) APL.sys.setPref("newsSeen", v); } catch (e2) {}
-    }
-    function newsOnce() {
-        var v = (global.APL_BUILD && global.APL_BUILD.version) || "", tries = 0;
-        if (!v) return;
-        if (newsSeen(v)) return;
-        function attempt() {
-            if (global.APL_SAFE) return;
-            if (document.hidden || !homeIsBare()) {
-                if (++tries < 120) global.setTimeout(attempt, 5000);
-                return;
-            }
-            newsMark(v);
-            try { if (global.localStorage.getItem("apl.newsSeenEver") !== "1") global.localStorage.setItem("apl.newsSeenEver", "1"); } catch (e) {}
-            showNews();
-        }
-        global.setTimeout(attempt, 8000);
-    }
-    newsOnce();
+    /* 14 Dec 2026 (owner): this panel no longer opens by itself - not on a fresh install and not after an
+       update. It used to come up eight seconds into the first start, over whatever the viewer was doing,
+       and on a TV that had just been installed it read as the app hanging. It now lives in
+       Settings › About Abrar (js/abrar-settings.js) as an ordinary row the viewer opens himself.
+       The old path also marked the version seen before showing it, so a start where that write did not
+       stick brought the panel back on every boot; none of that machinery is needed any more, so the
+       «seen» bookkeeping and the bare-home check went with it. */
     APL.whatsNew = { show: showNews };
 })(window);

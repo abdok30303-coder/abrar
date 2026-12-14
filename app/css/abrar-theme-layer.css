@@ -376,7 +376,11 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 
 /* the tasbih dhikr read as one 1400px block: an eye loses the line. Cap the measure so it breaks into 3-4
    lines, and give the type room. */
-.tb-dhikr-long { font-size: 34px !important; line-height: 1.6 !important; }
+/* 14 Dec 2026 (measured): the !important on both lines beat the fit ladder in js/tasbih.js, which starts at
+   44px and steps down until the reading fits its box. Every long dhikr therefore rendered at 34px whatever
+   the box was, and «آية الكرسي» was cut by 94px at 1920 (377 of text in a 283 box) and 218px at 1280. The
+   size is a DEFAULT now: the ladder sets the inline size, and this only answers before it runs. */
+.tb-dhikr-long { font-size: 34px; line-height: 1.6; }
 /* the column holds the text, the count and the label: give it the height it needs or the first line is clipped */
 .tb-txt { height: 94% !important; }
 .tb-dhikr-longin, .tb-dhikr-arb { max-width: 840px !important; margin-left: auto !important; margin-right: auto !important; }
@@ -530,3 +534,36 @@ body.has-abrar-home .hc{ display: none !important; }
        last 4px. Below 1080 the row takes its content height and the page body scrolls the difference. */
     .pp2-times { height: auto; }
 }
+
+/* 14 Dec 2026 (owner, Muse decision on #4): the mushaf and the listening page keep no bar, so the reader says how
+   to leave on the way in - one line, five seconds, the user's language. It sits in the band the bottom bar would
+   have used (the page runs to the screen edge), solid so it is readable over the page, and it goes by itself.
+   22px is the floor for every line in the app; this one is 26px at 1080 and stays 22px at 720. */
+.mq-hint {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 12;
+    max-width: 78%;
+    padding: 12px 28px;
+    border-radius: 16px;
+    background: rgba(14, 16, 15, 0.94);
+    border: 1px solid var(--mq-stroke, rgba(217,242,225,.14));
+    color: var(--mq-ink, #f4f7f2);
+    /* one declaration, not two: the font-size ratchet (tests/css-duplicate-font-size) refuses a second one for
+       the same selector. 2.4vh is 25.9px at 1080 and clamps to the 22px floor at 720. */
+    font-size: clamp(22px, 2.4vh, 26px);
+    line-height: 1.35;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    transition: opacity 400ms ease;
+}
+.mq-hint.is-out { opacity: 0; }
+@media (max-height: 800px) {
+    .mq-hint { bottom: 12px; padding: 9px 22px; }
+}
+.reduce-motion .mq-hint, .perf .mq-hint { transition: none; }

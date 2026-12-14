@@ -74,7 +74,11 @@ check("a radio station's address names no story", S.byUrl("https://qurango.net/r
     String(S.byUrl("https://qurango.net/radio/ahmad_alhawashi")));
 
 /* the name the page shows: Arabic on the Arabic screen, English on the English and French ones */
-check("the Arabic screen reads the Arabic name", d.APL.sahabaStories.name(S.get("sahaba_1")) === DATA[0].ar, d.APL.sahabaStories.name(S.get("sahaba_1")));
+/* 14 Dec 2026 (owner's decision): 106 of the 114 names in the data begin with «الصحابي» / «الصحابية» and the
+   owner asked for the honorific to be dropped on screen - the row already says who he is. The data still carries
+   the full name, so this compares against the name with that prefix removed, which is what the screen shows. */
+var stripHonorific = function (t) { return String(t || "").replace(/^\s*\u0627\u0644\u0635\u062d\u0627\u0628\u064a(\u0629)?\s+/, ""); };
+check("the Arabic screen reads the Arabic name", d.APL.sahabaStories.name(S.get("sahaba_1")) === stripHonorific(DATA[0].ar), d.APL.sahabaStories.name(S.get("sahaba_1")));
 var dEn = loadData({ lang: "en" }), dFr = loadData({ lang: "fr" });
 check("the English screen reads the English name", dEn.APL.sahabaStories.name(dEn.APL.sahabaStories.get("sahaba_1")) === DATA[0].en, dEn.APL.sahabaStories.name(dEn.APL.sahabaStories.get("sahaba_1")));
 check("the French screen reads the English name too (the source has no French)",

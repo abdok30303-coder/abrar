@@ -232,7 +232,10 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
    left dead space to its left, between two full-width rows. It takes the whole row now, like the
    prayer strip above it and "Continue where you left off" below. */
 .ah-wis { top: 628px; right: 80px; width: 1760px; height: auto; min-height: 272px; padding: 14px 34px; display: flex; align-items: center; gap: 28px; }   /* owner 12 Dec 2026: the design system values - the wisdom card was 200px at 604 and the «متابعة» card paid for it */
-.ah-wis__lab { flex: none; width: 200px; font-size: 28px; font-weight: 600; color: var(--ab-text-2); }
+.ah-wis__lab { flex: none; width: auto; max-width: 340px; white-space: nowrap; font-size: 28px; font-weight: 600; color: var(--ab-text-2); }
+/* 14 Dec 2026 (measured, en@1920): the label box was a fixed 200px and «Verse of the day» is 215px at 28px,
+   so the English label wrapped to two lines while the card had 1560px of empty space beside it. It sizes to
+   its own words now, up to 340px, which also covers the two bigger interface text sizes. */
 .ah-wis__in { flex: 1 1 auto; min-width: 0; height: 244px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }   /* 14 Dec 2026 (owner): a short verse left the bottom of the 276px card empty - the text and its source sit in the middle now, the card itself does not move */   /* 14 Dec 2026: 272 - 2x14 padding - the card took the row the «متابعة» card used to hold */
 /* no inner card: the verse sits on the card's own glass, not inside a second box */
 .ah-wis__in .sx-ev, .ah-wis__in .sx-ayah { width: 100%; background: none; border: 0; box-shadow: none; padding: 0; }
@@ -340,7 +343,17 @@ body.font-150 .ah-hero__calc { font-size: calc(28px * 1.35); line-height: 1.66; 
    row and its content needs 740 while the row allows 706 - the estimate line under the prayer times lost its
    last 4px to the card's overflow:hidden. Below 1080 the row takes its content height and the page body
    scrolls the difference. It lives beside the rule that sets 710, so no new forced rule in another file. */
-@media (max-height: 800px) { .pp2 { height: auto !important; } }
+@media (max-height: 800px) {
+  .pp2 { height: auto !important; }
+  /* 14 Dec 2026 (measured, fr/en@1280x720): the estimate note wrapped to two lines and left one word alone on
+     the second - «mosquée» 77px beside 519, «calendar» 72px beside 456. The box is 548px wide inside 590 of
+     parent; at 25px the French sentence is 532px and the English 471px, so both sit on one line and nothing
+     is lost (25px is above the owner's 22px floor). Arabic was already one line and stays one line. */
+  /* two classes: this block sits above the base rule, so one would lose. The note's content box is 508px
+     (548 with its own 20px padding, inside a 590 parent) and the French sentence is 533px at 25px, so the
+     size that puts it on one line is 23px - still above the owner's 22px floor. */
+  .pp2 .pp2-est { font-size: 23px; }
+}
 .pp2__btns > * { height: 76px !important; }   /* owner, 12 Dec 2026: one button height, 76px - this rule was the one winning over .pp2-btn's own 76 and painting 72 on the built page */
 .pp2__links > * { height: 80px !important; }
 
@@ -436,6 +449,24 @@ body.big-text .pp2-row { height: auto; min-height: 94px; flex: none; }
     body > .ah-nav .ah-nav__item { height: 52px; font-size: 20px; gap: 6px; padding: 0 6px; }
     body > .ah-nav .ah-nav__item span { font-size: 20px; }
     body > .ah-nav .ah-nav__item svg { width: 26px; height: 26px; }
+
+    /* 14 Dec 2026 (owner, measured on the tasks screen at 1280x720 English): the last button's label
+       («Settings») is wider than the button it sits in, so it was painted past the bar's right edge - the
+       bar itself measured 1173px and every item's box was inside it, but the TEXT was not: «Settings» ran
+       56px past its own box and the only part left on screen was «et». A label that does not fit is cut with
+       an ellipsis inside its button, and nothing is painted outside the bar. */
+    .ah-nav { overflow: hidden; }
+    .ah-nav__item { min-width: 0; }
+    .ah-nav__item span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* 14 Dec 2026 (owner): a screen's own bar kept every 1080 size because the rules above only reach
+       body > .ah-nav. The same sizes are copied here for the bar a screen builds itself - item height,
+       gap, padding and icon size - with no geometry (no top/left/right/width/height), so the bar stays
+       where the screen puts it. */
+    .ah-nav { gap: 6px; column-gap: 6px; }
+    .ah-nav__item { height: 52px; gap: 6px; padding: 0 6px; }
+    .ah-nav__item span, .abset__navt { font-size: 20px; }
+    .ah-nav__item svg { width: 26px; height: 26px; }
+
 
 }
 

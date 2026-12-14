@@ -356,6 +356,15 @@
     }
     function rowsAbout() {
         var aboutRows = [
+            /* 14 Dec 2026 (owner): «ما الجديد» used to open by itself eight seconds into a fresh start and
+               read as the app hanging. It does not open by itself at all now; this is where it lives, with
+               the version line right below it in the panel's footer. */
+            {
+                label: L("\u0645\u0627 \u0627\u0644\u062c\u062f\u064a\u062f", "What's New"),
+                value: function () { return L("\u062a\u063a\u064a\u064a\u0631\u0627\u062a \u0643\u0644 \u0625\u0635\u062f\u0627\u0631", "What changed in each release"); },
+                action: L("\u0641\u062a\u062d", "Open"),
+                run: function () { if (APL.whatsNew) APL.whatsNew.show(); }
+            },
             /* v1.0.2 (owner): the app had no way to report anything and the repos carried zero issues,
                so the complaint bot is the channel and this is where a viewer finds it. */
             {
@@ -839,7 +848,9 @@
            the section list (a closed ring) and the panel beside it; the way out of Settings is Back. A bar the
            arrows can enter is a bar the arrows can strand the cursor on - measured on the remote: Down on the
            bar did nothing and Up walked into the panel's rows and stopped. */
-        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings" }));
+        /* 14 Dec 2026 (owner): every other screen hands buildNav its reg so the bar's buttons land in the
+           screen's tiles; this one did not, so Settings had 11 content tiles and 0 for its own bar. */
+        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings", reg: reg }));
     }
 
     /* ---------- the rows take the cursor ----------
@@ -849,6 +860,16 @@
        cursor is the same ring, the same sound and the same DOM focus as everywhere else in the app. */
     function rowCount() { return panelRows.length; }
     function inRows() { return !!nav && nav.index >= ROW0 && nav.index < ROW0 + rowCount(); }
+    /* the index of the bottom bar's first button in this screen's tile list, or -1 */
+    function firstBarTile() {
+        if (!nav || !nav.tiles) return -1;
+        for (var q = 0; q < nav.tiles.length; q++) {
+            var tb = false;
+            try { tb = !!(nav.tiles[q] && nav.tiles[q].closest && nav.tiles[q].closest(".ah-nav")); } catch (eB) { tb = false; }
+            if (tb) return q;
+        }
+        return -1;
+    }
 
     var lastEnterAt = 0, lastEnterIdx = -1;
     /* one press = one change: a remote that repeats OK a few milliseconds apart must not flip a switch twice */
@@ -890,8 +911,13 @@
                wandered into the rows of the left panel (12, 11, 10, 9 ... and then six presses with no
                movement at all): the viewer had no way back to the sections. The bar is left with Back, which
                is what a viewer reaches for anyway. */
+            /* 14 Dec 2026 (owner's decision, ب): Settings is like the other eight screens - Down on the last
+               section hands the cursor to the bottom bar's first button instead of wrapping back to the top.
+               The closed ring it had was a workaround for the bar's own broken keys; those are fixed now, so
+               the wrap is gone. */
             if (code === down && i === ROW0 - 1) {
-                nav.focus(0);
+                var fb = firstBarTile();
+                if (fb >= 0) nav.focus(fb); else nav.focus(0);
                 if (APL.sound) APL.sound.tick();
                 return true;
             }
@@ -922,7 +948,16 @@
         }
         if (code === down) {
             if (i < ROW0 + rowCount() - 1) nav.focus(i + 1);
-            else { nav.focus(secIdx); if (APL.sound) APL.sound.tick(); }            /* past the last row: the list */
+            else {
+                /* 14 Dec 2026 (owner, measured): past the last row the ring went back into the section list
+                   (9 -> 0 -> 1), so the bottom bar could not be reached with Down at all. The bar is the next
+                   stop below the last row, and it is entered at its FIRST button - the rule the radio, the
+                   wisdom page and the prayer page follow. The list keeps its own closed ring above this. */
+                var bf = firstBarTile();
+                if (bf >= 0) nav.focus(bf);
+                else nav.focus(secIdx);
+                if (APL.sound) APL.sound.tick();
+            }
             return true;
         }
         /* 12 Dec 2026 (measured defect): the section list is on the RIGHT of the rows, and the keys were the
@@ -992,6 +1027,10 @@
                 return true;
             }
         });
+        /* 14 Dec 2026 (owner's decision, ب): Up from the bar goes back to the last section. The Nav asks the
+           screen where that is; without this, English and French landed on a settings row that happens to sit
+           directly above the bar (measured: en «You're on …» y=564, fr the same row). */
+        nav.barUpTarget = function () { return ROW0 - 1; };
         global.addEventListener("resize", fit);
     }
 

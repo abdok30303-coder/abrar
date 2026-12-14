@@ -352,6 +352,7 @@
         var at = this.tiles ? Array.prototype.indexOf.call(this.tiles, el) : -1;
         if (at >= 0) { this.focus(at); return; }
         if (el !== this.current()) this.cancelHold();
+        this.__lastRing = el;
         setFocus(el);
         try {
             if (!el.hasAttribute("tabindex") && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) el.setAttribute("tabindex", "-1");
@@ -367,6 +368,12 @@
         if (prev) prev.classList.remove("is-focused");
         this.index = i;
         var el = this.tiles[i];
+        /* 14 Dec 2026 (owner, measured): the screen that opens next takes the ring onto its own first tile while
+           it builds, which happens BEFORE it pushes its Nav - so pushNav found no ring on this screen and recorded
+           no opener. Back from the listening page then landed on «Mushaf» instead of the «Écouter» tile that was
+           pressed (measured at 1920: opener x=530, after Back x=378). The nav keeps the last tile it ringed, and
+           pushNav falls back to it. */
+        this.__lastRing = el;
         setFocus(el);
         /* v8.9.108 (Voice Guide): move the DOM focus with the visual one so a screen reader follows. tabindex=-1 once (not in the Tab
            order, so nothing else changes); preventScroll keeps the scrolling below the only scroller; never steals focus from a text
@@ -530,6 +537,42 @@
         var sideways = (dir === "left" || dir === "right");
         var g = this.geometry();
         var a = g[this.index] || box(from);
+        /* 14 Dec 2026 (owner, on his TV): «آخر اسم بالإذاعة لما أضغط تحت مبيحركنيش للبار». The content and the
+           fixed bottom bar are two regions, not two rows of one grid: the last station row is 1716px wide, so
+           its centre is level with the MIDDLE of the bar and the nearest-centre rule landed on the sixth
+           button - five Left presses away from the first one. Down from the LAST content tile enters the bar
+           at its first button, and Down inside a one-row bar stays where it is instead of searching again.
+           Gated on "this is the last content tile", so a two-column screen (Settings) keeps its own rules
+           until its last row, and nothing else changes. */
+        if (!sideways && dir === "down") {
+            var barEl = null;
+            try { barEl = global.document.querySelector(".ah-nav"); } catch (eBar) {}
+            if (barEl) {
+                /* only the BOTTOM bar counts here: the top bar's icons are tiles too (the radio keeps «خيارات»
+                   at index 220, after the bar), and treating them as the content's last tile made the rule
+                   miss the station rows - and returning "stay" from a top-bar icon killed Down there. */
+                /* the screen's tiles point at ITS bar; document.querySelector(".ah-nav") can return the Home
+                   screen's hidden twin, so the tiles themselves decide what the bar is. */
+                var inBar = function (n) { try { return !!(n && n.closest && n.closest(".ah-nav")); } catch (eIn) { return false; } };
+                var inTop = function (n) { try { return !!(n && n.closest && n.closest(".ah-top")); } catch (eT) { return false; } };
+                if (inBar(from)) return this.index;                   /* a one-row bar: Down does not move */
+                var lastContent = -1;
+                for (var li = 0; li < this.tiles.length; li++) {
+                    if (inBar(this.tiles[li]) || inTop(this.tiles[li])) continue;
+                    var lc = g[li] || box(this.tiles[li]);
+                    if (lc.hidden) continue;
+                    lastContent = li;
+                }
+                if (this.index === lastContent) {
+                    for (var fi = 0; fi < this.tiles.length; fi++) {
+                        if (!inBar(this.tiles[fi])) continue;
+                        var fc = g[fi] || box(this.tiles[fi]);
+                        if (fc.hidden) continue;
+                        return fi;
+                    }
+                }
+            }
+        }
         /* 13 Dec 2026 (measured at 1920x1080): a page built as two columns (rows:true) has to keep the
            cursor sensible in BOTH directions, and the two rules have to be symmetric.
            - Left/Right stay on the row you are on. The tasks screen's empty row sits in the right column
@@ -625,6 +668,63 @@
         var onBar = false;
         try { onBar = !!(curTile && curTile.closest && curTile.closest(".ah-nav, .ah-top")); } catch (eBar) {}
         if (!onBar && this.onKey && this.onKey(code, e) === true) { e.preventDefault(); return; }
+        /* 14 Dec 2026 (owner's decision, ب): the bar is the last row on every screen, so Down on it went
+           nowhere (measured on Settings: Down on «الرئيسية» in the bar moved nothing, while Up reached the
+           last section). Down on a bar tile comes back to the screen's first tile now - the same rule the
+           last content tile already follows into the bar. The page's own handler stays out of it: while the
+           cursor is on the bar the bar owns the keys. */
+        if (onBar && code === KEY.DOWN) {
+            /* 14 Dec 2026 (independent checker, measured): on Home this landed on the radio line that sits
+               ABOVE the top bar (y=1-2) - it is a content tile, but it is not the screen's first row. The
+               target is the first content tile that starts below the top bar. */
+            var topBottom = 0;
+            try {
+                var tops = this.tiles.length ? this.tiles[0].ownerDocument.querySelectorAll(".ah-top") : [];
+                for (var tb2 = 0; tb2 < tops.length; tb2++) {
+                    var tr = tops[tb2].getBoundingClientRect();
+                    if (tr.height > 0) topBottom = Math.max(topBottom, tr.bottom);
+                }
+            } catch (eTb) { topBottom = 0; }
+            var firstContent = -1;
+            for (var fc = 0; fc < this.tiles.length; fc++) {
+                var t2 = this.tiles[fc], inBar = false, r2 = null;
+                try { inBar = !!(t2 && t2.closest && t2.closest(".ah-nav, .ah-top")); } catch (eFc) { inBar = false; }
+                if (inBar || !t2) continue;
+                try { r2 = t2.getBoundingClientRect(); } catch (eR2) { r2 = null; }
+                if (!r2 || r2.height <= 0) continue;
+                if (topBottom && r2.top < topBottom - 2) continue;   /* above the top bar: not the first row */
+                firstContent = fc;
+                break;
+            }
+            if (firstContent >= 0) { this.focus(firstContent); if (global.APL.sound) global.APL.sound.tick(); e.preventDefault(); return; }
+        }
+        /* Left/Right on the bar walk the bar and never step into the page. Measured on Settings before this:
+           Left or Right from «الرئيسية» in the bar jumped to the last section of the list, because the
+           geometry picked the nearest tile anywhere on the screen. The bar is one row, so its own order is
+           the answer; the DOM order runs with the reading direction (RTL: index+1 is to the LEFT). */
+        /* a screen may say where Up from the bar should land. Settings needs it: in English and French the
+           tile directly above the bar is a settings row, so Up from «Home» in the bar landed on a row
+           instead of the last section (measured en/fr, 1080 and 720). */
+        if (onBar && code === KEY.UP && typeof this.barUpTarget === "function") {
+            var upTo = -1;
+            try { upTo = this.barUpTarget(); } catch (eUp) { upTo = -1; }
+            if (typeof upTo === "number" && upTo >= 0) { this.focus(upTo); if (global.APL.sound) global.APL.sound.tick(); e.preventDefault(); return; }
+        }
+        if (onBar && (code === KEY.LEFT || code === KEY.RIGHT)) {
+            var rtl = false;
+            try { rtl = (global.document.documentElement.getAttribute("dir") || "").toLowerCase() === "rtl"; } catch (eRtl) { rtl = false; }
+            var step = (code === KEY.LEFT) ? (rtl ? 1 : -1) : (rtl ? -1 : 1);
+            var j = this.index + step;
+            var isBarTile = false;
+            /* 14 Dec 2026 (independent checker, measured): from the last bar item one more Left/Right landed on
+               «خيارات» in the TOP bar (y=70) and, on the prayer page, inside the page again - the test called
+               both .ah-nav and .ah-top a bar. Only the bottom bar is walked here. */
+            try { isBarTile = !!(this.tiles[j] && this.tiles[j].closest && this.tiles[j].closest(".ah-nav")); } catch (eJ) { isBarTile = false; }
+            if (isBarTile) { this.focus(j); if (global.APL.sound) global.APL.sound.tick(); }
+            else if (global.APL.sound) global.APL.sound.edge();
+            e.preventDefault();
+            return;
+        }
         /* v8.9.108 (review 1): the guard is per screen and per item. One module-wide stamp let an OK on one screen
            swallow the next OK on another screen within 180 ms, and screens with a long press - the Home tiles,
            where the double activation was actually reported - were left out of the guard entirely. */
@@ -683,7 +783,16 @@
                after opening and closing the adhkar and the hadith: the stack stayed at 2 with one screen
                open. offsetParent is null for anything display:none, and it costs one property read. */
             try {
-                if (n && n.root && n.root.offsetParent === null) { stack.pop(); continue; }
+                /* 14 Dec 2026 (measured on the tasbih): offsetParent is null for a POSITION:FIXED root as well as
+                   for a display:none one, so a fixed overlay's Nav was popped the moment it was pushed and
+                   APL.topNav() went on answering with the Home Screen's Nav - fifteen tiles, all 0x0. What
+                   decides "dead" is whether the root is rendered at all: a hidden element has no client rects,
+                   a fixed one has its own. */
+                if (n && n.root && n.root.offsetParent === null) {
+                    var rects = 0;
+                    try { rects = n.root.getClientRects ? n.root.getClientRects().length : 0; } catch (eRC) { rects = 0; }
+                    if (!rects) { stack.pop(); continue; }
+                }
             } catch (eHidden) {}
             if (!n || !n.tiles || !n.tiles.length) break;
             for (var i = 0; i < n.tiles.length; i++) {
@@ -712,17 +821,60 @@
            and nothing happened. A new screen starts with a clean key state. */
         swallowEnter = 0;
         var prevNav = top();
-        if (prevNav && prevNav.root) {
-            var curF = prevNav.root.querySelector(".is-focused");
+        /* 14 Dec 2026 (owner, measured): this block needed prevNav.root, and the Home's own nav has none (root is
+           null), so every page opened from a Home tile recorded no opener at all and Back fell through to
+           focusGuard - which rings whatever sits at the Home nav's index. Measured before the fix: «Écouter»
+           (x=530) -> Back -> «Mushaf» (x=378). The root is now optional. */
+        if (prevNav) {
+            var curF = prevNav.root && prevNav.root.querySelector ? prevNav.root.querySelector(".is-focused") : null;
+            /* 14 Dec 2026 (owner, measured): a screen that rings its own first tile while it builds does it before
+               it pushes its Nav, so the ring was already off this screen here and no opener was recorded - Back
+               from the listening page landed on «Mushaf», one tile off the «Écouter» tile that was pressed. The
+               nav's own memory of the last tile it ringed is the opener in that case. */
+            if (!curF) {
+                try {
+                    var lr = prevNav.__lastRing;
+                    if (lr && lr.isConnected && (!prevNav.root || !prevNav.root.contains || prevNav.root.contains(lr))) curF = lr;
+                } catch (eLR) {}
+            }
             if (curF) {
                 var par = curF.parentNode;
                 var idx = par ? Array.prototype.indexOf.call(par.children, curF) : 0;
-                nav.__ret = { el: curF, parent: par, idx: idx };
+                /* the opener is held by element, and by its stable key for the case where the screen underneath
+                   rebuilt that row while the page was open and the element is no longer in the document */
+                var rk = "";
+                try { rk = curF.getAttribute("data-hsrow") || curF.getAttribute("data-key") || curF.id || ""; } catch (eRK) {}
+                nav.__ret = { el: curF, parent: par, idx: idx, key: rk };
             }
         }
         var i = stack.indexOf(nav);
         if (i !== -1) stack.splice(i, 1);
         stack.push(nav);
+        /* 14 Dec 2026 (owner, measured): the radio, the calculator, the complaint form, the sahaba list and the
+           tasks page all set their focus while the screen was still hidden, and setFocus() refuses a covered
+           Home - so each of them opened with the document's only ring on the Home hero, hidden at 0,0, and
+           nothing on the screen in front of the viewer. Measured before the fix on all five: 1 ring, the Home
+           hero. By the time a screen pushes its Nav the screen is visible, so this is the point where the ring
+           can be put on the tile the screen itself already chose - and only when the screen has no ring yet,
+           so a screen that focused correctly is left alone. */
+        try {
+            /* 14 Dec 2026 (measured on the calculators): a Nav does not have to carry a root - the calculator's does
+               not - and requiring one skipped this re-assert there, so the screen still opened with its ring left on
+               the covered Home card (1 ring, the Home hero, 0x0). The tiles are the honest test for "does this screen
+               already have a ring". */
+            if (nav && nav.current && nav.focus) {
+                var ringed = false;
+                for (var ri = 0; nav.tiles && ri < nav.tiles.length; ri++) {
+                    if (nav.tiles[ri] && nav.tiles[ri].classList && nav.tiles[ri].classList.contains("is-focused")) { ringed = true; break; }
+                }
+                if (nav.root && nav.root.querySelector(".is-focused")) ringed = true;
+                if (!ringed) {
+                    var c0 = nav.current();
+                    var r0 = c0 && c0.getBoundingClientRect ? c0.getBoundingClientRect() : null;
+                    if (c0 && r0 && r0.width > 0 && r0.height > 0) nav.focus(nav.index >= 0 ? nav.index : 0);
+                }
+            }
+        } catch (eRing) {}
     }
     function popNav(nav) {
         var i = stack.indexOf(nav);
@@ -754,6 +906,13 @@
                         if (old) old.classList.remove("is-focused");
                         ret.el.classList.add("is-focused");
                     }
+                } else if (ret.key && targetNav.root && targetNav.root.querySelector) {
+                    /* the row was rebuilt under the open page: put the ring on the tile with the same key, not on
+                       whatever slid into the old index */
+                    var byK = null;
+                    try { byK = targetNav.root.querySelector('[data-hsrow="' + ret.key + '"]') || (targetNav.root.querySelector("#" + ret.key)); } catch (eBK) {}
+                    if (byK) { if (targetNav.setFocus) targetNav.setFocus(byK); else byK.classList.add("is-focused"); }
+                    else focusGuard(targetNav);
                 } else if (ret.parent && ret.parent.children && ret.parent.children.length) {
                     var safeIdx = Math.min(ret.idx, ret.parent.children.length - 1);
                     var fallback = ret.parent.children[safeIdx];
@@ -1094,8 +1253,55 @@
             return false;
         } catch (e) { return true; }
     }
+    /* 14 Dec 2026 (owner): a closed screen kept the white «you are here» pill on its own bar, so the
+       document held two .is-current elements - the visible bar's and the hidden screen's. Any count or
+       rule that reads .is-current saw two answers. The mark is taken off the bar while its screen is
+       closed and put back, by position, when the screen opens again. */
+    function dropCurrent(root) {
+        try {
+            var els = root.querySelectorAll(".is-current");
+            var idx = [];
+            for (var i = 0; i < els.length; i++) {
+                var list = els[i].parentNode ? els[i].parentNode.children : null;
+                idx.push(list ? Array.prototype.indexOf.call(list, els[i]) : -1);
+                els[i].classList.remove("is-current");
+            }
+            root.__curIdx = idx;
+        } catch (e) {}
+    }
+    function restoreCurrent(root) {
+        try {
+            var idx = root.__curIdx || [], i;
+            for (i = 0; i < idx.length; i++) {
+                var els = root.querySelectorAll(".ah-nav");
+                for (var b = 0; b < els.length; b++) {
+                    var it = els[b].children[idx[i]];
+                    if (it && it.classList) it.classList.add("is-current");
+                }
+            }
+            root.__curIdx = null;
+        } catch (e) {}
+    }
+    /* 14 Dec 2026: a window that brings its own bars (the tasbih) is not a screen, so the marks on the
+       screens under it were never dropped - measured two .is-current in the document, one on Home's hidden
+       bar. These two are the same helpers showScreen/hideScreen use, published for that case. */
+    global.APL.dropScreenCurrent = function (root) { try { dropCurrent(root); } catch (e) {} };
+    global.APL.restoreScreenCurrent = function (root) { try { restoreCurrent(root); } catch (e) {} };
     global.APL.showScreen = function (root, fresh) {
         if (!root) return root;
+        try { restoreCurrent(root); } catch (eC) {}
+        /* the bar declares its current item while the screen is built hidden; the pill is painted only
+           now that the screen is really opening */
+        try {
+            var decl = root.querySelectorAll("[data-current]");
+            for (var di = 0; di < decl.length; di++) decl[di].classList.add("is-current");
+        } catch (eDc) {}
+        /* every screen that is not open loses the pill, so the document holds exactly one .is-current:
+           the one on the screen the viewer is looking at */
+        try {
+            var closed = document.querySelectorAll(".ab-screen");
+            for (var ci = 0; ci < closed.length; ci++) if (closed[ci] !== root) dropCurrent(closed[ci]);
+        } catch (eCl) {}
         global.APL.invalidateNavGeometry();
         if (fresh === true) root.style.transition = "none";
         try { root.classList.add("is-open"); } catch (e) {}
@@ -1118,10 +1324,34 @@
                 global.requestAnimationFrame(function () { try { root.style.transition = ""; } catch (eT) {} });
             }
         } catch (e2) {}
+        /* 14 Dec 2026 (owner, measured on the radio, the calculator, the complaint form, the sahaba list and
+           the tasks page): every one of them called nav.focus() BEFORE this function made the screen visible,
+           and setFocus() above refuses a Home tile while the Home is covered - so the screen opened with the
+           only ring in the document still painted on the covered Home card (hidden at 0,0) and nothing at all
+           on the screen the viewer was looking at. Measured before: 1 ring, the Home hero, on all five.
+           The screen's own Nav has already chosen its tile by the time we get here, so one re-assert after
+           the screen is really visible puts the ring where the screen meant it to be. */
+        try {
+            var tn = global.APL && global.APL.topNav ? global.APL.topNav() : null;
+            var cur = tn && tn.current ? tn.current() : null;
+            if (cur && root.contains && root.contains(cur) && tn.focus) {
+                var mine = 0;
+                var all = document.querySelectorAll ? document.querySelectorAll(".is-focused") : [];
+                for (var fi = 0; fi < all.length; fi++) if (root.contains(all[fi])) mine++;
+                if (!mine) tn.focus(tn.index >= 0 ? tn.index : 0);
+            }
+        } catch (eR) {}
         return root;
     };
     global.APL.hideScreen = function (root) {
         if (!root) return root;
+        try { dropCurrent(root); } catch (eC) {}
+        /* the screen underneath comes back: its own mark is painted again (a page that closes without
+           going through showScreen left Home with no pill at all - measured 0) */
+        try {
+            var under = document.querySelectorAll(".ab-screen.is-open");
+            for (var ui = 0; ui < under.length; ui++) if (under[ui] !== root) restoreCurrent(under[ui]);
+        } catch (eUn) {}
         global.APL.invalidateNavGeometry();
         try { root.classList.remove("is-open"); } catch (e) {}
         try {

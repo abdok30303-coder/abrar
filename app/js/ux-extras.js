@@ -285,7 +285,9 @@
         var lastSr = srStore("apl.softReloadLast");
         var lc = (APL.lifecycle && APL.lifecycle.stats) ? APL.lifecycle.stats() : null;
         var lcLine = lc ? "Lifecycle: scopes=" + lc.scopes + ", listeners=" + lc.listeners + ", timers=" + lc.timers + ", audios=" + lc.audios : "Lifecycle: inactive";
-        var L = ["Salah Launcher EG " + v + " - diagnostic report " + fileStamp(),
+        /* 14 Dec 2026 (owner): the report went out titled with the product's old name and the owner's country
+           code. The app is Abrar now, named in the language the viewer is reading it in. */
+        var L = [(APL.lang === "ar" ? "\u0623\u0628\u0631\u0627\u0631" : "Abrar") + " " + v + " - diagnostic report " + fileStamp(),
                  "Screen: " + prod + " | load " + (global.APL_BOOT_MS || "?") + " ms | ready " + (global.APL_READY_MS || "?") + " ms | timers " + jobs,
                  "Browser: " + ua,
                  lcLine,

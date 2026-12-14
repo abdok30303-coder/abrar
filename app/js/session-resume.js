@@ -82,7 +82,12 @@
         } catch (e) { return false; }
     }
 
+    /* 14 Dec 2026 (owner): «كل فتح للتطبيق يبدأ من الرئيسية». The restore is off, whatever the record says.
+       The module stays - note() still writes the record and saved() still reads it - so the decision is one
+       line here rather than a deletion that would have to be rebuilt if he changes his mind. */
+    var RESTORE_ON_START = false;
     function resume() {
+        if (!RESTORE_ON_START) return false;
         var id = saved();
         if (!id) return false;
         if (busy()) return false;      /* nothing to restore over: keep the record for the next start */

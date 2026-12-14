@@ -89,6 +89,10 @@
         /* «مكة المكرمة» -> «مكة»: the note is one small phrase beside the clock, not a second city name */
         var short = String(n).split(/\s+/)[0] || n;
         if (!n) return "";
+        /* 14 Dec 2026 (#4): L(ar, en) answers in English for every language that is not Arabic, so the French
+           bar read «14:53 \u2022 Makkah time». The note is composed around the city name, so it cannot be a key in
+           the French table - French gets its own phrase here. */
+        if (APL.lang === "fr") return " \u2022 heure de " + short;
         return L(" \u2022 \u0628\u062a\u0648\u0642\u064a\u062a " + short, " \u2022 " + short + " time");
     }
 
@@ -258,6 +262,9 @@
         try { [].slice.call(document.querySelectorAll(".ah-top__wx")).forEach(wxPaint); } catch (e) {}
     }
     try { global.setInterval(wxTick, 30000); } catch (eI) {}
+    /* 14 Dec 2026: this file is two closures - wxTick lives in the first one, so it is published here, where
+       it is in scope, and the Home screen's own top bar calls it after it builds the node. */
+    try { APL.paintWeather = wxTick; } catch (ePW) {}
     function barParts() {
         var city = "";
         try { city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
@@ -470,6 +477,11 @@
     function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
 
     var cur = null;
+    /* 14 Dec 2026 (owner: «ساعات البار بيختفي»): a window that brings its own bars (the tasbih) attaches
+       over the page's bars, and when it closed it detached them - the page underneath was still open with
+       no bars at all. Measured: adhkar sections -> ENTER a section -> RETURN left the adhkar page open and
+       the two bars gone from the document. The set that was on screen is kept here and put back. */
+    var prevSet = null;
 
     function hook(nav, extras) {
         if (!nav || nav.__abrarHooked) { if (nav) nav.__abrarExtras = extras; return; }
@@ -489,6 +501,7 @@
     /* opts: { current, back, nav, page } */
     function attachBars(opts) {
         opts = opts || {};
+        prevSet = cur ? { current: cur.current, page: cur.page, nav: cur.nav, back: cur.back } : null;
         detachBars();
         var top = APL.abrarChrome.topBar({ back: opts.back });
         top.classList.add("ab-bar", "ab-bar--top");
@@ -512,6 +525,16 @@
             opts.page.classList.add("has-abrar-bars");
             /* the inset itself is CSS (.aplpage.has-abrar-bars): the launcher locks its padding with !important */
         }
+        /* 14 Dec 2026 (independent checker, measured): the white «you are here» pill was missing on the tasbih
+           and only appeared once a later tick called setBarCurrent again. setCurrent() starts with `if (!cur)
+           return;` and cur was still null at this point - the bar was registered AFTER the mark was asked for.
+           The set is registered first now, so the pill is on the bar from its first frame. */
+        cur = { top: top, bar: bar, extras: extras, page: opts.page, nav: opts.nav, current: opts.current, back: opts.back };
+        /* the screens under this set lose their pill while it is up, and get it back when it goes */
+        try {
+            var under = document.querySelectorAll(".ab-screen");
+            for (var u2 = 0; u2 < under.length; u2++) if (APL.dropScreenCurrent) APL.dropScreenCurrent(under[u2]);
+        } catch (eUn2) {}
         setCurrent(opts.current);
         /* v0.2.1 (AI round 11, session-resume): one place for every screen that brings these bars -
            prayer, adhkar, hadith, mushaf, tasbih - so a cold start can come back to it. */
@@ -519,7 +542,6 @@
         if (opts.nav) hook(opts.nav, extras);
         /* the Home screen's own bars must not show through a page that brings its own */
         document.body.classList.add("has-abrar-bars-page");
-        cur = { top: top, bar: bar, extras: extras, page: opts.page, nav: opts.nav };
         return cur;
     }
     function setCurrent(key) {
@@ -531,8 +553,20 @@
         var items = cur.bar.querySelectorAll(".ah-nav__item");
         for (var i = 0; i < items.length; i++) items[i].classList.toggle("is-current", ITEMS[i] && ITEMS[i].en.toLowerCase() === key);
     }
+    /* put the set that was on screen before the window opened back, or nothing if there was none */
+    function restoreBars() {
+        var p = prevSet;
+        prevSet = null;
+        if (!p || !p.current) { detachBars(); return false; }
+        attachBars(p);
+        return true;
+    }
     function detachBars() {
         if (!cur) return;
+        try {
+            var back2 = document.querySelectorAll(".ab-screen");
+            for (var b2 = 0; b2 < back2.length; b2++) if (APL.restoreScreenCurrent) APL.restoreScreenCurrent(back2[b2]);
+        } catch (eB2) {}
         try { cur.top.parentNode.removeChild(cur.top); } catch (e) {}
         try { cur.bar.parentNode.removeChild(cur.bar); } catch (e) {}
         if (cur.page) {
@@ -561,7 +595,12 @@
         bar.className = opts.cls || "ah-nav abset__nav";
         navItems(opts.current).forEach(function (it) {
             var item = document.createElement("div");
-            item.className = "ah-nav__item" + (it.key === opts.current ? " is-current" : "");
+            /* 14 Dec 2026 (owner): the mark is declared, not painted, while the screen is still being
+               built hidden - otherwise a closed screen's bar carried .is-current in the document and every
+               count saw two answers. showScreen() turns the declaration into the white pill when the screen
+               actually opens. */
+            item.className = "ah-nav__item";
+            if (it.key === opts.current) item.setAttribute("data-current", "1");
             item.setAttribute("role", "button");
             item.innerHTML = ((APL.navIcons || {})[it.icon] || "");
             var span = document.createElement("span");
@@ -578,5 +617,6 @@
     APL.abrarChrome.buildNav = buildNav;
     APL.abrarChrome.attachBars = attachBars;
     APL.abrarChrome.detachBars = detachBars;
+    APL.abrarChrome.restoreBars = restoreBars;
     APL.abrarChrome.setBarCurrent = setCurrent;
 })(window);

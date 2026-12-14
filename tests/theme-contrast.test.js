@@ -48,9 +48,27 @@ var themes = { white: ["#FFFFFF"] };
     assert.ok(stops.length >= 2, "theme " + n + " has fewer than two stops");
     themes[n] = stops;
 });
-var classes = (css.match(/body\.txt-g-[a-z]+/g) || []).map(function (c) { return c.replace("body.txt-g-", ""); });
+/* 14 Dec 2026: each theme is declared in two blocks on purpose - the gradient set (--g1 … --gtint) and
+   --ab-text, the colour the current home actually paints with - so counting raw occurrences found six and
+   failed before it measured anything. The list is deduped; the assertion is about which themes exist, not
+   how many blocks they need. */
+var classes = (css.match(/body\.txt-g-[a-z]+/g) || []).map(function (c) { return c.replace("body.txt-g-", ""); })
+    .filter(function (c, i, a) { return a.indexOf(c) === i; });
 assert.deepEqual(classes.slice().sort(), ["golddeep", "goldlight", "silver"],
     "custom.css defines exactly the three gradient themes, found: " + classes.join(", "));
+
+/* ---- 1b. --ab-text is the colour 12+ files paint with, and nothing was measuring it ----
+   The three blocks above set it from the theme's own --g1 / --gm2; white is the default with no rule.
+   Measured on the running app: goldlight #FFF0B0 16.56/15.54, golddeep #F2D67C 13.26/12.44,
+   silver #C7CDD8 11.87/11.14 (screen/widget). The lowest stop of any theme is #D4AF37 at 8.46:1. */
+["goldlight", "golddeep", "silver"].forEach(function (n) {
+    var m = new RegExp("body\\.txt-g-" + n + " \\{ --ab-text: (#[0-9A-Fa-f]{6}); \\}").exec(css);
+    assert.ok(m, "--ab-text is not set for theme " + n + " in custom.css");
+    Object.keys(SURFACES).forEach(function (sf) {
+        var r = ratio(m[1], SURFACES[sf]);
+        assert.ok(r >= 7, "--ab-text " + m[1] + " (" + n + ") reads " + r.toFixed(2) + ":1 on the " + sf + ", under 7:1");
+    });
+});
 
 /* ---- 2. every stop of every theme reads at 7:1 on both surfaces ---- */
 var fails = [];

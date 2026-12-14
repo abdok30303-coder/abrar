@@ -50,7 +50,11 @@
         /* these carry !important only because the app's numeral sheet already sets .tb-foot and .tb-foot * at 28/32px
            with !important; a plain media rule loses to it and the 720 set never lands */
         ".tb-head{padding:8px 24px 2px;overflow:visible}.tb-head h1{font-size:26px !important}.tb-head p{font-size:16px !important;margin:2px 0 0}" +
-        ".tb-body{padding:6px 24px;min-height:0}.tb-foot{flex:0 0 auto;padding:6px 24px 10px;font-size:17px !important;line-height:1.3;white-space:nowrap;overflow:hidden}" +
+        ".tb-body{padding:6px 24px;min-height:0}" +
+        /* 14 Dec 2026 (owner, measured at 1280x720 fr): this block dropped the remote guide to 17px - below the
+           app's 22px floor and under the 32px the theme gives it - and kept it on one nowrap line, so 1381px of
+           French were cut to 1036 with an ellipsis (345px gone). The size is the theme's now, and the line wraps. */
+        ".tb-foot{flex:0 0 auto;padding:6px 24px 10px;line-height:1.3;white-space:normal;overflow:visible;text-align:center}" +
         ".tb-dhikr{font-size:44px !important;line-height:1.35}.tb-num{font-size:88px !important;margin-top:0;line-height:1.3}.tb-of{font-size:18px !important;letter-spacing:2px;margin-top:0;line-height:1.5}" +
         ".tb-src{font-size:17px !important;margin-top:4px;white-space:nowrap}.tb-translit{font-size:16px !important;letter-spacing:2px;white-space:nowrap}.tb-of{white-space:nowrap}.tb-dhikr{white-space:nowrap}" +
         /* 13 Dec 2026 (owner, measured at 1280x720 in French): the bead column took 300 of the 1040 card
@@ -84,13 +88,25 @@
         /* a card that scrolls says so: its bottom edge fades out instead of stopping on a hard line */
         ".tb-dhikr-long--scroll{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%)}" +
         /* 13 Dec 2026 (owner): the translation under the Arabic, on screen from the first frame, two lines at most */
-        ".tb-dhikr-tr{font-size:26px;line-height:1.45;color:rgba(255,255,255,.82);margin-top:12px;max-width:840px;margin-left:auto;margin-right:auto;overflow:hidden;text-align:center}" +
+        ".tb-dhikr-tr{font-size:28px;line-height:1.45;color:rgba(255,255,255,.82);margin-top:12px;max-width:840px;margin-left:auto;margin-right:auto;overflow:hidden;text-align:center}" +
         ".tb-dhikr-tr--clip{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 22px),transparent 100%)}" +
         /* the short screen's sizes come after the rule above, or the 26px wins and the line eats the card */
-        "@media (max-height:800px){.tb-dhikr-tr{font-size:17px;line-height:1.35;margin-top:6px}}" +
+        "@media (max-height:800px){.tb-dhikr-tr{font-size:22px;line-height:1.35;margin-top:6px}}" +
         /* 14 Dec 2026 (owner): a fade over the second line read as a cut sentence. On a short screen the
            line ends with an ellipsis instead: the reader sees that there is more, and nothing looks broken. */
         "@media (max-height:800px){.tb-dhikr-tr--clip{-webkit-mask-image:none;mask-image:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}}" +
+        /* 14 Dec 2026 (owner): the button that opens the whole translation exists only when the two lines are
+           actually cut. It sits in the count screen's free bottom corner, and the blue key does the same job
+           from the remote. */
+        ".tb-tr-btn{position:absolute;right:26px;bottom:18px;display:flex;align-items:center;gap:12px;padding:10px 20px;border:2px solid rgba(120,170,240,.55);border-radius:999px;background:rgba(30,44,68,.72);font-size:24px;line-height:1.2;color:#dfe8f6}" +
+        ".tb-tr-key{width:14px;height:14px;border-radius:50%;background:#4f8fe0;box-shadow:0 0 0 3px rgba(79,143,224,.28)}" +
+        "@media (max-height:800px){.tb-tr-btn{font-size:19px;padding:7px 14px;right:14px;bottom:8px;gap:8px}.tb-tr-key{width:11px;height:11px}}" +
+        /* the full translation screen: a solid panel, nothing scrolling, the Arabic above the French */
+        ".tb-tr-panel{position:absolute;left:0;top:0;right:0;bottom:0;z-index:20;background:#241818;display:flex;align-items:center;justify-content:center;padding:48px 72px;box-sizing:border-box}" +
+        ".tb-tr-inner{max-width:1500px;width:100%;text-align:center}" +
+        ".tb-tr-ar{font-family:'TbAmiri',serif !important;font-size:40px;line-height:1.6;color:#f5ead6;margin-bottom:28px}" +
+        ".tb-tr-fr{font-size:36px;line-height:1.6;color:#e6e9ef;direction:ltr;text-align:center}" +
+        "@media (max-height:800px){.tb-tr-panel{padding:24px 40px}.tb-tr-ar{font-size:30px;line-height:1.5;margin-bottom:14px}.tb-tr-fr{font-size:26px;line-height:1.55}}" +
         ".tb-setlbl{font-size:28px;opacity:.7;margin-top:6px}" +
         ".tb-longen{font-size:0.5em;font-family:sans-serif;line-height:1.4;opacity:.8;margin-top:10px;text-align:center;letter-spacing:0}" +
         "@keyframes tbfade{from{opacity:0}to{opacity:1}}.tb-fadein{animation:tbfade .45s ease-out}" +
@@ -199,6 +215,7 @@
         var target = l[st.f];
         if (global.APL && global.APL.setFocus) global.APL.setFocus(target);
         else for (var j = 0; j < l.length; j++) l[j].classList.toggle("is-focused", j === st.f);
+        try { tbSync(); } catch (eTN) {}
         var e = l[st.f], host = e.parentNode;
         if (host && host.classList.contains("tb-list")) { var er = e.getBoundingClientRect(), hr = host.getBoundingClientRect(); if (er.top < hr.top) host.scrollTop -= hr.top - er.top + 6; else if (er.bottom > hr.bottom) host.scrollTop += er.bottom - hr.bottom + 6; }
     }
@@ -480,8 +497,29 @@
     function disp(id) { var d = E().dhikr(id || st.data.dhikr); return E().displayCount(todayN(d.id), d.target); }
 
     /* ---------- screens ---------- */
+    function openTr() {
+        if (!st || !st.trSrc || st.trPanel) return;
+        var p = el("div", "tb-tr-panel");
+        var inner = el("div", "tb-tr-inner");
+        var arEl = el("div", "tb-tr-ar", esc(st.trSrc.ar)); arEl.setAttribute("dir", "rtl");
+        var frEl = el("div", "tb-tr-fr", esc(st.trSrc.fr)); frEl.setAttribute("dir", "ltr");
+        inner.appendChild(arEl); inner.appendChild(frEl);
+        p.appendChild(inner);
+        box.appendChild(p);
+        st.trPanel = p;
+        /* no scrolling on this screen: the French steps down to fit, never below 28px */
+        try {
+            var room = p.clientHeight - 96, fs = 36;
+            while (inner.scrollHeight > room && fs > 28) { fs -= 2; frEl.style.fontSize = fs + "px"; }
+        } catch (e) {}
+    }
+    function closeTr() {
+        if (st && st.trPanel && st.trPanel.parentNode) st.trPanel.parentNode.removeChild(st.trPanel);
+        if (st) st.trPanel = null;
+    }
     function drawCount() {
         var d = cur(), n = disp(), done = E().complete(n, d.target);
+        if (st) { st.trSrc = null; closeTr(); }
         var wrap = el("div", "tb-countwrap");
         var refs = beadCol(st.data.style); st.refs = refs;
         var txt = el("div", "tb-textcol tb-fadein");
@@ -562,28 +600,63 @@
             }
         } catch (eBead) {}
         if (longFit) { /* the adhkar are long readings: start large and step down to fit, never below 32px */
+            /* 14 Dec 2026: a fresh slate for every draw - the class and the fixed height below carry the fade and
+               the scroll, and one left over from an earlier draw scrolled a card that now fits. */
+            longFit.classList.remove("tb-dhikr-long--scroll"); longFit.style.height = ""; longFit.style.overflow = "";
             /* v8.9.98: the space the reading actually has is the wrap minus what the count block below it really
                takes. The old fixed 360 reserve under-counted in English, where the translation sits under the Arabic
                in the same block: the ayah clipped at the top and auto-scrolled, so its first lines were never on
                screen while the English was read. Measure instead of assuming. */
+            /* 14 Dec 2026 (owner, measured at 1080x720): the translation line and its «Lire la traduction» button are
+               part of the column, and the button was built AFTER the budget was worked out - so it was never
+               reserved and the column overflowed by its height (count block 352 in a 322 box, 30px gone, the
+               Arabic's top lines hidden under the header). The line and the button are decided first now, and
+               the reserve is measured with the button in it. */
+            var tbtn = null;
+            if (trLine) {
+                /* two lines at most: the card is a reading surface and the translation is a reference line, not a
+                   second reading. Measured, not assumed: the line box comes from the computed style, and the fade
+                   only goes on when the text is actually cut. */
+                try {
+                    var cs0 = getComputedStyle(trLine), lh0 = parseFloat(cs0.lineHeight) || (parseFloat(cs0.fontSize) || 26) * 1.45;
+                    var maxH0 = Math.round(lh0 * 2) + 2;
+                    if (trLine.scrollHeight > maxH0 + 2) { trLine.style.maxHeight = maxH0 + "px"; trLine.classList.add("tb-dhikr-tr--clip"); }
+                } catch (eTR0) {}
+                /* 14 Dec 2026 (owner): a cut translation gets one visible line and one key. Measured, not
+                   assumed: the button is built only when the clip class is really on the line. */
+                if (trLine.classList.contains("tb-dhikr-tr--clip")) {
+                    tbtn = el("div", "tb-tr-btn");
+                    tbtn.appendChild(el("span", "tb-tr-key"));
+                    tbtn.appendChild(el("span", "tb-tr-lbl", APL.lang === "ar" ? "اقرأ الترجمة" : (APL.lang === "fr" ? "Lire la traduction" : "Read the translation")));
+                    wrap.appendChild(tbtn);
+                    st.trSrc = { ar: d.ar, fr: d.en };
+                }
+            }
             var reserve = 300;
-            try { reserve = (num.offsetHeight || 0) + (of.offsetHeight || 0) + (dias.offsetHeight || 0) + 90 + (trLine ? (trLine.offsetHeight || 0) + 12 : 0); } catch (e) { reserve = 300; }
+            try { reserve = (num.offsetHeight || 0) + (of.offsetHeight || 0) + (dias.offsetHeight || 0) + 90 + (trLine ? (trLine.offsetHeight || 0) + 12 : 0) + (tbtn ? (tbtn.offsetHeight || 0) + 10 : 0); } catch (e) { reserve = 300; }
             var limit = Math.max(220, wrap.clientHeight - reserve), fs = 44; /* space the column actually has (the column itself grows with content, so it cannot be the measure) */
             longFit.style.fontSize = fs + "px";
-            while (longFit.scrollHeight > limit && fs > 32) { fs -= 2; longFit.style.fontSize = fs + "px"; } /*: a little shrink is allowed, never tiny (elderly readers) */
-            if (trLine) {
-                /* two lines at most: the card is 220px of a 1080 screen and the reading is the Arabic, so the
-                   translation is a reference line, not a second reading. Measured, not assumed: the line box comes
-                   from the computed style, and the fade only goes on when the text is actually cut. */
-                try {
-                    var cs = getComputedStyle(trLine), lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) || 26) * 1.45;
-                    var maxH = Math.round(lh * 2) + 2;
-                    if (trLine.scrollHeight > maxH + 2) { trLine.style.maxHeight = maxH + "px"; trLine.classList.add("tb-dhikr-tr--clip"); }
-                } catch (eTR) {}
-            }
-            if (longFit.scrollHeight > limit) { /* still too long at 32px (ayaat al-kursi): SCROLL it, never shrink further */
-                var over = longFit.scrollHeight - limit;
+            /* 14 Dec 2026 (owner: «المحتوى الديني مايتخبّاش»): the floor was 32px, and ayaat al-kursi needs about
+               26px to fit a 1080 card - so it was cut and auto-scrolled while a size that fits was one step
+               away. The ladder goes to 24px now, and only a reading that still does not fit below that scrolls. */
+            /* a few pixels of rounding are not a cut: 6px of tolerance keeps the ladder from shrinking for a
+               sub-pixel and keeps the scroll (and its 12-second animation) off a card that fits. */
+            while (longFit.scrollHeight > limit + 6 && fs > 24) { fs -= 2; longFit.style.fontSize = fs + "px"; }
+            /* 14 Dec 2026 (measured): the card is only pinned to the budget when the reading really passes it -
+               otherwise it grows to fit and the whole reading is on the glass (fr@1920: 353px of text in a
+               347px budget, nothing hidden). And the distance it scrolls is what is really below its own edge,
+               not scrollHeight - limit: at 720 the column gives the card 220px while the budget is 200, so the
+               old arithmetic scrolled 21px to hide 1px. */
+            /* 14 Dec 2026 (owner, measured at 1920 in en and fr): the card was pinned to the budget before the
+               20px question was asked, so a reading 2px past it (355 in a 353 box) lost its last 2px and never
+               scrolled - a hairline cut with nothing moving. The height is pinned only when the card really has
+               to scroll; anything under that grows to fit and shows every line. */
+            var over = longFit.scrollHeight - limit;
+            if (over > 20) {
                 longFit.style.height = limit + "px"; longFit.style.overflow = "hidden";
+                over = longFit.scrollHeight - (longFit.clientHeight || limit);
+            }
+            if (over > 20) { /* still too long at 24px (ayaat al-kursi at 720): SCROLL it, never shrink further */
                 var inn = longFit.firstChild;
                 /* 13 Dec 2026 (owner): the speed was a flat 40px a second, so the French card - a longer line than the
                    English one in the same box - went by faster than anyone could read it. The pace follows the text
@@ -594,6 +667,13 @@
                 var chars = (longFit.textContent || "").length;
                 var secs = Math.max(12, Math.round(chars / 16));
                 setTimeout(function () { inn.style.transition = "transform " + secs + "s linear"; inn.style.transform = "translateY(" + (-over) + "px)"; }, 1600);
+            } else {
+                /* 14 Dec 2026 (measured): the card that fits must not keep a scroll from an earlier draw - the
+                   class carries the fade, the fixed height and the transform, and a leftover one scrolled a
+                   1px overflow for twelve seconds. */
+                longFit.classList.remove("tb-dhikr-long--scroll");
+                longFit.style.height = ""; longFit.style.overflow = "";
+                if (longFit.firstChild) { longFit.firstChild.style.transition = ""; longFit.firstChild.style.transform = ""; }
             }
         }
         /* 12 Dec 2026 (Claude, on the code): the line named the YELLOW key for reset, and the 6-button
@@ -795,6 +875,13 @@
            repeat is the «الفضل» gesture now, so it must reach the count branch below. */
         if (e.repeat && c !== K.ENTER && c !== K.RIGHT && st && st._lk === c && (!(c >= 37 && c <= 40) || _now - st._lt < 170)) return;
         if (st) { st._lk = c; st._lt = _now; }
+        /* the translation panel owns the screen while it is open: Back closes it and nothing counts behind it */
+        if (st && st.trPanel) {
+            if (c === K.RETURN || c === K.ESC || c === K.BACKSPACE || c === (APL.KEY && APL.KEY.RED ? APL.KEY.RED : 403)) closeTr();
+            return;
+        }
+        /* blue opens the whole translation, only where the two lines are really cut */
+        if (c === (K.BLUE || 405) && st && st.kind === "count" && st.trSrc) { openTr(); return; }
         var it = st.items, f = st.f, kind = st.kind;
         /* red: the tasbih's own handler swallows every key before the app's colour-key logic sees it, so
            red was dead on this screen. It is read here: two reds open the measuring box, one is «back». */
@@ -812,6 +899,11 @@
         if (kind === "count") {
             /*: OK and ▶ count one; ◀ changes the bead style; ▲▼ change the dhikr
                by direction (CH flips it too, handled above) */
+            if (c === K.ENTER && tbOnBar >= 0) {
+                var bi2 = tbBarItems()[tbOnBar];
+                if (bi2) { try { bi2.click(); } catch (eBR) {} }
+                return;
+            }
             if (c === K.ENTER) {
                 if (e.repeat) return;   /* the remote's own autorepeat is never a press */
                 diagRaw();              /* the measuring box only: one press arrived from the remote */
@@ -840,8 +932,31 @@
                 if (e.repeat) return;
                 cycleStyle(1);
             }
-            else if (c === K.DOWN) cycleDhikr(1);
-            else if (c === K.UP) cycleDhikr(-1);
+            else if (c === K.DOWN) {
+                /* 14 Dec 2026 (owner's decision): Down and Up still step the dhikr - his own remote map - but on the
+                   LAST dhikr Down hands the cursor to the bar's first button, because otherwise the eleven buttons
+                   this screen wears cannot be reached at all (measured: no key reached them). The last one is read
+                   from the engine's own list (29 items today), never a fixed number. */
+                if (tbOnBar >= 0) { tbBarStep(1); return; }
+                var Ld = E().list(), ixD = 0, qD;
+                for (qD = 0; qD < Ld.length; qD++) if (Ld[qD].id === st.data.dhikr) ixD = qD;
+                if (ixD >= Ld.length - 1 && tbBarGo(0)) return;
+                cycleDhikr(1);
+            }
+            else if (c === K.UP) {
+                if (tbOnBar >= 0) {
+                    if (tbOnBar === 0) {
+                        tbOnBar = -1;
+                        var card0 = box ? box.querySelector(".tb-countwrap") : null;
+                        if (card0 && APL.setFocus) APL.setFocus(card0);
+                        try { tbSync(); } catch (eU1) {}
+                        return;
+                    }
+                    tbBarStep(-1);
+                    return;
+                }
+                cycleDhikr(-1);
+            }
             else if (c === 405) {
                 /* 13 Dec 2026 (owner): the count is the work of a person's dhikr, so one red press no longer
                    wipes it. The first press arms and says so, a second within six seconds resets - the same
@@ -867,6 +982,67 @@
             else if (c === K.UP && st.txtEl) st.txtEl.scrollTop -= 120;
         }
         if (APL.sound && APL.sound.tick && c >= 37 && c <= 40) APL.sound.tick();
+    }
+    var tbNav = null, tbBar = null, tbOnBar = -1;   /* -1: the cursor is on the dhikr; else the index of the bar button it is on */
+    /* 14 Dec 2026 (owner's decision, recorded): on this screen Down steps the dhikr - that is the owner's own
+       remote map («arrows change the dhikr, OK counts»), and it is NOT changed to satisfy the app-wide rule that
+       Down from the last content tile enters the bar. The bar is part of the tile list (it is registered, its
+       eleven buttons are real tiles), but no key on this screen moves the cursor onto it: the tasbih is a modal
+       with one job, and RETURN leaves it. If the owner wants the bar reachable from here, that is his call - the
+       code below is where it would change. */
+    /* The screen's own ring stays the tasbih's: this only keeps the Nav's tile list equal to what is really on
+       screen - its rows, or the counter on the count screen - plus the bar the screen is wearing, so nothing
+       claims to be focused that is not, and the bar is part of the same list the movement rules read. */
+    function tbSync() {
+        if (!tbNav || !box) return;
+        var out = [], i, l = (st && st.items) ? st.items : [];
+        for (i = 0; i < l.length; i++) out.push(l[i]);
+        if (!out.length) {
+            var cur = box.querySelector(".is-focused") || box.querySelector(".tb-countwrap");
+            if (cur) out.push(cur);
+        }
+        if (tbBar && tbBar.extras) for (i = 0; i < tbBar.extras.length; i++) if (tbBar.extras[i]) out.push(tbBar.extras[i]);
+        var ringEl0 = document.querySelector(".is-focused");
+        tbNav.setTiles(out, true, true);
+        /* 14 Dec 2026 (measured): setTiles sweeps the old ring off this Nav's tiles, so the ring this screen had
+           just put on a bar button was wiped in the same call - the cursor went from the counter to nowhere. */
+        if (ringEl0 && ringEl0.isConnected && !document.querySelector(".is-focused")) {
+            try { if (APL.setFocus) APL.setFocus(ringEl0); else ringEl0.classList.add("is-focused"); } catch (eR0) {}
+        }
+        tbNav.index = -1;
+        for (i = 0; i < tbNav.tiles.length; i++) {
+            if (tbNav.tiles[i] && tbNav.tiles[i].classList && tbNav.tiles[i].classList.contains("is-focused")) { tbNav.index = i; break; }
+        }
+        if (tbNav.index < 0 && st && typeof st.f === "number" && st.f >= 0 && st.f < tbNav.tiles.length) tbNav.index = st.f;
+    }
+    /* 14 Dec 2026: the bar's buttons are read from the DOM when they are needed - tbBar.extras is not reliable
+       after a reopen. */
+    function tbBarItems() {
+        var bars = [].slice.call(document.querySelectorAll(".ah-nav")), bar = null, i;
+        for (i = 0; i < bars.length; i++) {
+            var r = bars[i].getBoundingClientRect();
+            if (!r.width || !r.height) continue;
+            if (getComputedStyle(bars[i]).visibility === "hidden") continue;
+            if (!bars[i].querySelector(".ah-nav__item")) continue;
+            bar = bars[i]; break;
+        }
+        return bar ? [].slice.call(bar.querySelectorAll(".ah-nav__item")) : [];
+    }
+    function tbBarGo(i) {
+        var items = tbBarItems();
+        if (!items.length) return false;
+        tbOnBar = Math.max(0, Math.min(items.length - 1, i));
+        try { if (APL.setFocus) APL.setFocus(items[tbOnBar]); else items[tbOnBar].classList.add("is-focused"); } catch (eB1) { return false; }
+        try { tbSync(); } catch (eB2) {}
+        return true;
+    }
+    function tbBarStep(dir) {
+        var items = tbBarItems();
+        if (!items.length) return;
+        var n = tbOnBar + dir;
+        if (n < 0) n = 0;
+        if (n > items.length - 1) n = items.length - 1;
+        tbBarGo(n);
     }
     function open(done, opts) {
         /* v0.1.0: the engine is its own lazy file. If a caller opens the window before that file has
@@ -909,7 +1085,38 @@
         try { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) {}
         /* §16.8: the same two bars on every screen. Decorative here: the tasbih keeps its own remote
            mapping (OK counts, arrows change the dhikr), so they are not added to any tile list. */
-        try { if (APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "tasbih", back: function () { close(); }, page: box }); } catch (e0) {} handler = APL.diagScreen ? APL.diagScreen.wrapKey(onKey, "Tasbih") : onKey; document.addEventListener("keydown", handler, true);
+        /* 14 Dec 2026 (owner, measured): the tasbih pushed no Nav of its own, so APL.topNav() stayed on the Home
+           Screen's Nav while this window was open - fifteen tiles, every one of them 0x0, index 2. Nothing on this
+           screen moves the ring through that Nav (its keys are its own, below), but anything else that asks the app
+           "what is focused here" got the Home's dead tiles and would have moved a cursor nobody can see. This Nav
+           only describes the tasbih: its root, and whichever element is really carrying the ring. */
+        if (!tbNav) {
+            /* 14 Dec 2026 (owner, measured): this was a hand-made object with root/tiles/current and no geometry(),
+               so the shared movement rules threw on it (n.geometry is not a function) and its one tile was the
+               counter. It is a real APL.Nav now: same class as every other screen, so geometry(), focus(), current()
+               and the bar helpers all work on it.
+               Its keys stay its own: the window listener in js/navigation.js is bubble-phase and this screen reads
+               the remote in capture phase on document, which runs first and stops propagation - measured with the
+               counter, three presses give ٠ -> ١ -> ٢ -> ٣, one per press, both before and after this change. */
+            tbNav = new APL.Nav({
+                root: box,
+                rawArrowKeys: true,
+                onSelect: function (i, el) { if (el && el.__run) el.__run(); },
+                /* The screen's keys are its own: this hands every key to the tasbih's handler and consumes it, so the
+                   shared rules never move the ring or press a tile here. On the TV the document handler below runs
+                   first (capture) and stops propagation, so this is the path only for a key that never reached the
+                   document - measured: three presses give ٠ -> ١ -> ٢ -> ٣, one per press. */
+                onKey: function (code, e) { try { onKey(e); } catch (eK) {} return true; }
+            });
+        }
+        tbNav.root = box;
+        tbBar = null; tbOnBar = -1;
+        try { if (APL.abrarChrome && APL.abrarChrome.attachBars) tbBar = APL.abrarChrome.attachBars({ current: "tasbih", back: function () { close(); }, page: box }); } catch (e0) {}
+        try { if (tbNav && APL.pushNav) APL.pushNav(tbNav); } catch (eNav) {}
+        try { tbSync(); } catch (eS1) {}
+        /* the counter is painted a beat after the window opens, so the tile list is taken once more when it is there */
+        setTimeout(function () { try { if (tbNav) tbSync(); } catch (eT2) {} }, 80);
+        handler = APL.diagScreen ? APL.diagScreen.wrapKey(onKey, "Tasbih") : onKey; document.addEventListener("keydown", handler, true);
         /* 13 Dec 2026: keyup no longer counts (see onKey). It only clears the old hold timer. */
         handlerUp = function (e) {
             if (e.keyCode !== APL.KEY.ENTER || !st) return;
@@ -949,9 +1156,15 @@
            app - and after a reopen it painted on the new screen. It is stopped here, before st goes. */
         try { if (st && st.paintT) clearInterval(st.paintT); if (st) { st.paintT = null; st.qCount = 0; } } catch (eT) {}
         document.removeEventListener("keydown", handler, true);
+        try { if (tbNav && APL.popNav) APL.popNav(tbNav); tbNav = null; } catch (ePop) {}
         if (handlerUp) document.removeEventListener("keyup", handlerUp, true);
         if (box.parentNode) box.parentNode.removeChild(box);
-        try { if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars(); } catch (e1) {}
+        /* 14 Dec 2026: the bars this window replaced belong to the page underneath, which is still open -
+           put them back instead of leaving the page bare (measured on the adhkar sections). */
+        try {
+            if (APL.abrarChrome && APL.abrarChrome.restoreBars) APL.abrarChrome.restoreBars();
+            else if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars();
+        } catch (e1) {}
         document.body.classList.remove("tb-modal");
         try { for (var hi = 0; hi < hiddenBehind.length; hi++) hiddenBehind[hi].el.style.visibility = hiddenBehind[hi].vis; } catch (e) {}
         hiddenBehind = [];

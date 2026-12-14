@@ -6652,7 +6652,11 @@ body.quran-audio-active .qa-widget-slot .statusx__row--pers { display: none !imp
    instead: same information, three occasions kept, 329px used of 350. */
 body.quran-audio-active .qa-widget-slot .qa-occ { width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
 body.quran-audio-active .qa-widget-slot .qa-occ > .qa-occ__h { grid-column: 1; grid-row: 1; }
-body.quran-audio-active .qa-widget-slot .qa-occ > .sx-oc--more { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; min-height: 0; }
+/* 14 Dec 2026 (#1, measured): this put the «+13 autres» chip in column 2 of a grid whose columns are
+   «627px 0px» - a zero-width column - so it overflowed back over row 1 and sat on the card's heading
+   line, at the heading's own x. It is the last line of the list, not a badge on the title: its own row
+   under the three occasions, aligned with their text. */
+body.quran-audio-active .qa-widget-slot .qa-occ > .sx-oc--more { grid-column: 1 / -1; grid-row: auto; justify-self: stretch; margin: 0; min-height: 0; }
 body.quran-audio-active .qa-widget-slot .qa-occ > .sx-oc { grid-column: 1 / -1; }
 body.quran-audio-active .qa-widget-slot .qa-occ__h { font-size: 28px; line-height: 42px; height: 42px; margin: 0; }
 /* weather and tasks: every label at the 28px floor, and no pinned height shorter than its line box
@@ -6847,8 +6851,9 @@ body.wis-none .ah-hero  { top: 180px; height: 457px; align-items: center; justif
 body.wis-none .ah-times { top: 661px; height: 239px; padding: 8px 0; align-items: center; justify-content: center; }
 body.wis-none .ah-hero__range,
 body.wis-none .ah-hero__calc { font-size: 28px; }
-body.wis-none .ah-hero__name,
-body.wis-none .ah-hero__adhan { font-size: 70px; }
+/* 14 Dec 2026: this pair was declared at 70px here and again at 40px a few lines down, and the later one
+   won - the 70px rule was dead and made every measurement of this state ambiguous. One declaration, 40px,
+   which is the size the card really draws. */
 /* the counter is capped below the x1.758 the rest takes, so it stays on one line; the gap between its
    numbers gives way instead of the size */
 /* design round (Muse, 14 Dec 2026): in the «بدون» state the hero grows to 457 and the countdown grew with it
@@ -6910,9 +6915,9 @@ html body .mq__paper.hl-on .mq__ayah.is-target.is-active-ayah {
      without it lying on the ring - measured 80px of overlap even with the ring shrunk to 180 - so the verse
      is not shown on the mihrab at 720 at all. It still shows on 1080, where the band is 608..919 and the card
      659..868 with no overlap. The Home card is not affected; «بدون» is unchanged. */
+  /* 14 Dec 2026: the card is hidden outright on this screen (the owner's decision above), so these two
+     font-size overrides could never draw anything - they only made the selectors look like duplicates. */
   .amb__txt { display: none; }
-  .amb__txt-body { font-size: 28px; -webkit-line-clamp: 2; }
-  .amb__txt-src { font-size: 24px; margin-top: 4px; }
   .amb__txt-card { padding: 4px 24px; border-radius: 16px; }
 }
 

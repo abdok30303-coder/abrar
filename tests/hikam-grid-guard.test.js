@@ -7,7 +7,13 @@ var fs = require("fs"), JSDOM = require("jsdom").JSDOM;
 var src = fs.readFileSync(__dirname + "/../app/js/prayer-page.js", "utf8");
 var m = src.match(/function buildHikamHome\(\) \{[\s\S]*?\n    \}/);
 if (!m) throw Error("buildHikamHome not found");
-var fn = m[0];
+/* 14 Dec 2026 (owner, stability gate): the grid now carries a scroll cue, and its helper `moreCue` lives outside
+   buildHikamHome - so this test, which runs the function on its own, threw «moreCue is not defined» on 6b81611.
+   The cue is a real, measured part of the page (it shows while there is more below and hides at the end), so the
+   helper is extracted with the function instead of stubbing it out. */
+var mc = src.match(/function moreCue\(host\) \{[\s\S]*?\n    \}/);
+if (!mc) throw Error("moreCue not found");
+var fn = mc[0] + "\n" + m[0];
 function ok(c, msg) { if (!c) throw Error(msg); }
 
 function build(nGroups) {

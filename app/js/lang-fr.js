@@ -19,6 +19,7 @@ window.APL_LANG_FR = {
  "Every day": "Chaque jour",
  "sections": "sections",
  "The Mushaf": "Le Mushaf",
+ "Press Back to return to the surah list": "Appuyez sur Retour pour revenir à la liste des sourates",
  "Icon reset": "Icône réinitialisée",
  "Choose from Launcher Icons": "Choisir parmi les icônes du lanceur",
  "Choose from USB / Storage": "Choisir depuis USB / stockage",
@@ -410,6 +411,7 @@ window.APL_LANG_FR = {
  "Its Home Screen layout, preferences and history will be erased.": "La disposition de son écran d'accueil, ses préférences et son historique seront effacés.",
  "Child profile is locked": "Le profil enfant est verrouillé",
  "What's New": "Nouveautés",
+ "What changed in each release": "Ce qui a changé dans chaque version",
  "Clean": "Nettoyer",
  "This needs Vetro and the bridge: they are not available here.": "Cela nécessite Vetro et le pont : ils ne sont pas disponibles ici.",
  "No background apps to close": "Aucune application en arrière-plan à fermer",
@@ -1416,7 +1418,10 @@ window.APL_LANG_FR = {
  "The Top Shelf shows the first one available, top to bottom. Turn one off to skip it.": "Top Shelf affiche le premier disponible, de haut en bas. Désactivez-en un pour le passer.",
  "Blur and glass. Prettier but slower: off by default so the screen stays smooth.": "Flou et verre. Plus joli mais plus lent : désactivé par défaut pour que l'écran reste fluide.",
  "Fajr": "Fajr",
- "Sunrise": "Lever du soleil",
+ /* 14 Dec 2026 (owner): the strip cell is 119px and «Lever du soleil» was 193px at 28px - it spilled over
+    Fajr and Dhuhr. The type size is not the thing to shrink (the owner's floor is 22px), so the label is the
+    one word French weather apps use for sunrise. */
+ "Sunrise": "Lever",
  "Dhuhr": "Dhuhr",
  "Asr": "Asr",
  "Maghrib": "Maghrib",
@@ -3442,6 +3447,8 @@ window.APL_LANG_FR = {
  "It is time for the adhan": "C'est l'heure de l'adhan",
  "Wudu": "Wud\u00fb",
  "Adhan": "Adh\u00e2n",
+ "Change city": "Changer de ville",
+ "Text colour": "Couleur du texte",
  "The TV clock is about ": "L'horloge de la TV est décalée d'environ ",
  "Add missed prayers to qada automatically: ": "Ajouter automatiquement les prières manquées au qadâ': ",
  "Each prayer you did not tick on a past day is added to your qada counter. OK to turn off.": "Chaque prière non cochée un jour passé est ajoutée à votre compteur de qadâ'. OK pour désactiver.",

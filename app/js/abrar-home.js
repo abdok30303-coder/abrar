@@ -37,7 +37,11 @@
     var APL = global.APL;
     if (!APL || !APL.Nav) return;
 
-    var root = null, inner = null, nav = null, openFlag = false, ticker = null, primaryIdx = 0;
+    var root = null, inner = null, nav = null, openFlag = false, ticker = null, primaryIdx = 0, openIdx = -1;
+    /* 14 Dec 2026 (owner): the two tiles the screen cares about by identity - the counter (bar's Home button)
+       and the «آية اليوم» card (where the screen opens). Held as elements because the nav's list leaves out
+       hidden tiles, so an index into `tiles` is not an index into the nav. */
+    var heroEl = null, wisEl = null;
     var tiles = [], refs = {}, model = null;
 
     function el(tag, cls, html) {
@@ -84,7 +88,7 @@
     };
 
     var NAV_ITEMS = [
-        { key: "home", ar: "الرئيسية", en: "Home", icon: "home", run: function () { if (nav) nav.focus(primaryIdx); } },
+        { key: "home", ar: "الرئيسية", en: "Home", icon: "home", run: function () { focusTile(heroEl, primaryIdx); } },
         { key: "prayer", ar: "الصلاة", en: "Prayer", icon: "prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
         { key: "mushaf", ar: "المصحف", en: "Mushaf", icon: "mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
         /* 13 Dec 2026 (owner): the listening page had no entry of its own - it was reachable only from the prayer
@@ -150,6 +154,13 @@
         if (!t) { var d = new global.Date(); t = pad(d.getHours()) + ":" + pad(d.getMinutes()); }
         return hhmm(t);
     }
+    /* 14 Dec 2026 (measured): the bar's clock string carries its timezone badge («٣:٤٢ م • بتوقيت مكة») and the
+       Home bar has two places that write it - the build and the tick. One function splits it, so the badge is
+       its own box in both, and the tick cannot put it back inside the clock. */
+    function clockSplit(bp) {
+        var raw = String(clockText(bp) || ""), segs = raw.split(/[\u00b7\u2022]/);
+        return { time: segs.shift().trim(), badge: segs.join(" \u00b7 ").trim() };
+    }
     /* design round 10 (Muse): the month names, the hijri suffix and the clock moved into
        abrar-chrome.js, where every top bar reads them. One line, one function - the Home Screen used to
        print a different one from the Mushaf. These three keep their names because the rest of this file
@@ -175,6 +186,24 @@
        happens to sit at the same index. */
     var extraTiles = [];
     function allTiles() { return tiles.concat(extraTiles); }
+
+    /* 14 Dec 2026 (owner): a card that is display:none is not a tile the remote can reach. The radio line
+       is hidden whenever nothing is playing and it sat in the list as a 0x0 box at index 0, so the ring
+       could land on nothing. The nav sees only the tiles that are actually drawn. */
+    function navTileIndex(el) {
+        if (!nav || !nav.tiles || !el) return -1;
+        try { return nav.tiles.indexOf(el); } catch (e) { return -1; }
+    }
+    function focusTile(el, fallback) {
+        if (!nav) return;
+        var i = navTileIndex(el);
+        nav.focus(i >= 0 ? i : (typeof fallback === "number" ? fallback : 0));
+    }
+    function navTiles() {
+        return allTiles().filter(function (t) {
+            try { return !t || !t.el || t.el.style.display !== "none"; } catch (e) { return true; }
+        });
+    }
     function tileKey(t) {
         if (!t) return "";
         if (t.key) return t.key;
@@ -182,7 +211,7 @@
     }
     function indexOfKey(k) {
         if (!k) return -1;
-        var a = allTiles();
+        var a = navTiles();
         for (var i = 0; i < a.length; i++) if (tileKey(a[i]) === k) return i;
         return -1;
     }
@@ -205,15 +234,15 @@
     function applyTiles(keepKey, keepIdx) {
         if (!nav) return;
         var held = heldRing();
-        nav.setTiles(allTiles().map(function (t) { return t.el; }), true);
+        nav.setTiles(navTiles().map(function (t) { return t.el; }), true);
         if (held) { restoreRing(held); return; }
         var byKey = indexOfKey(keepKey);
-        var want = byKey >= 0 ? byKey : Math.min(typeof keepIdx === "number" ? keepIdx : 0, Math.max(0, allTiles().length - 1));
+        var want = byKey >= 0 ? byKey : Math.min(typeof keepIdx === "number" ? keepIdx : 0, Math.max(0, navTiles().length - 1));
         nav.focus(want);
     }
     /* js/home-status.js calls this every time it rebuilds its rows */
     function setExtraTiles(list) {
-        var keepKey = nav && nav.index >= 0 ? tileKey(allTiles()[nav.index]) : "";
+        var keepKey = nav && nav.index >= 0 ? tileKey(navTiles()[nav.index]) : "";
         var keepIdx = nav ? nav.index : 0;
         extraTiles = (list || []).filter(function (t) { return t && t.el; });
         applyTiles(keepKey, keepIdx);
@@ -290,7 +319,11 @@
         var center = el("div", "ah-top__center");
         var bp = barParts();
         refs.city = el("span", "ah-top__city", bp ? bp.city : cityName());
-        refs.clock = el("span", "ah-top__clock", clockText(bp));
+        /* 14 Dec 2026 (measured on ar/en/fr@1920): clockText() carries the whole «٣:٣٩ م • بتوقيت مكة», and the
+           Home bar put it in one box - so the timezone note rode inside the clock span and the shared bar's
+           own split never ran here. The badge is its own box, as in the shared bar. */
+        var cks = clockSplit(bp);
+        refs.clock = el("span", "ah-top__clock", cks.time);
         /* v1.41: three boxes with a gap, like the shared bar: one string collapsed its spaces next to
            Arabic-Indic digits and the date read as one word («١١ديسمبر٢٠٢٦»). */
         /* design row 33: one element, non-breaking spaces (see abrar-chrome.js) */
@@ -301,8 +334,21 @@
         center.appendChild(refs.date);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.clock);
+        refs.tz = el("span", "ah-top__tz", cks.badge);
+        if (cks.badge) center.appendChild(refs.tz);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
+        /* 14 Dec 2026 (owner): «درجة الحرارة مش ظاهرة في البار العلوي». The shared bar has carried a
+           temperature node (js/abrar-chrome.js .ah-top__wx, painted by its own 30 s tick) since 13 Dec, but
+           the Home screen builds its OWN top bar and never added the node - so the one bar the viewer sees
+           first was the one without it. Same node, same painter. */
+        refs.wx = el("span", "ah-top__wx is-off", '<svg viewBox="0 0 24 24" aria-hidden="true"></svg><b></b>');
+        /* 14 Dec 2026 (measured): the separator after the temperature was a sibling of a node that hides itself
+           when there is no reading, so with no reading the bar printed «••» - two dots in a row, in all three
+           languages. The separator rides inside the temperature's own box and hides with it. */
+        refs.wx.appendChild(el("span", "ah-top__dot", "\u2022"));
+        center.appendChild(refs.wx);
         center.appendChild(refs.hijri);
+        try { if (APL.paintWeather) APL.paintWeather(); } catch (eWx) {}
 
         var brand = el("div", "ah-brand", "<span>" + L("أبرار", "Abrar") + "</span>");
         bar.appendChild(brand); bar.appendChild(center); bar.appendChild(left);
@@ -761,16 +807,20 @@
     function renderHome(first) {
         if (!inner) return;
         var keep = (nav && nav.index >= 0) ? nav.index : primaryIdx;
-        var keepKey = (nav && nav.index >= 0) ? tileKey(allTiles()[nav.index]) : "";
+        var keepKey = (nav && nav.index >= 0) ? tileKey(navTiles()[nav.index]) : "";
         model = buildModel();
         inner.innerHTML = "";
         tiles = [];
         refs = {};
         buildTop();
-        primaryIdx = tiles.length;   /* the hero card is where the screen opens (v1.30) */
-        inner.appendChild(buildHero());
+        primaryIdx = tiles.length;
+        heroEl = buildHero();
+        inner.appendChild(heroEl);
         inner.appendChild(buildTimes());
-        inner.appendChild(buildWisdom());
+        /* 14 Dec 2026 (owner): the screen opens on the «آية اليوم» card, not on the counter. The Home button
+           in the bar still goes to the hero; only the open moves. */
+        wisEl = buildWisdom();
+        inner.appendChild(wisEl);
         var tasksCard = buildTasksCard();
         if (tasksCard) inner.appendChild(tasksCard);
         /* 14 Dec 2026 (owner, 5:30): the «متابعة من حيث توقفت» card is gone from the screen - the text card
@@ -779,7 +829,7 @@
         if (nav) {
             /* the status rows are rebuilt by js/home-status.js on its own schedule, so the cursor is
                restored by the tile's KEY first and only falls back to the index */
-            nav.setTiles(allTiles().map(function (t) { return t.el; }), true, first === true);
+            nav.setTiles(navTiles().map(function (t) { return t.el; }), true, first === true);
             /* 14 Dec 2026 (measured on the remote): a Home rebuild under an open page put the ring back on a
                Home tile, so Settings opened with no cursor on it and the first Down landed on the second
                section. A Home that something else is covering draws itself but does not take the cursor. */
@@ -787,7 +837,7 @@
                 var byKey = indexOfKey(keepKey);
                 /* the 60 s rebuild must not take the ring from a screen on top of Home */
                 var heldRing60 = heldRing();
-                nav.focus(byKey >= 0 ? byKey : Math.min(keep, allTiles().length - 1));
+                nav.focus(byKey >= 0 ? byKey : Math.min(keep, navTiles().length - 1));
                 restoreRing(heldRing60);
             }
             /* 12 Dec 2026 (focus bug the owner could feel): the async prayer refresh can land while the
@@ -877,7 +927,11 @@
             var et = elapsedText();
             if (refs.elapsed._t !== et) { refs.elapsed._t = et; refs.elapsed.textContent = et; }
         }
-        if (refs.clock) updateText(refs.clock, clockText(bp));
+        if (refs.clock) {
+            var cks2 = clockSplit(bp);
+            updateText(refs.clock, cks2.time);
+            if (refs.tz) updateText(refs.tz, cks2.badge);
+        }
         if (refs.city) updateText(refs.city, bp ? bp.city : cityName());
         if (refs.date) {
             /* the tick rebuilds the three boxes; assigning textContent would flatten them back into one word.
@@ -922,7 +976,7 @@
         root.appendChild(inner);
         document.body.appendChild(root);
         nav = new APL.Nav({
-            onSelect: function (i) { var t = allTiles()[i]; if (t && t.run) t.run(); },
+            onSelect: function (i) { var t = navTiles()[i]; if (t && t.run) t.run(); },
             onBack: function (code) { if (code === APL.KEY.RETURN && APL.exitApp) APL.exitApp(); }
         });
         global.addEventListener("resize", fit);
@@ -945,7 +999,10 @@
         (APL.showScreen ? APL.showScreen(root, fresh) : root.classList.add("is-open"));
         /* On the first open the layout is now visible. Focus the hero once,
            instead of focusing hidden tiles and laying out the screen again. */
-        if (first && nav) nav.focus(primaryIdx);
+        /* 14 Dec 2026 (owner): every open of this screen lands on «آية اليوم» - the first one and the ones
+           that come back to it from another screen (open() closes whatever was on top). A 60 s rebuild does
+           not come through here, so it never steals the ring. */
+        focusTile(wisEl, primaryIdx);
         reassertRingSoon();
         /* two frames after the class goes on is the first frame the user can actually see */
         if (global.APL_MARK && global.requestAnimationFrame) {

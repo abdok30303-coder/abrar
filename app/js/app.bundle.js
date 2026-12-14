@@ -1416,7 +1416,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lifecycle.js"]=1;
 /* === js/site-config.js === */
 /* ============================================================
-   site-config.js — this build's own defaults (Salah Launcher — Egypt).
+   site-config.js — this build's own defaults (Abrar / أبرار).
 
    Everything the custom build adds reads its defaults from here:
    the prayer times city, the weather place, the radio station.
@@ -1432,7 +1432,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
 
     global.APL_SITE = {
         custom: true,                 // custom build: no automatic updates from the original repo
-        buildName: "Salah Launcher",
+        buildName: "Abrar",
 
         /* Prayer times: AlAdhan API, Egyptian General Authority of Survey (method 5),
            Asr at the usual time (school 0), Africa/Cairo. */
@@ -1464,7 +1464,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
                 "http://stream.radiojar.com/8s5u5tpdtwzuv"
             ],
             name: "إذاعة القرآن الكريم من القاهرة",
-            background: false         // the radio plays only while Salah Launcher is in front
+            background: false         // the radio plays only while Abrar is in front
         },
 
         /* Home wallpapers: the 13 compact local wallpapers, one every five minutes. */
@@ -3355,6 +3355,7 @@ window.APL_LANG_FR = {
  "Every day": "Chaque jour",
  "sections": "sections",
  "The Mushaf": "Le Mushaf",
+ "Press Back to return to the surah list": "Appuyez sur Retour pour revenir à la liste des sourates",
  "Icon reset": "Icône réinitialisée",
  "Choose from Launcher Icons": "Choisir parmi les icônes du lanceur",
  "Choose from USB / Storage": "Choisir depuis USB / stockage",
@@ -3746,6 +3747,7 @@ window.APL_LANG_FR = {
  "Its Home Screen layout, preferences and history will be erased.": "La disposition de son écran d'accueil, ses préférences et son historique seront effacés.",
  "Child profile is locked": "Le profil enfant est verrouillé",
  "What's New": "Nouveautés",
+ "What changed in each release": "Ce qui a changé dans chaque version",
  "Clean": "Nettoyer",
  "This needs Vetro and the bridge: they are not available here.": "Cela nécessite Vetro et le pont : ils ne sont pas disponibles ici.",
  "No background apps to close": "Aucune application en arrière-plan à fermer",
@@ -4752,7 +4754,10 @@ window.APL_LANG_FR = {
  "The Top Shelf shows the first one available, top to bottom. Turn one off to skip it.": "Top Shelf affiche le premier disponible, de haut en bas. Désactivez-en un pour le passer.",
  "Blur and glass. Prettier but slower: off by default so the screen stays smooth.": "Flou et verre. Plus joli mais plus lent : désactivé par défaut pour que l'écran reste fluide.",
  "Fajr": "Fajr",
- "Sunrise": "Lever du soleil",
+ /* 14 Dec 2026 (owner): the strip cell is 119px and «Lever du soleil» was 193px at 28px - it spilled over
+    Fajr and Dhuhr. The type size is not the thing to shrink (the owner's floor is 22px), so the label is the
+    one word French weather apps use for sunrise. */
+ "Sunrise": "Lever",
  "Dhuhr": "Dhuhr",
  "Asr": "Asr",
  "Maghrib": "Maghrib",
@@ -6778,6 +6783,8 @@ window.APL_LANG_FR = {
  "It is time for the adhan": "C'est l'heure de l'adhan",
  "Wudu": "Wud\u00fb",
  "Adhan": "Adh\u00e2n",
+ "Change city": "Changer de ville",
+ "Text colour": "Couleur du texte",
  "The TV clock is about ": "L'horloge de la TV est décalée d'environ ",
  "Add missed prayers to qada automatically: ": "Ajouter automatiquement les prières manquées au qadâ': ",
  "Each prayer you did not tick on a past day is added to your qada counter. OK to turn off.": "Chaque prière non cochée un jour passé est ajoutée à votre compteur de qadâ'. OK pour désactiver.",
@@ -9621,7 +9628,10 @@ APL.countBlocks = function (ms, cls) {
     }
     function ayahBlock() {
         var a = ayahCache; if (!a || !a.text) return "";
-        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">\uFD3F ' + esc(a.text) + ' \uFD3E</div><div class="sx-ayah__s">' + APL.enx("سورة ") + esc(a.name) + APL.enx(" · آية ") + APL.digits(String(a.n)) + '</div></div>';
+        /* 14 Dec 2026 (owner): the ornate parens U+FD3E/U+FD3F around the verse are the same pair the owner
+           rejected on the mushaf's ayah marker («قوسين معكوسين»). They were invisible only because this
+           card is not mounted; the wrong string would have shown the moment it was. */
+        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + esc(a.text) + '</div><div class="sx-ayah__s">' + APL.enx("سورة ") + esc(a.name) + APL.enx(" · آية ") + APL.digits(String(a.n)) + '</div></div>';
     }
 
     /* v8.2.0/v8.5.0: fifth choice, today's ayah + its Saadi tafsir excerpt (verified data/tafsir/NN.json). */
@@ -10069,6 +10079,11 @@ APL.countBlocks = function (ms, cls) {
                 var occCell = function (cls, title, inner) {
                     var r = document.createElement("div");
                     r.className = "statusx__row statusx__row--" + cls;
+                    /* 14 Dec 2026 (#2, measured on fr@1920): the card took the page's direction, which is RTL even
+                       on the French build, so a Latin occasion name read «Isra et Miraj •» with its bullet at the
+                       end, «Ramadan» carried its «≈» at the end, and the count line read «autres 13+». The card
+                       follows the language now: RTL in Arabic, LTR in English and French. */
+                    r.setAttribute("dir", APL.lang === "ar" ? "rtl" : "ltr");
                     r.innerHTML = '<div class="qa-occ"><div class="qa-occ__h">' + esc(title) + '</div>' + inner + '</div>';
                     return r;
                 };
@@ -14271,9 +14286,23 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         return out;
     }
     function clearAlarms() {
-        var A = TZ("alarm"), n = 0;
+        var A = TZ("alarm"), n = 0, known = {};
         if (!A || typeof A.remove !== "function") { try { global.localStorage.removeItem(ALARM_KEY); } catch (e0) {} return 0; }
-        alarmList().forEach(function (e) { try { A.remove(e.id); n++; } catch (e) {} });
+        alarmList().forEach(function (e) { known[e.id] = 1; try { A.remove(e.id); n++; } catch (e) {} });
+        /* 14 Dec 2026 (owner: «عند إيقاف تنبيهات صلاة لانشر وأبرار لسه برضه بيفتح على الشاشة»): the stored list is the
+           only place this app knows its own alarm ids from, so an alarm registered by an older build, or by a run
+           whose list was lost, stayed registered forever and kept opening the app at the prayer time with the
+           alerts switched off. getAll() returns every alarm THIS app registered, so anything the list does not
+           know about is ours to remove too. */
+        try {
+            if (typeof A.getAll === "function") {
+                var all = A.getAll() || [];
+                for (var gi = 0; gi < all.length; gi++) {
+                    var gid = all[gi] && all[gi].id;
+                    if (gid && !known[gid]) { try { A.remove(gid); n++; } catch (eg) {} }
+                }
+            }
+        } catch (eG) {}
         try { global.localStorage.removeItem(ALARM_KEY); } catch (e2) {}
         return n;
     }
@@ -14367,6 +14396,12 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     }
     var lastAlarmError = "", lastAlarmAt = 0;
     function alertsOff() { try { return !!(sys && sys.pref && sys.pref("prayerAlerts") === false); } catch (e) { return false; } }
+    /* 14 Dec 2026 (owner, measured): switching the alerts OFF did not touch the alarms that were already
+       registered - the pref listener in js/prayer.js only pushes the flag to the root daemon, and the only
+       place that clears the alarms (alarmSync) ran at start, every six hours, on visibilitychange and on a
+       clock change. So a TV holding a month of alarms went on opening the app at every prayer time with the
+       switch off. The switch now clears them the moment it is turned off. */
+    try { if (sys && sys.onPref) sys.onPref("prayerAlerts", function () { try { alarmSync(); } catch (ePA) {} }); } catch (ePS) {}
 
     /* v8.9.124: which route carries the prayer alert.
        Root daemon reachable AND holding a fresh prayer schedule: the daemon plays the prayer itself in the background
@@ -16390,8 +16425,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         lastToast = now;
         var min = Math.round(Math.abs(drift.ms) / 60000);
         try {
+            /* 14 Dec 2026 (#8): the sentence is built around a number, so it cannot be a key in the French
+               table - the French build showed the whole line in English. French gets its own sentence. */
             if (APL.toast) APL.toast(ar() ? "ساعة التلفزيون " + (drift.ms < 0 ? "متقدمة" : "متأخرة") + " حوالي " + min + " دقيقة عن الإنترنت. اضبط التاريخ والوقت من إعدادات التلفزيون." :
-                "The TV clock is about " + min + " min " + (drift.ms < 0 ? "ahead of" : "behind") + " the Internet. Set the date and time in the TV settings.");
+                (APL.lang === "fr" ? "L'horloge du téléviseur est " + (drift.ms < 0 ? "en avance" : "en retard") + " d'environ " + min + " min sur Internet. Réglez la date et l'heure dans les réglages du téléviseur." :
+                "The TV clock is about " + min + " min " + (drift.ms < 0 ? "ahead of" : "behind") + " the Internet. Set the date and time in the TV settings."));
         } catch (e) {}
     }
 
@@ -18971,6 +19009,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var at = this.tiles ? Array.prototype.indexOf.call(this.tiles, el) : -1;
         if (at >= 0) { this.focus(at); return; }
         if (el !== this.current()) this.cancelHold();
+        this.__lastRing = el;
         setFocus(el);
         try {
             if (!el.hasAttribute("tabindex") && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) el.setAttribute("tabindex", "-1");
@@ -18986,6 +19025,12 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (prev) prev.classList.remove("is-focused");
         this.index = i;
         var el = this.tiles[i];
+        /* 14 Dec 2026 (owner, measured): the screen that opens next takes the ring onto its own first tile while
+           it builds, which happens BEFORE it pushes its Nav - so pushNav found no ring on this screen and recorded
+           no opener. Back from the listening page then landed on «Mushaf» instead of the «Écouter» tile that was
+           pressed (measured at 1920: opener x=530, after Back x=378). The nav keeps the last tile it ringed, and
+           pushNav falls back to it. */
+        this.__lastRing = el;
         setFocus(el);
         /* v8.9.108 (Voice Guide): move the DOM focus with the visual one so a screen reader follows. tabindex=-1 once (not in the Tab
            order, so nothing else changes); preventScroll keeps the scrolling below the only scroller; never steals focus from a text
@@ -19149,6 +19194,42 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var sideways = (dir === "left" || dir === "right");
         var g = this.geometry();
         var a = g[this.index] || box(from);
+        /* 14 Dec 2026 (owner, on his TV): «آخر اسم بالإذاعة لما أضغط تحت مبيحركنيش للبار». The content and the
+           fixed bottom bar are two regions, not two rows of one grid: the last station row is 1716px wide, so
+           its centre is level with the MIDDLE of the bar and the nearest-centre rule landed on the sixth
+           button - five Left presses away from the first one. Down from the LAST content tile enters the bar
+           at its first button, and Down inside a one-row bar stays where it is instead of searching again.
+           Gated on "this is the last content tile", so a two-column screen (Settings) keeps its own rules
+           until its last row, and nothing else changes. */
+        if (!sideways && dir === "down") {
+            var barEl = null;
+            try { barEl = global.document.querySelector(".ah-nav"); } catch (eBar) {}
+            if (barEl) {
+                /* only the BOTTOM bar counts here: the top bar's icons are tiles too (the radio keeps «خيارات»
+                   at index 220, after the bar), and treating them as the content's last tile made the rule
+                   miss the station rows - and returning "stay" from a top-bar icon killed Down there. */
+                /* the screen's tiles point at ITS bar; document.querySelector(".ah-nav") can return the Home
+                   screen's hidden twin, so the tiles themselves decide what the bar is. */
+                var inBar = function (n) { try { return !!(n && n.closest && n.closest(".ah-nav")); } catch (eIn) { return false; } };
+                var inTop = function (n) { try { return !!(n && n.closest && n.closest(".ah-top")); } catch (eT) { return false; } };
+                if (inBar(from)) return this.index;                   /* a one-row bar: Down does not move */
+                var lastContent = -1;
+                for (var li = 0; li < this.tiles.length; li++) {
+                    if (inBar(this.tiles[li]) || inTop(this.tiles[li])) continue;
+                    var lc = g[li] || box(this.tiles[li]);
+                    if (lc.hidden) continue;
+                    lastContent = li;
+                }
+                if (this.index === lastContent) {
+                    for (var fi = 0; fi < this.tiles.length; fi++) {
+                        if (!inBar(this.tiles[fi])) continue;
+                        var fc = g[fi] || box(this.tiles[fi]);
+                        if (fc.hidden) continue;
+                        return fi;
+                    }
+                }
+            }
+        }
         /* 13 Dec 2026 (measured at 1920x1080): a page built as two columns (rows:true) has to keep the
            cursor sensible in BOTH directions, and the two rules have to be symmetric.
            - Left/Right stay on the row you are on. The tasks screen's empty row sits in the right column
@@ -19244,6 +19325,63 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var onBar = false;
         try { onBar = !!(curTile && curTile.closest && curTile.closest(".ah-nav, .ah-top")); } catch (eBar) {}
         if (!onBar && this.onKey && this.onKey(code, e) === true) { e.preventDefault(); return; }
+        /* 14 Dec 2026 (owner's decision, ب): the bar is the last row on every screen, so Down on it went
+           nowhere (measured on Settings: Down on «الرئيسية» in the bar moved nothing, while Up reached the
+           last section). Down on a bar tile comes back to the screen's first tile now - the same rule the
+           last content tile already follows into the bar. The page's own handler stays out of it: while the
+           cursor is on the bar the bar owns the keys. */
+        if (onBar && code === KEY.DOWN) {
+            /* 14 Dec 2026 (independent checker, measured): on Home this landed on the radio line that sits
+               ABOVE the top bar (y=1-2) - it is a content tile, but it is not the screen's first row. The
+               target is the first content tile that starts below the top bar. */
+            var topBottom = 0;
+            try {
+                var tops = this.tiles.length ? this.tiles[0].ownerDocument.querySelectorAll(".ah-top") : [];
+                for (var tb2 = 0; tb2 < tops.length; tb2++) {
+                    var tr = tops[tb2].getBoundingClientRect();
+                    if (tr.height > 0) topBottom = Math.max(topBottom, tr.bottom);
+                }
+            } catch (eTb) { topBottom = 0; }
+            var firstContent = -1;
+            for (var fc = 0; fc < this.tiles.length; fc++) {
+                var t2 = this.tiles[fc], inBar = false, r2 = null;
+                try { inBar = !!(t2 && t2.closest && t2.closest(".ah-nav, .ah-top")); } catch (eFc) { inBar = false; }
+                if (inBar || !t2) continue;
+                try { r2 = t2.getBoundingClientRect(); } catch (eR2) { r2 = null; }
+                if (!r2 || r2.height <= 0) continue;
+                if (topBottom && r2.top < topBottom - 2) continue;   /* above the top bar: not the first row */
+                firstContent = fc;
+                break;
+            }
+            if (firstContent >= 0) { this.focus(firstContent); if (global.APL.sound) global.APL.sound.tick(); e.preventDefault(); return; }
+        }
+        /* Left/Right on the bar walk the bar and never step into the page. Measured on Settings before this:
+           Left or Right from «الرئيسية» in the bar jumped to the last section of the list, because the
+           geometry picked the nearest tile anywhere on the screen. The bar is one row, so its own order is
+           the answer; the DOM order runs with the reading direction (RTL: index+1 is to the LEFT). */
+        /* a screen may say where Up from the bar should land. Settings needs it: in English and French the
+           tile directly above the bar is a settings row, so Up from «Home» in the bar landed on a row
+           instead of the last section (measured en/fr, 1080 and 720). */
+        if (onBar && code === KEY.UP && typeof this.barUpTarget === "function") {
+            var upTo = -1;
+            try { upTo = this.barUpTarget(); } catch (eUp) { upTo = -1; }
+            if (typeof upTo === "number" && upTo >= 0) { this.focus(upTo); if (global.APL.sound) global.APL.sound.tick(); e.preventDefault(); return; }
+        }
+        if (onBar && (code === KEY.LEFT || code === KEY.RIGHT)) {
+            var rtl = false;
+            try { rtl = (global.document.documentElement.getAttribute("dir") || "").toLowerCase() === "rtl"; } catch (eRtl) { rtl = false; }
+            var step = (code === KEY.LEFT) ? (rtl ? 1 : -1) : (rtl ? -1 : 1);
+            var j = this.index + step;
+            var isBarTile = false;
+            /* 14 Dec 2026 (independent checker, measured): from the last bar item one more Left/Right landed on
+               «خيارات» in the TOP bar (y=70) and, on the prayer page, inside the page again - the test called
+               both .ah-nav and .ah-top a bar. Only the bottom bar is walked here. */
+            try { isBarTile = !!(this.tiles[j] && this.tiles[j].closest && this.tiles[j].closest(".ah-nav")); } catch (eJ) { isBarTile = false; }
+            if (isBarTile) { this.focus(j); if (global.APL.sound) global.APL.sound.tick(); }
+            else if (global.APL.sound) global.APL.sound.edge();
+            e.preventDefault();
+            return;
+        }
         /* v8.9.108 (review 1): the guard is per screen and per item. One module-wide stamp let an OK on one screen
            swallow the next OK on another screen within 180 ms, and screens with a long press - the Home tiles,
            where the double activation was actually reported - were left out of the guard entirely. */
@@ -19302,7 +19440,16 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                after opening and closing the adhkar and the hadith: the stack stayed at 2 with one screen
                open. offsetParent is null for anything display:none, and it costs one property read. */
             try {
-                if (n && n.root && n.root.offsetParent === null) { stack.pop(); continue; }
+                /* 14 Dec 2026 (measured on the tasbih): offsetParent is null for a POSITION:FIXED root as well as
+                   for a display:none one, so a fixed overlay's Nav was popped the moment it was pushed and
+                   APL.topNav() went on answering with the Home Screen's Nav - fifteen tiles, all 0x0. What
+                   decides "dead" is whether the root is rendered at all: a hidden element has no client rects,
+                   a fixed one has its own. */
+                if (n && n.root && n.root.offsetParent === null) {
+                    var rects = 0;
+                    try { rects = n.root.getClientRects ? n.root.getClientRects().length : 0; } catch (eRC) { rects = 0; }
+                    if (!rects) { stack.pop(); continue; }
+                }
             } catch (eHidden) {}
             if (!n || !n.tiles || !n.tiles.length) break;
             for (var i = 0; i < n.tiles.length; i++) {
@@ -19331,17 +19478,60 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
            and nothing happened. A new screen starts with a clean key state. */
         swallowEnter = 0;
         var prevNav = top();
-        if (prevNav && prevNav.root) {
-            var curF = prevNav.root.querySelector(".is-focused");
+        /* 14 Dec 2026 (owner, measured): this block needed prevNav.root, and the Home's own nav has none (root is
+           null), so every page opened from a Home tile recorded no opener at all and Back fell through to
+           focusGuard - which rings whatever sits at the Home nav's index. Measured before the fix: «Écouter»
+           (x=530) -> Back -> «Mushaf» (x=378). The root is now optional. */
+        if (prevNav) {
+            var curF = prevNav.root && prevNav.root.querySelector ? prevNav.root.querySelector(".is-focused") : null;
+            /* 14 Dec 2026 (owner, measured): a screen that rings its own first tile while it builds does it before
+               it pushes its Nav, so the ring was already off this screen here and no opener was recorded - Back
+               from the listening page landed on «Mushaf», one tile off the «Écouter» tile that was pressed. The
+               nav's own memory of the last tile it ringed is the opener in that case. */
+            if (!curF) {
+                try {
+                    var lr = prevNav.__lastRing;
+                    if (lr && lr.isConnected && (!prevNav.root || !prevNav.root.contains || prevNav.root.contains(lr))) curF = lr;
+                } catch (eLR) {}
+            }
             if (curF) {
                 var par = curF.parentNode;
                 var idx = par ? Array.prototype.indexOf.call(par.children, curF) : 0;
-                nav.__ret = { el: curF, parent: par, idx: idx };
+                /* the opener is held by element, and by its stable key for the case where the screen underneath
+                   rebuilt that row while the page was open and the element is no longer in the document */
+                var rk = "";
+                try { rk = curF.getAttribute("data-hsrow") || curF.getAttribute("data-key") || curF.id || ""; } catch (eRK) {}
+                nav.__ret = { el: curF, parent: par, idx: idx, key: rk };
             }
         }
         var i = stack.indexOf(nav);
         if (i !== -1) stack.splice(i, 1);
         stack.push(nav);
+        /* 14 Dec 2026 (owner, measured): the radio, the calculator, the complaint form, the sahaba list and the
+           tasks page all set their focus while the screen was still hidden, and setFocus() refuses a covered
+           Home - so each of them opened with the document's only ring on the Home hero, hidden at 0,0, and
+           nothing on the screen in front of the viewer. Measured before the fix on all five: 1 ring, the Home
+           hero. By the time a screen pushes its Nav the screen is visible, so this is the point where the ring
+           can be put on the tile the screen itself already chose - and only when the screen has no ring yet,
+           so a screen that focused correctly is left alone. */
+        try {
+            /* 14 Dec 2026 (measured on the calculators): a Nav does not have to carry a root - the calculator's does
+               not - and requiring one skipped this re-assert there, so the screen still opened with its ring left on
+               the covered Home card (1 ring, the Home hero, 0x0). The tiles are the honest test for "does this screen
+               already have a ring". */
+            if (nav && nav.current && nav.focus) {
+                var ringed = false;
+                for (var ri = 0; nav.tiles && ri < nav.tiles.length; ri++) {
+                    if (nav.tiles[ri] && nav.tiles[ri].classList && nav.tiles[ri].classList.contains("is-focused")) { ringed = true; break; }
+                }
+                if (nav.root && nav.root.querySelector(".is-focused")) ringed = true;
+                if (!ringed) {
+                    var c0 = nav.current();
+                    var r0 = c0 && c0.getBoundingClientRect ? c0.getBoundingClientRect() : null;
+                    if (c0 && r0 && r0.width > 0 && r0.height > 0) nav.focus(nav.index >= 0 ? nav.index : 0);
+                }
+            }
+        } catch (eRing) {}
     }
     function popNav(nav) {
         var i = stack.indexOf(nav);
@@ -19373,6 +19563,13 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                         if (old) old.classList.remove("is-focused");
                         ret.el.classList.add("is-focused");
                     }
+                } else if (ret.key && targetNav.root && targetNav.root.querySelector) {
+                    /* the row was rebuilt under the open page: put the ring on the tile with the same key, not on
+                       whatever slid into the old index */
+                    var byK = null;
+                    try { byK = targetNav.root.querySelector('[data-hsrow="' + ret.key + '"]') || (targetNav.root.querySelector("#" + ret.key)); } catch (eBK) {}
+                    if (byK) { if (targetNav.setFocus) targetNav.setFocus(byK); else byK.classList.add("is-focused"); }
+                    else focusGuard(targetNav);
                 } else if (ret.parent && ret.parent.children && ret.parent.children.length) {
                     var safeIdx = Math.min(ret.idx, ret.parent.children.length - 1);
                     var fallback = ret.parent.children[safeIdx];
@@ -19713,8 +19910,55 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             return false;
         } catch (e) { return true; }
     }
+    /* 14 Dec 2026 (owner): a closed screen kept the white «you are here» pill on its own bar, so the
+       document held two .is-current elements - the visible bar's and the hidden screen's. Any count or
+       rule that reads .is-current saw two answers. The mark is taken off the bar while its screen is
+       closed and put back, by position, when the screen opens again. */
+    function dropCurrent(root) {
+        try {
+            var els = root.querySelectorAll(".is-current");
+            var idx = [];
+            for (var i = 0; i < els.length; i++) {
+                var list = els[i].parentNode ? els[i].parentNode.children : null;
+                idx.push(list ? Array.prototype.indexOf.call(list, els[i]) : -1);
+                els[i].classList.remove("is-current");
+            }
+            root.__curIdx = idx;
+        } catch (e) {}
+    }
+    function restoreCurrent(root) {
+        try {
+            var idx = root.__curIdx || [], i;
+            for (i = 0; i < idx.length; i++) {
+                var els = root.querySelectorAll(".ah-nav");
+                for (var b = 0; b < els.length; b++) {
+                    var it = els[b].children[idx[i]];
+                    if (it && it.classList) it.classList.add("is-current");
+                }
+            }
+            root.__curIdx = null;
+        } catch (e) {}
+    }
+    /* 14 Dec 2026: a window that brings its own bars (the tasbih) is not a screen, so the marks on the
+       screens under it were never dropped - measured two .is-current in the document, one on Home's hidden
+       bar. These two are the same helpers showScreen/hideScreen use, published for that case. */
+    global.APL.dropScreenCurrent = function (root) { try { dropCurrent(root); } catch (e) {} };
+    global.APL.restoreScreenCurrent = function (root) { try { restoreCurrent(root); } catch (e) {} };
     global.APL.showScreen = function (root, fresh) {
         if (!root) return root;
+        try { restoreCurrent(root); } catch (eC) {}
+        /* the bar declares its current item while the screen is built hidden; the pill is painted only
+           now that the screen is really opening */
+        try {
+            var decl = root.querySelectorAll("[data-current]");
+            for (var di = 0; di < decl.length; di++) decl[di].classList.add("is-current");
+        } catch (eDc) {}
+        /* every screen that is not open loses the pill, so the document holds exactly one .is-current:
+           the one on the screen the viewer is looking at */
+        try {
+            var closed = document.querySelectorAll(".ab-screen");
+            for (var ci = 0; ci < closed.length; ci++) if (closed[ci] !== root) dropCurrent(closed[ci]);
+        } catch (eCl) {}
         global.APL.invalidateNavGeometry();
         if (fresh === true) root.style.transition = "none";
         try { root.classList.add("is-open"); } catch (e) {}
@@ -19737,10 +19981,34 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 global.requestAnimationFrame(function () { try { root.style.transition = ""; } catch (eT) {} });
             }
         } catch (e2) {}
+        /* 14 Dec 2026 (owner, measured on the radio, the calculator, the complaint form, the sahaba list and
+           the tasks page): every one of them called nav.focus() BEFORE this function made the screen visible,
+           and setFocus() above refuses a Home tile while the Home is covered - so the screen opened with the
+           only ring in the document still painted on the covered Home card (hidden at 0,0) and nothing at all
+           on the screen the viewer was looking at. Measured before: 1 ring, the Home hero, on all five.
+           The screen's own Nav has already chosen its tile by the time we get here, so one re-assert after
+           the screen is really visible puts the ring where the screen meant it to be. */
+        try {
+            var tn = global.APL && global.APL.topNav ? global.APL.topNav() : null;
+            var cur = tn && tn.current ? tn.current() : null;
+            if (cur && root.contains && root.contains(cur) && tn.focus) {
+                var mine = 0;
+                var all = document.querySelectorAll ? document.querySelectorAll(".is-focused") : [];
+                for (var fi = 0; fi < all.length; fi++) if (root.contains(all[fi])) mine++;
+                if (!mine) tn.focus(tn.index >= 0 ? tn.index : 0);
+            }
+        } catch (eR) {}
         return root;
     };
     global.APL.hideScreen = function (root) {
         if (!root) return root;
+        try { dropCurrent(root); } catch (eC) {}
+        /* the screen underneath comes back: its own mark is painted again (a page that closes without
+           going through showScreen left Home with no pill at all - measured 0) */
+        try {
+            var under = document.querySelectorAll(".ab-screen.is-open");
+            for (var ui = 0; ui < under.length; ui++) if (under[ui] !== root) restoreCurrent(under[ui]);
+        } catch (eUn) {}
         global.APL.invalidateNavGeometry();
         try { root.classList.remove("is-open"); } catch (e) {}
         try {
@@ -20097,7 +20365,9 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     function openAdhkar(tab) {
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("prayer");
+        var wasOpenA = openFlag;
         ensureOpen();
+        readerHostedPage = !wasOpenA;
         mainReturn = focusIndex;
         mode = "adhkar-home";
         focusIndex = adhLastFocus;
@@ -20766,11 +21036,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     var HK_BAR_AT = 7;   /* 5 columns x 4 rows: index 7 is row 2, column 3 - the true center cell of the grid */
     function openHekam() {
+        /* 14 Dec 2026 (owner, measured): this opened nothing at all. render() draws the wisdom grid into a
+           page that was never shown, so the press moved the ring onto a tile inside a closed page and the
+           screen lost its ring entirely - measured at 2000ms: one screen in the document (Home, visible and
+           uncovered), no page, no ring on screen. Its sibling openRiyad() opens the page first; the missing
+           line was ensureOpen(). readerHostedPage makes Back close the page when it was opened only to host
+           this grid, the same way the hadith and the adhkar already behave. */
+        var wasOpen = openFlag;
+        ensureOpen();
+        readerHostedPage = !wasOpen;
         if (!root) buildDom();
         mainReturn = focusIndex;
         mode = "hikam-home";
         focusIndex = HK_BAR_AT;   /* the remote starts ON the random button, without pressing it */
         render();
+        /* 14 Dec 2026 (owner): the bar that comes with this page marked «الصلاة», because the page that
+           hosts the grid is the prayer page - but the viewer pressed «الحكم». The bar is the shared one,
+           so the screen on top says which item is current. */
+        try { bars("wisdom"); } catch (eHk) {}
     }
     /* Wisdom & Sermons: section squares like the adhkar page; OK opens the section on its first wisdom in the reading window
        (js/hikam.js). The last square opens the full library list (the older reader) so nothing in the library is lost. */
@@ -20781,8 +21064,21 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         APL.lazyLoad("js/hikam.js", function (ok) { if (ok && APL.hikam) go(); else loadFail(); });
     }
     /* رياض الصالحين: the Wisdom page's own home grid, then its reading window (js/riyad.js). */
+    /* 14 Dec 2026 (owner, measured): the hadith and the adhkar open from the Home bar through this page, so Back
+       from them landed on the prayer page - still open, its own card focused - and reaching the app took a second
+       Back. Measured before: Home -> hadith -> RETURN = the prayer page still open, focus on pp2-next. When the
+       page was opened only to host them, Back closes it and the viewer is back where he came from. */
+    var readerHostedPage = false;
+    function leaveToWhereWeCame() {
+        if (!readerHostedPage) return false;
+        readerHostedPage = false;
+        close();
+        return true;
+    }
     function openRiyad() {
+        var wasOpen = openFlag;
         ensureOpen();
+        readerHostedPage = !wasOpen;
         mainReturn = focusIndex;
         mode = "riyad-home";
         focusIndex = 0;
@@ -20822,6 +21118,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         paintRiyadGrid();
     }
+    /* 14 Dec 2026 (measured at 1920 and 720): the hadith and wisdom grids are taller than the space they get
+       (adhh-scroll: 1142 of content in a 622 box) and the last row sat half-visible against the bottom bar with
+       nothing saying there was more. The same ▼ cue the other long readers use: it shows only while the host
+       can still scroll down, and it hides once the reader reaches the end. */
+    function moreCue(host) {
+        if (!host || host.__cue) return; host.__cue = 1;
+        var c = document.createElement("div");
+        c.setAttribute("aria-hidden", "true");
+        c.style.cssText = "position:sticky;bottom:0;height:0;overflow:visible;pointer-events:none;display:none";
+        /* 14 Dec 2026 (measured, fr@1920): centred put the chip straight over the middle of a tile's words
+           («the scholars, the»). These tiles are tall and their text is centred, so the cue sits at the end of
+           the row instead, where the tile is empty. */
+        c.innerHTML = '<span style="position:absolute;right:16px;bottom:8px;width:48px;height:30px;line-height:30px;text-align:center;border-radius:15px;background:rgba(0,0,0,.82);box-shadow:0 0 0 1px rgba(255,255,255,.22);color:#fff;font-size:20px">&#9660;</span>';
+        host.appendChild(c);
+        function upd() { c.style.display = host.scrollTop < 8 && host.clientHeight < host.scrollHeight - 4 ? "block" : "none"; }
+        host.addEventListener("scroll", upd);
+        setTimeout(upd, 0); setTimeout(upd, 400);
+    }
     /* the doors, in the Wisdom home's tiles: same grid, same glass, same focus, icon + name + how many hadiths */
     function paintRiyadGrid() {
         bodyEl.innerHTML = "";
@@ -20849,6 +21163,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         gw.style.cssText = "flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; -ms-overflow-style:none;";
         gw.appendChild(grid);
         bodyEl.appendChild(gw);
+        moreCue(gw);
         fitAdhkarTiles();
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
     }
@@ -20896,6 +21211,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         gw.style.cssText = "flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; -ms-overflow-style:none;";
         gw.appendChild(grid);
         bodyEl.appendChild(gw);
+        moreCue(gw);
         /* the tiles array is in page order, so the bar's place in it is HK_BAR_AT; start the page with the bar in the middle of the view.
            13 Dec 2026 (AI panel, reproduced in a DOM with 3 sections): the bar is only built when the library has a
            tile at HK_BAR_AT (7), so with seven groups or fewer it stayed null and bar.offsetTop threw before
@@ -22592,6 +22908,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 }
                 items.push({ i: i, x: b.left + b.width / 2, y: cy, ry: ft, yy: ft + b.height / 2 });
             }
+            /* 14 Dec 2026 (owner, measured on the prayer page): Down from the last row of doors went to the
+               MIDDLE of the bar - index 13 of 9..19, the button whose centre happened to be nearest - so reaching
+               «الرئيسية» took a row of Left presses. The bar is one row: from the last content row Down enters it
+               at its FIRST button, which is the rule the radio, the calculator and the wisdom page already
+               follow (js/navigation.js neighbour()). Measured before: 4 -> 13. After: 4 -> 9. */
+            if (code === APL.KEY.DOWN && items.length && bar.length) {
+                var curIt = null, maxRy = -Infinity, q;
+                for (q = 0; q < items.length; q++) {
+                    if (items[q].ry > maxRy) maxRy = items[q].ry;
+                    if (items[q].i === nav.index) curIt = items[q];
+                }
+                if (curIt && curIt.ry >= maxRy - 4) {
+                    nav.focus(bar[0].i);
+                    if (APL.sound) APL.sound.tick();
+                    return true;
+                }
+            }
             items.slice().sort(function (a, b2) { return a.y - b2.y; }).forEach(function (t) {
                 var last = rows[rows.length - 1];
                 if (last && Math.abs(t.y - last.y) < 22) last.t.push(t);
@@ -23249,11 +23582,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (mode === "stations" && stLang) { stLang = false; focusIndex = 1; render(); return; }      /* v8.7.69: back from the languages to the normal list */
         if (mode === "stations") { mode = "main"; focusIndex = stationReturn; render(); return; }
                 if (mode === "tools") { focusIndex = mainReturn; mode = "main"; render(); return; }
-                if (mode === "hikam-home") { focusIndex = mainReturn; mode = "main"; render(); return; }
-                if (mode === "riyad-home") { focusIndex = mainReturn; mode = "main"; render(); return; }
+                /* 14 Dec 2026 (owner): Back from the wisdom grid left the viewer on the prayer page - the
+                   page had been opened only to host the grid. Same line its sibling riyad-home already has. */
+                if (mode === "hikam-home") { if (leaveToWhereWeCame()) return; focusIndex = mainReturn; mode = "main"; render(); return; }
+                if (mode === "riyad-home") { if (leaveToWhereWeCame()) return; focusIndex = mainReturn; mode = "main"; render(); return; }
                 if (mode === "hekam") { mode = "hikam-home"; focusIndex = HK_BAR_AT; render(); return; }
                 if (mode === "city" && cityCC) { cityCC = null; focusIndex = 0; render(); return; }      // v8.7.28: back from a country's cities to the countries
                 if (mode === "city" || mode === "events" || mode === "weather" || mode === "adjust" || mode === "adhkar" || mode === "adhkar-home" || mode === "tasbih") {
+                    if (mode === "adhkar-home" && leaveToWhereWeCame()) return;
                     focusIndex = mainReturn;
                     mode = "main";
                     render();
@@ -23267,7 +23603,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function render() {
         if (mode !== "main") pp2Table = null;
         if (root && mode !== "riyad-home" && root.classList.contains("pw-doors")) root.classList.remove("pw-doors");
-        if (openFlag) bars(mode === "riyad-home" ? "hadith" : (mode.indexOf("adhkar") === 0 ? "adhkar" : "prayer"));
+        /* 14 Dec 2026 (owner): the wisdom grid had no key of its own here, so the bar marked «الصلاة» while
+           the viewer was reading «الحكم». Each hosted grid names its own item now. */
+        if (openFlag) bars(mode === "riyad-home" ? "hadith" : (mode === "hikam-home" ? "wisdom" : (mode.indexOf("adhkar") === 0 ? "adhkar" : "prayer")));
         /* v1.40: the adhkar page fits 27 sections on one screen, so it takes a tighter top and bottom rhythm
            than the prayer page (the header line is one line and there is no sub-title to clear). */
         if (root) { root.classList.toggle("pw-adhkar", mode === "adhkar-home"); root.classList.toggle("pw-main", mode === "main"); root.classList.toggle("pw-occ", mode === "events"); }
@@ -23311,6 +23649,28 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 var kel = tiles[kk].el;
                 var kte = (kel && kel.querySelector) ? kel.querySelector(".adhkar__text") : null;
                 if (kte && (kte.textContent || "").slice(0, 60) === keepText) { keep = kk; focusIndex = kk; break; }
+            }
+        }
+        /* 14 Dec 2026 (owner, measured): on the prayer page the tiles were registered in build order, not in screen
+           order - «اليوم السابق/التالي» (y=749) sat AFTER «إعدادات الصلاة» and «أدوات الصلاة» (y=769) in the array,
+           so anything that reads the array as "the last thing on the screen" pointed at a row that is not the
+           bottom one. The array now follows the screen: top to bottom, then left to right, with the two bars in
+           their own place at the ends. Nothing in the movement rules changes - the array just stops disagreeing
+           with the screen. */
+        if (mode === "main" && tiles.length > 1) {
+            var anyBox = false;
+            for (var sb = 0; sb < tiles.length; sb++) {
+                var sbr = tiles[sb] && tiles[sb].el && tiles[sb].el.getBoundingClientRect ? tiles[sb].el.getBoundingClientRect() : null;
+                if (sbr && sbr.height > 0) { anyBox = true; break; }
+            }
+            if (anyBox) {
+                var keepIx = Math.min(keep, tiles.length - 1), keepEl = tiles[keepIx] ? tiles[keepIx].el : null;
+                tiles.sort(function (a, b) {
+                    var ra = a.el.getBoundingClientRect(), rb = b.el.getBoundingClientRect();
+                    if (Math.abs(ra.top - rb.top) > 6) return ra.top - rb.top;
+                    return ra.left - rb.left;
+                });
+                if (keepEl) { var nkIx = -1; for (var q2 = 0; q2 < tiles.length; q2++) if (tiles[q2].el === keepEl) { nkIx = q2; break; } if (nkIx >= 0) keep = nkIx; }
             }
         }
         stQuiet = true;                      /* v8.7.69: rebuilding the stations screen must not re-filter by the old focus */
@@ -27891,7 +28251,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var lastSr = srStore("apl.softReloadLast");
         var lc = (APL.lifecycle && APL.lifecycle.stats) ? APL.lifecycle.stats() : null;
         var lcLine = lc ? "Lifecycle: scopes=" + lc.scopes + ", listeners=" + lc.listeners + ", timers=" + lc.timers + ", audios=" + lc.audios : "Lifecycle: inactive";
-        var L = ["Salah Launcher EG " + v + " - diagnostic report " + fileStamp(),
+        /* 14 Dec 2026 (owner): the report went out titled with the product's old name and the owner's country
+           code. The app is Abrar now, named in the language the viewer is reading it in. */
+        var L = [(APL.lang === "ar" ? "\u0623\u0628\u0631\u0627\u0631" : "Abrar") + " " + v + " - diagnostic report " + fileStamp(),
                  "Screen: " + prod + " | load " + (global.APL_BOOT_MS || "?") + " ms | ready " + (global.APL_READY_MS || "?") + " ms | timers " + jobs,
                  "Browser: " + ua,
                  lcLine,
@@ -28262,70 +28624,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function showNews() {
         APL.alert({ title: APL.t("What's New"), message: newsList().join("\n"), buttons: [{ label: APL.t("OK") }] });
     }
-    /* v7.0.4: "What's New" only shows on the bare home screen. If something is open (a page, Settings,
-       the Mushaf reader, a menu) it waits and tries again; the version is marked seen only once shown. */
-    function homeIsBare() {
-        function open(o, f) { try { return !!(o && o[f] && o[f]()); } catch (e) { return false; } }
-        /* v7.0.7: also an open folder (has-folder), moving icons (is-editing) and the prayer blackout (has-blackout) */
-        if (/(^| )(has-(cc|sources|search|settings|profiles|wdg|aplpage|folder|blackout)|is-editing)( |$)/.test(document.body.className)) return false;
-        if (open(APL.prayerPage, "isBlackout") || open(APL.kidLimits, "reason")) return false;
-        /* 14 Dec 2026 (measured, not guessed): the list below named a handful of screens and missed the
-           listening page, the mushaf, the radio, the mihrab, the sahaba and the calculators. With the
-           listening page open the home still looked "bare", so the «what's new» panel opened OVER it eight
-           seconds in - and its one-button nav plus the Home nav took the remote: the ring jumped from the
-           player to the Home screen's hero card and DOWN stopped working. Ask the one-screen register for
-           every screen it holds instead of keeping a list that can go stale. */
-        try {
-            var scr = (global.APL && global.APL.screens) || [];
-            for (var si = 0; si < scr.length; si++) {
-                var nm = scr[si] && scr[si].name;
-                if (nm && nm !== "home" && global.APL.screenIsOpen && global.APL.screenIsOpen(nm)) return false;
-            }
-        } catch (eScr) {}
-        return !(
-            !!document.querySelector(".khr.is-open, .pflow.is-open, .veil.is-on") ||
-            open(APL.abrarSettings, "isOpen") || 
-            open(APL.sources, "isOpen") || open(APL.profilesUI, "isOpen") || open(APL.prayerPage, "isOpen") ||
-            open(APL.tasksPage, "isOpen") || open(APL.backup, "isOpen") || open(APL.contextMenu, "isOpen") ||
-            open(APL.screensaver, "isActive") || open(APL.alert, "isOpen") ||
-            /* 13 Dec 2026 (owner): the city question and «what's new» were both open, and the alert's OK button
-               sat over two city rows. One overlay at a time: the news waits for the question to close. */
-            open(APL.firstRun, "isOpen") ||
-            !!document.querySelector(".mq.is-open"));
-    }
-    /* v1.46 (owner 12 Dec 2026): the client saw this panel on every boot. The version was written to
-       localStorage before the panel was shown, so on a screen where that write does not stick - or where
-       the running version differs from the one written - it came back every time. The answer is kept in
-       two places now: localStorage and the app's own preferences (which are mirrored to IndexedDB), and
-       either one matching the running version counts as seen. */
-    function newsSeen(v) {
-        var ls = "";
-        try { ls = global.localStorage.getItem("apl.newsSeen") || ""; } catch (e) {}
-        if (ls === v) return true;
-        try { if (APL.sys && APL.sys.pref && APL.sys.pref("newsSeen") === v) return true; } catch (e2) {}
-        return false;
-    }
-    function newsMark(v) {
-        try { global.localStorage.setItem("apl.newsSeen", v); } catch (e) {}
-        try { if (APL.sys && APL.sys.setPref) APL.sys.setPref("newsSeen", v); } catch (e2) {}
-    }
-    function newsOnce() {
-        var v = (global.APL_BUILD && global.APL_BUILD.version) || "", tries = 0;
-        if (!v) return;
-        if (newsSeen(v)) return;
-        function attempt() {
-            if (global.APL_SAFE) return;
-            if (document.hidden || !homeIsBare()) {
-                if (++tries < 120) global.setTimeout(attempt, 5000);
-                return;
-            }
-            newsMark(v);
-            try { if (global.localStorage.getItem("apl.newsSeenEver") !== "1") global.localStorage.setItem("apl.newsSeenEver", "1"); } catch (e) {}
-            showNews();
-        }
-        global.setTimeout(attempt, 8000);
-    }
-    newsOnce();
+    /* 14 Dec 2026 (owner): this panel no longer opens by itself - not on a fresh install and not after an
+       update. It used to come up eight seconds into the first start, over whatever the viewer was doing,
+       and on a TV that had just been installed it read as the app hanging. It now lives in
+       Settings › About Abrar (js/abrar-settings.js) as an ordinary row the viewer opens himself.
+       The old path also marked the version seen before showing it, so a start where that write did not
+       stick brought the panel back on every boot; none of that machinery is needed any more, so the
+       «seen» bookkeeping and the bare-home check went with it. */
     APL.whatsNew = { show: showNews };
 })(window);
 
@@ -31030,7 +31335,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try {
             var bare = (name === "read" || name === "tafsir");
             if (bare && APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars();
-            else if (!bare && APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "mushaf", back: function () { close(); }, page: root });
+            /* 14 Dec 2026 (owner): attachBars only adds the bottom bar's buttons to the focus list when it
+               is handed the screen's nav (abrar-chrome.js: `if (opts.nav) hook(opts.nav, extras)`). Without
+               it the bar was drawn and unreachable: the Mushaf screen had 2 focus tiles and 0 for the bar,
+               so DOWN from the last verse did nothing. */
+            else if (!bare && APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "mushaf", back: function () { close(); }, page: root, nav: nav });
         } catch (eBars) {}
         applySideInline();   /* v7.1.0/v8.4.1: full screen reader for Mushaf and books */
         if (name !== "read" && name !== "tafsir" && brandTitle) { brandTitle.textContent = T("المصحف الشريف"); brandSub.textContent = T("رواية حفص عن عاصم"); brandWird.textContent = ""; }
@@ -32339,6 +32648,29 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         return false;
     }
+    /* 14 Dec 2026 (owner, Muse decision on #4): the reader carries no bars, so on entering it one line says how
+       to leave. Five seconds in the user's language, then it fades out. Back from the reading view goes to the
+       surah list - one level up - and a second Back goes Home. */
+    var hintTimer = 0, hintEl = null;
+    function clearHint() {
+        if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }
+        if (hintEl && hintEl.parentNode) hintEl.parentNode.removeChild(hintEl);
+        hintEl = null;
+    }
+    function hintLine() {
+        if (!root) return;
+        clearHint();
+        hintEl = el("div", "mq-hint", Q("زر الرجوع يرجّعك لقائمة السور", "Press Back to return to the surah list"));
+        root.appendChild(hintEl);
+        hintTimer = setTimeout(function () {
+            hintTimer = 0;
+            if (!hintEl) return;
+            hintEl.classList.add("is-out");
+            var dying = hintEl;
+            setTimeout(function () { if (dying && dying.parentNode) dying.parentNode.removeChild(dying); }, 420);
+        }, 5000);
+    }
+
     function open(page, mode) {
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("quran");
@@ -32376,6 +32708,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 prefs.ayah >= data.pages[prefs.page - 1] && prefs.ayah < data.pages[prefs.page]) target = prefs.ayah;
             if (pendingAyah !== null) { target = pendingAyah; savedScroll = 0; pendingAyah = null; }
             show(mode || "read");
+            if ((mode || "read") === "read" || mode === "tafsir") hintLine();
             /* §16.8: the two bars go up when the reader is really on screen, not before the text loads */
             try { if (APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "mushaf", back: function () { close(); }, page: root }); } catch (e0) {}
         }, function () {
@@ -32391,6 +32724,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function close() {
         if (!opened) return;
+        clearHint();
         rememberScroll(); opened = false; generation++; returnTo = null; target = -1;
         document.body.classList.remove("has-quran"); document.body.classList.remove("has-mushaf-read");
         try { if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars(); } catch (e1) {}
@@ -32969,8 +33303,33 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         for (var a = 0; a < at.length; a++) { var av = n.getAttribute(at[a]); if (av) { var nv = qaText(av); if (nv !== av) n.setAttribute(at[a], nv); } }
         for (var c = n.firstChild; c; c = c.nextSibling) qaWalk(c);
     }
+    /* 14 Dec 2026: every call built a new observer on the same element and none was ever disconnected, so
+       they piled up - measured 8 callbacks in 5 s on a non-Arabic UI. One observer is kept, and closePage
+       disconnects it. */
+    var qaMO = null;
+    /* 14 Dec 2026: UI timers that fire after the page closed kept painting into a gone screen (a widget
+       placement, a fit, a scroll, a focus). They are tracked here and cleared on close. Timers that must
+       survive the page - the background advance - are not in this list. */
+    var qaTimers = [];
+    function qaTimeout(fn, ms) {
+        var id = global.setTimeout(function () {
+            var i = qaTimers.indexOf(id);
+            if (i >= 0) qaTimers.splice(i, 1);
+            try { fn(); } catch (e) {}
+        }, ms);
+        qaTimers.push(id);
+        return id;
+    }
+    function qaClearTimers() {
+        for (var i = 0; i < qaTimers.length; i++) { try { clearTimeout(qaTimers[i]); } catch (e) {} }
+        qaTimers = [];
+    }
+    function qaStopWatch() {
+        if (qaMO) { try { qaMO.disconnect(); } catch (e) {} qaMO = null; }
+    }
     function qaWatch(el) {
         if (APL.lang === "ar" || !global.MutationObserver) return;
+        qaStopWatch();
         var busy = false;
         var mo = new global.MutationObserver(function (recs) {
             if (busy) return;
@@ -32986,6 +33345,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             busy = false;
         });
         mo.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "placeholder", "aria-label"] });
+        qaMO = mo;
         qaWalk(el);
     }
     for (var sIdx = 0; sIdx < 114; sIdx++) {
@@ -33223,7 +33583,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* repeat / block wrap / surah change / stop: pause at the edge and let the shared mode logic decide the next move */
         /* v8.9.90+: this pause fires its "pause" event AFTER onAudioEnded has set the advance timer, and the
            pause listener used to clear that timer, so nothing ever started the next surah. The pause is flagged so the listener leaves the timer alone. */
-        boundaryPause = true; setTimeout(function () { boundaryPause = false; }, 1500);
+        boundaryPause = true; qaTimeout(function () { boundaryPause = false; }, 1500);
         try { audioEl.pause(); } catch (e) {}
         onAudioEnded();
     }
@@ -34317,7 +34677,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (!enLoading[surah]) {
             enLoading[surah] = true;
             var fin = function (ok) {
-                window.setTimeout(function () { enLoading[surah] = false; }, ok ? 0 : 20000);   /* a failed surah is retried after 20 s */
+                qaTimeout(function () { enLoading[surah] = false; }, ok ? 0 : 20000);   /* a failed surah is retried after 20 s */
             };
             var enDone = function (d) {      /* v1.0.24: one body for a packed file and for an XHR */
                 var src = d && d.ayahs, m = {}, k;
@@ -34348,7 +34708,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function renderVerseArea() {
         if (!verseTextEl || !tafsirTextEl) return;
-        if (widgetSlot) window.setTimeout(placeWidget, 0);
+        if (widgetSlot) qaTimeout(placeWidget, 0);
         var key = curSurah + ":" + curAyah;
         var vText = verseCache[key] || "جاري تحميل نص الآية الكريمة…";
         var tText = tafsirCache[key] || "";
@@ -34376,7 +34736,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             tafsirTextEl.textContent = "جاري تحميل التفسير…";
         }
         fitVerse();
-        window.setTimeout(fitVerse, 120);
+        qaTimeout(fitVerse, 120);
     }
     /* v8.7.87: the card has a fixed height: a long ayah shrinks its own font to fit (never below 22 px; then the tafsir gives way) instead of growing the card and pushing the widget row away */
     function fitVerse() {
@@ -34511,7 +34871,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         for (var fi = 0; fi < surahPickList.length; fi++) if (surahPickList[fi].id === curSurah) { modalFocusIdx = fi; break; }
         focusArea = "modal";
         scrollModalItemIntoView();
-        setTimeout(scrollModalItemIntoView, 60);
+        qaTimeout(scrollModalItemIntoView, 60);
     }
 
     function openReciterPicker() {
@@ -34572,7 +34932,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         focusArea = "modal";
         modalFocusIdx = curIdx;
         scrollModalItemIntoView();
-        setTimeout(scrollModalItemIntoView, 60);
+        qaTimeout(scrollModalItemIntoView, 60);
     }
 
     function toggleFavReciter(key, btn) {
@@ -34622,7 +34982,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
         modalOverlay.classList.add("is-open");
         focusArea = "modal";
-        setTimeout(function () { inp.focus(); }, 120);
+        qaTimeout(function () { inp.focus(); }, 120);
     }
 
     function executeSearch(query, container) {
@@ -35284,7 +35644,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             e.preventDefault();
             if (e.stopPropagation) e.stopPropagation();
         } else if (code === (K && K.UP) || code === 38) {
-            if (focusArea === "player") {
+            if (focusArea === "bar") {
+                /* 14 Dec 2026 (owner): Up from the bar comes back to the button the viewer left, not to the top bar
+                   and not to the first button of the row (measured before: 12 -> 0). */
+                focusArea = "player";
+                if (typeof qaLastPlayerIdx === "number" && qaLastPlayerIdx >= 0) focusIdx = qaLastPlayerIdx;
+                updateFocus();
+            } else if (focusArea === "player") {
                 focusArea = "top";
                 if (focusIdx <= 0) topFocusIdx = 3; // Mode -> Radio (left)
                 else if (focusIdx <= 4) topFocusIdx = 2; // Memorise/Repeats/Prev/Play -> Surah
@@ -35302,6 +35668,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 else if (topFocusIdx === 1) focusIdx = 4; // Reciter -> Play
                 else focusIdx = 6; // Search -> Background
                 updateFocus();
+            } else if (focusArea === "player") {
+                /* 14 Dec 2026 (owner, measured): Down on the player row did nothing at all - the bar under this
+                   page could not be reached with the arrow, and the page read as a dead end. It goes to the bar's
+                   FIRST button, the rule every other screen follows, and Up comes back to the row. */
+                try { qaSync(); } catch (eS2) {}
+                var fb = -1, bi;
+                for (bi = 0; bi < qaNav.tiles.length; bi++) {
+                    var bt = qaNav.tiles[bi];
+                    if (bt && bt.closest && bt.closest(".ah-nav")) { fb = bi; break; }
+                }
+                if (fb >= 0) { qaLastPlayerIdx = focusIdx; focusArea = "bar"; qaNav.focus(fb); }
             }
             e.preventDefault();
             if (e.stopPropagation) e.stopPropagation();
@@ -35315,6 +35692,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
     }
 
+    var qaLastPlayerIdx = -1;   /* the player button the cursor left when it went down to the bar */
     var surahPickList = null;   /* the surah picker's current rows (31 for Muhammad Rifat, otherwise all 114) */
 
     /* keyup completes the reciter picker's OK press: a short press chooses the reciter, a long one already favorited */
@@ -35559,6 +35937,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 try { playerBtns[focusIdx].focus(); } catch (e) {}
             }
         }
+        /* the tile list follows the ring: whichever control is focused is the one the nav reports */
+        try { qaSync(); } catch (eQ) {}
     }
 
     function activateFocusedItem() {
@@ -35683,6 +36063,35 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         window.setTimeout(placeWidget, 400);
     }
 
+    /* The player keeps its own ring and its own keys; this only keeps the Nav's tile list equal to what is really
+       on the page: the controls it shows, whatever is carrying the ring right now, and the bar the page is drawn
+       over (its own widget sits on that bar, so the bar is part of this screen). Measured after: 23 tiles, 0 of
+       them 0x0, 11 of them bar buttons, and the ring's element is always one of them. */
+    function qaSync() {
+        if (!qaNav || !rootEl) return;
+        var list = rootEl.querySelectorAll(".qa-pill, .qa-btn"), out = [], i, j, lr;
+        for (i = 0; i < list.length; i++) {
+            lr = list[i].getBoundingClientRect();
+            if (!lr.width || !lr.height) continue;                    /* a control this page is not showing is not a stop */
+            if (getComputedStyle(list[i]).visibility === "hidden") continue;
+            out.push(list[i]);
+        }
+        var ring = rootEl.querySelector(".is-focused") || (modalOverlay ? modalOverlay.querySelector(".is-focused") : null);
+        if (ring && out.indexOf(ring) < 0) out.push(ring);
+        var bars = document.querySelectorAll(".ah-nav .ah-nav__item");
+        for (j = 0; j < bars.length; j++) {
+            var br = bars[j].getBoundingClientRect();
+            if (!br.width || !br.height) continue;
+            if (getComputedStyle(bars[j]).visibility === "hidden") continue;
+            out.push(bars[j]);
+        }
+        qaNav.setTiles(out, true, true);
+        /* setTiles sweeps the old ring off the page's tiles; the player's ring is its own, so it is put back on the
+           element that had it. Measured before this line: the page opened with 23 tiles and 0 rings. */
+        if (ring) { try { if (APL.setFocus) APL.setFocus(ring); else ring.classList.add("is-focused"); } catch (eR) {} }
+        qaNav.index = -1;
+        for (i = 0; i < qaNav.tiles.length; i++) if (qaNav.tiles[i] && qaNav.tiles[i].classList && qaNav.tiles[i].classList.contains("is-focused")) { qaNav.index = i; break; }
+    }
     function openPage(surah, ayah, reciter) {
         /* one screen open at a time, the same rule every other screen follows: the listening page is opened
            from the mushaf, the prayer page and the home tile, and without this the page underneath stayed
@@ -35714,13 +36123,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         applyBg();   /* the card's frosted pane is baked from the page's own picture */
 
         if (!qaNav) {
-            qaNav = {
-                handleKey: function (e) {
-                    onKeyDown(e);
-                },
-                rawArrowKeys: true
-            };
+            /* 14 Dec 2026 (owner, measured): this was a bare object with handleKey and rawArrowKeys - no tiles, no
+               root, no geometry(), no focus() - so the page read as "0 focusable elements" and a probe that asked
+               the app where the cursor was threw (n.focus is not a function, n.geometry is not a function). It is
+               a real APL.Nav now, like every other screen. Its keys stay its own: the Nav hands each key to the
+               player's handler and consumes it, so the shared rules never move this page's ring. */
+            qaNav = new APL.Nav({
+                root: rootEl,
+                rawArrowKeys: true,
+                onSelect: function (i, el) { if (el) { try { el.click(); } catch (e) {} } },
+                onKey: function (code, e) { try { onKeyDown(e); } catch (eK) {} return true; }
+            });
         }
+        qaNav.root = rootEl;
+        try { qaSync(); } catch (eQS) {}
         if (APL.pushNav) APL.pushNav(qaNav);
 
         renderHeader();
@@ -35787,6 +36203,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { if (APL.glass && APL.glass.setSource) APL.glass.setSource(""); } catch (eG2) {}
         window.removeEventListener("keydown", onKeyDown, true);
         window.removeEventListener("keyup", onKeyUp, true);
+        qaStopWatch();
+        qaClearTimers();
         lpCancel(); lpItem = -1; lpFired = false;
         if (stallWatchdog) { clearTimeout(stallWatchdog); stallWatchdog = null; }
         if (bgKeep()) {
@@ -35886,19 +36304,27 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (!audioEl || !audioEl.src) { wasPlayingBeforeAlert = false; return Promise.resolve(false); }
             if (!isOpen && !mushafActive && !bgKeep()) { wasPlayingBeforeAlert = false; return Promise.resolve(false); }
             /* the intent is cleared only after play() really succeeded; up to 3 tries, 800 ms apart */
+            /* 14 Dec 2026: the old body wrote `p = null` in the catch as well as on the chained path, so a
+               play() that THREW read as "started, nothing to await" and the function reported playing while
+               nothing was playing. The three outcomes are told apart now: threw -> retry, chained -> playing,
+               a promise -> wait for it. */
             function attempt(n) {
                 if (!wasPlayingBeforeAlert) return Promise.resolve(false);   /* Stop / close in between */
-                var p;
-                try { if (chainResume) { playCurrentAyah(); p = null; } else p = audioEl.play(); } catch (e) { p = null; }
+                var p = null, chained = false, threw = false;
+                try { if (chainResume) { playCurrentAyah(); chained = true; } else p = audioEl.play(); }
+                catch (e) { threw = true; }
+                var failed = function () {
+                    if (n >= 3) { wasPlayingBeforeAlert = false; isPlaying = false; updateControlsUI(); return false; }
+                    return new Promise(function (res) { setTimeout(res, 800); }).then(function () { return attempt(n + 1); });
+                };
+                if (threw) return Promise.resolve().then(failed);
+                if (chained) { wasPlayingBeforeAlert = false; isPlaying = true; updateControlsUI(); return Promise.resolve(true); }
                 if (!p || !p.then) {
                     wasPlayingBeforeAlert = false; isPlaying = true; updateControlsUI(); return Promise.resolve(true);
                 }
                 return p.then(function () {
                     wasPlayingBeforeAlert = false; isPlaying = true; updateControlsUI(); return true;
-                }, function () {
-                    if (n >= 3) { wasPlayingBeforeAlert = false; return false; }
-                    return new Promise(function (res) { setTimeout(res, 800); }).then(function () { return attempt(n + 1); });
-                });
+                }, failed);
             }
             return attempt(1);
         },
@@ -36062,6 +36488,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* «مكة المكرمة» -> «مكة»: the note is one small phrase beside the clock, not a second city name */
         var short = String(n).split(/\s+/)[0] || n;
         if (!n) return "";
+        /* 14 Dec 2026 (#4): L(ar, en) answers in English for every language that is not Arabic, so the French
+           bar read «14:53 \u2022 Makkah time». The note is composed around the city name, so it cannot be a key in
+           the French table - French gets its own phrase here. */
+        if (APL.lang === "fr") return " \u2022 heure de " + short;
         return L(" \u2022 \u0628\u062a\u0648\u0642\u064a\u062a " + short, " \u2022 " + short + " time");
     }
 
@@ -36231,6 +36661,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { [].slice.call(document.querySelectorAll(".ah-top__wx")).forEach(wxPaint); } catch (e) {}
     }
     try { global.setInterval(wxTick, 30000); } catch (eI) {}
+    /* 14 Dec 2026: this file is two closures - wxTick lives in the first one, so it is published here, where
+       it is in scope, and the Home screen's own top bar calls it after it builds the node. */
+    try { APL.paintWeather = wxTick; } catch (ePW) {}
     function barParts() {
         var city = "";
         try { city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
@@ -36443,6 +36876,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
 
     var cur = null;
+    /* 14 Dec 2026 (owner: «ساعات البار بيختفي»): a window that brings its own bars (the tasbih) attaches
+       over the page's bars, and when it closed it detached them - the page underneath was still open with
+       no bars at all. Measured: adhkar sections -> ENTER a section -> RETURN left the adhkar page open and
+       the two bars gone from the document. The set that was on screen is kept here and put back. */
+    var prevSet = null;
 
     function hook(nav, extras) {
         if (!nav || nav.__abrarHooked) { if (nav) nav.__abrarExtras = extras; return; }
@@ -36462,6 +36900,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* opts: { current, back, nav, page } */
     function attachBars(opts) {
         opts = opts || {};
+        prevSet = cur ? { current: cur.current, page: cur.page, nav: cur.nav, back: cur.back } : null;
         detachBars();
         var top = APL.abrarChrome.topBar({ back: opts.back });
         top.classList.add("ab-bar", "ab-bar--top");
@@ -36485,6 +36924,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             opts.page.classList.add("has-abrar-bars");
             /* the inset itself is CSS (.aplpage.has-abrar-bars): the launcher locks its padding with !important */
         }
+        /* 14 Dec 2026 (independent checker, measured): the white «you are here» pill was missing on the tasbih
+           and only appeared once a later tick called setBarCurrent again. setCurrent() starts with `if (!cur)
+           return;` and cur was still null at this point - the bar was registered AFTER the mark was asked for.
+           The set is registered first now, so the pill is on the bar from its first frame. */
+        cur = { top: top, bar: bar, extras: extras, page: opts.page, nav: opts.nav, current: opts.current, back: opts.back };
+        /* the screens under this set lose their pill while it is up, and get it back when it goes */
+        try {
+            var under = document.querySelectorAll(".ab-screen");
+            for (var u2 = 0; u2 < under.length; u2++) if (APL.dropScreenCurrent) APL.dropScreenCurrent(under[u2]);
+        } catch (eUn2) {}
         setCurrent(opts.current);
         /* v0.2.1 (AI round 11, session-resume): one place for every screen that brings these bars -
            prayer, adhkar, hadith, mushaf, tasbih - so a cold start can come back to it. */
@@ -36492,7 +36941,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (opts.nav) hook(opts.nav, extras);
         /* the Home screen's own bars must not show through a page that brings its own */
         document.body.classList.add("has-abrar-bars-page");
-        cur = { top: top, bar: bar, extras: extras, page: opts.page, nav: opts.nav };
         return cur;
     }
     function setCurrent(key) {
@@ -36504,8 +36952,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var items = cur.bar.querySelectorAll(".ah-nav__item");
         for (var i = 0; i < items.length; i++) items[i].classList.toggle("is-current", ITEMS[i] && ITEMS[i].en.toLowerCase() === key);
     }
+    /* put the set that was on screen before the window opened back, or nothing if there was none */
+    function restoreBars() {
+        var p = prevSet;
+        prevSet = null;
+        if (!p || !p.current) { detachBars(); return false; }
+        attachBars(p);
+        return true;
+    }
     function detachBars() {
         if (!cur) return;
+        try {
+            var back2 = document.querySelectorAll(".ab-screen");
+            for (var b2 = 0; b2 < back2.length; b2++) if (APL.restoreScreenCurrent) APL.restoreScreenCurrent(back2[b2]);
+        } catch (eB2) {}
         try { cur.top.parentNode.removeChild(cur.top); } catch (e) {}
         try { cur.bar.parentNode.removeChild(cur.bar); } catch (e) {}
         if (cur.page) {
@@ -36534,7 +36994,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         bar.className = opts.cls || "ah-nav abset__nav";
         navItems(opts.current).forEach(function (it) {
             var item = document.createElement("div");
-            item.className = "ah-nav__item" + (it.key === opts.current ? " is-current" : "");
+            /* 14 Dec 2026 (owner): the mark is declared, not painted, while the screen is still being
+               built hidden - otherwise a closed screen's bar carried .is-current in the document and every
+               count saw two answers. showScreen() turns the declaration into the white pill when the screen
+               actually opens. */
+            item.className = "ah-nav__item";
+            if (it.key === opts.current) item.setAttribute("data-current", "1");
             item.setAttribute("role", "button");
             item.innerHTML = ((APL.navIcons || {})[it.icon] || "");
             var span = document.createElement("span");
@@ -36551,6 +37016,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     APL.abrarChrome.buildNav = buildNav;
     APL.abrarChrome.attachBars = attachBars;
     APL.abrarChrome.detachBars = detachBars;
+    APL.abrarChrome.restoreBars = restoreBars;
     APL.abrarChrome.setBarCurrent = setCurrent;
 })(window);
 
@@ -36640,7 +37106,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         } catch (e) { return false; }
     }
 
+    /* 14 Dec 2026 (owner): «كل فتح للتطبيق يبدأ من الرئيسية». The restore is off, whatever the record says.
+       The module stays - note() still writes the record and saved() still reads it - so the decision is one
+       line here rather than a deletion that would have to be rebuilt if he changes his mind. */
+    var RESTORE_ON_START = false;
     function resume() {
+        if (!RESTORE_ON_START) return false;
         var id = saved();
         if (!id) return false;
         if (busy()) return false;      /* nothing to restore over: keep the record for the next start */
@@ -36844,7 +37315,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var APL = global.APL;
     if (!APL || !APL.Nav) return;
 
-    var root = null, inner = null, nav = null, openFlag = false, ticker = null, primaryIdx = 0;
+    var root = null, inner = null, nav = null, openFlag = false, ticker = null, primaryIdx = 0, openIdx = -1;
+    /* 14 Dec 2026 (owner): the two tiles the screen cares about by identity - the counter (bar's Home button)
+       and the «آية اليوم» card (where the screen opens). Held as elements because the nav's list leaves out
+       hidden tiles, so an index into `tiles` is not an index into the nav. */
+    var heroEl = null, wisEl = null;
     var tiles = [], refs = {}, model = null;
 
     function el(tag, cls, html) {
@@ -36891,7 +37366,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     };
 
     var NAV_ITEMS = [
-        { key: "home", ar: "الرئيسية", en: "Home", icon: "home", run: function () { if (nav) nav.focus(primaryIdx); } },
+        { key: "home", ar: "الرئيسية", en: "Home", icon: "home", run: function () { focusTile(heroEl, primaryIdx); } },
         { key: "prayer", ar: "الصلاة", en: "Prayer", icon: "prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
         { key: "mushaf", ar: "المصحف", en: "Mushaf", icon: "mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
         /* 13 Dec 2026 (owner): the listening page had no entry of its own - it was reachable only from the prayer
@@ -36957,6 +37432,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (!t) { var d = new global.Date(); t = pad(d.getHours()) + ":" + pad(d.getMinutes()); }
         return hhmm(t);
     }
+    /* 14 Dec 2026 (measured): the bar's clock string carries its timezone badge («٣:٤٢ م • بتوقيت مكة») and the
+       Home bar has two places that write it - the build and the tick. One function splits it, so the badge is
+       its own box in both, and the tick cannot put it back inside the clock. */
+    function clockSplit(bp) {
+        var raw = String(clockText(bp) || ""), segs = raw.split(/[\u00b7\u2022]/);
+        return { time: segs.shift().trim(), badge: segs.join(" \u00b7 ").trim() };
+    }
     /* design round 10 (Muse): the month names, the hijri suffix and the clock moved into
        abrar-chrome.js, where every top bar reads them. One line, one function - the Home Screen used to
        print a different one from the Mushaf. These three keep their names because the rest of this file
@@ -36982,6 +37464,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        happens to sit at the same index. */
     var extraTiles = [];
     function allTiles() { return tiles.concat(extraTiles); }
+
+    /* 14 Dec 2026 (owner): a card that is display:none is not a tile the remote can reach. The radio line
+       is hidden whenever nothing is playing and it sat in the list as a 0x0 box at index 0, so the ring
+       could land on nothing. The nav sees only the tiles that are actually drawn. */
+    function navTileIndex(el) {
+        if (!nav || !nav.tiles || !el) return -1;
+        try { return nav.tiles.indexOf(el); } catch (e) { return -1; }
+    }
+    function focusTile(el, fallback) {
+        if (!nav) return;
+        var i = navTileIndex(el);
+        nav.focus(i >= 0 ? i : (typeof fallback === "number" ? fallback : 0));
+    }
+    function navTiles() {
+        return allTiles().filter(function (t) {
+            try { return !t || !t.el || t.el.style.display !== "none"; } catch (e) { return true; }
+        });
+    }
     function tileKey(t) {
         if (!t) return "";
         if (t.key) return t.key;
@@ -36989,7 +37489,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function indexOfKey(k) {
         if (!k) return -1;
-        var a = allTiles();
+        var a = navTiles();
         for (var i = 0; i < a.length; i++) if (tileKey(a[i]) === k) return i;
         return -1;
     }
@@ -37012,15 +37512,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function applyTiles(keepKey, keepIdx) {
         if (!nav) return;
         var held = heldRing();
-        nav.setTiles(allTiles().map(function (t) { return t.el; }), true);
+        nav.setTiles(navTiles().map(function (t) { return t.el; }), true);
         if (held) { restoreRing(held); return; }
         var byKey = indexOfKey(keepKey);
-        var want = byKey >= 0 ? byKey : Math.min(typeof keepIdx === "number" ? keepIdx : 0, Math.max(0, allTiles().length - 1));
+        var want = byKey >= 0 ? byKey : Math.min(typeof keepIdx === "number" ? keepIdx : 0, Math.max(0, navTiles().length - 1));
         nav.focus(want);
     }
     /* js/home-status.js calls this every time it rebuilds its rows */
     function setExtraTiles(list) {
-        var keepKey = nav && nav.index >= 0 ? tileKey(allTiles()[nav.index]) : "";
+        var keepKey = nav && nav.index >= 0 ? tileKey(navTiles()[nav.index]) : "";
         var keepIdx = nav ? nav.index : 0;
         extraTiles = (list || []).filter(function (t) { return t && t.el; });
         applyTiles(keepKey, keepIdx);
@@ -37097,7 +37597,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var center = el("div", "ah-top__center");
         var bp = barParts();
         refs.city = el("span", "ah-top__city", bp ? bp.city : cityName());
-        refs.clock = el("span", "ah-top__clock", clockText(bp));
+        /* 14 Dec 2026 (measured on ar/en/fr@1920): clockText() carries the whole «٣:٣٩ م • بتوقيت مكة», and the
+           Home bar put it in one box - so the timezone note rode inside the clock span and the shared bar's
+           own split never ran here. The badge is its own box, as in the shared bar. */
+        var cks = clockSplit(bp);
+        refs.clock = el("span", "ah-top__clock", cks.time);
         /* v1.41: three boxes with a gap, like the shared bar: one string collapsed its spaces next to
            Arabic-Indic digits and the date read as one word («١١ديسمبر٢٠٢٦»). */
         /* design row 33: one element, non-breaking spaces (see abrar-chrome.js) */
@@ -37108,8 +37612,21 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         center.appendChild(refs.date);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.clock);
+        refs.tz = el("span", "ah-top__tz", cks.badge);
+        if (cks.badge) center.appendChild(refs.tz);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
+        /* 14 Dec 2026 (owner): «درجة الحرارة مش ظاهرة في البار العلوي». The shared bar has carried a
+           temperature node (js/abrar-chrome.js .ah-top__wx, painted by its own 30 s tick) since 13 Dec, but
+           the Home screen builds its OWN top bar and never added the node - so the one bar the viewer sees
+           first was the one without it. Same node, same painter. */
+        refs.wx = el("span", "ah-top__wx is-off", '<svg viewBox="0 0 24 24" aria-hidden="true"></svg><b></b>');
+        /* 14 Dec 2026 (measured): the separator after the temperature was a sibling of a node that hides itself
+           when there is no reading, so with no reading the bar printed «••» - two dots in a row, in all three
+           languages. The separator rides inside the temperature's own box and hides with it. */
+        refs.wx.appendChild(el("span", "ah-top__dot", "\u2022"));
+        center.appendChild(refs.wx);
         center.appendChild(refs.hijri);
+        try { if (APL.paintWeather) APL.paintWeather(); } catch (eWx) {}
 
         var brand = el("div", "ah-brand", "<span>" + L("أبرار", "Abrar") + "</span>");
         bar.appendChild(brand); bar.appendChild(center); bar.appendChild(left);
@@ -37568,16 +38085,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function renderHome(first) {
         if (!inner) return;
         var keep = (nav && nav.index >= 0) ? nav.index : primaryIdx;
-        var keepKey = (nav && nav.index >= 0) ? tileKey(allTiles()[nav.index]) : "";
+        var keepKey = (nav && nav.index >= 0) ? tileKey(navTiles()[nav.index]) : "";
         model = buildModel();
         inner.innerHTML = "";
         tiles = [];
         refs = {};
         buildTop();
-        primaryIdx = tiles.length;   /* the hero card is where the screen opens (v1.30) */
-        inner.appendChild(buildHero());
+        primaryIdx = tiles.length;
+        heroEl = buildHero();
+        inner.appendChild(heroEl);
         inner.appendChild(buildTimes());
-        inner.appendChild(buildWisdom());
+        /* 14 Dec 2026 (owner): the screen opens on the «آية اليوم» card, not on the counter. The Home button
+           in the bar still goes to the hero; only the open moves. */
+        wisEl = buildWisdom();
+        inner.appendChild(wisEl);
         var tasksCard = buildTasksCard();
         if (tasksCard) inner.appendChild(tasksCard);
         /* 14 Dec 2026 (owner, 5:30): the «متابعة من حيث توقفت» card is gone from the screen - the text card
@@ -37586,7 +38107,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (nav) {
             /* the status rows are rebuilt by js/home-status.js on its own schedule, so the cursor is
                restored by the tile's KEY first and only falls back to the index */
-            nav.setTiles(allTiles().map(function (t) { return t.el; }), true, first === true);
+            nav.setTiles(navTiles().map(function (t) { return t.el; }), true, first === true);
             /* 14 Dec 2026 (measured on the remote): a Home rebuild under an open page put the ring back on a
                Home tile, so Settings opened with no cursor on it and the first Down landed on the second
                section. A Home that something else is covering draws itself but does not take the cursor. */
@@ -37594,7 +38115,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 var byKey = indexOfKey(keepKey);
                 /* the 60 s rebuild must not take the ring from a screen on top of Home */
                 var heldRing60 = heldRing();
-                nav.focus(byKey >= 0 ? byKey : Math.min(keep, allTiles().length - 1));
+                nav.focus(byKey >= 0 ? byKey : Math.min(keep, navTiles().length - 1));
                 restoreRing(heldRing60);
             }
             /* 12 Dec 2026 (focus bug the owner could feel): the async prayer refresh can land while the
@@ -37684,7 +38205,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var et = elapsedText();
             if (refs.elapsed._t !== et) { refs.elapsed._t = et; refs.elapsed.textContent = et; }
         }
-        if (refs.clock) updateText(refs.clock, clockText(bp));
+        if (refs.clock) {
+            var cks2 = clockSplit(bp);
+            updateText(refs.clock, cks2.time);
+            if (refs.tz) updateText(refs.tz, cks2.badge);
+        }
         if (refs.city) updateText(refs.city, bp ? bp.city : cityName());
         if (refs.date) {
             /* the tick rebuilds the three boxes; assigning textContent would flatten them back into one word.
@@ -37729,7 +38254,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         root.appendChild(inner);
         document.body.appendChild(root);
         nav = new APL.Nav({
-            onSelect: function (i) { var t = allTiles()[i]; if (t && t.run) t.run(); },
+            onSelect: function (i) { var t = navTiles()[i]; if (t && t.run) t.run(); },
             onBack: function (code) { if (code === APL.KEY.RETURN && APL.exitApp) APL.exitApp(); }
         });
         global.addEventListener("resize", fit);
@@ -37752,7 +38277,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         (APL.showScreen ? APL.showScreen(root, fresh) : root.classList.add("is-open"));
         /* On the first open the layout is now visible. Focus the hero once,
            instead of focusing hidden tiles and laying out the screen again. */
-        if (first && nav) nav.focus(primaryIdx);
+        /* 14 Dec 2026 (owner): every open of this screen lands on «آية اليوم» - the first one and the ones
+           that come back to it from another screen (open() closes whatever was on top). A 60 s rebuild does
+           not come through here, so it never steals the ring. */
+        focusTile(wisEl, primaryIdx);
         reassertRingSoon();
         /* two frames after the class goes on is the first frame the user can actually see */
         if (global.APL_MARK && global.requestAnimationFrame) {
@@ -38259,6 +38787,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function rowsAbout() {
         var aboutRows = [
+            /* 14 Dec 2026 (owner): «ما الجديد» used to open by itself eight seconds into a fresh start and
+               read as the app hanging. It does not open by itself at all now; this is where it lives, with
+               the version line right below it in the panel's footer. */
+            {
+                label: L("\u0645\u0627 \u0627\u0644\u062c\u062f\u064a\u062f", "What's New"),
+                value: function () { return L("\u062a\u063a\u064a\u064a\u0631\u0627\u062a \u0643\u0644 \u0625\u0635\u062f\u0627\u0631", "What changed in each release"); },
+                action: L("\u0641\u062a\u062d", "Open"),
+                run: function () { if (APL.whatsNew) APL.whatsNew.show(); }
+            },
             /* v1.0.2 (owner): the app had no way to report anything and the repos carried zero issues,
                so the complaint bot is the channel and this is where a viewer finds it. */
             {
@@ -38742,7 +39279,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            the section list (a closed ring) and the panel beside it; the way out of Settings is Back. A bar the
            arrows can enter is a bar the arrows can strand the cursor on - measured on the remote: Down on the
            bar did nothing and Up walked into the panel's rows and stopped. */
-        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings" }));
+        /* 14 Dec 2026 (owner): every other screen hands buildNav its reg so the bar's buttons land in the
+           screen's tiles; this one did not, so Settings had 11 content tiles and 0 for its own bar. */
+        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings", reg: reg }));
     }
 
     /* ---------- the rows take the cursor ----------
@@ -38752,6 +39291,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        cursor is the same ring, the same sound and the same DOM focus as everywhere else in the app. */
     function rowCount() { return panelRows.length; }
     function inRows() { return !!nav && nav.index >= ROW0 && nav.index < ROW0 + rowCount(); }
+    /* the index of the bottom bar's first button in this screen's tile list, or -1 */
+    function firstBarTile() {
+        if (!nav || !nav.tiles) return -1;
+        for (var q = 0; q < nav.tiles.length; q++) {
+            var tb = false;
+            try { tb = !!(nav.tiles[q] && nav.tiles[q].closest && nav.tiles[q].closest(".ah-nav")); } catch (eB) { tb = false; }
+            if (tb) return q;
+        }
+        return -1;
+    }
 
     var lastEnterAt = 0, lastEnterIdx = -1;
     /* one press = one change: a remote that repeats OK a few milliseconds apart must not flip a switch twice */
@@ -38793,8 +39342,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                wandered into the rows of the left panel (12, 11, 10, 9 ... and then six presses with no
                movement at all): the viewer had no way back to the sections. The bar is left with Back, which
                is what a viewer reaches for anyway. */
+            /* 14 Dec 2026 (owner's decision, ب): Settings is like the other eight screens - Down on the last
+               section hands the cursor to the bottom bar's first button instead of wrapping back to the top.
+               The closed ring it had was a workaround for the bar's own broken keys; those are fixed now, so
+               the wrap is gone. */
             if (code === down && i === ROW0 - 1) {
-                nav.focus(0);
+                var fb = firstBarTile();
+                if (fb >= 0) nav.focus(fb); else nav.focus(0);
                 if (APL.sound) APL.sound.tick();
                 return true;
             }
@@ -38825,7 +39379,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         if (code === down) {
             if (i < ROW0 + rowCount() - 1) nav.focus(i + 1);
-            else { nav.focus(secIdx); if (APL.sound) APL.sound.tick(); }            /* past the last row: the list */
+            else {
+                /* 14 Dec 2026 (owner, measured): past the last row the ring went back into the section list
+                   (9 -> 0 -> 1), so the bottom bar could not be reached with Down at all. The bar is the next
+                   stop below the last row, and it is entered at its FIRST button - the rule the radio, the
+                   wisdom page and the prayer page follow. The list keeps its own closed ring above this. */
+                var bf = firstBarTile();
+                if (bf >= 0) nav.focus(bf);
+                else nav.focus(secIdx);
+                if (APL.sound) APL.sound.tick();
+            }
             return true;
         }
         /* 12 Dec 2026 (measured defect): the section list is on the RIGHT of the rows, and the keys were the
@@ -38895,6 +39458,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 return true;
             }
         });
+        /* 14 Dec 2026 (owner's decision, ب): Up from the bar goes back to the last section. The Nav asks the
+           screen where that is; without this, English and French landed on a settings row that happens to sit
+           directly above the bar (measured: en «You're on …» y=564, fr the same row). */
+        nav.barUpTarget = function () { return ROW0 - 1; };
         global.addEventListener("resize", fit);
     }
 
@@ -39932,7 +40499,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             main.appendChild(el("div", "ard__rname", sn.name));
             if (sn.sub) main.appendChild(el("div", "ard__rsub", sn.sub));
             row.appendChild(main);
-            if (favList().indexOf(o.id) >= 0) row.appendChild(el("span", "ard__rfav", "\u2605"));
+            /* 14 Dec 2026 (owner): «نجمة المفضلة مش على كارت الإذاعة» - the star was only drawn on a station
+               that was already a favourite, so a viewer had no way to see the mark, let alone what it means,
+               and the only way to make one was a long press (which the design rules forbid as the sole path).
+               Every station carries the star now: hollow when it is not a favourite, filled when it is. */
+            var isFav = favList().indexOf(o.id) >= 0;
+            var star = el("span", "ard__rfav" + (isFav ? " is-on" : ""), isFav ? "\u2605" : "\u2606");
+            star.setAttribute("aria-label", isFav ? L("في المفضلة", "In favourites") : L("مش في المفضلة", "Not in favourites"));
+            row.appendChild(star);
             if (on) row.appendChild(el("span", "ard__rdot"));
             sid = o.id;
             run = (function (id) { return function () { pick(id); }; })(sid);
@@ -40179,6 +40753,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
+        /* 14 Dec 2026 (owner, measured on the radio): the focus was set BEFORE the screen was shown, and
+           setFocus() in js/navigation.js refuses the ring while the Home still covers the screen - so the
+           screen opened with the only ring in the document still painted on the covered Home card and
+           nothing at all on the radio. Measured: 1 ring, the Home hero, hidden at 0,0; after this re-assert,
+           1 ring on the radio's own button. */
+        if (nav && tiles.length) nav.focus(nav.index >= 0 ? nav.index : 0);
     }
     function close() {
         if (!openFlag) return;

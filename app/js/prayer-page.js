@@ -291,7 +291,9 @@
     function openAdhkar(tab) {
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("prayer");
+        var wasOpenA = openFlag;
         ensureOpen();
+        readerHostedPage = !wasOpenA;
         mainReturn = focusIndex;
         mode = "adhkar-home";
         focusIndex = adhLastFocus;
@@ -960,11 +962,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     var HK_BAR_AT = 7;   /* 5 columns x 4 rows: index 7 is row 2, column 3 - the true center cell of the grid */
     function openHekam() {
+        /* 14 Dec 2026 (owner, measured): this opened nothing at all. render() draws the wisdom grid into a
+           page that was never shown, so the press moved the ring onto a tile inside a closed page and the
+           screen lost its ring entirely - measured at 2000ms: one screen in the document (Home, visible and
+           uncovered), no page, no ring on screen. Its sibling openRiyad() opens the page first; the missing
+           line was ensureOpen(). readerHostedPage makes Back close the page when it was opened only to host
+           this grid, the same way the hadith and the adhkar already behave. */
+        var wasOpen = openFlag;
+        ensureOpen();
+        readerHostedPage = !wasOpen;
         if (!root) buildDom();
         mainReturn = focusIndex;
         mode = "hikam-home";
         focusIndex = HK_BAR_AT;   /* the remote starts ON the random button, without pressing it */
         render();
+        /* 14 Dec 2026 (owner): the bar that comes with this page marked «الصلاة», because the page that
+           hosts the grid is the prayer page - but the viewer pressed «الحكم». The bar is the shared one,
+           so the screen on top says which item is current. */
+        try { bars("wisdom"); } catch (eHk) {}
     }
     /* Wisdom & Sermons: section squares like the adhkar page; OK opens the section on its first wisdom in the reading window
        (js/hikam.js). The last square opens the full library list (the older reader) so nothing in the library is lost. */
@@ -975,8 +990,21 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         APL.lazyLoad("js/hikam.js", function (ok) { if (ok && APL.hikam) go(); else loadFail(); });
     }
     /* رياض الصالحين: the Wisdom page's own home grid, then its reading window (js/riyad.js). */
+    /* 14 Dec 2026 (owner, measured): the hadith and the adhkar open from the Home bar through this page, so Back
+       from them landed on the prayer page - still open, its own card focused - and reaching the app took a second
+       Back. Measured before: Home -> hadith -> RETURN = the prayer page still open, focus on pp2-next. When the
+       page was opened only to host them, Back closes it and the viewer is back where he came from. */
+    var readerHostedPage = false;
+    function leaveToWhereWeCame() {
+        if (!readerHostedPage) return false;
+        readerHostedPage = false;
+        close();
+        return true;
+    }
     function openRiyad() {
+        var wasOpen = openFlag;
         ensureOpen();
+        readerHostedPage = !wasOpen;
         mainReturn = focusIndex;
         mode = "riyad-home";
         focusIndex = 0;
@@ -1016,6 +1044,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         paintRiyadGrid();
     }
+    /* 14 Dec 2026 (measured at 1920 and 720): the hadith and wisdom grids are taller than the space they get
+       (adhh-scroll: 1142 of content in a 622 box) and the last row sat half-visible against the bottom bar with
+       nothing saying there was more. The same ▼ cue the other long readers use: it shows only while the host
+       can still scroll down, and it hides once the reader reaches the end. */
+    function moreCue(host) {
+        if (!host || host.__cue) return; host.__cue = 1;
+        var c = document.createElement("div");
+        c.setAttribute("aria-hidden", "true");
+        c.style.cssText = "position:sticky;bottom:0;height:0;overflow:visible;pointer-events:none;display:none";
+        /* 14 Dec 2026 (measured, fr@1920): centred put the chip straight over the middle of a tile's words
+           («the scholars, the»). These tiles are tall and their text is centred, so the cue sits at the end of
+           the row instead, where the tile is empty. */
+        c.innerHTML = '<span style="position:absolute;right:16px;bottom:8px;width:48px;height:30px;line-height:30px;text-align:center;border-radius:15px;background:rgba(0,0,0,.82);box-shadow:0 0 0 1px rgba(255,255,255,.22);color:#fff;font-size:20px">&#9660;</span>';
+        host.appendChild(c);
+        function upd() { c.style.display = host.scrollTop < 8 && host.clientHeight < host.scrollHeight - 4 ? "block" : "none"; }
+        host.addEventListener("scroll", upd);
+        setTimeout(upd, 0); setTimeout(upd, 400);
+    }
     /* the doors, in the Wisdom home's tiles: same grid, same glass, same focus, icon + name + how many hadiths */
     function paintRiyadGrid() {
         bodyEl.innerHTML = "";
@@ -1043,6 +1089,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         gw.style.cssText = "flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; -ms-overflow-style:none;";
         gw.appendChild(grid);
         bodyEl.appendChild(gw);
+        moreCue(gw);
         fitAdhkarTiles();
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
     }
@@ -1090,6 +1137,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         gw.style.cssText = "flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; -ms-overflow-style:none;";
         gw.appendChild(grid);
         bodyEl.appendChild(gw);
+        moreCue(gw);
         /* the tiles array is in page order, so the bar's place in it is HK_BAR_AT; start the page with the bar in the middle of the view.
            13 Dec 2026 (AI panel, reproduced in a DOM with 3 sections): the bar is only built when the library has a
            tile at HK_BAR_AT (7), so with seven groups or fewer it stayed null and bar.offsetTop threw before
@@ -2786,6 +2834,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 }
                 items.push({ i: i, x: b.left + b.width / 2, y: cy, ry: ft, yy: ft + b.height / 2 });
             }
+            /* 14 Dec 2026 (owner, measured on the prayer page): Down from the last row of doors went to the
+               MIDDLE of the bar - index 13 of 9..19, the button whose centre happened to be nearest - so reaching
+               «الرئيسية» took a row of Left presses. The bar is one row: from the last content row Down enters it
+               at its FIRST button, which is the rule the radio, the calculator and the wisdom page already
+               follow (js/navigation.js neighbour()). Measured before: 4 -> 13. After: 4 -> 9. */
+            if (code === APL.KEY.DOWN && items.length && bar.length) {
+                var curIt = null, maxRy = -Infinity, q;
+                for (q = 0; q < items.length; q++) {
+                    if (items[q].ry > maxRy) maxRy = items[q].ry;
+                    if (items[q].i === nav.index) curIt = items[q];
+                }
+                if (curIt && curIt.ry >= maxRy - 4) {
+                    nav.focus(bar[0].i);
+                    if (APL.sound) APL.sound.tick();
+                    return true;
+                }
+            }
             items.slice().sort(function (a, b2) { return a.y - b2.y; }).forEach(function (t) {
                 var last = rows[rows.length - 1];
                 if (last && Math.abs(t.y - last.y) < 22) last.t.push(t);
@@ -3443,11 +3508,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (mode === "stations" && stLang) { stLang = false; focusIndex = 1; render(); return; }      /* v8.7.69: back from the languages to the normal list */
         if (mode === "stations") { mode = "main"; focusIndex = stationReturn; render(); return; }
                 if (mode === "tools") { focusIndex = mainReturn; mode = "main"; render(); return; }
-                if (mode === "hikam-home") { focusIndex = mainReturn; mode = "main"; render(); return; }
-                if (mode === "riyad-home") { focusIndex = mainReturn; mode = "main"; render(); return; }
+                /* 14 Dec 2026 (owner): Back from the wisdom grid left the viewer on the prayer page - the
+                   page had been opened only to host the grid. Same line its sibling riyad-home already has. */
+                if (mode === "hikam-home") { if (leaveToWhereWeCame()) return; focusIndex = mainReturn; mode = "main"; render(); return; }
+                if (mode === "riyad-home") { if (leaveToWhereWeCame()) return; focusIndex = mainReturn; mode = "main"; render(); return; }
                 if (mode === "hekam") { mode = "hikam-home"; focusIndex = HK_BAR_AT; render(); return; }
                 if (mode === "city" && cityCC) { cityCC = null; focusIndex = 0; render(); return; }      // v8.7.28: back from a country's cities to the countries
                 if (mode === "city" || mode === "events" || mode === "weather" || mode === "adjust" || mode === "adhkar" || mode === "adhkar-home" || mode === "tasbih") {
+                    if (mode === "adhkar-home" && leaveToWhereWeCame()) return;
                     focusIndex = mainReturn;
                     mode = "main";
                     render();
@@ -3461,7 +3529,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function render() {
         if (mode !== "main") pp2Table = null;
         if (root && mode !== "riyad-home" && root.classList.contains("pw-doors")) root.classList.remove("pw-doors");
-        if (openFlag) bars(mode === "riyad-home" ? "hadith" : (mode.indexOf("adhkar") === 0 ? "adhkar" : "prayer"));
+        /* 14 Dec 2026 (owner): the wisdom grid had no key of its own here, so the bar marked «الصلاة» while
+           the viewer was reading «الحكم». Each hosted grid names its own item now. */
+        if (openFlag) bars(mode === "riyad-home" ? "hadith" : (mode === "hikam-home" ? "wisdom" : (mode.indexOf("adhkar") === 0 ? "adhkar" : "prayer")));
         /* v1.40: the adhkar page fits 27 sections on one screen, so it takes a tighter top and bottom rhythm
            than the prayer page (the header line is one line and there is no sub-title to clear). */
         if (root) { root.classList.toggle("pw-adhkar", mode === "adhkar-home"); root.classList.toggle("pw-main", mode === "main"); root.classList.toggle("pw-occ", mode === "events"); }
@@ -3505,6 +3575,28 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 var kel = tiles[kk].el;
                 var kte = (kel && kel.querySelector) ? kel.querySelector(".adhkar__text") : null;
                 if (kte && (kte.textContent || "").slice(0, 60) === keepText) { keep = kk; focusIndex = kk; break; }
+            }
+        }
+        /* 14 Dec 2026 (owner, measured): on the prayer page the tiles were registered in build order, not in screen
+           order - «اليوم السابق/التالي» (y=749) sat AFTER «إعدادات الصلاة» and «أدوات الصلاة» (y=769) in the array,
+           so anything that reads the array as "the last thing on the screen" pointed at a row that is not the
+           bottom one. The array now follows the screen: top to bottom, then left to right, with the two bars in
+           their own place at the ends. Nothing in the movement rules changes - the array just stops disagreeing
+           with the screen. */
+        if (mode === "main" && tiles.length > 1) {
+            var anyBox = false;
+            for (var sb = 0; sb < tiles.length; sb++) {
+                var sbr = tiles[sb] && tiles[sb].el && tiles[sb].el.getBoundingClientRect ? tiles[sb].el.getBoundingClientRect() : null;
+                if (sbr && sbr.height > 0) { anyBox = true; break; }
+            }
+            if (anyBox) {
+                var keepIx = Math.min(keep, tiles.length - 1), keepEl = tiles[keepIx] ? tiles[keepIx].el : null;
+                tiles.sort(function (a, b) {
+                    var ra = a.el.getBoundingClientRect(), rb = b.el.getBoundingClientRect();
+                    if (Math.abs(ra.top - rb.top) > 6) return ra.top - rb.top;
+                    return ra.left - rb.left;
+                });
+                if (keepEl) { var nkIx = -1; for (var q2 = 0; q2 < tiles.length; q2++) if (tiles[q2].el === keepEl) { nkIx = q2; break; } if (nkIx >= 0) keep = nkIx; }
             }
         }
         stQuiet = true;                      /* v8.7.69: rebuilding the stations screen must not re-filter by the old focus */

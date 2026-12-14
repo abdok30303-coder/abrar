@@ -26,7 +26,6 @@ abrar-theme-layer.css::.tb-of::font-size
 abrar-theme-layer.css::.tb-foot::font-size
 abrar-theme-layer.css::.adhh-n::font-size
 abrar-theme-layer.css::.mq__stat-hint, .tb-foot::font-size
-abrar-theme-layer.css::.tb-dhikr-long::font-size
 abrar-theme-layer.css::.tb-txt::height
 abrar-theme-layer.css::.adhh-dw::font-size
 abrar-theme-layer.css::.adhh-dn::font-size
