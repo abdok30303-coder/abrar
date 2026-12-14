@@ -232,7 +232,10 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
    left dead space to its left, between two full-width rows. It takes the whole row now, like the
    prayer strip above it and "Continue where you left off" below. */
 .ah-wis { top: 628px; right: 80px; width: 1760px; height: auto; min-height: 272px; padding: 14px 34px; display: flex; align-items: center; gap: 28px; }   /* owner 12 Dec 2026: the design system values - the wisdom card was 200px at 604 and the «متابعة» card paid for it */
-.ah-wis__lab { flex: none; width: 200px; font-size: 28px; font-weight: 600; color: var(--ab-text-2); }
+.ah-wis__lab { flex: none; width: auto; max-width: 340px; white-space: nowrap; font-size: 28px; font-weight: 600; color: var(--ab-text-2); }
+/* 14 Dec 2026 (measured, en@1920): the label box was a fixed 200px and «Verse of the day» is 215px at 28px,
+   so the English label wrapped to two lines while the card had 1560px of empty space beside it. It sizes to
+   its own words now, up to 340px, which also covers the two bigger interface text sizes. */
 .ah-wis__in { flex: 1 1 auto; min-width: 0; height: 244px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }   /* 14 Dec 2026 (owner): a short verse left the bottom of the 276px card empty - the text and its source sit in the middle now, the card itself does not move */   /* 14 Dec 2026: 272 - 2x14 padding - the card took the row the «متابعة» card used to hold */
 /* no inner card: the verse sits on the card's own glass, not inside a second box */
 .ah-wis__in .sx-ev, .ah-wis__in .sx-ayah { width: 100%; background: none; border: 0; box-shadow: none; padding: 0; }
