@@ -95,6 +95,12 @@ body.has-abrar-home #skyB { opacity: 0; }
     box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
 }
 .ah-top__side { display: flex; align-items: center; gap: 16px; }
+/* 14 Dec 2026 (Muse via the owner, measured on 130a7f5): the bar's three columns were separated by nothing
+   but what space-between had left over (measured 47px at 720 and 90px at 1080 - slack, not design), and
+   .ah-top__center > * could shrink, so the clock's box came out 136px under 163px of ink and the
+   temperature landed on «AM». The columns keep a real floor now, and the clock keeps its own width. */
+.ah-top { column-gap: 24px; }
+.ah-top__clock { flex: 0 0 auto; }
 .ah-top__center { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 500; color: var(--ab-text-2); min-width: 0; }
 /* 12 Dec 2026: the centre's items wrapped their own text when the row got tight (English put the clock
    on two lines and the Hijri date on two), so a long bar read as a broken one. One line each now. */
@@ -425,6 +431,11 @@ body.big-text .pp2-row { height: auto; min-height: 94px; flex: none; }
     body > .ah-top { overflow: hidden; }
     body > .ah-top .ah-top__center { font-size: 18px; gap: 8px; }
     body > .ah-top .ah-top__clock { font-size: 26px; }
+    /* 14 Dec 2026 (Muse via the owner): the bar's columns keep 16px on a short screen, and «Makkah time»
+       gives way - it repeats the city badge that sits beside it in the same row, and on 1280x720 English the
+       row was 11px over its own content box with it in. */
+    body > .ah-top { column-gap: 16px; }
+    body > .ah-top .ah-top__tz { display: none; }
     body > .ah-top .ah-top__center > * { white-space: nowrap; }
     body > .ah-top .ah-top__date,
     body > .ah-top .ah-top__city,
