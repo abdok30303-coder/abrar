@@ -36145,6 +36145,37 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* 13 Dec 2026 (owner): the top bar carries the city, the date and the clock and nothing else. The
        one warning that matters - that the times are worked out on the device - sits under the times
        themselves on the prayer screen (js/prayer-page.js). Nothing here reads the network any more. */
+    /* the bar's temperature: the number only, in the same digit set as the clock, and gone (not empty) when
+       there is no reading. weather.js fetches in the background, so the bar polls the reading it already holds
+       every 30 seconds instead of asking the screen to reload. */
+    function wxReading() {
+        try {
+            var w = APL.weather && APL.weather.get ? APL.weather.get() : null;
+            if (!w || w.temp === undefined || w.temp === null) return null;
+            if (APL.weather.failed && APL.weather.failed()) return null;
+            return w;
+        } catch (e) { return null; }
+    }
+    function wxIcon(code, day) {
+        var clear = (code === 0 || code === 1) && day;
+        if (clear) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M18.4 5.6l-1.5 1.5M7.1 16.9l-1.5 1.5"/></svg>';
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10.2a3.8 3.8 0 0 0 .3-7.6A5.4 5.4 0 0 0 7 9.6 3.6 3.6 0 0 0 7 18z"/></svg>';
+    }
+    function wxPaint(node) {
+        if (!node) return;
+        var w = wxReading();
+        if (!w) { node.classList.add("is-off"); return; }
+        node.classList.remove("is-off");
+        var day = true;
+        try { var h = new Date().getHours(); day = h >= 6 && h < 19; } catch (eD) {}
+        var svg = node.querySelector("svg"), b = node.querySelector("b");
+        if (svg) svg.outerHTML = wxIcon(w.code | 0, day);
+        if (b) b.textContent = (APL.digits ? APL.digits(String(Math.round(w.temp))) : String(Math.round(w.temp)));
+    }
+    function wxTick() {
+        try { [].slice.call(document.querySelectorAll(".ah-top__wx")).forEach(wxPaint); } catch (e) {}
+    }
+    try { global.setInterval(wxTick, 30000); } catch (eI) {}
     function barParts() {
         var city = "";
         try { city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
@@ -36188,6 +36219,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         clk.appendChild(el("span", "ah-top__clocknum", (APL.digits ? APL.digits(cp.num) : cp.num)));
         if (cp.period) clk.appendChild(el("span", "ah-top__clockperiod", cp.period));
         mid.appendChild(clk);
+        /* Muse, 14 Dec 2026 (owner): the temperature rides beside the clock in the bar - no card, no border,
+           and no focus. It is a span, nothing registers it in the nav, and with no reading it is display:none
+           rather than a dash. */
+        try {
+            var wxEl = el("span", "ah-top__wx is-off", wxIcon(0, true) + "<b></b>");
+            mid.appendChild(wxEl);
+            wxPaint(wxEl);
+        } catch (eWX) {}
         /* the city badge is not part of the clock: it rides beside it in its own box, so the clock stays
            «٣:٢٠ م» and the badge stays readable (measured: the whole line, badge and all, was landing in
            the clock's number box and the period vanished) */
@@ -36308,7 +36347,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         } catch (e) {}
         return list;
     }
-    APL.abrarChrome = { topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine,
+    APL.abrarChrome = {
+        wxTick: wxTick, topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine,
                         withBarTiles: withBarTiles };
 })(window);
 
