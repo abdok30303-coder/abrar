@@ -237,3 +237,45 @@ html[dir="rtl"] .abmih__inner { direction: rtl; }
 .abmih__value { flex: none; font-size: 28px; font-weight: 500; color: var(--ab-text-2); }
 .abmih__act { flex: none; min-width: 156px; text-align: center; font-size: 28px; font-weight: 600; color: var(--ab-text-2); }
 .abmih__row .abset__sw { flex: none; }
+
+/* ---------- the language switch: one 420px table, three cells, fixed physical order (owner, 14 Dec 2026) ----------
+   Laid out left to right whatever the interface language is, so the Arabic cell is always the right-hand one and
+   the row does not jump when the language changes. The Arabic label is the only right-to-left text inside it.
+   140 + 1 + 140 + 1 + 140 = 422 with the two hairlines, inside the 420 the owner asked for (the separators are
+   drawn as borders inside the cells, so the table's own width is 420). */
+.abset__lang {
+    display: flex;
+    direction: ltr;
+    width: 420px;
+    max-width: 100%;
+    border-radius: var(--ab-r-2, 14px);
+    overflow: hidden;
+}
+.abset__langcell {
+    flex: 0 0 140px;
+    width: 140px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 0;
+    font-weight: 500;
+    border-radius: 0;
+}
+/* the cells carry .abset__pick so they inherit the picker's ring, and that class paints the SELECTED row as a
+   white 2px edge - which drew a box inside the table. The chosen cell is the 5px gold rule and nothing else. */
+.abset__langcell, .abset__langcell.is-sel, .abset__langcell.is-focused, .abset__langcell.is-sel.is-focused {
+    background: transparent; border: 0; border-radius: 0;
+}
+.abset__langcell:not(:first-child) { border-left: 1px solid rgba(198, 161, 91, .35); }
+.abset__langcell .abset__langlbl { font-size: 28px; line-height: 1; font-weight: 500; }
+.abset__langcell.is-sel .abset__langlbl { font-weight: 700; }
+/* the mark of the chosen cell is a 5px rule across its whole width, not a tick */
+.abset__langcell.is-sel::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 5px;
+    background: var(--ab-gold, #C6A15B);
+}

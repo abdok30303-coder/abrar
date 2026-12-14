@@ -39114,7 +39114,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var at = 0, i;
         for (i = 0; i < opts.length; i++) if (opts[i].id === curId) { at = i; break; }
         pick = { kind: kind, options: opts, at: at, opener: (openerIdx === undefined ? null : openerIdx), sec: secIdx };
-        render(at);
+        /* 14 Dec 2026 (owner, Claude's review): the language switch is three cells in one 420px table, in a FIXED
+           physical order - Français, English, عربي - so the Arabic cell is always on the right whatever the
+           interface language is. The table is built left to right (direction:ltr) and the Arabic label is the only
+           right-to-left text inside it. «تلقائي» is not a cell: when the pref is auto the cell of the language
+           actually in use is the selected one. */
+        if (kind === "lang") {
+            pick.cells = [{ id: "fr", label: "Français" }, { id: "en", label: "English" }, { id: "ar", label: "العربية" }];
+            var live = (pref("language") || "auto");
+            if (live === "auto") live = APL.lang || "ar";
+            pick.at = 0;
+            for (var ci = 0; ci < pick.cells.length; ci++) if (pick.cells[ci].id === live) pick.at = ci;
+        }
+        /* `at` above is the index in the OPTIONS list (which still carries «تلقائي»); the cells are a different,
+           three-item list, so the ring has to use pick.at. Measured on 1280x720: with pref=ar the ring landed on
+           «Français» and with pref=fr on «العربية» - exactly the index of the pref inside langOptions(). */
+        render(pick.at);
+        var ringAt = pick.at;
+        global.setTimeout(function () { if (pick && nav) nav.focus(ringAt); }, 32);
     }
     /* the section the picker was opened from must still be the open one when it closes: the rows are
        rebuilt with the list, and a focus that lands on the list on the way back used to switch sections */
@@ -39131,7 +39148,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function pickApply(idx) {
         if (!pick) return;
-        var o = pick.options[idx];
+        var o = (pick.cells && pick.cells[idx]) ? pick.cells[idx] : pick.options[idx];
         if (!o) return;
         var back = pick.opener, kind = pick.kind, keepSec = pick.sec;
         pick = null;
@@ -39145,8 +39162,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             setPref("language", o.id);
             var want = APL.resolveLang ? APL.resolveLang(o.id) : o.id;
             if (APL.setLang && APL.setLang(want)) {
-                try { render(back); } catch (e2) { try { open(); } catch (e3) {} }
-                if (back !== null && back !== undefined) { try { nav.focus(back); } catch (e4) {} }
+                /* 14 Dec 2026 (measured, 1280x720): render() only rebuilds the list and the panel, so the title,
+                   the top bar and the screen's own direction stayed in the old language - the rows came back in
+                   Arabic under a French «Réglages». The screen is rebuilt whole, in place, with no reload and
+                   no black frame, and the cursor goes back to the row that was used. */
+                try { rebuildScreen(keepSec, back); } catch (e2) { try { open(); } catch (e3) {} }
                 return;
             }
             global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
@@ -39187,6 +39207,22 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function buildList() {
         listEl.innerHTML = "";
+        if (pick && pick.cells) {
+            var langRow = el("div", "abset__lang");
+            pick.cells.forEach(function (o, i) {
+                var cell = el("div", "abset__sec abset__pick abset__langcell" + (i === pick.at ? " is-sel" : ""));
+                cell.setAttribute("data-lang", o.id);
+                var lbl = el("span", "abset__langlbl", o.label);
+                if (o.id === "ar") lbl.setAttribute("dir", "rtl");
+                cell.appendChild(lbl);
+                var crun = function () { pickApply(i); };
+                cell.addEventListener("click", crun);
+                reg(cell, crun);
+                langRow.appendChild(cell);
+            });
+            listEl.appendChild(langRow);
+            return;
+        }
         if (pick) {
             pick.options.forEach(function (o, i) {
                 var prow = el("div", "abset__sec abset__pick" + (i === pick.at ? " is-sel" : ""));
@@ -39328,6 +39364,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                method stopped dead. Both wrap now - one rule for the column, whether it lists sections or
                choices. */
             if (code === enter) { if (!enterSeen(i, e)) pickApply(i); return true; }
+            if (pick.cells && (code === left || code === right)) {
+                /* physical arrows: the row is laid out left to right, so Right is the cell on the right */
+                var nj = i + (code === right ? 1 : -1);
+                if (nj < 0 || nj >= pick.cells.length) return true;
+                nav.focus(nj);
+                if (APL.sound) APL.sound.tick();
+                return true;
+            }
             var pn = pick.options.length;
             if (code === down && i === pn - 1) { nav.focus(0); if (APL.sound) APL.sound.tick(); return true; }
             if (code === up && i === 0) { nav.focus(pn - 1); if (APL.sound) APL.sound.tick(); return true; }
@@ -39500,7 +39544,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            ended up with no ring at all until the Home Screen put one back on its own tile. */
         if (!(keep >= 0)) keep = 0;
         tiles = [];
-        ROW0 = pick ? pick.options.length : SEC_COUNT;
+        /* 14 Dec 2026 (measured, 1280x720, real remote): the language picker has no pick.options - it has
+           pick.cells - so ROW0 came out undefined, the cells were not treated as rows at all, and the cursor
+           landed on the LAST cell instead of the selected one. */
+        ROW0 = pick ? ((pick.cells && pick.cells.length) ? pick.cells.length : pick.options.length) : SEC_COUNT;
         buildList();
         if (pick) panelRows = []; else buildPanel();
         /* the nav bar is rebuilt with the tiles: it is not part of the section list */
@@ -39521,6 +39568,22 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (topBack) reg(topBack, function () { close(); });
         nav.setTiles(tiles.map(function (t) { return t.el; }), true);
         nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
+    }
+
+    /* a whole-screen redraw in the language now in force: same geometry, same section, same cursor, no reload */
+    function rebuildScreen(keepSec, back) {
+        var parent = root && root.parentNode;
+        if (!parent) { open(keepSec); return; }
+        try { APL.popNav(nav); } catch (e) {}
+        parent.removeChild(root);
+        root = null; inner = null; nav = null; listEl = null; panelEl = null; tiles = []; focusIndex = keepSec;
+        build();
+        secIdx = keepSec;
+        render(keepSec, keepSec);
+        fit();
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
+        APL.pushNav(nav);
+        if (back !== null && back !== undefined) nav.focus(back);
     }
 
     function open(sec) {
