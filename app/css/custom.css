@@ -4359,6 +4359,16 @@ body.txt-mauve { --g1: #8a7dff; --g2: #f06fc0; --gm1: #b4a9ff; --gm2: #ff9ad6; -
 body.txt-g-goldlight { --g1: #FFF0B0; --g2: #FFC873; --gm1: #FFF7CC; --gm2: #FFD79A; --gs1: #FFF2BC; --gs2: #FFD082; --gl1: #8A6A1E; --gl2: #A8792C; --gmid: #FFC873; --gglow: rgba(255,200,115,0.5); --gtint: rgba(255,200,115,0.20); }
 body.txt-g-golddeep { --g1: #F2D67C; --g2: #D4AF37; --gm1: #F7E4A4; --gm2: #E0C159; --gs1: #F4DA8A; --gs2: #D9B544; --gl1: #7A5C00; --gl2: #8A6A10; --gmid: #D4AF37; --gglow: rgba(212,175,55,0.5); --gtint: rgba(212,175,55,0.20); }
 body.txt-g-silver { --g1: #FFFFFF; --g2: #C7CDD8; --gm1: #FFFFFF; --gm2: #DCE1E8; --gs1: #F2F4F7; --gs2: #CDD3DC; --gl1: #4A5058; --gl2: #6A7078; --gmid: #C7CDD8; --gglow: rgba(199,205,216,0.5); --gtint: rgba(199,205,216,0.20); }
+
+/* design round 21 (Muse, 14 Dec 2026): the four text colours now reach the launcher's own text.
+   Everything below these three lines only ever matched the pre-v9 home markup (.hc__*, .pw__*, .amb__*,
+   .statusx__*), which the current home no longer uses, so picking a colour changed nothing on screen.
+   The current home draws its text with var(--ab-text) from abrar-themes.css, and --ab-text is declared on
+   html[data-theme=...]; declaring it on body puts it nearer to every .ah-* element and wins.
+   White stays the default: no rule, no override. Values are the block's own --g1 / --gm2, not new ones. */
+body.txt-g-goldlight { --ab-text: #FFF0B0; }
+body.txt-g-golddeep { --ab-text: #F2D67C; }
+body.txt-g-silver { --ab-text: #C7CDD8; }   /* owner 14 Dec: the warm silver uses the block's --g2, so it cannot be mistaken for white */
 body.txt-mauve .hc__t, body.txt-mauve .hc__s, body.txt-mauve .hc__dow, body.txt-mauve .hc__greg, body.txt-mauve .hc__hijri, body.txt-mauve .hc__greet,
 body.txt-mauve .shelfinfo__title, body.txt-mauve .shelfinfo__meta, body.txt-mauve .saver__time, body.txt-mauve .saver__label {
     background-image: -webkit-linear-gradient(left, var(--g1), var(--g2)); background-image: linear-gradient(to right, var(--g1), var(--g2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; text-shadow: none; -webkit-filter: drop-shadow(0 2px 5px rgba(0,0,0,.85)); filter: drop-shadow(0 2px 5px rgba(0,0,0,.85));

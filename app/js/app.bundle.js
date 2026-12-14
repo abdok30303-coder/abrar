@@ -6497,6 +6497,11 @@ window.APL_LANG_FR = {
  "OK for another one · browse the 53 sections · Back to exit": "OK pour une autre · parcourir les 53 sections · Retour pour quitter",
  "Full width on Home": "Pleine largeur sur l'accueil",
  "Verse of the day": "Verset du jour",
+ "Ayah": "Verset",
+ "Hadith": "Hadith",
+ "Home text": "Texte d'accueil",
+ "Hadith of the day": "Hadith du jour",
+ "From Riyad as-Salihin": "Extrait de Riyad as-Salihin",
  "Verse and tafsir": "Verset et tafsir",
  "Wisdom of the day": "Sagesse du jour",
  "My next occasion": "Ma prochaine occasion",
@@ -37170,7 +37175,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        hides itself if that markup arrives without a source. */
     function buildWisdom() {
         var card = el("div", "ab-card ah-wis");
-        var lab = el("div", "ah-wis__lab", L("آية اليوم", "Verse of the day"));
+        var lab = el("div", "ah-wis__lab", wisdomLabel());
         var box = el("div", "ah-wis__in");
         refs.hk = box;
         fillWisdom(box, card);
@@ -37190,16 +37195,74 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         reg(card, run);
         return card;
     }
-    function fillWisdom(box, card) {
-        var html = "";
-        /* the only text this card shows is a verse from the shipped Quran data, with its reference */
-        try {
-            if (APL.dailyAyah) {
-                var v = APL.dailyAyah.today();
-                if (!v) { APL.dailyAyah.load(function () { if (refs.hk) { fillWisdom(refs.hk, refs.hk.parentNode); if (refs.hk.parentNode) refs.hk.parentNode.classList.remove("is-empty"); } }); }
-                else html = APL.dailyAyah.markup(v) || "";
-            }
-        } catch (e) { html = ""; }
+    /* ---------- the card's text: a verse, a hadith, a wisdom, or nothing (owner 14 Dec 2026) ----------
+       One choice, saved as the pref "homeText", and the same choice the mihrab reads. The hadith comes from
+       the shipped Riyad as-Salihin pack and the wisdom from the shipped hekam sections; both are picked by
+       the day of the year so the card changes daily without a timer and without a network call. */
+    function homeTextKind() {
+        var k = "ayah";
+        try { if (APL.sys && APL.sys.pref) k = APL.sys.pref("homeText") || "ayah"; } catch (e) {}
+        return (k === "hadith" || k === "hikma" || k === "none") ? k : "ayah";
+    }
+    function hkEsc(v) {
+        return String(v === undefined || v === null ? "" : v).replace(/[&<>"]/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+        });
+    }
+    function hkBox(text, src) {
+        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + hkEsc(text) + '</div>' +
+               '<div class="sx-ayah__s">' + hkEsc(src) + '</div></div>';
+    }
+    function dayIndex(n) {
+        if (!n || n < 1) return 0;
+        var d = new Date();
+        var k = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+        return ((k % n) + n) % n;
+    }
+    function hadithMarkup(cb) {
+        var run = function () {
+            try {
+                APL.riyad.load(function (ok) {
+                    if (!ok || !APL.riyad.text) { cb(""); return; }
+                    var n = APL.riyad.count(1), t = APL.riyad.text(1, dayIndex(n));
+                    cb(t ? hkBox(t, L("من رياض الصالحين", "From Riyad as-Salihin")) : "");
+                });
+            } catch (e) { cb(""); }
+        };
+        if (APL.riyad) { run(); return; }
+        if (APL.lazyLoad) { APL.lazyLoad("js/riyad.js", function () { run(); }); return; }
+        cb("");
+    }
+    function hikmaMarkup(cb) {
+        var get = function (url, done) {
+            try {
+                if (APL.fetchJSON) { APL.fetchJSON(url, 10000).then(function (d) { done(d); }, function () { done(null); }); return; }
+            } catch (e) {}
+            done(null);
+        };
+        get("data/hekam/sections.json", function (secs) {
+            if (!secs || !secs.length) { cb(""); return; }
+            var s = secs[dayIndex(secs.length)];
+            get("data/hekam/" + s.file, function (d) {
+                var items = (d && d.items) || [];
+                if (!items.length) { cb(""); return; }
+                var it = items[dayIndex(items.length)];
+                cb(hkBox(it.text || "", it.ref || d.name || ""));
+            });
+        });
+    }
+    function wisdomLabel() {
+        var k = homeTextKind();
+        if (k === "hadith") return L("حديث اليوم", "Hadith of the day");
+        if (k === "hikma") return L("حكمة اليوم", "Wisdom of the day");
+        return L("آية اليوم", "Verse of the day");
+    }
+    /* the one place that puts text into the card: the ayah path, the hadith path and the wisdom path all
+       land here, so the empty state and the fit are written once. */
+    /* the one place that puts text into the card: the ayah path, the hadith path and the wisdom path all
+       land here, so the empty state and the fit are written once. */
+    function paintWisdom(box, card, html) {
+        if (!box) return;
         if (!html || html.indexOf("sx-ayah__s") < 0) {
             box.innerHTML = "";
             if (card) card.classList.add("is-empty");
@@ -37215,6 +37278,37 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            design system's 136px card: «زِدْنِي عِلْمًا» was cut through the descenders. Once the card is laid
            out the fit is run again. */
         if (global.requestAnimationFrame) global.requestAnimationFrame(function () { try { fitWisdom(box); } catch (eF) {} });
+    }
+    /* The home re-renders while these load, and a box that is replaced mid-fetch would never be painted.
+       The text is kept per kind for the session, so the second render paints from memory at once - and the
+       card does not read the 3MB hadith pack again on every render. */
+    var hkCache = {};
+    function fillWisdom(box, card) {
+        var kind = homeTextKind();
+        if (kind === "none") { paintWisdom(box, card, ""); return; }
+        if (kind !== "ayah") {
+            if (hkCache[kind]) { paintWisdom(box, card, hkCache[kind]); return; }
+            /* the box this fetch started for can be gone by the time it lands: the home re-renders while the
+               3MB hadith pack or a hekam section is still being read. refs.hk is the box on screen now. */
+            var land = function (h) {
+                if (h) hkCache[kind] = h;
+                var live = (refs && refs.hk) || box;
+                paintWisdom(live, (live && live.parentNode) || card, h);
+            };
+            if (kind === "hadith") { hadithMarkup(land); return; }
+            hikmaMarkup(land);
+            return;
+        }
+        var html = "";
+        /* the only text this card shows is a verse from the shipped Quran data, with its reference */
+        try {
+            if (APL.dailyAyah) {
+                var v = APL.dailyAyah.today();
+                if (!v) { APL.dailyAyah.load(function () { if (refs.hk) { fillWisdom(refs.hk, refs.hk.parentNode); if (refs.hk.parentNode) refs.hk.parentNode.classList.remove("is-empty"); } }); }
+                else html = APL.dailyAyah.markup(v) || "";
+            }
+        } catch (e) { html = ""; }
+        paintWisdom(box, card, html);
     }
     /* review 9: 44px, two lines at most; a longer text steps down a little, it is never cut mid-verse */
     function fitWisdom(box) {
@@ -38123,6 +38217,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { ar: "المظهر", en: "Appearance", rows: rowsLook },
         { ar: "الثيم", en: "Theme", rows: uiThemeRows },
         { ar: "لون النص", en: "Text colour", rows: themeRows },
+        { ar: "نص الرئيسية", en: "Home text", rows: rowsHomeText },
         { ar: "عن أبرار", en: "About Abrar", rows: rowsAbout }
     ];
     /* 14 Dec 2026 (measured): SEC_COUNT was the literal 8 and stayed 8 when the «الثيم» section was added, so
@@ -38168,6 +38263,28 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             { id: "auto", label: L("تلقائي", "Automatic"), note: "" }
         ];
     }
+    /* owner 14 Dec 2026: one choice for the home card's text, and the mihrab reads the same key. */
+    function homeTextOptions() {
+        return [
+            { id: "ayah", label: L("آية", "Ayah"), note: "" },
+            { id: "hadith", label: L("حديث", "Hadith"), note: "" },
+            { id: "hikma", label: L("حكمة", "Wisdom"), note: "" },
+            { id: "none", label: L("بدون", "None"), note: "" }
+        ];
+    }
+    function homeTextName() {
+        var cur = pref("homeText") || "ayah", i, o = homeTextOptions();
+        for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
+        return o[0].label;
+    }
+    function rowsHomeText() {
+        return [{
+            label: L("نص الرئيسية", "Home text"),
+            value: function () { return homeTextName(); },
+            action: L("تغيير", "Change"),
+            run: function () { openPick("homeText", nav ? nav.index : null); }
+        }];
+    }
     function methodOptions() {
         var list = global.APL_METHODS || [], out = [], i, j, m;
         for (i = 0; i < METHOD_CYCLE.length; i++) {
@@ -38189,8 +38306,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return (v === undefined || v === null || v === "auto") ? "auto" : String(parseInt(v, 10));
     }
     function openPick(kind, openerIdx) {
-        var opts = kind === "lang" ? langOptions() : methodOptions();
-        var curId = kind === "lang" ? (pref("language") || "auto") : curMethodId();
+        var opts = kind === "lang" ? langOptions() : (kind === "homeText" ? homeTextOptions() : methodOptions());
+        var curId = kind === "lang" ? (pref("language") || "auto") : (kind === "homeText" ? (pref("homeText") || "ayah") : curMethodId());
         var at = 0, i;
         for (i = 0; i < opts.length; i++) if (opts[i].id === curId) { at = i; break; }
         pick = { kind: kind, options: opts, at: at, opener: (openerIdx === undefined ? null : openerIdx), sec: secIdx };
@@ -38227,6 +38344,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 return;
             }
             global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
+            return;
+        }
+        if (kind === "homeText") {
+            setPref("homeText", o.id);
+            try { if (APL.abrarHome && APL.abrarHome.refresh) APL.abrarHome.refresh(); } catch (e1) {}
+            render(back);
+            if (back !== null && back !== undefined) nav.focus(back);
             return;
         }
         setPref("prayerMethod", o.id);

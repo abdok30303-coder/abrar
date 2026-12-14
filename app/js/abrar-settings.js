@@ -504,6 +504,7 @@
         { ar: "المظهر", en: "Appearance", rows: rowsLook },
         { ar: "الثيم", en: "Theme", rows: uiThemeRows },
         { ar: "لون النص", en: "Text colour", rows: themeRows },
+        { ar: "نص الرئيسية", en: "Home text", rows: rowsHomeText },
         { ar: "عن أبرار", en: "About Abrar", rows: rowsAbout }
     ];
     /* 14 Dec 2026 (measured): SEC_COUNT was the literal 8 and stayed 8 when the «الثيم» section was added, so
@@ -549,6 +550,28 @@
             { id: "auto", label: L("تلقائي", "Automatic"), note: "" }
         ];
     }
+    /* owner 14 Dec 2026: one choice for the home card's text, and the mihrab reads the same key. */
+    function homeTextOptions() {
+        return [
+            { id: "ayah", label: L("آية", "Ayah"), note: "" },
+            { id: "hadith", label: L("حديث", "Hadith"), note: "" },
+            { id: "hikma", label: L("حكمة", "Wisdom"), note: "" },
+            { id: "none", label: L("بدون", "None"), note: "" }
+        ];
+    }
+    function homeTextName() {
+        var cur = pref("homeText") || "ayah", i, o = homeTextOptions();
+        for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
+        return o[0].label;
+    }
+    function rowsHomeText() {
+        return [{
+            label: L("نص الرئيسية", "Home text"),
+            value: function () { return homeTextName(); },
+            action: L("تغيير", "Change"),
+            run: function () { openPick("homeText", nav ? nav.index : null); }
+        }];
+    }
     function methodOptions() {
         var list = global.APL_METHODS || [], out = [], i, j, m;
         for (i = 0; i < METHOD_CYCLE.length; i++) {
@@ -570,8 +593,8 @@
         return (v === undefined || v === null || v === "auto") ? "auto" : String(parseInt(v, 10));
     }
     function openPick(kind, openerIdx) {
-        var opts = kind === "lang" ? langOptions() : methodOptions();
-        var curId = kind === "lang" ? (pref("language") || "auto") : curMethodId();
+        var opts = kind === "lang" ? langOptions() : (kind === "homeText" ? homeTextOptions() : methodOptions());
+        var curId = kind === "lang" ? (pref("language") || "auto") : (kind === "homeText" ? (pref("homeText") || "ayah") : curMethodId());
         var at = 0, i;
         for (i = 0; i < opts.length; i++) if (opts[i].id === curId) { at = i; break; }
         pick = { kind: kind, options: opts, at: at, opener: (openerIdx === undefined ? null : openerIdx), sec: secIdx };
@@ -608,6 +631,13 @@
                 return;
             }
             global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
+            return;
+        }
+        if (kind === "homeText") {
+            setPref("homeText", o.id);
+            try { if (APL.abrarHome && APL.abrarHome.refresh) APL.abrarHome.refresh(); } catch (e1) {}
+            render(back);
+            if (back !== null && back !== undefined) nav.focus(back);
             return;
         }
         setPref("prayerMethod", o.id);
