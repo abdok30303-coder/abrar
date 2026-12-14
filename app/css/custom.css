@@ -6819,7 +6819,7 @@ body.font-150 .adhh-grid--hk .adhh-n { font-size: calc(28px * 1.35) !important; 
 .ah-wis__in .sx-ayah__t {
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 1;
+    -webkit-line-clamp: 3;
     overflow: hidden;
 }
 

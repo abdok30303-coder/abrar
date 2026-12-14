@@ -37220,7 +37220,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function fitWisdom(box) {
         var t = box.querySelector(".sx-ayah__t");
         if (!t) return;
-        var size = 48;
+        /* 14 Dec 2026 (owner 5:30): the text card took the row the «متابعة» card held, so this fit no longer
+           has to squeeze the verse into 108px and started reaching 48px - bigger than the card's own type.
+           The ceiling is the design system's 40px from abrar-screens.css, which is the size the card was
+           drawn at; the fit still steps down below it for a long text. */
+        var size = 40;
         t.style.fontSize = size + "px";
         while (size > 28 && box.scrollHeight > box.clientHeight + 1) {
             size -= 1;
@@ -37349,7 +37353,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         inner.appendChild(buildWisdom());
         var tasksCard = buildTasksCard();
         if (tasksCard) inner.appendChild(tasksCard);
-        inner.appendChild(buildAction());
+        /* 14 Dec 2026 (owner, 5:30): the «متابعة من حيث توقفت» card is gone from the screen - the text card
+           takes its place. buildAction() is kept for the reading position logic but is no longer mounted. */
         buildNavBar();
         if (nav) {
             /* the status rows are rebuilt by js/home-status.js on its own schedule, so the cursor is
