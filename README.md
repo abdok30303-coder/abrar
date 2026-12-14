@@ -1,6 +1,6 @@
 # أبرار · Abrar
 
-A prayer and Quran app for Samsung Tizen 6.5+ TVs, built for the Samsung app
+A prayer and Quran app for Samsung Tizen 6.0+ TVs, built for the Samsung app
 store: **an ordinary app, not a launcher**. No root, no home-screen role, no
 Vetro, no HDMI layer, no self-update, no account, no ads, no telemetry.
 

@@ -5,7 +5,7 @@
 Apps2Samsung is a free tool that installs apps on Samsung TVs from your computer or phone. You do **not** need to know anything about programming.
 
 ## What you need
-- A Samsung Smart TV from **2022 or newer** (Tizen 6.5+).
+- A Samsung Smart TV from **2021 or newer** (Tizen 6.0+).
 - A computer (Windows, macOS or Linux) or a phone, connected to the **same Wi-Fi / network as the TV**.
 - The file **`salah-launcher-v8.9.140.wgt`** from the [Releases page](../../../releases).
 - The **Apps2Samsung** tool: <https://github.com/Apps2Samsung/Apps2Samsung/releases> (homepage: apps2samsung.madebypatrick.nl).
@@ -54,7 +54,7 @@ Sideloading is done at your own risk, and enabling Developer Mode can affect sup
 أداة **Apps2Samsung** مجانية، بتثبّت التطبيقات على شاشة سامسونج من الكمبيوتر أو الموبايل. مش محتاج أي خبرة برمجة.
 
 ## المطلوب
-- شاشة سامسونج ذكية موديل **2022 أو أحدث** (Tizen 6.5 فما فوق).
+- شاشة سامسونج ذكية موديل **2021 أو أحدث** (Tizen 6.0 فما فوق).
 - كمبيوتر (ويندوز أو ماك أو لينكس) أو موبايل، على **نفس شبكة الواي فاي بتاعة الشاشة**.
 - ملف **`salah-launcher-v8.9.140.wgt`** من صفحة [Releases](../../../releases).
 - أداة **Apps2Samsung**: <https://github.com/Apps2Samsung/Apps2Samsung/releases>
