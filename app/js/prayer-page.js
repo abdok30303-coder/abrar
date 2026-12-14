@@ -291,7 +291,9 @@
     function openAdhkar(tab) {
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("prayer");
+        var wasOpenA = openFlag;
         ensureOpen();
+        readerHostedPage = !wasOpenA;
         mainReturn = focusIndex;
         mode = "adhkar-home";
         focusIndex = adhLastFocus;
@@ -975,8 +977,21 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         APL.lazyLoad("js/hikam.js", function (ok) { if (ok && APL.hikam) go(); else loadFail(); });
     }
     /* رياض الصالحين: the Wisdom page's own home grid, then its reading window (js/riyad.js). */
+    /* 14 Dec 2026 (owner, measured): the hadith and the adhkar open from the Home bar through this page, so Back
+       from them landed on the prayer page - still open, its own card focused - and reaching the app took a second
+       Back. Measured before: Home -> hadith -> RETURN = the prayer page still open, focus on pp2-next. When the
+       page was opened only to host them, Back closes it and the viewer is back where he came from. */
+    var readerHostedPage = false;
+    function leaveToWhereWeCame() {
+        if (!readerHostedPage) return false;
+        readerHostedPage = false;
+        close();
+        return true;
+    }
     function openRiyad() {
+        var wasOpen = openFlag;
         ensureOpen();
+        readerHostedPage = !wasOpen;
         mainReturn = focusIndex;
         mode = "riyad-home";
         focusIndex = 0;
@@ -3461,10 +3476,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (mode === "stations") { mode = "main"; focusIndex = stationReturn; render(); return; }
                 if (mode === "tools") { focusIndex = mainReturn; mode = "main"; render(); return; }
                 if (mode === "hikam-home") { focusIndex = mainReturn; mode = "main"; render(); return; }
-                if (mode === "riyad-home") { focusIndex = mainReturn; mode = "main"; render(); return; }
+                if (mode === "riyad-home") { if (leaveToWhereWeCame()) return; focusIndex = mainReturn; mode = "main"; render(); return; }
                 if (mode === "hekam") { mode = "hikam-home"; focusIndex = HK_BAR_AT; render(); return; }
                 if (mode === "city" && cityCC) { cityCC = null; focusIndex = 0; render(); return; }      // v8.7.28: back from a country's cities to the countries
                 if (mode === "city" || mode === "events" || mode === "weather" || mode === "adjust" || mode === "adhkar" || mode === "adhkar-home" || mode === "tasbih") {
+                    if (mode === "adhkar-home" && leaveToWhereWeCame()) return;
                     focusIndex = mainReturn;
                     mode = "main";
                     render();
