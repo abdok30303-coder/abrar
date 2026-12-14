@@ -703,7 +703,11 @@
     /* the nine items and their order live in abrar-chrome.js; this screen only says which one is its own */
     function navItems() { return APL.abrarChrome.navItems("settings"); }
     function buildNavBar() {
-        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings", reg: reg }));
+        /* 14 Dec 2026: the bar is drawn and clickable but it is not a tile on this screen. The cursor lives in
+           the section list (a closed ring) and the panel beside it; the way out of Settings is Back. A bar the
+           arrows can enter is a bar the arrows can strand the cursor on - measured on the remote: Down on the
+           bar did nothing and Up walked into the panel's rows and stopped. */
+        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings" }));
     }
 
     /* ---------- the rows take the cursor ----------
@@ -742,22 +746,19 @@
                v0.2.1 (design round 6, Muse): the section also OPENS here and only here. Walking the seven
                sections with the arrows used to rebuild the panel on every step - six rebuilds of the same
                content while the cursor crossed the list, and the flicker that came with them. */
+            /* 14 Dec 2026 (Muse, measured on the remote): the list is a CLOSED ring. Down on the last section
+               goes back to the first, Up on the first goes to the last, and no arrow ever leaves the list. It
+               used to hand the cursor to the bottom bar, and from there the bar's own Down did nothing and Up
+               wandered into the rows of the left panel (12, 11, 10, 9 ... and then six presses with no
+               movement at all): the viewer had no way back to the sections. The bar is left with Back, which
+               is what a viewer reaches for anyway. */
             if (code === down && i === ROW0 - 1) {
-                /* the way out of the list is the page's own entry in the bar below, not its first item.
-                   12 Dec 2026 (Claude, on the code): the index was a fixed SEC_COUNT + 8, which is only
-                   right when the open section has no rows - with rows it landed inside them, on a different
-                   tile for every section and never on «الإعدادات». The bar starts after the rows, and its
-                   own entry is the last of its nine items. */
-                nav.focus(ROW0 + rowCount() + (navItems().length - 1));
+                nav.focus(0);
                 if (APL.sound) APL.sound.tick();
                 return true;
             }
-            /* 13 Dec 2026 (owner, measured): UP on the first section did nothing, and DOWN from the bottom bar
-               did nothing either - the bar took the focus and the viewer had no way back up. The list and the
-               bar are one ring now: UP from the first section enters the bar, DOWN from the bar returns to the
-               first section. */
             if (code === up && i === 0) {
-                nav.focus(ROW0 + rowCount() + (navItems().length - 1));
+                nav.focus(ROW0 - 1);
                 if (APL.sound) APL.sound.tick();
                 return true;
             }
@@ -879,6 +880,10 @@
         if (!inner) return;
         var keep = (forceIdx !== undefined && forceIdx !== null) ? forceIdx : ((nav && nav.index >= 0) ? nav.index : focusIndex);
         if (keepIdx !== undefined && keepIdx !== null) keep = keepIdx;
+        /* 14 Dec 2026 (measured): a render that came while nav.index was -1 (setTiles clears it, then
+           refocuses) kept the -1 and called focus(-1), which returns without doing anything - the screen
+           ended up with no ring at all until the Home Screen put one back on its own tile. */
+        if (!(keep >= 0)) keep = 0;
         tiles = [];
         ROW0 = pick ? pick.options.length : SEC_COUNT;
         buildList();
@@ -916,6 +921,17 @@
         (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
+        /* 14 Dec 2026 (Muse, measured on the remote): the screen opened with the ring still on the Home tile
+           underneath, so nothing on Settings looked focused and the first Down moved the cursor to the SECOND
+           section - «المدينة والموقع» could only be reached by pressing Up. The ring is put back on the open
+           section once the screen is really on the glass. */
+        var raf = global.requestAnimationFrame || function (f) { return global.setTimeout(f, 16); };
+        raf(function () {
+            if (!openFlag || !root) return;
+            var cur = document.querySelector(".is-focused");
+            if (cur && root.contains && root.contains(cur)) return;
+            nav.focus(nav.index >= 0 ? nav.index : secIdx);
+        });
     }
 
     function close() {

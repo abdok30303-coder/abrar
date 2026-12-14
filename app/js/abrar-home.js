@@ -668,7 +668,10 @@
             /* the status rows are rebuilt by js/home-status.js on its own schedule, so the cursor is
                restored by the tile's KEY first and only falls back to the index */
             nav.setTiles(allTiles().map(function (t) { return t.el; }), true, first === true);
-            if (first !== true) {
+            /* 14 Dec 2026 (measured on the remote): a Home rebuild under an open page put the ring back on a
+               Home tile, so Settings opened with no cursor on it and the first Down landed on the second
+               section. A Home that something else is covering draws itself but does not take the cursor. */
+            if (first !== true && !(APL.homeCovered && APL.homeCovered())) {
                 var byKey = indexOfKey(keepKey);
                 /* the 60 s rebuild must not take the ring from a screen on top of Home */
                 var heldRing60 = heldRing();

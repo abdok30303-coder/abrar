@@ -167,11 +167,19 @@
     Nav.prototype.setTiles = function (tiles, keepIndex, deferFocus) {
         if (this._hold && this.tiles[this._hold.idx] !== tiles[this._hold.idx]) this.cancelHold();
         var prev = this.current();
+        var oldTiles = this.tiles || [];
         if (prev) prev.classList.remove("is-focused");
         var prevIdx = this.index;
         this.tiles = tiles;
         this.invalidateGeometry();
-        clearRings();
+        /* 14 Dec 2026 (measured, on the remote): clearRings() swept the WHOLE document, so a Home Screen that
+           rebuilt underneath an open page wiped that page's ring - the viewer saw a screen with no cursor for
+           about half a second and then the Home tile lit up under the page. Only this nav's own tiles are
+           cleared here; a ring on another screen is that screen's business. */
+        for (var z = 0; z < oldTiles.length; z++) {
+            try { if (oldTiles[z] && oldTiles[z].classList) oldTiles[z].classList.remove("is-focused"); } catch (eZT) {}
+        }
+        if (ringEl && oldTiles.indexOf(ringEl) >= 0) ringEl = null;
         /* v8.9.108 (Voice Guide): a screen reader sees roles and names, not a CSS class. A tile with no role is a button; an icon-only tile
            takes its name from title / data-title. Nothing here changes how the arrows or OK behave. */
         for (var k = 0; k < tiles.length; k++) {
@@ -209,6 +217,14 @@
     var ringEl = null;
     function setFocus(el) {
         if (!el) return;
+        /* 14 Dec 2026 (measured on the remote): a Home Screen that something else is covering still painted
+           its own ring - a rebuild or a re-assert under Settings took the cursor off the open page, which is
+           why Settings opened with nothing focused and the first Down landed on the second section. A covered
+           Home never takes the ring. */
+        try {
+            var hr = global.APL && global.APL.abrarHome && global.APL.abrarHome.root ? global.APL.abrarHome.root() : null;
+            if (hr && hr.contains && hr.contains(el) && global.APL && global.APL.homeCovered && global.APL.homeCovered()) return;
+        } catch (eH) {}
         if (!ringEl || ringEl === el) {
             /* first ring of this screen, or the same element again: one sweep, not one per press */
             try {
@@ -1008,7 +1024,14 @@
        inline as well, and cleared again when the screen closes. */
     global.APL.invalidateNavGeometry = function () {
         try { for (var i = 0; i < stack.length; i++) if (stack[i].invalidateGeometry) stack[i].invalidateGeometry(); } catch (e) {}
+        /* 14 Dec 2026 (measured on the remote): this runs on every resize, and it cleared the ring of the
+           screen on top without putting it back - Settings opened and lost its cursor about a quarter of a
+           second later, so nothing looked focused and the first Down moved to the second section. The boxes
+           are what is stale here, not the cursor: the top screen keeps its ring. */
+        var keep = null;
+        try { var t = top(); if (t && t.tiles && t.index >= 0) keep = { nav: t, i: t.index }; } catch (eT) {}
         clearRings();
+        if (keep) { try { keep.nav.focus(keep.i); } catch (eF) {} }
     };
     try { global.addEventListener("resize", function () { global.APL.invalidateNavGeometry(); }); } catch (eR) {}
     /* v1.0.4 (owner 13 Dec 2026, a TV showing the whole app inside a small card at the top-left): a Tizen

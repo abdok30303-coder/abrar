@@ -18714,11 +18714,19 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     Nav.prototype.setTiles = function (tiles, keepIndex, deferFocus) {
         if (this._hold && this.tiles[this._hold.idx] !== tiles[this._hold.idx]) this.cancelHold();
         var prev = this.current();
+        var oldTiles = this.tiles || [];
         if (prev) prev.classList.remove("is-focused");
         var prevIdx = this.index;
         this.tiles = tiles;
         this.invalidateGeometry();
-        clearRings();
+        /* 14 Dec 2026 (measured, on the remote): clearRings() swept the WHOLE document, so a Home Screen that
+           rebuilt underneath an open page wiped that page's ring - the viewer saw a screen with no cursor for
+           about half a second and then the Home tile lit up under the page. Only this nav's own tiles are
+           cleared here; a ring on another screen is that screen's business. */
+        for (var z = 0; z < oldTiles.length; z++) {
+            try { if (oldTiles[z] && oldTiles[z].classList) oldTiles[z].classList.remove("is-focused"); } catch (eZT) {}
+        }
+        if (ringEl && oldTiles.indexOf(ringEl) >= 0) ringEl = null;
         /* v8.9.108 (Voice Guide): a screen reader sees roles and names, not a CSS class. A tile with no role is a button; an icon-only tile
            takes its name from title / data-title. Nothing here changes how the arrows or OK behave. */
         for (var k = 0; k < tiles.length; k++) {
@@ -18756,6 +18764,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     var ringEl = null;
     function setFocus(el) {
         if (!el) return;
+        /* 14 Dec 2026 (measured on the remote): a Home Screen that something else is covering still painted
+           its own ring - a rebuild or a re-assert under Settings took the cursor off the open page, which is
+           why Settings opened with nothing focused and the first Down landed on the second section. A covered
+           Home never takes the ring. */
+        try {
+            var hr = global.APL && global.APL.abrarHome && global.APL.abrarHome.root ? global.APL.abrarHome.root() : null;
+            if (hr && hr.contains && hr.contains(el) && global.APL && global.APL.homeCovered && global.APL.homeCovered()) return;
+        } catch (eH) {}
         if (!ringEl || ringEl === el) {
             /* first ring of this screen, or the same element again: one sweep, not one per press */
             try {
@@ -19555,7 +19571,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        inline as well, and cleared again when the screen closes. */
     global.APL.invalidateNavGeometry = function () {
         try { for (var i = 0; i < stack.length; i++) if (stack[i].invalidateGeometry) stack[i].invalidateGeometry(); } catch (e) {}
+        /* 14 Dec 2026 (measured on the remote): this runs on every resize, and it cleared the ring of the
+           screen on top without putting it back - Settings opened and lost its cursor about a quarter of a
+           second later, so nothing looked focused and the first Down moved to the second section. The boxes
+           are what is stale here, not the cursor: the top screen keeps its ring. */
+        var keep = null;
+        try { var t = top(); if (t && t.tiles && t.index >= 0) keep = { nav: t, i: t.index }; } catch (eT) {}
         clearRings();
+        if (keep) { try { keep.nav.focus(keep.i); } catch (eF) {} }
     };
     try { global.addEventListener("resize", function () { global.APL.invalidateNavGeometry(); }); } catch (eR) {}
     /* v1.0.4 (owner 13 Dec 2026, a TV showing the whole app inside a small card at the top-left): a Tizen
@@ -37142,7 +37165,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             /* the status rows are rebuilt by js/home-status.js on its own schedule, so the cursor is
                restored by the tile's KEY first and only falls back to the index */
             nav.setTiles(allTiles().map(function (t) { return t.el; }), true, first === true);
-            if (first !== true) {
+            /* 14 Dec 2026 (measured on the remote): a Home rebuild under an open page put the ring back on a
+               Home tile, so Settings opened with no cursor on it and the first Down landed on the second
+               section. A Home that something else is covering draws itself but does not take the cursor. */
+            if (first !== true && !(APL.homeCovered && APL.homeCovered())) {
                 var byKey = indexOfKey(keepKey);
                 /* the 60 s rebuild must not take the ring from a screen on top of Home */
                 var heldRing60 = heldRing();
@@ -38101,7 +38127,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* the nine items and their order live in abrar-chrome.js; this screen only says which one is its own */
     function navItems() { return APL.abrarChrome.navItems("settings"); }
     function buildNavBar() {
-        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings", reg: reg }));
+        /* 14 Dec 2026: the bar is drawn and clickable but it is not a tile on this screen. The cursor lives in
+           the section list (a closed ring) and the panel beside it; the way out of Settings is Back. A bar the
+           arrows can enter is a bar the arrows can strand the cursor on - measured on the remote: Down on the
+           bar did nothing and Up walked into the panel's rows and stopped. */
+        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings" }));
     }
 
     /* ---------- the rows take the cursor ----------
@@ -38140,22 +38170,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                v0.2.1 (design round 6, Muse): the section also OPENS here and only here. Walking the seven
                sections with the arrows used to rebuild the panel on every step - six rebuilds of the same
                content while the cursor crossed the list, and the flicker that came with them. */
+            /* 14 Dec 2026 (Muse, measured on the remote): the list is a CLOSED ring. Down on the last section
+               goes back to the first, Up on the first goes to the last, and no arrow ever leaves the list. It
+               used to hand the cursor to the bottom bar, and from there the bar's own Down did nothing and Up
+               wandered into the rows of the left panel (12, 11, 10, 9 ... and then six presses with no
+               movement at all): the viewer had no way back to the sections. The bar is left with Back, which
+               is what a viewer reaches for anyway. */
             if (code === down && i === ROW0 - 1) {
-                /* the way out of the list is the page's own entry in the bar below, not its first item.
-                   12 Dec 2026 (Claude, on the code): the index was a fixed SEC_COUNT + 8, which is only
-                   right when the open section has no rows - with rows it landed inside them, on a different
-                   tile for every section and never on «الإعدادات». The bar starts after the rows, and its
-                   own entry is the last of its nine items. */
-                nav.focus(ROW0 + rowCount() + (navItems().length - 1));
+                nav.focus(0);
                 if (APL.sound) APL.sound.tick();
                 return true;
             }
-            /* 13 Dec 2026 (owner, measured): UP on the first section did nothing, and DOWN from the bottom bar
-               did nothing either - the bar took the focus and the viewer had no way back up. The list and the
-               bar are one ring now: UP from the first section enters the bar, DOWN from the bar returns to the
-               first section. */
             if (code === up && i === 0) {
-                nav.focus(ROW0 + rowCount() + (navItems().length - 1));
+                nav.focus(ROW0 - 1);
                 if (APL.sound) APL.sound.tick();
                 return true;
             }
@@ -38277,6 +38304,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (!inner) return;
         var keep = (forceIdx !== undefined && forceIdx !== null) ? forceIdx : ((nav && nav.index >= 0) ? nav.index : focusIndex);
         if (keepIdx !== undefined && keepIdx !== null) keep = keepIdx;
+        /* 14 Dec 2026 (measured): a render that came while nav.index was -1 (setTiles clears it, then
+           refocuses) kept the -1 and called focus(-1), which returns without doing anything - the screen
+           ended up with no ring at all until the Home Screen put one back on its own tile. */
+        if (!(keep >= 0)) keep = 0;
         tiles = [];
         ROW0 = pick ? pick.options.length : SEC_COUNT;
         buildList();
@@ -38314,6 +38345,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
+        /* 14 Dec 2026 (Muse, measured on the remote): the screen opened with the ring still on the Home tile
+           underneath, so nothing on Settings looked focused and the first Down moved the cursor to the SECOND
+           section - «المدينة والموقع» could only be reached by pressing Up. The ring is put back on the open
+           section once the screen is really on the glass. */
+        var raf = global.requestAnimationFrame || function (f) { return global.setTimeout(f, 16); };
+        raf(function () {
+            if (!openFlag || !root) return;
+            var cur = document.querySelector(".is-focused");
+            if (cur && root.contains && root.contains(cur)) return;
+            nav.focus(nav.index >= 0 ? nav.index : secIdx);
+        });
     }
 
     function close() {
