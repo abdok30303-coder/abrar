@@ -73,7 +73,10 @@
         var m = methodInfo();
         return APL.t("Prayer times: {method}. Timezone {tz}.", { method: APL.lang === "ar" ? m.ar : m.en, tz: tz() });
     }
-    function tzHours(isoDay) { var o = at(isoDay, "12:00"); return o ? cairoOffset(o) / 3600000 : 2; }
+    /* 14 Dec 2026 (infinall): a failed offset calculation fell back to +2 for every city in the world, so a
+       TV that could not work out the zone got confident-looking times that were hours off. It says it cannot
+       compute them instead. */
+    function tzHours(isoDay) { var o = at(isoDay, "12:00"); return o ? cairoOffset(o) / 3600000 : null; }
     function alertsOn() { return sys.pref("prayerAlerts") !== false; }
     var wLegacy = false;   /* v8.9.86: true only while the classic Home widget is being built - it keeps its 8.9.80 look (Dhuhr name, clock-format setting) */
     function isFriday() {
@@ -279,10 +282,16 @@
             if (loadedMonths[mk] && !isStale(y, m)) return Promise.resolve(true);
         }
         var c = city();
+        /* 14 Dec 2026 (infinall): the record was saved with locSig() read when the ANSWER arrived, so a city or
+           method changed while the request was in flight filed the old city's times under the new signature and
+           marked the month loaded - the app then trusted them for a week. The signature is taken when the
+           request goes out, and an answer that comes back under a different signature is dropped. */
+        var reqSig = locSig();
         var url = "https://api.aladhan.com/v1/calendar?latitude=" + c.lat + "&longitude=" + c.lon +
                   "&method=" + methodId() + "&school=" + schoolId() + hlParam() + calParam() +
                   "&month=" + m + "&year=" + y;
         return APL.fetchJSON(url, 15000, { busyWord: APL.lang === "ar" ? "مواقيت الصلاة" : TX("prayer times") }).then(function (j) {   // v1.2.115: 15 s limit; v8.9.108 (B42): the shared line names it
+            if (locSig() !== reqSig) throw new Error("settings changed while the answer was in flight");   /* 14 Dec 2026: the answer belongs to the settings it was asked with */
             var list = (j && j.data) || [];
             if (!list.length) throw new Error("empty answer");
             var store = {};
@@ -298,6 +307,12 @@
                 Object.keys(API_KEY).forEach(function (k) {
                     out[k] = String(t[API_KEY[k]] || "").replace(/\s*\(.*\)\s*$/, "").trim();
                 });
+                /* 14 Dec 2026 (infinall): an answer that leaves a prayer time empty stored "" as if it were a
+                   time, and one good prayer was enough for the whole day to be accepted. A day needs all five
+                   in HH:MM or it is not a day. */
+                if (!/^\d{1,2}:\d{2}$/.test(out.fajr) || !/^\d{1,2}:\d{2}$/.test(out.dhuhr) ||
+                    !/^\d{1,2}:\d{2}$/.test(out.asr) || !/^\d{1,2}:\d{2}$/.test(out.maghrib) ||
+                    !/^\d{1,2}:\d{2}$/.test(out.isha)) return;
                 out.hijri = (item.date.hijri && item.date.hijri.date) || "";
                 out.hijriAr = (item.date.hijri && item.date.hijri.month && item.date.hijri.month.ar) || "";
                 out.hijriEn = (item.date.hijri && item.date.hijri.month && item.date.hijri.month.en) || "";
@@ -306,7 +321,7 @@
                 store[isoDay] = out;
                 days[isoDay] = out;
             });
-            try { global.localStorage.setItem(monthKey(y, m), JSON.stringify({ at: Date.now(), city: locSig(), days: store })); } catch (e) {}
+            try { global.localStorage.setItem(monthKey(y, m), JSON.stringify({ at: Date.now(), city: reqSig, days: store })); } catch (e) {}
             /* v1.22: the Settings footer says when the times were last brought down from the network, so the
                screen needs a real stamp rather than a guess. */
             try { global.localStorage.setItem("apl.prayer.syncedAt", String(Date.now())); } catch (e) {}
@@ -430,7 +445,9 @@
         var decl = Math.asin(sin(obliq) * sin(appLong)) / R;                              // declination
         var yy = Math.pow(Math.tan(obliq / 2 * R), 2);
         var eqt = 4 * (yy * sin(2 * L0) - 2 * ecc * sin(M) + 4 * ecc * yy * sin(M) * cos(2 * L0) - 0.5 * yy * yy * sin(4 * L0) - 1.25 * ecc * ecc * sin(2 * M)) / R;   // equation of time, minutes
-        var noon = 12 - eqt / 60 - lon / 15 + tzHours(isoDay);   // local solar noon in the city's own time zone (v8.7.21)
+        var tzh = tzHours(isoDay);
+        if (tzh === null) return null;                          /* no zone, no times: never a guessed +2 */
+        var noon = 12 - eqt / 60 - lon / 15 + tzh;              // local solar noon in the city's own time zone (v8.7.21)
         function span(angle) {                                                          // hours from noon to the sun at -angle (angle > 0 = below the horizon)
             var c = (-sin(angle) - sin(decl) * sin(lat)) / (cos(decl) * cos(lat));
             if (c < -1 || c > 1) return null;
