@@ -2,7 +2,8 @@
    APL.islamic.occasions() returns {today, hijri, exact, all, core, next, ramadan} - an object with no length -
    so the condition was always false and the nearest-occasion card had never been drawn. This runs the real
    pp2Occasion() against the real shape of that answer, in a DOM. */
-var fs = require("fs"), JSDOM = require("jsdom").JSDOM;
+var fs = require("fs"), JSDOM;
+try { JSDOM = require("jsdom").JSDOM; } catch (e) { console.log("SKIP: needs jsdom (npm install jsdom --no-save)"); process.exit(2); }
 var src = fs.readFileSync(__dirname + "/../app/js/prayer-page.js", "utf8");
 var m = src.match(/function pp2Occasion\(\) \{[\s\S]*?\n    \}/);
 if (!m) throw Error("pp2Occasion not found");

@@ -28478,6 +28478,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.26:  التركيز بيرجع على نفس البلاطة اللي فتحت الشاشة، والمصحف والاستماع بيقولوا إزاي تخرج في سطر ٥ ثواني، وقراءة السبحة وترجمتها دخلوا في كرتها على ٧٢٠ زي ١٠٨٠، ودليل الريموت الفرنسي بيلف بدل ما يتقص",
                 "✔ 1.0.25:  شكل كارت الصلاة بقى اختيار — «الحالي» أو «ودجت الحكمة»: حبة عايمة من غير كارت خارجي، والعدّاد فضل ١٢٠px، وسطحها بلون الثيم",
                 "✔ 1.0.24:  الكارت اللي فوق الساعة بقى اختيار — آية اليوم أو حديث أو حكمة أو «بدون»، و«بدون» بيرجّع المساحة لكارت الصلاة القادمة والمواقيت، وأربع ثيمات (زجاج، مشربية، ليل، سيبيا)، وآية المصحف اللي بتتلا بقت متعلّمة بقلم تظليل بلون المصحف، والحرارة جنب الساعة والتاريخ بيمشي مع اليوم الهجري، وسطر «مضى» بيقول فات قد إيه على آخر أذان، والباقة فضلت ١٤٫٨ ميجا رغم الثيمات والبيانات الجديدة",
                 "✔ 1.0.23:  كل بنود الشريط السفلي بتتوصل بالأسهم، والقايمة بتتمرّر لآخرها لما الفوكس يخرج منها فمفيش حاجة تفضل تحت الشاشة على ٧٢٠، والسبحة ونوافذ الحاسبات بقت جوه الشاشة، واللغة بتتغيّر من غير ما التطبيق يعيد التشغيل، وعملة الزكاة بقت تتبع بلد المدينة",
@@ -28540,6 +28541,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.26:  Focus lands back on the tile that opened a screen, the mushaf and the listening page say how to leave in a five-second line, the tasbih's reading and its translation screen fit their card at 720 as well as 1080, and the French remote guide wraps instead of being cut",
                 "✔ 1.0.25:  The prayer card has two shapes - the card as it ships, or a floating wisdom widget: no outer card, the counter still 120px, on the theme's own surface",
                 "✔ 1.0.24:  The card above the clock is a choice - the day's ayah, a hadith, a wisdom or nothing - and with nothing chosen the next-prayer card and the times take its row back, four looks (glass, mashrabiya, night, sepia), the playing ayah marked with a highlighter stroke in the mushaf's own gold, the temperature beside the clock and a date that follows the Hijri day, a line saying how long since the last adhan, and a package that stays at 14.8 MB with the four looks and the new data in it",
                 "✔ 1.0.23:  Every bottom-bar item is reachable with the arrows, a list scrolls to its end when the cursor leaves it so nothing stays under the fold on a 720 screen, the tasbih and the calculator windows fit the screen, the language changes without restarting the app, and the zakat currency follows the city's country",

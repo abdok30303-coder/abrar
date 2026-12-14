@@ -3,7 +3,10 @@
    never built, so `bar` stayed null and `bar.offsetTop` threw before fitAdhkarTiles() ran - the page was
    left half-built and the focus index pointed past the last tile. This builds the real function in a DOM
    with 3 and with 7 sections and with the full 19, and requires it to draw a whole page every time. */
-var fs = require("fs"), JSDOM = require("jsdom").JSDOM;
+var fs = require("fs"), JSDOM;
+/* 14 Dec 2026: the suite treats a missing jsdom as a skip (exit 2), not a failure - this file required it at
+   the top, so the release workflow's clean checkout failed here instead of skipping. */
+try { JSDOM = require("jsdom").JSDOM; } catch (e) { console.log("SKIP: needs jsdom (npm install jsdom --no-save)"); process.exit(2); }
 var src = fs.readFileSync(__dirname + "/../app/js/prayer-page.js", "utf8");
 var m = src.match(/function buildHikamHome\(\) \{[\s\S]*?\n    \}/);
 if (!m) throw Error("buildHikamHome not found");
