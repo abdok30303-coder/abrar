@@ -410,6 +410,7 @@ window.APL_LANG_FR = {
  "Its Home Screen layout, preferences and history will be erased.": "La disposition de son écran d'accueil, ses préférences et son historique seront effacés.",
  "Child profile is locked": "Le profil enfant est verrouillé",
  "What's New": "Nouveautés",
+ "What changed in each release": "Ce qui a changé dans chaque version",
  "Clean": "Nettoyer",
  "This needs Vetro and the bridge: they are not available here.": "Cela nécessite Vetro et le pont : ils ne sont pas disponibles ici.",
  "No background apps to close": "Aucune application en arrière-plan à fermer",
