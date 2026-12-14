@@ -16,7 +16,8 @@
     ];
     var cur = "glass";
     function known(k) { for (var i = 0; i < LIST.length; i++) if (LIST[i].key === k) return true; return false; }
-    function stored() { try { return String(global.sys.pref(KEY) || "glass"); } catch (e) { return "glass"; } }
+    function store() { return APL.sys || global.sys || null; }   /* the pref store is APL.sys in this build */
+    function stored() { try { var s = store(); return String((s && s.pref(KEY)) || "glass"); } catch (e) { return "glass"; } }
     function apply() {
         var k = stored();
         if (!known(k)) k = "glass";          /* an older build's value lands on the default, never nowhere */
@@ -27,11 +28,11 @@
     APL.uiThemes = function () { return LIST; };
     APL.setUiTheme = function (k) {
         if (!known(k)) k = "glass";
-        try { global.sys.setPref(KEY, k); } catch (e) {}
+        try { var s = store(); if (s && s.setPref) s.setPref(KEY, k); } catch (e) {}
         apply();
     };
     apply();
-    try { global.sys.onPref(KEY, apply); } catch (e) {}
+    try { var s = store(); if (s && s.onPref) s.onPref(KEY, apply); } catch (e) {}
     try { global.document.addEventListener("DOMContentLoaded", apply); } catch (e) {}
     try { global.addEventListener("load", apply); } catch (e) {}
 })(window);
