@@ -343,7 +343,17 @@ body.font-150 .ah-hero__calc { font-size: calc(28px * 1.35); line-height: 1.66; 
    row and its content needs 740 while the row allows 706 - the estimate line under the prayer times lost its
    last 4px to the card's overflow:hidden. Below 1080 the row takes its content height and the page body
    scrolls the difference. It lives beside the rule that sets 710, so no new forced rule in another file. */
-@media (max-height: 800px) { .pp2 { height: auto !important; } }
+@media (max-height: 800px) {
+  .pp2 { height: auto !important; }
+  /* 14 Dec 2026 (measured, fr/en@1280x720): the estimate note wrapped to two lines and left one word alone on
+     the second - «mosquée» 77px beside 519, «calendar» 72px beside 456. The box is 548px wide inside 590 of
+     parent; at 25px the French sentence is 532px and the English 471px, so both sit on one line and nothing
+     is lost (25px is above the owner's 22px floor). Arabic was already one line and stays one line. */
+  /* two classes: this block sits above the base rule, so one would lose. The note's content box is 508px
+     (548 with its own 20px padding, inside a 590 parent) and the French sentence is 533px at 25px, so the
+     size that puts it on one line is 23px - still above the owner's 22px floor. */
+  .pp2 .pp2-est { font-size: 23px; }
+}
 .pp2__btns > * { height: 76px !important; }   /* owner, 12 Dec 2026: one button height, 76px - this rule was the one winning over .pp2-btn's own 76 and painting 72 on the built page */
 .pp2__links > * { height: 80px !important; }
 
