@@ -260,6 +260,19 @@
         /* v7.0.7: also an open folder (has-folder), moving icons (is-editing) and the prayer blackout (has-blackout) */
         if (/(^| )(has-(cc|sources|search|settings|profiles|wdg|aplpage|folder|blackout)|is-editing)( |$)/.test(document.body.className)) return false;
         if (open(APL.prayerPage, "isBlackout") || open(APL.kidLimits, "reason")) return false;
+        /* 14 Dec 2026 (measured, not guessed): the list below named a handful of screens and missed the
+           listening page, the mushaf, the radio, the mihrab, the sahaba and the calculators. With the
+           listening page open the home still looked "bare", so the «what's new» panel opened OVER it eight
+           seconds in - and its one-button nav plus the Home nav took the remote: the ring jumped from the
+           player to the Home screen's hero card and DOWN stopped working. Ask the one-screen register for
+           every screen it holds instead of keeping a list that can go stale. */
+        try {
+            var scr = (global.APL && global.APL.screens) || [];
+            for (var si = 0; si < scr.length; si++) {
+                var nm = scr[si] && scr[si].name;
+                if (nm && nm !== "home" && global.APL.screenIsOpen && global.APL.screenIsOpen(nm)) return false;
+            }
+        } catch (eScr) {}
         return !(
             !!document.querySelector(".khr.is-open, .pflow.is-open, .veil.is-on") ||
             open(APL.abrarSettings, "isOpen") || 
