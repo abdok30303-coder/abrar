@@ -84,6 +84,18 @@ html[dir="ltr"] .abset__chev svg { transform: scaleX(-1); }
     border-color: transparent;
 }
 
+/* ---------- the open picker (design: Muse, 14 Dec 2026) ----------
+   The picker rows are ordinary section rows: same 64px height, same 6px gap, same radius and border and the
+   same gold ring, so opening a picker does not change the shape of the screen. No chevron: «‹» means "go
+   inside", not "choose". The angles of a calculation method sit where the mark would, in the muted white the
+   design asked for - not gold, so the only gold on the screen is the ring and the tick. */
+.abset__pick { padding: 0 26px; }
+.abset__pick .abset__secn { flex: 0 0 auto; }
+.abset__pnote { font-size: 28px; font-weight: 500; color: rgba(255, 255, 255, .72); margin-inline-start: 18px; }
+.abset__tick { font-size: 28px; color: #F5C842; margin-inline-start: auto; }
+.abset__pick.is-sel { background: rgba(255, 255, 255, .12); border: 2px solid rgba(255, 255, 255, .16); }
+.abset__pick.is-sel .abset__secn { color: var(--ab-text); }
+
 /* ---------- the details panel ---------- */
 .abset__panel {
     /* 13 Dec 2026 (owner's review): a fixed 624px left 37% of every panel empty, and a panel with one

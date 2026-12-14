@@ -239,7 +239,8 @@
     }
     function rowsMethod() {
         return [
-            { label: L("طريقة الحساب", "Calculation method"), value: methodName, action: L("تغيير", "Change"), run: methodNext },
+            { label: L("طريقة الحساب", "Calculation method"), value: methodName, action: L("تغيير", "Change"),
+              run: function () { openPick("method", nav ? nav.index : null); } },
             {
                 label: L("مذهب العصر", "Asr school"),
                 value: function () { return school() ? L("الحنفي", "Hanafi") : L("الشافعي", "Shafi'i"); },
@@ -254,7 +255,8 @@
     }
     function rowsLang() {
         return [
-            { label: L("لغة الواجهة", "Interface language"), value: langLabel, action: L("تغيير", "Change"), run: langNext }
+            { label: L("لغة الواجهة", "Interface language"), value: langLabel, action: L("تغيير", "Change"),
+              run: function () { openPick("lang", nav ? nav.index : null); } }
         ];
     }
     function rowsFont() {
@@ -532,8 +534,104 @@
         return s;
     }
 
+    /* ---------- the open picker (design: Muse, 14 Dec 2026) ----------
+       A row with a handful of named choices opens a list of them instead of cycling through them: one row
+       per choice, Up/Down walk it, OK takes it and closes, Back leaves it. Eight rows fit the column exactly
+       (8 x 64 + 7 x 6 = 554 of 624), so a picker of eight never needs to scroll and never eats the safe area
+       the way a ninth section did. It draws in the section column itself, with the same row geometry and the
+       same focus ring as the sections around it. */
+    var pick = null;   /* { kind, options: [{ id, label, note }], at, opener } */
+    function langOptions() {
+        return [
+            { id: "ar", label: "العربية", note: "" },
+            { id: "en", label: "English", note: "" },
+            { id: "fr", label: "Français", note: "" },
+            { id: "auto", label: L("تلقائي", "Automatic"), note: "" }
+        ];
+    }
+    function methodOptions() {
+        var list = global.APL_METHODS || [], out = [], i, j, m;
+        for (i = 0; i < METHOD_CYCLE.length; i++) {
+            var id = METHOD_CYCLE[i];
+            if (id === "auto") { out.push({ id: "auto", label: L("تلقائي", "Automatic"), note: "" }); continue; }
+            for (j = 0; j < list.length; j++) {
+                if (String(list[j].id) === String(id)) {
+                    m = list[j];
+                    out.push({ id: String(id), label: APL.lang === "ar" ? m.ar : m.en,
+                               note: (m.fajr !== undefined ? m.fajr + "° · " + m.isha + "°" : "") });
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+    function curMethodId() {
+        var v = pref("prayerMethod");
+        return (v === undefined || v === null || v === "auto") ? "auto" : String(parseInt(v, 10));
+    }
+    function openPick(kind, openerIdx) {
+        var opts = kind === "lang" ? langOptions() : methodOptions();
+        var curId = kind === "lang" ? (pref("language") || "auto") : curMethodId();
+        var at = 0, i;
+        for (i = 0; i < opts.length; i++) if (opts[i].id === curId) { at = i; break; }
+        pick = { kind: kind, options: opts, at: at, opener: (openerIdx === undefined ? null : openerIdx), sec: secIdx };
+        render(at);
+    }
+    /* the section the picker was opened from must still be the open one when it closes: the rows are
+       rebuilt with the list, and a focus that lands on the list on the way back used to switch sections */
+    var secLock = 0;
+    function lockSec() { secLock = Date.now(); }
+    function closePick() {
+        if (!pick) return;
+        var back = pick.opener, keepSec = pick.sec;
+        pick = null;
+        secIdx = keepSec;
+        lockSec();
+        render(back);
+        if (back !== null && back !== undefined) nav.focus(back);
+    }
+    function pickApply(idx) {
+        if (!pick) return;
+        var o = pick.options[idx];
+        if (!o) return;
+        var back = pick.opener, kind = pick.kind, keepSec = pick.sec;
+        pick = null;
+        secIdx = keepSec;
+        lockSec();
+        if (kind === "lang") {
+            setPref("language", o.id);
+            var want = APL.resolveLang ? APL.resolveLang(o.id) : o.id;
+            if (APL.setLang && APL.setLang(want)) {
+                try { if (APL.abrarHome && APL.abrarHome.open) APL.abrarHome.open(); } catch (e1) {}
+                try { render(back); } catch (e2) { try { open(); } catch (e3) {} }
+                if (back !== null && back !== undefined) nav.focus(back);
+                return;
+            }
+            global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
+            return;
+        }
+        setPref("prayerMethod", o.id);
+        reloadTimes();
+        render(back);
+        if (back !== null && back !== undefined) nav.focus(back);
+    }
+
     function buildList() {
         listEl.innerHTML = "";
+        if (pick) {
+            pick.options.forEach(function (o, i) {
+                var prow = el("div", "abset__sec abset__pick" + (i === pick.at ? " is-sel" : ""));
+                prow.appendChild(el("span", "abset__secn", o.label));
+                if (o.note) prow.appendChild(el("span", "abset__pnote", o.note));
+                /* the mark is a tick on its own: «✓ مختار» read as a value of the row, not as a mark */
+                if (i === pick.at) prow.appendChild(el("span", "abset__tick", "\u2713"));
+                var prun = function () { pickApply(i); };
+                prow.addEventListener("click", prun);
+                reg(prow, prun);
+                listEl.appendChild(prow);
+            });
+            return;
+        }
         SECTIONS.forEach(function (sec, i) {
             var row = el("div", "abset__sec" + (i === secIdx ? " is-sel" : ""));
             row.appendChild(el("span", "abset__secn", L(sec.ar, sec.en)));
@@ -577,7 +675,8 @@
                 run = function () { say(r.note); };
             } else if (r.action) {
                 act.appendChild(el("span", "abset__btn", r.action));
-                run = function () { r.run(); render(null, focusIndex); };
+                /* the picker draws itself; a second render here would put the cursor back on the row */
+                run = function () { r.run(); if (!pick) render(null, focusIndex); };
                 act.appendChild(el("span", ""));
                 row.addEventListener("click", run);
             }
@@ -628,10 +727,16 @@
     function onKey(code, e) {
         var K = APL.KEY || {};
         var up = K.UP || 38, down = K.DOWN || 40, left = K.LEFT || 37, right = K.RIGHT || 39, enter = K.ENTER || 13;
-        if (!nav || !rowCount()) return false;
+        if (!nav) return false;
+        if (!pick && !rowCount()) return false;
         var i = nav.index;
         if (i < 0) return false;
         refreshIfTop();
+        if (pick) {
+            /* the picker's rows are the column: the arrows move between them, OK takes one, Back leaves */
+            if (code === enter) { if (!enterSeen(i, e)) pickApply(i); return true; }
+            return false;
+        }
         if (i < ROW0) {
             /* Enter on a section opens its rows. On the list itself the arrows keep their ordinary behaviour.
                v0.2.1 (design round 6, Muse): the section also OPENS here and only here. Walking the seven
@@ -722,6 +827,8 @@
             onKey: onKey,
             onFocus: function (i) {
                 focusIndex = i;
+                if (pick) return;
+                if (secLock && Date.now() - secLock < 600) return;   /* the picker just closed: keep the section */
                 /* 12 Dec 2026 (owner's decision): the lit section and the rows beside it must always be the
                    same section. On a TV the highlight is the only proof the viewer has - a ring on one
                    section with another section's rows beside it is no proof at all. Walking the list now
@@ -735,6 +842,7 @@
                the viewer lost the section he was in and had to open Settings again. It is one step back
                now: rows -> the section list -> (from the list) the screen itself. */
             onBack: function () {
+                if (pick) { closePick(); if (APL.sound) APL.sound.back(); return true; }
                 if (inRows()) { nav.focus(secIdx); if (APL.sound) APL.sound.back(); return true; }
                 close();
                 return true;
@@ -772,8 +880,9 @@
         var keep = (forceIdx !== undefined && forceIdx !== null) ? forceIdx : ((nav && nav.index >= 0) ? nav.index : focusIndex);
         if (keepIdx !== undefined && keepIdx !== null) keep = keepIdx;
         tiles = [];
+        ROW0 = pick ? pick.options.length : SEC_COUNT;
         buildList();
-        buildPanel();
+        if (pick) panelRows = []; else buildPanel();
         /* the nav bar is rebuilt with the tiles: it is not part of the section list */
         var bar = inner.querySelector(".abset__nav");
         if (bar) bar.parentNode.removeChild(bar);
