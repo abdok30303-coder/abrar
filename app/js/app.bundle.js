@@ -936,8 +936,41 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         try {
             var pr = global.EventTarget && global.EventTarget.prototype, add = pr && pr.addEventListener, rem = pr && pr.removeEventListener;
             if (!add || !rem) return;
-            pr.addEventListener = function () { lNow++; return add.apply(this, arguments); };
-            pr.removeEventListener = function () { lNow--; return rem.apply(this, arguments); };
+            /* 14 Dec 2026 (infinall): the counter was a bare +1/-1. A removeEventListener for a listener that was
+               never added (a different function, a different capture flag, a target that never got it) pulled the
+               number down, and the same function added twice counted twice but came off once - so the one number
+               this diagnostic exists for drifted in both directions and could hide a real leak. A listener is
+               counted once per (target, type, capture, function) and only its own remove takes it off. A
+               {once:true} listener removes itself and is never counted. */
+            var live = new WeakMap(), lid = 0;
+            function lk(type, fn, opts) {
+                var cap = false;
+                try { cap = !!(opts && (typeof opts === "object" ? opts.capture : opts)); } catch (e) { cap = false; }
+                var id = 0;
+                if (fn && (typeof fn === "function" || typeof fn === "object")) {
+                    try { id = fn.__aplLid || (fn.__aplLid = ++lid); } catch (e2) { id = 0; }
+                }
+                return type + "|" + (cap ? 1 : 0) + "|" + id;
+            }
+            pr.addEventListener = function (type, fn, opts) {
+                try {
+                    var self_ = !!opts && typeof opts === "object" && opts.once;
+                    if (!self_) {
+                        var m = live.get(this);
+                        if (!m) { m = {}; live.set(this, m); }
+                        var k = lk(type, fn, opts);
+                        if (!m[k]) { m[k] = 1; lNow++; }
+                    }
+                } catch (e3) {}
+                return add.apply(this, arguments);
+            };
+            pr.removeEventListener = function (type, fn, opts) {
+                try {
+                    var m2 = live.get(this), k2 = lk(type, fn, opts);
+                    if (m2 && m2[k2]) { delete m2[k2]; lNow--; }
+                } catch (e4) {}
+                return rem.apply(this, arguments);
+            };
             lcOn = true;
         } catch (e) {}
     }
@@ -1242,7 +1275,17 @@ typeof globalThis === "undefined" && (window.globalThis = window);
     };
 
     Scope.prototype._arm = function (t) {
-        var self = this, ms = t.once ? Math.max(0, t.due - Date.now()) : t.ms;
+        var self = this, ms;
+        /* 14 Dec 2026 (infinall): _arm ignored the module's own suspended flag, so a scope created while the app
+           was hidden (a screen opened from the background, an adhan wake) armed its timers anyway - suspension
+           only ever covered the scopes that already existed. A timer registered now waits for resume() like
+           every other one, and keeps the time it had left. */
+        if (suspended && !t.keep) {
+            if (t.once) t.remain = Math.max(0, t.due - Date.now());
+            t.id = 0;
+            return;
+        }
+        ms = t.once ? Math.max(0, t.due - Date.now()) : t.ms;
         t.id = (t.once ? setTimeout : setInterval)(function () {
             if (t.once) self.clear(t);
             try {
