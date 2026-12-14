@@ -12,6 +12,7 @@
     var APL = global.APL;
     if (!APL || !APL.sys) return;
     var box = null, imgA = null, imgB = null, tintA = null, tintB = null, elG = null, elInner = null;
+    var elTxt = null, elTxtCard = null, elTxtBody = null, elTxtSrc = null, txtTimer = 0, txtBound = false;
     var elT = null, elD = null, elN = null, elC = null, elP = null, elRing = null, elRow = null, elRingName = null;
     var timer = 0, drift = 0, rot = 0, front = 0, phaseNow = "", noMotion = false, pi = 0, pcur = 0, rowKey = "";
     var CIRC = 439.8;
@@ -99,7 +100,40 @@
         elRow = div("amb__row");
         elInner.appendChild(head); elInner.appendChild(mid); elInner.appendChild(elRow);
         box.appendChild(elInner);
+        /* Muse, 14 Dec 2026 (owner): the same verse, hadith or wisdom as the home card, in the empty band under
+           the clock. It changes every ten minutes - a still text on an OLED burns the pixels - with no motion
+           and no fade: the content changes, the box does not. «بدون» leaves the band empty. */
+        var mkT = function (cls) { var n = document.createElement("div"); n.className = cls; return n; };
+        elTxt = mkT("amb__txt");
+        elTxtCard = mkT("amb__txt-card");
+        elTxtBody = mkT("amb__txt-body");
+        elTxtSrc = mkT("amb__txt-src");
+        elTxtCard.appendChild(elTxtBody); elTxtCard.appendChild(elTxtSrc);
+        elTxt.appendChild(elTxtCard);
+        box.appendChild(elTxt);
         root.appendChild(box);
+        txtFill();
+        if (txtTimer) clearInterval(txtTimer);
+        txtTimer = setInterval(txtFill, 600000);
+        /* the choice can change while the screen saver is up: «بدون» empties the band at once, not at the next
+           ten-minute turn */
+        if (!txtBound) {
+            txtBound = true;
+            try { if (APL.sys && APL.sys.onPref) APL.sys.onPref("homeText", txtFill); } catch (eP) {}
+        }
+    }
+
+    function txtFill() {
+        if (!elTxt || !elTxtBody) return;
+        var show = function (d) {
+            if (!d || !d.text) { elTxt.classList.add("is-off"); elTxtBody.textContent = ""; elTxtSrc.textContent = ""; return; }
+            elTxt.classList.remove("is-off");
+            elTxtBody.textContent = d.text;
+            elTxtSrc.textContent = d.src || "";
+            elTxtSrc.style.display = d.src ? "" : "none";
+        };
+        try { if (APL.homeTextGet) { APL.homeTextGet(show); return; } } catch (e) {}
+        show(null);
     }
 
     /* v8.8.2: the next picture is kept in preImg (a local variable could be dropped by the browser during the 10 minutes), and the switch waits up to

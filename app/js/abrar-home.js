@@ -964,6 +964,25 @@
        key, so it could never open on his set. The opener now lives in abrar-diag-screen.js, next to the red
        key it reads: two red presses. ?debug=1, #diag and APL.diagScreen.show() still open it. */
 
+    /* 14 Dec 2026 (Muse): the mihrab shows the same text as the home card, from the same choice and the same
+       data - one reader, two screens, so they can never show different things. Plain strings, not markup. */
+    APL.homeTextGet = function (cb) {
+        var kind = homeTextKind();
+        if (kind === "none") { cb(null); return; }
+        var done = function (html) {
+            if (!html) { cb(null); return; }
+            var t = document.createElement("div");
+            t.innerHTML = html;
+            var b = t.querySelector(".sx-ayah__t"), s2 = t.querySelector(".sx-ayah__s");
+            var text = b ? b.textContent.trim() : "";
+            cb(text ? { text: text, src: s2 ? s2.textContent.trim() : "", kind: kind } : null);
+        };
+        if (kind === "hadith") { hadithMarkup(done); return; }
+        if (kind === "hikma") { hikmaMarkup(done); return; }
+        var html = "";
+        try { if (APL.dailyAyah) { var v = APL.dailyAyah.today(); html = v ? (APL.dailyAyah.markup(v) || "") : ""; } } catch (e) {}
+        done(html);
+    };
     APL.navIcons = SVG;          /* v8.9.122: every screen's bar reads the icons from here */
     APL.abrarHome = {
         /* js/home-status.js registers its rows and cards here: they become Home tiles and the cursor
