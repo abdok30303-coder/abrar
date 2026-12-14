@@ -128,6 +128,7 @@
             gridEl.appendChild(t); tiles.push(t);
         });
         paint();
+        fitGrid();
         /* the ring this screen draws is its own; the DOM focus goes with it, so a screen reader and the
            app's own activeElement both stay inside the question */
         frNav.tiles = tiles;
@@ -136,6 +137,22 @@
             var cur = onBack ? backEl : tiles[frNav.index];
             if (cur && cur.focus) cur.focus({ preventScroll: true });
         } catch (eFoc) {}
+    }
+    /* 14 Dec 2026 (measured at 1280x720): the box is 40px of padding, the title line, the hint, six grid rows
+       and the page counter. The rows are sized from the WIDTH (clamp(52px, 5.4167vw, 104px)), so at 720 the six
+       of them plus the rest came to 773px and «١ من ١١» sat at y=699..741 - cut by the bottom of the screen.
+       The rows give way until the counter is on the glass; 1920x1080 has the room and keeps its authored rows. */
+    function fitGrid() {
+        if (!box || !gridEl || !pageEl) return;
+        try {
+            gridEl.style.gridAutoRows = "";
+            var vh = global.innerHeight || 1080;
+            var over = pageEl.getBoundingClientRect().bottom - vh;
+            if (over <= 0) return;
+            var cs = global.getComputedStyle(gridEl);
+            var rowH = parseFloat(cs.gridAutoRows) || 69;
+            gridEl.style.gridAutoRows = Math.max(40, Math.floor(rowH - Math.ceil(over / ROWS))) + "px";
+        } catch (eFG) {}
     }
     function move(delta) {
         var all = itemsNow(), n = all.length, next = g + delta;
