@@ -914,9 +914,9 @@
             verse.appendChild(document.createTextNode(split.body));
             /* design row 31: on the paper page the mark was gold and the number inside it gold too, 1.85:1.
                The mark stays gold; the digits get their own span so they can be dark (10.9:1). */
-            var anEl = el("span", "mq__ayah-number", " \uFD3E");
+            var anEl = el("span", "mq__ayah-number", " \u06DD");
             anEl.appendChild(el("span", "mq__ayah-digits", ayaNum(info.ayah)));
-            anEl.appendChild(document.createTextNode("\uFD3F "));
+            anEl.appendChild(document.createTextNode(" "));
             verse.appendChild(anEl);
             flow.appendChild(verse); flow.appendChild(document.createTextNode(" "));
         }
@@ -1423,7 +1423,7 @@
                 prevText = rawTxt;
 
                 var blockWrap = el("div", "mq__tafsir-block");
-                var badge = el("div", "mq__surah-note", "الآية ﴿" + dg(a) + "﴾");
+                var badge = el("div", "mq__surah-note", "الآية \u06DD" + dg(a));
                 blockWrap.appendChild(badge);
 
                 txt.split("\n").forEach(function (para) {
@@ -1461,7 +1461,7 @@
     var EN_CREDIT = "Translation by Talal Itani, ClearQuran.com (CC BY-ND 4.0).";
 
     /* ===== v8.5.0: Direct Verse Tafsir modal overlay ===== */
-    function stripAyahMark(t) { return String(t).replace(/[\s\u00a0]*\ufd3f[^\ufd3e\ufd3f]*\ufd3e[\s\u00a0]*$/, ""); }
+    function stripAyahMark(t) { return String(t).replace(/[\s\u00a0]*(?:\ufd3f[^\ufd3e\ufd3f]*\ufd3e|\u06dd[\u0660-\u0669]*)[\s\u00a0]*$/, ""); }
     function openAyahTafsir(surah, ayah, surahName, ayahText) {
         if (tafModal && tafModal.parentNode) {
             if (tafModal._nav) APL.popNav(tafModal._nav);
@@ -1506,7 +1506,7 @@
                 aText = split.body;
             }
         }
-        var verseTextEl = el("div", "mq__tf-verse-text", (aText ? aText + " ﴿" + dg(tfModalAyah) + "﴾" : "الآية " + dg(tfModalAyah)));
+        var verseTextEl = el("div", "mq__tf-verse-text", (aText ? aText + " \u06DD" + dg(tfModalAyah) : "الآية " + dg(tfModalAyah)));
         verseCard.appendChild(verseTextEl);
         body.appendChild(verseCard);
 
