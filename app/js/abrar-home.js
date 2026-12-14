@@ -301,6 +301,16 @@
         center.appendChild(refs.date);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.clock);
+        /* 14 Dec 2026 (owner): the Home Screen's own bar had no temperature at all - the widget was only ever
+           built in the shared bar (js/abrar-chrome.js), so the owner's TV showed a bar with no reading while
+           the data was there. Same node, same source (APL.weather.get(), the same cache), same shape and the
+           same place: clock, then the temperature, then the date. */
+        try {
+            if (APL.abrarChrome && APL.abrarChrome.wxMake) {
+                refs.wx = APL.abrarChrome.wxMake();
+                center.appendChild(refs.wx);
+            }
+        } catch (eWX) {}
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.hijri);
 

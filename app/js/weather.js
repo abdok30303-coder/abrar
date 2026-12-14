@@ -203,6 +203,10 @@
     }
 
     function render(stale) {
+        /* 14 Dec 2026 (owner): the bars' temperature is drawn by js/abrar-chrome.js from the reading this file
+           holds, and its own tick is every 30 s. Repaint the bars on every render instead, so the number shows
+           up when the reading lands (or when a saved one is read at start) rather than up to 30 s later. */
+        try { if (APL.abrarChrome && APL.abrarChrome.wxTick) APL.abrarChrome.wxTick(); } catch (eWXT) {}
         if (!APL.homeStatus) return;
         var w = last;
         if (!w) { APL.homeStatus.set("weather", null, 10); return; }

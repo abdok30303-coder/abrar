@@ -10296,6 +10296,10 @@ APL.countBlocks = function (ms, cls) {
     }
 
     function render(stale) {
+        /* 14 Dec 2026 (owner): the bars' temperature is drawn by js/abrar-chrome.js from the reading this file
+           holds, and its own tick is every 30 s. Repaint the bars on every render instead, so the number shows
+           up when the reading lands (or when a saved one is read at start) rather than up to 30 s later. */
+        try { if (APL.abrarChrome && APL.abrarChrome.wxTick) APL.abrarChrome.wxTick(); } catch (eWXT) {}
         if (!APL.homeStatus) return;
         var w = last;
         if (!w) { APL.homeStatus.set("weather", null, 10); return; }
@@ -36207,7 +36211,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try {
             var w = APL.weather && APL.weather.get ? APL.weather.get() : null;
             if (!w || w.temp === undefined || w.temp === null) return null;
-            if (APL.weather.failed && APL.weather.failed()) return null;
+            /* 14 Dec 2026 (owner): a saved reading is still a reading. The old line dropped it as soon as the
+               last request failed, so the bar went blank on a TV with a bad connection while weather.js was
+               showing the same saved reading, with its time, on the Home Screen. No reading at all is a
+               separate case and it is drawn as «--°» below, never as an empty box. */
             return w;
         } catch (e) { return null; }
     }
@@ -36219,13 +36226,26 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function wxPaint(node) {
         if (!node) return;
         var w = wxReading();
-        if (!w) { node.classList.add("is-off"); return; }
+        var svg = node.querySelector("svg"), b = node.querySelector("b");
+        /* 14 Dec 2026 (owner): the box never disappears and never shows an invented number. With a reading
+           it is the reading; with none it is «--°» and the neutral icon, so the bar keeps its shape on a
+           first start with no network. is-off stays in the CSS for a node that could not be built at all. */
+        if (!w) {
+            node.classList.remove("is-off");
+            if (b) b.textContent = "--\u00B0";
+            return;
+        }
         node.classList.remove("is-off");
         var day = true;
         try { var h = new Date().getHours(); day = h >= 6 && h < 19; } catch (eD) {}
-        var svg = node.querySelector("svg"), b = node.querySelector("b");
         if (svg) svg.outerHTML = wxIcon(w.code | 0, day);
         if (b) b.textContent = (APL.digits ? APL.digits(String(Math.round(w.temp))) : String(Math.round(w.temp)));
+    }
+    /* the same widget, for a bar that is built somewhere else (the Home Screen's own bar, js/abrar-home.js) */
+    function wxMake() {
+        var n = el("span", "ah-top__wx", wxIcon(0, true) + "<b></b>");
+        wxPaint(n);
+        return n;
     }
     function wxTick() {
         try { [].slice.call(document.querySelectorAll(".ah-top__wx")).forEach(wxPaint); } catch (e) {}
@@ -36278,7 +36298,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            and no focus. It is a span, nothing registers it in the nav, and with no reading it is display:none
            rather than a dash. */
         try {
-            var wxEl = el("span", "ah-top__wx is-off", wxIcon(0, true) + "<b></b>");
+            var wxEl = el("span", "ah-top__wx", wxIcon(0, true) + "<b></b>");
             mid.appendChild(wxEl);
             wxPaint(wxEl);
         } catch (eWX) {}
@@ -36403,7 +36423,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return list;
     }
     APL.abrarChrome = {
-        wxTick: wxTick, topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine,
+        wxTick: wxTick, wxMake: wxMake, wxPaint: wxPaint, topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine,
                         withBarTiles: withBarTiles };
 })(window);
 
@@ -37108,6 +37128,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         center.appendChild(refs.date);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.clock);
+        /* 14 Dec 2026 (owner): the Home Screen's own bar had no temperature at all - the widget was only ever
+           built in the shared bar (js/abrar-chrome.js), so the owner's TV showed a bar with no reading while
+           the data was there. Same node, same source (APL.weather.get(), the same cache), same shape and the
+           same place: clock, then the temperature, then the date. */
+        try {
+            if (APL.abrarChrome && APL.abrarChrome.wxMake) {
+                refs.wx = APL.abrarChrome.wxMake();
+                center.appendChild(refs.wx);
+            }
+        } catch (eWX) {}
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.hijri);
 
