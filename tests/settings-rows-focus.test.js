@@ -34,6 +34,17 @@ html = html.replace('<script src="js/build.js"></script>',
     '<script src="stub.js"></script>\n    <script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(String(e.message||e.error));});</script>\n    <script src="js/build.js"></script>\n    <script src="settingsprobe.js"></script>');
 fs.writeFileSync(index, html);
 
+/* 14 Dec 2026: the ring itself is asserted here, in the stylesheet, because the headless run cannot read
+   it (a box-shadow that arrives with a transition stays on its first frame under --virtual-time-budget).
+   The row's rule must draw a ring, and the colour it uses must be defined for the theme. */
+var setCss = fs.readFileSync(path.join(ROOT, "app", "css", "abrar-settings.css"), "utf8");
+var rowRule = /\.abset__row\.is-focused[^{]*\{([^}]*)\}/.exec(setCss);
+if (!rowRule) finish(1, "FAIL settings rows: .abset__row.is-focused has no rule");
+if (!/box-shadow:\s*0 0 0 2px[^;]*0 0 0 5px/.test(rowRule[1])) finish(1, "FAIL settings rows: the focused row draws no ring: " + rowRule[1].trim().slice(0, 120));
+if (!/outline:\s*none/.test(rowRule[1])) finish(1, "FAIL settings rows: the focused row still draws an outline (design round 6 asks for none)");
+var themeCss = fs.readFileSync(path.join(ROOT, "app", "css", "abrar-themes.css"), "utf8") + fs.readFileSync(path.join(ROOT, "app", "css", "abrar.css"), "utf8");
+if (!/--ab-focus:\s*#[0-9A-Fa-f]{6}/.test(themeCss)) finish(1, "FAIL settings rows: --ab-focus is not defined, so the ring's colour resolves to nothing");
+
 var port = 8941;
 var server = cp.spawn("python3", ["-m", "http.server", String(port)], { cwd: dir, stdio: "ignore" });
 function finish(code, msg) {

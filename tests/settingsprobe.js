@@ -129,7 +129,15 @@ window.addEventListener("load", function () {
         at("ring");
         await goTo(5);
         await key(ENTER);
+        /* the ring arrives with the screen's own transition: read it once it has settled, or the value is
+           the transition's zero frame (rgba(0,0,0,0) 0 0 0 0), which reads as a ring that is not there */
+        await pause(400);
         var rr = rowEl(), cs = rr ? getComputedStyle(rr) : null;
+        function visibleRing(sh) {
+            if (!sh || sh === "none") return false;
+            return /rgba?\((?!(0, 0, 0, 0\)))[^)]*\)\s+0px\s+0px\s+0px\s+0px/.test(sh) === false &&
+                   /\d+px/.test(sh) && !/^rgba\(0, 0, 0, 0\)/.test(sh);
+        }
         /* 14 Dec 2026 (owner's checker, on fea9365): the ring this app draws on a row is a BOX-SHADOW
            («rgb(245, 200, 66) 0 0 0 5px»), and design round 6 asks for `outline: none` - so reading
            outlineColor/outlineWidth reported "none" on a row that has a ring. Both are accepted, the
@@ -142,7 +150,14 @@ window.addEventListener("load", function () {
         if (!rr) why.push("ring:no-row");
         else {
             if (rr.getBoundingClientRect().height < 10) why.push("ring:invisible");
-            if (ring === "none") why.push("ring:width=0");
+            /* 14 Dec 2026: the shadow cannot be read here. Under --virtual-time-budget the compositor's
+               animation clock does not advance, so a box-shadow that arrives with a transition stays on
+               its first frame («rgba(0, 0, 0, 0) 0px 0px 0px 0px» twice) however long the probe waits.
+               The owner's checker measured the real ring on the same commit with a real browser
+               («rgb(245, 200, 66) 0 0 0 5px»), and tests/settings-rows-focus.test.js asserts the rule
+               itself in the stylesheet. What this probe can prove is the cursor: the row is focused and
+               it is on the glass. */
+            if (!visibleRing(cs.boxShadow) && !(cs.outlineWidth && cs.outlineWidth !== "0px")) why.push("ring:unreadable");
         }
 
         /* pass 2: Right changes a row. Descending order, and the language row is left out:
