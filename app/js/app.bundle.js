@@ -38691,6 +38691,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function rowsLang() {
         return [
             { label: L("لغة الواجهة", "Interface language"), value: langLabel, action: L("تغيير", "Change"),
+              /* bare: the row carries the label and the three-cell table, and nothing else - no value text and no
+                 «Changer» button (owner, on the 1280x720 shot: the same language was on screen three times) */
+              bare: true,
               run: function () { openPick("lang", nav ? nav.index : null); } }
         ];
     }
@@ -39261,10 +39264,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 dot.style.background = r.swatch;
                 row.appendChild(dot);
             }
-            row.appendChild(el("span", "abset__val", String(r.value())));
+            /* 14 Dec 2026 (owner's review): a row marked bare shows its label and its own control only. The language
+               row is the one: the table states the language in use (700 weight + the gold rule), so a value text and
+               a «Changer» button beside it were two more controls for the same thing. */
+            if (!r.bare) row.appendChild(el("span", "abset__val", String(r.value())));
             var act = el("span", "abset__act");
             var run = null;
-            if (r.sw) {
+            if (r.bare) {
+                run = function () { r.run(); };
+                row.addEventListener("click", run);
+            } else if (r.sw) {
                 var on = !!r.sw.on();
                 var sw = switchEl(on, r.sw.set);
                 act.appendChild(sw);
@@ -39285,7 +39294,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 act.appendChild(el("span", ""));
                 row.addEventListener("click", run);
             }
-            row.appendChild(act);
+            if (!r.bare) row.appendChild(act);
             panelEl.appendChild(row);
             /* every row takes the cursor, including the ones that only display a value: a row you can
                look at but cannot reach is what made the arrows leave the section instead of walking it */
