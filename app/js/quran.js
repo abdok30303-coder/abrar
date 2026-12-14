@@ -1551,11 +1551,33 @@
         if (quranFaceOK === null) probeQuranFace();
         return quranFaceOK !== false;                                /* unknown: keep what the app always did */
     }
-    /* the drawn ring: the number in a circle we own, not a glyph we hope for */
+    /* 14 Dec 2026 (owner, on his TV): the circle this used to draw is not the ayah sign. It is the rosette
+       now, and it is the real one: U+06DD drawn ALONE, so the shaper has no digit to move outside it, and the
+       number is a separate box centred over it. The glyph's own metrics, read from fonts/AmiriQuran.woff2:
+       advance 1.279em, bounds x 44..1235, y -373..705 of 1000 unitsPerEm - so the box is 1.279em wide and
+       1.078em tall and its bottom sits 0.373em under the baseline, which is where the old circle cut the
+       digit's tail off. The rosette's ink is centred in that box (44 left and 44 right, and y -373..705 is
+       symmetric about 0.166em), so centring the number in the box centres it on the rosette. */
     function ayahRingStyle(e) {
-        e.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-width:1.15em;height:1.15em;" +
-            "border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box;font-size:.62em;line-height:1;" +
-            "vertical-align:middle;margin:0 .2em;padding:0 .1em";
+        var d = global.document;
+        var num = String(e.textContent || "").trim();
+        e.textContent = "";
+        e.classList.add("mq__ayah-mark");
+        e.style.cssText = "position:relative;display:inline-block;width:1.279em;height:1.078em;" +
+            "vertical-align:-0.373em;line-height:1;margin:0 .12em";
+        var rose = d.createElement("span");
+        rose.className = "mq__ayah-rose";
+        rose.setAttribute("aria-hidden", "true");
+        rose.textContent = "\u06DD";
+        rose.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;font-size:1em;line-height:1;" +
+            "text-align:center;pointer-events:none";
+        var dig = d.createElement("span");
+        dig.className = "mq__ayah-num";
+        dig.textContent = num;
+        dig.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;display:grid;place-items:center;" +
+            "font-size:.6em;line-height:1";
+        e.appendChild(rose);
+        e.appendChild(dig);
     }
     function stripAyahMark(t) { return String(t).replace(/[\s\u00a0]*(?:\ufd3f[^\ufd3e\ufd3f]*\ufd3e|\u06dd[\u0660-\u0669]*)[\s\u00a0]*$/, ""); }
     function openAyahTafsir(surah, ayah, surahName, ayahText) {
