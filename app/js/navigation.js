@@ -61,7 +61,11 @@
        a release is therefore pointless: it's a single press, and the action fires right away. */
     var LONG_MS = 600;
     var GAP_MS = 45;
-    var HOLD_MIN_MS = 250;     // a repeat before this delay may still be a double press
+    /* review (infinall, 14 Dec 2026): 250 was below LONG_MS, so two presses 250-600ms apart - the M8 sends its
+       release 250-340ms late, so the second press lands while the first is still pending - read as "the repeat
+       that confirms a long press" and opened the long-press menu on a double click. A repeat can only confirm a
+       hold after the hold itself would have fired. */
+    var HOLD_MIN_MS = LONG_MS + 150;
     var seenKeyUp = false;     // the remote does send "key released"
     var swallowEnter = 0;      // after a long press: OK ignored while it stays pressed
     var holding = null;        // screen waiting for OK to be released
