@@ -22963,7 +22963,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var APL = global.APL, sys = APL && APL.sys;
     if (!APL || !sys) return;
 
-    var root, titleEl, subEl, bodyEl, hintEl, nav, tiles = [];
+    var root, titleEl, subEl, bodyEl, hintEl, nav, tiles = [], barTiles = [], barEl = null;
     var mode = "main";          // "main" | "edit" | "kbd"
     var openFlag = false, clearArmedAt = 0;
     var tickTimer = null;
@@ -23662,12 +23662,34 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         root.appendChild(hintEl);
         document.body.appendChild(root);
 
+        /* 14 Dec 2026 (owner, measured): this screen built no bottom bar at all - zero references to
+           buildNav/attachBars in the file - so the remote had nothing to reach on it. The bar the eye saw
+           was the Home screen's, painted behind the page. Same nine items and the same builder as the
+           calculators, the radio and the settings screens. */
+        if (APL.abrarChrome && APL.abrarChrome.buildNav) {
+            /* the bar goes on the body, not inside the page: .ah-nav is position:absolute against the
+               1920x1080 canvas (top:924px; right:80px) and the page root is its own scaled box - measured
+               inside the page it landed at x=-561. This is where attachBars puts it for the other screens. */
+            barEl = APL.abrarChrome.buildNav({
+                current: "tasks",
+                /* the same class set attachBars gives the other screens: ab-bar--nav carries the scaled-canvas
+                   geometry (measured plain: 1232x64 at y=642; with it: 1173x64 at y=616, like the rest). */
+                cls: "ah-nav abset__nav ab-bar ab-bar--nav",
+                reg: function (node, run) { barTiles.push({ el: node, run: run }); }
+            });
+            /* .aplpage is z-index 60 and position:fixed, so a bar with no z-index sits under the page and
+               takes no hit (measured: elementFromPoint over the bar returned the page). 70 is above the
+               page and below the app's dialogs (alert = 125). */
+            barEl.style.zIndex = "70";
+            document.body.appendChild(barEl);
+        }
+
         nav = new APL.Nav({
             rows: true,     /* v7.0.5: LEFT/RIGHT stay in the row */
             looseRows: true,   /* 14 Dec 2026: the empty row is alone in the second column - it is reachable only
                                   sideways from the first column, so this screen keeps the off-row fallback */
             onFocus: function (i) { focusIndex = i; },
-            onSelect: function (i) { if (tiles[i] && tiles[i].run) tiles[i].run(); },
+            onSelect: function (i) { var t = allTiles()[i]; if (t && t.run) t.run(); },
             onKey: function (code) {
                 var cur = nav.current();
                 if (mode === "edit" && cur && cur._step && (code === APL.KEY.LEFT || code === APL.KEY.RIGHT)) {
@@ -23685,12 +23707,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
     }
 
+    /* the page's own tiles first, the bar's nine after them: one list, so the remote walks off the last
+       page tile and into the bar without a special case. */
+    function allTiles() { return tiles.concat(barTiles); }
     function render() {
         var keep = Math.max(0, focusIndex);
         if (mode === "kbd") buildKeyboard();
         else if (mode === "edit") buildEdit();
         else buildMain();
-        nav.setTiles(tiles.map(function (t) { return t.el; }), true);
+        nav.setTiles(allTiles().map(function (t) { return t.el; }), true);
         /* 13 Dec 2026 (owner): the screen opened with the ring on the empty row - «there is nothing here» -
            and no way forward. It opens on «إضافة مهمة» instead, and on the first task once there is one. */
         var startAt = 0;
@@ -23729,6 +23754,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         clearInterval(tickTimer);
         (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-aplpage");
+        if (barEl && barEl.parentNode) barEl.parentNode.removeChild(barEl);
         APL.popNav(nav);
     }
 
@@ -27765,7 +27791,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var APL = global.APL, fitBound = false;
     if (!APL || !APL.Nav) return;
 
-    var open = false, root = null, nav = null, rows = [];
+    var open = false, root = null, nav = null, rows = [], barRows = [];
 
     function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function el(tag, cls, html) {
@@ -27869,6 +27895,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         inner.appendChild(head);
         root._list = el("div", "abmih__list");
         inner.appendChild(root._list);
+        /* 14 Dec 2026 (owner, measured): this screen built no bottom bar - zero references to
+           buildNav/attachBars in the file - so the remote had nothing to reach. Same builder and the same
+           nine items as the calculators, the radio and the settings screens. */
+        if (APL.abrarChrome && APL.abrarChrome.buildNav) {
+            inner.appendChild(APL.abrarChrome.buildNav({
+                current: "mihrab",
+                reg: function (node, run) { barRows.push({ el: node, _barRun: run }); }
+            }));
+        }
         root.appendChild(inner);
         document.body.appendChild(root);
         fit();
@@ -27876,7 +27911,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         nav = new APL.Nav({
             rows: true,
             onSelect: function (i) {
-                var r = rows[i];
+                var all = rows.concat(barTiles());
+                var r = all[i];
+                if (r && String(r.className || "").indexOf("ah-nav__item") >= 0) { r.click(); return; }
                 if (!r || !r._data || r._data.heading) return;
                 if (r._data.sw) r._data.sw.set(!r._data.sw.on());
                 else if (r._data.run) r._data.run();
@@ -27890,6 +27927,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
     }
 
+    /* the bar's own items, read from the DOM: build() runs once and close() clears the arrays, so a
+       cached list went stale and the nav kept only the rows (measured: 19 tiles, 0 bar items). */
+    function barTiles() {
+        return root && root.querySelectorAll ? [].slice.call(root.querySelectorAll(".ah-nav .ah-nav__item")) : [];
+    }
     function refresh(focus) {
         var list = root._list;
         list.textContent = "";
@@ -27915,7 +27957,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             list.appendChild(row);
             rows.push(row);
         });
-        nav.setTiles(rows);
+        nav.setTiles(rows.concat(barTiles()));
         if (rows.length) nav.focus(Math.max(0, Math.min(focus || 0, rows.length - 1)));
     }
 
@@ -27935,7 +27977,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { APL.popNav(nav); } catch (e) {}
         document.body.classList.remove("has-abrar-home");
         if (root && root.parentNode) root.parentNode.removeChild(root);
-        root = null; nav = null; rows = [];
+        root = null; nav = null; rows = []; barRows = [];
         function restore() {
             if (open) return;
             var parent = APL.topNav ? APL.topNav() : null;

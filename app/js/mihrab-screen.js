@@ -15,7 +15,7 @@
     var APL = global.APL, fitBound = false;
     if (!APL || !APL.Nav) return;
 
-    var open = false, root = null, nav = null, rows = [];
+    var open = false, root = null, nav = null, rows = [], barRows = [];
 
     function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
     function el(tag, cls, html) {
@@ -119,6 +119,15 @@
         inner.appendChild(head);
         root._list = el("div", "abmih__list");
         inner.appendChild(root._list);
+        /* 14 Dec 2026 (owner, measured): this screen built no bottom bar - zero references to
+           buildNav/attachBars in the file - so the remote had nothing to reach. Same builder and the same
+           nine items as the calculators, the radio and the settings screens. */
+        if (APL.abrarChrome && APL.abrarChrome.buildNav) {
+            inner.appendChild(APL.abrarChrome.buildNav({
+                current: "mihrab",
+                reg: function (node, run) { barRows.push({ el: node, _barRun: run }); }
+            }));
+        }
         root.appendChild(inner);
         document.body.appendChild(root);
         fit();
@@ -126,7 +135,9 @@
         nav = new APL.Nav({
             rows: true,
             onSelect: function (i) {
-                var r = rows[i];
+                var all = rows.concat(barTiles());
+                var r = all[i];
+                if (r && String(r.className || "").indexOf("ah-nav__item") >= 0) { r.click(); return; }
                 if (!r || !r._data || r._data.heading) return;
                 if (r._data.sw) r._data.sw.set(!r._data.sw.on());
                 else if (r._data.run) r._data.run();
@@ -140,6 +151,11 @@
         });
     }
 
+    /* the bar's own items, read from the DOM: build() runs once and close() clears the arrays, so a
+       cached list went stale and the nav kept only the rows (measured: 19 tiles, 0 bar items). */
+    function barTiles() {
+        return root && root.querySelectorAll ? [].slice.call(root.querySelectorAll(".ah-nav .ah-nav__item")) : [];
+    }
     function refresh(focus) {
         var list = root._list;
         list.textContent = "";
@@ -165,7 +181,7 @@
             list.appendChild(row);
             rows.push(row);
         });
-        nav.setTiles(rows);
+        nav.setTiles(rows.concat(barTiles()));
         if (rows.length) nav.focus(Math.max(0, Math.min(focus || 0, rows.length - 1)));
     }
 
@@ -185,7 +201,7 @@
         try { APL.popNav(nav); } catch (e) {}
         document.body.classList.remove("has-abrar-home");
         if (root && root.parentNode) root.parentNode.removeChild(root);
-        root = null; nav = null; rows = [];
+        root = null; nav = null; rows = []; barRows = [];
         function restore() {
             if (open) return;
             var parent = APL.topNav ? APL.topNav() : null;
