@@ -25,8 +25,12 @@
 
     /* cash, savings and trade goods, minus debts due now. goldPrice = price of 1 g of 24k gold (optional). */
     function money(cash, debts, goldPrice) {
-        var net = Math.max(0, num(cash) - num(debts)), gp = num(goldPrice), nisab = gp ? r2(GOLD_NISAB_G * gp) : null;
-        var due = nisab === null ? null : net >= nisab;
+        var net = Math.max(0, num(cash) - num(debts)), gp = num(goldPrice);
+        /* 14 Dec 2026 (infinall): the nisab was rounded to two decimals BEFORE the comparison, so a nisab of
+           10.49376 was judged as 10.49 and a net of 10.492 came out «due» - zakat on a sum below the nisab.
+           The comparison uses the exact nisab; the rounded one is what the screen shows. */
+        var nisabExact = gp ? GOLD_NISAB_G * gp : null, nisab = nisabExact === null ? null : r2(nisabExact);
+        var due = nisabExact === null ? null : net >= nisabExact;
         return { invalid: bad(cash) || bad(debts) || bad(goldPrice), net: r2(net), nisab: nisab, due: due, zakat: due === true ? r2(net * RATE) : (due === null ? null : 0), zakatIfDue: r2(net * RATE) };
     }
     /* weights in grams by karat {24,22,21,18}; price = price of 1 g of 24k gold (optional) */
@@ -45,8 +49,10 @@
     /* trade shares: market value now (like trade goods, nisab = 85 g gold).
        investment shares (held for yearly profit): 2.5% of the net profit received in the year (the view most used for these). */
     function stocks(tradeValue, yearlyProfit, goldPrice) {
-        var tv = num(tradeValue), gp = num(goldPrice), nisab = gp ? r2(GOLD_NISAB_G * gp) : null;
-        var tradeDue = nisab === null ? null : tv >= nisab;
+        var tv = num(tradeValue), gp = num(goldPrice);
+        /* 14 Dec 2026 (infinall): same rounding-before-comparison as money() - judged on the exact nisab. */
+        var nisabExact = gp ? GOLD_NISAB_G * gp : null, nisab = nisabExact === null ? null : r2(nisabExact);
+        var tradeDue = nisabExact === null ? null : tv >= nisabExact;
         var profit = num(yearlyProfit);
         return { trade: { value: r2(tv), nisab: nisab, due: tradeDue, zakat: tradeDue === true ? r2(tv * RATE) : (tradeDue === null ? null : 0) }, invest: { profit: r2(profit), zakat: r2(profit * RATE) },
             total: tradeDue === null && tv > 0 ? null : r2((tradeDue === false ? 0 : tv * RATE) + profit * RATE), totalCertain: tradeDue !== null || tv === 0 };
@@ -65,9 +71,13 @@
         if (!gp && gl.pureGrams > 0) miss.push("gold");
         if (!sp && sv.grams > 0) miss.push("silver");
         var assets = num(a.cash) + goldV + silverV + num(a.shares) + num(a.crypto) + num(a.property) + num(a.business) + num(a.owed) + num(a.pension);
-        var liab = num(debts), net = Math.max(0, assets - liab), nisab = gp ? r2(GOLD_NISAB_G * gp) : null;
-        if (basis === "silver") nisab = sp ? r2(SILVER_NISAB_G * sp) : null;
-        var due = nisab === null ? null : net >= nisab;
+        var liab = num(debts), net = Math.max(0, assets - liab);
+        /* 14 Dec 2026 (infinall): the sum was judged against a nisab already rounded to two decimals. Exact
+           for the comparison, rounded for the line the screen prints. */
+        var nisabExact = gp ? GOLD_NISAB_G * gp : null;
+        if (basis === "silver") nisabExact = sp ? SILVER_NISAB_G * sp : null;
+        var nisab = nisabExact === null ? null : r2(nisabExact);
+        var due = nisabExact === null ? null : net >= nisabExact;
         if (miss.length) due = null;   /* an unpriced asset could still lift the sum over the nisab: never a plain "no" */
         return { basis: basis === "silver" ? "silver" : "gold", assets: r2(assets), goldValue: r2(goldV), silverValue: r2(silverV), liabilities: r2(liab), net: r2(net), nisab: nisab, silverNisab: sp ? r2(SILVER_NISAB_G * sp) : null, goldNisab: gp ? r2(GOLD_NISAB_G * gp) : null,
             due: due, zakat: due === true ? r2(net * RATE) : (due === null ? null : 0), zakatIfDue: r2(net * RATE), missing: miss };
