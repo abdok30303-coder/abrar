@@ -521,6 +521,16 @@
             opts.page.classList.add("has-abrar-bars");
             /* the inset itself is CSS (.aplpage.has-abrar-bars): the launcher locks its padding with !important */
         }
+        /* 14 Dec 2026 (independent checker, measured): the white «you are here» pill was missing on the tasbih
+           and only appeared once a later tick called setBarCurrent again. setCurrent() starts with `if (!cur)
+           return;` and cur was still null at this point - the bar was registered AFTER the mark was asked for.
+           The set is registered first now, so the pill is on the bar from its first frame. */
+        cur = { top: top, bar: bar, extras: extras, page: opts.page, nav: opts.nav, current: opts.current, back: opts.back };
+        /* the screens under this set lose their pill while it is up, and get it back when it goes */
+        try {
+            var under = document.querySelectorAll(".ab-screen");
+            for (var u2 = 0; u2 < under.length; u2++) if (APL.dropScreenCurrent) APL.dropScreenCurrent(under[u2]);
+        } catch (eUn2) {}
         setCurrent(opts.current);
         /* v0.2.1 (AI round 11, session-resume): one place for every screen that brings these bars -
            prayer, adhkar, hadith, mushaf, tasbih - so a cold start can come back to it. */
@@ -528,7 +538,6 @@
         if (opts.nav) hook(opts.nav, extras);
         /* the Home screen's own bars must not show through a page that brings its own */
         document.body.classList.add("has-abrar-bars-page");
-        cur = { top: top, bar: bar, extras: extras, page: opts.page, nav: opts.nav, current: opts.current, back: opts.back };
         return cur;
     }
     function setCurrent(key) {
@@ -550,6 +559,10 @@
     }
     function detachBars() {
         if (!cur) return;
+        try {
+            var back2 = document.querySelectorAll(".ab-screen");
+            for (var b2 = 0; b2 < back2.length; b2++) if (APL.restoreScreenCurrent) APL.restoreScreenCurrent(back2[b2]);
+        } catch (eB2) {}
         try { cur.top.parentNode.removeChild(cur.top); } catch (e) {}
         try { cur.bar.parentNode.removeChild(cur.bar); } catch (e) {}
         if (cur.page) {

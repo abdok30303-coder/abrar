@@ -19310,11 +19310,27 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
            last content tile already follows into the bar. The page's own handler stays out of it: while the
            cursor is on the bar the bar owns the keys. */
         if (onBar && code === KEY.DOWN) {
+            /* 14 Dec 2026 (independent checker, measured): on Home this landed on the radio line that sits
+               ABOVE the top bar (y=1-2) - it is a content tile, but it is not the screen's first row. The
+               target is the first content tile that starts below the top bar. */
+            var topBottom = 0;
+            try {
+                var tops = this.tiles.length ? this.tiles[0].ownerDocument.querySelectorAll(".ah-top") : [];
+                for (var tb2 = 0; tb2 < tops.length; tb2++) {
+                    var tr = tops[tb2].getBoundingClientRect();
+                    if (tr.height > 0) topBottom = Math.max(topBottom, tr.bottom);
+                }
+            } catch (eTb) { topBottom = 0; }
             var firstContent = -1;
             for (var fc = 0; fc < this.tiles.length; fc++) {
-                var inBar = false;
-                try { inBar = !!(this.tiles[fc] && this.tiles[fc].closest && this.tiles[fc].closest(".ah-nav, .ah-top")); } catch (eFc) { inBar = false; }
-                if (!inBar) { firstContent = fc; break; }
+                var t2 = this.tiles[fc], inBar = false, r2 = null;
+                try { inBar = !!(t2 && t2.closest && t2.closest(".ah-nav, .ah-top")); } catch (eFc) { inBar = false; }
+                if (inBar || !t2) continue;
+                try { r2 = t2.getBoundingClientRect(); } catch (eR2) { r2 = null; }
+                if (!r2 || r2.height <= 0) continue;
+                if (topBottom && r2.top < topBottom - 2) continue;   /* above the top bar: not the first row */
+                firstContent = fc;
+                break;
             }
             if (firstContent >= 0) { this.focus(firstContent); if (global.APL.sound) global.APL.sound.tick(); e.preventDefault(); return; }
         }
@@ -19336,7 +19352,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             var step = (code === KEY.LEFT) ? (rtl ? 1 : -1) : (rtl ? -1 : 1);
             var j = this.index + step;
             var isBarTile = false;
-            try { isBarTile = !!(this.tiles[j] && this.tiles[j].closest && this.tiles[j].closest(".ah-nav, .ah-top")); } catch (eJ) { isBarTile = false; }
+            /* 14 Dec 2026 (independent checker, measured): from the last bar item one more Left/Right landed on
+               «خيارات» in the TOP bar (y=70) and, on the prayer page, inside the page again - the test called
+               both .ah-nav and .ah-top a bar. Only the bottom bar is walked here. */
+            try { isBarTile = !!(this.tiles[j] && this.tiles[j].closest && this.tiles[j].closest(".ah-nav")); } catch (eJ) { isBarTile = false; }
             if (isBarTile) { this.focus(j); if (global.APL.sound) global.APL.sound.tick(); }
             else if (global.APL.sound) global.APL.sound.edge();
             e.preventDefault();
@@ -19874,6 +19893,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             root.__curIdx = null;
         } catch (e) {}
     }
+    /* 14 Dec 2026: a window that brings its own bars (the tasbih) is not a screen, so the marks on the
+       screens under it were never dropped - measured two .is-current in the document, one on Home's hidden
+       bar. These two are the same helpers showScreen/hideScreen use, published for that case. */
+    global.APL.dropScreenCurrent = function (root) { try { dropCurrent(root); } catch (e) {} };
+    global.APL.restoreScreenCurrent = function (root) { try { restoreCurrent(root); } catch (e) {} };
     global.APL.showScreen = function (root, fresh) {
         if (!root) return root;
         try { restoreCurrent(root); } catch (eC) {}
@@ -36803,6 +36827,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             opts.page.classList.add("has-abrar-bars");
             /* the inset itself is CSS (.aplpage.has-abrar-bars): the launcher locks its padding with !important */
         }
+        /* 14 Dec 2026 (independent checker, measured): the white «you are here» pill was missing on the tasbih
+           and only appeared once a later tick called setBarCurrent again. setCurrent() starts with `if (!cur)
+           return;` and cur was still null at this point - the bar was registered AFTER the mark was asked for.
+           The set is registered first now, so the pill is on the bar from its first frame. */
+        cur = { top: top, bar: bar, extras: extras, page: opts.page, nav: opts.nav, current: opts.current, back: opts.back };
+        /* the screens under this set lose their pill while it is up, and get it back when it goes */
+        try {
+            var under = document.querySelectorAll(".ab-screen");
+            for (var u2 = 0; u2 < under.length; u2++) if (APL.dropScreenCurrent) APL.dropScreenCurrent(under[u2]);
+        } catch (eUn2) {}
         setCurrent(opts.current);
         /* v0.2.1 (AI round 11, session-resume): one place for every screen that brings these bars -
            prayer, adhkar, hadith, mushaf, tasbih - so a cold start can come back to it. */
@@ -36810,7 +36844,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (opts.nav) hook(opts.nav, extras);
         /* the Home screen's own bars must not show through a page that brings its own */
         document.body.classList.add("has-abrar-bars-page");
-        cur = { top: top, bar: bar, extras: extras, page: opts.page, nav: opts.nav, current: opts.current, back: opts.back };
         return cur;
     }
     function setCurrent(key) {
@@ -36832,6 +36865,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function detachBars() {
         if (!cur) return;
+        try {
+            var back2 = document.querySelectorAll(".ab-screen");
+            for (var b2 = 0; b2 < back2.length; b2++) if (APL.restoreScreenCurrent) APL.restoreScreenCurrent(back2[b2]);
+        } catch (eB2) {}
         try { cur.top.parentNode.removeChild(cur.top); } catch (e) {}
         try { cur.bar.parentNode.removeChild(cur.bar); } catch (e) {}
         if (cur.page) {

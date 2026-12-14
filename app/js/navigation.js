@@ -667,11 +667,27 @@
            last content tile already follows into the bar. The page's own handler stays out of it: while the
            cursor is on the bar the bar owns the keys. */
         if (onBar && code === KEY.DOWN) {
+            /* 14 Dec 2026 (independent checker, measured): on Home this landed on the radio line that sits
+               ABOVE the top bar (y=1-2) - it is a content tile, but it is not the screen's first row. The
+               target is the first content tile that starts below the top bar. */
+            var topBottom = 0;
+            try {
+                var tops = this.tiles.length ? this.tiles[0].ownerDocument.querySelectorAll(".ah-top") : [];
+                for (var tb2 = 0; tb2 < tops.length; tb2++) {
+                    var tr = tops[tb2].getBoundingClientRect();
+                    if (tr.height > 0) topBottom = Math.max(topBottom, tr.bottom);
+                }
+            } catch (eTb) { topBottom = 0; }
             var firstContent = -1;
             for (var fc = 0; fc < this.tiles.length; fc++) {
-                var inBar = false;
-                try { inBar = !!(this.tiles[fc] && this.tiles[fc].closest && this.tiles[fc].closest(".ah-nav, .ah-top")); } catch (eFc) { inBar = false; }
-                if (!inBar) { firstContent = fc; break; }
+                var t2 = this.tiles[fc], inBar = false, r2 = null;
+                try { inBar = !!(t2 && t2.closest && t2.closest(".ah-nav, .ah-top")); } catch (eFc) { inBar = false; }
+                if (inBar || !t2) continue;
+                try { r2 = t2.getBoundingClientRect(); } catch (eR2) { r2 = null; }
+                if (!r2 || r2.height <= 0) continue;
+                if (topBottom && r2.top < topBottom - 2) continue;   /* above the top bar: not the first row */
+                firstContent = fc;
+                break;
             }
             if (firstContent >= 0) { this.focus(firstContent); if (global.APL.sound) global.APL.sound.tick(); e.preventDefault(); return; }
         }
@@ -693,7 +709,10 @@
             var step = (code === KEY.LEFT) ? (rtl ? 1 : -1) : (rtl ? -1 : 1);
             var j = this.index + step;
             var isBarTile = false;
-            try { isBarTile = !!(this.tiles[j] && this.tiles[j].closest && this.tiles[j].closest(".ah-nav, .ah-top")); } catch (eJ) { isBarTile = false; }
+            /* 14 Dec 2026 (independent checker, measured): from the last bar item one more Left/Right landed on
+               «خيارات» in the TOP bar (y=70) and, on the prayer page, inside the page again - the test called
+               both .ah-nav and .ah-top a bar. Only the bottom bar is walked here. */
+            try { isBarTile = !!(this.tiles[j] && this.tiles[j].closest && this.tiles[j].closest(".ah-nav")); } catch (eJ) { isBarTile = false; }
             if (isBarTile) { this.focus(j); if (global.APL.sound) global.APL.sound.tick(); }
             else if (global.APL.sound) global.APL.sound.edge();
             e.preventDefault();
@@ -1231,6 +1250,11 @@
             root.__curIdx = null;
         } catch (e) {}
     }
+    /* 14 Dec 2026: a window that brings its own bars (the tasbih) is not a screen, so the marks on the
+       screens under it were never dropped - measured two .is-current in the document, one on Home's hidden
+       bar. These two are the same helpers showScreen/hideScreen use, published for that case. */
+    global.APL.dropScreenCurrent = function (root) { try { dropCurrent(root); } catch (e) {} };
+    global.APL.restoreScreenCurrent = function (root) { try { restoreCurrent(root); } catch (e) {} };
     global.APL.showScreen = function (root, fresh) {
         if (!root) return root;
         try { restoreCurrent(root); } catch (eC) {}
