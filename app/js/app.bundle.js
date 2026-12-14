@@ -35450,7 +35450,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             e.preventDefault();
             if (e.stopPropagation) e.stopPropagation();
         } else if (code === (K && K.UP) || code === 38) {
-            if (focusArea === "player") {
+            if (focusArea === "bar") {
+                /* 14 Dec 2026 (owner): Up from the bar comes back to the row the viewer left, not to the top bar */
+                focusArea = "player";
+                updateFocus();
+            } else if (focusArea === "player") {
                 focusArea = "top";
                 if (focusIdx <= 0) topFocusIdx = 3; // Mode -> Radio (left)
                 else if (focusIdx <= 4) topFocusIdx = 2; // Memorise/Repeats/Prev/Play -> Surah
@@ -35468,6 +35472,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 else if (topFocusIdx === 1) focusIdx = 4; // Reciter -> Play
                 else focusIdx = 6; // Search -> Background
                 updateFocus();
+            } else if (focusArea === "player") {
+                /* 14 Dec 2026 (owner, measured): Down on the player row did nothing at all - the bar under this
+                   page could not be reached with the arrow, and the page read as a dead end. It goes to the bar's
+                   FIRST button, the rule every other screen follows, and Up comes back to the row. */
+                try { qaSync(); } catch (eS2) {}
+                var fb = -1, bi;
+                for (bi = 0; bi < qaNav.tiles.length; bi++) {
+                    var bt = qaNav.tiles[bi];
+                    if (bt && bt.closest && bt.closest(".ah-nav")) { fb = bi; break; }
+                }
+                if (fb >= 0) { focusArea = "bar"; qaNav.focus(fb); }
             }
             e.preventDefault();
             if (e.stopPropagation) e.stopPropagation();
@@ -35726,7 +35741,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             }
         }
         /* the tile list follows the ring: whichever control is focused is the one the nav reports */
-        try { if (qaNav && qaNav.sync) qaNav.sync(); } catch (eQ) {}
+        try { qaSync(); } catch (eQ) {}
     }
 
     function activateFocusedItem() {
@@ -35851,6 +35866,32 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         window.setTimeout(placeWidget, 400);
     }
 
+    /* The player keeps its own ring and its own keys; this only keeps the Nav's tile list equal to what is really
+       on the page: the controls it shows, whatever is carrying the ring right now, and the bar the page is drawn
+       over (its own widget sits on that bar, so the bar is part of this screen). Measured after: 23 tiles, 0 of
+       them 0x0, 11 of them bar buttons, and the ring's element is always one of them. */
+    function qaSync() {
+        if (!qaNav || !rootEl) return;
+        var list = rootEl.querySelectorAll(".qa-pill, .qa-btn"), out = [], i, j, lr;
+        for (i = 0; i < list.length; i++) {
+            lr = list[i].getBoundingClientRect();
+            if (!lr.width || !lr.height) continue;                    /* a control this page is not showing is not a stop */
+            if (getComputedStyle(list[i]).visibility === "hidden") continue;
+            out.push(list[i]);
+        }
+        var ring = rootEl.querySelector(".is-focused") || (modalOverlay ? modalOverlay.querySelector(".is-focused") : null);
+        if (ring && out.indexOf(ring) < 0) out.push(ring);
+        var bars = document.querySelectorAll(".ah-nav .ah-nav__item");
+        for (j = 0; j < bars.length; j++) {
+            var br = bars[j].getBoundingClientRect();
+            if (!br.width || !br.height) continue;
+            if (getComputedStyle(bars[j]).visibility === "hidden") continue;
+            out.push(bars[j]);
+        }
+        qaNav.setTiles(out, true, true);
+        qaNav.index = -1;
+        for (i = 0; i < qaNav.tiles.length; i++) if (qaNav.tiles[i] && qaNav.tiles[i].classList && qaNav.tiles[i].classList.contains("is-focused")) { qaNav.index = i; break; }
+    }
     function openPage(surah, ayah, reciter) {
         /* one screen open at a time, the same rule every other screen follows: the listening page is opened
            from the mushaf, the prayer page and the home tile, and without this the page underneath stayed
@@ -35882,32 +35923,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         applyBg();   /* the card's frosted pane is baked from the page's own picture */
 
         if (!qaNav) {
-            qaNav = {
-                handleKey: function (e) {
-                    onKeyDown(e);
-                },
-                rawArrowKeys: true,
-                /* 14 Dec 2026 (owner, measured): this nav carried no tiles and no root at all, so the listening
-                   page read as "0 focusable elements" in every scan and nothing could say which element the page
-                   was on. The player keeps its own ring and its own key handling - that is untouched - but it now
-                   reports the controls it moves between, so the page is no longer invisible to the rest of the app. */
+            /* 14 Dec 2026 (owner, measured): this was a bare object with handleKey and rawArrowKeys - no tiles, no
+               root, no geometry(), no focus() - so the page read as "0 focusable elements" and a probe that asked
+               the app where the cursor was threw (n.focus is not a function, n.geometry is not a function). It is
+               a real APL.Nav now, like every other screen. Its keys stay its own: the Nav hands each key to the
+               player's handler and consumes it, so the shared rules never move this page's ring. */
+            qaNav = new APL.Nav({
                 root: rootEl,
-                tiles: [],
-                current: function () { return rootEl ? rootEl.querySelector(".is-focused") : null; },
-                sync: function () {
-                    if (!rootEl) return;
-                    var list = rootEl.querySelectorAll(".qa-pill, .qa-btn"), out = [], i;
-                    for (i = 0; i < list.length; i++) {
-                        out.push({ el: list[i], run: (function (b) { return function () { try { b.click(); } catch (e) {} }; })(list[i]) });
-                    }
-                    qaNav.tiles = out;
-                    qaNav.index = -1;
-                    for (i = 0; i < out.length; i++) if (out[i].el.classList.contains("is-focused")) { qaNav.index = i; break; }
-                }
-            };
+                rawArrowKeys: true,
+                onSelect: function (i, el) { if (el) { try { el.click(); } catch (e) {} } },
+                onKey: function (code, e) { try { onKeyDown(e); } catch (eK) {} return true; }
+            });
         }
         qaNav.root = rootEl;
-        try { qaNav.sync(); } catch (eQS) {}
+        try { qaSync(); } catch (eQS) {}
         if (APL.pushNav) APL.pushNav(qaNav);
 
         renderHeader();
