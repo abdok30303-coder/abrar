@@ -236,7 +236,12 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 .ah-wis__in { flex: 1 1 auto; min-width: 0; height: 244px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }   /* 14 Dec 2026 (owner): a short verse left the bottom of the 276px card empty - the text and its source sit in the middle now, the card itself does not move */   /* 14 Dec 2026: 272 - 2x14 padding - the card took the row the «متابعة» card used to hold */
 /* no inner card: the verse sits on the card's own glass, not inside a second box */
 .ah-wis__in .sx-ev, .ah-wis__in .sx-ayah { width: 100%; background: none; border: 0; box-shadow: none; padding: 0; }
-.ah-wis__in .sx-ayah__t { font-size: 40px; line-height: 1.34; color: var(--ab-text); font-weight: 500; }
+/* design round (Muse, 14 Dec 2026): line-height 1.34 is tighter than the Hafs font's own ascent, so the
+   -webkit-line-clamp box cut the top of the first line's diacritics: measured 6px of ink lost at both 1080 and
+   720 (pixel A/B: the band appears only when the clip is lifted). Muse's patch offered 1.6 (fits with 0.4px of
+   room at 1080) and the owner chose 1.5 instead: 180 + 51.6 = 231.6 of the 244 the card's inner box has, a 12px
+   margin, because the margin matters more than sitting flush. */
+.ah-wis__in .sx-ayah__t { font-size: 40px; line-height: 1.5; color: var(--ab-text); font-weight: 500; }
 .ah-wis__in .sx-ayah__s { font-family: "Plex Arabic", "APL Tajawal", sans-serif; font-size: 32px; font-weight: 600; line-height: 1.3; color: var(--ab-text-2); margin-top: 10px; }
 .ah-wis.is-empty { display: none; }
 .ab-screen__inner.no-wis .ah-wis { display: none; }
