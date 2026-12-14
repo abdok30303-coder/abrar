@@ -409,6 +409,7 @@
         try { audioEl.pause(); } catch (e) {}
         onAudioEnded();
     }
+    var playToken = 0;   /* 14 Dec 2026 (infinall): identifies the current play() request - see its catch below */
     function surahPlayCurrent(rec) {
         fallbackTried = false;
         haltChain(); chainResume = false; curWanted = false;
@@ -439,9 +440,15 @@
         }
         isLoading = true;
         updateControlsUI();
+        /* 14 Dec 2026 (infinall): the catch below belonged to whichever play() was rejected, not to the current
+           request - a late rejection from a surah the viewer had already left reset isLoading/isPlaying of the
+           new one and left the player showing "stopped" while it was loading. One token per request; an old
+           rejection is ignored. */
+        var myPlay = ++playToken;
         var p = audioEl.play();
         if (p && p.catch) {
             p.catch(function (err) {
+                if (myPlay !== playToken) return;
                 isLoading = false;
                 isPlaying = false;
                 updateControlsUI();
@@ -467,6 +474,13 @@
             qSleepTimer = setTimeout(function () {
                 qSleepTimer = null; qSleepMin = 0;
                 if (audioEl) { try { audioEl.pause(); } catch (e) {} }
+                /* 14 Dec 2026 (infinall): the timer paused the <audio> element only. With the chain player
+                   (WebAudio, ayah by ayah) the next ayah was already queued and kept playing after the
+                   countdown said the recitation had stopped. */
+                try { haltChain(); } catch (e2) {}
+                chainResume = false; curWanted = false;
+                isPlaying = false;
+                updateControlsUI();
                 if (APL.toast) APL.toast(T("تم إيقاف التلاوة (انتهى المؤقّت)", "Recitation stopped (timer ended)"), true);
             }, min * 60000);
         }
@@ -526,7 +540,15 @@
                 audioEl.src = target;
                 try { audioEl.load(); } catch (e) {}
                 var p = audioEl.play();
-                if (p && p.catch) p.catch(function () {});
+                /* 14 Dec 2026 (infinall): a fallback that failed too was swallowed, so the player sat on its
+                   spinner for ever with nothing said. It says so now, and stops loading. */
+                if (p && p.catch) p.catch(function (err2) {
+                    isLoading = false;
+                    isPlaying = false;
+                    updateControlsUI();
+                    toastErr((APL.lang === "ar" ? "تعذّر تشغيل التلاوة: " : TX("Could not start the recitation: ")) +
+                             String((err2 && (err2.name || err2.message)) || "unknown"));
+                });
                 return true;
             }
             return false;
@@ -548,6 +570,11 @@
             if (boundaryPause) { boundaryPause = false; return; }   /* v8.9.90+: the pause is ours, at a surah edge: the advance timer set right after it must survive */
             if (endedAdvanceTimer) { clearTimeout(endedAdvanceTimer); endedAdvanceTimer = null; }
             if (chainTick) { clearInterval(chainTick); chainTick = null; }   /* no 50 ms watcher while paused; "playing" starts it again */
+            /* 14 Dec 2026 (infinall): a pause during loading left the 12s stall watchdog armed and isLoading true,
+               so twelve seconds later it swapped the source and called play() again - the recitation came back on
+               its own after the viewer had stopped it. Stopping stops everything that was waiting on the load. */
+            if (stallWatchdog) { clearTimeout(stallWatchdog); stallWatchdog = null; }
+            isLoading = false;
             isPlaying = false;
             updateControlsUI();
         });
@@ -557,7 +584,7 @@
             updateControlsUI();
             if (stallWatchdog) clearTimeout(stallWatchdog);
             stallWatchdog = setTimeout(function () {
-                if (isLoading && audioEl && audioEl.src && !fallbackTried) {
+                if (isLoading && audioEl && audioEl.src && !fallbackTried && !audioEl.paused) {
                     tryFallback("12s stall watchdog");
                 }
             }, 12000);
