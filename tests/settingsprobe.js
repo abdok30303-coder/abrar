@@ -130,11 +130,19 @@ window.addEventListener("load", function () {
         await goTo(5);
         await key(ENTER);
         var rr = rowEl(), cs = rr ? getComputedStyle(rr) : null;
-        var ring = cs ? (cs.outlineColor + " " + cs.outlineWidth) : "none";
+        /* 14 Dec 2026 (owner's checker, on fea9365): the ring this app draws on a row is a BOX-SHADOW
+           («rgb(245, 200, 66) 0 0 0 5px»), and design round 6 asks for `outline: none` - so reading
+           outlineColor/outlineWidth reported "none" on a row that has a ring. Both are accepted, the
+           shadow first because that is what the app uses. */
+        var ring = "none";
+        if (cs) {
+            if (cs.boxShadow && cs.boxShadow !== "none") ring = "shadow:" + cs.boxShadow;
+            else if (cs.outlineWidth && cs.outlineWidth !== "0px") ring = "outline:" + cs.outlineColor + " " + cs.outlineWidth;
+        }
         if (!rr) why.push("ring:no-row");
         else {
             if (rr.getBoundingClientRect().height < 10) why.push("ring:invisible");
-            if (cs.outlineWidth === "0px") why.push("ring:width=0");
+            if (ring === "none") why.push("ring:width=0");
         }
 
         /* pass 2: Right changes a row. Descending order, and the language row is left out:
