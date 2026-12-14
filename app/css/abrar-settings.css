@@ -279,3 +279,13 @@ html[dir="rtl"] .abmih__inner { direction: rtl; }
     height: 5px;
     background: var(--ab-gold, #C6A15B);
 }
+/* the table's OUTER corners are 8px and its inner corners are 0, so the three cells still read as one table
+   (owner, on the 1280x720 shot). The cursor is a box-shadow ring, and a ring follows the cell's own radius - so a
+   side cell gets a rounded outer side and a square inner one, and the middle cell stays square. The 5px gold rule
+   takes the same radius on its outer bottom corner, or it would poke out of the rounded corner. */
+/* .abset__lang .abset__langcell… (0,3,0): the selected cell also matches .abset__langcell.is-sel.is-focused, which
+   sets radius 0, and a plain :first-child (0,2,0) lost to it on the measured run. */
+.abset__lang > .abset__langcell:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+.abset__lang > .abset__langcell:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+.abset__langcell:first-child::after { border-bottom-left-radius: 8px; }
+.abset__langcell:last-child::after { border-bottom-right-radius: 8px; }
