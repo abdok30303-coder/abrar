@@ -14005,8 +14005,12 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                call). The test is written as «not Arabic and not French» on purpose: this repo forbids
                comparing a language to "en", because that sends every other language into the Arabic
                branch. */
-            if (APL.lang !== "ar" && APL.lang !== "fr" && APL.quran && APL.quran.surahName && v.s) {
-                ref = "Surah " + APL.quran.surahName(v.s) + ": " + v.a;
+            /* 14 Dec 2026 (owner, on the French Home shot): «سورة القصص: 24» was the last Arabic line on a
+               French screen. French has no surah-name list of its own, and the English one is the standard
+               transliteration, so French uses the same names with «Sourate» and French spacing before the
+               colon - one list, no second copy. */
+            if (APL.lang !== "ar" && APL.quran && APL.quran.surahName && v.s) {
+                ref = (APL.lang === "fr" ? "Sourate " : "Surah ") + APL.quran.surahName(v.s) + (APL.lang === "fr" ? " : " : ": ") + v.a;
             }
             return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + v.text +
                 '</div><div class="sx-ayah__s">' + ref + '</div></div>';
@@ -36691,12 +36695,21 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             /* v1.41: a hard space, or Arabic-Indic digits swallow the gap and «١٢ديسمبر٢٠٢٦» reads as one word */
             return (dn ? dn + " " : "") + barNum(day + "\u00A0" + MON_AR[mon - 1] + "\u00A0" + year);
         }
-        return (dn ? dn + " " : "") + day + " " + (APL.lang === "fr" ? MON_FR : MON_EN)[mon - 1] + " " + year;
+        /* 14 Dec 2026 (owner): the long date did not fit the bar beside «Retour» and ended in an ellipsis -
+           a date nobody can read. Outside Arabic the bar prints the short form with no year: «lun. 14 déc.» /
+           «Mon 14 Dec». The full date is still what every other screen prints through dayLine(). */
+        var dowA = (typeof dow === "number") ? (APL.lang === "fr" ? DOW_FR_A[dow] : DOW_EN_A[dow]) : "";
+        return (dowA ? dowA + " " : "") + day + " " + (APL.lang === "fr" ? MON_FR_A : MON_EN_A)[mon - 1];
     }
     /* design round 28 (Muse 26): a day that is not today needs the same line every other screen prints -
        «السبت • ١٢ ديسمبر ٢٠٢٦» - from one place, so the prayer page can never show «أمس» once and a raw
        ISO date on the next press. */
     var DAY_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+    /* the short forms the bar prints outside Arabic (owner, 14 Dec 2026) */
+    var DOW_FR_A = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+    var DOW_EN_A = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    var MON_FR_A = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+    var MON_EN_A = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     var DAY_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     var DAY_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
     function dayLine(iso) {
@@ -36715,7 +36728,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function barHijri() {
         var s = "";
         try { if (APL.prayer && APL.prayer.hijri) s = APL.prayer.hijri() || ""; } catch (e) { s = ""; }
-        if (!s || APL.lang !== "ar") return s;
+        if (!s) return s;
+        /* outside Arabic the Hijri date carries no «H» / «AH» marker: «6 Rajab 1448» */
+        if (APL.lang !== "ar") return s.replace(/\s*(A\.?H\.?|H\.?)\s*$/, "");
         /* «٣ رجب ١٤٤٨ هـ» -> «٣ رجب ١٤٤٨هـ»: the suffix is normalised once, never doubled */
         return barNum(String(s).replace(/\s*(هـ|AH)\s*$/i, "").replace(/\s+$/, "")) + "\u0647\u0640";
     }
