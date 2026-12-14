@@ -637,8 +637,12 @@
                347px budget, nothing hidden). And the distance it scrolls is what is really below its own edge,
                not scrollHeight - limit: at 720 the column gives the card 220px while the budget is 200, so the
                old arithmetic scrolled 21px to hide 1px. */
-            var over = 0;
-            if (longFit.scrollHeight > limit + 20) {
+            /* 14 Dec 2026 (owner, measured at 1920 in en and fr): the card was pinned to the budget before the
+               20px question was asked, so a reading 2px past it (355 in a 353 box) lost its last 2px and never
+               scrolled - a hairline cut with nothing moving. The height is pinned only when the card really has
+               to scroll; anything under that grows to fit and shows every line. */
+            var over = longFit.scrollHeight - limit;
+            if (over > 20) {
                 longFit.style.height = limit + "px"; longFit.style.overflow = "hidden";
                 over = longFit.scrollHeight - (longFit.clientHeight || limit);
             }
