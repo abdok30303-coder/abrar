@@ -9855,7 +9855,11 @@ APL.countBlocks = function (ms, cls) {
                         /* v8.9.97: in tafsir mode the dome holds the ayah AND the tafsir side by side; only the first block was measured, so a long tafsir clipped at the top.
                            Now the tallest block decides, every text block shrinks together, and the floor is 22px (18px for the tafsir, which is the secondary text). */
                         var blocks = inn.querySelectorAll(".sx-ayah__t"), two = inn.children.length > 1, floor = 22, tall = function () { var m = 0, q; for (q = 0; q < inn.children.length; q++) m = Math.max(m, inn.children[q].offsetHeight); return m; };
-                        while (inn.firstElementChild && tall() > inn.clientHeight && fs > (two ? 18 : floor) && n++ < 40) {
+                        /* 14 Dec 2026 (hunter, measured): the dome clipped 19px of its content because tall() read each block's
+                           offsetHeight, which leaves out the source line's margin and rounds down. scrollHeight of the
+                           box is the whole content - text, source and the space between them - the same figure fitWisdom
+                           uses, so the loop shrinks against what actually has to fit. */
+                        while (inn.firstElementChild && inn.scrollHeight > inn.clientHeight + 1 && fs > (two ? 18 : floor) && n++ < 40) {
                             fs -= 1.5;
                             for (var bi = 0; bi < blocks.length; bi++) { blocks[bi].style.fontSize = (bi === 0 ? Math.max(fs, floor) : fs) + "px"; blocks[bi].style.lineHeight = "1.4"; }
                         }   /* floor 22px: below that it is unreadable on the TV; long text clips rather than shrinks to nothing */
@@ -21501,10 +21505,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             nextScale();
             render();
         }));
-        row.appendChild(pwBtn(HK("عرض كامل بالرئيسية"), "size", !!sys.pref("prayerWidgetFull"), false, function () {
-            sys.setPref("prayerWidgetFull", !sys.pref("prayerWidgetFull"));
-            render();
-        }));
+        /* 14 Dec 2026 (hunter, measured): «عرض كامل بالرئيسية» changed nothing on screen - the wide widget it
+           builds lives in the old statusx markup, which the current Home hides, and the same session's pixel
+           hash was identical with the pref on and off. A switch that does nothing is worse than no switch, so
+           the row is gone. The pref itself stays (js/system.js) so an older build's setting is not lost. */
 
         var curShow = sys.pref("prayerWidgetShow");
         var showLabel = curShow === "ayah" ? HK("آية اليوم") :
@@ -29041,7 +29045,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var hj = "";
         try { hj = (APL.abrarChrome && APL.abrarChrome.barParts) ? APL.abrarChrome.barParts().hijri : ""; } catch (e) { hj = ""; }
         if (!hj) { try { hj = (APL.prayer && APL.prayer.hijri && APL.prayer.hijri()) || ""; } catch (e2) { hj = ""; } }
-        setV(elD, "textContent", (isAr() ? DAYS[d.getDay()] : DAYS_EN[d.getDay()]) + (hj ? " \u2022 " + hj : ""));
+        /* 14 Dec 2026 (hunter): the weekday came from the device clock and the Hijri date from the city's own
+           calendar, which moves a day at maghrib - so one line could say Monday beside tomorrow's date. Both
+           read the same "today" now: the Islamic calendar's day, shifted at maghrib exactly as the date is. */
+        var dow = d.getDay();
+        try { if (APL.islamic && APL.islamic.todayAfterMaghrib) dow = (APL.islamic.todayAfterMaghrib() + 1) % 7; } catch (eD) { dow = d.getDay(); }
+        setV(elD, "textContent", (isAr() ? DAYS[dow] : DAYS_EN[dow]) + (hj ? " \u2022 " + hj : ""));
         try {
             n = APL.prayer && APL.prayer.next ? APL.prayer.next() : null;
             L = APL.prayer && APL.prayer.list ? APL.prayer.list() : [];

@@ -6861,3 +6861,4 @@ body.wis-none .ah-t__st { font-size: 40px; min-height: 0; }
 body.wis-none .ah-t__n { font-size: 44px; }
 body.wis-none .ah-t__d { font-size: 66px; }
 body.wis-none .ah-t__s { font-size: 40px; }
+.ah-wis__in > .sx-ayah, .ah-wis__in > .sx-ev { flex: 0 0 auto; height: auto; }   /* the flex column centres the text only if the block is not stretched to the card */

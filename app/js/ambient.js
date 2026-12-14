@@ -187,7 +187,12 @@
         var hj = "";
         try { hj = (APL.abrarChrome && APL.abrarChrome.barParts) ? APL.abrarChrome.barParts().hijri : ""; } catch (e) { hj = ""; }
         if (!hj) { try { hj = (APL.prayer && APL.prayer.hijri && APL.prayer.hijri()) || ""; } catch (e2) { hj = ""; } }
-        setV(elD, "textContent", (isAr() ? DAYS[d.getDay()] : DAYS_EN[d.getDay()]) + (hj ? " \u2022 " + hj : ""));
+        /* 14 Dec 2026 (hunter): the weekday came from the device clock and the Hijri date from the city's own
+           calendar, which moves a day at maghrib - so one line could say Monday beside tomorrow's date. Both
+           read the same "today" now: the Islamic calendar's day, shifted at maghrib exactly as the date is. */
+        var dow = d.getDay();
+        try { if (APL.islamic && APL.islamic.todayAfterMaghrib) dow = (APL.islamic.todayAfterMaghrib() + 1) % 7; } catch (eD) { dow = d.getDay(); }
+        setV(elD, "textContent", (isAr() ? DAYS[dow] : DAYS_EN[dow]) + (hj ? " \u2022 " + hj : ""));
         try {
             n = APL.prayer && APL.prayer.next ? APL.prayer.next() : null;
             L = APL.prayer && APL.prayer.list ? APL.prayer.list() : [];

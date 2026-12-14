@@ -1714,10 +1714,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             nextScale();
             render();
         }));
-        row.appendChild(pwBtn(HK("عرض كامل بالرئيسية"), "size", !!sys.pref("prayerWidgetFull"), false, function () {
-            sys.setPref("prayerWidgetFull", !sys.pref("prayerWidgetFull"));
-            render();
-        }));
+        /* 14 Dec 2026 (hunter, measured): «عرض كامل بالرئيسية» changed nothing on screen - the wide widget it
+           builds lives in the old statusx markup, which the current Home hides, and the same session's pixel
+           hash was identical with the pref on and off. A switch that does nothing is worse than no switch, so
+           the row is gone. The pref itself stays (js/system.js) so an older build's setting is not lost. */
 
         var curShow = sys.pref("prayerWidgetShow");
         var showLabel = curShow === "ayah" ? HK("آية اليوم") :
