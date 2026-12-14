@@ -1044,6 +1044,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         paintRiyadGrid();
     }
+    /* 14 Dec 2026 (measured at 1920 and 720): the hadith and wisdom grids are taller than the space they get
+       (adhh-scroll: 1142 of content in a 622 box) and the last row sat half-visible against the bottom bar with
+       nothing saying there was more. The same ▼ cue the other long readers use: it shows only while the host
+       can still scroll down, and it hides once the reader reaches the end. */
+    function moreCue(host) {
+        if (!host || host.__cue) return; host.__cue = 1;
+        var c = document.createElement("div");
+        c.setAttribute("aria-hidden", "true");
+        c.style.cssText = "position:sticky;bottom:0;height:0;overflow:visible;pointer-events:none;display:none";
+        /* 14 Dec 2026 (measured, fr@1920): centred put the chip straight over the middle of a tile's words
+           («the scholars, the»). These tiles are tall and their text is centred, so the cue sits at the end of
+           the row instead, where the tile is empty. */
+        c.innerHTML = '<span style="position:absolute;right:16px;bottom:8px;width:48px;height:30px;line-height:30px;text-align:center;border-radius:15px;background:rgba(0,0,0,.82);box-shadow:0 0 0 1px rgba(255,255,255,.22);color:#fff;font-size:20px">&#9660;</span>';
+        host.appendChild(c);
+        function upd() { c.style.display = host.scrollTop < 8 && host.clientHeight < host.scrollHeight - 4 ? "block" : "none"; }
+        host.addEventListener("scroll", upd);
+        setTimeout(upd, 0); setTimeout(upd, 400);
+    }
     /* the doors, in the Wisdom home's tiles: same grid, same glass, same focus, icon + name + how many hadiths */
     function paintRiyadGrid() {
         bodyEl.innerHTML = "";
@@ -1071,6 +1089,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         gw.style.cssText = "flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; -ms-overflow-style:none;";
         gw.appendChild(grid);
         bodyEl.appendChild(gw);
+        moreCue(gw);
         fitAdhkarTiles();
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
     }
@@ -1118,6 +1137,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         gw.style.cssText = "flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; -ms-overflow-style:none;";
         gw.appendChild(grid);
         bodyEl.appendChild(gw);
+        moreCue(gw);
         /* the tiles array is in page order, so the bar's place in it is HK_BAR_AT; start the page with the bar in the middle of the view.
            13 Dec 2026 (AI panel, reproduced in a DOM with 3 sections): the bar is only built when the library has a
            tile at HK_BAR_AT (7), so with seven groups or fewer it stayed null and bar.offsetTop threw before
