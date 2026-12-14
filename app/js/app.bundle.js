@@ -37528,7 +37528,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (v === "ar") return "العربية";
         if (v === "en") return "English";
         if (v === "fr") return "Français";
-        return APL.lang === "ar" ? "العربية (تلقائي)" : "Automatic";
+        /* 14 Dec 2026 (infinall): «Automatic» went to the screen raw, so the French interface showed one English
+           word between two French ones. It goes through the same translator as every other English string. */
+        return APL.lang === "ar" ? "العربية (تلقائي)" : (APL.tx ? APL.tx("Automatic") : "Automatic");
     }
     var LANG_CYCLE = ["ar", "en", "fr", "auto"];
     function langNext() {
