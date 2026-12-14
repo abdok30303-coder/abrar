@@ -271,6 +271,13 @@
                 if (err) reject(err); else resolve(d);
             }
             var full = (path.indexOf("tafsir/") === 0 || path.indexOf("tafsir-en/") === 0) ? "data/" + path : DIR + path;      /* v7.2.1/v8.5.0: data/tafsir/N.json; v0.2.0: data/tafsir-en/N.json */
+            if (APL.dataPack && APL.dataPack.has(full)) {        /* v1.0.24: packed data, expanded on demand */
+                APL.dataPack.getP(full).then(function (d) {
+                    try { if (check && !check(d)) throw new Error("invalid " + path); finish(null, d); }
+                    catch (e) { finish(e); }
+                }, finish);
+                return;
+            }
             r.open("GET", global.APL_ASSET ? global.APL_ASSET(full) : full, true);
             r.timeout = 15000;
             r.onload = function () {

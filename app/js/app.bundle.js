@@ -337,23 +337,400 @@ typeof globalThis === "undefined" && (window.globalThis = window);
 })(typeof window !== "undefined" ? window : globalThis);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/inflate.js"]=1;
-/* === js/data-pack.js === */
+/* === js/lzma.js === */
 /* ============================================================
-   data-pack.js — the compact form of the shipped data files (v8.9.119).
+   lzma.js — LZMA1 (raw stream) decompression, no dependency.
 
-   data/riyad/riyad.json holds 1896 hadiths. Written as objects with long keys it was 3.6 MB, and a TV reads the
-   whole file into memory to show one hadith. It is now stored as one array per hadith, in the order named by the
-   file's own "f" header, with the repeated strings (the باب line, the commentary source) kept once in a table and
-   pointed at by index. Nothing is lost: this file turns it back into the objects the pages already read.
+   The data files ship inside data/pack/*.pk, one LZMA1 stream per block (js/data-pack.js reads the container and
+   hands the block here). LZMA codes the Arabic text ~27% smaller than the deflate the zip already applies, and
+   the package carries the data itself: nothing is fetched and nothing is removed.
 
-     APL.packData.riyad(d)   the parsed file in ({"v":3,"enc":"dfl","d":"<base64>"}), the same file with
-                             d.hadiths[] as objects out
+     APL.lzma.decode(bytes, outLen, props)   Uint8Array of a raw LZMA1 stream -> Uint8Array of outLen bytes
+                                             props = {lc, lp, pb, dict}
+
+   Plain decoder: literal / match / rep states, the range coder of the LZMA SDK. Every probability table is a
+   Uint16Array; the output is a Uint8Array of the exact length the container records.
    ============================================================ */
 (function (global) {
     "use strict";
     var APL = global.APL = global.APL || {};
 
-    /* base64 -> bytes. atob is there on the TV; the loop is the fallback for a browser that has none. */
+    var PROB_INIT = 1024;          /* 1 << 11 */
+    var NUM_STATES = 12;
+    var NUM_POS_BITS_MAX = 4;
+    var NUM_LEN_TO_POS_STATES = 4;
+    var NUM_ALIGN_BITS = 4;
+    var START_POS_MODEL_INDEX = 4;
+    var END_POS_MODEL_INDEX = 14;
+    var NUM_FULL_DISTANCES = 1 << (END_POS_MODEL_INDEX >> 1);   /* 128 */
+    var MATCH_MIN_LEN = 2;
+
+    function u16(n) { var a = new Uint16Array(n), i; for (i = 0; i < n; i++) a[i] = PROB_INIT; return a; }
+
+    /* one length coder: choice, choice2, low[16][8], mid[16][8], high[256] = 514 probabilities */
+    function lenCoder() {
+        return { p: u16(2 + 128 + 128 + 256) };
+    }
+
+    function decode(src, outLen, props) {
+        var lc = props.lc | 0, lp = props.lp | 0, pb = props.pb | 0;
+        var lcMask = (1 << lp) - 1, pbMask = (1 << pb) - 1;
+        var n = src.length;
+        var inPos = 5;                       /* the range coder starts after the 0 byte + 4 code bytes */
+        var range = 4294967295, code = 0;
+        var i;
+
+        if (n < 5 || src[0] !== 0) return null;
+        code = ((src[1] << 24) | (src[2] << 16) | (src[3] << 8) | src[4]) >>> 0;
+
+        function nextByte() { return inPos < n ? src[inPos++] : 0; }
+        function normalize() {
+            if (range < 16777216) {          /* kTopValue = 1 << 24 */
+                range = (range << 8) >>> 0;
+                code = ((code << 8) | nextByte()) >>> 0;
+            }
+        }
+        function bit(probs, idx) {
+            var p = probs[idx];
+            var bound = (range >>> 11) * p;
+            var b;
+            if (code < bound) {
+                range = bound;
+                probs[idx] = p + ((2048 - p) >>> 5);
+                b = 0;
+            } else {
+                range = (range - bound) >>> 0;
+                code = (code - bound) >>> 0;
+                probs[idx] = p - (p >>> 5);
+                b = 1;
+            }
+            if (range < 16777216) {
+                range = (range << 8) >>> 0;
+                code = ((code << 8) | nextByte()) >>> 0;
+            }
+            return b;
+        }
+        function tree(probs, base, numBits) {
+            var m = 1, k;
+            for (k = 0; k < numBits; k++) m = (m << 1) | bit(probs, base + m);
+            return m - (1 << numBits);
+        }
+        function treeRev(probs, base, numBits) {
+            var m = 1, sym = 0, k, b;
+            for (k = 0; k < numBits; k++) {
+                b = bit(probs, base + m);
+                m = (m << 1) | b;
+                sym |= b << k;
+            }
+            return sym;
+        }
+        function direct(numBits) {
+            var res = 0, t;
+            while (numBits-- > 0) {
+                range = (range >>> 1) >>> 0;
+                code = (code - range) >>> 0;
+                t = (code >>> 31) ? 4294967295 : 0;
+                code = (code + (range & t)) >>> 0;
+                res = res * 2 + (t ? 0 : 1);
+                if (range < 16777216) {
+                    range = (range << 8) >>> 0;
+                    code = ((code << 8) | nextByte()) >>> 0;
+                }
+            }
+            return res;
+        }
+        function decodeLen(coder, posState) {
+            var p = coder.p;
+            if (bit(p, 0) === 0) return tree(p, 2 + posState * 8, 3);
+            if (bit(p, 1) === 0) return 8 + tree(p, 2 + 128 + posState * 8, 3);
+            return 16 + tree(p, 2 + 256, 8);
+        }
+
+        var out = new Uint8Array(outLen);
+        var isMatch = u16(NUM_STATES << NUM_POS_BITS_MAX);
+        var isRep = u16(NUM_STATES);
+        var isRepG0 = u16(NUM_STATES);
+        var isRepG1 = u16(NUM_STATES);
+        var isRepG2 = u16(NUM_STATES);
+        var isRep0Long = u16(NUM_STATES << NUM_POS_BITS_MAX);
+        var posSlot = u16(NUM_LEN_TO_POS_STATES << 6);
+        var specPos = u16(NUM_FULL_DISTANCES - END_POS_MODEL_INDEX);
+        var align = u16(1 << NUM_ALIGN_BITS);
+        var lenC = lenCoder(), repLenC = lenCoder();
+        var literal = u16(0x300 << (lc + lp));
+
+        var state = 0, rep0 = 0, rep1 = 0, rep2 = 0, rep3 = 0;
+        var pos = 0, prevByte, litState, base, symbol, matchByte, matchBit, b, len, dist, lenToPos, slot, numDirect, srcPos, k;
+
+        while (pos < outLen) {
+            var posState = pos & pbMask;
+            if (bit(isMatch, (state << 4) + posState) === 0) {
+                prevByte = pos > 0 ? out[pos - 1] : 0;
+                litState = ((pos & lcMask) << lc) + (prevByte >>> (8 - lc));
+                base = 0x300 * litState;
+                symbol = 1;
+                if (state >= 7) {
+                    matchByte = out[pos - rep0 - 1];
+                    for (;;) {
+                        matchBit = (matchByte >>> 7) & 1;
+                        matchByte = (matchByte << 1) & 255;
+                        b = bit(literal, base + ((1 + matchBit) << 8) + symbol);
+                        symbol = (symbol << 1) | b;
+                        if (matchBit !== b) {
+                            while (symbol < 0x100) symbol = (symbol << 1) | bit(literal, base + symbol);
+                            break;
+                        }
+                        if (symbol >= 0x100) break;
+                    }
+                } else {
+                    while (symbol < 0x100) symbol = (symbol << 1) | bit(literal, base + symbol);
+                }
+                out[pos++] = symbol & 255;
+                state = state < 4 ? 0 : (state < 10 ? state - 3 : state - 6);
+                continue;
+            }
+            if (bit(isRep, state) === 1) {
+                if (bit(isRepG0, state) === 0) {
+                    if (bit(isRep0Long, (state << 4) + posState) === 0) {
+                        state = state < 7 ? 9 : 11;
+                        if (rep0 >= pos) return null;
+                        out[pos] = out[pos - rep0 - 1];
+                        pos++;
+                        continue;
+                    }
+                } else {
+                    if (bit(isRepG1, state) === 0) {
+                        dist = rep1;
+                    } else {
+                        if (bit(isRepG2, state) === 0) {
+                            dist = rep2;
+                        } else {
+                            dist = rep3;
+                            rep3 = rep2;
+                        }
+                        rep2 = rep1;
+                    }
+                    rep1 = rep0;
+                    rep0 = dist;
+                }
+                len = decodeLen(repLenC, posState) + MATCH_MIN_LEN;
+                state = state < 7 ? 8 : 11;
+            } else {
+                rep3 = rep2; rep2 = rep1; rep1 = rep0;
+                len = decodeLen(lenC, posState) + MATCH_MIN_LEN;
+                state = state < 7 ? 7 : 10;
+                lenToPos = len - MATCH_MIN_LEN;
+                if (lenToPos > NUM_LEN_TO_POS_STATES - 1) lenToPos = NUM_LEN_TO_POS_STATES - 1;
+                slot = tree(posSlot, lenToPos << 6, 6);
+                if (slot < START_POS_MODEL_INDEX) {
+                    rep0 = slot;
+                } else {
+                    numDirect = (slot >>> 1) - 1;
+                    rep0 = ((2 | (slot & 1)) << numDirect) >>> 0;
+                    if (slot < END_POS_MODEL_INDEX) {
+                        rep0 = (rep0 + treeRev(specPos, rep0 - slot - 1, numDirect)) >>> 0;
+                    } else {
+                        rep0 = (rep0 + direct(numDirect - NUM_ALIGN_BITS) * 16) >>> 0;
+                        rep0 = (rep0 + treeRev(align, 0, NUM_ALIGN_BITS)) >>> 0;
+                    }
+                }
+                if (rep0 === 4294967295) break;   /* end marker */
+            }
+            if (rep0 >= pos) return null;         /* a distance before the start of the block */
+            srcPos = pos - rep0 - 1;
+            for (k = 0; k < len && pos < outLen; k++) out[pos++] = out[srcPos++];
+        }
+        return pos === outLen ? out : null;
+    }
+
+    /* UTF-8 -> string. TextDecoder is in Chromium 63; the loop is the fallback. */
+    function text(bytes) {
+        if (global.TextDecoder) {
+            try { return new global.TextDecoder("utf-8").decode(bytes); } catch (e) {}
+        }
+        var s = "", i = 0, n = bytes.length, c, c2, c3, c4;
+        while (i < n) {
+            c = bytes[i++];
+            if (c < 0x80) { s += String.fromCharCode(c); continue; }
+            if (c < 0xE0) { c2 = bytes[i++] & 63; s += String.fromCharCode(((c & 31) << 6) | c2); continue; }
+            if (c < 0xF0) {
+                c2 = bytes[i++] & 63; c3 = bytes[i++] & 63;
+                s += String.fromCharCode(((c & 15) << 12) | (c2 << 6) | c3);
+                continue;
+            }
+            c2 = bytes[i++] & 63; c3 = bytes[i++] & 63; c4 = bytes[i++] & 63;
+            c = ((c & 7) << 18) | (c2 << 12) | (c3 << 6) | c4;
+            c -= 0x10000;
+            s += String.fromCharCode(0xD800 + (c >> 10), 0xDC00 + (c & 1023));
+        }
+        return s;
+    }
+
+    APL.lzma = { decode: decode, text: text };
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lzma.js"]=1;
+/* === js/data-pack.js === */
+/* ============================================================
+   data-pack.js — the shipped data files, packed (v1.0.24).
+
+   The .wgt is a zip, so every data file was already deflate-compressed inside it; gzipping it again would only
+   make the zip store an already-compressed file. LZMA1 codes this Arabic text ~27% smaller than deflate, so
+   data/** ships as one container per folder (data/pack/<group>.pk, made by tools/pack-data.py) and this module
+   expands a block on demand, on the TV, with js/lzma.js. The data stays inside the package: nothing is fetched,
+   nothing is removed, and a file is expanded at most once per run.
+
+     APL.dataPack.has(path)          true when path lives in a packed container (synchronous: callers decide
+                                     before they open a request)
+     APL.dataPack.get(path, cb)      cb(err, object) - the same JSON the file used to hold
+     APL.dataPack.getP(path)         the same as a Promise
+     APL.dataPack.stats()            {blocks, ms} for the diagnostic panel
+
+   A container is "ABPK", then the properties, then an index of blocks: each block names the files it holds and
+   where each one sits in the block's decoded bytes. js/lzma.js turns a block back into those bytes.
+   ============================================================ */
+(function (global) {
+    "use strict";
+    var APL = global.APL = global.APL || {};
+
+    /* the folders tools/pack-data.py packs. A path under any other folder is read as a plain file. */
+    var GROUPS = { hekam: 1, tafsir: 1, "tafsir-muyassar": 1, "tafsir-en": 1, quran: 1, ramadan: 1 };
+    var DIR = "data/pack/";
+    var BLOCK_CACHE = 6;      /* decoded blocks kept: a page re-reads the same block while it is open */
+    var OBJ_CACHE = 10;       /* parsed files kept, so a file is expanded at most once per run */
+
+    var containers = {};      /* group -> {buf, view, props, entries:{path:{b,off,len}}, blocks:[{comp,raw,at}], ok, err} */
+    var waiting = {};         /* group -> [cb] */
+    var blocks = {};          /* "group:index" -> Uint8Array */
+    var blockOrder = [];
+    var objs = {};            /* path -> parsed value */
+    var objOrder = [];
+    var stats = { blocks: 0, ms: 0, files: 0 };
+
+    function asset(p) { try { return global.APL_ASSET ? global.APL_ASSET(p) : p; } catch (e) { return p; } }
+
+    function groupOf(path) {
+        if (typeof path !== "string" || path.indexOf("data/") !== 0) return null;
+        var rest = path.slice(5), i = rest.indexOf("/");
+        if (i < 0) return null;
+        var g = rest.slice(0, i);
+        return GROUPS[g] === 1 ? g : null;
+    }
+    function has(path) { return groupOf(path) !== null; }
+
+    function remember(path, obj) {
+        if (objs[path] !== undefined) return;
+        objs[path] = obj;
+        objOrder.push(path);
+        while (objOrder.length > OBJ_CACHE) delete objs[objOrder.shift()];
+    }
+
+    function parse(buf) {
+        var view = new DataView(buf);
+        var magic = String.fromCharCode(view.getUint8(0), view.getUint8(1), view.getUint8(2), view.getUint8(3));
+        if (magic !== "ABPK") throw new Error("not a data pack");
+        var c = {
+            buf: buf, view: view,
+            props: { lc: view.getUint8(5), lp: view.getUint8(6), pb: view.getUint8(7), dict: view.getUint32(8, true) },
+            entries: {}, blocks: [], name: null
+        };
+        var at = 14, nBlocks = view.getUint16(12, true), i, j, n, nl, name, off, len;
+        for (i = 0; i < nBlocks; i++) {
+            n = view.getUint16(at, true); at += 2;
+            for (j = 0; j < n; j++) {
+                nl = view.getUint16(at, true); at += 2;
+                name = "";
+                for (var k = 0; k < nl; k++) name += String.fromCharCode(view.getUint8(at + k));
+                at += nl;
+                off = view.getUint32(at, true); len = view.getUint32(at + 4, true); at += 8;
+                c.entries[name] = { b: i, off: off, len: len };
+            }
+            c.blocks.push({ comp: view.getUint32(at, true), raw: view.getUint32(at + 4, true), at: view.getUint32(at + 8, true) });
+            at += 12;
+        }
+        return c;
+    }
+
+    function loadContainer(g, cb) {
+        var c = containers[g];
+        if (c && c.ok) { cb(null, c); return; }
+        if (c && c.err) { cb(c.err); return; }
+        if (waiting[g]) { waiting[g].push(cb); return; }
+        waiting[g] = [cb];
+        var url = asset(DIR + g + ".pk");
+        var x = new global.XMLHttpRequest();
+        x.open("GET", url, true);
+        x.responseType = "arraybuffer";
+        x.timeout = 20000;
+        function done(err, parsed) {
+            var cbs = waiting[g] || [];
+            delete waiting[g];
+            containers[g] = parsed ? parsed : { ok: false, err: err || new Error("no pack: " + g) };
+            for (var i = 0; i < cbs.length; i++) { try { cbs[i](err, parsed); } catch (e) {} }
+        }
+        x.onload = function () {
+            try {
+                if (x.status !== 0 && (x.status < 200 || x.status >= 300)) throw new Error("HTTP " + x.status);
+                if (!x.response || !x.response.byteLength) throw new Error("empty pack: " + g);
+                var parsed = parse(x.response);
+                parsed.ok = true;
+                parsed.name = g;
+                done(null, parsed);
+            } catch (e) { done(e); }
+        };
+        x.onerror = x.ontimeout = x.onabort = function () { done(new Error("pack unavailable: " + g)); };
+        try { x.send(); } catch (e) { done(e); }
+    }
+
+    function decodedBlock(c, index, cb) {
+        var kk = c.name + ":" + index;
+        var have = blocks[kk];
+        if (have) { cb(null, have); return; }
+        var blk = c.blocks[index];
+        if (!blk) { cb(new Error("no block " + index)); return; }
+        var src = new Uint8Array(c.buf, blk.at, blk.comp);
+        var t0 = Date.now(), out;
+        try {
+            out = APL.lzma.decode(src, blk.raw, c.props);
+        } catch (e) { cb(e); return; }
+        if (!out) { cb(new Error("block did not expand: " + index)); return; }
+        stats.blocks++; stats.ms += Date.now() - t0;
+        blocks[kk] = out;
+        blockOrder.push(kk);
+        while (blockOrder.length > BLOCK_CACHE) delete blocks[blockOrder.shift()];
+        cb(null, out);
+    }
+
+    function get(path, cb) {
+        if (objs[path] !== undefined) { cb(null, objs[path]); return; }
+        var g = groupOf(path);
+        if (!g) { cb(new Error("not packed: " + path)); return; }
+        loadContainer(g, function (err, c) {
+            if (err) { cb(err); return; }
+            var e = c.entries[path];
+            if (!e) { cb(new Error("not in the pack: " + path)); return; }
+            decodedBlock(c, e.b, function (err2, out) {
+                if (err2) { cb(err2); return; }
+                try {
+                    var d = JSON.parse(APL.lzma.text(out.subarray(e.off, e.off + e.len)));
+                    stats.files++;
+                    remember(path, d);
+                    cb(null, d);
+                } catch (ex) { cb(ex); }
+            });
+        });
+    }
+
+    function getP(path) {
+        return new Promise(function (resolve, reject) {
+            get(path, function (err, d) { if (err) reject(err); else resolve(d); });
+        });
+    }
+
+    /* ---- APL.packData: the Riyad rows -> objects (v8.9.119, still the shape js/riyad.js reads) ----------------
+       data/riyad/riyad.json holds the book as one array per hadith, in the order named by the file's own "f"
+       header, with the repeated strings (the باب line, the commentary source) kept once in a table. Nothing is
+       lost: riyad() turns it back into the objects the pages already read. */
     var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     function bytes(s) {
         if (global.atob) {
@@ -371,7 +748,8 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         return res.subarray(0, k);
     }
 
-    /* the shipped file is one deflate stream: {"v":3,"enc":"dfl","d":"<base64>"} */
+    /* the older shipped form: {"v":3,"enc":"dfl","d":"<base64 deflate>"}. Kept so a file written that way still
+       reads; the pack stores the JSON itself, so unpack() passes it through. */
     function unpack(d) {
         if (!d || typeof d.d !== "string" || !APL.inflate) return d;
         try { return JSON.parse(APL.inflate.text(APL.inflate.raw(bytes(d.d)))); }
@@ -398,6 +776,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
     }
 
     APL.packData = { riyad: riyad, unpack: unpack, bytes: bytes };
+    APL.dataPack = { has: has, get: get, getP: getP, stats: function () { return { blocks: stats.blocks, ms: stats.ms, files: stats.files }; } };
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/data-pack.js"]=1;
@@ -673,6 +1052,14 @@ typeof globalThis === "undefined" && (window.globalThis = window);
        otherwise the promise is rejected (and the request aborted where the browser can) so the callers' own
        error paths run: before, a stalled request left the weather "busy" for ever. */
     function fetchJSON(url, ms, opts) {
+        /* v1.0.24: the data files ship packed (data/pack/*.pk). APL.dataPack expands one file on demand with the
+           data still inside the package, so a packed path never reaches the network layer at all. */
+        if (APL.dataPack && APL.dataPack.has(url)) {
+            if (APL.netBusy) APL.netBusy(true, (opts && opts.busyWord) || "");
+            var packed = APL.dataPack.getP(url);
+            if (APL.netBusy) { var packedOff = function () { APL.netBusy(false); }; packed.then(packedOff, packedOff); }
+            return packed;
+        }
         if (APL.netBusy) APL.netBusy(true, (opts && opts.busyWord) || "");   /* v8.9.108 (audit B42): the line comes from the fetch layer */
         var pr = new Promise(function (resolve, reject) {
             var done = false, ctl = null, o = opts || {};
@@ -9128,6 +9515,7 @@ APL.countBlocks = function (ms, cls) {
        Loaded once, only when this option is on (meta.json 8 KB + one juz file). No tafsir here: the OCR tafsir has no reliable verse mapping. */
     var ayahCache = null, ayahLoading = false;
     function getJ(path, cb) {
+        if (APL.dataPack && APL.dataPack.has(path)) { APL.dataPack.get(path, cb); return; }   /* v1.0.24: packed */
         var r = new XMLHttpRequest();
         r.open("GET", global.APL_ASSET ? global.APL_ASSET(path) : path, true); r.timeout = 15000;
         r.onload = function () { try { cb(null, JSON.parse(r.responseText)); } catch (e) { cb(e); } };
@@ -16281,6 +16669,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 
     /* ---------------- the Quran files (read only) ---------------- */
     function getJSON(path) {
+        if (APL.dataPack && APL.dataPack.has(DIR + path)) return APL.dataPack.getP(DIR + path);   /* v1.0.24: packed */
         return new Promise(function (resolve, reject) {
             var r = new global.XMLHttpRequest(), done = false;
             function fin(err, d) {
@@ -29150,6 +29539,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function rwLoad() {
         if (RW.data || RW.loading) return;
         RW.loading = true;
+        if (APL.dataPack && APL.dataPack.has("data/ramadan/ramadan.json")) {        /* v1.0.24: packed */
+            APL.dataPack.get("data/ramadan/ramadan.json", function (e, j) {
+                RW.loading = false;
+                if (!e && j && j.items && j.items.length) { RW.data = j.items; rwSync(true); }
+            });
+            return;
+        }
         var r = new XMLHttpRequest();
         r.open("GET", global.APL_ASSET ? global.APL_ASSET("data/ramadan/ramadan.json") : "data/ramadan/ramadan.json", true);
         r.timeout = 15000;
@@ -29971,6 +30367,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (err) reject(err); else resolve(d);
             }
             var full = (path.indexOf("tafsir/") === 0 || path.indexOf("tafsir-en/") === 0) ? "data/" + path : DIR + path;      /* v7.2.1/v8.5.0: data/tafsir/N.json; v0.2.0: data/tafsir-en/N.json */
+            if (APL.dataPack && APL.dataPack.has(full)) {        /* v1.0.24: packed data, expanded on demand */
+                APL.dataPack.getP(full).then(function (d) {
+                    try { if (check && !check(d)) throw new Error("invalid " + path); finish(null, d); }
+                    catch (e) { finish(e); }
+                }, finish);
+                return;
+            }
             r.open("GET", global.APL_ASSET ? global.APL_ASSET(full) : full, true);
             r.timeout = 15000;
             r.onload = function () {
@@ -32786,13 +33189,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             });
             return;
         }
-        var xhrT = new XMLHttpRequest();
-        xhrT.open("GET", (tfKind === "saadi" ? "data/tafsir/" : "data/tafsir-muyassar/") + surah + ".json", true);
-        xhrT.responseType = "json";
-        xhrT.onload = function () {
-            if (xhrT.status === 200 && xhrT.response && xhrT.response.ayahs) {
-                lruSet(tafsirSurahCache, tafsirOrder, sKey, xhrT.response.ayahs, 2);
-                var tf = xhrT.response.ayahs[String(ayah)];
+        var tfUrl = (tfKind === "saadi" ? "data/tafsir/" : "data/tafsir-muyassar/") + surah + ".json";
+        var tfDone = function (resp) {      /* v1.0.24: one body for a packed file and for an XHR */
+            if (resp && resp.ayahs) {
+                lruSet(tafsirSurahCache, tafsirOrder, sKey, resp.ayahs, 2);
+                var tf = resp.ayahs[String(ayah)];
                 if (tf) {
                     tText = String(tf).replace(/\{[0-9]+\}\s*/g, "").replace(/\{([^}]+)\}/g, "$1").trim();
                 }
@@ -32802,6 +33203,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 cb(vText, tText);
             });
         };
+        if (APL.dataPack && APL.dataPack.has(tfUrl)) { APL.dataPack.get(tfUrl, function (e, d) { tfDone(e ? null : d); }); return; }
+        var xhrT = new XMLHttpRequest();
+        xhrT.open("GET", tfUrl, true);
+        xhrT.responseType = "json";
+        xhrT.onload = function () { tfDone(xhrT.status === 200 ? xhrT.response : null); };
         xhrT.onerror = function () {
             loadOfflineVerseText(surah, ayah, function (vt) {
                 cb(vt || "", "");
@@ -32815,17 +33221,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             getVerseFromJuz(surah, ayah, cb);
             return;
         }
+        var metaDone = function (resp) {
+            if (resp) { metaData = resp; getVerseFromJuz(surah, ayah, cb); } else { cb(""); }
+        };
+        if (APL.dataPack && APL.dataPack.has("data/quran/meta.json")) { APL.dataPack.get("data/quran/meta.json", function (e, d) { metaDone(e ? null : d); }); return; }
         var xhrM = new XMLHttpRequest();
         xhrM.open("GET", "data/quran/meta.json", true);
         xhrM.responseType = "json";
-        xhrM.onload = function () {
-            if (xhrM.status === 200 && xhrM.response) {
-                metaData = xhrM.response;
-                getVerseFromJuz(surah, ayah, cb);
-            } else {
-                cb("");
-            }
-        };
+        xhrM.onload = function () { metaDone(xhrM.status === 200 ? xhrM.response : null); };
         xhrM.onerror = function () { cb(""); };
         xhrM.send();
     }
@@ -32848,18 +33251,21 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 return;
             }
             var padJuz = juzNum < 10 ? "0" + juzNum : String(juzNum);
-            var xhrJ = new XMLHttpRequest();
-            xhrJ.open("GET", "data/quran/juz/" + padJuz + ".json", true);
-            xhrJ.responseType = "json";
-            xhrJ.onload = function () {
-                if (xhrJ.status === 200 && xhrJ.response) {
-                    lruSet(juzCache, juzOrder, juzNum, xhrJ.response, 3);
+            var juzUrl = "data/quran/juz/" + padJuz + ".json";
+            var juzDone = function (resp) {
+                if (resp) {
+                    lruSet(juzCache, juzOrder, juzNum, resp, 3);
                     var vInJuz = globalIdx - metaData.juz[juzNum - 1];
-                    cb(xhrJ.response.verses[vInJuz] || "");
+                    cb(resp.verses[vInJuz] || "");
                 } else {
                     cb("");
                 }
             };
+            if (APL.dataPack && APL.dataPack.has(juzUrl)) { APL.dataPack.get(juzUrl, function (e, d) { juzDone(e ? null : d); }); return; }
+            var xhrJ = new XMLHttpRequest();
+            xhrJ.open("GET", juzUrl, true);
+            xhrJ.responseType = "json";
+            xhrJ.onload = function () { juzDone(xhrJ.status === 200 ? xhrJ.response : null); };
             xhrJ.onerror = function () { cb(""); };
             xhrJ.send();
         } catch (e) { cb(""); }
@@ -33481,15 +33887,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (c) return c[ayah] || "";
         if (!enLoading[surah]) {
             enLoading[surah] = true;
-            var xhr = new XMLHttpRequest();
-            xhr.open("GET", "data/tafsir-en/" + surah + ".json", true);
-            xhr.timeout = 8000;
             var fin = function (ok) {
                 window.setTimeout(function () { enLoading[surah] = false; }, ok ? 0 : 20000);   /* a failed surah is retried after 20 s */
             };
-            xhr.onload = function () {
-                var d = null;
-                try { d = JSON.parse(xhr.responseText); } catch (e0) { d = null; }
+            var enDone = function (d) {      /* v1.0.24: one body for a packed file and for an XHR */
                 var src = d && d.ayahs, m = {}, k;
                 if (src && typeof src === "object") {
                     for (k in src) if (Object.prototype.hasOwnProperty.call(src, k)) m[k] = String(src[k]);
@@ -33498,6 +33899,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     fin(true);
                     if (isOpen && curSurah === surah) renderVerseArea();
                 } else { fin(false); }
+            };
+            var enUrl = "data/tafsir-en/" + surah + ".json";
+            if (APL.dataPack && APL.dataPack.has(enUrl)) { APL.dataPack.get(enUrl, function (e, d) { enDone(e ? null : d); }); return ""; }
+            var xhr = new XMLHttpRequest();
+            xhr.open("GET", enUrl, true);
+            xhr.timeout = 8000;
+            xhr.onload = function () {
+                var d = null;
+                try { d = JSON.parse(xhr.responseText); } catch (e0) { d = null; }
+                enDone(d);
             };
             xhr.onerror = function () { fin(false); };
             xhr.ontimeout = function () { fin(false); };
@@ -33800,12 +34211,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 }
             }
             if (!searchData) {
-                var xhrS = new XMLHttpRequest();
-                xhrS.open("GET", "data/quran/search.json", true);
-                xhrS.responseType = "json";
-                xhrS.onload = function () {
-                    if (xhrS.status === 200 && xhrS.response && xhrS.response.search) {
-                        searchData = xhrS.response.search;
+                var searchDone = function (resp) {      /* v1.0.24: one body for a packed file and for an XHR */
+                    if (resp && resp.search) {
+                        searchData = resp.search;
                         normalizedSearchData = [];
                         for (var si = 0; si < searchData.length; si++) {
                             normalizedSearchData.push(normalizeArabic(searchData[si]));
@@ -33813,23 +34221,34 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     }
                     checkDone();
                 };
-                xhrS.onerror = checkDone;
-                xhrS.send();
+                if (APL.dataPack && APL.dataPack.has("data/quran/search.json")) {
+                    APL.dataPack.get("data/quran/search.json", function (e, d) { searchDone(e ? null : d); });
+                } else {
+                    var xhrS = new XMLHttpRequest();
+                    xhrS.open("GET", "data/quran/search.json", true);
+                    xhrS.responseType = "json";
+                    xhrS.onload = function () { searchDone(xhrS.status === 200 ? xhrS.response : null); };
+                    xhrS.onerror = checkDone;
+                    xhrS.send();
+                }
             } else {
                 needed--;
             }
             if (!metaData) {
-                var xhrM = new XMLHttpRequest();
-                xhrM.open("GET", "data/quran/meta.json", true);
-                xhrM.responseType = "json";
-                xhrM.onload = function () {
-                    if (xhrM.status === 200 && xhrM.response) {
-                        metaData = xhrM.response;
-                    }
+                var metaDone2 = function (resp) {
+                    if (resp) { metaData = resp; }
                     checkDone();
                 };
-                xhrM.onerror = checkDone;
-                xhrM.send();
+                if (APL.dataPack && APL.dataPack.has("data/quran/meta.json")) {
+                    APL.dataPack.get("data/quran/meta.json", function (e, d) { metaDone2(e ? null : d); });
+                } else {
+                    var xhrM = new XMLHttpRequest();
+                    xhrM.open("GET", "data/quran/meta.json", true);
+                    xhrM.responseType = "json";
+                    xhrM.onload = function () { metaDone2(xhrM.status === 200 ? xhrM.response : null); };
+                    xhrM.onerror = checkDone;
+                    xhrM.send();
+                }
             } else {
                 needed--;
             }
