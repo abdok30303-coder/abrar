@@ -286,7 +286,7 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
 /* ---------- bottom navigation: nine items, even spacing ---------- */
 .ah-nav {
     position: absolute; top: 924px; right: 80px; width: 1760px; height: 96px;
-    box-sizing: border-box; padding: 0 8px; display: flex; align-items: center; gap: 2px;
+    box-sizing: border-box; padding: 0 8px; display: flex; align-items: center; gap: 24px;
     background: var(--ab-bar);
     border: 1.5px solid rgba(255, 255, 255, .16);
     border-radius: 24px;
@@ -301,10 +301,12 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
        share: 10px of gap and 8px of padding on every item was 198px of the bar spent on air. Tighter, the
        longest label in the longest language has its room and nothing is clipped or overlapped. */
     flex: 1 1 auto; min-width: 0; height: 72px; border-radius: 16px;
-    display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 4px; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 2px; box-sizing: border-box;
     font-size: 28px; white-space: nowrap; font-weight: 600; color: var(--ab-text);
 }
-.ah-nav__item svg { width: 40px; height: 40px; flex: none; }   /* v8.9.122: the file asks for a 40px icon with the 28px label */
+/* 14 Dec 2026 (owner): eleven labelled items and a 24px gap between them do not fit with a 40px icon; the icon
+   gives way before the label, which stays 28px. The pill then never touches the neighbour's text. */
+.ah-nav__item svg { width: 24px; height: 24px; flex: none; }
 .ah-nav__item span { flex: none; letter-spacing: 0; font-size: 28px; }
 /* review 2: the gold fill belongs to the active element only */
 /* v1.41: the current item is white, not gold. Gold in this app is one thing - an indicator - and a
