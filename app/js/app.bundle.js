@@ -7179,6 +7179,68 @@ window.APL_LANG_FR = {
     "Shift the Mihrab (OLED)": "Décaler le mihrab (OLED)",
     "OK starts the Quran radio": "OK lance la radio du Coran",
     "Still": "Fixe",
+    /* 14 Dec 2026: the strings the French interface was still showing in English, found by
+       translating every L()/TX() string through APL.t in a French build and keeping the ones that
+       came back unchanged. */
+    " · Download and install manually": " · Télécharger et installer manuellement",
+    "Abrar update": "Mise à jour d'Abrar",
+    "Add to favourites": "Ajouter aux favoris",
+    "Back to close": "Retour pour fermer",
+    "Choose": "Choisir",
+    "Closes Abrar and puts the TV back on the channel": "Ferme Abrar et remet la TV sur la chaîne",
+    "Continue reading": "Continuer la lecture",
+    "Could not find the location": "Impossible de trouver la position",
+    "Could not start the recitation (the TV stopped it) - press play again": "Impossible de lancer la récitation (la TV l'a arrêtée) - appuyez de nouveau sur lecture",
+    "Couldn't check for updates": "Impossible de vérifier les mises à jour",
+    "English Quran translation": "Traduction anglaise du Coran",
+    "Exit": "Quitter",
+    "Finding the location…": "Recherche de la position…",
+    "In favourites": "Dans les favoris",
+    "Location set": "Position enregistrée",
+    "Move the cursor between items": "Déplacez le curseur entre les éléments",
+    "No saved times — check the connection": "Aucun horaire enregistré — vérifiez la connexion",
+    "Not in favourites": "Pas dans les favoris",
+    "OK to stop": "OK pour arrêter",
+    "Open the selected item · hold OK on a verse to play its recitation": "Ouvrir l'élément sélectionné · maintenir OK sur un verset pour écouter sa récitation",
+    "Original radio · Cairo": "Radio originale · Le Caire",
+    "Reading position: page ": "Position de lecture : page ",
+    "Remove from favourites": "Retirer des favoris",
+    "Selected": "Sélectionné",
+    "Set the daily share": "Définir la part quotidienne",
+    "The Home Screen, from anywhere": "L'écran d'accueil, de partout",
+    "The full licence text is included with the app": "Le texte complet de la licence est inclus avec l'application",
+    "The menu is not available": "Le menu n'est pas disponible",
+    "The tasbih": "Le tasbih",
+    "This screen": "Cet écran",
+    "Up / Down / Left / Right": "Haut / Bas / Gauche / Droite",
+    "Wisdom look": "Style de la sagesse",
+    "Yellow": "Jaune",
+    "You are at": "Vous êtes à",
+    "You're on the latest version": "Vous avez la dernière version",
+    /* the radio's own category names (js/radio-stations.js holds an Arabic and an English name per station) */
+    "Amazing short Recitations": "Courtes récitations remarquables",
+    "Calm Recitations": "Récitations apaisantes",
+    "Many Reciters": "Nombreux récitateurs",
+    "Main Radio": "Radio principale",
+    "Beautiful Recitations": "Belles récitations",
+    "Stories of the Prophets": "Histoires des Prophètes",
+    "Quran Tafseer": "Tafsir du Coran",
+    "Short Version": "Version courte",
+    "Quran Tafseer Summary": "Résumé du tafsir du Coran",
+    "Tafsir of Difficult Quran Words": "Tafsir des mots difficiles du Coran",
+    "EID's TAKBEER": "Takbir de l'Aïd",
+    "ROQYAH": "Roqya",
+    "FATAWA": "Fatwas",
+    "Sahaba Stories": "Histoires des Compagnons",
+    "Mama Roza Stories (kids, Arabic)": "Histoires de Mama Roza (enfants, arabe)",
+    "Granny's Tales (kids, Arabic)": "Contes de grand-mère (enfants, arabe)",
+    "Kids Bedtime Stories (live, English)": "Histoires du soir pour enfants (direct, anglais)",
+    "Kalila wa-Dimna": "Kalila wa-Dimna",
+    "Sahih Muslim": "Sahih Muslim",
+    "Sahih Al-Bukhari": "Sahih Al-Bukhari",
+    "Riyad Al-Salihin": "Riyad Al-Salihin",
+    "Ramadan": "Ramadan",
+    "Mushaf": "Mushaf",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -40357,9 +40419,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        so the row reads as a name 28px and a line 22px instead of one long line that has to be clipped */
     function splitName(o) {
         var n = o ? (APL.lang === "ar" ? o.ar : (o.en || o.ar)) : "", at = n.indexOf(" - ");
-        if (at > 0) return { name: n.slice(0, at), sub: n.slice(at + 3).replace(/^\s+/, "") };
+        /* 14 Dec 2026 (French scan of every screen): the station table carries an Arabic and an English name
+           only, so a French interface showed the English one. APL.t translates what the French table knows -
+           the category names - and returns every reciter's name unchanged. */
+        var fr = (APL.lang !== "ar" && APL.t) ? APL.t : null;
+        if (at > 0) { var nm = n.slice(0, at), sub = n.slice(at + 3).replace(/^\s+/, ""); if (fr) { nm = fr(nm); sub = fr(sub); } return { name: nm, sub: sub }; }
         /* a station with no riwaya needs no second line: the category is already the list header */
-        return { name: n, sub: "" };
+        return { name: fr ? fr(n) : n, sub: "" };
     }
 
     /* ---------- playback ---------- */

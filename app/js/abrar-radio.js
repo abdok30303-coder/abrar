@@ -144,9 +144,13 @@
        so the row reads as a name 28px and a line 22px instead of one long line that has to be clipped */
     function splitName(o) {
         var n = o ? (APL.lang === "ar" ? o.ar : (o.en || o.ar)) : "", at = n.indexOf(" - ");
-        if (at > 0) return { name: n.slice(0, at), sub: n.slice(at + 3).replace(/^\s+/, "") };
+        /* 14 Dec 2026 (French scan of every screen): the station table carries an Arabic and an English name
+           only, so a French interface showed the English one. APL.t translates what the French table knows -
+           the category names - and returns every reciter's name unchanged. */
+        var fr = (APL.lang !== "ar" && APL.t) ? APL.t : null;
+        if (at > 0) { var nm = n.slice(0, at), sub = n.slice(at + 3).replace(/^\s+/, ""); if (fr) { nm = fr(nm); sub = fr(sub); } return { name: nm, sub: sub }; }
         /* a station with no riwaya needs no second line: the category is already the list header */
-        return { name: n, sub: "" };
+        return { name: fr ? fr(n) : n, sub: "" };
     }
 
     /* ---------- playback ---------- */
