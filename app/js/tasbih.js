@@ -603,8 +603,33 @@
                takes. The old fixed 360 reserve under-counted in English, where the translation sits under the Arabic
                in the same block: the ayah clipped at the top and auto-scrolled, so its first lines were never on
                screen while the English was read. Measure instead of assuming. */
+            /* 14 Dec 2026 (owner, measured at 1080x720): the translation line and its «Lire la traduction» button are
+               part of the column, and the button was built AFTER the budget was worked out - so it was never
+               reserved and the column overflowed by its height (count block 352 in a 322 box, 30px gone, the
+               Arabic's top lines hidden under the header). The line and the button are decided first now, and
+               the reserve is measured with the button in it. */
+            var tbtn = null;
+            if (trLine) {
+                /* two lines at most: the card is a reading surface and the translation is a reference line, not a
+                   second reading. Measured, not assumed: the line box comes from the computed style, and the fade
+                   only goes on when the text is actually cut. */
+                try {
+                    var cs0 = getComputedStyle(trLine), lh0 = parseFloat(cs0.lineHeight) || (parseFloat(cs0.fontSize) || 26) * 1.45;
+                    var maxH0 = Math.round(lh0 * 2) + 2;
+                    if (trLine.scrollHeight > maxH0 + 2) { trLine.style.maxHeight = maxH0 + "px"; trLine.classList.add("tb-dhikr-tr--clip"); }
+                } catch (eTR0) {}
+                /* 14 Dec 2026 (owner): a cut translation gets one visible line and one key. Measured, not
+                   assumed: the button is built only when the clip class is really on the line. */
+                if (trLine.classList.contains("tb-dhikr-tr--clip")) {
+                    tbtn = el("div", "tb-tr-btn");
+                    tbtn.appendChild(el("span", "tb-tr-key"));
+                    tbtn.appendChild(el("span", "tb-tr-lbl", APL.lang === "ar" ? "اقرأ الترجمة" : (APL.lang === "fr" ? "Lire la traduction" : "Read the translation")));
+                    wrap.appendChild(tbtn);
+                    st.trSrc = { ar: d.ar, fr: d.en };
+                }
+            }
             var reserve = 300;
-            try { reserve = (num.offsetHeight || 0) + (of.offsetHeight || 0) + (dias.offsetHeight || 0) + 90 + (trLine ? (trLine.offsetHeight || 0) + 12 : 0); } catch (e) { reserve = 300; }
+            try { reserve = (num.offsetHeight || 0) + (of.offsetHeight || 0) + (dias.offsetHeight || 0) + 90 + (trLine ? (trLine.offsetHeight || 0) + 12 : 0) + (tbtn ? (tbtn.offsetHeight || 0) + 10 : 0); } catch (e) { reserve = 300; }
             var limit = Math.max(220, wrap.clientHeight - reserve), fs = 44; /* space the column actually has (the column itself grows with content, so it cannot be the measure) */
             longFit.style.fontSize = fs + "px";
             /* 14 Dec 2026 (owner: «المحتوى الديني مايتخبّاش»): the floor was 32px, and ayaat al-kursi needs about
@@ -613,25 +638,6 @@
             /* a few pixels of rounding are not a cut: 6px of tolerance keeps the ladder from shrinking for a
                sub-pixel and keeps the scroll (and its 12-second animation) off a card that fits. */
             while (longFit.scrollHeight > limit + 6 && fs > 24) { fs -= 2; longFit.style.fontSize = fs + "px"; }
-            if (trLine) {
-                /* two lines at most: the card is 220px of a 1080 screen and the reading is the Arabic, so the
-                   translation is a reference line, not a second reading. Measured, not assumed: the line box comes
-                   from the computed style, and the fade only goes on when the text is actually cut. */
-                try {
-                    var cs = getComputedStyle(trLine), lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) || 26) * 1.45;
-                    var maxH = Math.round(lh * 2) + 2;
-                    if (trLine.scrollHeight > maxH + 2) { trLine.style.maxHeight = maxH + "px"; trLine.classList.add("tb-dhikr-tr--clip"); }
-                } catch (eTR) {}
-                /* 14 Dec 2026 (owner): a cut translation gets one visible line and one key. Measured, not
-                   assumed: the button is built only when the clip class is really on the line. */
-                if (trLine.classList.contains("tb-dhikr-tr--clip")) {
-                    var tbtn = el("div", "tb-tr-btn");
-                    tbtn.appendChild(el("span", "tb-tr-key"));
-                    tbtn.appendChild(el("span", "tb-tr-lbl", APL.lang === "ar" ? "اقرأ الترجمة" : (APL.lang === "fr" ? "Lire la traduction" : "Read the translation")));
-                    wrap.appendChild(tbtn);
-                    st.trSrc = { ar: d.ar, fr: d.en };
-                }
-            }
             /* 14 Dec 2026 (measured): the card is only pinned to the budget when the reading really passes it -
                otherwise it grows to fit and the whole reading is on the glass (fr@1920: 353px of text in a
                347px budget, nothing hidden). And the distance it scrolls is what is really below its own edge,
