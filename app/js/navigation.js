@@ -322,7 +322,10 @@
             if (!d || !d.querySelectorAll) return false;
             /* the Home Screen is itself an .ab-screen, so it is excluded by identity, not by class */
             var homeRoot = global.APL && global.APL.abrarHome && global.APL.abrarHome.root ? global.APL.abrarHome.root() : null;
-            var open = d.querySelectorAll(".aplpage.is-open, .ab-screen.is-open, .mq.is-open, .cc.is-open");
+            /* 14 Dec 2026 (measured): the first-run question («بلدك؟», a full-screen dialog) was not in this
+               list, so the Home Screen kept rebuilding and taking the ring under it. It covers the screen, so it
+               counts like every other full-screen page. */
+            var open = d.querySelectorAll(".aplpage.is-open, .ab-screen.is-open, .mq.is-open, .cc.is-open, .fr.is-open");
             for (var i = 0; i < open.length; i++) if (open[i] !== homeRoot) return true;
             return false;
         } catch (e) { return false; }
