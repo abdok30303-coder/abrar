@@ -1,3 +1,10 @@
+## 1.0.25
+
+- **The prayer card has two shapes.** «المظهر» → «شكل كارت الصلاة»: «الحالي» is the card as it ships, «ودجت الحكمة» is a floating pill with no outer card at all - the frame, the card background and its shadow ring are gone, and the pill carries its own surface. Column one is the label, then the prayer name with its time, then the counter; column two is the window's line, its bar and how long ago the last adhan was. The counter stays 120px in both shapes.
+- **Measured in the six states** (1080 and 720, Arabic, English and French): the pill is 928x309 / 1028x309 / 1043x309 on 1080 and 620x206 / 686x206 / 697x206 on 720, the counter is 120px in all six, and there is no overlap and no clipping in any of them. The focus ring wraps the pill itself, not the row. With «بدون» the pill sits at 250 and the row it freed stays empty.
+- **The pill takes the theme's colour**: its surface is the theme's own glass token and its hairline the theme's edge token, so glass, mashrabiya, night and sepia paint four different pills. On glass the values are the ones the card already used, so that look does not change.
+- **The choice survives a restart**: it is one pref, read on every Home render, so the card is the new shape the next time the app opens.
+
 ## 1.0.24
 
 - **The card above the clock is a choice.** One row in «المظهر» picks what it carries: the day's ayah, a hadith, a wisdom, or nothing. The choice is remembered and the Home redraws in place; the three text colours reach the card and the launcher from the same token file the screens read.

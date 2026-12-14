@@ -6500,6 +6500,9 @@ window.APL_LANG_FR = {
  "Ayah": "Verset",
  "Hadith": "Hadith",
  "Home text": "Texte d'accueil",
+ "Prayer card": "Carte de prière",
+ "Current": "Actuelle",
+ "Wisdom widget": "Widget de sagesse",
  "Hadith of the day": "Hadith du jour",
  "From Riyad as-Salihin": "Extrait de Riyad as-Salihin",
  "Verse and tafsir": "Verset et tafsir",
@@ -28113,6 +28116,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.25:  شكل كارت الصلاة بقى اختيار — «الحالي» أو «ودجت الحكمة»: حبة عايمة من غير كارت خارجي، والعدّاد فضل ١٢٠px، وسطحها بلون الثيم",
                 "✔ 1.0.24:  الكارت اللي فوق الساعة بقى اختيار — آية اليوم أو حديث أو حكمة أو «بدون»، و«بدون» بيرجّع المساحة لكارت الصلاة القادمة والمواقيت، وأربع ثيمات (زجاج، مشربية، ليل، سيبيا)، وآية المصحف اللي بتتلا بقت متعلّمة بقلم تظليل بلون المصحف، والحرارة جنب الساعة والتاريخ بيمشي مع اليوم الهجري، وسطر «مضى» بيقول فات قد إيه على آخر أذان، والباقة فضلت ١٤٫٨ ميجا رغم الثيمات والبيانات الجديدة",
                 "✔ 1.0.23:  كل بنود الشريط السفلي بتتوصل بالأسهم، والقايمة بتتمرّر لآخرها لما الفوكس يخرج منها فمفيش حاجة تفضل تحت الشاشة على ٧٢٠، والسبحة ونوافذ الحاسبات بقت جوه الشاشة، واللغة بتتغيّر من غير ما التطبيق يعيد التشغيل، وعملة الزكاة بقت تتبع بلد المدينة",
                 "✔ 1.0.22:  قصص الصحابة في الراديو، وشاشة المساعدة بقت على نفس مقياس الكانفاس، وشرايط الاستماع بتتلف بدل ما تخرج برّه الشاشة على ٧٢٠",
@@ -28174,6 +28178,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.25:  The prayer card has two shapes - the card as it ships, or a floating wisdom widget: no outer card, the counter still 120px, on the theme's own surface",
                 "✔ 1.0.24:  The card above the clock is a choice - the day's ayah, a hadith, a wisdom or nothing - and with nothing chosen the next-prayer card and the times take its row back, four looks (glass, mashrabiya, night, sepia), the playing ayah marked with a highlighter stroke in the mushaf's own gold, the temperature beside the clock and a date that follows the Hijri day, a line saying how long since the last adhan, and a package that stays at 14.8 MB with the four looks and the new data in it",
                 "✔ 1.0.23:  Every bottom-bar item is reachable with the arrows, a list scrolls to its end when the cursor leaves it so nothing stays under the fold on a 720 screen, the tasbih and the calculator windows fit the screen, the language changes without restarting the app, and the zakat currency follows the city's country",
                 "✔ 1.0.22:  The Companions' stories on the radio, the help screen on the same canvas scale, and the listening pills wrap instead of leaving a 720 screen",
@@ -28237,6 +28242,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* 13 Dec 2026: French had no list of its own and read the English one. The three newest entries are
        written in French and the older ones stay English rather than half-translated. */
     var NEWS_FR = [
+                "\u2714 1.0.25 :  La carte de pri\u00e8re a deux formes - celle d'origine, ou un widget flottant : sans carte ext\u00e9rieure, le compteur toujours \u00e0 120px, sur la surface du th\u00e8me",
                 "\u2714 1.0.24 :  La carte au-dessus de l'horloge devient un choix - la sourate du jour, un hadith, une sagesse ou rien ; sans elle, la carte de la pri\u00e8re suivante et les horaires reprennent sa place ; quatre th\u00e8mes (verre, moucharabieh, nuit, s\u00e9pia), la sourate en cours de lecture marqu\u00e9e d'un surligneur dans l'or du Mushaf, la temp\u00e9rature \u00e0 c\u00f4t\u00e9 de l'horloge et une date qui suit le jour h\u00e9girien, une ligne qui dit depuis quand le dernier adhan est pass\u00e9, et un paquet qui reste \u00e0 14,8 Mo malgr\u00e9 les quatre th\u00e8mes et les nouvelles donn\u00e9es",
                 "\u2714 1.0.19:  Une invocation longue d\u00e9file \u00e0 une allure de lecture, et son bord s'estompe quand il reste du texte",
                 "\u2714 1.0.18:  Trois textes d'invocations retrouvent leur formulation rapport\u00e9e, avec la seule correction confirm\u00e9e",
@@ -28250,7 +28256,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     ];
     function newsList() {
         if (APL.lang === "ar") return NEWS_AR;
-        if (APL.lang === "fr") return NEWS_FR.concat(NEWS_EN.slice(4));
+        if (APL.lang === "fr") return NEWS_FR.concat(NEWS_EN.slice(5));
         return NEWS_EN;
     }
     function showNews() {
@@ -37294,6 +37300,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* Muse, 14 Dec 2026: with no text card the two rows above take its row back, so the flag the layout
            reads is set here, on every render, from the same choice the card itself reads. */
         try { document.body.classList.toggle("wis-none", homeTextKind() === "none"); } catch (eW) {}
+        /* owner 14 Dec 2026 (ب): the same one-class switch for the next-prayer card's shape - «ودجت الحكمة»
+           is Muse's floating pill (body.hero-pill in custom.css), «الحالي» is the card as it ships. */
+        try {
+            var pc = "current";
+            if (APL.sys && APL.sys.pref) pc = APL.sys.pref("prayerCard") || "current";
+            document.body.classList.toggle("hero-pill", pc === "widget");
+        } catch (ePC) {}
         var card = el("div", "ab-card ah-wis");
         var lab = el("div", "ah-wis__lab", wisdomLabel());
         var box = el("div", "ah-wis__in");
@@ -38365,6 +38378,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 action: L("تغيير", "Change"),
                 run: function () { openPick("homeText", nav ? nav.index : null); }
             },
+            {
+                label: L("شكل كارت الصلاة", "Prayer card"),
+                value: function () { return prayerCardName(); },
+                action: L("تغيير", "Change"),
+                run: function () { openPick("prayerCard", nav ? nav.index : null); }
+            },
             /* 12 Dec 2026 (owner): the Living Mihrab had no door and no settings after the launcher's
                desktop was deleted. Its six settings are a screen of their own (js/mihrab-screen.js);
                this row is the way in. The section list stays at the eight it was laid out for - a ninth
@@ -38473,6 +38492,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
         return o[0].label;
     }
+    /* owner 14 Dec 2026: the shape of the next-prayer card. «الحالي» is the card as it ships; «ودجت الحكمة» is
+       the floating pill (Muse's block). The Home reads this key when it builds the card, so the choice lands
+       on the next redraw without a reload. */
+    function prayerCardOptions() {
+        return [
+            { id: "current", label: L("الحالي", "Current"), note: "" },
+            { id: "widget", label: L("ودجت الحكمة", "Wisdom widget"), note: "" }
+        ];
+    }
+    function prayerCardName() {
+        var cur = pref("prayerCard") || "current", i, o = prayerCardOptions();
+        for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
+        return o[0].label;
+    }
     /* Muse, 14 Dec 2026: «الثيم» and «لون النص» were sections of their own with four rows each, and the
        owner went looking for the text colour under the theme and did not find it. Both are rows inside
        «المظهر» now and each opens a list, so the panel stays eight rows and the panel never scrolls. */
@@ -38528,11 +38561,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function openPick(kind, openerIdx) {
         var opts = kind === "lang" ? langOptions()
+                 : kind === "prayerCard" ? prayerCardOptions()
                  : kind === "homeText" ? homeTextOptions()
                  : kind === "uiTheme" ? uiThemeOptions()
                  : kind === "textColor" ? textColorOptions()
                  : methodOptions();
         var curId = kind === "lang" ? (pref("language") || "auto")
+                  : kind === "prayerCard" ? (pref("prayerCard") || "current")
                   : kind === "homeText" ? (pref("homeText") || "ayah")
                   : kind === "uiTheme" ? uiThemeNow()
                   : kind === "textColor" ? textColorNow()
@@ -38587,6 +38622,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (kind === "textColor") {
             /* safe-mode.js listens on this pref and repaints the body class at once */
             setPref("uiTextColor", o.id);
+            render(back);
+            if (back !== null && back !== undefined) nav.focus(back);
+            return;
+        }
+        if (kind === "prayerCard") {
+            setPref("prayerCard", o.id);
+            try { if (APL.abrarHome && APL.abrarHome.refresh) APL.abrarHome.refresh(); } catch (e1) {}
             render(back);
             if (back !== null && back !== undefined) nav.focus(back);
             return;

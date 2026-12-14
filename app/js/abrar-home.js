@@ -493,6 +493,13 @@
         /* Muse, 14 Dec 2026: with no text card the two rows above take its row back, so the flag the layout
            reads is set here, on every render, from the same choice the card itself reads. */
         try { document.body.classList.toggle("wis-none", homeTextKind() === "none"); } catch (eW) {}
+        /* owner 14 Dec 2026 (ب): the same one-class switch for the next-prayer card's shape - «ودجت الحكمة»
+           is Muse's floating pill (body.hero-pill in custom.css), «الحالي» is the card as it ships. */
+        try {
+            var pc = "current";
+            if (APL.sys && APL.sys.pref) pc = APL.sys.pref("prayerCard") || "current";
+            document.body.classList.toggle("hero-pill", pc === "widget");
+        } catch (ePC) {}
         var card = el("div", "ab-card ah-wis");
         var lab = el("div", "ah-wis__lab", wisdomLabel());
         var box = el("div", "ah-wis__in");

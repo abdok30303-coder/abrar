@@ -6919,3 +6919,38 @@ html body .mq__paper.hl-on .mq__ayah.is-target.is-active-ayah {
 /* owner 14 Dec 2026 (Muse): the time since the last adhan, under the window line. One step quieter than the
    window's own text (--ab-text-2) so the white counter stays the hero, and never wrapped. */
 .ah-hero__elapsed { font-size: 28px; line-height: 1.2; font-weight: 500; color: var(--ab-text-3, #B7BECB); white-space: nowrap; }
+
+/* ============================================================================
+   design (Muse, 14 Dec 2026): the prayer hero as a floating pill - the owner's choice (ب).
+   No outer card: the frame, the card background and the shadow ring are gone. The pill carries its
+   own surface, hugs its content (the card grows, the type does not), and sits centred on the home.
+   Everything below is keyed on body.hero-pill, so the pref is one class on <body>.
+   ========================================================================== */
+body.hero-pill .ah-hero {
+    left: 0; right: 0; margin: 0 auto;
+    width: fit-content; min-width: 440px; max-width: 1100px;
+    height: auto; min-height: 0;
+    top: 132px;
+    padding: 24px 44px;
+    display: flex; flex-direction: row; align-items: center; justify-content: center;
+    gap: 56px;
+    border: 0; border-radius: 32px;
+    /* the surface and its hairline come from the theme's own tokens: --ab-glass-2 is .055 in glass (the value
+       Muse measured), and mashrabiya / night / sepia carry their own. --ab-r is 0 on mashrabiya, so the 32px
+       radius stays literal - the pill's shape is the spec's, not the theme's. */
+    background: var(--ab-glass-2, rgba(255, 255, 255, .055));
+    box-shadow: inset 0 0 0 1px var(--ab-edge-2, rgba(255, 255, 255, .08));
+}
+body.hero-pill.wis-none .ah-hero { top: 250px; }
+
+/* column one (the right side in RTL): the label, the prayer name with its time, then the counter */
+body.hero-pill .ah-hero__main {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    column-gap: 0; row-gap: 2px;
+}
+body.hero-pill .ah-hero__main > .ab-count { grid-column: auto; grid-row: auto; }
+body.hero-pill .ah-hero__lab, body.hero-pill .ah-hero__line { text-align: center; }
+
+/* column two (the left side in RTL): the window's line, its bar, and how long ago the last adhan was */
+body.hero-pill .ah-hero__side { align-items: center; text-align: center; gap: 10px; }
+body.hero-pill .ah-hero__track { width: 300px; }
