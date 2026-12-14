@@ -39170,6 +39170,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                    Arabic under a French «Réglages». The screen is rebuilt whole, in place, with no reload and
                    no black frame, and the cursor goes back to the row that was used. */
                 try { rebuildScreen(keepSec, back); } catch (e2) { try { open(); } catch (e3) {} }
+                /* 14 Dec 2026 (the panel's warning, measured): rebuilding the screen put the ring back on the row
+                   one level up, so the cursor left the control the viewer was standing on. The picker comes back
+                   with the ring on the cell that was chosen - openPick() reads the language now in force, so its
+                   pick.at is exactly that cell, and it is not the first cell unless the first cell is the choice. */
+                try { openPick("lang", back); } catch (e4) {}
                 return;
             }
             global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
