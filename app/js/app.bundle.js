@@ -36970,6 +36970,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { if (APL.abrarChrome && APL.abrarChrome.barParts) return APL.abrarChrome.barParts(); } catch (e) {}
         return null;
     }
+    /* 14 Dec 2026 (owner): the bar reads clock, temperature, «بتوقيت مكة», hijri - in both bars. The shared
+       bar builds the badge as its own node (.ah-top__tz); this bar used to carry it inside the clock's text,
+       which put the temperature after the badge. Split it here so the three are three nodes in that order. */
+    function splitClock(txt) {
+        var segs = String(txt || "").split(/[\u00B7\u2022]/);
+        var time = (segs.shift() || "").trim();
+        var badge = segs.join(" \u00B7 ").trim();
+        return { time: time, badge: badge };
+    }
     function clockText(bp) {
         if (bp) return bp.clock;
         var c = cc(), t = "";
@@ -37117,7 +37126,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var center = el("div", "ah-top__center");
         var bp = barParts();
         refs.city = el("span", "ah-top__city", bp ? bp.city : cityName());
-        refs.clock = el("span", "ah-top__clock", clockText(bp));
+        var ck0 = splitClock(clockText(bp));
+        refs.clock = el("span", "ah-top__clock", ck0.time);
+        refs.tz = ck0.badge ? el("span", "ah-top__tz", ck0.badge) : null;
         /* v1.41: three boxes with a gap, like the shared bar: one string collapsed its spaces next to
            Arabic-Indic digits and the date read as one word («١١ديسمبر٢٠٢٦»). */
         /* design row 33: one element, non-breaking spaces (see abrar-chrome.js) */
@@ -37138,6 +37149,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 center.appendChild(refs.wx);
             }
         } catch (eWX) {}
+        if (refs.tz) center.appendChild(refs.tz);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.hijri);
 
@@ -37714,7 +37726,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var et = elapsedText();
             if (refs.elapsed._t !== et) { refs.elapsed._t = et; refs.elapsed.textContent = et; }
         }
-        if (refs.clock) updateText(refs.clock, clockText(bp));
+        if (refs.clock) { var ck1 = splitClock(clockText(bp)); updateText(refs.clock, ck1.time); if (refs.tz) updateText(refs.tz, ck1.badge); }
         if (refs.city) updateText(refs.city, bp ? bp.city : cityName());
         if (refs.date) {
             /* the tick rebuilds the three boxes; assigning textContent would flatten them back into one word.
