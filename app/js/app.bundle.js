@@ -22688,6 +22688,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 }
                 items.push({ i: i, x: b.left + b.width / 2, y: cy, ry: ft, yy: ft + b.height / 2 });
             }
+            /* 14 Dec 2026 (owner, measured on the prayer page): Down from the last row of doors went to the
+               MIDDLE of the bar - index 13 of 9..19, the button whose centre happened to be nearest - so reaching
+               «الرئيسية» took a row of Left presses. The bar is one row: from the last content row Down enters it
+               at its FIRST button, which is the rule the radio, the calculator and the wisdom page already
+               follow (js/navigation.js neighbour()). Measured before: 4 -> 13. After: 4 -> 9. */
+            if (code === APL.KEY.DOWN && items.length && bar.length) {
+                var curIt = null, maxRy = -Infinity, q;
+                for (q = 0; q < items.length; q++) {
+                    if (items[q].ry > maxRy) maxRy = items[q].ry;
+                    if (items[q].i === nav.index) curIt = items[q];
+                }
+                if (curIt && curIt.ry >= maxRy - 4) {
+                    nav.focus(bar[0].i);
+                    if (APL.sound) APL.sound.tick();
+                    return true;
+                }
+            }
             items.slice().sort(function (a, b2) { return a.y - b2.y; }).forEach(function (t) {
                 var last = rows[rows.length - 1];
                 if (last && Math.abs(t.y - last.y) < 22) last.t.push(t);
