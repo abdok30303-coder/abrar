@@ -2365,8 +2365,6 @@ window.APL_LANG_AR_EXTRA = {
     "Import replaces every setting. Press again to confirm.": "الاستيراد بيستبدل كل الإعدادات. اضغط تاني للتأكيد.",
     "Corrections removed": "اتلغت التصحيحات",
     "Islamic Occasions & Holidays": "المناسبات والأعياد الإسلامية",
-    "Prayer Lock Time": "وقت قفل الصلاة",
-    "An iqama countdown after the adhan, then the Living Mihrab fills the Home Screen for the lock time (off by default).": "عدّاد الإقامة بعد الأذان، وبعدها شاشة المحراب الحي تملا الرئيسية طول مدة القفل (مقفول افتراضيًا).",
     "Iqama Time": "وقت الإقامة",
     "Minutes from the adhan to the iqama, for each prayer.": "دقايق الإقامة بعد الأذان لكل صلاة.",
     "Minutes from the adhan to the iqama. The same setting as Adjust Prayer Times on the Prayer page.": "الدقايق بين الأذان والإقامة. نفس إعداد «تعديل مواعيد الصلاة» في صفحة الصلاة.",
@@ -3571,17 +3569,12 @@ window.APL_LANG_FR = {
  "Correct Ramadan & Eid Dates": "Corriger les dates du Ramadan et des Aïd",
  "If the announcement differs by a day, shift Ramadan or an Eid by hand.": "Si l'annonce diffère d'un jour, décalez le Ramadan ou un Aïd à la main.",
  "Islamic Occasions & Holidays": "Occasions et fêtes islamiques",
- "Prayer Lock Time": "Durée du verrouillage pendant la prière",
- "An iqama countdown after the adhan, then the Living Mihrab fills the Home Screen for the lock time (off by default).": "Un compte à rebours de l'iqama après l'adhan, puis le Mihrab vivant occupe l'écran d'accueil pendant la durée du verrouillage (désactivé par défaut).",
  "Iqama Time": "Heure de l'iqama",
  "Minutes from the adhan to the iqama, for each prayer.": "Minutes entre l'adhan et l'iqama, pour chaque prière.",
  "Minutes from the adhan to the iqama. The same setting as Adjust Prayer Times on the Prayer page.": "Minutes entre l'adhan et l'iqama. Le même réglage que « Ajuster les horaires de prière » sur la page Prière.",
  "{n} min": "{n} min",
  "Show the Iqama Time on the Mihrab Screen": "Afficher l'iqama sur le Mihrab",
  "On: between the adhan and the iqama, the Living Mihrab shows the time left to the iqama beside the next prayer. Off by default.": "Activé : entre l'adhan et l'iqama, le Mihrab vivant affiche le temps restant avant l'iqama à côté de la prochaine prière. Désactivé par défaut.",
- "Prayer Lock Time: ": "Durée du verrouillage pendant la prière : ",
- "Lock duration: ": "Durée du verrouillage : ",
- "An iqama countdown after the adhan, then the Living Mihrab fills the Home Screen for the lock time and everything returns by itself.\nSet the iqama minutes first (Settings > Screen Saver > Iqama Time).\nAny button brings the screen back at once.": "Un compte à rebours de l'iqama après l'adhan, puis le Mihrab vivant occupe l'écran d'accueil pendant la durée du verrouillage, et tout revient seul.\nRégler d'abord les minutes de l'iqama (Réglages > Économiseur d'écran > Heure de l'iqama).\nN'importe quel bouton rétablit l'écran aussitôt.",
  "Sunnah Fast Reminder": "Rappel du jeûne surérogatoire",
  "After Maghrib, the Home Screen shows tomorrow's sunnah fast when there is one: Monday, Thursday, the White Days, Ashura and Arafah.": "Après le Maghreb, l'écran d'accueil indique le jeûne surérogatoire de demain s'il y en a un : lundi, jeudi, les Jours blancs, Achoura et Arafat.",
  "Browse Islamic occasions, Ramadan countdown, and Eid dates.": "Parcourez les occasions islamiques, le compte à rebours du Ramadan et les dates des Aïd.",
@@ -4733,7 +4726,6 @@ window.APL_LANG_FR = {
  "⚖ Scholars differ": "⚖ Les savants divergent",
  "▲▼ scroll · Back": "▲▼ défiler · Retour",
  "◀▶ choose · OK · Back to leave": "◀▶ choisir · OK · Retour pour quitter",
- "Locked": "Verrouillé",
  "✓ set": "✓ réglé",
  "Arrows move · OK select · Back": "Les flèches déplacent · OK choisir · Retour",
  "Arrows move · OK select · Back · CH: Skip": "Les flèches déplacent · OK choisir · Retour · CH : passer",
@@ -7438,7 +7430,6 @@ APL.countBlocks = function (ms, cls) {
     var DEFAULTS = {
         profileName: "",            // first name shown in Control Center (Settings)
         clock24: true,
-        showHint: true,
         reduceMotion: false,
         bigText: false,             // v3.3.3
         highContrast: false,        // v3.3.3
@@ -7452,51 +7443,25 @@ APL.countBlocks = function (ms, cls) {
         keepHome: false,            // v8.9.98: Keep Home in memory: no nightly reload and no cache trimming while another app is in front (off by default: weak TV)
         softReload: true,           // v1.2.119: one page reload a day at 04:00 when the radio is stopped, no alert is near and nobody uses the screen
         nightDim: "off",            // v1.2.92: Night Dimming from this hour ("21", "22"...) until 6:00, or "off"
-        numberKeys: true,           // v1.2.92: 1-6 jump to the dock icons
         qaPrayerWidget: true,       // v8.7.14: full prayer widget under the Quran listening player
         liteTimers: true,           // v8.7.13: Mihrab ambient jobs run on the shared timer and pause while the launcher is not in front
         autoPerf: false,            // v8.7.28: OFF by default (was on). v1.2.91: heavy effects off by themselves when the remote lags (js/smart-perf.js)
         dnd: false,
-        sleepTimer: 0,              // minutes, 0 = off
-        sleepAt: 0,                 // timestamp of the scheduled sleep
         screensaverDelay: 5,        // minutes, 0 = never
         screensaverStyle: "mihrab",    // v8.7.28: default is the Living Mihrab (was "wallpaper"). "wallpaper" (local pictures) | "mihrab" | "art" (app artwork) | "clock" | "dark"
         mihrabRadio: true,          // v8.7.28: in the Living Mihrab screen saver, OK starts / stops the radio (other keys leave the screen saver)
         mihrabShift: false,         // v8.7.71: the Living Mihrab's slow burn-in shift, off unless turned on
         screensaverClockMove: 0,    // minutes between two corners of the screen saver's clock, 0 = it stays put
         uiSounds: true,             // small navigation clicks, like on Apple TV
-        hiddenApps: [],
         appOrder: [],
-        sourceDevices: {},          // device chosen for each input (Sources screen)
-        hdmiRemap: {},              // v1.2.103: remote button code -> HDMI number it opens (Remote Button Remapper); kept here, never sent to Vetro
-        sourcePorts: null,          // the screen's HDMI ports, read through Vetro (sources.js)
-        pinnedSources: [],          // inputs shown on the Home Screen as tiles (sources.js)
-        autoUpdate: true,           // launcher updates from GitHub, on their own
         autoArt: false,             // kept for the original project only: online artwork is removed here
-        appsPerRow: 6,              // dock and grid: 5, 6 or 7 (launcher.js sizes())
-        searchHidden: false,        // Search also finds the hidden apps (search.js)
         shelfArt: "sheets",         // Top Shelf of apps without artwork: "sheets" | "logo" | "black" (genart.js, launcher.js)
-        smartHubTileSet: false,     // the Smart Hub tile was hidden once in this profile (it starts hidden)
         radioFavs: [],              // v8.7.92: up to 3 favourite station ids, beside the original radio button
-        fx_blur_bg: false,          // v8.7.92: heavy and optional: the Home Screen picture is shown blurred
-        fx_aurora_glow: false,
-        fx_dynamic_sky: false,
-        fx_chamfer_glass: false,
-        fx_royal_gilding: false,
-        fx_living_mesh: false,
-        fx_eastern_numerals: false,
-        fx_cinematic_mihrab: false,
-        fx_holographic_wisdom: false,
-        fx_animated_weather: false,
-        fx_spring_physics: false,
-        fx_edge_vignette: false,
-        fx_focus_shine: false,
         quran_audio_reciter: "Minshawy_Murattal_128kbps",
         quran_audio_reciter_mushaf: "Minshawy_Murattal_128kbps",   /* v8.9.9: the Mushaf page reciter, independent of the listening page */
         quran_audio_surah: 45,
         quran_audio_ayah: 17,
         quran_audio_mode: "continuous",
-        quran_audio_volume: 1,
         quran_audio_tafsir: true,
         quran_audio_fav_reciters: ["Minshawy_Murattal_128kbps", "Husary_64kbps", "Abdul_Basit_Murattal_64kbps", "Alafasy_64kbps"],
         quran_night: false,         // v8.9.97: night listening mode on the Quran listening page (dimmed, warm text)
@@ -7509,27 +7474,13 @@ APL.countBlocks = function (ms, cls) {
         visualEffects: true,        // v8.7.28: blur / glass: ON by default (was off)
         richFx: true,               // v8.7.28: Enhanced glass blur and motion: ON by default (was off)
         cleanFrameBackdrops: false, // a poster only where an app shows nothing of its own (app-art.js)
-        gameWanted: false,          // Game Mode requested (applied when switching to an input)
-        ccHintCount: 0,             // number of times the Control Center tip has been shown
         appearance: "dark",         // "dark" | "light" | "auto" (follows the sun)
-        folders: [],                // Home Screen folders: { id, name, apps: [ids] }
-        aerialHidden: [],           // themes and places hidden from the Aerial screen saver
-        bgMotion: false,            // slow background motion: costs more than one CPU core when idle
         homeReturn: true,           // when an app closes: the launcher rather than the Samsung home
-        alexaBridge: true,          // the Echo Dot can open apps (overlay/Alexa.cs)
-        servicesCut: {},            // blocked Samsung services and their original settings (services.js)
-        bootCleanup: true,          // once per power-on: closes what Samsung opens on its own
-        homeAppSaved: null,         // { home, autostart } before "Start on Abrar", put back when it is turned off
-        idleClose: true,            // an app left in the background for 10 min is closed (overlay/IdleApps.cs)
-        pauseKey: "samsunghome",    // ⏯ on the remote: "samsunghome" | "controlcenter" | "playpause"
         language: "auto",           // "auto" (screen language) | "ar" | "en": read at start-up by i18n.js
 
         /* ---- this build (Abrar — Egypt) ---- */
         clockFormat: "12",          // "12" (with AM/PM, ص/م) | "24": the Home Screen clock (launcher.js startClock)
         digitStyle: "arabic",         // v1.2.97: "west" (1 2 3) | "arabic" (١ ٢ ٣): prayer widget, clock, weather, in Arabic only (i18n.js)
-        homeDate: "full",           // the date beside the clock: "full" (Gregorian + Hijri) | "greg" | "off" (js/home-clock.js)
-        secondClock: "off",         // "off" or the key of a country in js/home-clock.js: its time across the card
-        statsOrder: true,           // rows below the dock sorted by how often the app is opened from APL (launch-stats.js)
         lightMode: false,           // fewer background jobs (light-mode.js)
         diagGlitch: false,          // v8.9.119: the glitch diagnosis in js/timers.js writes to the Error Log (off by default)
         wallpapers: true,           // the six local photographs behind the Home Screen (home-wallpapers.js)
@@ -7538,7 +7489,6 @@ APL.countBlocks = function (ms, cls) {
         wallpaperPick: "",          // v8.7.92: "" = rotate | packaged file | "custom" (wallpaperUrl)
         wallpaperUrl: "",           // v8.7.92: https link of the user's own picture
         onlineWallpaperSource: "both", // "both" | "bing" | "nasa"
-        onlineIcons: false,         // v1.2.108: real icons from the App Store catalogue for apps with no tile of their own (autoart.js)
         prayerCity: "cairo",       // key in js/cities.js (prayer.js)
         prayerAuto: false,          // v8.7.28: OFF by default (opt-in). v8.7.27: the city is found from the screen's settings and the Internet address (js/auto-location.js); choosing a city by hand turns it off
         hijriOffset: 0,             // v8.7.31: had no default, so the Hijri Date Adjustment row showed "undefined"
@@ -7560,7 +7510,6 @@ APL.countBlocks = function (ms, cls) {
         personalRemindDays: 3,      // v8.1.0: toast days before a personal occasion: 0 (off) | 1 | 3 | 7
         prayerWidgetFull: false,    // v7.1.1: Home Screen: the prayer widget across the whole screen above the apps row, with the next four occasions, tasks and weather
         prayerWidgetScale: 75,      // v8.9.89: default 175% (was 0 = 100%). v1.2.105: Home Screen prayer widget, % bigger than its v1.2.104 size: 0 | 25 | 50 | 75 | 100 | 150 | 200
-        radioHandoff: true,         // v7.2.0: if the AVPlay radio is cut while another app/HDMI is in front, the background player carries it on
         radioBackground: true,      // v7.0.8: on by default: the AVPlay radio keeps going when another app or an HDMI input is in front (Settings > Accessibility)
         mushafNightColor: "white", // design round 18 (Muse 12): white | goldlight | golddeep | silver - the same four as the text colour
         uiTextColor: "white",    // design round 18 (Muse 12): white is the default; the themes are white, light gold, deep gold and warm silver, and Auto is gone
@@ -7570,16 +7519,11 @@ APL.countBlocks = function (ms, cls) {
         radioStation: "",           // v8.7.65: id of a station from js/radio-stations.js; empty = Cairo
         radioUrl: "",               // empty: the station of js/site-config.js
         weatherPlace: "cairo",     // key in js/cities.js (weather.js)
-        channelKeys: true,          // Channel Up / Down opens APL Settings (the Home key stays with Samsung)
-        systemFilter: true,         // hide Samsung services and plugins that look like apps (apps.js)
-        shownSystemApps: [],        // the ones brought back from Settings › Apps › System Components
         autoBackup: true,           // a daily snapshot of the settings and the app order (backup.js)
         showNextTask: true,         // show remaining time until next task on the Home Screen (tasks.js)
         showEmptyTaskHint: true,    // show compact Tasks status line when no upcoming task is scheduled
         taskAlerts: true,           // play background/foreground alert when a scheduled task is due
-        pictureKept: false,         // v8.9.121: put the picture mode back once after a power cut (off by default)
         pictureWanted: 0,           // kept for rememberPicture; the screen's picture mode is not reachable without root
-        vetroNotices: true          // v1.2.85: short on-screen notice when Vetro stops answering / is back (vetro-watch.js)
     };
     /* OLED panels, told by the model the screen reports: the S8x / S9x TVs from 2022 on, whatever the
        region letters (QE55S95BATXXU, QN65S90FAEXZA, KQ65SD95AFXKR…), and the Odyssey OLED monitors with
@@ -17375,154 +17319,6 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/tasks.js"]=1;
-/* === js/liveshelf.js === */
-/* ============================================================
-   liveshelf.js — NEUTRALISED IN THIS CUSTOM BUILD (v1.1.1).
-
-   The original file filled the Top Shelf with posters and "continue
-   watching" cards fetched from TMDB, Fanart.tv, JustWatch, YouTube,
-   Apple's RSS charts, Steam and the like (image.tmdb.org,
-   webservice.fanart.tv, images.justwatch.com, rss.applemarketingtools.com,
-   cdn.akamai.steamstatic.com, v3-cinemeta.strem.io, thesportsdb.com…).
-
-   None of that is fetched here: this build loads no image from the
-   internet. Every function the rest of the launcher calls is kept, and
-   answers "there is nothing to show", so the Home Screen falls back to
-   its own look (app tiles, packaged images) instead of online artwork.
-
-   Nothing is drawn, nothing is downloaded, no key is read.
-   ============================================================ */
-(function (global) {
-    "use strict";
-    var APL = global.APL || (global.APL = {});
-
-    function noItems() { return Promise.resolve([]); }
-
-    APL.live = {
-        /* No service is configured: the launcher never asks this module again. */
-        hasSource: function () { return false; },
-        itemsNow: noItems,
-        items: noItems,
-        keys: function () { return {}; },
-        region: function () { return ""; },
-        findImdb: function () { return Promise.resolve(null); },
-        searchArt: function () { return Promise.resolve(null); },
-        metaOf: function () { return ""; },
-        noteOf: function () { return ""; },
-        cardFor: function () { return null; },
-        onChange: function () {},
-        refresh: function () {},
-        clearCache: function () {},
-        disabled: true,
-        why: "local-only build: no online artwork"
-    };
-})(window);
-
-;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/liveshelf.js"]=1;
-/* === js/app-art.js === */
-/* ============================================================
-   app-art.js — Dynamic Backdrops (v1.2.113): opt-in posters from JustWatch, no key.
-   Off by default (Settings > Appearance > Dynamic Backdrops = pref "cleanFrameBackdrops").
-   Nothing is requested until it is turned on. Requests: one for the country's popular titles,
-   then one per streaming service the first time an app of that service is focused.
-   Everything is cached in localStorage for 12 h; any failure answers "no artwork" (the app keeps
-   its own picture). Country: pref "backdropCountry", no default.
-   API used by launcher.js: start(cb) known(app) pick(app) next(app, n) list() status().
-   ============================================================ */
-(function (global) {
-    "use strict";
-    var APL = global.APL || (global.APL = {});
-    var GQL = "https://apis.justwatch.com/graphql", IMG = "https://images.justwatch.com", LS = "apl.appArt.v1", TTL = 12 * 3600 * 1000;
-    var QUERY = "query P($country: Country!, $language: Language!, $filter: TitleFilter, $first: Int!) { popularTitles(country: $country, filter: $filter, first: $first, sortBy: POPULAR) { edges { node { objectType content(country: $country, language: $language) { title originalReleaseYear posterUrl backdrops { backdropUrl } } } } } }";
-    /* app id / name -> JustWatch package short names (an unknown short name just returns nothing -> the country list is used) */
-    var SERVICES = [
-        [/netflix/i, ["nfx"]], [/prime|amazon.?video/i, ["amp"]], [/disney/i, ["dnp"]], [/hbo|max\b/i, ["hbm", "mxx"]],
-        [/apple.?tv|appletv/i, ["atp"]], [/paramount/i, ["pmp"]], [/crunchyroll/i, ["cru"]], [/hotstar/i, ["hst"]],
-        [/mubi/i, ["mbi"]], [/pluto/i, ["ptv"]], [/hulu/i, ["hlu"]], [/shahid/i, ["shd"]], [/viki/i, ["vik"]]
-    ];
-    var state = { at: 0, country: "", general: [], by: {}, loading: false }, pending = {}, onReady = null, started = false;
-
-    /* 13 Dec 2026 (privacy): the default here was a country code written into the shipped source, which put
-       the owner's own country in the package for every installer. It reads the pref and nothing else now; a
-       pref that is missing or malformed means no country, and the artwork list is the general one. */
-    function country() { var c = APL.sys && APL.sys.pref && APL.sys.pref("backdropCountry"); return /^[A-Za-z]{2}$/.test(c || "") ? c.toUpperCase() : ""; }
-    function lang() { return APL.lang === "ar" ? "ar" : "en"; }
-    function lsGet() { try { return JSON.parse(global.localStorage.getItem(LS)); } catch (e) { return null; } }
-    function lsSet() { try { global.localStorage.setItem(LS, JSON.stringify({ at: state.at, country: state.country, general: state.general, by: state.by })); } catch (e) {} }
-    function hash(s) { var h = 0; s = String(s || ""); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
-    function pkgsOf(app) { var s = (app && (app.id + " " + app.name)) || ""; for (var i = 0; i < SERVICES.length; i++) if (SERVICES[i][0].test(s)) return SERVICES[i][1]; return null; }
-
-    /* GraphQL answer -> [{url, title, year, kind}] (landscape backdrop first, poster if a title has none) */
-    function parse(j) {
-        var edges = j && j.data && j.data.popularTitles && j.data.popularTitles.edges, out = [], seen = {};
-        if (!Array.isArray(edges)) return out;
-        edges.forEach(function (e) {
-            var n = e && e.node, c = n && n.content; if (!c || !c.title) return;
-            var path = (c.backdrops && c.backdrops[0] && c.backdrops[0].backdropUrl) || c.posterUrl; if (!path) return;
-            var url = /^https?:/.test(path) ? path : IMG + path;
-            url = url.replace("{profile}", c.backdrops && c.backdrops[0] ? "s1440" : "s592").replace("{format}", "webp");
-            if (seen[url]) return; seen[url] = 1;
-            out.push({ url: url, title: String(c.title), year: c.originalReleaseYear || "", kind: n.objectType === "SHOW" ? (APL.t ? APL.t("Series") : "Series") : (APL.t ? APL.t("Movie") : "Movie") });
-        });
-        return out;
-    }
-    function fetchList(pkgs) {
-        var ctl = global.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
-        var filter = { objectTypes: ["MOVIE", "SHOW"] }; if (pkgs) filter.packages = pkgs;
-        return global.fetch(GQL, { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl && ctl.signal,
-            body: JSON.stringify({ query: QUERY, variables: { country: state.country, language: lang(), filter: filter, first: 24 } }) })
-            .then(function (r) { if (!r.ok) throw new Error("JustWatch " + r.status); return r.json(); })   /* v8.9.98: the 9 s timeout also covers reading the body */
-            .then(function (j) { clearTimeout(to); if (j && j.errors && !j.data) throw new Error("JustWatch query error"); return parse(j); },
-                  function (e) { clearTimeout(to); throw e; });
-    }
-
-    function start(cb) {
-        if (typeof cb === "function") onReady = cb;
-        var c = country(), cache = lsGet();
-        if (cache && cache.country === c && cache.general && cache.general.length && Date.now() - cache.at < TTL) {
-            state.at = cache.at; state.country = c; state.general = cache.general; state.by = cache.by || {};
-            started = true; if (onReady) setTimeout(onReady, 0); return Promise.resolve(true);
-        }
-        if (state.loading) return Promise.resolve(false);
-        if (state.country && state.country !== c) { state.general = []; state.at = 0; started = false; }   /* v8.9.98: another country: the old country's artwork must not stay if the new fetch fails */
-        state.loading = true; state.country = c; state.by = {};
-        return fetchList(null).then(function (l) {
-            state.general = l; state.at = Date.now(); state.loading = false; started = true; lsSet();
-            if (onReady) onReady(); return l.length > 0;
-        }, function () { state.loading = false; return false; });     // offline / blocked: no artwork, no noise
-    }
-    function loadService(pkgs) {
-        var k = pkgs.join(",");
-        if (state.by[k] || pending[k]) return;
-        pending[k] = true;
-        fetchList(pkgs).then(function (l) { state.by[k] = l; lsSet(); if (l.length && onReady) onReady(); }, function () { state.by[k] = []; })
-            .then(function () { delete pending[k]; });
-    }
-    function listFor(app) {
-        var p = pkgsOf(app);
-        if (p) { var l = state.by[p.join(",")]; if (l && l.length) return l; if (!l) loadService(p); }
-        return state.general;
-    }
-    function next(app, n) {
-        if (!app || !started) return null;
-        var l = listFor(app); if (!l.length) return null;
-        return l[(hash(app.id || app.name) + (n || 0)) % l.length];
-    }
-
-    APL.appArt = {
-        known: function (app) { return !!app; },
-        pick: function (app) { return next(app, 0); },
-        next: next,
-        list: function () { return state.general.slice(); },
-        start: start,
-        status: function () { return { at: state.at, country: state.country, keys: Object.keys(state.by), general: state.general.length, loading: state.loading, disabled: false }; },
-        _parse: parse, _pkgsOf: pkgsOf,
-        disabled: false
-    };
-    if (typeof module !== "undefined" && module.exports) module.exports = APL.appArt;
-})(typeof window !== "undefined" ? window : globalThis);
-
-;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/app-art.js"]=1;
 /* === js/icons.js === */
 /* ============================================================
    icons.js — line pictograms, in the spirit of SF Symbols.
@@ -17964,111 +17760,6 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/apps.js"]=1;
-/* === js/launch-stats.js === */
-/* ============================================================
-   launch-stats.js — how many times each app was opened from APL,
-   and the order of the rows below the first one.
-
-   - One counter per app and per profile, kept on the screen
-     (localStorage: "apl.stats.<profileId>"). Nothing leaves the TV.
-   - A count is a press on a tile in APL, not a launch that worked:
-     an app that refuses to start still counts (the same choice the
-     Settings describe).
-   - The first row (the dock) keeps the order the person chose. The
-     rows below are sorted by these counts, the most opened first; a
-     tie keeps the previous order, and apps never opened fill what is
-     left, in their own order.
-   - Settings › Home Screen › Sort the Rows by Use turns it off, and
-     Reset the Use Statistics clears the counts of this profile.
-   ============================================================ */
-(function (global) {
-    "use strict";
-
-    var APL = global.APL, sys = APL && APL.sys;
-    if (!APL || !sys) return;
-
-    function key() {
-        var p = sys.profiles && sys.profiles.current ? sys.profiles.current() : null;
-        return "apl.stats." + ((p && p.id) || "p1");
-    }
-    function load() {
-        try { return JSON.parse(global.localStorage.getItem(key()) || "{}") || {}; } catch (e) { return {}; }
-    }
-    function save(o) {
-        try { global.localStorage.setItem(key(), JSON.stringify(o)); } catch (e) {}
-    }
-
-    var cache = null, cacheKey = "";
-
-    /* cgn-406: the cache belongs to one profile. A live profile switch changes key(), so re-read instead of
-       sorting (and saving) the previous profile's counts under the new one. */
-    function counts() { var k = key(); if (!cache || cacheKey !== k) { cacheKey = k; cache = load(); } return cache; }
-    function count(id) { var c = counts(); return c[id] || 0; }
-
-    /* A press in APL. Virtual tiles (Settings, Sources, the prayer page) are not apps:
-       nothing is counted for them. */
-    function note(id) {
-        if (!id || String(id).indexOf("apl.") === 0 || String(id).indexOf("demo.") === 0) return;
-        var c = counts();
-        c[id] = (c[id] || 0) + 1;
-        save(c);
-        if (APL.stats.onChange) APL.stats.onChange(id, c[id]);
-    }
-
-    function reset() {
-        cacheKey = key();
-        cache = {};
-        save(cache);
-    }
-
-    /* The id of an entry: the launcher passes app objects, a test passes ids. */
-    function idOf(a) { return typeof a === "string" ? a : ((a && a.id) || ""); }
-
-    /* The order of the Home Screen: the first `dock` apps untouched, then the rest by use. */
-    function smartOrder(list, dock) {
-        if (!list || list.length <= dock) return (list || []).slice();
-        var first = list.slice(0, dock), rest = list.slice(dock), c = counts();
-        var ranked = rest.map(function (app, i) { return { app: app, n: c[idOf(app)] || 0, i: i }; });
-        ranked.sort(function (a, b) {
-            if (b.n !== a.n) return b.n - a.n;          // more opened first
-            return a.i - b.i;                            // a tie: the order it was in
-        });
-        // A tile that is already in the first row never comes back below it
-        var seen = {};
-        first.forEach(function (a) { var id = idOf(a); if (id) seen[id] = true; });
-        return first.concat(ranked.filter(function (r) {
-            var id = idOf(r.app);
-            if (id && seen[id]) return false;            // no duplicate, ever
-            if (id) seen[id] = true;
-            return true;                                 // an entry without an id keeps its place
-        }).map(function (r) { return r.app; }));
-    }
-
-    APL.stats = {
-        note: note,
-        count: count,
-        counts: function () { return load(); },
-        reset: reset,
-        smartOrder: smartOrder,
-        onChange: null            // launcher.js re-renders if it wants to
-    };
-
-    /* Count every press on a real app, wherever it comes from in the launcher:
-       the tiles, the App Switcher, a profile's recent apps, TizenTube (which starts
-       TizenBrew through launchApp). Wrapping launchApp alone is enough: every other
-       path (openApp, launchById, the TizenTube tile) ends there, so nothing is
-       counted twice. */
-    var origLaunch = APL.launchApp;
-    if (typeof origLaunch === "function") {
-        APL.launchApp = function (id) {
-            note(id);
-            return origLaunch.apply(this, arguments);
-        };
-    }
-
-})(window);
-
-;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/launch-stats.js"]=1;
 /* === js/navigation.js === */
 /* ============================================================
    navigation.js — remote focus engine.
@@ -24326,278 +24017,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/support-page.js"]=1;
-/* === js/profiles.js === */
-/* ============================================================
-   profiles.js — the household's profiles, as on Apple TV.
-
-   Below the time, at the top right: one circle per person (their color,
-   their initial), a check mark on the active profile, "+" to add
-   someone. Each profile keeps its own Home Screen layout, hidden apps,
-   preferences and recent apps (shown here).
-   OK: switch profile. Hold OK: avatar, name, color, delete.
-   Avatars: your own Memoji (the installer takes them from "Pictures\APL
-   Launcher avatars" on the PC), Apple's Memoji (downloaded by
-   the installer from wimell/tapback-memojis), then 3D animals in the style
-   of Animoji (Microsoft's Fluent Emoji, MIT license — images/avatars/).
-   Memoji stay in the screen's package, never in this repository.
-   Opens from Control Center (avatar) or Settings.
-   ============================================================ */
-(function (global) {
-    "use strict";
-
-    var APL = global.APL, sys = APL.sys, P = sys.profiles;
-    var root, grid, recentTitle, recentRow, nav, isOpen = false;
-    // Your Memoji, then Apple's Memoji (local files added by the installer),
-    // then the 3D animals. Without Memoji (no network during install): 3D faces.
-    var CUSTOM = global.APL_CUSTOM_AVATARS || [];
-    var MEMOJI = global.APL_MEMOJI || [];
-    var PEOPLE = ["baby-light", "boy-light", "child-medium-dark", "girl-dark", "girl-medium", "man-bald-medium-dark", "man-beard-medium-light", "man-blonde-hair-medium-light", "man-curly-hair-dark", "man-light", "man-medium-light", "man-red-hair-medium-light", "man-white-hair-light", "old-man-medium", "old-woman-medium-light", "person-beard-medium", "person-dark", "woman-blonde-hair-light", "woman-curly-hair-medium-dark", "woman-dark", "woman-medium", "woman-red-hair-light", "woman-white-hair-medium", "woman-with-headscarf-medium"];
-    var ANIMALS = ["cat-face", "dog-face", "fox", "panda", "koala", "lion", "tiger-face", "monkey-face", "unicorn", "bear", "hamster", "frog", "alien", "robot", "ghost", "rabbit-face"];
-    var AVATARS = CUSTOM.concat(MEMOJI.length ? MEMOJI : PEOPLE, ANIMALS);
-    function asset(p) { return global.APL_ASSET ? global.APL_ASSET(p) : p; }
-    /* An avatar's image: personal Memoji stay on the screen (never on GitHub) */
-    function avatarSrc(k) {
-        return k.indexOf("/") > -1 ? "images/avatars/" + k : asset("images/avatars/" + k + ".webp");
-    }
-    /* Pastel color behind an avatar, as on Apple TV */
-    function pastel(hex) {
-        var h = String(hex || "#0a84ff").replace("#", ""), out = "#";
-        for (var i = 0; i < 3; i++) {
-            var v = parseInt(h.substr(i * 2, 2), 16);
-            out += ("0" + Math.round(v + (255 - v) * 0.55).toString(16)).slice(-2);
-        }
-        return out;
-    }
-
-    function el(tag, cls, html) {
-        var e = document.createElement(tag);
-        if (cls) e.className = cls;
-        if (html !== undefined) e.innerHTML = html;
-        return e;
-    }
-    function initial(name) { return (String(name || "").trim().charAt(0) || "?").toUpperCase(); }
-
-    /* A profile's badge: its color and its initial */
-    function paint(node, p) {
-        if (p.avatar) {
-            node.style.background = pastel(p.color);
-            node.innerHTML = '<img class="pavatar' + (p.avatar.indexOf("/") > -1 ? ' pavatar--memoji' : '') + '" alt="" src="' + avatarSrc(p.avatar) + '">';
-            return;
-        }
-        node.style.background = "radial-gradient(circle at 35% 28%, rgba(255,255,255,0.45), rgba(255,255,255,0) 55%), " + p.color;
-        node.textContent = initial(p.name);
-    }
-    function paintStatus() {
-        var a = document.querySelector(".status__avatar");
-        if (a) { a.classList.add("is-profile"); paint(a, P.current()); }
-        // A single profile: nothing to tell apart, the time stays alone (profiles are still in Control Center)
-        var s = document.querySelector(".status");
-        if (s) s.classList.toggle("is-alone", P.list().length < 2);
-    }
-
-    function buildDom() {
-        root = el("section", "profiles");
-        root.appendChild(el("div", "profiles__dim"));
-        var panel = el("div", "profiles__panel");
-        grid = el("div", "profiles__grid");
-        recentTitle = el("div", "profiles__section");
-        recentRow = el("div", "profiles__recents");
-        panel.appendChild(grid); panel.appendChild(recentTitle); panel.appendChild(recentRow);
-        root.appendChild(panel);
-        document.body.appendChild(root);
-        nav = new APL.Nav({
-            onSelect: function (i, t) { if (t._run) t._run(); },
-            onLongPress: function (i, t) { if (t._profile) menu(t._profile, t); },
-            onBack: close
-        });
-    }
-
-    function render(focusId) {
-        grid.innerHTML = ""; recentRow.innerHTML = "";
-        var tiles = [], cur = P.current(), focus = 0;
-        P.list().forEach(function (p) {
-            var t = el("div", "pitem" + (p.id === cur.id ? " is-current" : ""));
-            var av = el("span", "pitem__avatar");
-            paint(av, p);
-            t.appendChild(av);
-            if (p.id === cur.id) t.appendChild(el("span", "pitem__check", APL.icon("check", 22, 3)));
-            var name = el("span", "pitem__name");
-            name.textContent = p.name;
-            t.appendChild(name);
-            t._profile = p;
-            t._run = function () { choose(p); };
-            if (p.id === (focusId || cur.id)) focus = tiles.length;
-            grid.appendChild(t); tiles.push(t);
-        });
-        var add = el("div", "pitem pitem--add", '<span class="pitem__avatar">' + APL.icon("addTray", 52, 2.2) + '</span><span class="pitem__name">' + APL.t("Add") + '</span>');
-        add._run = addProfile;
-        grid.appendChild(add); tiles.push(add);
-
-        // The profile's history: its latest apps
-        var all = APL.allApps ? APL.allApps() : [], byId = {};
-        all.forEach(function (a) { byId[a.id] = a; });
-        var recent = (Array.isArray(sys.pref("recentApps")) ? sys.pref("recentApps") : []).map(function (id) { return byId[id]; }).filter(Boolean).slice(0, 6);
-        recentTitle.textContent = recent.length ? APL.t("Recently Opened · {name}", { name: cur.name }) : "";
-        recent.forEach(function (a) {
-            var t = el("div", "precent");
-            var art = el("span", "precent__art");
-            if (a.tile) art.style.background = "#111 center / cover no-repeat url('" + a.tile + "')";
-            else if (a.icon) art.innerHTML = '<img alt="" src="' + a.icon + '">';
-            else art.textContent = initial(a.name);
-            t.appendChild(art);
-            t._run = function () { close(); if (a && a.run) a.run(); };
-            recentRow.appendChild(t); tiles.push(t);
-        });
-        nav.setTiles(tiles);
-        nav.focus(focus);
-    }
-
-    function choose(p) {
-        if (p.id !== P.current().id) {
-            P.switchTo(p.id);
-            APL.toast(APL.t("Hello, {name}!", { name: p.name }), true);
-        }
-        close();
-    }
-
-    function addProfile() {
-        var p = P.add();
-        render(p.id);
-        rename(p, function () { chooseAvatar(p); });
-    }
-
-    /* Choose an avatar: your Memoji, Apple's, then 3D animals */
-    function chooseAvatar(p) {
-        var box = el("div", "apicker", '<h2 class="apicker__title">' + APL.t("Choose Your Avatar") + '</h2><div class="apicker__scroll"><div class="apicker__grid"></div></div>');
-        var g = box.querySelector(".apicker__grid"), tiles = [], at = 0;
-        AVATARS.forEach(function (k, i) {
-            var t = el("div", "apicker__item");
-            t.style.background = pastel(P.colors[i % P.colors.length]);
-            t.innerHTML = '<img alt="" src="' + avatarSrc(k) + '">';
-            if (k.indexOf("/") > -1) t.classList.add("is-custom");
-            t._key = k; t._color = P.colors[i % P.colors.length];
-            if (k === p.avatar) at = i;
-            g.appendChild(t); tiles.push(t);
-        });
-        document.body.appendChild(box);
-        // The grid scrolls to keep the chosen row on screen (3rd row at the lowest)
-        var ROW = 158;
-        var pick = new APL.Nav({
-            onFocus: function (i, t) {
-                g.style.transform = "translateY(" + (-Math.max(0, Math.round(t.offsetTop / ROW) - 2) * ROW) + "px)";
-            },
-            onSelect: function (i, t) {
-                P.update(p.id, { avatar: t._key, color: t._color });
-                done();
-            },
-            onBack: done
-        });
-        function done() {
-            APL.popNav(pick);
-            if (box.parentNode) box.parentNode.removeChild(box);
-            if (isOpen) render(p.id);
-            paintStatus();
-        }
-        pick.setTiles(tiles);
-        pick.focus(at);
-        APL.pushNav(pick);
-    }
-
-    /* Rename: text field (the screen's keyboard opens) */
-    function rename(p, then) {
-        var box = el("div", "pprompt", '<div class="pprompt__box"><h2 class="pprompt__title">' + APL.t("Profile Name") + '</h2>' +
-            '<input class="pprompt__input" type="text" maxlength="20"><p class="pprompt__hint">' + APL.t("OK to confirm · Back to cancel") + '</p></div>');
-        document.body.appendChild(box);
-        var input = box.querySelector("input"), done = false;
-        input.value = p.name;
-        function finish(ok) {
-            if (done) return;
-            done = true;
-            var v = input.value.trim();
-            if (ok && v) P.update(p.id, { name: v });
-            box.parentNode.removeChild(box);
-            if (isOpen) render(p.id);
-            paintStatus();
-            if (then) then();
-        }
-        input.addEventListener("keydown", function (e) {
-            if (e.keyCode === 13) { e.preventDefault(); e.stopPropagation(); finish(true); }
-            else if (e.keyCode === 27 || e.keyCode === 10009) { e.preventDefault(); e.stopPropagation(); finish(false); }
-        });
-        input.addEventListener("blur", function () { setTimeout(function () { if (document.activeElement !== input) finish(true); }, 250); });   /* a system overlay that takes focus for a moment must not close or save the box */
-        setTimeout(function () { input.focus(); try { input.select(); } catch (e) {} }, 50);
-    }
-
-    function menu(p, t) {
-        var items = [
-            { label: APL.t("Choose Avatar"), icon: "person", run: function () { chooseAvatar(p); } },
-            { label: APL.t("Rename"), icon: "sliders", run: function () { rename(p); } },
-            { label: APL.t("Change Color"), icon: "drop", run: function () {
-                var c = P.colors, k = (c.indexOf(p.color) + 1) % c.length;
-                P.update(p.id, { color: c[k] }); render(p.id); paintStatus();
-            } },
-            { label: p.kid ? APL.t("Child Profile: On") : APL.t("Child Profile: Off"), icon: "person", run: function () {
-                P.update(p.id, { kid: !p.kid }); render(p.id); paintStatus();
-                APL.toast(!p.kid ? APL.t("Child Profile: On") : APL.t("Child Profile: Off"), true);
-            } }
-        ];
-        if (P.list().length > 1) items.push({ label: APL.t("Delete Profile"), icon: "trash", destructive: true, run: function () {
-            APL.alert({
-                title: APL.t("Delete “{name}”?", { name: p.name }),
-                message: APL.t("Its Home Screen layout, preferences and history will be erased."),
-                buttons: [{ label: APL.t("Delete"), destructive: true, run: function () { P.remove(p.id); render(); paintStatus(); } },
-                          { label: APL.t("Cancel") }],
-                focus: 1
-            });
-        } });
-        APL.contextMenu.open(t.querySelector(".pitem__avatar") || t, items);
-    }
-
-    function open() {
-        if (P.isKid && P.isKid()) { try { APL.toast(APL.t("Child profile is locked"), true); } catch (e) {} return; }   // v1.99.0
-        if (!root) buildDom();
-        render();
-        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
-        document.body.classList.add("has-profiles");
-        APL.pushNav(nav);
-        isOpen = true;
-    }
-    function close() {
-        if (!isOpen) return;
-        (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
-        document.body.classList.remove("has-profiles");
-        APL.popNav(nav);
-        isOpen = false;
-    }
-
-    P.onChange(paintStatus);
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintStatus);
-    else paintStatus();
-
-    APL.profilesUI = { open: open, close: close, isOpen: function () { return isOpen; }, paint: paint, chooseAvatar: chooseAvatar };
-})(window);
-
-;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/profiles.js"]=1;
-/* === js/sources.js === */
-/* ============================================================
-   sources.js (Abrar) — REMOVED. HDMI inputs, the source picker and the
-   HDMI cover layer belong to a launcher. Abrar keeps the empty answers
-   the rest of the code may still ask for.
-   ============================================================ */
-(function (global) {
-    "use strict";
-    var APL = global.APL = global.APL || {};
-    APL.sources = {
-        homeTiles: function () { return []; },
-        isOpen: function () { return false; },
-        open: function () {},
-        close: function () {},
-        openHdmi: function () {},
-        hdmiPorts: function () { return []; }
-    };
-})(window);
-
-;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/sources.js"]=1;
 /* === js/appmenu.js === */
 /* ============================================================
    appmenu.js — Apple TV's small menu when you hold OK on an app,
@@ -25053,7 +24472,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     /* ---------- start / stop ---------- */
-    /* v8.9.120: start({ style: "mihrab", lock: true }) is the Prayer Lock Time screen (js/prayer-flow.js): the Living Mihrab on the Home Screen,
+    /* v8.9.120: start({ style: "mihrab", lock: true }) is the lock screen: the Living Mihrab on the Home Screen,
        whatever the Screen Saver type is set to, and ANY key leaves it (OK does not toggle the radio there). Plain start() is unchanged. */
     var lockMode = false;
     function start(opts) {
@@ -25139,40 +24558,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/screensaver.js"]=1;
-/* === js/widgets.js === */
-/* ============================================================
-   widgets.js — NEUTRALISED IN THIS CUSTOM BUILD (v1.1.1).
-
-   The original file showed, under a focused app, cards of what that
-   service is showing now: posters from TMDB / Fanart.tv, YouTube,
-   channel logos from raw.githubusercontent.com, JustWatch, Steam,
-   Microsoft's store catalogue. It also asked the screen's own Hub
-   for its rows.
-
-   This build loads no image from the internet, so the cards are gone
-   and the shelf keeps its ordinary look (tiles + the row below).
-   The API is kept, so js/shell-widgets.js and js/controlcenter.js run
-   unchanged: nothing is drawn and no request is made.
-   ============================================================ */
-(function (global) {
-    "use strict";
-    var APL = global.APL || (global.APL = {});
-
-    APL.widgets = {
-        show: function () {},
-        hide: function () {},
-        cardsFor: function () { return []; },
-        cardEl: function () { return null; },
-        focusCards: function () { return false; },
-        leaveCards: function () { return false; },
-        isShowing: function () { return false; },
-        refresh: function () {},
-        disabled: true,
-        why: "local-only build: no online cards"
-    };
-})(window);
-
-;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/widgets.js"]=1;
 /* === js/overlay.js === */
 /* ============================================================
    overlay.js (Abrar) — REMOVED. The overlay was the native helper that
@@ -25424,30 +24809,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* TizenTube from cold: the launcher comes back to the front while TizenBrew restarts (instead
        of the Samsung home screen) and stays black until then. */
 
-    /* TizenTube replaces Samsung's YouTube app: that one must be closed first,
-       otherwise TizenTube can get stuck or give way to Samsung's YouTube (same
-       fix as "Fix TizenTube" in Vetro). With no answer from Vetro within 1.5 s,
-       it launches anyway. */
-    var TUBE = /^(TizenTube|TizenBrew)$/;
-    var SAMSUNG_YOUTUBE = ["com.samsung.tv.cobalt-yt", "111299001912"];
-
-    /* Settings › Apps: closes the apps left open behind the launcher. Only Home Screen apps
-       and the big video apps: never a screen service. TizenTube stays ready (20 s from cold). */
-    var KEEP_OPEN = /^(Abrar\.|APLauncher\.|apl\.launcher\.|xvvl3S1bvH\.|vetrotvapp)/;
-    var VIDEO_APPS = ["org.tizen.netflix-app", "org.tizen.primevideo", "HEPsqFNie0.tvplusstandalone"];   // their tile carries a different id
-            /* Once per full power-on: at start-up the system opens these apps by itself, and also the
-       services turned off in Settings (they then stay closed, apart from a few). Tried on the M8:
-       from 400 to 770 MB of available memory. The file in /tmp disappears on restart. It waits for the
-       launcher to be in front, in the background: never an app that was just opened, and Home always responds. */
-    var BOOT_CLOSE = VIDEO_APPS.concat(["MCmYXNxgcu.DisneyPlus", "com.samsung.tv.home.media", "com.samsung.tv.mycontents", "com.samsung.tv.quicklaunch",
-                                        "org.tizen.browser", "com.samsung.tv.bixbycapsuleviewer", "org.tizen.art-app", "com.samsung.tv.aria-video",
-                                        "com.samsung.tv.cobalt-yt"]);
-    /* A command run once Vetro answers. Right after a full start Vetro needs up to 90 s, and the launcher can
-       already be on screen a second after power-on (the screen's home app): the bridge then answers
-       { ok: false } instead of failing, so that counts as "not yet" too. Tried every 15 s, `tries` times. */
-
-    var bootCleaned = false;
-
     /* The system repeats a key after 350 ms, and the remote only "releases" it after 250 to
        340 ms: on a busy screen, in every app, a short press sometimes counted twice.
        The setting is lost on restart: it is set again at every launch, as soon as Vetro answers. */
@@ -25544,10 +24905,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         APL.timers.every("audioBadge", 3000, tickAudioBadge);   /* shared timer: skipped while another app is in front */
     }
 
-
-    /* v1.2.92: ▲/▼ held for more than a second in the grid jump two rows at a time instead of one. */
-
-    var vStart = 0, vLast = 0;
 
 
 
@@ -25729,21 +25086,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         allApps = applySavedOrder(defaultOrder);
     }
 
-    /* An app installed, updated or deleted (by Abrar, the App Store…):
-       the grid updates by itself, without restarting the launcher. */
-    var pkgTimer = null;
-    function watchPackages() {
-        var pm = global.tizen && global.tizen.package;
-        if (!pm || typeof pm.setPackageInfoEventListener !== "function") return;
-        function again() {
-            clearTimeout(pkgTimer);
-            pkgTimer = setTimeout(function () {
-                APL.loadApps().then(function (list) { buildList(list); });
-            }, 1500);
-        }
-        try { pm.setPackageInfoEventListener({ oninstalled: again, onupdated: again, onuninstalled: again }); } catch (e) {}
-    }
-
     /* ---------- chosen layout (Edit Home Screen) ---------- */
     var defaultOrder = [];
     function applySavedOrder(list) {
@@ -25751,57 +25093,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (!saved.length) return list.slice();
         var pos = {};
         saved.forEach(function (id, i) { pos[id] = i; });
-        // A layout from before these tiles: TizenTube first, Overscan in place of Internet
-        if (!("apl.tizentube" in pos)) pos["apl.tizentube"] = -1;
-        var browser = saved.indexOf("org.tizen.browser");
-        if (browser !== -1 && !("org.apps2samsung.overscan" in pos)) pos["org.apps2samsung.overscan"] = browser;
-        // Only once: AquaPlay moves up into the dock (its widgets show there) in place of TizenBrew,
-        // which the TizenTube tile replaces
-        var AQUA = "AquaPlay02.AquaPlay", BREW = "xvvl3S1bvH.TizenBrewStandalone", moved = false;
-        if (!APL.sys.pref("aquaInDock") && BREW in pos && list.some(function (a) { return a.id === AQUA; })) {
-            var brewAt = pos[BREW];
-            pos[BREW] = AQUA in pos ? pos[AQUA] : 100000;
-            pos[AQUA] = brewAt;
-            moved = true;
-        }
-        // Only once: Stremio moves up into the dock, after AquaPlay (its widgets only show there)
-        var STREMIO = "IkWsFHtOY9.Stremio", moveStremio = !APL.sys.pref("stremioInDock") && list.some(function (a) { return a.id === STREMIO; });
-        if (moveStremio) pos[STREMIO] = (AQUA in pos ? pos[AQUA] : 0) + 0.5;
         // Known apps in their place; new apps at the end, as on tvOS.
         var ordered = list.map(function (a, i) { return { a: a, k: (a.id in pos) ? pos[a.id] : 100000 + i }; })
                           .sort(function (x, y) { return x.k - y.k; })
                           .map(function (x) { return x.a; });
-        if (moved || moveStremio) APL.sys.setPref("appOrder", ordered.map(function (a) { return a.id; }));
-        if (moved) APL.sys.setPref("aquaInDock", true);
-        if (moveStremio) APL.sys.setPref("stremioInDock", true);
         return ordered;
     }
-    function saveOrder() { APL.sys.setPref("appOrder", allApps.map(function (a) { return a.id; })); }
-
-    /* ---------- Custom App Icons (choose from launcher or USB/storage) ---------- */
-
-    var customIconsRaw = null, customIconsMap = null;
-
-
-
-    /* ---------- "hold OK" menu (as on tvOS) ---------- */
-    var PROTECTED = /^(vetrotvapp|Abrar\.|APLauncher\.|xvvl3S1bvH\.|com\.samsung\.|org\.tizen\.|samsung\.)/i;   // xvvl3S1bvH: TizenBrew
-
-
-
-    /* After a folder change: the Home Screen follows, and the layout is kept. */
-
-    /* Open an app as the Home Screen knows it (folder, App Switcher…). */
-
-
-
-
-
-    /* Deletion through Vetro (it refuses system and protected apps), then
-       a real check in the list of installed apps. */
-
-    /* ---------- Edit Home Screen: the app jiggles, the arrows move it ---------- */
-    var editing = null;
 
 
 
@@ -27572,7 +26869,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return !(
             !!document.querySelector(".khr.is-open, .pflow.is-open, .veil.is-on") ||
             open(APL.abrarSettings, "isOpen") || 
-            open(APL.sources, "isOpen") || open(APL.profilesUI, "isOpen") || open(APL.prayerPage, "isOpen") ||
+            open(APL.prayerPage, "isOpen") ||
             open(APL.tasksPage, "isOpen") || open(APL.backup, "isOpen") || open(APL.contextMenu, "isOpen") ||
             open(APL.screensaver, "isActive") || open(APL.alert, "isOpen") ||
             /* 13 Dec 2026 (owner): the city question and «what's new» were both open, and the alert's OK button
@@ -29538,115 +28835,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/ramadan.js"]=1;
-/* === js/prayer-flow.js === */
-/* ============================================================
-   prayer-flow.js (v3.5.0) - PRAYER LOCK TIME (was "Prayer Flow"): adhan -> iqama countdown -> Living Mihrab lock -> resume.
-   Off by default (Settings > Prayer and Quran > Prayer Lock Time). v8.9.120: the lock screen is the Living Mihrab itself, on the Home
-   Screen (screensaver.start({ style: "mihrab", lock: true })), instead of the dark "quiet" screen; the saved choices (apl.pflow) are unchanged. Works only when an iqama time is set for the prayer
-   (Prayer page > Adjust Prayer Times > Iqama minutes) and the launcher is in front.
-   1) From the adhan: a calm full-screen countdown "iqama in mm:ss".
-   2) At the iqama: the Living Mihrab fills the screen for N minutes (10 / 15 / 20), so nobody has to turn the TV off.
-   3) Then it lifts by itself and says a short dua. Any key lifts it at once (volume / mute keys are left alone).
-   Not touched on purpose: radio, daemon, HDMI, permissions, audio core (it never plays or pauses sound).
-   Untested on the TV.
-   ============================================================ */
-(function (global) {
-    "use strict";
-    var APL = global.APL;
-    if (!APL || !APL.prayer || !APL.prayer.iqama) return;
-    var KEY = "apl.pflow", MINS = [10, 15, 20], S = load(), box = null, shown = "", pending = null, skip = "", poll = 0, sec = 0, locked = false;
-
-    function load() {
-        var o = null;
-        try { o = JSON.parse(global.localStorage.getItem(KEY) || "null"); } catch (e) { o = null; }
-        if (!o || typeof o !== "object") o = {};
-        o.on = o.on === true; o.min = MINS.indexOf(o.min) >= 0 ? o.min : 10;
-        return o;
-    }
-    function save() { try { global.localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-    function dg(x) { try { return APL.digits ? APL.digits(String(x)) : String(x); } catch (e) { return String(x); } }
-    function sk(k) { return k + ":" + new Date().toDateString(); }
-    function p2(n) { return (n < 10 ? "0" : "") + n; }
-    function mmss(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return dg(Math.floor(s / 60) + ":" + p2(s % 60)); }
-
-    function ensure() {
-        if (box) return;
-        box = document.createElement("div"); box.className = "pflow";
-        box.innerHTML = "<div class=\"pflow__a\"></div><div class=\"pflow__b\"></div>";
-        document.body.appendChild(box);
-    }
-    function show(phase, a, b) {
-        ensure();
-        box.className = "pflow is-open pflow--" + phase;
-        box.children[0].textContent = a || ""; box.children[1].textContent = b || "";
-        shown = phase;
-    }
-    function hide() { if (box) box.className = "pflow"; shown = ""; global.clearInterval(sec); sec = 0; }
-
-    function unlock() { if (locked) { locked = false; try { if (APL.screensaver && APL.screensaver.isActive()) APL.screensaver.stop(); } catch (e) {} } }
-    function check() {
-        if (!S.on || global.document.hidden) { if (shown) hide(); unlock(); return; }
-        /* the lock screen was left (any key, or an app took the screen): this prayer's lock is over, it must not start again */
-        if (locked && !(APL.screensaver && APL.screensaver.isActive())) { locked = false; if (pending) skip = sk(pending.key); return; }
-        var q = null, now = Date.now();
-        try { q = APL.prayer.iqama(); } catch (e) { q = null; }
-        if (q && sk(q.key) !== skip) {
-            pending = { key: q.key, end: q.at.getTime() };
-            var prevPhase = shown;
-            show("iqama", APL.enx("الإقامة بعد ") + mmss(q.ms), q.name);
-            if (!sec || prevPhase !== "iqama") {
-                if (sec) global.clearInterval(sec);
-                sec = global.setInterval(check, 1000);
-            }
-            return;
-        }
-        if (pending && now >= pending.end && now < pending.end + S.min * 60000 && sk(pending.key) !== skip) {
-            var body = global.document.body.classList, blocked = body.contains("has-mushaf-read") || body.contains("quran-audio-active");
-            if (!locked && !blocked && APL.screensaver && APL.screensaver.start) {
-                if (shown) hide();                                   /* the countdown screen gives way to the Mihrab */
-                APL.screensaver.start({ style: "mihrab", lock: true });
-                locked = !!APL.screensaver.isActive();
-                if (sec) global.clearInterval(sec);
-                sec = locked ? global.setInterval(check, 15000) : 0;
-            } else if (!locked && shown) hide();                     /* the Mushaf or the recitation page is open: no lock, and no stale countdown */
-            return;
-        }
-        if (pending && now >= pending.end + S.min * 60000) {
-            pending = null;
-            var wasLocked = locked;
-            unlock();
-            if (shown || wasLocked) { hide(); try { APL.toast("تقبّل الله صلاتكم", true); } catch (e) {} }
-            return;
-        }
-        if (shown) hide();
-    }
-    global.addEventListener("keydown", function (e) {
-        if (!shown) return;
-        if (e.keyCode === 447 || e.keyCode === 448 || e.keyCode === 449) return;
-        e.preventDefault(); e.stopImmediatePropagation();
-        if (pending) skip = sk(pending.key);
-        hide();
-    }, true);
-    global.document.addEventListener("visibilitychange", check);
-    poll = global.setInterval(function () { if (S.on) check(); }, 15000);
-
-    function TX(s) { return APL.tx ? APL.tx(s) : s; }   /* French: the English text is the key into lang-fr.js; missing = English */
-    function X(a, e) { return APL.lang === "ar" ? a : TX(e); }
-    function panel(focus) {
-        APL.alert({
-            title: X("وقت قفل الصلاة", "Prayer Lock Time"), focus: focus || 0,
-            message: X("عدّاد الإقامة بعد الأذان، وبعدها تظهر شاشة المحراب الحي على الرئيسية طول مدة القفل، وترجع لوحدها.\nلازم تحدد دقايق الإقامة الأول (الإعدادات > شاشة التوقف > وقت الإقامة).\nأي زرار بيرجّع الشاشة فورًا.", "An iqama countdown after the adhan, then the Living Mihrab fills the Home Screen for the lock time and everything returns by itself.\nSet the iqama minutes first (Settings > Screen Saver > Iqama Time).\nAny button brings the screen back at once."),
-            buttons: [
-                { label: X("وقت قفل الصلاة: ", "Prayer Lock Time: ") + (S.on ? X("شغّال", "On") : X("مقفول", "Off")), run: function () { S.on = !S.on; save(); if (!S.on) hide(); panel(0); } },
-                { label: X("مدة القفل: ", "Lock duration: ") + dg(S.min) + X(" دقيقة", " min"), run: function () { S.min = MINS[(MINS.indexOf(S.min) + 1) % MINS.length]; save(); panel(1); } },
-                { label: X("خلاص", "Done") }
-            ]
-        });
-    }
-    APL.prayerFlow = { panel: panel, state: function () { return S; } };
-})(window);
-
-;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/prayer-flow.js"]=1;
 /* === js/quran.js === */
 /* ============================================================
    quran.js v7.0.0 - Offline Hafs reader, separate surah/juz indexes,

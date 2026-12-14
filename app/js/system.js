@@ -26,7 +26,6 @@
     var DEFAULTS = {
         profileName: "",            // first name shown in Control Center (Settings)
         clock24: true,
-        showHint: true,
         reduceMotion: false,
         bigText: false,             // v3.3.3
         highContrast: false,        // v3.3.3
@@ -40,51 +39,25 @@
         keepHome: false,            // v8.9.98: Keep Home in memory: no nightly reload and no cache trimming while another app is in front (off by default: weak TV)
         softReload: true,           // v1.2.119: one page reload a day at 04:00 when the radio is stopped, no alert is near and nobody uses the screen
         nightDim: "off",            // v1.2.92: Night Dimming from this hour ("21", "22"...) until 6:00, or "off"
-        numberKeys: true,           // v1.2.92: 1-6 jump to the dock icons
         qaPrayerWidget: true,       // v8.7.14: full prayer widget under the Quran listening player
         liteTimers: true,           // v8.7.13: Mihrab ambient jobs run on the shared timer and pause while the launcher is not in front
         autoPerf: false,            // v8.7.28: OFF by default (was on). v1.2.91: heavy effects off by themselves when the remote lags (js/smart-perf.js)
         dnd: false,
-        sleepTimer: 0,              // minutes, 0 = off
-        sleepAt: 0,                 // timestamp of the scheduled sleep
         screensaverDelay: 5,        // minutes, 0 = never
         screensaverStyle: "mihrab",    // v8.7.28: default is the Living Mihrab (was "wallpaper"). "wallpaper" (local pictures) | "mihrab" | "art" (app artwork) | "clock" | "dark"
         mihrabRadio: true,          // v8.7.28: in the Living Mihrab screen saver, OK starts / stops the radio (other keys leave the screen saver)
         mihrabShift: false,         // v8.7.71: the Living Mihrab's slow burn-in shift, off unless turned on
         screensaverClockMove: 0,    // minutes between two corners of the screen saver's clock, 0 = it stays put
         uiSounds: true,             // small navigation clicks, like on Apple TV
-        hiddenApps: [],
         appOrder: [],
-        sourceDevices: {},          // device chosen for each input (Sources screen)
-        hdmiRemap: {},              // v1.2.103: remote button code -> HDMI number it opens (Remote Button Remapper); kept here, never sent to Vetro
-        sourcePorts: null,          // the screen's HDMI ports, read through Vetro (sources.js)
-        pinnedSources: [],          // inputs shown on the Home Screen as tiles (sources.js)
-        autoUpdate: true,           // launcher updates from GitHub, on their own
         autoArt: false,             // kept for the original project only: online artwork is removed here
-        appsPerRow: 6,              // dock and grid: 5, 6 or 7 (launcher.js sizes())
-        searchHidden: false,        // Search also finds the hidden apps (search.js)
         shelfArt: "sheets",         // Top Shelf of apps without artwork: "sheets" | "logo" | "black" (genart.js, launcher.js)
-        smartHubTileSet: false,     // the Smart Hub tile was hidden once in this profile (it starts hidden)
         radioFavs: [],              // v8.7.92: up to 3 favourite station ids, beside the original radio button
-        fx_blur_bg: false,          // v8.7.92: heavy and optional: the Home Screen picture is shown blurred
-        fx_aurora_glow: false,
-        fx_dynamic_sky: false,
-        fx_chamfer_glass: false,
-        fx_royal_gilding: false,
-        fx_living_mesh: false,
-        fx_eastern_numerals: false,
-        fx_cinematic_mihrab: false,
-        fx_holographic_wisdom: false,
-        fx_animated_weather: false,
-        fx_spring_physics: false,
-        fx_edge_vignette: false,
-        fx_focus_shine: false,
         quran_audio_reciter: "Minshawy_Murattal_128kbps",
         quran_audio_reciter_mushaf: "Minshawy_Murattal_128kbps",   /* v8.9.9: the Mushaf page reciter, independent of the listening page */
         quran_audio_surah: 45,
         quran_audio_ayah: 17,
         quran_audio_mode: "continuous",
-        quran_audio_volume: 1,
         quran_audio_tafsir: true,
         quran_audio_fav_reciters: ["Minshawy_Murattal_128kbps", "Husary_64kbps", "Abdul_Basit_Murattal_64kbps", "Alafasy_64kbps"],
         quran_night: false,         // v8.9.97: night listening mode on the Quran listening page (dimmed, warm text)
@@ -97,27 +70,13 @@
         visualEffects: true,        // v8.7.28: blur / glass: ON by default (was off)
         richFx: true,               // v8.7.28: Enhanced glass blur and motion: ON by default (was off)
         cleanFrameBackdrops: false, // a poster only where an app shows nothing of its own (app-art.js)
-        gameWanted: false,          // Game Mode requested (applied when switching to an input)
-        ccHintCount: 0,             // number of times the Control Center tip has been shown
         appearance: "dark",         // "dark" | "light" | "auto" (follows the sun)
-        folders: [],                // Home Screen folders: { id, name, apps: [ids] }
-        aerialHidden: [],           // themes and places hidden from the Aerial screen saver
-        bgMotion: false,            // slow background motion: costs more than one CPU core when idle
         homeReturn: true,           // when an app closes: the launcher rather than the Samsung home
-        alexaBridge: true,          // the Echo Dot can open apps (overlay/Alexa.cs)
-        servicesCut: {},            // blocked Samsung services and their original settings (services.js)
-        bootCleanup: true,          // once per power-on: closes what Samsung opens on its own
-        homeAppSaved: null,         // { home, autostart } before "Start on Abrar", put back when it is turned off
-        idleClose: true,            // an app left in the background for 10 min is closed (overlay/IdleApps.cs)
-        pauseKey: "samsunghome",    // ⏯ on the remote: "samsunghome" | "controlcenter" | "playpause"
         language: "auto",           // "auto" (screen language) | "ar" | "en": read at start-up by i18n.js
 
         /* ---- this build (Abrar — Egypt) ---- */
         clockFormat: "12",          // "12" (with AM/PM, ص/م) | "24": the Home Screen clock (launcher.js startClock)
         digitStyle: "arabic",         // v1.2.97: "west" (1 2 3) | "arabic" (١ ٢ ٣): prayer widget, clock, weather, in Arabic only (i18n.js)
-        homeDate: "full",           // the date beside the clock: "full" (Gregorian + Hijri) | "greg" | "off" (js/home-clock.js)
-        secondClock: "off",         // "off" or the key of a country in js/home-clock.js: its time across the card
-        statsOrder: true,           // rows below the dock sorted by how often the app is opened from APL (launch-stats.js)
         lightMode: false,           // fewer background jobs (light-mode.js)
         diagGlitch: false,          // v8.9.119: the glitch diagnosis in js/timers.js writes to the Error Log (off by default)
         wallpapers: true,           // the six local photographs behind the Home Screen (home-wallpapers.js)
@@ -126,7 +85,6 @@
         wallpaperPick: "",          // v8.7.92: "" = rotate | packaged file | "custom" (wallpaperUrl)
         wallpaperUrl: "",           // v8.7.92: https link of the user's own picture
         onlineWallpaperSource: "both", // "both" | "bing" | "nasa"
-        onlineIcons: false,         // v1.2.108: real icons from the App Store catalogue for apps with no tile of their own (autoart.js)
         prayerCity: "cairo",       // key in js/cities.js (prayer.js)
         prayerAuto: false,          // v8.7.28: OFF by default (opt-in). v8.7.27: the city is found from the screen's settings and the Internet address (js/auto-location.js); choosing a city by hand turns it off
         hijriOffset: 0,             // v8.7.31: had no default, so the Hijri Date Adjustment row showed "undefined"
@@ -148,7 +106,6 @@
         personalRemindDays: 3,      // v8.1.0: toast days before a personal occasion: 0 (off) | 1 | 3 | 7
         prayerWidgetFull: false,    // v7.1.1: Home Screen: the prayer widget across the whole screen above the apps row, with the next four occasions, tasks and weather
         prayerWidgetScale: 75,      // v8.9.89: default 175% (was 0 = 100%). v1.2.105: Home Screen prayer widget, % bigger than its v1.2.104 size: 0 | 25 | 50 | 75 | 100 | 150 | 200
-        radioHandoff: true,         // v7.2.0: if the AVPlay radio is cut while another app/HDMI is in front, the background player carries it on
         radioBackground: true,      // v7.0.8: on by default: the AVPlay radio keeps going when another app or an HDMI input is in front (Settings > Accessibility)
         mushafNightColor: "white", // design round 18 (Muse 12): white | goldlight | golddeep | silver - the same four as the text colour
         uiTextColor: "white",    // design round 18 (Muse 12): white is the default; the themes are white, light gold, deep gold and warm silver, and Auto is gone
@@ -158,16 +115,11 @@
         radioStation: "",           // v8.7.65: id of a station from js/radio-stations.js; empty = Cairo
         radioUrl: "",               // empty: the station of js/site-config.js
         weatherPlace: "cairo",     // key in js/cities.js (weather.js)
-        channelKeys: true,          // Channel Up / Down opens APL Settings (the Home key stays with Samsung)
-        systemFilter: true,         // hide Samsung services and plugins that look like apps (apps.js)
-        shownSystemApps: [],        // the ones brought back from Settings › Apps › System Components
         autoBackup: true,           // a daily snapshot of the settings and the app order (backup.js)
         showNextTask: true,         // show remaining time until next task on the Home Screen (tasks.js)
         showEmptyTaskHint: true,    // show compact Tasks status line when no upcoming task is scheduled
         taskAlerts: true,           // play background/foreground alert when a scheduled task is due
-        pictureKept: false,         // v8.9.121: put the picture mode back once after a power cut (off by default)
         pictureWanted: 0,           // kept for rememberPicture; the screen's picture mode is not reachable without root
-        vetroNotices: true          // v1.2.85: short on-screen notice when Vetro stops answering / is back (vetro-watch.js)
     };
     /* OLED panels, told by the model the screen reports: the S8x / S9x TVs from 2022 on, whatever the
        region letters (QE55S95BATXXU, QN65S90FAEXZA, KQ65SD95AFXKR…), and the Odyssey OLED monitors with

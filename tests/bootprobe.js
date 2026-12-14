@@ -53,9 +53,10 @@ window.addEventListener("load", function () {
 
         /* every screen: open it, close it, and see whether either throws */
         /* 13 Dec 2026: controlCenter left the list with js/controlcenter.js - the launcher's control centre
-           is not part of Abrar and had no entry. Eleven screens, not twelve. */
+           is not part of Abrar and had no entry. 14 Dec 2026: profilesUI left with js/profiles.js - the
+           household profiles were the launcher's, and Abrar has no screen for them. Ten screens. */
         var SCREENS = ["prayerPage", "quran", "abrarRadio", "abrarCalc", "abrarSettings", "abrarKhatma",
-                       "tasksPage", "screensaver", "profilesUI", "supportPage", "abrarHome"];
+                       "tasksPage", "screensaver", "supportPage", "abrarHome"];
         var sIdx = 0, sOk = 0, sBad = [];
         function screens() {
             if (sIdx >= SCREENS.length) { done(); return; }

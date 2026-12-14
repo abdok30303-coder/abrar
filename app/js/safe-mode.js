@@ -263,7 +263,7 @@
         return !(
             !!document.querySelector(".khr.is-open, .pflow.is-open, .veil.is-on") ||
             open(APL.abrarSettings, "isOpen") || 
-            open(APL.sources, "isOpen") || open(APL.profilesUI, "isOpen") || open(APL.prayerPage, "isOpen") ||
+            open(APL.prayerPage, "isOpen") ||
             open(APL.tasksPage, "isOpen") || open(APL.backup, "isOpen") || open(APL.contextMenu, "isOpen") ||
             open(APL.screensaver, "isActive") || open(APL.alert, "isOpen") ||
             /* 13 Dec 2026 (owner): the city question and «what's new» were both open, and the alert's OK button

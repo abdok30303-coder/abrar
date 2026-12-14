@@ -27,8 +27,8 @@ var A = rd("js/apps.js");
 assert.ok(!/tizen\.application\.getAppsContext|tizen\.application\.launch/.test(A), "apps.js launches nothing");
 assert.ok(/loadApps = function \(\) \{ return Promise\.resolve\(\[\]\)/.test(A), "no app enumeration");
 
-var S = rd("js/sources.js");
-assert.ok(!/tvinputdevice|getSourceList|input_source|appcontrol/i.test(S), "no HDMI source code");
+/* v1.0.24 cleanup: the HDMI source picker file is gone from the package, not just emptied. */
+assert.ok(!fs.existsSync(path.join(app, "js", "sources.js")), "no sources.js in the package");
 
 assert.ok(!fs.existsSync(path.join(app, "bridge")), "no bridge service folder");
 assert.ok(!fs.existsSync(path.join(app, "native")), "no native helper folder");

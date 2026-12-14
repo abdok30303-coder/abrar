@@ -38,12 +38,9 @@ js/adhkar-info.js
 js/hifz.js
 js/home-clock.js
 js/tasks.js
-js/liveshelf.js
-js/app-art.js
 js/icons.js
 js/qr.js
 js/apps.js
-js/launch-stats.js
 js/autoart.js
 js/genart.js
 js/navigation.js
@@ -53,12 +50,9 @@ js/backup.js
 js/system-components.js
 js/support-page.js
 js/controlcenter.js
-js/profiles.js
-js/sources.js
 js/appmenu.js
 js/screensaver.js
 js/folders.js
-js/widgets.js
 js/overlay.js
 js/updater.js
 js/shell-widgets.js
@@ -74,7 +68,6 @@ js/ambient.js
 js/wall-tint.js
 js/khatma.js
 js/ramadan.js
-js/prayer-flow.js
 js/quran.js
 js/personal.js
 js/qa-mi-timings.js

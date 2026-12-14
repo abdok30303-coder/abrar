@@ -217,7 +217,7 @@
     }
 
     /* ---------- start / stop ---------- */
-    /* v8.9.120: start({ style: "mihrab", lock: true }) is the Prayer Lock Time screen (js/prayer-flow.js): the Living Mihrab on the Home Screen,
+    /* v8.9.120: start({ style: "mihrab", lock: true }) is the lock screen: the Living Mihrab on the Home Screen,
        whatever the Screen Saver type is set to, and ANY key leaves it (OK does not toggle the radio there). Plain start() is unchanged. */
     var lockMode = false;
     function start(opts) {

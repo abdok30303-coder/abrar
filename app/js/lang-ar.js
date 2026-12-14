@@ -1198,8 +1198,6 @@ window.APL_LANG_AR_EXTRA = {
     "Import replaces every setting. Press again to confirm.": "الاستيراد بيستبدل كل الإعدادات. اضغط تاني للتأكيد.",
     "Corrections removed": "اتلغت التصحيحات",
     "Islamic Occasions & Holidays": "المناسبات والأعياد الإسلامية",
-    "Prayer Lock Time": "وقت قفل الصلاة",
-    "An iqama countdown after the adhan, then the Living Mihrab fills the Home Screen for the lock time (off by default).": "عدّاد الإقامة بعد الأذان، وبعدها شاشة المحراب الحي تملا الرئيسية طول مدة القفل (مقفول افتراضيًا).",
     "Iqama Time": "وقت الإقامة",
     "Minutes from the adhan to the iqama, for each prayer.": "دقايق الإقامة بعد الأذان لكل صلاة.",
     "Minutes from the adhan to the iqama. The same setting as Adjust Prayer Times on the Prayer page.": "الدقايق بين الأذان والإقامة. نفس إعداد «تعديل مواعيد الصلاة» في صفحة الصلاة.",

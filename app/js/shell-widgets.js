@@ -148,30 +148,6 @@
     /* TizenTube from cold: the launcher comes back to the front while TizenBrew restarts (instead
        of the Samsung home screen) and stays black until then. */
 
-    /* TizenTube replaces Samsung's YouTube app: that one must be closed first,
-       otherwise TizenTube can get stuck or give way to Samsung's YouTube (same
-       fix as "Fix TizenTube" in Vetro). With no answer from Vetro within 1.5 s,
-       it launches anyway. */
-    var TUBE = /^(TizenTube|TizenBrew)$/;
-    var SAMSUNG_YOUTUBE = ["com.samsung.tv.cobalt-yt", "111299001912"];
-
-    /* Settings › Apps: closes the apps left open behind the launcher. Only Home Screen apps
-       and the big video apps: never a screen service. TizenTube stays ready (20 s from cold). */
-    var KEEP_OPEN = /^(Abrar\.|APLauncher\.|apl\.launcher\.|xvvl3S1bvH\.|vetrotvapp)/;
-    var VIDEO_APPS = ["org.tizen.netflix-app", "org.tizen.primevideo", "HEPsqFNie0.tvplusstandalone"];   // their tile carries a different id
-            /* Once per full power-on: at start-up the system opens these apps by itself, and also the
-       services turned off in Settings (they then stay closed, apart from a few). Tried on the M8:
-       from 400 to 770 MB of available memory. The file in /tmp disappears on restart. It waits for the
-       launcher to be in front, in the background: never an app that was just opened, and Home always responds. */
-    var BOOT_CLOSE = VIDEO_APPS.concat(["MCmYXNxgcu.DisneyPlus", "com.samsung.tv.home.media", "com.samsung.tv.mycontents", "com.samsung.tv.quicklaunch",
-                                        "org.tizen.browser", "com.samsung.tv.bixbycapsuleviewer", "org.tizen.art-app", "com.samsung.tv.aria-video",
-                                        "com.samsung.tv.cobalt-yt"]);
-    /* A command run once Vetro answers. Right after a full start Vetro needs up to 90 s, and the launcher can
-       already be on screen a second after power-on (the screen's home app): the bridge then answers
-       { ok: false } instead of failing, so that counts as "not yet" too. Tried every 15 s, `tries` times. */
-
-    var bootCleaned = false;
-
     /* The system repeats a key after 350 ms, and the remote only "releases" it after 250 to
        340 ms: on a busy screen, in every app, a short press sometimes counted twice.
        The setting is lost on restart: it is set again at every launch, as soon as Vetro answers. */
@@ -268,10 +244,6 @@
         APL.timers.every("audioBadge", 3000, tickAudioBadge);   /* shared timer: skipped while another app is in front */
     }
 
-
-    /* v1.2.92: ▲/▼ held for more than a second in the grid jump two rows at a time instead of one. */
-
-    var vStart = 0, vLast = 0;
 
 
 
@@ -453,21 +425,6 @@
         allApps = applySavedOrder(defaultOrder);
     }
 
-    /* An app installed, updated or deleted (by Abrar, the App Store…):
-       the grid updates by itself, without restarting the launcher. */
-    var pkgTimer = null;
-    function watchPackages() {
-        var pm = global.tizen && global.tizen.package;
-        if (!pm || typeof pm.setPackageInfoEventListener !== "function") return;
-        function again() {
-            clearTimeout(pkgTimer);
-            pkgTimer = setTimeout(function () {
-                APL.loadApps().then(function (list) { buildList(list); });
-            }, 1500);
-        }
-        try { pm.setPackageInfoEventListener({ oninstalled: again, onupdated: again, onuninstalled: again }); } catch (e) {}
-    }
-
     /* ---------- chosen layout (Edit Home Screen) ---------- */
     var defaultOrder = [];
     function applySavedOrder(list) {
@@ -475,57 +432,12 @@
         if (!saved.length) return list.slice();
         var pos = {};
         saved.forEach(function (id, i) { pos[id] = i; });
-        // A layout from before these tiles: TizenTube first, Overscan in place of Internet
-        if (!("apl.tizentube" in pos)) pos["apl.tizentube"] = -1;
-        var browser = saved.indexOf("org.tizen.browser");
-        if (browser !== -1 && !("org.apps2samsung.overscan" in pos)) pos["org.apps2samsung.overscan"] = browser;
-        // Only once: AquaPlay moves up into the dock (its widgets show there) in place of TizenBrew,
-        // which the TizenTube tile replaces
-        var AQUA = "AquaPlay02.AquaPlay", BREW = "xvvl3S1bvH.TizenBrewStandalone", moved = false;
-        if (!APL.sys.pref("aquaInDock") && BREW in pos && list.some(function (a) { return a.id === AQUA; })) {
-            var brewAt = pos[BREW];
-            pos[BREW] = AQUA in pos ? pos[AQUA] : 100000;
-            pos[AQUA] = brewAt;
-            moved = true;
-        }
-        // Only once: Stremio moves up into the dock, after AquaPlay (its widgets only show there)
-        var STREMIO = "IkWsFHtOY9.Stremio", moveStremio = !APL.sys.pref("stremioInDock") && list.some(function (a) { return a.id === STREMIO; });
-        if (moveStremio) pos[STREMIO] = (AQUA in pos ? pos[AQUA] : 0) + 0.5;
         // Known apps in their place; new apps at the end, as on tvOS.
         var ordered = list.map(function (a, i) { return { a: a, k: (a.id in pos) ? pos[a.id] : 100000 + i }; })
                           .sort(function (x, y) { return x.k - y.k; })
                           .map(function (x) { return x.a; });
-        if (moved || moveStremio) APL.sys.setPref("appOrder", ordered.map(function (a) { return a.id; }));
-        if (moved) APL.sys.setPref("aquaInDock", true);
-        if (moveStremio) APL.sys.setPref("stremioInDock", true);
         return ordered;
     }
-    function saveOrder() { APL.sys.setPref("appOrder", allApps.map(function (a) { return a.id; })); }
-
-    /* ---------- Custom App Icons (choose from launcher or USB/storage) ---------- */
-
-    var customIconsRaw = null, customIconsMap = null;
-
-
-
-    /* ---------- "hold OK" menu (as on tvOS) ---------- */
-    var PROTECTED = /^(vetrotvapp|Abrar\.|APLauncher\.|xvvl3S1bvH\.|com\.samsung\.|org\.tizen\.|samsung\.)/i;   // xvvl3S1bvH: TizenBrew
-
-
-
-    /* After a folder change: the Home Screen follows, and the layout is kept. */
-
-    /* Open an app as the Home Screen knows it (folder, App Switcher…). */
-
-
-
-
-
-    /* Deletion through Vetro (it refuses system and protected apps), then
-       a real check in the list of installed apps. */
-
-    /* ---------- Edit Home Screen: the app jiggles, the arrows move it ---------- */
-    var editing = null;
 
 
 
