@@ -32014,8 +32014,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            the middle. The interface face draws the same digits where the viewer expects them. */
         var uiFam = "";
         try { uiFam = global.getComputedStyle(d.body).fontFamily || ""; } catch (eUF) {}
-        dig.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;display:grid;place-items:center;" +
-            "font-size:.44em;line-height:1" + (uiFam ? ";font-family:" + uiFam : "");
+        dig.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;" +
+            "font-size:.55em;font-weight:600;line-height:1" + (uiFam ? ";font-family:" + uiFam : "");
         e.appendChild(rose);
         e.appendChild(dig);
     }
