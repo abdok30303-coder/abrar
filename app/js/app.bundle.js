@@ -40798,9 +40798,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var body = inner.querySelector(".ard__lbody"), row = inner.querySelector(".ard__row.is-playing");
         if (!body || !row) return;
         var rb = row.getBoundingClientRect(), bb = body.getBoundingClientRect();
-        /* snap to a row boundary so the list never opens on a half row */
-        var step = 102, y = Math.max(0, body.scrollTop + (rb.top - bb.top) - 140);
-        body.scrollTop = Math.round(y / step) * step;
+        /* snap to a row boundary so the list never opens on a half row.
+           14 Dec 2026 (measured): the step was the constant 102 - an older row height - while the rows are
+           52px plus the list's 8px gap, so every snap drifted and the list opened between two rows. The pitch
+           is measured from the DOM now (two rows apart, so padding and the big-text height come with it), and
+           the boundary is counted from the first row, not from the top of the padding box. */
+        var rows = body.querySelectorAll(".ard__row"), step = 0;
+        if (rows.length > 1) step = Math.round(rows[1].getBoundingClientRect().top - rows[0].getBoundingClientRect().top);
+        if (!(step > 0)) step = Math.round(row.getBoundingClientRect().height) + 8;
+        var firstTop = rows.length ? (rows[0].getBoundingClientRect().top - bb.top + body.scrollTop) : 0;
+        var y = Math.max(0, body.scrollTop + (rb.top - bb.top) - 140);
+        body.scrollTop = Math.max(0, firstTop + Math.round((y - firstTop) / step) * step);
     }
 
     /* the play button is where the screen opens (the panel's main action) */
