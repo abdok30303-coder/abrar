@@ -1416,7 +1416,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lifecycle.js"]=1;
 /* === js/site-config.js === */
 /* ============================================================
-   site-config.js — this build's own defaults (Salah Launcher — Egypt).
+   site-config.js — this build's own defaults (Abrar / أبرار).
 
    Everything the custom build adds reads its defaults from here:
    the prayer times city, the weather place, the radio station.
@@ -1432,7 +1432,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
 
     global.APL_SITE = {
         custom: true,                 // custom build: no automatic updates from the original repo
-        buildName: "Salah Launcher",
+        buildName: "Abrar",
 
         /* Prayer times: AlAdhan API, Egyptian General Authority of Survey (method 5),
            Asr at the usual time (school 0), Africa/Cairo. */
@@ -1464,7 +1464,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
                 "http://stream.radiojar.com/8s5u5tpdtwzuv"
             ],
             name: "إذاعة القرآن الكريم من القاهرة",
-            background: false         // the radio plays only while Salah Launcher is in front
+            background: false         // the radio plays only while Abrar is in front
         },
 
         /* Home wallpapers: the 13 compact local wallpapers, one every five minutes. */
@@ -28251,7 +28251,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var lastSr = srStore("apl.softReloadLast");
         var lc = (APL.lifecycle && APL.lifecycle.stats) ? APL.lifecycle.stats() : null;
         var lcLine = lc ? "Lifecycle: scopes=" + lc.scopes + ", listeners=" + lc.listeners + ", timers=" + lc.timers + ", audios=" + lc.audios : "Lifecycle: inactive";
-        var L = ["Salah Launcher EG " + v + " - diagnostic report " + fileStamp(),
+        /* 14 Dec 2026 (owner): the report went out titled with the product's old name and the owner's country
+           code. The app is Abrar now, named in the language the viewer is reading it in. */
+        var L = [(APL.lang === "ar" ? "\u0623\u0628\u0631\u0627\u0631" : "Abrar") + " " + v + " - diagnostic report " + fileStamp(),
                  "Screen: " + prod + " | load " + (global.APL_BOOT_MS || "?") + " ms | ready " + (global.APL_READY_MS || "?") + " ms | timers " + jobs,
                  "Browser: " + ua,
                  lcLine,
