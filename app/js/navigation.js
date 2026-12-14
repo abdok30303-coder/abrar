@@ -530,6 +530,42 @@
         var sideways = (dir === "left" || dir === "right");
         var g = this.geometry();
         var a = g[this.index] || box(from);
+        /* 14 Dec 2026 (owner, on his TV): «آخر اسم بالإذاعة لما أضغط تحت مبيحركنيش للبار». The content and the
+           fixed bottom bar are two regions, not two rows of one grid: the last station row is 1716px wide, so
+           its centre is level with the MIDDLE of the bar and the nearest-centre rule landed on the sixth
+           button - five Left presses away from the first one. Down from the LAST content tile enters the bar
+           at its first button, and Down inside a one-row bar stays where it is instead of searching again.
+           Gated on "this is the last content tile", so a two-column screen (Settings) keeps its own rules
+           until its last row, and nothing else changes. */
+        if (!sideways && dir === "down") {
+            var barEl = null;
+            try { barEl = global.document.querySelector(".ah-nav"); } catch (eBar) {}
+            if (barEl) {
+                /* only the BOTTOM bar counts here: the top bar's icons are tiles too (the radio keeps «خيارات»
+                   at index 220, after the bar), and treating them as the content's last tile made the rule
+                   miss the station rows - and returning "stay" from a top-bar icon killed Down there. */
+                /* the screen's tiles point at ITS bar; document.querySelector(".ah-nav") can return the Home
+                   screen's hidden twin, so the tiles themselves decide what the bar is. */
+                var inBar = function (n) { try { return !!(n && n.closest && n.closest(".ah-nav")); } catch (eIn) { return false; } };
+                var inTop = function (n) { try { return !!(n && n.closest && n.closest(".ah-top")); } catch (eT) { return false; } };
+                if (inBar(from)) return this.index;                   /* a one-row bar: Down does not move */
+                var lastContent = -1;
+                for (var li = 0; li < this.tiles.length; li++) {
+                    if (inBar(this.tiles[li]) || inTop(this.tiles[li])) continue;
+                    var lc = g[li] || box(this.tiles[li]);
+                    if (lc.hidden) continue;
+                    lastContent = li;
+                }
+                if (this.index === lastContent) {
+                    for (var fi = 0; fi < this.tiles.length; fi++) {
+                        if (!inBar(this.tiles[fi])) continue;
+                        var fc = g[fi] || box(this.tiles[fi]);
+                        if (fc.hidden) continue;
+                        return fi;
+                    }
+                }
+            }
+        }
         /* 13 Dec 2026 (measured at 1920x1080): a page built as two columns (rows:true) has to keep the
            cursor sensible in BOTH directions, and the two rules have to be symmetric.
            - Left/Right stay on the row you are on. The tasks screen's empty row sits in the right column
