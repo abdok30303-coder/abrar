@@ -102,9 +102,19 @@
     function fetchPrices(after) {
         var gen = ++pxGen, out = { gold: 0, silver: 0, rates: null, at: "", fitr: null }, left = 5;
         function one() { if (--left === 0) { if (gen === pxGen) { px = (out.rates && (out.gold || out.silver)) ? out : false; if (px === false && out.fitr) px = { gold: 0, silver: 0, rates: null, at: "", fitr: out.fitr }; } if (after) after(); } }
-        getJson("https://api.gold-api.com/price/XAU", function (j) { if (j && j.price > 0) { out.gold = j.price / 31.1035; out.at = j.updatedAt || ""; } one(); });
-        getJson("https://api.gold-api.com/price/XAG", function (j) { if (j && j.price > 0) out.silver = j.price / 31.1035; one(); });
-        getJson("https://open.er-api.com/v6/latest/USD", function (j) { if (j && j.rates) out.rates = j.rates; one(); });
+        /* 14 Dec 2026 (infinall): «j.price > 0» passes the string "Infinity", and one bad price then made every
+           figure on the screen Infinity or NaN. A price or a rate counts only if it is a finite positive number. */
+        function pos(v) { var n = Number(v); return isFinite(n) && n > 0 ? n : 0; }
+        getJson("https://api.gold-api.com/price/XAU", function (j) { var pv = j ? pos(j.price) : 0; if (pv) { out.gold = pv / 31.1035; out.at = j.updatedAt || ""; } one(); });
+        getJson("https://api.gold-api.com/price/XAG", function (j) { var pv = j ? pos(j.price) : 0; if (pv) out.silver = pv / 31.1035; one(); });
+        getJson("https://open.er-api.com/v6/latest/USD", function (j) {
+            if (j && j.rates && typeof j.rates === "object") {
+                var clean = {}, ks = Object.keys(j.rates), i2, k2;
+                for (i2 = 0; i2 < ks.length; i2++) { k2 = ks[i2]; if (pos(j.rates[k2])) clean[k2] = pos(j.rates[k2]); }
+                if (Object.keys(clean).length) out.rates = clean;
+            }
+            one();
+        });
         getJson(FITR_URL, function (j) { if (j && j.egp > 0 && j.egp < 1000 && j.year) out.fitr = { year: String(j.year), egp: +j.egp, kg: +j.kg > 0 ? +j.kg : FITR.kg }; one(); });
         one();
     }
