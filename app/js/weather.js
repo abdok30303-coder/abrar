@@ -270,5 +270,16 @@
     sys.onPref("clockFormat", function () { render(); });
     sys.onPref("digitStyle", function () { render(); });
 
-    setTimeout(start, 2500);
+    /* 14 Dec 2026 (owner, measured): the weather was started by a flat 2.5 s timer. On a TV whose start-up
+       takes longer than that - the whole package is 2.77 MB over 92 scripts - the request began while the
+       black boot splash was still up, and its «بيحمّل الطقس…» line drew on the black screen. Nothing on the
+       boot path waits for the network (js/apps.js loadApps is a stub and the splash lifts in shell-widgets),
+       so the weather is simply a later improvement now: it starts the moment the viewer is actually looking
+       at the app (APL_BOOT_OK, set when the splash goes away). The 12 s cap is the start-up guard's case -
+       if the splash never lifts, the weather still starts rather than never. */
+    function startWhenReady(tries) {
+        if (global.APL_BOOT_OK || (tries | 0) >= 120) { start(); return; }
+        global.setTimeout(function () { startWhenReady((tries | 0) + 1); }, 100);
+    }
+    startWhenReady(0);
 })(window);
