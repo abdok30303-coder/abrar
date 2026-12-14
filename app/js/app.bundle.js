@@ -23426,6 +23426,28 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (kte && (kte.textContent || "").slice(0, 60) === keepText) { keep = kk; focusIndex = kk; break; }
             }
         }
+        /* 14 Dec 2026 (owner, measured): on the prayer page the tiles were registered in build order, not in screen
+           order - «اليوم السابق/التالي» (y=749) sat AFTER «إعدادات الصلاة» and «أدوات الصلاة» (y=769) in the array,
+           so anything that reads the array as "the last thing on the screen" pointed at a row that is not the
+           bottom one. The array now follows the screen: top to bottom, then left to right, with the two bars in
+           their own place at the ends. Nothing in the movement rules changes - the array just stops disagreeing
+           with the screen. */
+        if (mode === "main" && tiles.length > 1) {
+            var anyBox = false;
+            for (var sb = 0; sb < tiles.length; sb++) {
+                var sbr = tiles[sb] && tiles[sb].el && tiles[sb].el.getBoundingClientRect ? tiles[sb].el.getBoundingClientRect() : null;
+                if (sbr && sbr.height > 0) { anyBox = true; break; }
+            }
+            if (anyBox) {
+                var keepIx = Math.min(keep, tiles.length - 1), keepEl = tiles[keepIx] ? tiles[keepIx].el : null;
+                tiles.sort(function (a, b) {
+                    var ra = a.el.getBoundingClientRect(), rb = b.el.getBoundingClientRect();
+                    if (Math.abs(ra.top - rb.top) > 6) return ra.top - rb.top;
+                    return ra.left - rb.left;
+                });
+                if (keepEl) { var nkIx = -1; for (var q2 = 0; q2 < tiles.length; q2++) if (tiles[q2].el === keepEl) { nkIx = q2; break; } if (nkIx >= 0) keep = nkIx; }
+            }
+        }
         stQuiet = true;                      /* v8.7.69: rebuilding the stations screen must not re-filter by the old focus */
         try {
             nav.setTiles(tiles.map(function (t) { return t.el; }), true);
