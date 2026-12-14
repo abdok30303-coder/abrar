@@ -39,7 +39,7 @@ body {
     height: 1080px;
     overflow: hidden;
     background: #000;
-    color: #fff;
+    color: var(--ab-text);
     font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     cursor: none;
@@ -131,7 +131,7 @@ body {
     font-size: 160px;
     font-weight: 700;
     letter-spacing: -3px;
-    color: #fff;
+    color: var(--ab-text);
     white-space: nowrap;
     max-width: 1100px;
     overflow: hidden;
@@ -229,7 +229,7 @@ body {
 
 
 /* Top Shelf movie title and rating: on the left, without touching the hint in the center */
-.shelfinfo { position: fixed; left: 90px; top: calc(var(--dock-top) - 133px); width: 640px; z-index: 9; color: #fff; opacity: 0; pointer-events: none; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85); transition: opacity 220ms ease; }
+.shelfinfo { position: fixed; left: 90px; top: calc(var(--dock-top) - 133px); width: 640px; z-index: 9; color: var(--ab-text); opacity: 0; pointer-events: none; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85); transition: opacity 220ms ease; }
 
 .shelfinfo.is-visible { opacity: 1; }
 
@@ -330,7 +330,7 @@ body.is-editing .rows {
 .tile__letter {
     font-size: 70px;
     font-weight: 700;
-    color: #fff;
+    color: var(--ab-text);
 }
 
 .tile__label {
@@ -341,7 +341,7 @@ body.is-editing .rows {
     font-size: 24px;
     font-weight: 500;
     white-space: nowrap;
-    color: #fff;
+    color: var(--ab-text);
     opacity: 0;
     transition: opacity 200ms ease;
     text-shadow: 0 1px 8px rgba(0,0,0,0.6);
@@ -434,9 +434,9 @@ body.is-editing .rows {
 
 .vtile--settings { background: linear-gradient(180deg, #e4e4e9 0%, #a3a3ab 100%); color: #3a3a3f; }
 
-.vtile--sources { background: linear-gradient(180deg, #3d7bf0 0%, #1d47b5 100%); color: #fff; }
+.vtile--sources { background: linear-gradient(180deg, #3d7bf0 0%, #1d47b5 100%); color: var(--ab-text); }
 
-.vtile--samsunghome { background: linear-gradient(180deg, #2a4fd6 0%, #1428a0 100%); color: #fff; }
+.vtile--samsunghome { background: linear-gradient(180deg, #2a4fd6 0%, #1428a0 100%); color: var(--ab-text); }
 
 
 /* ===================== SETTINGS (tvOS split view) ===================== */
@@ -528,7 +528,7 @@ body.is-editing .rows {
     font-size: 24px;
     line-height: 1.35;
     font-weight: 600;
-    color: #fff;
+    color: var(--ab-text);
     text-align: center;
     unicode-bidi: plaintext;      /* a Latin Wi-Fi name inside an Arabic screen */
     overflow-wrap: anywhere;
@@ -586,7 +586,7 @@ body.is-editing .rows {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
     font-size: 30px;
     font-weight: 500;
-    color: #fff;
+    color: var(--ab-text);
     transition: transform 250ms var(--ease), background 200ms ease, box-shadow 250ms ease;
 }
 
@@ -680,7 +680,7 @@ body.is-editing .rows {
 .cc__headico { background: rgba(120, 128, 146, 0.35); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2); }
 
 .cc__avatar {
-    font-size: 26px; font-weight: 700; color: #fff;
+    font-size: 26px; font-weight: 700; color: var(--ab-text);
     background: radial-gradient(circle at 35% 30%, #7cc4ff, #2f6bdc 55%, #1b2f86 100%);
     box-shadow: inset 0 0 0 2px rgba(255,255,255,0.22);
 }
@@ -709,7 +709,7 @@ body.is-editing .rows {
     position: relative;
     display: flex;
     align-items: center;
-    color: #fff;
+    color: var(--ab-text);
     background: #3c414e;   /* v8.9.113: opaque - the blur + baked glass slice tore while the grid scrolled / focus moved on TV */
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -770,7 +770,7 @@ body.is-editing .rows {
 
 .cc__t--slider .cc__ico { background: none; width: 40px; }
 
-.cc__t.is-on .cc__ico { background: var(--tint, #0a84ff); color: #fff; }
+.cc__t.is-on .cc__ico { background: var(--tint, #0a84ff); color: var(--ab-text); }
 
 .cc__bigico { display: flex; }
 
@@ -782,7 +782,7 @@ body.is-editing .rows {
 
 .cc__t--row .cc__sub { white-space: normal; line-height: 1.2; }
 
-.cc__check { flex: none; width: 34px; display: flex; justify-content: flex-end; color: #fff; }
+.cc__check { flex: none; width: 34px; display: flex; justify-content: flex-end; color: var(--ab-text); }
 
 .cc__bar { flex: 1; height: 16px; border-radius: 8px; background: rgba(255,255,255,0.2); overflow: hidden; }
 
@@ -804,9 +804,9 @@ body.is-editing .rows {
 
 .cc__t.is-focused .cc__ico { background: rgba(0,0,0,0.07); }
 
-.cc__t.is-focused.is-on .cc__ico { background: var(--tint, #0a84ff); color: #fff; }
+.cc__t.is-focused.is-on .cc__ico { background: var(--tint, #0a84ff); color: var(--ab-text); }
 
-.cc__t--round.is-on { background: var(--tint, #0a84ff); color: #fff; }
+.cc__t--round.is-on { background: var(--tint, #0a84ff); color: var(--ab-text); }
 
 .cc__t--round.is-focused.is-on { background: #f5f5f7; color: var(--tint, #0a84ff); }
 
@@ -1011,7 +1011,7 @@ body.is-editing .rows {
     height: var(--cm-rh, 78px);
     padding: 0 26px 0 30px;
     border-radius: 18px;
-    color: #fff;
+    color: var(--ab-text);
     font-size: var(--cm-fs, 31px);
     font-weight: 600;
     transition: none;   /* v8.9.112: focus is a class swap only, no animated repaint */
@@ -1056,7 +1056,7 @@ body.is-editing .rows {
     text-align: center;
 }   /* v8.9.114: no scale on open - the container's own fade is enough */
 
-.aplalert__title { margin: 0 0 18px; font-size: 46px; font-weight: 700; color: #fff; flex: none; }
+.aplalert__title { margin: 0 0 18px; font-size: 46px; font-weight: 700; color: var(--ab-text); flex: none; }
 
 .aplalert__msg { margin: 0 0 28px; font-size: 28px; line-height: 1.35; color: rgba(255, 255, 255, 0.62); white-space: pre-line; flex: 0 1 auto; min-height: 0; max-height: 720px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; }
 .aplalert__msg::-webkit-scrollbar { display: none; }
@@ -1090,7 +1090,7 @@ body.is-editing .rows {
     line-height: 86px;
     border-radius: 18px;
     background: rgba(255, 255, 255, 0.14);
-    color: #fff;
+    color: var(--ab-text);
     font-size: 32px;
     font-weight: 600;
     transition: none;   /* v8.9.112: class swap only */
@@ -1167,7 +1167,7 @@ body.is-editing .rows {
     flex: 0 1 400px;
     min-width: 0;
     display: flex; flex-direction: column; align-items: center; gap: 10px;
-    color: #fff;
+    color: var(--ab-text);
     /* v8.9.113: no transform transition - the card art (and its baked glass pane) re-rasterized
        mid-animation and the HDMI card picture tore for a split second on TV */
 }
@@ -1280,7 +1280,7 @@ body.is-editing .rows {
 
 
 /* ===================== PROFILES (Apple TV style) ===================== */
-.status__avatar.is-profile { display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: #fff; }
+.status__avatar.is-profile { display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: var(--ab-text); }
 
 .cc__avatar.is-focused { box-shadow: 0 0 0 4px #fff, 0 10px 24px rgba(0,0,0,0.4); } /* v8.9.113: ring, no scale */
 
@@ -1304,7 +1304,7 @@ body.is-editing .rows {
 .pitem__avatar {
     width: 160px; height: 160px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 72px; font-weight: 700; color: #fff;
+    font-size: 72px; font-weight: 700; color: var(--ab-text);
     box-shadow: 0 14px 30px rgba(0,0,0,0.35);
     transition: transform 240ms var(--spring, ease), box-shadow 240ms ease;
 }
@@ -1315,13 +1315,13 @@ body.is-editing .rows {
 
 .pitem__check {
     position: absolute; top: 2px; right: 14px; width: 40px; height: 40px; border-radius: 50%;
-    background: #30d158; color: #fff; display: flex; align-items: center; justify-content: center;
+    background: #30d158; color: var(--ab-text); display: flex; align-items: center; justify-content: center;
     box-shadow: 0 4px 10px rgba(0,0,0,0.35);
 }
 
 .pitem.is-focused .pitem__avatar { box-shadow: 0 0 0 5px #fff, 0 24px 44px rgba(0,0,0,0.5); } /* v8.9.113: ring, no scale */
 
-.pitem.is-focused .pitem__name { color: #fff; }
+.pitem.is-focused .pitem__name { color: var(--ab-text); }
 
 .profiles__section { margin: 36px 0 14px; text-align: right; font-size: 20px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.6); }
 
@@ -1331,7 +1331,7 @@ body.is-editing .rows {
 
 .precent__art {
     display: flex; align-items: center; justify-content: center; width: 120px; height: 72px; border-radius: 14px;
-    background: #2a2a2e; overflow: hidden; font-size: 30px; font-weight: 700; color: #fff;
+    background: #2a2a2e; overflow: hidden; font-size: 30px; font-weight: 700; color: var(--ab-text);
 }
 
 .precent__art img { height: 70%; }
@@ -1470,7 +1470,7 @@ body.is-editing .rows {
 .theme-light .toast,
 .theme-light.perf .toast { background: rgba(250, 250, 252, 0.97); color: #1d1d1f; }
 
-.theme-light .hint { color: #fff; }
+.theme-light .hint { color: var(--ab-text); }
 
 /* Control Center */
 .theme-light .cc__dim,
@@ -1486,7 +1486,7 @@ body.is-editing .rows {
 
 .theme-light .cc__ico { background: rgba(0, 0, 0, 0.07); }
 
-.theme-light .cc__t.is-on .cc__ico { background: var(--tint, #0a84ff); color: #fff; }
+.theme-light .cc__t.is-on .cc__ico { background: var(--tint, #0a84ff); color: var(--ab-text); }
 
 .theme-light .cc__check { color: #0a84ff; }
 
@@ -1670,7 +1670,7 @@ body.is-editing .rows {
 .perf .cc__t--round.is-on,
 .theme-light .cc__t--round.is-on,
 .theme-light.perf .cc__t--round.is-on {
-    background: var(--tint, #0a84ff); color: #fff;
+    background: var(--tint, #0a84ff); color: var(--ab-text);
 }
 
 .cc__t--round.is-focused.is-on,
@@ -1691,7 +1691,7 @@ body.is-editing .rows {
     pointer-events: none;
 }
 .audio-badge[hidden] { display: none; }
-.theme-light .audio-badge { background: rgba(20, 22, 28, 0.86); color: #fff; }
+.theme-light .audio-badge { background: rgba(20, 22, 28, 0.86); color: var(--ab-text); }
 
 /* Interface text size (Settings > Text size) in the alert box: its message is read text, its title and buttons are
    already large. The message is a scroller, so growing it only scrolls further. */

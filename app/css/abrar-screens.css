@@ -95,19 +95,19 @@ body.has-abrar-home #skyB { opacity: 0; }
     box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
 }
 .ah-top__side { display: flex; align-items: center; gap: 16px; }
-.ah-top__center { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 500; color: #C7CDD8; min-width: 0; }
+.ah-top__center { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 500; color: var(--ab-text-2); min-width: 0; }
 /* 12 Dec 2026: the centre's items wrapped their own text when the row got tight (English put the clock
    on two lines and the Hijri date on two), so a long bar read as a broken one. One line each now. */
 .ah-top__center > * { flex: 0 1 auto; white-space: nowrap; }
 /* review 7: the clock is 54px and the date 30px */
-.ah-top__clock { font-size: 56px; font-weight: 700; line-height: 1; color: #FFFFFF; font-variant-numeric: tabular-nums; letter-spacing: 0; }
-.ah-top__date { font-size: 30px; font-weight: 500; color: #C7CDD8; }
-.ah-top__city { font-size: 28px; font-weight: 600; color: #C7CDD8; }
+.ah-top__clock { font-size: 56px; font-weight: 700; line-height: 1; color: var(--ab-text); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.ah-top__date { font-size: 30px; font-weight: 500; color: var(--ab-text-2); }
+.ah-top__city { font-size: 28px; font-weight: 600; color: var(--ab-text-2); }
 /* v1.46 (AI panel 12 Dec 2026): the same reason as the counter - the bar's «•» sat right before an
    Arabic-Indic number («مكة المكرمة • ١٢ ديسمبر»), and a round dot there reads as «٠». The glyph is
    hidden and a thin upright rule is drawn in its place: same gap, nothing round. */
 .ah-top__dot { font-size: 0; line-height: 0; width: 2px; height: 22px; border-radius: 1px; background: rgba(199, 205, 216, .38); display: inline-block; vertical-align: middle; flex: none; }
-.ah-brand { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 700; color: #FFFFFF; }
+.ah-brand { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 700; color: var(--ab-text); }
 .ah-brand__star { width: 34px; height: 34px; color: #F5C842; }
 /* review 2: no white frame on any control - the focus ring is the only frame */
 .ah-ico {
@@ -116,9 +116,9 @@ body.has-abrar-home #skyB { opacity: 0; }
     display: flex; align-items: center; justify-content: center;
     background: rgba(255, 255, 255, .05);
     border: 0;
-    color: #FFFFFF;
+    color: var(--ab-text);
 }
-.ah-ico__t { font-size: 28px; font-weight: 600; color: #FFFFFF; }
+.ah-ico__t { font-size: 28px; font-weight: 600; color: var(--ab-text); }
 .ah-ico svg { width: 40px; height: 40px; flex: none; }
 
 /* ---------- rows (all full width, stacked on the spec grid) ---------- */
@@ -158,13 +158,13 @@ body.font-150 .ah-hero__lab { font-size: 34px; }   /* 13 Dec 2026 (owner): 37.8 
 body.font-150 .ah-hero__range { font-size: 34px; }   /* the same cap as the label: the range line must never read larger than the title above it */
 body.big-text .ah-hero__name, body.big-text .ah-hero__adhan,
 body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
-.ah-hero__lab { font-size: 28px; font-weight: 600; line-height: 1.35; color: #C7CDD8; }   /* 1.2 reserved 33.6 for a 37px line box */
+.ah-hero__lab { font-size: 28px; font-weight: 600; line-height: 1.35; color: var(--ab-text-2); }   /* 1.2 reserved 33.6 for a 37px line box */
 /* review 1: the name at 40px above the counter, the counter at 120px in light gold */
 .ah-hero__line { display: flex; align-items: baseline; gap: 16px; }
-.ah-hero__name { font-size: 40px; font-weight: 700; line-height: 1.35; color: #C7CDD8; }
-.ah-hero__adhan { font-size: 40px; font-weight: 700; line-height: 1.35; color: #FFFFFF; }
+.ah-hero__name { font-size: 40px; font-weight: 700; line-height: 1.35; color: var(--ab-text-2); }
+.ah-hero__adhan { font-size: 40px; font-weight: 700; line-height: 1.35; color: var(--ab-text); }
 .ah-hero__time { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
-.ah-hero__line, .ah-hero__line * { color: #FFFFFF; }
+.ah-hero__line, .ah-hero__line * { color: var(--ab-text); }
 /* v1.40 §16.49: the countdown is digit + unit blocks, a dot between them, white (gold has four functions
    and a countdown is not one of them). One component: Home at 120px, the prayer card at 96px. */
 .ah-hero__count { gap: 40px; }
@@ -178,8 +178,8 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 .ab-count__d, .ab-count__u { flex: 0 0 auto; }
 /* 13 Dec 2026 (owner): line-height 1 made a 120px box for a 150px glyph box - the 30px difference was
    what the hero card could not hold. 1.25 is the digit's real line box, so the block stops overflowing. */
-.ab-count__d { font-size: 120px; font-weight: 700; line-height: 1.375; color: #FFFFFF; font-variant-numeric: tabular-nums; letter-spacing: 0; }
-.ab-count__u { font-size: 32px; font-weight: 600; line-height: 1; color: #C7CDD8; white-space: nowrap; letter-spacing: 0; }
+.ab-count__d { font-size: 120px; font-weight: 700; line-height: 1.375; color: var(--ab-text); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.ab-count__u { font-size: 32px; font-weight: 600; line-height: 1; color: var(--ab-text-2); white-space: nowrap; letter-spacing: 0; }
 /* v1.41: a middle dot between the blocks, as the design file says - the 2px rule read as a pipe character */
 /* v1.46 (AI panel 12 Dec 2026): the separator between counter units was a 7px round dot, and a round dot
    between two Arabic-Indic numbers reads as the zero «٠» - «٤١ دقيقة • ٢٦ ثانية» could be read as ٤١٠.
@@ -187,7 +187,7 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 .ab-count__sep { width: 2px; height: 26px; border-radius: 1px; background: rgba(255, 255, 255, .28); align-self: center; flex: 0 0 2px; }
 /* v1.41: Arabic one and two are written as one word («ساعة», «ساعتان»), so that word is the number:
    same size, same weight, same white. Nothing else changes in the row. */
-.ab-count__b.is-word .ab-count__u { font-size: 120px; font-weight: 700; line-height: 1.375; color: #FFFFFF; letter-spacing: 0; }   /* 13 Dec 2026: line-height 1 gave a 120px box for a 165px glyph box - the same defect the digits had */
+.ab-count__b.is-word .ab-count__u { font-size: 120px; font-weight: 700; line-height: 1.375; color: var(--ab-text); letter-spacing: 0; }   /* 13 Dec 2026: line-height 1 gave a 120px box for a 165px glyph box - the same defect the digits had */
 .ab-count--sm { gap: 24px; }
 .ab-count--sm .ab-count__b { gap: 6px; }
 .ab-count--sm .ab-count__d { font-size: 56px; letter-spacing: 0; }   /* design row 21: the hero on the prayer screen is the adhan time, not this countdown */
@@ -199,7 +199,7 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 
 .ah-hero__track { position: relative; width: 620px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .16); overflow: hidden; }
 .ah-hero__track i { position: absolute; top: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .78); border-radius: 4px; }
-.ah-hero__range { font-size: 28px; font-weight: 500; line-height: 1.2; color: #C7CDD8; }
+.ah-hero__range { font-size: 28px; font-weight: 500; line-height: 1.2; color: var(--ab-text-2); }
 
 /* ---------- the times strip ---------- */
 .ah-times { top: 456px; height: 136px; padding: 18px 32px; display: flex; flex-direction: column; justify-content: space-between; }
@@ -211,18 +211,18 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
     border: 1.5px solid transparent;   /* v1.43 (D10): §16.28 - gold is the action, never a card frame */
 }
 .ah-t__head { display: flex; align-items: center; gap: 8px; }
-.ah-t__st { font-size: 28px; font-weight: 600; line-height: 1.1; color: #C7CDD8; min-height: 26px; }
-.ah-t__st.is-wait { font-size: 28px; font-weight: 600; color: #FFFFFF; }
-.ah-t__n { font-size: 32px; font-weight: 600; line-height: 1.1; color: #FFFFFF; }
-.ah-t__v { display: flex; align-items: baseline; gap: 8px; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.ah-t__st { font-size: 28px; font-weight: 600; line-height: 1.1; color: var(--ab-text-2); min-height: 26px; }
+.ah-t__st.is-wait { font-size: 28px; font-weight: 600; color: var(--ab-text); }
+.ah-t__n { font-size: 32px; font-weight: 600; line-height: 1.1; color: var(--ab-text); }
+.ah-t__v { display: flex; align-items: baseline; gap: 8px; color: var(--ab-text); font-variant-numeric: tabular-nums; }
 .ah-t__d { font-size: 48px; font-weight: 700; line-height: 1.1; }
-.ah-t__s { font-size: 28px; font-weight: 600; line-height: 1.1; color: #FFFFFF; }
-.ah-t.is-passed .ah-t__n, .ah-t.is-passed .ah-t__v { color: #FFFFFF; }
+.ah-t__s { font-size: 28px; font-weight: 600; line-height: 1.1; color: var(--ab-text); }
+.ah-t.is-passed .ah-t__n, .ah-t.is-passed .ah-t__v { color: var(--ab-text); }
 .ah-t.is-now { background: rgba(255, 255, 255, .16); border: 1.5px solid rgba(255, 255, 255, .16); }   /* panel 5: gold is the focus ring and nothing else. The current tile is marked by a lit white surface - the same one the prayer page already uses for is-now */
-.ah-t.is-now .ah-t__st { color: #C7CDD8; }
+.ah-t.is-now .ah-t__st { color: var(--ab-text-2); }
 .ah-t.is-next { background: rgba(255, 255, 255, .10); border: 2px solid rgba(255, 255, 255, .16); }   /* panel 5: the coming prayer keeps its frame and its lighter fill, in white */
-.ah-t.is-next .ah-t__n, .ah-t.is-next .ah-t__v { color: #FFFFFF; }
-.ah-t.is-next .ah-t__st { color: #C7CDD8; }
+.ah-t.is-next .ah-t__n, .ah-t.is-next .ah-t__v { color: var(--ab-text); }
+.ah-t.is-next .ah-t__st { color: var(--ab-text-2); }
 /* review 6: the bar runs from the previous prayer to the next one */
 .ah-times__bar { position: relative; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; }
 .ah-times__bar i { position: absolute; top: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .78); border-radius: 4px; }
@@ -232,12 +232,12 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
    left dead space to its left, between two full-width rows. It takes the whole row now, like the
    prayer strip above it and "Continue where you left off" below. */
 .ah-wis { top: 628px; right: 80px; width: 1760px; height: auto; min-height: 136px; padding: 14px 34px; display: flex; align-items: center; gap: 28px; }   /* owner 12 Dec 2026: the design system values - the wisdom card was 200px at 604 and the «متابعة» card paid for it */
-.ah-wis__lab { flex: none; width: 200px; font-size: 28px; font-weight: 600; color: #C7CDD8; }
+.ah-wis__lab { flex: none; width: 200px; font-size: 28px; font-weight: 600; color: var(--ab-text-2); }
 .ah-wis__in { flex: 1 1 auto; min-width: 0; height: 108px; overflow: hidden; }   /* 136 - 2x14 padding */
 /* no inner card: the verse sits on the card's own glass, not inside a second box */
 .ah-wis__in .sx-ev, .ah-wis__in .sx-ayah { width: 100%; background: none; border: 0; box-shadow: none; padding: 0; }
-.ah-wis__in .sx-ayah__t { font-size: 40px; line-height: 1.34; color: #FFFFFF; font-weight: 500; }
-.ah-wis__in .sx-ayah__s { font-family: "Plex Arabic", "APL Tajawal", sans-serif; font-size: 32px; font-weight: 600; line-height: 1.3; color: #C7CDD8; margin-top: 10px; }
+.ah-wis__in .sx-ayah__t { font-size: 40px; line-height: 1.34; color: var(--ab-text); font-weight: 500; }
+.ah-wis__in .sx-ayah__s { font-family: "Plex Arabic", "APL Tajawal", sans-serif; font-size: 32px; font-weight: 600; line-height: 1.3; color: var(--ab-text-2); margin-top: 10px; }
 .ah-wis.is-empty { display: none; }
 .ab-screen__inner.no-wis .ah-wis { display: none; }
 .ab-screen__inner.no-wis .ah-tasks { right: 80px; width: 1760px; }
@@ -245,8 +245,8 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 /* ---------- the tasks card: 568x200 beside the wisdom ---------- */
 .ah-tasks { top: 604px; right: 1272px; width: 568px; height: 200px; box-sizing: border-box;
             padding: 22px 30px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
-.ah-tasks__lab { font-size: 28px; font-weight: 700; color: #C7CDD8; }
-.ah-tasks__n { font-size: 28px; font-weight: 500; color: #FFFFFF; }
+.ah-tasks__lab { font-size: 28px; font-weight: 700; color: var(--ab-text-2); }
+.ah-tasks__n { font-size: 28px; font-weight: 500; color: var(--ab-text); }
 .ah-tasks__n b { font-size: 40px; font-weight: 700; }
 .ah-tasks__track { position: relative; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .16); overflow: hidden; }
 .ah-tasks__track i { position: absolute; top: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .78); border-radius: 4px; }
@@ -255,16 +255,16 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 .ah-go { top: 780px; height: 120px; padding: 0 40px; background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .16); display: flex; align-items: center; justify-content: flex-start; gap: 22px; }
 .ab-screen__inner.no-wis .ah-go { top: 700px; }
 .ah-go__txt { display: flex; flex-direction: column; gap: 0; flex: 1 1 auto; min-width: 0; }
-.ah-go__t { font-size: 28px; font-weight: 700; line-height: 1.15; color: #FFFFFF; }
-.ah-go__s { font-size: 28px; font-weight: 500; line-height: 1.15; color: #C7CDD8; }
-.ah-go__pos { margin-inline-start: auto; flex: none; font-size: 28px; font-weight: 600; color: #C7CDD8; }   /* panel 9: the far end of the card carries the reading position */
+.ah-go__t { font-size: 28px; font-weight: 700; line-height: 1.15; color: var(--ab-text); }
+.ah-go__s { font-size: 28px; font-weight: 500; line-height: 1.15; color: var(--ab-text-2); }
+.ah-go__pos { margin-inline-start: auto; flex: none; font-size: 28px; font-weight: 600; color: var(--ab-text-2); }   /* panel 9: the far end of the card carries the reading position */
 .ah-go__ic {
     flex: none; width: 64px; height: 64px; border-radius: 20px;
     display: flex; align-items: center; justify-content: center;
-    background: rgba(255, 255, 255, .10); border: 1.5px solid rgba(255, 255, 255, .16); color: #FFFFFF;
+    background: rgba(255, 255, 255, .10); border: 1.5px solid rgba(255, 255, 255, .16); color: var(--ab-text);
 }
 .ah-go__ic svg { width: 38px; height: 38px; }
-.ah-go__chev { flex: none; width: 34px; height: 34px; color: #C7CDD8; display: flex; }
+.ah-go__chev { flex: none; width: 34px; height: 34px; color: var(--ab-text-2); display: flex; }
 .ah-go__chev svg { width: 34px; height: 34px; }
 html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
 
@@ -284,7 +284,7 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
        word needs and the leftover space is shared, so no language can push a label into its neighbour. */
     flex: 1 1 auto; min-width: 0; height: 72px; border-radius: 16px;
     display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 8px; box-sizing: border-box;
-    font-size: 28px; white-space: nowrap; font-weight: 600; color: #FFFFFF;
+    font-size: 28px; white-space: nowrap; font-weight: 600; color: var(--ab-text);
 }
 .ah-nav__item svg { width: 40px; height: 40px; flex: none; }   /* v8.9.122: the file asks for a 40px icon with the 28px label */
 .ah-nav__item span { flex: none; letter-spacing: 0; font-size: 28px; }
@@ -316,7 +316,7 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
 }
 
 /* v1.30: the offline source note under the hero's counter — a quiet line, never gold */
-.ah-hero__calc { font-size: 28px; font-weight: 500; line-height: 1.66; color: #C7CDD8; margin-top: 10px; }   /* 40px box for a 45px glyph box: measured clip 3; 1.66 is the measured Arabic box */
+.ah-hero__calc { font-size: 28px; font-weight: 500; line-height: 1.66; color: var(--ab-text-2); margin-top: 10px; }   /* 40px box for a 45px glyph box: measured clip 3; 1.66 is the measured Arabic box */
 /* 13 Dec 2026 (review): this was the one line in the card that did not follow the text-size setting - the
    label and the times did. At 150% the card grew and the calculation line stayed 28px, and that line is
    exactly what the viewer with larger type sees when the times were computed locally ("no saved times"). */
@@ -338,9 +338,9 @@ body.font-150 .ah-hero__calc { font-size: calc(28px * 1.35); line-height: 1.66; 
 
 /* ---------- panel items 2, 4, 5 (12 Dec 2026) ---------- */
 /* 5: an ON switch was a gold capsule on the same screen as the gold focus ring. It is a lit white surface now. */
-.pp2-btn--on { color: #FFFFFF; background: rgba(255, 255, 255, .16); border: 1.5px solid rgba(255, 255, 255, .30); box-shadow: none; }
+.pp2-btn--on { color: var(--ab-text); background: rgba(255, 255, 255, .16); border: 1.5px solid rgba(255, 255, 255, .30); box-shadow: none; }
 /* 4: sunrise is not a prayer - the row sits quieter than the prayers around it, in both states */
-.pp2-row.is-noprayer .pp2-row__name, .pp2-row.is-noprayer .pp2-row__time { color: #C7CDD8; font-weight: 600; }
+.pp2-row.is-noprayer .pp2-row__name, .pp2-row.is-noprayer .pp2-row__time { color: var(--ab-text-2); font-weight: 600; }
 .pp2-row.is-noprayer { background: rgba(255, 255, 255, .02); }
 /* the estimate line under the prayer times: a note, so it is grey - amber would make a fifth meaning for yellow */
 .pp2-est { margin-top: 14px; padding: 14px 20px; border-radius: 16px; background: rgba(255, 255, 255, .06);
@@ -375,22 +375,22 @@ body.font-150 .ah-hero__calc { font-size: calc(28px * 1.35); line-height: 1.66; 
 .ah-drawer.is-open .ah-drawer__panel { transform: none; }
 .reduce-motion .ah-drawer__panel, .perf .ah-drawer__panel { transition: none; }
 .ah-drawer__head {
-    font-size: 28px; font-weight: 700; color: #FFFFFF; padding: 6px 10px 14px;
+    font-size: 28px; font-weight: 700; color: var(--ab-text); padding: 6px 10px 14px;
     border-bottom: 1px solid rgba(255, 255, 255, .12); margin-bottom: 12px;
 }
 .ah-drawer__rows { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
 .ah-drawer__row {
     display: flex; align-items: center; justify-content: space-between; gap: 14px;
     min-height: 68px; padding: 12px 14px; border-radius: 16px; cursor: pointer;
-    background: rgba(255, 255, 255, .055); color: #FFFFFF;
+    background: rgba(255, 255, 255, .055); color: var(--ab-text);
     border: 1px solid transparent;
 }
 .ah-drawer__label { font-size: 28px; font-weight: 600; }
-.ah-drawer__ico { display: flex; align-items: center; color: #C7CDD8; }
+.ah-drawer__ico { display: flex; align-items: center; color: var(--ab-text-2); }
 .ah-drawer__ico svg { width: 34px; height: 34px; }
 .ah-drawer__row.is-focused {
     /* the app's one ring, not an inner hairline: the drawer's focused row had no ring the eye could find */
-    background: rgba(245, 200, 66, .16); color: #FFFFFF;
+    background: rgba(245, 200, 66, .16); color: var(--ab-text);
     box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus);
 }
 .ah-drawer__row.is-focused .ah-drawer__ico { color: #F5C842; }

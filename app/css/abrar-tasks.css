@@ -11,29 +11,29 @@ html[dir="rtl"] .tsk { direction: rtl; }
 .tsk-row.is-done { background: rgba(255, 255, 255, .035); }
 .tsk-row__circle { flex: none; width: 64px; height: 64px; border-radius: 50%; box-sizing: border-box;
                    border: 4px solid #FFFFFF; display: flex; align-items: center; justify-content: center;
-                   font-size: 34px; font-weight: 700; color: #FFFFFF; }
+                   font-size: 34px; font-weight: 700; color: var(--ab-text); }
 .tsk-row__circle.is-done { background: #3DDC84; border-color: #3DDC84; }
 .tsk-row__main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.tsk-row__title { font-size: 32px; font-weight: 600; color: #FFFFFF; }
-.tsk-row__meta { font-size: 28px; font-weight: 500; color: #C7CDD8; }
+.tsk-row__title { font-size: 32px; font-weight: 600; color: var(--ab-text); }
+.tsk-row__meta { font-size: 28px; font-weight: 500; color: var(--ab-text-2); }
 .tsk-chip { flex: none; font-size: 28px; font-weight: 600; padding: 8px 18px; border-radius: 12px; box-sizing: border-box; }
 .tsk-chip--done { background: rgba(46, 158, 91, .22); color: #63D79A; border: 1px solid rgba(46, 158, 91, .55); }
-.tsk-chip--now { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .16); }
-.tsk-chip--idle { background: rgba(255, 255, 255, .04); color: #C7CDD8; border: 1px solid rgba(255, 255, 255, .10); }
+.tsk-chip--now { background: rgba(255, 255, 255, .10); color: var(--ab-text); border: 1px solid rgba(255, 255, 255, .16); }
+.tsk-chip--idle { background: rgba(255, 255, 255, .04); color: var(--ab-text-2); border: 1px solid rgba(255, 255, 255, .10); }
 
 .tsk-day { flex: 600 1 0; min-width: 0; box-sizing: border-box; padding: 26px 30px; display: flex; flex-direction: column; gap: 16px; }
-.tsk-day__title { font-size: 32px; font-weight: 700; color: #FFFFFF; }
+.tsk-day__title { font-size: 32px; font-weight: 700; color: var(--ab-text); }
 .tsk-day__count { font-size: 32px; font-weight: 600; color: #E8ECF3; }
-.tsk-day__count b { font-size: 48px; font-weight: 700; color: #FFFFFF; }
+.tsk-day__count b { font-size: 48px; font-weight: 700; color: var(--ab-text); }
 .tsk-bar { position: relative; height: 24px; border-radius: 6px; background: rgba(255, 255, 255, .16); overflow: hidden; }
 .tsk-bar i { position: absolute; top: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .78); border-radius: 12px; transition: width 180ms ease-out; }
-.tsk-day__pct { font-size: 28px; font-weight: 600; color: #C7CDD8; }
+.tsk-day__pct { font-size: 28px; font-weight: 600; color: var(--ab-text-2); }
 .tsk-stats { display: flex; gap: 16px; }
 .tsk-stat { flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 16px 20px; border-radius: 16px;
             background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .10);
             display: flex; flex-direction: column; gap: 8px; }
-.tsk-stat span { font-size: 28px; font-weight: 500; color: #C7CDD8; }
-.tsk-stat b { font-size: 40px; font-weight: 700; color: #FFFFFF; }
+.tsk-stat span { font-size: 28px; font-weight: 500; color: var(--ab-text-2); }
+.tsk-stat b { font-size: 40px; font-weight: 700; color: var(--ab-text); }
 .tsk-add { height: 88px; border-radius: 18px; background: #F5C842; color: #1A1405;
            font-size: 36px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 /* 13 Dec 2026: three side-by-side 64px buttons cannot hold a French label - "Afficher le compte à rebours
@@ -48,10 +48,10 @@ html[dir="rtl"] .tsk { direction: rtl; }
 .tsk-act__dot { width: 14px; height: 14px; border-radius: 50%; background: #6B7280; }
 .tsk-act__dot.is-on { background: #3DDC84; }
 .tsk-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 24px;
-            padding: 16px 8px 0; font-size: 28px; font-weight: 500; color: #C7CDD8; }
+            padding: 16px 8px 0; font-size: 28px; font-weight: 500; color: var(--ab-text-2); }
 .tsk-back { flex: none; height: 72px; padding: 0 28px; border-radius: 16px; box-sizing: border-box;
             background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .16);
-            font-size: 28px; font-weight: 600; color: #FFFFFF;
+            font-size: 28px; font-weight: 600; color: var(--ab-text);
             display: flex; align-items: center; justify-content: center; }
 /* 13 Dec 2026: the foot is a sibling of the scrolling body now (js/tasks-page.js), so it must not shrink
    when the body asks for room, and it keeps a little air above the hint line under it. */

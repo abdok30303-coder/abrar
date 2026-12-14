@@ -16,7 +16,7 @@ html[dir="rtl"] .abk__inner { direction: rtl; }
 .abk__back { gap: 12px; }
 .abk__title-page {
     margin: 0;
-    font-size: 40px; font-weight: 700; line-height: 1.1; color: #FFFFFF;
+    font-size: 40px; font-weight: 700; line-height: 1.1; color: var(--ab-text);
     font-family: "Plex Arabic", "APL Tajawal", sans-serif;
 }
 
@@ -29,18 +29,18 @@ html[dir="rtl"] .abk__inner { direction: rtl; }
     padding: 34px 40px; display: flex; flex-direction: column;
 }
 
-.abk__title { font-size: 32px; font-weight: 700; color: #FFFFFF; }
-.abk__lab { font-size: 28px; font-weight: 500; color: #C7CDD8; margin-top: 14px; }
+.abk__title { font-size: 32px; font-weight: 700; color: var(--ab-text); }
+.abk__lab { font-size: 28px; font-weight: 500; color: var(--ab-text-2); margin-top: 14px; }
 .abk__line { display: flex; align-items: baseline; justify-content: space-between; margin-top: 6px; }
-.abk__big { font-size: 48px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; }
-.abk__pct { font-size: 48px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.abk__big { font-size: 48px; font-weight: 700; color: var(--ab-text); font-variant-numeric: tabular-nums; }
+.abk__pct { font-size: 48px; font-weight: 700; color: var(--ab-text); font-variant-numeric: tabular-nums; }
 
 /* the hero of the screen: one gold number, and it is this one */
 .abk__hero {
-    font-size: 96px; font-weight: 700; line-height: 1.1; color: #FFFFFF;
+    font-size: 96px; font-weight: 700; line-height: 1.1; color: var(--ab-text);
     margin-top: 6px; font-variant-numeric: tabular-nums;
 }
-.abk__juz { font-size: 40px; font-weight: 600; color: #FFFFFF; margin-top: 6px; }
+.abk__juz { font-size: 40px; font-weight: 600; color: var(--ab-text); margin-top: 6px; }
 
 .abk__bar {
     position: relative; height: 24px; border-radius: 12px; margin-top: 22px;
@@ -56,8 +56,8 @@ html[dir="rtl"] .abk__inner { direction: rtl; }
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 26px; border-radius: 18px;
 }
-.abk__explab { font-size: 32px; font-weight: 500; color: #C7CDD8; }
-.abk__expval { font-size: 28px; font-weight: 700; color: #FFFFFF; }
+.abk__explab { font-size: 32px; font-weight: 500; color: var(--ab-text-2); }
+.abk__expval { font-size: 28px; font-weight: 700; color: var(--ab-text); }
 
 .abk__btn1, .abk__btn2 {
     margin-top: 20px; height: 84px; box-sizing: border-box; border-radius: 20px;
@@ -66,7 +66,7 @@ html[dir="rtl"] .abk__inner { direction: rtl; }
 }
 .abk__btn1 { background: #F5C842; color: #1A1405; }
 .abk__btn2 {
-    background: rgba(255, 255, 255, .06); color: #FFFFFF;
+    background: rgba(255, 255, 255, .06); color: var(--ab-text);
     border: 1.5px solid rgba(255, 255, 255, .16);   /* v1.28: the secondary button is a grey edge, never gold */
 }
 .abk__btn1.is-focused, .abk__btn2.is-focused, .abk__btn1:focus, .abk__btn2:focus {
@@ -84,9 +84,9 @@ html[dir="rtl"] .abk__inner { direction: rtl; }
     width: 560px; height: 148px; box-sizing: border-box; padding: 16px 26px;
     display: flex; flex-direction: column; justify-content: center; border-radius: 18px;
 }
-.abk__blklab { font-size: 28px; font-weight: 500; color: #C7CDD8; }
-.abk__blkval { font-size: 32px; font-weight: 700; color: #FFFFFF; margin-top: 6px; }
-.abk__blknote { font-size: 28px; font-weight: 500; color: #C7CDD8; margin-top: 6px; }
+.abk__blklab { font-size: 28px; font-weight: 500; color: var(--ab-text-2); }
+.abk__blkval { font-size: 32px; font-weight: 700; color: var(--ab-text); margin-top: 6px; }
+.abk__blknote { font-size: 28px; font-weight: 500; color: var(--ab-text-2); margin-top: 6px; }
 
 /* one surface token, no gradient: the cards and the three lines under them are the same glass */
 .abk__card, .abk__blk {

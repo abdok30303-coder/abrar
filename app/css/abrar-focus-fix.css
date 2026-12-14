@@ -52,7 +52,7 @@
 }
 
 /* the eyebrow over the reading page names the screen; grey on the dark band read as absent */
-.mq__eyebrow { color: #FFFFFF !important; font-weight: 600 !important; }
+.mq__eyebrow { color: var(--ab-text) !important; font-weight: 600 !important; }
 
 /* the paper is content: neutral cream, not amber. The old sepia (#e6d2a8) and the paper tone
    (#f3ead3) both pulled the page towards gold, and gold is an indicator in this app, never a surface. */
@@ -69,7 +69,7 @@
 
 /* the screen title is the brightest text on the screen: it says where you are, so it may never sit
    dimmer than the content under it (owner, 11 Dec 2026). */
-.aplpage__title, .mq__eyebrow, .ab-screen .aplpage__title { color: #FFFFFF !important; opacity: 1 !important; }
+.aplpage__title, .mq__eyebrow, .ab-screen .aplpage__title { color: var(--ab-text) !important; opacity: 1 !important; }
 
 /* ---- v1.41: a card is content, so its frame is white -----------------------------------------
    The home hero and the prayer page's next-prayer card both carried a gold frame. Gold in this app
@@ -119,7 +119,7 @@ html body .ah-top__clock .ah-top__clockperiod { font-size: 30px !important; font
 html body .mq .mq__eyebrow,
 html body .mq__eyebrow,
 html body .aplpage__title {
-    color: #FFFFFF !important;
+    color: var(--ab-text) !important;
     -webkit-text-fill-color: #FFFFFF !important;
     opacity: 1 !important;
 }

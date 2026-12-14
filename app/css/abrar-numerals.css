@@ -25,5 +25,5 @@
     font-size: 34px;
     line-height: 1;
     margin: 0 4px;
-    color: #C7CDD8;
+    color: var(--ab-text-2);
 }
