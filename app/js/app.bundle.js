@@ -36540,6 +36540,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { [].slice.call(document.querySelectorAll(".ah-top__wx")).forEach(wxPaint); } catch (e) {}
     }
     try { global.setInterval(wxTick, 30000); } catch (eI) {}
+    /* 14 Dec 2026: this file is two closures - wxTick lives in the first one, so it is published here, where
+       it is in scope, and the Home screen's own top bar calls it after it builds the node. */
+    try { APL.paintWeather = wxTick; } catch (ePW) {}
     function barParts() {
         var city = "";
         try { city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
@@ -37465,7 +37468,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.clock);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
+        /* 14 Dec 2026 (owner): «درجة الحرارة مش ظاهرة في البار العلوي». The shared bar has carried a
+           temperature node (js/abrar-chrome.js .ah-top__wx, painted by its own 30 s tick) since 13 Dec, but
+           the Home screen builds its OWN top bar and never added the node - so the one bar the viewer sees
+           first was the one without it. Same node, same painter. */
+        refs.wx = el("span", "ah-top__wx is-off", '<svg viewBox="0 0 24 24" aria-hidden="true"></svg><b></b>');
+        center.appendChild(refs.wx);
+        center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.hijri);
+        try { if (APL.paintWeather) APL.paintWeather(); } catch (eWx) {}
 
         var brand = el("div", "ah-brand", "<span>" + L("أبرار", "Abrar") + "</span>");
         bar.appendChild(brand); bar.appendChild(center); bar.appendChild(left);

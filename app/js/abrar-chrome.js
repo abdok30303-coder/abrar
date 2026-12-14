@@ -258,6 +258,9 @@
         try { [].slice.call(document.querySelectorAll(".ah-top__wx")).forEach(wxPaint); } catch (e) {}
     }
     try { global.setInterval(wxTick, 30000); } catch (eI) {}
+    /* 14 Dec 2026: this file is two closures - wxTick lives in the first one, so it is published here, where
+       it is in scope, and the Home screen's own top bar calls it after it builds the node. */
+    try { APL.paintWeather = wxTick; } catch (ePW) {}
     function barParts() {
         var city = "";
         try { city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}

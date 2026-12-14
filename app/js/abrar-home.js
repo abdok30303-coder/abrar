@@ -324,7 +324,15 @@
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.clock);
         center.appendChild(el("span", "ah-top__dot", "\u2022"));
+        /* 14 Dec 2026 (owner): «درجة الحرارة مش ظاهرة في البار العلوي». The shared bar has carried a
+           temperature node (js/abrar-chrome.js .ah-top__wx, painted by its own 30 s tick) since 13 Dec, but
+           the Home screen builds its OWN top bar and never added the node - so the one bar the viewer sees
+           first was the one without it. Same node, same painter. */
+        refs.wx = el("span", "ah-top__wx is-off", '<svg viewBox="0 0 24 24" aria-hidden="true"></svg><b></b>');
+        center.appendChild(refs.wx);
+        center.appendChild(el("span", "ah-top__dot", "\u2022"));
         center.appendChild(refs.hijri);
+        try { if (APL.paintWeather) APL.paintWeather(); } catch (eWx) {}
 
         var brand = el("div", "ah-brand", "<span>" + L("أبرار", "Abrar") + "</span>");
         bar.appendChild(brand); bar.appendChild(center); bar.appendChild(left);
