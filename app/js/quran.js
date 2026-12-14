@@ -911,12 +911,15 @@
                     openAyahTafsir(sNum, aNum, sName, aText);
                 };
             })(i, info.surah, info.ayah, info.name, split.body);
-            verse.appendChild(document.createTextNode(split.body));
+            verse.appendChild(verseNodes(split.body));
             /* design row 31: on the paper page the mark was gold and the number inside it gold too, 1.85:1.
                The mark stays gold; the digits get their own span so they can be dark (10.9:1). */
-            var anEl = el("span", "mq__ayah-number", " \u06DD");
-            anEl.appendChild(el("span", "mq__ayah-digits", ayaNum(info.ayah)));
-            anEl.appendChild(document.createTextNode(" "));
+            /* 14 Dec 2026 (owner, on his TV): with the digits in their own span the shaper never sees the
+               sign and the number together, so Tizen painted the number beside the rosette. One text node
+               lets the font substitute its composite glyph: measured advance for "\u06DD" + digits is
+               1.279em, exactly the sign alone. */
+            var anEl = el("span", "mq__ayah-number", "");
+            anEl.textContent = " \u06DD" + ayaNum(info.ayah) + " ";
             verse.appendChild(anEl);
             flow.appendChild(verse); flow.appendChild(document.createTextNode(" "));
         }
@@ -1461,6 +1464,29 @@
     var EN_CREDIT = "Translation by Talal Itani, ClearQuran.com (CC BY-ND 4.0).";
 
     /* ===== v8.5.0: Direct Verse Tafsir modal overlay ===== */
+    /* 14 Dec 2026 (owner 2:31am, measured): Amiri Quran draws the waqf marks (U+06D6..U+06ED) 1.74em above
+       the baseline - higher than any letter - so at the default 2.0em leading a mark from one line lands on
+       the kasra of the line above (0.22em of overlap). At 0.70em the ink top is 1.22em and the line above
+       keeps 0.30em clear, and the mark is still readable. The characters are unchanged and only wrapped, so
+       textContent, search and copy see exactly what they saw before. */
+    var WAQF_MARK = /[\u06D6-\u06ED]/;
+    function verseNodes(text) {
+        var frag = document.createDocumentFragment();
+        if (!WAQF_MARK.test(text)) { frag.appendChild(document.createTextNode(text)); return frag; }
+        var parts = String(text).split(/([\u06D6-\u06ED])/), i, p;
+        for (i = 0; i < parts.length; i++) {
+            p = parts[i];
+            if (!p) continue;
+            if (p.length === 1 && WAQF_MARK.test(p)) {
+                var sp = document.createElement("span");
+                sp.className = "mq__waqf";
+                sp.style.fontSize = "0.7em";
+                sp.textContent = p;
+                frag.appendChild(sp);
+            } else frag.appendChild(document.createTextNode(p));
+        }
+        return frag;
+    }
     function stripAyahMark(t) { return String(t).replace(/[\s\u00a0]*(?:\ufd3f[^\ufd3e\ufd3f]*\ufd3e|\u06dd[\u0660-\u0669]*)[\s\u00a0]*$/, ""); }
     function openAyahTafsir(surah, ayah, surahName, ayahText) {
         if (tafModal && tafModal.parentNode) {

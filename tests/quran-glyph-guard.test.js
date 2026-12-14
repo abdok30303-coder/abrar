@@ -14,11 +14,11 @@ function decode(lit) { return JSON.parse('"' + lit + '"'); }
    their own span so they can be dark on the paper page - so the guard reads both pieces. */
 function marker(file) {
     var src = fs.readFileSync(file, "utf8");
-    var head = /"mq__ayah-number",\s*"((?:[^"\\]|\\.)*)"/.exec(src);
-    var num = /"mq__ayah-digits",\s*ayaNum\(([^)]*)\)/.exec(src);
-    var tail = /createTextNode\(\s*"((?:[^"\\]|\\.)*)"\s*\)/.exec(src);
-    assert.ok(head && num && tail, "ayah marker not found in " + file);
-    return { head: decode(head[1]), tail: decode(tail[1]), whole: decode(head[1]) + "\u0667" + decode(tail[1]) };
+    /* 14 Dec 2026: the sign and the number are ONE text node now (the shaper must see them together, or
+       Tizen paints the number beside the rosette instead of inside it). */
+    var m = /"mq__ayah-number",\s*""\)\s*;\s*\w+\.textContent = "((?:[^"\\]|\\.)*)"\s*\+\s*ayaNum\([^)]*\)\s*\+\s*"((?:[^"\\]|\\.)*)"/.exec(src);
+    assert.ok(m, "ayah marker not found in " + file);
+    return { head: decode(m[1]), tail: decode(m[2]), whole: decode(m[1]) + "\u0667" + decode(m[2]) };
 }
 
 ["app/js/quran.js", "app/js/app.bundle.js"].forEach(function (f) {
