@@ -89,7 +89,7 @@ body.has-abrar-home #skyB { opacity: 0; }
     position: absolute; top: 60px; right: 80px; width: 1760px; height: 96px;
     box-sizing: border-box; padding: 0 24px;
     display: flex; align-items: center; justify-content: space-between;
-    background: rgba(7, 11, 18, .68);
+    background: var(--ab-bar);
     border: 1.5px solid rgba(255, 255, 255, .16);
     border-radius: 24px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
@@ -114,7 +114,7 @@ body.has-abrar-home #skyB { opacity: 0; }
     min-width: 84px; height: 76px; border-radius: 18px; box-sizing: border-box;
     padding: 0 16px; gap: 10px;
     display: flex; align-items: center; justify-content: center;
-    background: rgba(255, 255, 255, .05);
+    background: var(--ab-ico);
     border: 0;
     color: var(--ab-text);
 }
@@ -207,7 +207,7 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 .ah-t {
     flex: 1 1 0; min-width: 0; height: 96px; box-sizing: border-box;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    border-radius: 16px; background: rgba(255, 255, 255, .05);
+    border-radius: 16px; background: var(--ab-chip);
     border: 1.5px solid transparent;   /* v1.43 (D10): §16.28 - gold is the action, never a card frame */
 }
 .ah-t__head { display: flex; align-items: center; gap: 8px; }
@@ -218,9 +218,9 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 .ah-t__d { font-size: 48px; font-weight: 700; line-height: 1.1; }
 .ah-t__s { font-size: 28px; font-weight: 600; line-height: 1.1; color: var(--ab-text); }
 .ah-t.is-passed .ah-t__n, .ah-t.is-passed .ah-t__v { color: var(--ab-text); }
-.ah-t.is-now { background: rgba(255, 255, 255, .16); border: 1.5px solid rgba(255, 255, 255, .16); }   /* panel 5: gold is the focus ring and nothing else. The current tile is marked by a lit white surface - the same one the prayer page already uses for is-now */
+.ah-t.is-now { background: var(--ab-chip-on); border: 1.5px solid var(--ab-edge); }   /* panel 5: gold is the focus ring and nothing else. The current tile is marked by a lit white surface - the same one the prayer page already uses for is-now */
 .ah-t.is-now .ah-t__st { color: var(--ab-text-2); }
-.ah-t.is-next { background: rgba(255, 255, 255, .10); border: 2px solid rgba(255, 255, 255, .16); }   /* panel 5: the coming prayer keeps its frame and its lighter fill, in white */
+.ah-t.is-next { background: var(--ab-chip-next); border: 2px solid var(--ab-edge); }   /* panel 5: the coming prayer keeps its frame and its lighter fill, in white */
 .ah-t.is-next .ah-t__n, .ah-t.is-next .ah-t__v { color: var(--ab-text); }
 .ah-t.is-next .ah-t__st { color: var(--ab-text-2); }
 /* review 6: the bar runs from the previous prayer to the next one */
@@ -252,7 +252,7 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 .ah-tasks__track i { position: absolute; top: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .78); border-radius: 4px; }
 
 /* ---------- the action card ---------- */
-.ah-go { top: 780px; height: 120px; padding: 0 40px; background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .16); display: flex; align-items: center; justify-content: flex-start; gap: 22px; }
+.ah-go { top: 780px; height: 120px; padding: 0 40px; background: var(--ab-surface-2); border-color: var(--ab-edge); display: flex; align-items: center; justify-content: flex-start; gap: 22px; }
 .ab-screen__inner.no-wis .ah-go { top: 700px; }
 .ah-go__txt { display: flex; flex-direction: column; gap: 0; flex: 1 1 auto; min-width: 0; }
 .ah-go__t { font-size: 28px; font-weight: 700; line-height: 1.15; color: var(--ab-text); }
@@ -272,7 +272,7 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
 .ah-nav {
     position: absolute; top: 924px; right: 80px; width: 1760px; height: 96px;
     box-sizing: border-box; padding: 0 8px; display: flex; align-items: center; gap: 2px;
-    background: rgba(7, 11, 18, .68);
+    background: var(--ab-bar);
     border: 1.5px solid rgba(255, 255, 255, .16);
     border-radius: 24px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
@@ -298,8 +298,8 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
    a white fill with nothing readable on it. The fill was here; the ink was inherited, and an icon
    that draws with currentColor has nothing of its own if that inheritance is lost. The ink is
    written out for the item, its label and its icon, so the current item cannot come out blank. */
-.ah-nav__item.is-current { color: var(--ab-focus-ring-in, #0A0F1A); background: #FFFFFF; }
-.ah-nav__item.is-current span { color: var(--ab-focus-ring-in, #0A0F1A); }
+.ah-nav__item.is-current { color: var(--ab-nav-on-ink, #0A0F1A); background: var(--ab-nav-on, #FFFFFF); }
+.ah-nav__item.is-current span { color: var(--ab-nav-on-ink, #0A0F1A); }
 .ah-nav__item.is-current svg, .ah-nav__item.is-current svg * { color: var(--ab-focus-ring-in, #0A0F1A); stroke: var(--ab-focus-ring-in, #0A0F1A); fill: none; }
 .ah-nav__item.is-current svg [fill]:not([fill="none"]) { fill: var(--ab-focus-ring-in, #0A0F1A); }
 

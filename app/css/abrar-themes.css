@@ -26,6 +26,12 @@
 
 /* ---------- 1. glass · زجاج وذهب · Glass & gold · Verre et or  (the shipped default) ---------- */
 html[data-theme="glass"] {
+  --ab-ico:        rgba(255, 255, 255, .05);
+  --ab-nav-on:     #FFFFFF;
+  --ab-nav-on-ink: #0A0F1A;
+  --ab-chip:      rgba(255, 255, 255, .05);
+  --ab-chip-on:   rgba(255, 255, 255, .16);
+  --ab-chip-next: rgba(255, 255, 255, .10);
     --ab-hl-a: rgba(245, 200, 66, .30);
     --ab-hl-b: rgba(245, 200, 66, .15);
     --ab-bg-top: #0A1020;
@@ -56,6 +62,12 @@ html[data-theme="glass"] {
 
 /* ---------- 2. mashrabiya · مشربية · Mashrabiya · Moucharabieh ---------- */
 html[data-theme="mashrabiya"] {
+  --ab-ico:        rgba(201, 162, 39, .10);
+  --ab-nav-on:     #C9A227;
+  --ab-nav-on-ink: #0A0F1A;
+  --ab-chip:      rgba(201, 162, 39, .06);
+  --ab-chip-on:   rgba(201, 162, 39, .20);
+  --ab-chip-next: rgba(201, 162, 39, .12);
     --ab-hl-a: rgba(201, 162, 39, .32);
     --ab-hl-b: rgba(201, 162, 39, .16);
     --ab-bg-top: #071B12;
@@ -104,6 +116,12 @@ html[data-theme="mashrabiya"] .adh-card {
 
 /* ---------- 3. night · مسجد ليلي · Night mosque · Mosquée de nuit ---------- */
 html[data-theme="night"] {
+  --ab-ico:        rgba(220, 230, 245, .08);
+  --ab-nav-on:     #DCE6F5;
+  --ab-nav-on-ink: #0A0F1A;
+  --ab-chip:      rgba(220, 230, 245, .05);
+  --ab-chip-on:   rgba(220, 230, 245, .18);
+  --ab-chip-next: rgba(220, 230, 245, .11);
     /* the mushaf page keeps its own cream paper whatever the launcher theme is, and a near-white
        silver at 22% was invisible on it (measured wash 236,228,215 against paper 240,228,206). The
        night marker is the same silver, deeper and denser, so the stroke reads on paper. */
@@ -148,6 +166,12 @@ html[data-theme="night"] .ab-screen {
 
 /* ---------- 4. sepia · ورق ومصحف · Parchment · Parchemin ---------- */
 html[data-theme="sepia"] {
+  --ab-ico:        rgba(208, 138, 90, .10);
+  --ab-nav-on:     #D08A5A;
+  --ab-nav-on-ink: #14100A;
+  --ab-chip:      rgba(208, 138, 90, .06);
+  --ab-chip-on:   rgba(208, 138, 90, .20);
+  --ab-chip-next: rgba(208, 138, 90, .12);
     --ab-hl-a: rgba(208, 138, 90, .28);
     --ab-hl-b: rgba(208, 138, 90, .14);
     --ab-bg-top: #2A2016;
@@ -183,4 +207,78 @@ html[data-theme="sepia"] .ab-screen {
         repeating-linear-gradient(90deg, rgba(208, 138, 90, .035) 0 1px, transparent 1px 3px),
         repeating-linear-gradient(0deg, rgba(90, 70, 48, .030) 0 1px, transparent 1px 4px),
         linear-gradient(180deg, var(--ab-bg-top) 0%, var(--ab-bg) 45%, var(--ab-bg-deep) 100%);
+}
+
+/* ==== the eight surface tokens per theme (design: Muse 14 Dec 2026) ==== */
+html[data-theme="glass"] {
+  --ab-ico:        rgba(255, 255, 255, .05);
+  --ab-nav-on:     #FFFFFF;
+  --ab-nav-on-ink: #0A0F1A;
+  --ab-chip:      rgba(255, 255, 255, .05);
+  --ab-chip-on:   rgba(255, 255, 255, .16);
+  --ab-chip-next: rgba(255, 255, 255, .10);
+  --ab-bar:        rgba(7, 11, 18, .68);
+  --ab-surface-2:  rgba(255, 255, 255, .09);
+  --ab-surface-3:  rgba(255, 255, 255, .12);
+  --ab-edge:       rgba(255, 255, 255, .16);
+  --ab-scrim-a:    rgba(30, 36, 50, .22);
+  --ab-scrim-b:    rgba(24, 29, 41, .20);
+  --ab-scrim-a2:   rgba(30, 36, 50, .16);
+  --ab-scrim-b2:   rgba(24, 29, 41, .14);
+  --ab-scrim-g1:   rgba(30, 36, 50, .20);
+  --ab-scrim-g2:   rgba(24, 29, 41, .18);
+}
+html[data-theme="mashrabiya"] {
+  --ab-ico:        rgba(201, 162, 39, .10);
+  --ab-nav-on:     #C9A227;
+  --ab-nav-on-ink: #0A0F1A;
+  --ab-chip:      rgba(201, 162, 39, .06);
+  --ab-chip-on:   rgba(201, 162, 39, .20);
+  --ab-chip-next: rgba(201, 162, 39, .12);
+  --ab-bar:        rgba(4, 20, 13, .88);
+  --ab-surface-2:  rgba(201, 162, 39, .10);
+  --ab-surface-3:  rgba(201, 162, 39, .16);
+  --ab-edge:       rgba(201, 162, 39, .28);
+  --ab-scrim-a:    rgba(201, 162, 39, .10);
+  --ab-scrim-b:    rgba(201, 162, 39, .06);
+  --ab-scrim-a2:   rgba(201, 162, 39, .07);
+  --ab-scrim-b2:   rgba(201, 162, 39, .04);
+  --ab-scrim-g1:   rgba(201, 162, 39, .09);
+  --ab-scrim-g2:   rgba(201, 162, 39, .05);
+}
+html[data-theme="night"] {
+  --ab-ico:        rgba(220, 230, 245, .08);
+  --ab-nav-on:     #DCE6F5;
+  --ab-nav-on-ink: #0A0F1A;
+  --ab-chip:      rgba(220, 230, 245, .05);
+  --ab-chip-on:   rgba(220, 230, 245, .18);
+  --ab-chip-next: rgba(220, 230, 245, .11);
+  --ab-bar:        rgba(6, 11, 36, .84);
+  --ab-surface-2:  rgba(220, 230, 245, .08);
+  --ab-surface-3:  rgba(220, 230, 245, .13);
+  --ab-edge:       rgba(220, 230, 245, .22);
+  --ab-scrim-a:    rgba(220, 230, 245, .06);
+  --ab-scrim-b:    rgba(220, 230, 245, .03);
+  --ab-scrim-a2:   rgba(220, 230, 245, .04);
+  --ab-scrim-b2:   rgba(220, 230, 245, .02);
+  --ab-scrim-g1:   rgba(220, 230, 245, .05);
+  --ab-scrim-g2:   rgba(220, 230, 245, .03);
+}
+html[data-theme="sepia"] {
+  --ab-ico:        rgba(208, 138, 90, .10);
+  --ab-nav-on:     #D08A5A;
+  --ab-nav-on-ink: #14100A;
+  --ab-chip:      rgba(208, 138, 90, .06);
+  --ab-chip-on:   rgba(208, 138, 90, .20);
+  --ab-chip-next: rgba(208, 138, 90, .12);
+  --ab-bar:        rgba(34, 26, 18, .90);
+  --ab-surface-2:  rgba(208, 138, 90, .09);
+  --ab-surface-3:  rgba(208, 138, 90, .14);
+  --ab-edge:       rgba(90, 70, 48, .85);
+  --ab-scrim-a:    rgba(208, 138, 90, .08);
+  --ab-scrim-b:    rgba(160, 110, 70, .05);
+  --ab-scrim-a2:   rgba(208, 138, 90, .05);
+  --ab-scrim-b2:   rgba(160, 110, 70, .03);
+  --ab-scrim-g1:   rgba(208, 138, 90, .07);
+  --ab-scrim-g2:   rgba(160, 110, 70, .04);
 }
