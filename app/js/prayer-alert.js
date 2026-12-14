@@ -357,9 +357,23 @@
         return out;
     }
     function clearAlarms() {
-        var A = TZ("alarm"), n = 0;
+        var A = TZ("alarm"), n = 0, known = {};
         if (!A || typeof A.remove !== "function") { try { global.localStorage.removeItem(ALARM_KEY); } catch (e0) {} return 0; }
-        alarmList().forEach(function (e) { try { A.remove(e.id); n++; } catch (e) {} });
+        alarmList().forEach(function (e) { known[e.id] = 1; try { A.remove(e.id); n++; } catch (e) {} });
+        /* 14 Dec 2026 (owner: «عند إيقاف تنبيهات صلاة لانشر وأبرار لسه برضه بيفتح على الشاشة»): the stored list is the
+           only place this app knows its own alarm ids from, so an alarm registered by an older build, or by a run
+           whose list was lost, stayed registered forever and kept opening the app at the prayer time with the
+           alerts switched off. getAll() returns every alarm THIS app registered, so anything the list does not
+           know about is ours to remove too. */
+        try {
+            if (typeof A.getAll === "function") {
+                var all = A.getAll() || [];
+                for (var gi = 0; gi < all.length; gi++) {
+                    var gid = all[gi] && all[gi].id;
+                    if (gid && !known[gid]) { try { A.remove(gid); n++; } catch (eg) {} }
+                }
+            }
+        } catch (eG) {}
         try { global.localStorage.removeItem(ALARM_KEY); } catch (e2) {}
         return n;
     }
@@ -453,6 +467,12 @@
     }
     var lastAlarmError = "", lastAlarmAt = 0;
     function alertsOff() { try { return !!(sys && sys.pref && sys.pref("prayerAlerts") === false); } catch (e) { return false; } }
+    /* 14 Dec 2026 (owner, measured): switching the alerts OFF did not touch the alarms that were already
+       registered - the pref listener in js/prayer.js only pushes the flag to the root daemon, and the only
+       place that clears the alarms (alarmSync) ran at start, every six hours, on visibilitychange and on a
+       clock change. So a TV holding a month of alarms went on opening the app at every prayer time with the
+       switch off. The switch now clears them the moment it is turned off. */
+    try { if (sys && sys.onPref) sys.onPref("prayerAlerts", function () { try { alarmSync(); } catch (ePA) {} }); } catch (ePS) {}
 
     /* v8.9.124: which route carries the prayer alert.
        Root daemon reachable AND holding a fresh prayer schedule: the daemon plays the prayer itself in the background

@@ -14271,9 +14271,23 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         return out;
     }
     function clearAlarms() {
-        var A = TZ("alarm"), n = 0;
+        var A = TZ("alarm"), n = 0, known = {};
         if (!A || typeof A.remove !== "function") { try { global.localStorage.removeItem(ALARM_KEY); } catch (e0) {} return 0; }
-        alarmList().forEach(function (e) { try { A.remove(e.id); n++; } catch (e) {} });
+        alarmList().forEach(function (e) { known[e.id] = 1; try { A.remove(e.id); n++; } catch (e) {} });
+        /* 14 Dec 2026 (owner: «عند إيقاف تنبيهات صلاة لانشر وأبرار لسه برضه بيفتح على الشاشة»): the stored list is the
+           only place this app knows its own alarm ids from, so an alarm registered by an older build, or by a run
+           whose list was lost, stayed registered forever and kept opening the app at the prayer time with the
+           alerts switched off. getAll() returns every alarm THIS app registered, so anything the list does not
+           know about is ours to remove too. */
+        try {
+            if (typeof A.getAll === "function") {
+                var all = A.getAll() || [];
+                for (var gi = 0; gi < all.length; gi++) {
+                    var gid = all[gi] && all[gi].id;
+                    if (gid && !known[gid]) { try { A.remove(gid); n++; } catch (eg) {} }
+                }
+            }
+        } catch (eG) {}
         try { global.localStorage.removeItem(ALARM_KEY); } catch (e2) {}
         return n;
     }
@@ -14367,6 +14381,12 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     }
     var lastAlarmError = "", lastAlarmAt = 0;
     function alertsOff() { try { return !!(sys && sys.pref && sys.pref("prayerAlerts") === false); } catch (e) { return false; } }
+    /* 14 Dec 2026 (owner, measured): switching the alerts OFF did not touch the alarms that were already
+       registered - the pref listener in js/prayer.js only pushes the flag to the root daemon, and the only
+       place that clears the alarms (alarmSync) ran at start, every six hours, on visibilitychange and on a
+       clock change. So a TV holding a month of alarms went on opening the app at every prayer time with the
+       switch off. The switch now clears them the moment it is turned off. */
+    try { if (sys && sys.onPref) sys.onPref("prayerAlerts", function () { try { alarmSync(); } catch (ePA) {} }); } catch (ePS) {}
 
     /* v8.9.124: which route carries the prayer alert.
        Root daemon reachable AND holding a fresh prayer schedule: the daemon plays the prayer itself in the background
@@ -19378,6 +19398,20 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var i = stack.indexOf(nav);
         if (i !== -1) stack.splice(i, 1);
         stack.push(nav);
+        /* 14 Dec 2026 (owner, measured): the radio, the calculator, the complaint form, the sahaba list and the
+           tasks page all set their focus while the screen was still hidden, and setFocus() refuses a covered
+           Home - so each of them opened with the document's only ring on the Home hero, hidden at 0,0, and
+           nothing on the screen in front of the viewer. Measured before the fix on all five: 1 ring, the Home
+           hero. By the time a screen pushes its Nav the screen is visible, so this is the point where the ring
+           can be put on the tile the screen itself already chose - and only when the screen has no ring yet,
+           so a screen that focused correctly is left alone. */
+        try {
+            if (nav && nav.root && nav.current && nav.focus && !nav.root.querySelector(".is-focused")) {
+                var c0 = nav.current();
+                var r0 = c0 && c0.getBoundingClientRect ? c0.getBoundingClientRect() : null;
+                if (c0 && r0 && r0.width > 0 && r0.height > 0) nav.focus(nav.index >= 0 ? nav.index : 0);
+            }
+        } catch (eRing) {}
     }
     function popNav(nav) {
         var i = stack.indexOf(nav);
@@ -19773,6 +19807,23 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 global.requestAnimationFrame(function () { try { root.style.transition = ""; } catch (eT) {} });
             }
         } catch (e2) {}
+        /* 14 Dec 2026 (owner, measured on the radio, the calculator, the complaint form, the sahaba list and
+           the tasks page): every one of them called nav.focus() BEFORE this function made the screen visible,
+           and setFocus() above refuses a Home tile while the Home is covered - so the screen opened with the
+           only ring in the document still painted on the covered Home card (hidden at 0,0) and nothing at all
+           on the screen the viewer was looking at. Measured before: 1 ring, the Home hero, on all five.
+           The screen's own Nav has already chosen its tile by the time we get here, so one re-assert after
+           the screen is really visible puts the ring where the screen meant it to be. */
+        try {
+            var tn = global.APL && global.APL.topNav ? global.APL.topNav() : null;
+            var cur = tn && tn.current ? tn.current() : null;
+            if (cur && root.contains && root.contains(cur) && tn.focus) {
+                var mine = 0;
+                var all = document.querySelectorAll ? document.querySelectorAll(".is-focused") : [];
+                for (var fi = 0; fi < all.length; fi++) if (root.contains(all[fi])) mine++;
+                if (!mine) tn.focus(tn.index >= 0 ? tn.index : 0);
+            }
+        } catch (eR) {}
         return root;
     };
     global.APL.hideScreen = function (root) {
