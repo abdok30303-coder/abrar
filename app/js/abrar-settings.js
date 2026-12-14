@@ -737,8 +737,14 @@
         if (i < 0) return false;
         refreshIfTop();
         if (pick) {
-            /* the picker's rows are the column: the arrows move between them, OK takes one, Back leaves */
+            /* the picker's rows are the column: the arrows move between them, OK takes one, Back leaves.
+               14 Dec 2026 (Muse, measured): the section list wraps and the picker did not, so Down on the last
+               method stopped dead. Both wrap now - one rule for the column, whether it lists sections or
+               choices. */
             if (code === enter) { if (!enterSeen(i, e)) pickApply(i); return true; }
+            var pn = pick.options.length;
+            if (code === down && i === pn - 1) { nav.focus(0); if (APL.sound) APL.sound.tick(); return true; }
+            if (code === up && i === 0) { nav.focus(pn - 1); if (APL.sound) APL.sound.tick(); return true; }
             return false;
         }
         if (i < ROW0) {

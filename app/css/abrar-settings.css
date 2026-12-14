@@ -38,7 +38,7 @@ html[dir="rtl"] .abset__inner { direction: rtl; }
 /* ---------- the section list ---------- */
 .abset__list {
     position: absolute; top: 276px; right: 80px; width: 640px; height: 624px;
-    display: flex; flex-direction: column; gap: 6px; box-sizing: border-box;
+    display: flex; flex-direction: column; gap: 4px; box-sizing: border-box;
 }
 /* design round 20: eight sections, so a tile is 68px with a 10px gap (8 x 68 + 7 x 10 = 614) - the
    column keeps its 624px and nothing moves. */
@@ -46,7 +46,10 @@ html[dir="rtl"] .abset__inner { direction: rtl; }
    landed under the bottom bar with 19x7px of overlap, and this column does not scroll with the cursor.
    Nine sections fit the same 624px exactly at 64px with a 6px gap (9 x 64 + 8 x 6 = 624), so the last
    row ends at 900 on 1080 and 600 on 720 - above the bar on both, and no row changes size by more than
-   4px. The real fix (the column scrolls with the cursor like every other list) is the next round. */
+   4px. The real fix (the column scrolls with the cursor like every other list) is the next round.
+   14 Dec 2026 (Muse, second pass): fitting EXACTLY left zero safe space under the last row. The gap is
+   4px now (9 x 64 + 8 x 4 = 608), so the column keeps 16px of air under «عن أبرار» and the rows stay
+   64px - the same height as the picker's rows, so the two lists still look like one screen. */
 .abset__sec {
     height: 64px; flex: none; box-sizing: border-box;
     display: flex; align-items: center; justify-content: space-between;
