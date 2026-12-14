@@ -31030,7 +31030,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try {
             var bare = (name === "read" || name === "tafsir");
             if (bare && APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars();
-            else if (!bare && APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "mushaf", back: function () { close(); }, page: root });
+            /* 14 Dec 2026 (owner): attachBars only adds the bottom bar's buttons to the focus list when it
+               is handed the screen's nav (abrar-chrome.js: `if (opts.nav) hook(opts.nav, extras)`). Without
+               it the bar was drawn and unreachable: the Mushaf screen had 2 focus tiles and 0 for the bar,
+               so DOWN from the last verse did nothing. */
+            else if (!bare && APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "mushaf", back: function () { close(); }, page: root, nav: nav });
         } catch (eBars) {}
         applySideInline();   /* v7.1.0/v8.4.1: full screen reader for Mushaf and books */
         if (name !== "read" && name !== "tafsir" && brandTitle) { brandTitle.textContent = T("المصحف الشريف"); brandSub.textContent = T("رواية حفص عن عاصم"); brandWird.textContent = ""; }
@@ -38742,7 +38746,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            the section list (a closed ring) and the panel beside it; the way out of Settings is Back. A bar the
            arrows can enter is a bar the arrows can strand the cursor on - measured on the remote: Down on the
            bar did nothing and Up walked into the panel's rows and stopped. */
-        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings" }));
+        /* 14 Dec 2026 (owner): every other screen hands buildNav its reg so the bar's buttons land in the
+           screen's tiles; this one did not, so Settings had 11 content tiles and 0 for its own bar. */
+        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings", reg: reg }));
     }
 
     /* ---------- the rows take the cursor ----------

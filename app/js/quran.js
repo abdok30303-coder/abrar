@@ -596,7 +596,11 @@
         try {
             var bare = (name === "read" || name === "tafsir");
             if (bare && APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars();
-            else if (!bare && APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "mushaf", back: function () { close(); }, page: root });
+            /* 14 Dec 2026 (owner): attachBars only adds the bottom bar's buttons to the focus list when it
+               is handed the screen's nav (abrar-chrome.js: `if (opts.nav) hook(opts.nav, extras)`). Without
+               it the bar was drawn and unreachable: the Mushaf screen had 2 focus tiles and 0 for the bar,
+               so DOWN from the last verse did nothing. */
+            else if (!bare && APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "mushaf", back: function () { close(); }, page: root, nav: nav });
         } catch (eBars) {}
         applySideInline();   /* v7.1.0/v8.4.1: full screen reader for Mushaf and books */
         if (name !== "read" && name !== "tafsir" && brandTitle) { brandTitle.textContent = T("المصحف الشريف"); brandSub.textContent = T("رواية حفص عن عاصم"); brandWird.textContent = ""; }

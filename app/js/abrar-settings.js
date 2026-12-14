@@ -839,7 +839,9 @@
            the section list (a closed ring) and the panel beside it; the way out of Settings is Back. A bar the
            arrows can enter is a bar the arrows can strand the cursor on - measured on the remote: Down on the
            bar did nothing and Up walked into the panel's rows and stopped. */
-        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings" }));
+        /* 14 Dec 2026 (owner): every other screen hands buildNav its reg so the bar's buttons land in the
+           screen's tiles; this one did not, so Settings had 11 content tiles and 0 for its own bar. */
+        inner.appendChild(APL.abrarChrome.buildNav({ current: "settings", reg: reg }));
     }
 
     /* ---------- the rows take the cursor ----------
