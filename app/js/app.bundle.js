@@ -36910,9 +36910,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             b.__run = function () { b.click(); };
             extras.push(b);
         });
+        /* 14 Dec 2026 (owner, measured at 1280x720): «Calculatrices» is 125px in a bar that has 1173 for eleven
+           items, and it was the one label that still did not fit after the bar gave its spacing back. The bar
+           says «Calculs»; the screen keeps its full name. */
+        var shortFr = (APL.lang === "fr" && global.innerHeight && global.innerHeight <= 800) ? { Calculators: "Calculs" } : null;
         ITEMS.forEach(function (it, i) {
             var item = el("div", "ah-nav__item", ((APL.navIcons || {})[it.icon] || ""));
-            item.appendChild(el("span", "abset__navt", L(it.ar, it.en)));
+            item.appendChild(el("span", "abset__navt", (shortFr && shortFr[it.en]) || L(it.ar, it.en)));
             item.__run = it.go;
             item.addEventListener("click", it.go);
             bar.appendChild(item);
