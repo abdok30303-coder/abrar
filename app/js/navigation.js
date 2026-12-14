@@ -719,7 +719,16 @@
                after opening and closing the adhkar and the hadith: the stack stayed at 2 with one screen
                open. offsetParent is null for anything display:none, and it costs one property read. */
             try {
-                if (n && n.root && n.root.offsetParent === null) { stack.pop(); continue; }
+                /* 14 Dec 2026 (measured on the tasbih): offsetParent is null for a POSITION:FIXED root as well as
+                   for a display:none one, so a fixed overlay's Nav was popped the moment it was pushed and
+                   APL.topNav() went on answering with the Home Screen's Nav - fifteen tiles, all 0x0. What
+                   decides "dead" is whether the root is rendered at all: a hidden element has no client rects,
+                   a fixed one has its own. */
+                if (n && n.root && n.root.offsetParent === null) {
+                    var rects = 0;
+                    try { rects = n.root.getClientRects ? n.root.getClientRects().length : 0; } catch (eRC) { rects = 0; }
+                    if (!rects) { stack.pop(); continue; }
+                }
             } catch (eHidden) {}
             if (!n || !n.tiles || !n.tiles.length) break;
             for (var i = 0; i < n.tiles.length; i++) {
@@ -759,6 +768,20 @@
         var i = stack.indexOf(nav);
         if (i !== -1) stack.splice(i, 1);
         stack.push(nav);
+        /* 14 Dec 2026 (owner, measured): the radio, the calculator, the complaint form, the sahaba list and the
+           tasks page all set their focus while the screen was still hidden, and setFocus() refuses a covered
+           Home - so each of them opened with the document's only ring on the Home hero, hidden at 0,0, and
+           nothing on the screen in front of the viewer. Measured before the fix on all five: 1 ring, the Home
+           hero. By the time a screen pushes its Nav the screen is visible, so this is the point where the ring
+           can be put on the tile the screen itself already chose - and only when the screen has no ring yet,
+           so a screen that focused correctly is left alone. */
+        try {
+            if (nav && nav.root && nav.current && nav.focus && !nav.root.querySelector(".is-focused")) {
+                var c0 = nav.current();
+                var r0 = c0 && c0.getBoundingClientRect ? c0.getBoundingClientRect() : null;
+                if (c0 && r0 && r0.width > 0 && r0.height > 0) nav.focus(nav.index >= 0 ? nav.index : 0);
+            }
+        } catch (eRing) {}
     }
     function popNav(nav) {
         var i = stack.indexOf(nav);
@@ -1154,6 +1177,23 @@
                 global.requestAnimationFrame(function () { try { root.style.transition = ""; } catch (eT) {} });
             }
         } catch (e2) {}
+        /* 14 Dec 2026 (owner, measured on the radio, the calculator, the complaint form, the sahaba list and
+           the tasks page): every one of them called nav.focus() BEFORE this function made the screen visible,
+           and setFocus() above refuses a Home tile while the Home is covered - so the screen opened with the
+           only ring in the document still painted on the covered Home card (hidden at 0,0) and nothing at all
+           on the screen the viewer was looking at. Measured before: 1 ring, the Home hero, on all five.
+           The screen's own Nav has already chosen its tile by the time we get here, so one re-assert after
+           the screen is really visible puts the ring where the screen meant it to be. */
+        try {
+            var tn = global.APL && global.APL.topNav ? global.APL.topNav() : null;
+            var cur = tn && tn.current ? tn.current() : null;
+            if (cur && root.contains && root.contains(cur) && tn.focus) {
+                var mine = 0;
+                var all = document.querySelectorAll ? document.querySelectorAll(".is-focused") : [];
+                for (var fi = 0; fi < all.length; fi++) if (root.contains(all[fi])) mine++;
+                if (!mine) tn.focus(tn.index >= 0 ? tn.index : 0);
+            }
+        } catch (eR) {}
         return root;
     };
     global.APL.hideScreen = function (root) {

@@ -2741,6 +2741,8 @@
                 try { playerBtns[focusIdx].focus(); } catch (e) {}
             }
         }
+        /* the tile list follows the ring: whichever control is focused is the one the nav reports */
+        try { if (qaNav && qaNav.sync) qaNav.sync(); } catch (eQ) {}
     }
 
     function activateFocusedItem() {
@@ -2900,9 +2902,28 @@
                 handleKey: function (e) {
                     onKeyDown(e);
                 },
-                rawArrowKeys: true
+                rawArrowKeys: true,
+                /* 14 Dec 2026 (owner, measured): this nav carried no tiles and no root at all, so the listening
+                   page read as "0 focusable elements" in every scan and nothing could say which element the page
+                   was on. The player keeps its own ring and its own key handling - that is untouched - but it now
+                   reports the controls it moves between, so the page is no longer invisible to the rest of the app. */
+                root: rootEl,
+                tiles: [],
+                current: function () { return rootEl ? rootEl.querySelector(".is-focused") : null; },
+                sync: function () {
+                    if (!rootEl) return;
+                    var list = rootEl.querySelectorAll(".qa-pill, .qa-btn"), out = [], i;
+                    for (i = 0; i < list.length; i++) {
+                        out.push({ el: list[i], run: (function (b) { return function () { try { b.click(); } catch (e) {} }; })(list[i]) });
+                    }
+                    qaNav.tiles = out;
+                    qaNav.index = -1;
+                    for (i = 0; i < out.length; i++) if (out[i].el.classList.contains("is-focused")) { qaNav.index = i; break; }
+                }
             };
         }
+        qaNav.root = rootEl;
+        try { qaNav.sync(); } catch (eQS) {}
         if (APL.pushNav) APL.pushNav(qaNav);
 
         renderHeader();

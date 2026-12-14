@@ -199,6 +199,7 @@
         var target = l[st.f];
         if (global.APL && global.APL.setFocus) global.APL.setFocus(target);
         else for (var j = 0; j < l.length; j++) l[j].classList.toggle("is-focused", j === st.f);
+        try { if (tbNav && tbNav.sync) tbNav.sync(); } catch (eTN) {}
         var e = l[st.f], host = e.parentNode;
         if (host && host.classList.contains("tb-list")) { var er = e.getBoundingClientRect(), hr = host.getBoundingClientRect(); if (er.top < hr.top) host.scrollTop -= hr.top - er.top + 6; else if (er.bottom > hr.bottom) host.scrollTop += er.bottom - hr.bottom + 6; }
     }
@@ -868,6 +869,7 @@
         }
         if (APL.sound && APL.sound.tick && c >= 37 && c <= 40) APL.sound.tick();
     }
+    var tbNav = null;
     function open(done, opts) {
         /* v0.1.0: the engine is its own lazy file. If a caller opens the window before that file has
            arrived, the old code read APL.tasbihEngine.DHIKRS and threw "Cannot read properties of
@@ -909,7 +911,41 @@
         try { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) {}
         /* §16.8: the same two bars on every screen. Decorative here: the tasbih keeps its own remote
            mapping (OK counts, arrows change the dhikr), so they are not added to any tile list. */
-        try { if (APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "tasbih", back: function () { close(); }, page: box }); } catch (e0) {} handler = APL.diagScreen ? APL.diagScreen.wrapKey(onKey, "Tasbih") : onKey; document.addEventListener("keydown", handler, true);
+        try { if (APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "tasbih", back: function () { close(); }, page: box }); } catch (e0) {}
+        /* 14 Dec 2026 (owner, measured): the tasbih pushed no Nav of its own, so APL.topNav() stayed on the Home
+           Screen's Nav while this window was open - fifteen tiles, every one of them 0x0, index 2. Nothing on this
+           screen moves the ring through that Nav (its keys are its own, below), but anything else that asks the app
+           "what is focused here" got the Home's dead tiles and would have moved a cursor nobody can see. This Nav
+           only describes the tasbih: its root, and whichever element is really carrying the ring. */
+        if (!tbNav) {
+            tbNav = {
+                root: box,
+                tiles: [],
+                handleKey: onKey,
+                rawArrowKeys: true,
+                current: function () { return box ? box.querySelector(".is-focused") : null; },
+                sync: function () {
+                    if (!box) return;
+                    var out = [], i, l = (st && st.items) ? st.items : [];
+                    for (i = 0; i < l.length; i++) out.push({ el: l[i], run: (function (x) { return function () { try { x.click(); } catch (e) {} }; })(l[i]) });
+                    if (!out.length) {
+                        /* the count screen has no rows: the counter itself is what carries the ring, and it is the
+                           one thing on this screen the viewer can be "on" - so it is the screen's single tile */
+                        var cur = box.querySelector(".is-focused") || box.querySelector(".tb-countwrap");
+                        if (cur) out.push({ el: cur, run: function () {} });
+                    }
+                    tbNav.tiles = out;
+                    tbNav.index = -1;
+                    for (i = 0; i < out.length; i++) if (out[i].el.classList.contains("is-focused")) { tbNav.index = i; break; }
+                    if (tbNav.index < 0 && st && typeof st.f === "number" && st.f >= 0 && st.f < out.length) tbNav.index = st.f;
+                }
+            };
+        }
+        tbNav.root = box;
+        try { tbNav.sync(); if (APL.pushNav) APL.pushNav(tbNav); } catch (eNav) {}
+        /* the counter is painted a beat after the window opens, so the tile list is taken once more when it is there */
+        setTimeout(function () { try { if (tbNav && tbNav.sync) tbNav.sync(); } catch (eT2) {} }, 80);
+        handler = APL.diagScreen ? APL.diagScreen.wrapKey(onKey, "Tasbih") : onKey; document.addEventListener("keydown", handler, true);
         /* 13 Dec 2026: keyup no longer counts (see onKey). It only clears the old hold timer. */
         handlerUp = function (e) {
             if (e.keyCode !== APL.KEY.ENTER || !st) return;
@@ -949,6 +985,7 @@
            app - and after a reopen it painted on the new screen. It is stopped here, before st goes. */
         try { if (st && st.paintT) clearInterval(st.paintT); if (st) { st.paintT = null; st.qCount = 0; } } catch (eT) {}
         document.removeEventListener("keydown", handler, true);
+        try { if (tbNav && APL.popNav) APL.popNav(tbNav); tbNav = null; } catch (ePop) {}
         if (handlerUp) document.removeEventListener("keyup", handlerUp, true);
         if (box.parentNode) box.parentNode.removeChild(box);
         try { if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars(); } catch (e1) {}

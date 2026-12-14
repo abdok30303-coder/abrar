@@ -19358,7 +19358,16 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                after opening and closing the adhkar and the hadith: the stack stayed at 2 with one screen
                open. offsetParent is null for anything display:none, and it costs one property read. */
             try {
-                if (n && n.root && n.root.offsetParent === null) { stack.pop(); continue; }
+                /* 14 Dec 2026 (measured on the tasbih): offsetParent is null for a POSITION:FIXED root as well as
+                   for a display:none one, so a fixed overlay's Nav was popped the moment it was pushed and
+                   APL.topNav() went on answering with the Home Screen's Nav - fifteen tiles, all 0x0. What
+                   decides "dead" is whether the root is rendered at all: a hidden element has no client rects,
+                   a fixed one has its own. */
+                if (n && n.root && n.root.offsetParent === null) {
+                    var rects = 0;
+                    try { rects = n.root.getClientRects ? n.root.getClientRects().length : 0; } catch (eRC) { rects = 0; }
+                    if (!rects) { stack.pop(); continue; }
+                }
             } catch (eHidden) {}
             if (!n || !n.tiles || !n.tiles.length) break;
             for (var i = 0; i < n.tiles.length; i++) {
@@ -35650,6 +35659,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 try { playerBtns[focusIdx].focus(); } catch (e) {}
             }
         }
+        /* the tile list follows the ring: whichever control is focused is the one the nav reports */
+        try { if (qaNav && qaNav.sync) qaNav.sync(); } catch (eQ) {}
     }
 
     function activateFocusedItem() {
@@ -35809,9 +35820,28 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 handleKey: function (e) {
                     onKeyDown(e);
                 },
-                rawArrowKeys: true
+                rawArrowKeys: true,
+                /* 14 Dec 2026 (owner, measured): this nav carried no tiles and no root at all, so the listening
+                   page read as "0 focusable elements" in every scan and nothing could say which element the page
+                   was on. The player keeps its own ring and its own key handling - that is untouched - but it now
+                   reports the controls it moves between, so the page is no longer invisible to the rest of the app. */
+                root: rootEl,
+                tiles: [],
+                current: function () { return rootEl ? rootEl.querySelector(".is-focused") : null; },
+                sync: function () {
+                    if (!rootEl) return;
+                    var list = rootEl.querySelectorAll(".qa-pill, .qa-btn"), out = [], i;
+                    for (i = 0; i < list.length; i++) {
+                        out.push({ el: list[i], run: (function (b) { return function () { try { b.click(); } catch (e) {} }; })(list[i]) });
+                    }
+                    qaNav.tiles = out;
+                    qaNav.index = -1;
+                    for (i = 0; i < out.length; i++) if (out[i].el.classList.contains("is-focused")) { qaNav.index = i; break; }
+                }
             };
         }
+        qaNav.root = rootEl;
+        try { qaNav.sync(); } catch (eQS) {}
         if (APL.pushNav) APL.pushNav(qaNav);
 
         renderHeader();
