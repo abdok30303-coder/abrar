@@ -183,6 +183,34 @@ html[data-theme="nightink"] .ab-screen::after {
 /* the kill switch the owner asked for: no blur, no grain */
 html.no-blur[data-theme="nightink"] .ab-screen::after { display: none; }
 
+/* ---------- the adhkar grid, on «حبر الليل»'s own tokens ----------
+   14 Dec 2026 (owner's decision): the spec's adhkar LIST (104px rows, 1740x816, a 45% focus, a transform
+   scroll) describes a screen the app does not have - the live screen is this grid of 27 category cards. The
+   list items are N/A; the tokens, the surface and the motion land on the real cards instead, and the geometry
+   does not move: 422x116, 24 gap, 552 zone. Scoped to this theme so the four shipped themes keep the surface
+   they have today. */
+html[data-theme="nightink"] .adh-card {
+    background: var(--ab-glass); border-color: var(--ab-edge);
+}
+html[data-theme="nightink"] .adh-card.is-focused {
+    background: var(--ab-glass-2); border-color: var(--ab-edge-2);
+}
+html[data-theme="nightink"] .adh-card__n { color: var(--ab-text); }
+html[data-theme="nightink"] .adh-card__c { color: var(--ab-text-2); }
+html[data-theme="nightink"] .adh-card__ico { color: var(--ab-text-2); }
+html[data-theme="nightink"] .adh-card.is-done { border-color: var(--ab-edge-2); }
+html[data-theme="nightink"] .adh-card.is-done .adh-card__c { color: var(--ab-gold-light); }
+
+/* the owner's motion, on the cards: 180ms on the curve the spec names. It needs !important because
+   custom.css carries a global `.is-focused { transition: … 160ms … !important }` that reaches every focused
+   element in the app; this is scoped to the adhkar cards only, so no other screen changes speed. */
+html body .adh-card,
+html body .adh-card.is-focused {
+    transition: background-color 180ms cubic-bezier(.22, 1, .36, 1),
+                border-color 180ms cubic-bezier(.22, 1, .36, 1),
+                box-shadow 180ms cubic-bezier(.22, 1, .36, 1) !important;
+}
+
 
 html[data-theme="night"] {
   --ab-ico:        rgba(220, 230, 245, .08);

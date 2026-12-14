@@ -5825,7 +5825,11 @@ body.qa-night-on .qa-widget-slot::after { content: ""; position: absolute; top: 
    its content now, and 116px is the floor instead of the height. */
 .adh-grid { display: grid; grid-template-columns: repeat(4, 422px); grid-auto-rows: auto; gap: 24px; flex: none; width: 1760px; margin: 0 auto; }
 .adh-card { display: flex; align-items: center; gap: 14px; height: auto; min-height: 116px; padding: 0 18px; border-radius: 18px;
-    background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .10); box-sizing: border-box; }
+    background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .10); box-sizing: border-box;
+    /* the owner's motion, one curve everywhere: the card's own surface answers the cursor, and a card that is
+       pressed twice in a row must not queue two answers */
+    transition: background-color 180ms cubic-bezier(.22, 1, .36, 1), border-color 180ms cubic-bezier(.22, 1, .36, 1),
+                box-shadow 180ms cubic-bezier(.22, 1, .36, 1); }
 .adh-card__ico { flex: none; display: flex; color: #C7CDD8; }
 .adh-card__w { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 0; flex: 1; }
 .adh-card__n { font-size: 32px; font-weight: 600; line-height: 1.12; color: #FFFFFF; white-space: normal; overflow-wrap: normal; word-break: normal; }
