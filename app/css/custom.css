@@ -6811,3 +6811,17 @@ body.font-150 .adhh-grid--hk .adhh-n { font-size: calc(28px * 1.35) !important; 
     border-radius: 0 !important;
     -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
+
+/* 14 Dec 2026 (owner, on his TV): the ayah ran off the card and was cut with no sign that anything was
+   missing - «وَالْجُوعِ» and then nothing, with no «…». The text box was 1460px inside a 973px card and it
+   never wrapped, because as a flex item it kept its max-content width. It shrinks to the card now, wraps,
+   and a text that still does not fit ends in «…» instead of stopping silently. Font size and colour are
+   untouched: this is the wrap and the ellipsis only. */
+.statusx--wide .sx-ayah, .statusx--wide .sx-ev, .sx-ayah, .sx-ev { min-width: 0; max-width: 100%; }
+html[dir] body.sx-unified .statusx--wide .sx-ayah__t,
+.statusx--wide .sx-ayah__t,
+.sx-ayah__t {
+    min-width: 0; max-width: 100%;
+    white-space: normal; overflow-wrap: anywhere; word-break: break-word;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
