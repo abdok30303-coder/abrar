@@ -38965,7 +38965,21 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         if (code === down) {
             if (i < ROW0 + rowCount() - 1) nav.focus(i + 1);
-            else { nav.focus(secIdx); if (APL.sound) APL.sound.tick(); }            /* past the last row: the list */
+            else {
+                /* 14 Dec 2026 (owner, measured): past the last row the ring went back into the section list
+                   (9 -> 0 -> 1), so the bottom bar could not be reached with Down at all. The bar is the next
+                   stop below the last row, and it is entered at its FIRST button - the rule the radio, the
+                   wisdom page and the prayer page follow. The list keeps its own closed ring above this. */
+                var bf = -1, q;
+                for (q = 0; q < nav.tiles.length; q++) {
+                    var tb = false;
+                    try { tb = !!(nav.tiles[q] && nav.tiles[q].closest && nav.tiles[q].closest(".ah-nav")); } catch (eB) { tb = false; }
+                    if (tb) { bf = q; break; }
+                }
+                if (bf >= 0) nav.focus(bf);
+                else nav.focus(secIdx);
+                if (APL.sound) APL.sound.tick();
+            }
             return true;
         }
         /* 12 Dec 2026 (measured defect): the section list is on the RIGHT of the rows, and the keys were the
