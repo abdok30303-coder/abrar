@@ -596,6 +596,9 @@
             }
         } catch (eBead) {}
         if (longFit) { /* the adhkar are long readings: start large and step down to fit, never below 32px */
+            /* 14 Dec 2026: a fresh slate for every draw - the class and the fixed height below carry the fade and
+               the scroll, and one left over from an earlier draw scrolled a card that now fits. */
+            longFit.classList.remove("tb-dhikr-long--scroll"); longFit.style.height = ""; longFit.style.overflow = "";
             /* v8.9.98: the space the reading actually has is the wrap minus what the count block below it really
                takes. The old fixed 360 reserve under-counted in English, where the translation sits under the Arabic
                in the same block: the ayah clipped at the top and auto-scrolled, so its first lines were never on
@@ -604,7 +607,12 @@
             try { reserve = (num.offsetHeight || 0) + (of.offsetHeight || 0) + (dias.offsetHeight || 0) + 90 + (trLine ? (trLine.offsetHeight || 0) + 12 : 0); } catch (e) { reserve = 300; }
             var limit = Math.max(220, wrap.clientHeight - reserve), fs = 44; /* space the column actually has (the column itself grows with content, so it cannot be the measure) */
             longFit.style.fontSize = fs + "px";
-            while (longFit.scrollHeight > limit && fs > 32) { fs -= 2; longFit.style.fontSize = fs + "px"; } /*: a little shrink is allowed, never tiny (elderly readers) */
+            /* 14 Dec 2026 (owner: «المحتوى الديني مايتخبّاش»): the floor was 32px, and ayaat al-kursi needs about
+               26px to fit a 1080 card - so it was cut and auto-scrolled while a size that fits was one step
+               away. The ladder goes to 24px now, and only a reading that still does not fit below that scrolls. */
+            /* a few pixels of rounding are not a cut: 6px of tolerance keeps the ladder from shrinking for a
+               sub-pixel and keeps the scroll (and its 12-second animation) off a card that fits. */
+            while (longFit.scrollHeight > limit + 6 && fs > 24) { fs -= 2; longFit.style.fontSize = fs + "px"; }
             if (trLine) {
                 /* two lines at most: the card is 220px of a 1080 screen and the reading is the Arabic, so the
                    translation is a reference line, not a second reading. Measured, not assumed: the line box comes
@@ -624,9 +632,17 @@
                     st.trSrc = { ar: d.ar, fr: d.en };
                 }
             }
-            if (longFit.scrollHeight > limit) { /* still too long at 32px (ayaat al-kursi): SCROLL it, never shrink further */
-                var over = longFit.scrollHeight - limit;
+            /* 14 Dec 2026 (measured): the card is only pinned to the budget when the reading really passes it -
+               otherwise it grows to fit and the whole reading is on the glass (fr@1920: 353px of text in a
+               347px budget, nothing hidden). And the distance it scrolls is what is really below its own edge,
+               not scrollHeight - limit: at 720 the column gives the card 220px while the budget is 200, so the
+               old arithmetic scrolled 21px to hide 1px. */
+            var over = 0;
+            if (longFit.scrollHeight > limit + 20) {
                 longFit.style.height = limit + "px"; longFit.style.overflow = "hidden";
+                over = longFit.scrollHeight - (longFit.clientHeight || limit);
+            }
+            if (over > 20) { /* still too long at 24px (ayaat al-kursi at 720): SCROLL it, never shrink further */
                 var inn = longFit.firstChild;
                 /* 13 Dec 2026 (owner): the speed was a flat 40px a second, so the French card - a longer line than the
                    English one in the same box - went by faster than anyone could read it. The pace follows the text
@@ -637,6 +653,13 @@
                 var chars = (longFit.textContent || "").length;
                 var secs = Math.max(12, Math.round(chars / 16));
                 setTimeout(function () { inn.style.transition = "transform " + secs + "s linear"; inn.style.transform = "translateY(" + (-over) + "px)"; }, 1600);
+            } else {
+                /* 14 Dec 2026 (measured): the card that fits must not keep a scroll from an earlier draw - the
+                   class carries the fade, the fixed height and the transform, and a leftover one scrolled a
+                   1px overflow for twelve seconds. */
+                longFit.classList.remove("tb-dhikr-long--scroll");
+                longFit.style.height = ""; longFit.style.overflow = "";
+                if (longFit.firstChild) { longFit.firstChild.style.transition = ""; longFit.firstChild.style.transform = ""; }
             }
         }
         /* 12 Dec 2026 (Claude, on the code): the line named the YELLOW key for reset, and the 6-button

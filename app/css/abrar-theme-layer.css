@@ -376,7 +376,11 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 
 /* the tasbih dhikr read as one 1400px block: an eye loses the line. Cap the measure so it breaks into 3-4
    lines, and give the type room. */
-.tb-dhikr-long { font-size: 34px !important; line-height: 1.6 !important; }
+/* 14 Dec 2026 (measured): the !important on both lines beat the fit ladder in js/tasbih.js, which starts at
+   44px and steps down until the reading fits its box. Every long dhikr therefore rendered at 34px whatever
+   the box was, and «آية الكرسي» was cut by 94px at 1920 (377 of text in a 283 box) and 218px at 1280. The
+   size is a DEFAULT now: the ladder sets the inline size, and this only answers before it runs. */
+.tb-dhikr-long { font-size: 34px; line-height: 1.6; }
 /* the column holds the text, the count and the label: give it the height it needs or the first line is clipped */
 .tb-txt { height: 94% !important; }
 .tb-dhikr-longin, .tb-dhikr-arb { max-width: 840px !important; margin-left: auto !important; margin-right: auto !important; }
