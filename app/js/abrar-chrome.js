@@ -170,17 +170,22 @@
         return barNum(h12 + ":" + pad(mi)) + " " + (h < 12 ? L("ص", "AM") : L("م", "PM")) + driftNote();
     }
     function barDate() {
-        var day, mon, year;
+        var day, mon, year, dow;
         try {
             var c = APL.cityClock;
-            if (c && c.parts) { var q = c.parts(barZone(), new Date()); day = q.d; mon = q.mo; year = q.y; }
+            /* 14 Dec 2026 (owner, on his TV): the bar used to print the day's name, and it printed the wrong
+               one («الأربعاء ١٤ ديسمبر ٢٠٢٦» on a Monday). The name is back, and it comes from the SAME parts
+               call as the date - the city's own clock answers y/mo/d and the weekday of that same instant -
+               so the name and the date can never disagree again. */
+            if (c && c.parts) { var q = c.parts(barZone(), new Date()); day = q.d; mon = q.mo; year = q.y; dow = q.dow; }
         } catch (e) {}
-        if (day === undefined) { var d = new Date(); day = d.getDate(); mon = d.getMonth() + 1; year = d.getFullYear(); }
+        if (day === undefined) { var d = new Date(); day = d.getDate(); mon = d.getMonth() + 1; year = d.getFullYear(); dow = d.getDay(); }
+        var dn = (typeof dow === "number") ? (APL.lang === "ar" ? DAY_AR[dow] : (APL.lang === "fr" ? DAY_FR : DAY_EN)[dow]) : "";
         if (APL.lang === "ar") {
             /* v1.41: a hard space, or Arabic-Indic digits swallow the gap and «١٢ديسمبر٢٠٢٦» reads as one word */
-            return barNum(day + "\u00A0" + MON_AR[mon - 1] + "\u00A0" + year);
+            return (dn ? dn + " " : "") + barNum(day + "\u00A0" + MON_AR[mon - 1] + "\u00A0" + year);
         }
-        return day + " " + (APL.lang === "fr" ? MON_FR[mon - 1] : MON_EN[mon - 1]) + " " + year;
+        return (dn ? dn + " " : "") + day + " " + (APL.lang === "fr" ? MON_FR : MON_EN)[mon - 1] + " " + year;
     }
     /* design round 28 (Muse 26): a day that is not today needs the same line every other screen prints -
        «السبت • ١٢ ديسمبر ٢٠٢٦» - from one place, so the prayer page can never show «أمس» once and a raw
