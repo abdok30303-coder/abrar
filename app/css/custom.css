@@ -6906,6 +6906,11 @@ html body .mq__paper.hl-on .mq__ayah.is-target.is-active-ayah {
 
 /* the short viewport (a 720p TV): Muse's numbers for this screen, and two lines instead of four */
 @media (max-height: 800px) {
+  /* owner, 14 Dec 2026 (decision (أ), via Muse): on a 720 screen the mihrab has no room for the text card
+     without it lying on the ring - measured 80px of overlap even with the ring shrunk to 180 - so the verse
+     is not shown on the mihrab at 720 at all. It still shows on 1080, where the band is 608..919 and the card
+     659..868 with no overlap. The Home card is not affected; «بدون» is unchanged. */
+  .amb__txt { display: none; }
   .amb__txt-body { font-size: 28px; -webkit-line-clamp: 2; }
   .amb__txt-src { font-size: 24px; margin-top: 4px; }
   .amb__txt-card { padding: 4px 24px; border-radius: 16px; }
