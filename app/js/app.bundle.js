@@ -25266,7 +25266,32 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     /* ---------- confirmation box (tvOS alert) ---------- */
-    var alertRoot, alertTitle, alertMsg, alertMore, alertExtra, alertBtns, alertNav, alertSpec = null, alertOpener = null, alertHidden = [];
+    var alertRoot, alertBox, alertTitle, alertMsg, alertMore, alertExtra, alertBtns, alertNav, alertSpec = null, alertOpener = null, alertHidden = [];
+
+    /* 14 Dec 2026 (measured at 1280x720): .aplalert__box keeps its authored 1000px height inside a 720px
+       screen, so «الجديد» opened with its title above the glass and its only button at y=750 - below it. The
+       viewer saw a dark screen whose remote did nothing, because the ring sat on a button that was not on the
+       screen, and only Back got out of it. The box is clamped to the viewport, so the title and the buttons
+       are on the glass at every resolution; 1920x1080 keeps the authored 1000px. */
+    function clampAlertBox() {
+        if (!alertBox) return;
+        try {
+            alertBox.style.maxHeight = "";
+            var vh = global.innerHeight || 1080;
+            var room = Math.max(240, vh - 48);
+            if (alertBox.getBoundingClientRect().height > room) alertBox.style.maxHeight = room + "px";
+        } catch (eCB) {}
+    }
+    /* an overlay that takes the ring must have that ring on the glass: the button it is on has to be inside
+       the viewport, not above or below it */
+    function alertRingOnGlass() {
+        try {
+            var el = (alertBtns && alertBtns.querySelector(".is-focused")) || (alertRoot && alertRoot.querySelector(".is-focused"));
+            if (!el) return null;
+            var r = el.getBoundingClientRect(), vh = global.innerHeight || 1080;
+            return r.height > 0 && r.top >= -1 && r.bottom <= vh + 1;
+        } catch (eRG) { return null; }
+    }
 
     /* v8.9.108 (Voice Guide): the rest of the page is hidden from a screen reader while the box is open (only what this code hid is restored) */
     function hideRest(on) {
@@ -25300,7 +25325,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         alertBtns = el("div", "aplalert__buttons");
         box.appendChild(alertTitle); box.appendChild(alertMsg); box.appendChild(alertMore); box.appendChild(alertExtra); box.appendChild(alertBtns);
         alertRoot.appendChild(box);
+        alertBox = box;
         document.body.appendChild(alertRoot);
+        try { global.addEventListener("resize", clampAlertBox); } catch (eAR) {}
         alertNav = new APL.Nav({
             onSelect: function (i) {
                 var b = alertSpec && alertSpec.buttons[i];
@@ -25364,10 +25391,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             return e;
         });
         alertRoot.classList.add("is-open");
+        clampAlertBox();
         updateMore();
         global.setTimeout(updateMore, 60);
         alertNav.setTiles(btns);
         alertNav.focus(spec.focus || 0);
+        /* the clamp is measured after the content is in; if the ring still lands off the glass (a very short
+           screen, a long message, a tall extra node) the box gives up more room and the ring is put back */
+        if (alertRingOnGlass() === false) {
+            try {
+                var vh2 = global.innerHeight || 1080;
+                alertBox.style.maxHeight = Math.max(200, vh2 - 160) + "px";
+            } catch (eC2) {}
+            alertNav.focus(spec.focus || 0);
+            try { global.APL_ALERT_OFFGLASS = (alertRingOnGlass() === false); } catch (eC3) {}
+        } else {
+            try { global.APL_ALERT_OFFGLASS = false; } catch (eC4) {}
+        }
         if (!alertNavPushed) { APL.pushNav(alertNav); alertNavPushed = true; }
     }
 
