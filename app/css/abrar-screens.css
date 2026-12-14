@@ -100,7 +100,6 @@ body.has-abrar-home #skyB { opacity: 0; }
    .ah-top__center > * could shrink, so the clock's box came out 136px under 163px of ink and the
    temperature landed on «AM». The columns keep a real floor now, and the clock keeps its own width. */
 .ah-top { column-gap: 24px; }
-.ah-top__clock { flex: 0 0 auto; }
 /* 14 Dec 2026 (Muse via the owner): «Abrar» and «Makkah» are one name, not two columns - one group with
    an 8px gap at both sizes, so the bar's column-gap separates the group from the centre instead. The group
    does not shrink: the 8px is the design, not what space-between had left over. */
@@ -109,6 +108,11 @@ body.has-abrar-home #skyB { opacity: 0; }
 /* 12 Dec 2026: the centre's items wrapped their own text when the row got tight (English put the clock
    on two lines and the Hijri date on two), so a long bar read as a broken one. One line each now. */
 .ah-top__center > * { flex: 0 1 auto; white-space: nowrap; }
+/* 14 Dec 2026 (owner): this line has to come AFTER the rule above. Same specificity, so while it sat above
+   it, it lost: the clock's flex-shrink stayed 1 and its box could still be squeezed under its own ink - the
+   exact mechanism that put the temperature on top of «AM». Measured on 130a7f5 at 1080x1080 English the box
+   was 136px against 161px of ink at 720 and 155.7 against 161 at 1080; below the rule it is 161/161. */
+.ah-top__clock { flex: 0 0 auto; }
 /* review 7: the clock is 54px and the date 30px */
 .ah-top__clock { font-size: 56px; font-weight: 700; line-height: 1; color: var(--ab-text); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .ah-top__date { font-size: 30px; font-weight: 500; color: var(--ab-text-2); }
