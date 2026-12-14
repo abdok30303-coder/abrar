@@ -36297,7 +36297,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         } catch (eB) {}
         if (badgeTxt) mid.appendChild(el("span", "ah-top__tz", badgeTxt));
         if (p.clock && p.hijri) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
-        if (p.hijri) mid.appendChild(el("span", "ah-top__date", p.hijri));
+        /* 14 Dec 2026 (owner, measured): the Hijri date shared the plain `ah-top__date` class with the Gregorian
+           one, so the short-screen rule could not tell them apart and nothing could give way when the row ran
+           out - on 1280x720 English in «قصص الصحابة» the row ended 11px past its box and the back arrow was
+           painted on top of «5 Rajab 1448 H». It carries its own class now (and keeps ah-top__date for its
+           styling), so the same rule that drops «Makkah time» can drop it. */
+        if (p.hijri) mid.appendChild(el("span", "ah-top__date ah-top__hijri", p.hijri));
         /* 12 Dec 2026 (owner): a help screen is not a prayer time. «بدون اتصال · الأوقات تقديرية»
            has nothing to qualify on a screen that only explains keys, so the caller can leave it out. */
         bar.appendChild(mid);

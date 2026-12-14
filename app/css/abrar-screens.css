@@ -444,6 +444,19 @@ body.big-text .pp2-row { height: auto; min-height: 94px; flex: none; }
        row was 11px over its own content box with it in. */
     body > .ah-top { column-gap: 16px; }
     body > .ah-top .ah-top__tz { display: none; }
+    /* 14 Dec 2026 (owner): on a short screen the row cannot hold the Gregorian date, the clock, the weather and
+       the Hijri date beside two buttons. «Makkah time» already gives way here; the Hijri date gives way with it -
+       the prayer page and the Home widget both carry it in full. Measured on 1280x720 English in «قصص الصحابة»:
+       the back arrow was painted over «5 Rajab 1448 H». */
+    body > .ah-top .ah-top__hijri { display: none; }
+    body > .ah-top .ah-top__dot { display: none; }
+    /* 14 Dec 2026 (measured): a top bar that belongs to a SCREEN is not a child of body - it is
+       `.ab-screen__inner > .ah-top` - so every rule above, which is written for the Home's bar, never reached it.
+       That is why «قصص الصحابة» on 1280x720 English painted the back arrow over «5 Rajab 1448 H» while the Home
+       bar on the same size was fine. The same two items give way in a screen's bar. */
+    .ab-screen .ah-top .ah-top__tz,
+    .ab-screen .ah-top .ah-top__hijri,
+    .ab-screen .ah-top .ah-top__dot { display: none; }
     body > .ah-top .ah-top__center > * { white-space: nowrap; }
     body > .ah-top .ah-top__date,
     body > .ah-top .ah-top__city,
