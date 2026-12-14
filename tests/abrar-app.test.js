@@ -12,7 +12,9 @@ assert.ok(!/<tizen:service/.test(cfg), "no background service");
 assert.ok(!/on-boot/.test(cfg), "no boot hook");
 assert.ok(!/privilege\/system"/.test(cfg), "no http://tizen.org/privilege/system");
 assert.ok(!/bluetooth/.test(cfg), "no bluetooth privileges");
-assert.ok(/required_version="5.0"/.test(cfg), "Tizen 5.0+");
+/* 14 Dec 2026 (owner): 6.0 is the floor - Filter Effects Level 2 lists backdrop-filter as Yes from 6.0 and
+   No on 5.5 and 5.0, so the glass this app is built on does not run on 5.x. */
+assert.ok(/required_version="6.0"/.test(cfg), "Tizen 6.0+");
 
 var L = rd("js/shell-widgets.js");
 var ids = (L.match(/id: "abrar\.[a-z]+"/g) || []).map(function (s) { return s.slice(5, -1); });
