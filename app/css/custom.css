@@ -6862,3 +6862,14 @@ body.wis-none .ah-t__n { font-size: 44px; }
 body.wis-none .ah-t__d { font-size: 66px; }
 body.wis-none .ah-t__s { font-size: 40px; }
 .ah-wis__in > .sx-ayah, .ah-wis__in > .sx-ev { flex: 0 0 auto; height: auto; }   /* the flex column centres the text only if the block is not stretched to the card */
+
+/* design round 22 (Muse, 14 Dec 2026): the playing-ayah highlight is invisible on the mushaf page.
+   custom.css hands --hlc the theme token --ab-hl-a, so the band is the theme's accent at .28-.34; the page
+   it sits on is the same cream (#F0E4CE) in all four themes, so the band measured 1.08 (glass), 1.22
+   (mashrabiya), 1.16 (night) and 1.23 (sepia) against the paper - a highlight nobody can see. The page never
+   changes, so the mark is pinned to the page instead of the theme: the soft tint stays, and a solid 4px
+   under-bar in the page's own dark gold (#9A7B24, 3.2:1 on the cream) carries the mark. */
+html body .mq__paper.hl-on .mq__ayah.is-active-ayah,
+html body .mq__paper.hl-on .mq__ayah.is-target.is-active-ayah {
+    box-shadow: inset 0 -4px 0 0 #9A7B24 !important;
+}
