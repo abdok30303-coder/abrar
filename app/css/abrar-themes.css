@@ -115,6 +115,56 @@ html[data-theme="mashrabiya"] .adh-card {
 }
 
 /* ---------- 3. night · مسجد ليلي · Night mosque · Mosquée de nuit ---------- */
+/* ---------- 5. حبر الليل · Night ink · Encre de nuit  (owner, 14 Dec 2026) ----------
+   The owner's own palette, verbatim: ink ground #0D0F0B, surface #242A1E, focus #38412E, ivory #F2EDE3,
+   muted #C9C2B2, faint #B0A992, copper #C6A15B, edge #8A6A34 (a material, never text), touch gold #E8C87E,
+   sage #8FA98F, warning #D9734F, text on gold #1A1608. Shape facts follow the night theme: radius 20/14, a
+   small shadow, no border drawn in the text colour. */
+html[data-theme="nightink"] {
+    --ab-ico:        rgba(242, 237, 227, .06);
+    --ab-nav-on:     #F2EDE3;
+    --ab-nav-on-ink: #1A1608;
+    --ab-chip:      rgba(56, 65, 46, .55);
+    --ab-chip-on:   rgba(56, 65, 46, .88);
+    --ab-chip-next: rgba(56, 65, 46, .70);
+    /* the marker on the mushaf paper: the touch gold, deeper, so it reads on cream */
+    --ab-hl-a: rgba(232, 200, 126, .30);
+    --ab-hl-b: rgba(232, 200, 126, .15);
+    --ab-bg-top: #11140F;
+    --ab-bg: #0D0F0B;
+    --ab-bg-deep: #080A07;
+    --ab-card-glass-a: rgba(36, 42, 30, 0.94);
+    --ab-card-glass-b: rgba(30, 36, 25, 0.97);
+    --ab-screen-glow:
+        radial-gradient(circle 900px at 82% 8%, rgba(198, 161, 91, .07) 0%, rgba(198, 161, 91, 0) 60%),
+        radial-gradient(circle 1100px at 10% 94%, rgba(143, 169, 143, .10) 0%, rgba(143, 169, 143, 0) 70%);
+    --ab-gold: #C6A15B;
+    --ab-gold-light: #E8C87E;
+    --ab-gold-dark: #8A6A34;
+    --ab-gold-btn: #C6A15B;
+    --ab-on-gold: #1A1608;
+    --ab-gold-num: linear-gradient(180deg, #F2EDE3 0%, #E8C87E 55%, #C6A15B 100%);
+    --ab-text: #F2EDE3;
+    --ab-text-2: #C9C2B2;
+    --ab-text-3: #B0A992;
+    --ab-focus: #E8C87E;
+    --ab-focus-ring-in: #1A1608;
+    --ab-glass: rgba(42, 48, 36, .48);
+    --ab-glass-2: rgba(30, 36, 25, .94);
+    --ab-edge: rgba(138, 106, 52, .35);
+    --ab-edge-2: rgba(138, 106, 52, .55);
+    --ab-shadow: 0 8px 24px rgba(4, 5, 3, .45);
+    --ab-shadow-2: 0 4px 14px rgba(4, 5, 3, .40);
+    --ab-r: 20px;
+    --ab-r-2: 14px;
+    /* the owner's glass recipe, scoped to this theme */
+    --glass-tint: rgba(42, 48, 36, .48);
+    --glass-fallback: rgba(30, 36, 25, .94);
+    --glass-blur: 16px;
+    --glass-blur-hero: 14px;
+    --ink-vignette: rgba(4, 5, 3, .28);
+}
+
 html[data-theme="night"] {
   --ab-ico:        rgba(220, 230, 245, .08);
   --ab-nav-on:     #DCE6F5;
