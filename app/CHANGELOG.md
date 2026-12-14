@@ -1,3 +1,31 @@
+## 1.0.26
+
+### English
+
+- **Focus comes back to the tile that opened the screen.** A page opened from a Home tile recorded no opener at all (the Home's own nav carries no root), so Back fell through to "whatever sits at that index" - pressing «Listen» and coming back landed on the tile next to it. The nav now remembers the last tile it ringed, the opener is held by element and by key, and every screen that opens from a tile puts the ring back on that exact tile. Measured on the built app in French, Arabic and English: ten screens, `after === before` as the same element.
+- **The mushaf and the listening page say how to leave.** They keep no bar (the design decision), so the reader shows a five-second line in the viewer's language on the way in, and it clears itself when the reader closes. 26px at 1080, 22px at 720, gone by 5.6s.
+- **The tasbih's reading fits its card.** The card was pinned to its budget before the 20px question was asked, so a reading 2px past it lost its last 2px; and the «Lire la traduction» button was built after the budget was worked out, so at 720 the count block was pushed 30px out of the card. Both are measured now: the card grows to fit when it has the room, the button is counted in the reserve, and at 720 the long reading scrolls exactly as before.
+- **The French remote guide wraps instead of being cut.** One nowrap line of 1381px in a 1036px box lost 345px to an ellipsis at 720. It wraps to two lines, and the size stays 32px - the counter's own sheet had been dropping it to 17px under that height, below the app's floor.
+- **French that was still English**: the timezone note beside the clock, the city button, the clock warning, and the settings rows («Changer de ville», «Couleur du texte»).
+- **The prayer strip says «Lever»**, not «Lever du soleil» squeezed into a cell it cannot fit - the text is shortened, never the 22px floor.
+- **The occasions card**: the «+N more» line has its own row instead of sitting on the heading line, and the dates no longer run into their titles.
+- **The top bar**: one separator when the temperature is off, and the timezone badge in its own box instead of a pair of dots.
+- **The hadith and wisdom grids** carry a scroll cue that shows only while there is more below.
+- **The app is Abrar** in the diagnostic report and in the build name; the report no longer carries the build's country code.
+
+### العربية
+
+- **التركيز بيرجع على نفس البلاطة اللي فتحت الشاشة.** الصفحة اللي بتتفتح من بلاطة في الرئيسية مكانت بتسجل مين فتحها (بار الرئيسية مالوش root)، فزر الرجوع كان بيرنّ على «اللي واقف على الرقم ده» - تدوس «الاستماع» وترجع تلاقي نفسك على البلاطة اللي جنبها. دلوقتي البار بيفتكر آخر بلاطة رنّ عليها، والفاتح بيتسجل بالعنصر وبمفتاحه، وكل شاشة بتتفتح من بلاطة بترجّع الحلقة على نفس البلاطة. مقاس على الحزمة في التلات لغات: عشر شاشات، `after === before` بنفس العنصر.
+- **المصحف وصفحة الاستماع بيقولوا إزاي تخرج.** الاتنين بدون بار (قرار التصميم)، فالقارئ بيشوف سطر تلميح ٥ ثواني بلغته أول ما يدخل، وبيتشال لوحده مع قفل القارئ. ٢٦px عند ١٠٨٠ و٢٢px عند ٧٢٠، وبيختفي عند ٥.٦ ثانية.
+- **قراءة السبحة بتدخل في كرتها.** الكارت كان بيتثبّت على الـbudget قبل سؤال الـ٢٠px فقراءة ٢px فوقه كانت بتفقد آخر 2px، وزرار «Lire la traduction» كان بيتبني بعد حساب الـbudget فبلوك العدّ كان بيتزح ٣٠px برّه الكارت عند ٧٢٠. الاتنين بقوا مقاسين: الكارت بيكبر لما يكون فيه سعة، والزرار داخل في الحساب، وعند ٧٢٠ القراءة الطويلة بتعمل scroll زي قبل.
+- **دليل الريموت الفرنسي بيلف بدل ما يتقص.** سطر واحد ١٣٨١px في صندوق ١٠٣٦ كان بيخسر ٣٤٥px بالـellipsis عند ٧٢٠. بقى سطرين، والحجم ٣٢px - ورقة السبحة كانت بتنزّله لـ17px تحت الأرضية.
+- **فرنسي كان لسه إنجليزي**: ملاحظة التوقيت جنب الساعة، وزرار المدينة، وتحذير الساعة، وصفوف الإعدادات («Changer de ville»، «Couleur du texte»).
+- **شريط الصلاة بيقول «Lever»** بدل «Lever du soleil» مضغوطة في خلية مش سايعاها - النص بيتقصّر، والأرضية ٢٢px مبتتلمسش.
+- **كارت المناسبات**: سطر «+N» بقى في صفّه مش على سطر العنوان، والتواريخ مبقتش ملزوقة في عناوينها.
+- **البار العلوي**: فاصل واحد لما الحرارة مقفولة، وبادج التوقيت في صندوقه بدل نقطتين ورا بعض.
+- **شبكات الحديث والحكم** فيها إشارة سكرول بتظهر بس لما يكون فيه محتوى تحت.
+- **التطبيق اسمه أبرار** في تقرير التشخيص وفي اسم البيلد، والتقرير مبقتش فيه كود البلد.
+
 ## 1.0.25
 
 - **The prayer card has two shapes.** «المظهر» → «شكل كارت الصلاة»: «الحالي» is the card as it ships, «ودجت الحكمة» is a floating pill with no outer card at all - the frame, the card background and its shadow ring are gone, and the pill carries its own surface. Column one is the label, then the prayer name with its time, then the counter; column two is the window's line, its bar and how long ago the last adhan was. The counter stays 120px in both shapes.
