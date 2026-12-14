@@ -292,7 +292,8 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 .ard__btn.is-on { background: rgba(48, 209, 88, .30); border-color: transparent; }
 .ard__btn.is-focused, .ard__btn:focus { background: #FFFFFF; color: #111; border-color: transparent; outline: none; }
 .ard__list--flat { width: 100%; height: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 6px 14px; }
-.ard__rfav { flex: none; color: #F5C842; font-size: 26px; padding: 0 10px; }
+.ard__rfav { flex: none; color: #F5C842; font-size: 26px; padding: 0 10px; opacity: .45; }   /* 14 Dec 2026: the hollow star is on every station - the mark has to be visible before it means anything */
+.ard__rfav.is-on { opacity: 1; }
 .ard__hint { padding: 10px 0 0; font-size: 28px; line-height: 1.5; color: #8E97A6; text-align: center; }   /* 21px was the last text under the 28px floor */
 
 /* 12 Dec 2026 (owner): the launcher's page title sits at the top of its stations screen; the strip alone
