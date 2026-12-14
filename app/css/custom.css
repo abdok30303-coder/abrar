@@ -6935,8 +6935,11 @@ body.hero-pill .ah-hero {
     display: flex; flex-direction: row; align-items: center; justify-content: center;
     gap: 56px;
     border: 0; border-radius: 32px;
-    background: rgba(255, 255, 255, .055);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+    /* the surface and its hairline come from the theme's own tokens: --ab-glass-2 is .055 in glass (the value
+       Muse measured), and mashrabiya / night / sepia carry their own. --ab-r is 0 on mashrabiya, so the 32px
+       radius stays literal - the pill's shape is the spec's, not the theme's. */
+    background: var(--ab-glass-2, rgba(255, 255, 255, .055));
+    box-shadow: inset 0 0 0 1px var(--ab-edge-2, rgba(255, 255, 255, .08));
 }
 body.hero-pill.wis-none .ah-hero { top: 250px; }
 
