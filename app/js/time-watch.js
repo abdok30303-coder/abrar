@@ -74,8 +74,11 @@
         lastToast = now;
         var min = Math.round(Math.abs(drift.ms) / 60000);
         try {
+            /* 14 Dec 2026 (#8): the sentence is built around a number, so it cannot be a key in the French
+               table - the French build showed the whole line in English. French gets its own sentence. */
             if (APL.toast) APL.toast(ar() ? "ساعة التلفزيون " + (drift.ms < 0 ? "متقدمة" : "متأخرة") + " حوالي " + min + " دقيقة عن الإنترنت. اضبط التاريخ والوقت من إعدادات التلفزيون." :
-                "The TV clock is about " + min + " min " + (drift.ms < 0 ? "ahead of" : "behind") + " the Internet. Set the date and time in the TV settings.");
+                (APL.lang === "fr" ? "L'horloge du téléviseur est " + (drift.ms < 0 ? "en avance" : "en retard") + " d'environ " + min + " min sur Internet. Réglez la date et l'heure dans les réglages du téléviseur." :
+                "The TV clock is about " + min + " min " + (drift.ms < 0 ? "ahead of" : "behind") + " the Internet. Set the date and time in the TV settings."));
         } catch (e) {}
     }
 

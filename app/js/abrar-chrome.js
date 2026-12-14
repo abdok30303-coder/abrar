@@ -89,6 +89,10 @@
         /* «مكة المكرمة» -> «مكة»: the note is one small phrase beside the clock, not a second city name */
         var short = String(n).split(/\s+/)[0] || n;
         if (!n) return "";
+        /* 14 Dec 2026 (#4): L(ar, en) answers in English for every language that is not Arabic, so the French
+           bar read «14:53 \u2022 Makkah time». The note is composed around the city name, so it cannot be a key in
+           the French table - French gets its own phrase here. */
+        if (APL.lang === "fr") return " \u2022 heure de " + short;
         return L(" \u2022 \u0628\u062a\u0648\u0642\u064a\u062a " + short, " \u2022 " + short + " time");
     }
 

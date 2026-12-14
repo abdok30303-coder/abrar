@@ -3443,6 +3443,8 @@ window.APL_LANG_FR = {
  "It is time for the adhan": "C'est l'heure de l'adhan",
  "Wudu": "Wud\u00fb",
  "Adhan": "Adh\u00e2n",
+ "Change city": "Changer de ville",
+ "Text colour": "Couleur du texte",
  "The TV clock is about ": "L'horloge de la TV est décalée d'environ ",
  "Add missed prayers to qada automatically: ": "Ajouter automatiquement les prières manquées au qadâ': ",
  "Each prayer you did not tick on a past day is added to your qada counter. OK to turn off.": "Chaque prière non cochée un jour passé est ajoutée à votre compteur de qadâ'. OK pour désactiver.",

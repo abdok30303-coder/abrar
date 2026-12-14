@@ -6779,6 +6779,8 @@ window.APL_LANG_FR = {
  "It is time for the adhan": "C'est l'heure de l'adhan",
  "Wudu": "Wud\u00fb",
  "Adhan": "Adh\u00e2n",
+ "Change city": "Changer de ville",
+ "Text colour": "Couleur du texte",
  "The TV clock is about ": "L'horloge de la TV est décalée d'environ ",
  "Add missed prayers to qada automatically: ": "Ajouter automatiquement les prières manquées au qadâ': ",
  "Each prayer you did not tick on a past day is added to your qada counter. OK to turn off.": "Chaque prière non cochée un jour passé est ajoutée à votre compteur de qadâ'. OK pour désactiver.",
@@ -16414,8 +16416,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         lastToast = now;
         var min = Math.round(Math.abs(drift.ms) / 60000);
         try {
+            /* 14 Dec 2026 (#8): the sentence is built around a number, so it cannot be a key in the French
+               table - the French build showed the whole line in English. French gets its own sentence. */
             if (APL.toast) APL.toast(ar() ? "ساعة التلفزيون " + (drift.ms < 0 ? "متقدمة" : "متأخرة") + " حوالي " + min + " دقيقة عن الإنترنت. اضبط التاريخ والوقت من إعدادات التلفزيون." :
-                "The TV clock is about " + min + " min " + (drift.ms < 0 ? "ahead of" : "behind") + " the Internet. Set the date and time in the TV settings.");
+                (APL.lang === "fr" ? "L'horloge du téléviseur est " + (drift.ms < 0 ? "en avance" : "en retard") + " d'environ " + min + " min sur Internet. Réglez la date et l'heure dans les réglages du téléviseur." :
+                "The TV clock is about " + min + " min " + (drift.ms < 0 ? "ahead of" : "behind") + " the Internet. Set the date and time in the TV settings."));
         } catch (e) {}
     }
 
@@ -36395,6 +36400,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* «مكة المكرمة» -> «مكة»: the note is one small phrase beside the clock, not a second city name */
         var short = String(n).split(/\s+/)[0] || n;
         if (!n) return "";
+        /* 14 Dec 2026 (#4): L(ar, en) answers in English for every language that is not Arabic, so the French
+           bar read «14:53 \u2022 Makkah time». The note is composed around the city name, so it cannot be a key in
+           the French table - French gets its own phrase here. */
+        if (APL.lang === "fr") return " \u2022 heure de " + short;
         return L(" \u2022 \u0628\u062a\u0648\u0642\u064a\u062a " + short, " \u2022 " + short + " time");
     }
 
