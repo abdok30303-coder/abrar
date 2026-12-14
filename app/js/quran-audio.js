@@ -151,8 +151,33 @@
         for (var a = 0; a < at.length; a++) { var av = n.getAttribute(at[a]); if (av) { var nv = qaText(av); if (nv !== av) n.setAttribute(at[a], nv); } }
         for (var c = n.firstChild; c; c = c.nextSibling) qaWalk(c);
     }
+    /* 14 Dec 2026: every call built a new observer on the same element and none was ever disconnected, so
+       they piled up - measured 8 callbacks in 5 s on a non-Arabic UI. One observer is kept, and closePage
+       disconnects it. */
+    var qaMO = null;
+    /* 14 Dec 2026: UI timers that fire after the page closed kept painting into a gone screen (a widget
+       placement, a fit, a scroll, a focus). They are tracked here and cleared on close. Timers that must
+       survive the page - the background advance - are not in this list. */
+    var qaTimers = [];
+    function qaTimeout(fn, ms) {
+        var id = global.setTimeout(function () {
+            var i = qaTimers.indexOf(id);
+            if (i >= 0) qaTimers.splice(i, 1);
+            try { fn(); } catch (e) {}
+        }, ms);
+        qaTimers.push(id);
+        return id;
+    }
+    function qaClearTimers() {
+        for (var i = 0; i < qaTimers.length; i++) { try { clearTimeout(qaTimers[i]); } catch (e) {} }
+        qaTimers = [];
+    }
+    function qaStopWatch() {
+        if (qaMO) { try { qaMO.disconnect(); } catch (e) {} qaMO = null; }
+    }
     function qaWatch(el) {
         if (APL.lang === "ar" || !global.MutationObserver) return;
+        qaStopWatch();
         var busy = false;
         var mo = new global.MutationObserver(function (recs) {
             if (busy) return;
@@ -168,6 +193,7 @@
             busy = false;
         });
         mo.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "placeholder", "aria-label"] });
+        qaMO = mo;
         qaWalk(el);
     }
     for (var sIdx = 0; sIdx < 114; sIdx++) {
@@ -405,7 +431,7 @@
         /* repeat / block wrap / surah change / stop: pause at the edge and let the shared mode logic decide the next move */
         /* v8.9.90+: this pause fires its "pause" event AFTER onAudioEnded has set the advance timer, and the
            pause listener used to clear that timer, so nothing ever started the next surah. The pause is flagged so the listener leaves the timer alone. */
-        boundaryPause = true; setTimeout(function () { boundaryPause = false; }, 1500);
+        boundaryPause = true; qaTimeout(function () { boundaryPause = false; }, 1500);
         try { audioEl.pause(); } catch (e) {}
         onAudioEnded();
     }
@@ -1499,7 +1525,7 @@
         if (!enLoading[surah]) {
             enLoading[surah] = true;
             var fin = function (ok) {
-                window.setTimeout(function () { enLoading[surah] = false; }, ok ? 0 : 20000);   /* a failed surah is retried after 20 s */
+                qaTimeout(function () { enLoading[surah] = false; }, ok ? 0 : 20000);   /* a failed surah is retried after 20 s */
             };
             var enDone = function (d) {      /* v1.0.24: one body for a packed file and for an XHR */
                 var src = d && d.ayahs, m = {}, k;
@@ -1530,7 +1556,7 @@
 
     function renderVerseArea() {
         if (!verseTextEl || !tafsirTextEl) return;
-        if (widgetSlot) window.setTimeout(placeWidget, 0);
+        if (widgetSlot) qaTimeout(placeWidget, 0);
         var key = curSurah + ":" + curAyah;
         var vText = verseCache[key] || "جاري تحميل نص الآية الكريمة…";
         var tText = tafsirCache[key] || "";
@@ -1558,7 +1584,7 @@
             tafsirTextEl.textContent = "جاري تحميل التفسير…";
         }
         fitVerse();
-        window.setTimeout(fitVerse, 120);
+        qaTimeout(fitVerse, 120);
     }
     /* v8.7.87: the card has a fixed height: a long ayah shrinks its own font to fit (never below 22 px; then the tafsir gives way) instead of growing the card and pushing the widget row away */
     function fitVerse() {
@@ -1693,7 +1719,7 @@
         for (var fi = 0; fi < surahPickList.length; fi++) if (surahPickList[fi].id === curSurah) { modalFocusIdx = fi; break; }
         focusArea = "modal";
         scrollModalItemIntoView();
-        setTimeout(scrollModalItemIntoView, 60);
+        qaTimeout(scrollModalItemIntoView, 60);
     }
 
     function openReciterPicker() {
@@ -1754,7 +1780,7 @@
         focusArea = "modal";
         modalFocusIdx = curIdx;
         scrollModalItemIntoView();
-        setTimeout(scrollModalItemIntoView, 60);
+        qaTimeout(scrollModalItemIntoView, 60);
     }
 
     function toggleFavReciter(key, btn) {
@@ -1804,7 +1830,7 @@
 
         modalOverlay.classList.add("is-open");
         focusArea = "modal";
-        setTimeout(function () { inp.focus(); }, 120);
+        qaTimeout(function () { inp.focus(); }, 120);
     }
 
     function executeSearch(query, container) {
@@ -3025,6 +3051,8 @@
         try { if (APL.glass && APL.glass.setSource) APL.glass.setSource(""); } catch (eG2) {}
         window.removeEventListener("keydown", onKeyDown, true);
         window.removeEventListener("keyup", onKeyUp, true);
+        qaStopWatch();
+        qaClearTimers();
         lpCancel(); lpItem = -1; lpFired = false;
         if (stallWatchdog) { clearTimeout(stallWatchdog); stallWatchdog = null; }
         if (bgKeep()) {
@@ -3124,19 +3152,27 @@
             if (!audioEl || !audioEl.src) { wasPlayingBeforeAlert = false; return Promise.resolve(false); }
             if (!isOpen && !mushafActive && !bgKeep()) { wasPlayingBeforeAlert = false; return Promise.resolve(false); }
             /* the intent is cleared only after play() really succeeded; up to 3 tries, 800 ms apart */
+            /* 14 Dec 2026: the old body wrote `p = null` in the catch as well as on the chained path, so a
+               play() that THREW read as "started, nothing to await" and the function reported playing while
+               nothing was playing. The three outcomes are told apart now: threw -> retry, chained -> playing,
+               a promise -> wait for it. */
             function attempt(n) {
                 if (!wasPlayingBeforeAlert) return Promise.resolve(false);   /* Stop / close in between */
-                var p;
-                try { if (chainResume) { playCurrentAyah(); p = null; } else p = audioEl.play(); } catch (e) { p = null; }
+                var p = null, chained = false, threw = false;
+                try { if (chainResume) { playCurrentAyah(); chained = true; } else p = audioEl.play(); }
+                catch (e) { threw = true; }
+                var failed = function () {
+                    if (n >= 3) { wasPlayingBeforeAlert = false; isPlaying = false; updateControlsUI(); return false; }
+                    return new Promise(function (res) { setTimeout(res, 800); }).then(function () { return attempt(n + 1); });
+                };
+                if (threw) return Promise.resolve().then(failed);
+                if (chained) { wasPlayingBeforeAlert = false; isPlaying = true; updateControlsUI(); return Promise.resolve(true); }
                 if (!p || !p.then) {
                     wasPlayingBeforeAlert = false; isPlaying = true; updateControlsUI(); return Promise.resolve(true);
                 }
                 return p.then(function () {
                     wasPlayingBeforeAlert = false; isPlaying = true; updateControlsUI(); return true;
-                }, function () {
-                    if (n >= 3) { wasPlayingBeforeAlert = false; return false; }
-                    return new Promise(function (res) { setTimeout(res, 800); }).then(function () { return attempt(n + 1); });
-                });
+                }, failed);
             }
             return attempt(1);
         },
