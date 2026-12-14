@@ -10,15 +10,24 @@
     var RATE = 0.025, GOLD_NISAB_G = 85, SILVER_NISAB_G = 595, FITR_KG = 2.04;   /* v8.9.99: the gold nisab is 85 g of PURE (24k) gold, a fixed decision; the 85 g of 21k basis (74.375 g pure) is gone */
     /* v8.9.108 (audit): one number reader. A string may carry thousands separators or spaces and Arabic-Indic / Persian digits and
        decimal mark ("1,000,000", "١٠٠٠٠٠٠", "١٢٫٥"); it is turned into a plain number first. Anything else is NaN (not a number). */
+    /* 14 Dec 2026 (infinall): every comma and space was stripped before the check, so a typo like «1,2,3»
+       read as 123 and «1,00» as 100 - a wrong amount judged with full confidence. A thousands separator is
+       accepted only in its proper shape (groups of three after the first group); anything else is not a
+       number. */
     function norm(x) {
         if (typeof x === "number") return x;
         if (x === null || x === undefined) return NaN;
         var s = String(x).trim().replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x660); })
             .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x6F0); })
-            .replace(/\u066B/g, ".").replace(/[\u066C,\s\u00A0']/g, "");
-        return /^(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+            .replace(/\u066B/g, ".");
+        var grouped = /^\d{1,3}(?:[,\u066C\u00A0' ]\d{3})+(?:\.\d+)?$/;
+        var plain = /^(?:\d+(?:\.\d*)?|\.\d+)$/;
+        if (grouped.test(s)) return Number(s.replace(/[,\u066C\u00A0' ]/g, ""));
+        return plain.test(s) ? Number(s) : NaN;
     }
-    function bad(x) { return !(x === null || x === undefined || x === "") && !isFinite(norm(x)); }
+    /* 14 Dec 2026 (infinall): a negative amount was quietly turned into zero - a debt typed with a minus sign
+       was ignored and a negative sum read as nothing owed. It is an input error and says so. */
+    function bad(x) { return !(x === null || x === undefined || x === "") && (!isFinite(norm(x)) || norm(x) < 0); }
     function num(x) { x = norm(x); return isFinite(x) && x > 0 ? x : 0; }
     function r2(x) { return Math.round(x * 100) / 100; }
     function r3(x) { return Math.round(x * 1000) / 1000; }
