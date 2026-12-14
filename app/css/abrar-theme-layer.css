@@ -534,3 +534,34 @@ body.has-abrar-home .hc{ display: none !important; }
        last 4px. Below 1080 the row takes its content height and the page body scrolls the difference. */
     .pp2-times { height: auto; }
 }
+
+/* 14 Dec 2026 (owner, Muse decision on #4): the mushaf and the listening page keep no bar, so the reader says how
+   to leave on the way in - one line, five seconds, the user's language. It sits in the band the bottom bar would
+   have used (the page runs to the screen edge), solid so it is readable over the page, and it goes by itself.
+   22px is the floor for every line in the app; this one is 26px at 1080 and stays 22px at 720. */
+.mq-hint {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 12;
+    max-width: 78%;
+    padding: 12px 28px;
+    border-radius: 16px;
+    background: rgba(14, 16, 15, 0.94);
+    border: 1px solid var(--mq-stroke, rgba(217,242,225,.14));
+    color: var(--mq-ink, #f4f7f2);
+    font-size: 26px;
+    line-height: 1.35;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    transition: opacity 400ms ease;
+}
+.mq-hint.is-out { opacity: 0; }
+@media (max-height: 800px) {
+    .mq-hint { font-size: 22px; bottom: 12px; padding: 9px 22px; }
+}
+.reduce-motion .mq-hint, .perf .mq-hint { transition: none; }

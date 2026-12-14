@@ -3355,6 +3355,7 @@ window.APL_LANG_FR = {
  "Every day": "Chaque jour",
  "sections": "sections",
  "The Mushaf": "Le Mushaf",
+ "Press Back to return to the surah list": "Appuyez sur Retour pour revenir à la liste des sourates",
  "Icon reset": "Icône réinitialisée",
  "Choose from Launcher Icons": "Choisir parmi les icônes du lanceur",
  "Choose from USB / Storage": "Choisir depuis USB / stockage",
@@ -19008,6 +19009,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var at = this.tiles ? Array.prototype.indexOf.call(this.tiles, el) : -1;
         if (at >= 0) { this.focus(at); return; }
         if (el !== this.current()) this.cancelHold();
+        this.__lastRing = el;
         setFocus(el);
         try {
             if (!el.hasAttribute("tabindex") && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) el.setAttribute("tabindex", "-1");
@@ -19023,6 +19025,12 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (prev) prev.classList.remove("is-focused");
         this.index = i;
         var el = this.tiles[i];
+        /* 14 Dec 2026 (owner, measured): the screen that opens next takes the ring onto its own first tile while
+           it builds, which happens BEFORE it pushes its Nav - so pushNav found no ring on this screen and recorded
+           no opener. Back from the listening page then landed on «Mushaf» instead of the «Écouter» tile that was
+           pressed (measured at 1920: opener x=530, after Back x=378). The nav keeps the last tile it ringed, and
+           pushNav falls back to it. */
+        this.__lastRing = el;
         setFocus(el);
         /* v8.9.108 (Voice Guide): move the DOM focus with the visual one so a screen reader follows. tabindex=-1 once (not in the Tab
            order, so nothing else changes); preventScroll keeps the scrolling below the only scroller; never steals focus from a text
@@ -19470,12 +19478,30 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
            and nothing happened. A new screen starts with a clean key state. */
         swallowEnter = 0;
         var prevNav = top();
-        if (prevNav && prevNav.root) {
-            var curF = prevNav.root.querySelector(".is-focused");
+        /* 14 Dec 2026 (owner, measured): this block needed prevNav.root, and the Home's own nav has none (root is
+           null), so every page opened from a Home tile recorded no opener at all and Back fell through to
+           focusGuard - which rings whatever sits at the Home nav's index. Measured before the fix: «Écouter»
+           (x=530) -> Back -> «Mushaf» (x=378). The root is now optional. */
+        if (prevNav) {
+            var curF = prevNav.root && prevNav.root.querySelector ? prevNav.root.querySelector(".is-focused") : null;
+            /* 14 Dec 2026 (owner, measured): a screen that rings its own first tile while it builds does it before
+               it pushes its Nav, so the ring was already off this screen here and no opener was recorded - Back
+               from the listening page landed on «Mushaf», one tile off the «Écouter» tile that was pressed. The
+               nav's own memory of the last tile it ringed is the opener in that case. */
+            if (!curF) {
+                try {
+                    var lr = prevNav.__lastRing;
+                    if (lr && lr.isConnected && (!prevNav.root || !prevNav.root.contains || prevNav.root.contains(lr))) curF = lr;
+                } catch (eLR) {}
+            }
             if (curF) {
                 var par = curF.parentNode;
                 var idx = par ? Array.prototype.indexOf.call(par.children, curF) : 0;
-                nav.__ret = { el: curF, parent: par, idx: idx };
+                /* the opener is held by element, and by its stable key for the case where the screen underneath
+                   rebuilt that row while the page was open and the element is no longer in the document */
+                var rk = "";
+                try { rk = curF.getAttribute("data-hsrow") || curF.getAttribute("data-key") || curF.id || ""; } catch (eRK) {}
+                nav.__ret = { el: curF, parent: par, idx: idx, key: rk };
             }
         }
         var i = stack.indexOf(nav);
@@ -19537,6 +19563,13 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                         if (old) old.classList.remove("is-focused");
                         ret.el.classList.add("is-focused");
                     }
+                } else if (ret.key && targetNav.root && targetNav.root.querySelector) {
+                    /* the row was rebuilt under the open page: put the ring on the tile with the same key, not on
+                       whatever slid into the old index */
+                    var byK = null;
+                    try { byK = targetNav.root.querySelector('[data-hsrow="' + ret.key + '"]') || (targetNav.root.querySelector("#" + ret.key)); } catch (eBK) {}
+                    if (byK) { if (targetNav.setFocus) targetNav.setFocus(byK); else byK.classList.add("is-focused"); }
+                    else focusGuard(targetNav);
                 } else if (ret.parent && ret.parent.children && ret.parent.children.length) {
                     var safeIdx = Math.min(ret.idx, ret.parent.children.length - 1);
                     var fallback = ret.parent.children[safeIdx];
@@ -32613,6 +32646,29 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         return false;
     }
+    /* 14 Dec 2026 (owner, Muse decision on #4): the reader carries no bars, so on entering it one line says how
+       to leave. Five seconds in the user's language, then it fades out. Back from the reading view goes to the
+       surah list - one level up - and a second Back goes Home. */
+    var hintTimer = 0, hintEl = null;
+    function clearHint() {
+        if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }
+        if (hintEl && hintEl.parentNode) hintEl.parentNode.removeChild(hintEl);
+        hintEl = null;
+    }
+    function hintLine() {
+        if (!root) return;
+        clearHint();
+        hintEl = el("div", "mq-hint", Q("زر الرجوع يرجّعك لقائمة السور", "Press Back to return to the surah list"));
+        root.appendChild(hintEl);
+        hintTimer = setTimeout(function () {
+            hintTimer = 0;
+            if (!hintEl) return;
+            hintEl.classList.add("is-out");
+            var dying = hintEl;
+            setTimeout(function () { if (dying && dying.parentNode) dying.parentNode.removeChild(dying); }, 420);
+        }, 5000);
+    }
+
     function open(page, mode) {
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("quran");
@@ -32650,6 +32706,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 prefs.ayah >= data.pages[prefs.page - 1] && prefs.ayah < data.pages[prefs.page]) target = prefs.ayah;
             if (pendingAyah !== null) { target = pendingAyah; savedScroll = 0; pendingAyah = null; }
             show(mode || "read");
+            if ((mode || "read") === "read" || mode === "tafsir") hintLine();
             /* §16.8: the two bars go up when the reader is really on screen, not before the text loads */
             try { if (APL.abrarChrome && APL.abrarChrome.attachBars) APL.abrarChrome.attachBars({ current: "mushaf", back: function () { close(); }, page: root }); } catch (e0) {}
         }, function () {
@@ -32665,6 +32722,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function close() {
         if (!opened) return;
+        clearHint();
         rememberScroll(); opened = false; generation++; returnTo = null; target = -1;
         document.body.classList.remove("has-quran"); document.body.classList.remove("has-mushaf-read");
         try { if (APL.abrarChrome && APL.abrarChrome.detachBars) APL.abrarChrome.detachBars(); } catch (e1) {}

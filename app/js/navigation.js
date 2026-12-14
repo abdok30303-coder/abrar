@@ -352,6 +352,7 @@
         var at = this.tiles ? Array.prototype.indexOf.call(this.tiles, el) : -1;
         if (at >= 0) { this.focus(at); return; }
         if (el !== this.current()) this.cancelHold();
+        this.__lastRing = el;
         setFocus(el);
         try {
             if (!el.hasAttribute("tabindex") && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) el.setAttribute("tabindex", "-1");
@@ -367,6 +368,12 @@
         if (prev) prev.classList.remove("is-focused");
         this.index = i;
         var el = this.tiles[i];
+        /* 14 Dec 2026 (owner, measured): the screen that opens next takes the ring onto its own first tile while
+           it builds, which happens BEFORE it pushes its Nav - so pushNav found no ring on this screen and recorded
+           no opener. Back from the listening page then landed on «Mushaf» instead of the «Écouter» tile that was
+           pressed (measured at 1920: opener x=530, after Back x=378). The nav keeps the last tile it ringed, and
+           pushNav falls back to it. */
+        this.__lastRing = el;
         setFocus(el);
         /* v8.9.108 (Voice Guide): move the DOM focus with the visual one so a screen reader follows. tabindex=-1 once (not in the Tab
            order, so nothing else changes); preventScroll keeps the scrolling below the only scroller; never steals focus from a text
@@ -814,12 +821,30 @@
            and nothing happened. A new screen starts with a clean key state. */
         swallowEnter = 0;
         var prevNav = top();
-        if (prevNav && prevNav.root) {
-            var curF = prevNav.root.querySelector(".is-focused");
+        /* 14 Dec 2026 (owner, measured): this block needed prevNav.root, and the Home's own nav has none (root is
+           null), so every page opened from a Home tile recorded no opener at all and Back fell through to
+           focusGuard - which rings whatever sits at the Home nav's index. Measured before the fix: «Écouter»
+           (x=530) -> Back -> «Mushaf» (x=378). The root is now optional. */
+        if (prevNav) {
+            var curF = prevNav.root && prevNav.root.querySelector ? prevNav.root.querySelector(".is-focused") : null;
+            /* 14 Dec 2026 (owner, measured): a screen that rings its own first tile while it builds does it before
+               it pushes its Nav, so the ring was already off this screen here and no opener was recorded - Back
+               from the listening page landed on «Mushaf», one tile off the «Écouter» tile that was pressed. The
+               nav's own memory of the last tile it ringed is the opener in that case. */
+            if (!curF) {
+                try {
+                    var lr = prevNav.__lastRing;
+                    if (lr && lr.isConnected && (!prevNav.root || !prevNav.root.contains || prevNav.root.contains(lr))) curF = lr;
+                } catch (eLR) {}
+            }
             if (curF) {
                 var par = curF.parentNode;
                 var idx = par ? Array.prototype.indexOf.call(par.children, curF) : 0;
-                nav.__ret = { el: curF, parent: par, idx: idx };
+                /* the opener is held by element, and by its stable key for the case where the screen underneath
+                   rebuilt that row while the page was open and the element is no longer in the document */
+                var rk = "";
+                try { rk = curF.getAttribute("data-hsrow") || curF.getAttribute("data-key") || curF.id || ""; } catch (eRK) {}
+                nav.__ret = { el: curF, parent: par, idx: idx, key: rk };
             }
         }
         var i = stack.indexOf(nav);
@@ -881,6 +906,13 @@
                         if (old) old.classList.remove("is-focused");
                         ret.el.classList.add("is-focused");
                     }
+                } else if (ret.key && targetNav.root && targetNav.root.querySelector) {
+                    /* the row was rebuilt under the open page: put the ring on the tile with the same key, not on
+                       whatever slid into the old index */
+                    var byK = null;
+                    try { byK = targetNav.root.querySelector('[data-hsrow="' + ret.key + '"]') || (targetNav.root.querySelector("#" + ret.key)); } catch (eBK) {}
+                    if (byK) { if (targetNav.setFocus) targetNav.setFocus(byK); else byK.classList.add("is-focused"); }
+                    else focusGuard(targetNav);
                 } else if (ret.parent && ret.parent.children && ret.parent.children.length) {
                     var safeIdx = Math.min(ret.idx, ret.parent.children.length - 1);
                     var fallback = ret.parent.children[safeIdx];

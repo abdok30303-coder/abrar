@@ -19,6 +19,7 @@ window.APL_LANG_FR = {
  "Every day": "Chaque jour",
  "sections": "sections",
  "The Mushaf": "Le Mushaf",
+ "Press Back to return to the surah list": "Appuyez sur Retour pour revenir à la liste des sourates",
  "Icon reset": "Icône réinitialisée",
  "Choose from Launcher Icons": "Choisir parmi les icônes du lanceur",
  "Choose from USB / Storage": "Choisir depuis USB / stockage",
