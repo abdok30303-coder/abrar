@@ -17217,7 +17217,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     }
     function occursOn(t, dayIso) {
         if (t.repeat === "daily") return true;
-        if (t.repeat === "weekly") return weekdayOf(dayIso) === t.wd;
+        /* review (infinall, 14 Dec 2026): a stored row can carry wd as the string "5" - the picker wrote a string
+           and nothing normalised it - and === against the number never matched, so a weekly reminder stayed
+           silent for ever with nothing on screen to say why. Compare as a number, and normalise on load. */
+        if (t.repeat === "weekly") return weekdayOf(dayIso) === Number(t.wd);
         return true;
     }
     function taskTime(t, dayIso) {
@@ -17240,6 +17243,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         try {
             var raw = JSON.parse(global.localStorage.getItem(STORAGE_KEY) || "[]");
             tasks = Array.isArray(raw) ? raw.filter(function (t) { return t && t.id && t.title && t.time; }) : [];
+            /* review (infinall, 14 Dec 2026): wd arrives as a string from the picker and older rows still hold it
+               that way; one normalisation here covers every reader (occursOn, the day lists, the daemon feed). */
+            tasks.forEach(function (t) {
+                if (t.wd !== undefined && t.wd !== null && t.wd !== "") t.wd = Number(t.wd);
+            });
         } catch (e) {
             tasks = [];
         }
@@ -18669,7 +18677,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        a release is therefore pointless: it's a single press, and the action fires right away. */
     var LONG_MS = 600;
     var GAP_MS = 45;
-    var HOLD_MIN_MS = 250;     // a repeat before this delay may still be a double press
+    /* review (infinall, 14 Dec 2026): 250 was below LONG_MS, so two presses 250-600ms apart - the M8 sends its
+       release 250-340ms late, so the second press lands while the first is still pending - read as "the repeat
+       that confirms a long press" and opened the long-press menu on a double click. A repeat can only confirm a
+       hold after the hold itself would have fired. */
+    var HOLD_MIN_MS = LONG_MS + 150;
     var seenKeyUp = false;     // the remote does send "key released"
     var swallowEnter = 0;      // after a long press: OK ignored while it stays pressed
     var holding = null;        // screen waiting for OK to be released
