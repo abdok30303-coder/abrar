@@ -3167,6 +3167,7 @@ window.APL_LANG_FR = {
  "Prayer card": "Carte de prière",
  "Current": "Actuelle",
  "Wisdom widget": "Widget de sagesse",
+ "Launcher prayer widget": "Widget de prière du lanceur",
  "Hadith of the day": "Hadith du jour",
  "From Riyad as-Salihin": "Extrait de Riyad as-Salihin",
  "Verse and tafsir": "Verset et tafsir",

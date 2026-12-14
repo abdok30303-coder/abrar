@@ -6503,6 +6503,7 @@ window.APL_LANG_FR = {
  "Prayer card": "Carte de prière",
  "Current": "Actuelle",
  "Wisdom widget": "Widget de sagesse",
+ "Launcher prayer widget": "Widget de prière du lanceur",
  "Hadith of the day": "Hadith du jour",
  "From Riyad as-Salihin": "Extrait de Riyad as-Salihin",
  "Verse and tafsir": "Verset et tafsir",
@@ -28116,7 +28117,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
-                "✔ 1.0.25:  شكل كارت الصلاة بقى اختيار — «الحالي» أو «ودجت الحكمة»: حبة عايمة من غير كارت خارجي، والعدّاد فضل ١٢٠px، وسطحها بلون الثيم",
+                "✔ 1.0.25:  شكل كارت الصلاة بقى اختيار — «الحالي» أو «ويدجت صلاة لانشر»: حبة عايمة من غير كارت خارجي، والعدّاد فضل ١٢٠px، وسطحها بلون الثيم",
                 "✔ 1.0.24:  الكارت اللي فوق الساعة بقى اختيار — آية اليوم أو حديث أو حكمة أو «بدون»، و«بدون» بيرجّع المساحة لكارت الصلاة القادمة والمواقيت، وأربع ثيمات (زجاج، مشربية، ليل، سيبيا)، وآية المصحف اللي بتتلا بقت متعلّمة بقلم تظليل بلون المصحف، والحرارة جنب الساعة والتاريخ بيمشي مع اليوم الهجري، وسطر «مضى» بيقول فات قد إيه على آخر أذان، والباقة فضلت ١٤٫٨ ميجا رغم الثيمات والبيانات الجديدة",
                 "✔ 1.0.23:  كل بنود الشريط السفلي بتتوصل بالأسهم، والقايمة بتتمرّر لآخرها لما الفوكس يخرج منها فمفيش حاجة تفضل تحت الشاشة على ٧٢٠، والسبحة ونوافذ الحاسبات بقت جوه الشاشة، واللغة بتتغيّر من غير ما التطبيق يعيد التشغيل، وعملة الزكاة بقت تتبع بلد المدينة",
                 "✔ 1.0.22:  قصص الصحابة في الراديو، وشاشة المساعدة بقت على نفس مقياس الكانفاس، وشرايط الاستماع بتتلف بدل ما تخرج برّه الشاشة على ٧٢٠",
@@ -37300,8 +37301,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* Muse, 14 Dec 2026: with no text card the two rows above take its row back, so the flag the layout
            reads is set here, on every render, from the same choice the card itself reads. */
         try { document.body.classList.toggle("wis-none", homeTextKind() === "none"); } catch (eW) {}
-        /* owner 14 Dec 2026 (ب): the same one-class switch for the next-prayer card's shape - «ودجت الحكمة»
-           is Muse's floating pill (body.hero-pill in custom.css), «الحالي» is the card as it ships. */
+        /* owner 14 Dec 2026 (ب): the same one-class switch for the next-prayer card's shape - «ويدجت صلاة
+           لانشر» is Muse's floating pill (body.hero-pill in custom.css), «الحالي» is the card as it ships. */
         try {
             var pc = "current";
             if (APL.sys && APL.sys.pref) pc = APL.sys.pref("prayerCard") || "current";
@@ -38492,13 +38493,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
         return o[0].label;
     }
-    /* owner 14 Dec 2026: the shape of the next-prayer card. «الحالي» is the card as it ships; «ودجت الحكمة» is
-       the floating pill (Muse's block). The Home reads this key when it builds the card, so the choice lands
-       on the next redraw without a reload. */
+    /* owner 14 Dec 2026: the shape of the next-prayer card. «الحالي» is the card as it ships; «ويدجت صلاة
+       لانشر» is the floating pill (Muse's block). The Home reads this key when it builds the card, so the
+       choice lands on the next redraw without a reload.
+       14 Dec 2026 (owner, correcting the name): this option is the launcher's PRAYER widget, not the wisdom
+       widget - «ودجت الحكمة» was wrong and named a different thing entirely (the wisdom text card, its own
+       toggle on the prayer page). Name only; the shape and the behaviour are untouched. */
     function prayerCardOptions() {
         return [
             { id: "current", label: L("الحالي", "Current"), note: "" },
-            { id: "widget", label: L("ودجت الحكمة", "Wisdom widget"), note: "" }
+            { id: "widget", label: L("ويدجت صلاة لانشر", "Launcher prayer widget"), note: "" }
         ];
     }
     function prayerCardName() {
