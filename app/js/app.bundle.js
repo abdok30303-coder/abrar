@@ -26175,7 +26175,29 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (!now) { if (!el.hidden) el.hidden = true; return; }
         var txt = "\u266a " + now;
         if (el.textContent !== txt) el.textContent = txt;
+        sizeAudioBadge(el);
         el.hidden = false;
+    }
+    /* 14 Dec 2026 (measured at 720/1080/1920): the badge sat on body at a fixed 26px with a fixed 80px
+       offset, outside the screen's own scale, so it did not shrink with the screen and it landed on top of
+       the «خيارات» button - 151x62 px of overlap at 1920 and 95x33 at 720. It is sized and placed from the
+       same ratio the screens use now, on the side the brand sits, and its text is cut with an ellipsis
+       rather than growing wider than its room. */
+    function sizeAudioBadge(el) {
+        try {
+            var w = global.innerWidth || 1920;
+            var s = w / 1920;   /* the screens scale up as well as down (a 4K panel is twice 1920) */
+            el.style.top = Math.round(64 * s) + "px";
+            el.style.insetInlineStart = Math.round(210 * s) + "px";
+            el.style.insetInlineEnd = "auto";
+            el.style.fontSize = Math.round(26 * s) + "px";
+            el.style.padding = Math.round(12 * s) + "px " + Math.round(24 * s) + "px";
+            el.style.maxWidth = Math.round(420 * s) + "px";
+            el.style.overflow = "hidden";
+            el.style.textOverflow = "ellipsis";
+            el.style.whiteSpace = "nowrap";
+            el.style.boxSizing = "border-box";
+        } catch (eSB) {}
     }
     /* v0.2.46: the launcher's clock card and js/home-clock.js are gone, so this only keeps the two
        things Abrar still uses on coming back to the screen: the sound badge and the Home widget refresh. */
