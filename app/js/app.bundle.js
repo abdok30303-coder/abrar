@@ -21960,14 +21960,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var st = list[0], nm = st.ev.names || [];
             var name = nm.length ? (APL.lang === "ar" ? nm[0] : (APL.lang === "fr" && nm[2] ? nm[2] : nm[1])) : (st.name || "");
             var days = (typeof st.days === "number" && st.days > 0) ? st.days : 0;
-            /* 14 Dec 2026 (owner, on his TV): «تايل المناسبات مش بيفتح» - the card was drawn as plain text with
-               no click handler and it was never pushed into tiles, so the ring could not land on it and OK did
-               nothing. It is a tile now: the ring reaches it and OK opens the occasions list, like the same
-               card does on the tools screen (occasionsStrip). */
-            var card = el("div", "pp2-occ", name + (days ? " \u00b7 " + dg(days) + " " + L("\u064a\u0648\u0645", "days") : ""));
-            card.addEventListener("click", openOccasions);
-            tiles.push({ el: card, run: openOccasions });
-            return card;
+            return el("div", "pp2-occ", name + (days ? " \u00b7 " + dg(days) + " " + L("\u064a\u0648\u0645", "days") : ""));
         } catch (e) { return null; }
     }
 
