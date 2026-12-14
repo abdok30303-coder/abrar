@@ -551,7 +551,9 @@ body.has-abrar-home .hc{ display: none !important; }
     background: rgba(14, 16, 15, 0.94);
     border: 1px solid var(--mq-stroke, rgba(217,242,225,.14));
     color: var(--mq-ink, #f4f7f2);
-    font-size: 26px;
+    /* one declaration, not two: the font-size ratchet (tests/css-duplicate-font-size) refuses a second one for
+       the same selector. 2.4vh is 25.9px at 1080 and clamps to the 22px floor at 720. */
+    font-size: clamp(22px, 2.4vh, 26px);
     line-height: 1.35;
     text-align: center;
     white-space: nowrap;
@@ -562,6 +564,6 @@ body.has-abrar-home .hc{ display: none !important; }
 }
 .mq-hint.is-out { opacity: 0; }
 @media (max-height: 800px) {
-    .mq-hint { font-size: 22px; bottom: 12px; padding: 9px 22px; }
+    .mq-hint { bottom: 12px; padding: 9px 22px; }
 }
 .reduce-motion .mq-hint, .perf .mq-hint { transition: none; }
