@@ -19415,10 +19415,21 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
            can be put on the tile the screen itself already chose - and only when the screen has no ring yet,
            so a screen that focused correctly is left alone. */
         try {
-            if (nav && nav.root && nav.current && nav.focus && !nav.root.querySelector(".is-focused")) {
-                var c0 = nav.current();
-                var r0 = c0 && c0.getBoundingClientRect ? c0.getBoundingClientRect() : null;
-                if (c0 && r0 && r0.width > 0 && r0.height > 0) nav.focus(nav.index >= 0 ? nav.index : 0);
+            /* 14 Dec 2026 (measured on the calculators): a Nav does not have to carry a root - the calculator's does
+               not - and requiring one skipped this re-assert there, so the screen still opened with its ring left on
+               the covered Home card (1 ring, the Home hero, 0x0). The tiles are the honest test for "does this screen
+               already have a ring". */
+            if (nav && nav.current && nav.focus) {
+                var ringed = false;
+                for (var ri = 0; nav.tiles && ri < nav.tiles.length; ri++) {
+                    if (nav.tiles[ri] && nav.tiles[ri].classList && nav.tiles[ri].classList.contains("is-focused")) { ringed = true; break; }
+                }
+                if (nav.root && nav.root.querySelector(".is-focused")) ringed = true;
+                if (!ringed) {
+                    var c0 = nav.current();
+                    var r0 = c0 && c0.getBoundingClientRect ? c0.getBoundingClientRect() : null;
+                    if (c0 && r0 && r0.width > 0 && r0.height > 0) nav.focus(nav.index >= 0 ? nav.index : 0);
+                }
             }
         } catch (eRing) {}
     }
