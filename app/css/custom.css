@@ -6772,3 +6772,42 @@ body.font-150 .adhh-grid--hk .adhh-n { font-size: calc(28px * 1.35) !important; 
 /* 13 Dec 2026 (owner): the first occasion row started 2px above the window's top edge, so its top border
    was cut. Two pixels of padding inside the list put the whole row back in the window. */
 .aplpage.pw-occ .aplx-list.evt-list { padding-top: 2px !important; }
+
+/* ===================== design round 21 (Muse, 14 Dec 2026): the ayah highlight is a pen, not a box =====
+   The owner: «عاوزينها تشبه هاي لايت قلم حقيقي بدل حواف بارزة». So there is no border, no outline, no
+   shadow and no bar under the text any more: one flat translucent gold wash, and the gold comes from the
+   theme (--ab-hl-a / --ab-hl-b in css/abrar-themes.css) so it moves with all four themes instead of the
+   green that was pinned here.
+
+   TWO STATES, DIFFERENT OPACITY ONLY (never a frame):
+     .is-active-ayah  the ayah being played          -> --ab-hl-a  (stronger)
+     .is-target       the ayah opened or jumped to   -> --ab-hl-b  (weaker)
+     both at once                                    -> --ab-hl-a
+   Note from the builder: recitation and navigation both end on .is-active-ayah, so those two cannot be
+   told apart; the pair that really exists in the markup is played vs selected.
+
+   The wash keeps the v8.7.87 trimmed-band geometry (.3em in, .2em out) so line fragments of the same
+   ayah cannot stack into darker strips, and the top and bottom are ramped over .12em: the edge reads as
+   ink rather than the rim of a box. Bookmark marks (a 3px underline) are a different, meaningful mark
+   and are left alone. */
+.mq__paper { --hlc: var(--ab-hl-a) !important; }   /* the old green under-bar variable now follows the theme */
+.mq__ayah.is-target, .mq__ayah.is-active-ayah { border: 0 !important; outline: 0 !important; }
+.mq__paper .mq__ayah.is-target,
+.mq__paper.hl-on .mq__ayah.is-target,
+.hi-contrast .mq__ayah.is-target,
+.hi-contrast .mq__paper .mq__ayah.is-target {
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) .3em, var(--ab-hl-b) .42em, var(--ab-hl-b) calc(100% - .32em), rgba(0,0,0,0) calc(100% - .2em)) !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.mq__paper.hl-on .mq__ayah.is-active-ayah,
+.mq__paper.hl-on .mq__ayah.is-target.is-active-ayah,
+.theme-light .mq__paper.hl-on .mq__ayah.is-active-ayah,
+.theme-light .mq__paper.hl-on .mq__ayah.is-target.is-active-ayah,
+.hi-contrast .mq__paper.hl-on .mq__ayah.is-active-ayah {
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) .3em, var(--ab-hl-a) .42em, var(--ab-hl-a) calc(100% - .32em), rgba(0,0,0,0) calc(100% - .2em)) !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}

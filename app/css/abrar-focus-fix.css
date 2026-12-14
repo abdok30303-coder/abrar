@@ -82,7 +82,11 @@ html body .pp2-next,
 html body .ab-card.pp2-next,
 html body .ab-card--gold.ah-hero,
 html body .ab-card--gold.pp2-next {
-    border-color: rgba(255, 255, 255, .16) !important;
+    /* design/themes (Muse 14 Dec 2026): this was a fixed white hairline, so the hero frame and the
+       next-prayer frame stayed white in every theme. --ab-edge is exactly rgba(255,255,255,.16) in the
+       default glass theme (measured: the default theme's screenshot is unchanged byte for byte), so the
+       shipped look does not move and the other themes reach the frame. */
+    border-color: var(--ab-edge, rgba(255, 255, 255, .16)) !important;
     box-shadow: none !important;
     outline: none !important;
 }

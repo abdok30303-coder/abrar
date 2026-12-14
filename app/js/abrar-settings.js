@@ -406,6 +406,28 @@
             };
         });
     }
+    /* design round 20 (Muse, 14 Dec 2026): the four looks of the launcher itself - colours, corner
+       radius, border and background texture - chosen here. The choice is a pref (uiTheme) and it is
+       written on <html data-theme> at once by js/abrar-ui-theme.js, so nothing reloads. */
+    function uiThemeRows() {
+        var list = [];
+        try { list = APL.uiThemes ? APL.uiThemes() : []; } catch (e) { list = []; }
+        return list.map(function (t) {
+            var cur = "";
+            try { cur = APL.uiTheme ? APL.uiTheme() : "glass"; } catch (e) { cur = "glass"; }
+            return {
+                label: L(t.ar, t.en),
+                swatch: t.swatch,
+                value: function () {
+                    var now = "glass";
+                    try { now = APL.uiTheme ? APL.uiTheme() : "glass"; } catch (e) { now = "glass"; }
+                    return now === t.key ? L("مختار", "Selected") : "";
+                },
+                action: cur === t.key ? null : L("اختيار", "Choose"),
+                run: function () { try { APL.setUiTheme(t.key); } catch (e) {} }
+            };
+        });
+    }
     /* the four designs of the wisdom reader, in the order the reader itself cycles them (js/hikam.js SKINS) */
     var HIKAM_LOOK_KEY = "apl.hikam.skin.v1";
     var HIKAM_LOOK = ["majlis", "minbar", "mushaf", "lawha"];
@@ -476,6 +498,7 @@
         { ar: "حجم خط الواجهة", en: "Interface text size", rows: rowsFont },
         { ar: "الصوت والتنبيهات", en: "Sound and alerts", rows: rowsSound },
         { ar: "المظهر", en: "Appearance", rows: rowsLook },
+        { ar: "الثيم", en: "Theme", rows: uiThemeRows },
         { ar: "لون النص", en: "Text colour", rows: themeRows },
         { ar: "عن أبرار", en: "About Abrar", rows: rowsAbout }
     ];

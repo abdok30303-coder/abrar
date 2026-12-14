@@ -1,7 +1,7 @@
 /* Build manifest for Abrar v1.0.23 (t5-build-260: Tizen 5.0 compat) */
 window.APL_BUILD = {
-  "commit": "3da7b29",
-  "builtAt": "2026-12-14T02:40:58",
+  "commit": "eb2404f",
+  "builtAt": "2026-12-14T02:45:17",
   "version": "1.0.23",
   "custom": true,
   "scripts": [
@@ -95,7 +95,8 @@ window.APL_BUILD = {
     "js/abrar-radio.js",
     "js/abrar-sahaba.js",
     "js/abrar-diag-screen.js",
-    "js/perf-hud.js"
+    "js/perf-hud.js",
+    "js/abrar-ui-theme.js"
   ],
   "images": [
     "images/apps/settings-tile.webp",

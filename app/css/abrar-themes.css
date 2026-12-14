@@ -1,0 +1,186 @@
+/* ============================================================================================
+   abrar-themes.css  ·  design/themes  ·  Muse, 14 Dec 2026
+   The four looks of the launcher, driven by <html data-theme="glass|mashrabiya|night|sepia">.
+
+   HOW IT WORKS
+   Every value here is a token the screens already read (abrar.css :root). A theme block only
+   re-declares those tokens, so a screen that draws from a token follows the theme with no rule
+   of its own. "glass" is the shipped look: its block repeats the current defaults, so the
+   default theme cannot drift when a token is edited elsewhere.
+
+   WHAT A THEME CHANGES BESIDES COLOUR (the shape facts):
+     glass       radius 32/24 · soft shadow · plain gradient background · hairline border
+     mashrabiya  radius 0 (square) · NO shadow · gold 2px border · lattice background
+     night       radius 20/14 · small shadow · star-field background
+     sepia       radius 8/6 · NO shadow · fibre background
+
+   THE AYAH HIGHLIGHT (--ab-hl-a / --ab-hl-b) is part of the token set: the mushaf's highlighter wash
+   takes its gold from the theme, so the marker and the launcher are never two different yellows.
+   a = the ayah being played (stronger), b = the ayah opened or jumped to (weaker). See custom.css.
+
+   Fonts are NOT set here on purpose: the launcher has its own font choice (Settings > font),
+   and a theme that overrode it would silently throw the viewer's choice away.
+
+   MEASURED (same session, 1280x720, ar): see the ΔE table in the report. Default theme = 0.00.
+   ============================================================================================ */
+
+/* ---------- 1. glass · زجاج وذهب · Glass & gold · Verre et or  (the shipped default) ---------- */
+html[data-theme="glass"] {
+    --ab-hl-a: rgba(245, 200, 66, .30);
+    --ab-hl-b: rgba(245, 200, 66, .15);
+    --ab-bg-top: #0A1020;
+    --ab-bg: #070B12;
+    --ab-bg-deep: #05070C;
+    --ab-card-glass-a: rgba(32, 38, 52, 0.88);
+    --ab-card-glass-b: rgba(18, 22, 32, 0.94);
+    --ab-gold: #F5C842;
+    --ab-gold-light: #F2D67C;
+    --ab-gold-dark: #9A7B24;
+    --ab-gold-btn: #F5C842;
+    --ab-on-gold: #1A1405;
+    --ab-gold-num: linear-gradient(180deg, #FBE9A6 0%, #F5C842 55%, #C9A227 100%);
+    --ab-text: #FFFFFF;
+    --ab-text-2: #C7CDD8;
+    --ab-text-3: #B7BECB;
+    --ab-focus: #F5C842;
+    --ab-focus-ring-in: #0A0F1A;
+    --ab-glass: rgba(255, 255, 255, .075);
+    --ab-glass-2: rgba(255, 255, 255, .055);
+    --ab-edge: rgba(255, 255, 255, .16);
+    --ab-edge-2: rgba(255, 255, 255, .12);
+    --ab-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+    --ab-shadow-2: 0 8px 24px rgba(0, 0, 0, .28);
+    --ab-r: 32px;
+    --ab-r-2: 24px;
+}
+
+/* ---------- 2. mashrabiya · مشربية · Mashrabiya · Moucharabieh ---------- */
+html[data-theme="mashrabiya"] {
+    --ab-hl-a: rgba(201, 162, 39, .32);
+    --ab-hl-b: rgba(201, 162, 39, .16);
+    --ab-bg-top: #071B12;
+    --ab-bg: #04140D;              /* the owner's own key: #04140D */
+    --ab-bg-deep: #020C07;
+    --ab-card-glass-a: rgba(11, 30, 22, 0.96);
+    --ab-card-glass-b: rgba(8, 22, 17, 0.98);
+    --ab-screen-glow:
+        radial-gradient(circle 900px at 88% 6%, rgba(201, 162, 39, .10) 0%, rgba(201, 162, 39, 0) 65%),
+        radial-gradient(circle 1100px at 8% 96%, rgba(46, 74, 64, .22) 0%, rgba(46, 74, 64, 0) 70%);
+    --ab-gold: #C9A227;
+    --ab-gold-light: #E3C46A;
+    --ab-gold-dark: #8A6E14;
+    --ab-gold-btn: #C9A227;
+    --ab-on-gold: #12100A;
+    --ab-gold-num: linear-gradient(180deg, #F0DFA0 0%, #C9A227 55%, #8A6E14 100%);
+    --ab-text: #F6EEDC;
+    --ab-text-2: #CFC0A0;
+    --ab-text-3: #B8A886;
+    --ab-focus: #C9A227;
+    --ab-focus-ring-in: #04140D;
+    --ab-glass: rgba(201, 162, 39, .06);
+    --ab-glass-2: rgba(46, 74, 64, .18);
+    --ab-edge: rgba(201, 162, 39, .28);
+    --ab-edge-2: rgba(46, 74, 64, .55);
+    --ab-shadow: none;
+    --ab-shadow-2: none;
+    --ab-r: 0px;
+    --ab-r-2: 0px;
+}
+/* the lattice: two crossed hairlines, no image, Chromium 76-safe */
+html[data-theme="mashrabiya"] .ab-screen {
+    background-image:
+        repeating-linear-gradient(45deg, rgba(201, 162, 39, .055) 0 2px, transparent 2px 26px),
+        repeating-linear-gradient(-45deg, rgba(201, 162, 39, .055) 0 2px, transparent 2px 26px),
+        linear-gradient(180deg, var(--ab-bg-top) 0%, var(--ab-bg) 45%, var(--ab-bg-deep) 100%);
+}
+/* square corners get a drawn edge instead of a soft one: the only theme that changes border WIDTH */
+html[data-theme="mashrabiya"] .ab-card,
+html[data-theme="mashrabiya"] .ab-card--inner,
+html[data-theme="mashrabiya"] .aplx-card,
+html[data-theme="mashrabiya"] .adh-card {
+    border-width: 2px;
+    box-shadow: none;
+}
+
+/* ---------- 3. night · مسجد ليلي · Night mosque · Mosquée de nuit ---------- */
+html[data-theme="night"] {
+    /* the mushaf page keeps its own cream paper whatever the launcher theme is, and a near-white
+       silver at 22% was invisible on it (measured wash 236,228,215 against paper 240,228,206). The
+       night marker is the same silver, deeper and denser, so the stroke reads on paper. */
+    --ab-hl-a: rgba(170, 185, 215, .34);
+    --ab-hl-b: rgba(170, 185, 215, .17);
+    --ab-bg-top: #080F2E;
+    --ab-bg: #060B24;
+    --ab-bg-deep: #030614;
+    --ab-card-glass-a: rgba(14, 21, 56, 0.96);
+    --ab-card-glass-b: rgba(10, 16, 44, 0.98);
+    --ab-screen-glow:
+        radial-gradient(circle 900px at 82% 8%, rgba(220, 230, 245, .08) 0%, rgba(220, 230, 245, 0) 60%),
+        radial-gradient(circle 1100px at 10% 94%, rgba(58, 86, 160, .22) 0%, rgba(58, 86, 160, 0) 70%);
+    --ab-gold: #DCE6F5;
+    --ab-gold-light: #F2F6FF;
+    --ab-gold-dark: #8FA8D8;
+    --ab-gold-btn: #DCE6F5;
+    --ab-on-gold: #0A1024;
+    --ab-gold-num: linear-gradient(180deg, #FFFFFF 0%, #DCE6F5 55%, #8FA8D8 100%);
+    --ab-text: #EAF0FF;
+    --ab-text-2: #AAB9DC;
+    --ab-text-3: #8B9BC0;
+    --ab-focus: #DCE6F5;
+    --ab-focus-ring-in: #060B24;
+    --ab-glass: rgba(220, 230, 245, .05);
+    --ab-glass-2: rgba(37, 50, 92, .35);
+    --ab-edge: rgba(220, 230, 245, .22);
+    --ab-edge-2: rgba(37, 50, 92, .65);
+    --ab-shadow: 0 8px 24px rgba(3, 6, 20, .55);
+    --ab-shadow-2: 0 4px 14px rgba(3, 6, 20, .45);
+    --ab-r: 20px;
+    --ab-r-2: 14px;
+}
+html[data-theme="night"] .ab-screen {
+    background-image:
+        radial-gradient(circle 1.5px at 22% 34%, rgba(255, 255, 255, .50) 0 100%, transparent 100%),
+        radial-gradient(circle 1px at 68% 14%, rgba(255, 255, 255, .34) 0 100%, transparent 100%),
+        radial-gradient(circle 1px at 44% 78%, rgba(255, 255, 255, .28) 0 100%, transparent 100%),
+        linear-gradient(180deg, var(--ab-bg-top) 0%, var(--ab-bg) 45%, var(--ab-bg-deep) 100%);
+    background-size: 240px 240px, 180px 180px, 300px 300px, 100% 100%;
+}
+
+/* ---------- 4. sepia · ورق ومصحف · Parchment · Parchemin ---------- */
+html[data-theme="sepia"] {
+    --ab-hl-a: rgba(208, 138, 90, .28);
+    --ab-hl-b: rgba(208, 138, 90, .14);
+    --ab-bg-top: #2A2016;
+    --ab-bg: #221A12;
+    --ab-bg-deep: #191209;
+    --ab-card-glass-a: rgba(48, 37, 26, 0.97);
+    --ab-card-glass-b: rgba(40, 31, 22, 0.99);
+    --ab-screen-glow:
+        radial-gradient(circle 900px at 86% 6%, rgba(208, 138, 90, .10) 0%, rgba(208, 138, 90, 0) 65%),
+        radial-gradient(circle 1100px at 8% 96%, rgba(90, 70, 48, .20) 0%, rgba(90, 70, 48, 0) 70%);
+    --ab-gold: #D08A5A;
+    --ab-gold-light: #E8B78C;
+    --ab-gold-dark: #8A6A46;
+    --ab-gold-btn: #D08A5A;
+    --ab-on-gold: #1A1208;
+    --ab-gold-num: linear-gradient(180deg, #F0C69F 0%, #D08A5A 55%, #8A6A46 100%);
+    --ab-text: #EFE3CC;
+    --ab-text-2: #CBB894;
+    --ab-text-3: #B0A084;
+    --ab-focus: #D08A5A;
+    --ab-focus-ring-in: #221A12;
+    --ab-glass: rgba(208, 138, 90, .06);
+    --ab-glass-2: rgba(90, 70, 48, .16);
+    --ab-edge: rgba(90, 70, 48, .85);
+    --ab-edge-2: rgba(90, 70, 48, .55);
+    --ab-shadow: none;
+    --ab-shadow-2: none;
+    --ab-r: 8px;
+    --ab-r-2: 6px;
+}
+html[data-theme="sepia"] .ab-screen {
+    background-image:
+        repeating-linear-gradient(90deg, rgba(208, 138, 90, .035) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(0deg, rgba(90, 70, 48, .030) 0 1px, transparent 1px 4px),
+        linear-gradient(180deg, var(--ab-bg-top) 0%, var(--ab-bg) 45%, var(--ab-bg-deep) 100%);
+}
