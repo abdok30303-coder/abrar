@@ -1417,7 +1417,10 @@ window.APL_LANG_FR = {
  "The Top Shelf shows the first one available, top to bottom. Turn one off to skip it.": "Top Shelf affiche le premier disponible, de haut en bas. Désactivez-en un pour le passer.",
  "Blur and glass. Prettier but slower: off by default so the screen stays smooth.": "Flou et verre. Plus joli mais plus lent : désactivé par défaut pour que l'écran reste fluide.",
  "Fajr": "Fajr",
- "Sunrise": "Lever du soleil",
+ /* 14 Dec 2026 (owner): the strip cell is 119px and «Lever du soleil» was 193px at 28px - it spilled over
+    Fajr and Dhuhr. The type size is not the thing to shrink (the owner's floor is 22px), so the label is the
+    one word French weather apps use for sunrise. */
+ "Sunrise": "Lever",
  "Dhuhr": "Dhuhr",
  "Asr": "Asr",
  "Maghrib": "Maghrib",
