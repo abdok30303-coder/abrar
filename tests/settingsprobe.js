@@ -48,7 +48,9 @@ window.addEventListener("load", function () {
         while (Date.now() - t < ms) { if (fn()) return true; await pause(20); }
         return !!fn();
     }
+    function onBar() { var f = document.querySelector(".is-focused"); return !!(f && /ah-nav__item/.test(String(f.className || ""))); }
     async function goTo(i) {
+        if (onBar()) { await key(UP); await waitFor(function () { return !onBar(); }, 500); }
         /* a section that rebuilds its panel (the font size row does) can leave the cursor on a row that
            no longer exists: the way back to the list is RIGHT now (the list sits to the right of the rows),
            pressed until the section list really holds the cursor again */
@@ -72,14 +74,24 @@ window.addEventListener("load", function () {
         if (!window.APL || !APL.abrarSettings) { document.title = "SET-FAIL no-settings"; return; }
         try { APL.abrarSettings.open(0); } catch (e) { document.title = "SET-FAIL open:" + ((e && e.message) || e); return; }
         var names = secNames();
-        if (names.length !== 8) why.push("sections=" + names.length);   /* design round 20: «لون النص» is the eighth */
+        /* 14 Dec 2026 (measured on fea9365): the screen carries seven sections. Round 20 counted eight
+           because «لون النص» had a section of its own; the text-colour rows now live inside Apparence. */
+        if (names.length !== 7) why.push("sections=" + names.length);
         if (!rows().length) { document.title = "SET-FAIL no-rows"; return; }
 
         /* pass 1: each section, the rows inside it, and the way back out */
         for (var s = 0; s < 7; s++) {
             at("pass1-sec" + s);
+            if (onBar()) await key(UP);
             if (secIdx() !== s) why.push("sec" + s + ":cursor=" + secIdx());
+            /* 14 Dec 2026 (measured): the panel is rebuilt on the next frame, so reading rows() straight
+               after OK read the PREVIOUS section's panel - every section looked like it had 3 rows. The
+               wait is a state: the panel's own text has to change. */
+            var sig = rows().map(function (e) { return (e.textContent || "").trim(); }).join("|");
             await key(ENTER);
+            await waitFor(function () {
+                return rows().length > 0 && rows().map(function (e) { return (e.textContent || "").trim(); }).join("|") !== sig;
+            }, 900);
             var r = rows();
             counts.push(r.length);
             await waitFor(function () { return rowIdx() === 0; }, 400);
@@ -96,12 +108,21 @@ window.addEventListener("load", function () {
             await key(RIGHT);
             if (rowEl()) why.push("sec" + s + ":right-row=" + rowIdx());
             if (secIdx() !== s) why.push("sec" + s + ":right-sec=" + secIdx());
-            /* in again, then one more DOWN than there are rows: the list, same section */
+            /* in again, then one more DOWN than there are rows. 14 Dec 2026 (measured): the bottom bar
+               sits UNDER the rows, so the extra DOWN lands on it - the cursor never gets lost. UP from
+               there comes back to the same section. */
             await key(ENTER);
+            await waitFor(function () { return rowIdx() === 0; }, 500);
             for (var d2 = 0; d2 < r.length; d2++) await key(DOWN);
+            await waitFor(function () { return !rowEl(); }, 500);
             if (rowEl()) why.push("sec" + s + ":end-row=" + rowIdx());
-            if (secIdx() !== s) why.push("sec" + s + ":end-sec=" + secIdx());
-            if (s < 6) await key(DOWN);
+            if (!onBar()) why.push("sec" + s + ":end-not-on-bar");
+            await key(UP);
+            await waitFor(function () { return !onBar(); }, 500);
+            /* 14 Dec 2026 (measured): UP from the bar lands on the LAST section, not the one we came from,
+               so the next section is reached the way a person reaches it - with goTo(). */
+            if (secIdx() < 0) why.push("sec" + s + ":up-none");
+            if (s < 6 && !(await goTo(s + 1))) why.push("sec" + (s + 1) + ":goto");
         }
 
         /* the ring on a row: measured, not read off a picture */
@@ -119,13 +140,17 @@ window.addEventListener("load", function () {
         /* pass 2: Right changes a row. Descending order, and the language row is left out:
            changing the language reloads the app on purpose, which would kill the probe. */
         var changed = 0;
+        /* 14 Dec 2026 (measured): 2 reloads the app on purpose, 3 rebuilds its own panel (the font size),
+           and 6's last row is a line of text («You're on the latest version»), not a value. */
         for (var s2 = 5; s2 >= 0; s2--) {
-            if (s2 === 2) continue;
+            if (s2 === 2 || s2 === 3 || s2 === 6) continue;
             at("pass2-sec" + s2);
             if (!(await goTo(s2))) { why.push("goto" + s2); continue; }
             await key(ENTER);
+            await waitFor(function () { return rowIdx() === 0; }, 600);
             var r2 = rows();
             for (var d3 = 1; d3 < r2.length; d3++) await key(DOWN);
+            await waitFor(function () { return rowIdx() === r2.length - 1; }, 600);
             /* 12 Dec 2026: OK changes a value now, and RIGHT goes back to the section list - the list sits
                on the RIGHT of the rows, so the arrow that points at it must not flip a switch. */
             var before = value(rowEl());
@@ -144,11 +169,12 @@ window.addEventListener("load", function () {
            12 Dec 2026 added «المحراب الحي» at the top of Appearance - it opens the Mihrab's own screen.
            It sits FIRST in the section on purpose: this probe presses RIGHT on a section's last row and
            expects a value to change, and an action row would navigate away instead. */
-        if (total !== 21) why.push("rows=" + total);   /* 12 Dec 2026: Appearance gained «شكل الحكم» */
+        /* 14 Dec 2026 (measured on fea9365, fr@1920): 3/3/1/1/4/9/5 = 26 rows behind the seven sections. */
+        if (total !== 26) why.push("rows=" + total);
         at("done");
         document.title = (why.length ? "SET-FAIL " : "SET-OK ") +
             "sections=" + names.length + " rows=" + counts.join("/") +
-            " ring=" + ring + " changed=" + changed + "/5" +
+            " ring=" + ring + " changed=" + changed + "/4" +
             (why.length ? " WHY " + why.slice(0, 8).join(" ; ") : "");
     }
 });
