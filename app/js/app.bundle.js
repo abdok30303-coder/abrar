@@ -36095,9 +36095,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                one («الأربعاء ١٤ ديسمبر ٢٠٢٦» on a Monday). The name is back, and it comes from the SAME parts
                call as the date - the city's own clock answers y/mo/d and the weekday of that same instant -
                so the name and the date can never disagree again. */
-            if (c && c.parts) { var q = c.parts(barZone(), new Date()); day = q.d; mon = q.mo; year = q.y; dow = q.dow; }
+            /* 14 Dec 2026 (hunter, measured at 6:47pm): the bar read «الاثنين ١٤ ديسمبر ٢٠٢٦ • ٦ رجب ١٤٤٨هـ» - the
+               Gregorian day and the weekday from the city's clock, the Hijri date from APL.prayer.hijri(), which
+               moves a day at maghrib. Two sources for «today» in one line. The date follows the Hijri's own day
+               now: when the Hijri advances, the Gregorian date and its name advance with it. */
+            var when = new Date();
+            try {
+                if (APL.islamic && APL.islamic.today && APL.islamic.todayAfterMaghrib) {
+                    var sh = APL.islamic.todayAfterMaghrib() - APL.islamic.today();
+                    if (sh) when = new Date(when.getTime() + sh * 86400000);
+                }
+            } catch (eS) {}
+            if (c && c.parts) { var q = c.parts(barZone(), when); day = q.d; mon = q.mo; year = q.y; dow = q.dow; }
         } catch (e) {}
-        if (day === undefined) { var d = new Date(); day = d.getDate(); mon = d.getMonth() + 1; year = d.getFullYear(); dow = d.getDay(); }
+        if (day === undefined) { var d = when || new Date(); day = d.getDate(); mon = d.getMonth() + 1; year = d.getFullYear(); dow = d.getDay(); }
         var dn = (typeof dow === "number") ? (APL.lang === "ar" ? DAY_AR[dow] : (APL.lang === "fr" ? DAY_FR : DAY_EN)[dow]) : "";
         if (APL.lang === "ar") {
             /* v1.41: a hard space, or Arabic-Indic digits swallow the gap and «١٢ديسمبر٢٠٢٦» reads as one word */
