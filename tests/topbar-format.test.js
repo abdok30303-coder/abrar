@@ -78,8 +78,16 @@ assert.equal(a24.abrarChrome.barParts().clock, "02:08", "24-hour clock keeps «0
 var en = load(baseAPL({ lang: "en", digits: function (s) { return String(s); },
     prayer: { cityName: function () { return "Makkah"; }, hijri: function () { return "3 Rajab 1448 AH"; } } }));
 var pe = en.abrarChrome.barParts();
-assert.equal(pe.date, "12 December 2026", "English date, got «" + pe.date + "»");
-assert.equal(pe.hijri, "3 Rajab 1448 AH", "English hijri is left as the calendar gives it");
+/* 14 Dec 2026 (owner): the long date did not fit beside «Retour» and ended in an ellipsis, so outside Arabic
+   the bar prints the short form with no year, and the Hijri date carries no «AH» marker. The full date is still
+   what every other screen prints through dayLine(). */
+assert.equal(pe.date, "12 Dec", "English bar date is the short form, got «" + pe.date + "»");
+assert.equal(pe.hijri, "3 Rajab 1448", "English bar hijri carries no AH marker, got «" + pe.hijri + "»");
+var fr = load(baseAPL({ lang: "fr", digits: function (s) { return String(s); },
+    prayer: { cityName: function () { return "Makkah"; }, hijri: function () { return "3 Rajab 1448 H"; } } }));
+var pf = fr.abrarChrome.barParts();
+assert.equal(pf.date, "12 déc.", "French bar date is the short form, got «" + pf.date + "»");
+assert.equal(pf.hijri, "3 Rajab 1448", "French bar hijri carries no H marker, got «" + pf.hijri + "»");
 
 /* The Home bar must take all four displayed values from one shared snapshot
    on build and on update. Exercise the actual nodes, not the helper signatures. */

@@ -48,7 +48,13 @@ ok(/surahName: function/.test(q), "quran.js does not export its surah-name list"
 ok(/var SN_EN = \[/.test(q), "quran.js lost its English surah-name list");
 var da = src("daily-ayah.js");
 ok(/APL\.quran\.surahName\(v\.s\)/.test(da), "home's verse reference does not use the exported surah names");
-ok(/APL\.lang !== "ar" && APL\.lang !== "fr"/.test(da), "home's verse reference is not gated on a non-Arabic, non-French language");
+/* 14 Dec 2026 (owner, on the French Home shot): French keeps the Arabic reference no more - «سورة القصص: 24»
+   was the last Arabic line on a French screen. The gate is «not Arabic» now, and French takes «Sourate» with
+   French spacing before the colon while every other language takes «Surah». */
+ok(/APL\.lang !== "ar" && APL\.quran && APL\.quran\.surahName/.test(da), "home's verse reference is not gated on a non-Arabic language");
+ok(da.indexOf('(APL.lang === "fr" ? "Sourate " : "Surah ")') >= 0, "the French verse reference does not say «Sourate»");
+ok(da.indexOf('(APL.lang === "fr" ? " : " : ": ")') >= 0, "the French verse reference does not use French spacing before the colon");
+ok(da.indexOf('APL.lang !== "fr"') < 0, "the verse reference still excludes French");
 /* the English list must cover all 114 surahs, or a reference would fall back to Arabic mid-sentence */
 var names = q.match(/var SN_EN = \[([\s\S]*?)\];/)[1].split('", "').length;
 ok(/typeof x === "number"/.test(q), "surahName does not take a surah number, so home gets an Arabic name before the mushaf data loads");
