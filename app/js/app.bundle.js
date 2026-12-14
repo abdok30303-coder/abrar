@@ -7241,6 +7241,34 @@ window.APL_LANG_FR = {
     "Riyad Al-Salihin": "Riyad Al-Salihin",
     "Ramadan": "Ramadan",
     "Mushaf": "Mushaf",
+    /* the radio's Qur'an-translation streams: the station table names them in English only */
+    "Translation of the meanings of the Noble Qur’an in the urdu language": "Traduction des sens du Noble Coran en ourdou",
+    "Translation of the meanings of the Noble Qur’an in the spanish language": "Traduction des sens du Noble Coran en espagnol",
+    "Translation of the meanings of the Noble Qur’an in the albanian language": "Traduction des sens du Noble Coran en albanais",
+    "Translation of the meanings of the Noble Qur’an in the german language": "Traduction des sens du Noble Coran en allemand",
+    "Translation of the meanings of the Noble Qur’an in the tamazight language": "Traduction des sens du Noble Coran en tamazight",
+    "Translation of the meanings of the Noble Qur’an in the portuguese language": "Traduction des sens du Noble Coran en portugais",
+    "Translation of the meanings of the Noble Qur’an in the Bosnian language": "Traduction des sens du Noble Coran en bosniaque",
+    "Translation of the meanings of the Noble Qur’an in the turkish language": "Traduction des sens du Noble Coran en turc",
+    "Translation of the meanings of the Noble Qur’an in the chinese language": "Traduction des sens du Noble Coran en chinois",
+    "Translation of the meanings of the Noble Qur’an in the french language": "Traduction des sens du Noble Coran en français",
+    "Translation of the meanings of the Noble Qur’an in the kurdish language": "Traduction des sens du Noble Coran en kurde",
+    "Translation of the meanings of the Noble Qur’an in the hungarian language": "Traduction des sens du Noble Coran en hongrois",
+    "Translation of the meanings of the Noble Qur’an in the greek language": "Traduction des sens du Noble Coran en grec",
+    "Translation of the meanings of the Noble Qur’an in the english language": "Traduction des sens du Noble Coran en anglais",
+    "Translation of the meanings of the Noble Qur’an in the english": "Traduction des sens du Noble Coran en anglais",
+    "Translation of the meanings of the Noble Qur'an in the Russian language": "Traduction des sens du Noble Coran en russe",
+    "Translation of the meanings of the Noble Qur'an in the Korean language": "Traduction des sens du Noble Coran en coréen",
+    "Translation of the meanings of the Noble Qur'an in the Hausa language": "Traduction des sens du Noble Coran en haoussa",
+    "Translating the meanings of the Noble Qur’an into Persian": "Traduction des sens du Noble Coran en persan",
+    "The Concise Interpretation in English": "L'interprétation concise en anglais",
+    "A Concise Interpretation of the Holy Qur'an in the Urdu Language": "Une interprétation concise du Saint Coran en ourdou",
+    "A Concise Interpretation of the Holy Qur'an in the Hausa Language": "Une interprétation concise du Saint Coran en haoussa",
+    "A Concise Interpretation of the Holy Qur'an in the Kyrgyz Language": "Une interprétation concise du Saint Coran en kirghize",
+    "Brief of the biography of the Prophet Muhammad (PBUH)": "Résumé de la biographie du Prophète Muhammad (PSL)",
+    "Biography of the Prophet Muhammad (PBUH)": "Biographie du Prophète Muhammad (PSL)",
+    "The Book of Jurisprudential Choices in Issues of Worship and Transactions from the Fatwas of Sheikh Ibn Baz": "Le livre des choix jurisprudentiels dans le culte et les transactions, d'après les fatwas du cheikh Ibn Baz",
+    "Tafseer": "Tafsir",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -39116,7 +39144,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function uiThemeOptions() {
         var list = [];
         try { list = APL.uiThemes ? APL.uiThemes() : []; } catch (e) { list = []; }
-        return list.map(function (t) { return { id: String(t.key), label: L(t.ar, t.en), note: "" }; });
+        return list.map(function (t) { return { id: String(t.key), label: themeLabel(t), note: "" }; });
+    }
+    /* 14 Dec 2026 (owner): the theme list carries a French name and the row showed the English one, because
+       L(ar, en) has no French side. The French column is used when the interface is French. */
+    function themeLabel(t) {
+        if (!t) return "";
+        if (APL.lang === "ar") return t.ar || t.en || "";
+        if (APL.lang === "fr" && t.fr) return t.fr;
+        return t.en || t.ar || "";
     }
     function uiThemeNow() { try { return APL.uiTheme ? APL.uiTheme() : "glass"; } catch (e) { return "glass"; } }
     function uiThemeName() {

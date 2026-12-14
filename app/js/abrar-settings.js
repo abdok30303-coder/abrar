@@ -621,7 +621,15 @@
     function uiThemeOptions() {
         var list = [];
         try { list = APL.uiThemes ? APL.uiThemes() : []; } catch (e) { list = []; }
-        return list.map(function (t) { return { id: String(t.key), label: L(t.ar, t.en), note: "" }; });
+        return list.map(function (t) { return { id: String(t.key), label: themeLabel(t), note: "" }; });
+    }
+    /* 14 Dec 2026 (owner): the theme list carries a French name and the row showed the English one, because
+       L(ar, en) has no French side. The French column is used when the interface is French. */
+    function themeLabel(t) {
+        if (!t) return "";
+        if (APL.lang === "ar") return t.ar || t.en || "";
+        if (APL.lang === "fr" && t.fr) return t.fr;
+        return t.en || t.ar || "";
     }
     function uiThemeNow() { try { return APL.uiTheme ? APL.uiTheme() : "glass"; } catch (e) { return "glass"; } }
     function uiThemeName() {
