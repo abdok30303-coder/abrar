@@ -94,7 +94,8 @@
     "js/abrar-radio.js",
     "js/abrar-sahaba.js",
     "js/abrar-diag-screen.js",
-    "js/perf-hud.js"
+    "js/perf-hud.js",
+    "js/abrar-ui-theme.js"
   ],
   "styles": [
     "css/shell.css",
