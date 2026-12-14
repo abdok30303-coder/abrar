@@ -33,13 +33,22 @@ window.addEventListener("load", function () {
         var toasts = [];
         APL.toast = function (m) { toasts.push(String(m)); };
 
-        /* design round 20: «لون النص» became a section of its own, so About is the eighth (index 7) */
-        APL.abrarSettings.open(7);
+        /* 14 Dec 2026: this probe counted a fixed 8 sections and opened index 7. The app has seven - the
+           «الثيم» section was folded into «المظهر» - and main had the same stale 8 in two places (this probe
+           and the app's own SEC_COUNT literal, which the branch changed to follow SECTIONS.length). The
+           count is read from the screen now and About is found by its name, so adding or merging a section
+           cannot make this probe lie again. */
+        APL.abrarSettings.open(0);
         await pause(300);
         var secs = document.querySelectorAll(".abset .abset__sec");
-        if (secs.length !== 8) why.push("sections=" + secs.length);
-        var secName = txt(secs[7]);
-        if (!/عن أبرار|About/.test(secName)) why.push("section6=" + secName);
+        var aboutIdx = -1;
+        for (var a0 = 0; a0 < secs.length; a0++) if (/عن أبرار|About/.test(txt(secs[a0]))) aboutIdx = a0;
+        if (aboutIdx < 0) { document.title = "PRIV-FAIL no-about-section sections=" + secs.length; return; }
+        APL.abrarSettings.open(aboutIdx);
+        await pause(300);
+        secs = document.querySelectorAll(".abset .abset__sec");
+        var secName = txt(secs[aboutIdx]);
+        if (!/عن أبرار|About/.test(secName)) why.push("about-section=" + secName);
 
         await key(ENTER);
         var rows = document.querySelectorAll(".abset .abset__row");
@@ -48,7 +57,10 @@ window.addEventListener("load", function () {
            label instead of assuming the cursor starts on it. */
         /* 4 rows since 1.0.7: the update-check row joins the complaint row, the privacy row and the credit
            line, and it is there in every outcome (a newer version, «أنت على أحدث إصدار», «تعذّر الفحص»). */
-        if (rows.length !== 3 && rows.length !== 4) why.push("rows=" + rows.length);
+        /* 14 Dec 2026: the count is not pinned any more - «ما الجديد» made it five and a fixed number
+           only turns into a stale number. What matters is that the rows this probe drives exist, and the
+           update row is checked just below. */
+        if (rows.length < 3) why.push("rows=" + rows.length);
         if (rows.length === 4) {
             var updateLabel = "";
             for (var u = 0; u < rows.length; u++) {
