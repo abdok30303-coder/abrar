@@ -437,6 +437,20 @@ body.big-text .pp2-row { height: auto; min-height: 94px; flex: none; }
     body > .ah-nav .ah-nav__item span { font-size: 20px; }
     body > .ah-nav .ah-nav__item svg { width: 26px; height: 26px; }
 
+    /* 14 Dec 2026 (owner, measured on the tasks screen at 1280x720 English): the last button's label
+       («Settings») is wider than the button it sits in, so it was painted past the bar's right edge - the
+       bar itself measured 1173px and every item's box was inside it, but the TEXT was not: «Settings» ran
+       56px past its own box and the only part left on screen was «et». A label that does not fit is cut with
+       an ellipsis inside its button, and nothing is painted outside the bar. */
+    .ah-nav { overflow: hidden; }
+    .ah-nav__item { min-width: 0; }
+    .ah-nav__item span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* The bar's own labels keep the 1080 size (28px) on a screen's own bar because the rule above
+       only reaches body > .ah-nav: the label then paints wider than its item and the last one spills
+       past the bar ("Settings et"). Same size as the home bar, nothing geometric. */
+    .ah-nav__item span, .abset__navt { font-size: 20px; }
+
+
 }
 
 /* ---------- the prayer page on a screen shorter than 1080 (13 Dec 2026) ----------
