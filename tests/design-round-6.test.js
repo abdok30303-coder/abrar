@@ -33,21 +33,34 @@ var onFocus = block(st, "onFocus: function (i) {", "},");
    حجم خط الواجهة with the lit section moving with it. */
 assert.ok(onFocus.indexOf("render(") !== -1, "the panel must follow the focused section: " + onFocus.replace(/\s+/g, " "));
 
-/* 13 Dec 2026: the bar no longer bails out on one line - it closes the ring (DOWN to the first section, UP
-   to the last), so the end marker is the block that opens the bar branch. The list-side assertion below is
-   unchanged, and the two new directions are asserted with it. */
+/* 14 Dec 2026 (owner's decision, ب): the closed ring is GONE. It was a workaround, not a design: the bar's
+   own keys were broken on this screen (Down on «الإعدادات» did nothing, Up/Left wandered into the panel
+   rows), so the list wrapped instead of handing the cursor over. The keys are fixed in the Nav now - Down
+   on a bar tile returns to the screen's first tile, Left/Right walk the bar by its own order, and a screen
+   can name where Up from the bar lands (nav.barUpTarget) - so Settings behaves like the other eight
+   screens: Down on the last section goes to the bar.
+   The assertions below describe that behaviour and where it lives, not the old closed ring. */
 var listKeys = block(st, "if (i < ROW0) {", "if (!inRows()) {");
 assert.ok(/if \(i !== secIdx\) \{ secIdx = i; render\(i, i\); \}/.test(listKeys),
     "OK on a section must set the section and draw its panel");
 assert.ok(/code === down && i === ROW0 - 1/.test(listKeys), "Down on the last section is not handled");
 assert.ok(/code === up && i === 0/.test(listKeys), "Up on the first section must enter the bar");
-var barKeys = block(st, "if (!inRows()) {", "if (code === up) {");
-assert.ok(/if \(code === down\) \{ nav\.focus\(0\)/.test(st), "Down on the bar must return to the first section");
-assert.ok(/if \(code === up\) \{ nav\.focus\(ROW0 - 1\)/.test(st), "Up on the bar must go to the last section");
+/* while the cursor is on the bar the page's key handler is not asked at all (navigation.js: `if (!onBar &&
+   this.onKey ...)`), so these keys belong to the Nav. Settings only says where Up should land. */
+var navSrc = read("app/js/navigation.js");
+assert.ok(/if \(onBar && code === KEY\.DOWN\)/.test(navSrc), "the Nav must send Down on a bar tile back to the content");
+assert.ok(/if \(onBar && \(code === KEY\.LEFT \|\| code === KEY\.RIGHT\)\)/.test(navSrc),
+    "the Nav must walk the bar with Left/Right");
+assert.ok(/nav\.barUpTarget = function \(\) \{ return ROW0 - 1; \}/.test(st),
+    "Settings must name the last section as where Up from the bar lands");
 /* 12 Dec 2026 (measured defect): the fixed index only pointed at the bar when the open section had no
    rows - it landed inside the rows, on a different tile per section. The bar starts after the rows. */
-assert.ok(/nav\.focus\(ROW0 \+ rowCount\(\) \+ \(navItems\(\)\.length - 1\)\)/.test(listKeys),
-    "Down on the last section must land on the page's own entry in the bar (the ninth)");
+/* the bar's first button, found by asking the tile list which entries live inside a bar - not a fixed index,
+   which only pointed at the bar when the open section happened to have that many rows */
+assert.ok(/var fb = firstBarTile\(\)/.test(listKeys),
+    "Down on the last section must hand the cursor to the bar's first button (firstBarTile)");
+assert.ok(/function firstBarTile\(\)/.test(st) && /\.closest\("\.ah-nav"\)/.test(st),
+    "firstBarTile must find the first tile that lives inside a bar");
 
 /* ---------- 3: home focus stations ---------- */
 var home = read("app/js/abrar-home.js");
