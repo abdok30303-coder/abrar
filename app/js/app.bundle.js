@@ -18737,7 +18737,19 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         el.classList.add("is-focused");
         ringEl = el;
     }
-    function clearRings() { ringEl = null; }
+    /* 14 Dec 2026 (infinall 6): the sweep was moved out of here when the ring became one variable, but the
+       variable was only forgotten - the element kept .is-focused until some later setFocus swept the
+       document, and a screen that closed with no focus after it left a second ring on the glass. This is the
+       one place that must actually take the class off, exactly as the comment above it says. */
+    function clearRings() {
+        try {
+            if (document.querySelectorAll) {
+                var all = document.querySelectorAll(".is-focused");
+                for (var i = 0; i < all.length; i++) all[i].classList.remove("is-focused");
+            }
+        } catch (e) {}
+        ringEl = null;
+    }
     /* design row 10 (Muse): a page that arrives slides in from the right (the lists inside it already do,
        +26 px at 220 ms), and a page that leaves on Back slides out to the left. Nothing here decides when a
        screen closes - the Back key marks the next 300 ms so the page on its way out animates the other way,
