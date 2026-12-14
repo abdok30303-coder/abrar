@@ -14,6 +14,10 @@
      night       radius 20/14 · small shadow · star-field background
      sepia       radius 8/6 · NO shadow · fibre background
 
+   THE AYAH HIGHLIGHT (--ab-hl-a / --ab-hl-b) is part of the token set: the mushaf's highlighter wash
+   takes its gold from the theme, so the marker and the launcher are never two different yellows.
+   a = the ayah being played (stronger), b = the ayah opened or jumped to (weaker). See custom.css.
+
    Fonts are NOT set here on purpose: the launcher has its own font choice (Settings > font),
    and a theme that overrode it would silently throw the viewer's choice away.
 
@@ -22,6 +26,8 @@
 
 /* ---------- 1. glass · زجاج وذهب · Glass & gold · Verre et or  (the shipped default) ---------- */
 html[data-theme="glass"] {
+    --ab-hl-a: rgba(245, 200, 66, .30);
+    --ab-hl-b: rgba(245, 200, 66, .15);
     --ab-bg-top: #0A1020;
     --ab-bg: #070B12;
     --ab-bg-deep: #05070C;
@@ -50,6 +56,8 @@ html[data-theme="glass"] {
 
 /* ---------- 2. mashrabiya · مشربية · Mashrabiya · Moucharabieh ---------- */
 html[data-theme="mashrabiya"] {
+    --ab-hl-a: rgba(201, 162, 39, .32);
+    --ab-hl-b: rgba(201, 162, 39, .16);
     --ab-bg-top: #071B12;
     --ab-bg: #04140D;              /* the owner's own key: #04140D */
     --ab-bg-deep: #020C07;
@@ -96,6 +104,11 @@ html[data-theme="mashrabiya"] .adh-card {
 
 /* ---------- 3. night · مسجد ليلي · Night mosque · Mosquée de nuit ---------- */
 html[data-theme="night"] {
+    /* the mushaf page keeps its own cream paper whatever the launcher theme is, and a near-white
+       silver at 22% was invisible on it (measured wash 236,228,215 against paper 240,228,206). The
+       night marker is the same silver, deeper and denser, so the stroke reads on paper. */
+    --ab-hl-a: rgba(170, 185, 215, .34);
+    --ab-hl-b: rgba(170, 185, 215, .17);
     --ab-bg-top: #080F2E;
     --ab-bg: #060B24;
     --ab-bg-deep: #030614;
@@ -135,6 +148,8 @@ html[data-theme="night"] .ab-screen {
 
 /* ---------- 4. sepia · ورق ومصحف · Parchment · Parchemin ---------- */
 html[data-theme="sepia"] {
+    --ab-hl-a: rgba(208, 138, 90, .28);
+    --ab-hl-b: rgba(208, 138, 90, .14);
     --ab-bg-top: #2A2016;
     --ab-bg: #221A12;
     --ab-bg-deep: #191209;
