@@ -6845,9 +6845,8 @@ body.font-150 .adhh-grid--hk .adhh-n { font-size: calc(28px * 1.35) !important; 
 body.wis-none .ah-wis { display: none; }
 body.wis-none .ah-hero  { top: 180px; height: 457px; align-items: center; justify-content: center; }
 body.wis-none .ah-times { top: 661px; height: 239px; padding: 8px 0; align-items: center; justify-content: center; }
-body.wis-none .ah-hero__lab,
 body.wis-none .ah-hero__range,
-body.wis-none .ah-hero__calc { font-size: 49px; }
+body.wis-none .ah-hero__calc { font-size: 28px; }
 body.wis-none .ah-hero__name,
 body.wis-none .ah-hero__adhan { font-size: 70px; }
 /* the counter is capped below the x1.758 the rest takes, so it stays on one line; the gap between its
