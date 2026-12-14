@@ -813,6 +813,11 @@
         if (kind === "count") {
             /*: OK and ▶ count one; ◀ changes the bead style; ▲▼ change the dhikr
                by direction (CH flips it too, handled above) */
+            if (c === K.ENTER && tbOnBar >= 0) {
+                var bi2 = tbBarItems()[tbOnBar];
+                if (bi2) { try { bi2.click(); } catch (eBR) {} }
+                return;
+            }
             if (c === K.ENTER) {
                 if (e.repeat) return;   /* the remote's own autorepeat is never a press */
                 diagRaw();              /* the measuring box only: one press arrived from the remote */
@@ -841,8 +846,31 @@
                 if (e.repeat) return;
                 cycleStyle(1);
             }
-            else if (c === K.DOWN) cycleDhikr(1);
-            else if (c === K.UP) cycleDhikr(-1);
+            else if (c === K.DOWN) {
+                /* 14 Dec 2026 (owner's decision): Down and Up still step the dhikr - his own remote map - but on the
+                   LAST dhikr Down hands the cursor to the bar's first button, because otherwise the eleven buttons
+                   this screen wears cannot be reached at all (measured: no key reached them). The last one is read
+                   from the engine's own list (29 items today), never a fixed number. */
+                if (tbOnBar >= 0) { tbBarStep(1); return; }
+                var Ld = E().list(), ixD = 0, qD;
+                for (qD = 0; qD < Ld.length; qD++) if (Ld[qD].id === st.data.dhikr) ixD = qD;
+                if (ixD >= Ld.length - 1 && tbBarGo(0)) return;
+                cycleDhikr(1);
+            }
+            else if (c === K.UP) {
+                if (tbOnBar >= 0) {
+                    if (tbOnBar === 0) {
+                        tbOnBar = -1;
+                        var card0 = box ? box.querySelector(".tb-countwrap") : null;
+                        if (card0 && APL.setFocus) APL.setFocus(card0);
+                        try { tbSync(); } catch (eU1) {}
+                        return;
+                    }
+                    tbBarStep(-1);
+                    return;
+                }
+                cycleDhikr(-1);
+            }
             else if (c === 405) {
                 /* 13 Dec 2026 (owner): the count is the work of a person's dhikr, so one red press no longer
                    wipes it. The first press arms and says so, a second within six seconds resets - the same
@@ -869,7 +897,7 @@
         }
         if (APL.sound && APL.sound.tick && c >= 37 && c <= 40) APL.sound.tick();
     }
-    var tbNav = null, tbBar = null;
+    var tbNav = null, tbBar = null, tbOnBar = -1;   /* -1: the cursor is on the dhikr; else the index of the bar button it is on */
     /* 14 Dec 2026 (owner's decision, recorded): on this screen Down steps the dhikr - that is the owner's own
        remote map («arrows change the dhikr, OK counts»), and it is NOT changed to satisfy the app-wide rule that
        Down from the last content tile enters the bar. The bar is part of the tile list (it is registered, its
@@ -888,12 +916,47 @@
             if (cur) out.push(cur);
         }
         if (tbBar && tbBar.extras) for (i = 0; i < tbBar.extras.length; i++) if (tbBar.extras[i]) out.push(tbBar.extras[i]);
+        var ringEl0 = document.querySelector(".is-focused");
         tbNav.setTiles(out, true, true);
+        /* 14 Dec 2026 (measured): setTiles sweeps the old ring off this Nav's tiles, so the ring this screen had
+           just put on a bar button was wiped in the same call - the cursor went from the counter to nowhere. */
+        if (ringEl0 && ringEl0.isConnected && !document.querySelector(".is-focused")) {
+            try { if (APL.setFocus) APL.setFocus(ringEl0); else ringEl0.classList.add("is-focused"); } catch (eR0) {}
+        }
         tbNav.index = -1;
         for (i = 0; i < tbNav.tiles.length; i++) {
             if (tbNav.tiles[i] && tbNav.tiles[i].classList && tbNav.tiles[i].classList.contains("is-focused")) { tbNav.index = i; break; }
         }
         if (tbNav.index < 0 && st && typeof st.f === "number" && st.f >= 0 && st.f < tbNav.tiles.length) tbNav.index = st.f;
+    }
+    /* 14 Dec 2026: the bar's buttons are read from the DOM when they are needed - tbBar.extras is not reliable
+       after a reopen. */
+    function tbBarItems() {
+        var bars = [].slice.call(document.querySelectorAll(".ah-nav")), bar = null, i;
+        for (i = 0; i < bars.length; i++) {
+            var r = bars[i].getBoundingClientRect();
+            if (!r.width || !r.height) continue;
+            if (getComputedStyle(bars[i]).visibility === "hidden") continue;
+            if (!bars[i].querySelector(".ah-nav__item")) continue;
+            bar = bars[i]; break;
+        }
+        return bar ? [].slice.call(bar.querySelectorAll(".ah-nav__item")) : [];
+    }
+    function tbBarGo(i) {
+        var items = tbBarItems();
+        if (!items.length) return false;
+        tbOnBar = Math.max(0, Math.min(items.length - 1, i));
+        try { if (APL.setFocus) APL.setFocus(items[tbOnBar]); else items[tbOnBar].classList.add("is-focused"); } catch (eB1) { return false; }
+        try { tbSync(); } catch (eB2) {}
+        return true;
+    }
+    function tbBarStep(dir) {
+        var items = tbBarItems();
+        if (!items.length) return;
+        var n = tbOnBar + dir;
+        if (n < 0) n = 0;
+        if (n > items.length - 1) n = items.length - 1;
+        tbBarGo(n);
     }
     function open(done, opts) {
         /* v0.1.0: the engine is its own lazy file. If a caller opens the window before that file has
@@ -961,7 +1024,7 @@
             });
         }
         tbNav.root = box;
-        tbBar = null;
+        tbBar = null; tbOnBar = -1;
         try { if (APL.abrarChrome && APL.abrarChrome.attachBars) tbBar = APL.abrarChrome.attachBars({ current: "tasbih", back: function () { close(); }, page: box }); } catch (e0) {}
         try { if (tbNav && APL.pushNav) APL.pushNav(tbNav); } catch (eNav) {}
         try { tbSync(); } catch (eS1) {}
