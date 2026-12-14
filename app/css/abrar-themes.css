@@ -130,14 +130,14 @@ html[data-theme="nightink"] {
     /* the marker on the mushaf paper: the touch gold, deeper, so it reads on cream */
     --ab-hl-a: rgba(232, 200, 126, .30);
     --ab-hl-b: rgba(232, 200, 126, .15);
-    --ab-bg-top: #11140F;
+    /* the owner's rule: one flat ground, the token's own value, and no invented shade on either side of it */
+    --ab-bg-top: #0D0F0B;
     --ab-bg: #0D0F0B;
-    --ab-bg-deep: #080A07;
+    --ab-bg-deep: #0D0F0B;
     --ab-card-glass-a: rgba(36, 42, 30, 0.94);
     --ab-card-glass-b: rgba(30, 36, 25, 0.97);
-    --ab-screen-glow:
-        radial-gradient(circle 900px at 82% 8%, rgba(198, 161, 91, .07) 0%, rgba(198, 161, 91, 0) 60%),
-        radial-gradient(circle 1100px at 10% 94%, rgba(143, 169, 143, .10) 0%, rgba(143, 169, 143, 0) 70%);
+    /* the sage and copper halos were mine, not the owner's: the spec has no glow, it has a vignette */
+    --ab-screen-glow: none;
     --ab-gold: #C6A15B;
     --ab-gold-light: #E8C87E;
     --ab-gold-dark: #8A6A34;
@@ -164,6 +164,25 @@ html[data-theme="nightink"] {
     --glass-blur-hero: 14px;
     --ink-vignette: rgba(4, 5, 3, .28);
 }
+/* The three layers the owner's spec asks for, in its order: the flat ground (the .ab-screen background, now one
+   colour), the vignette above it, and the grain above the vignette. Scoped to this theme - the four that shipped
+   keep their own glow and their own gradient. */
+html[data-theme="nightink"] .ab-screen::before {
+    background: radial-gradient(ellipse at center, rgba(4, 5, 3, 0) 45%, rgba(4, 5, 3, .28) 100%);
+}
+html[data-theme="nightink"] .ab-screen::after {
+    content: "";
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    pointer-events: none;
+    background-image: url(../images/grain.png);
+    background-repeat: repeat;
+    background-size: 128px 128px;
+    opacity: .03;
+}
+/* the kill switch the owner asked for: no blur, no grain */
+html.no-blur[data-theme="nightink"] .ab-screen::after { display: none; }
+
 
 html[data-theme="night"] {
   --ab-ico:        rgba(220, 230, 245, .08);
