@@ -18644,7 +18644,15 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        and then firing whatever the previous screen had focused. Screens with a long press keep their own path. */
     Nav.prototype.handleKey = function (e) {
         var code = e.keyCode;
-        if (this.onKey && this.onKey(code, e) === true) { e.preventDefault(); return; }
+        /* 14 Dec 2026 (owner, on his TV, twice): «زرار الصلاة وأنا فاتح صفحة الحديث مبيفتحش»، and on the
+           doors pages only two or three of the eleven bar buttons responded to OK. A page's own key handler
+           claims the key first, and it has no idea the cursor has stepped out of its content onto the bar, so
+           it swallowed OK there. The bar belongs to the nav, not to the page: while the cursor is on a bar
+           tile the page's handler is not asked at all, and the nav's own select runs the button. */
+        var curTile = this.current();
+        var onBar = false;
+        try { onBar = !!(curTile && curTile.closest && curTile.closest(".ah-nav, .ah-top")); } catch (eBar) {}
+        if (!onBar && this.onKey && this.onKey(code, e) === true) { e.preventDefault(); return; }
         /* v8.9.108 (review 1): the guard is per screen and per item. One module-wide stamp let an OK on one screen
            swallow the next OK on another screen within 180 ms, and screens with a long press - the Home tiles,
            where the double activation was actually reported - were left out of the guard entirely. */
