@@ -38620,7 +38620,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
 
         var foot = el("div", "abset__foot");
-        var st = stamp();
+        /* 14 Dec 2026 (owner, 1280): «آخر تحديث للموقع» printed under every panel, and under «المظهر»'s eight
+           rows it was cut by the panel's 624px edge. It is the location's own line, so it stays in the location
+           section - where it also fits. */
+        var sec0 = SECTIONS[secIdx] || {};
+        var isPlace = sec0.en === "City and location" || sec0.ar === "المدينة والموقع";
+        var st = isPlace ? stamp() : "";
         if (st) foot.appendChild(el("div", "abset__f1", st));
         /* 13 Dec 2026 (owner's review): «أبرار · إصدار …» sat under all eight panels and said the same
            thing eight times. The version lives in «عن أبرار», where someone looking for it goes. */
