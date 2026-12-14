@@ -18639,6 +18639,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (this._hold && this.tiles[this._hold.idx] !== tiles[this._hold.idx]) this.cancelHold();
         var prev = this.current();
         if (prev) prev.classList.remove("is-focused");
+        var prevIdx = this.index;
         this.tiles = tiles;
         this.invalidateGeometry();
         clearRings();
@@ -18654,7 +18655,15 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 }
             } catch (eA) {}
         }
-        var i = keepIndex && this.index >= 0 ? Math.min(this.index, tiles.length - 1) : 0;
+        /* v1.0.24 (infinall finding 1): keepIndex kept the NUMBER of the tile, not the tile. A list that
+           rebuilds with a row added or removed above the cursor left the ring on whatever tile slid into that
+           number, so OK opened something the viewer was not looking at. The ring now follows the element it
+           was on; the number is only the fallback for a tile that left the list. */
+        var i = 0;
+        if (keepIndex && prevIdx >= 0) {
+            var at = prev ? Array.prototype.indexOf.call(tiles, prev) : -1;
+            i = at >= 0 ? at : Math.min(prevIdx, tiles.length - 1);
+        }
         this.index = -1;
         if (tiles.length && !deferFocus) this.focus(i);
     };
@@ -21908,7 +21917,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var st = list[0], nm = st.ev.names || [];
             var name = nm.length ? (APL.lang === "ar" ? nm[0] : (APL.lang === "fr" && nm[2] ? nm[2] : nm[1])) : (st.name || "");
             var days = (typeof st.days === "number" && st.days > 0) ? st.days : 0;
-            return el("div", "pp2-occ", name + (days ? " \u00b7 " + dg(days) + " " + L("\u064a\u0648\u0645", "days") : ""));
+            /* 14 Dec 2026 (owner, on his TV): «تايل المناسبات مش بيفتح» - the card was drawn as plain text with
+               no click handler and it was never pushed into tiles, so the ring could not land on it and OK did
+               nothing. It is a tile now: the ring reaches it and OK opens the occasions list, like the same
+               card does on the tools screen (occasionsStrip). */
+            var card = el("div", "pp2-occ", name + (days ? " \u00b7 " + dg(days) + " " + L("\u064a\u0648\u0645", "days") : ""));
+            card.addEventListener("click", openOccasions);
+            tiles.push({ el: card, run: openOccasions });
+            return card;
         } catch (e) { return null; }
     }
 
@@ -37118,6 +37134,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function open() {
         if (global.APL_MARK) global.APL_MARK("home:open");
+        /* 14 Dec 2026 (measured, Muse 26): the bar's «Home» button did nothing on the calculator screen -
+           the calculator stays open over Home, so the press changed no pixel. Every other screen's open()
+           closes what is under it (APL.closeScreens); Home's did not, because Home is the one screen that is
+           always there. It closes the others now and keeps itself. */
+        if (APL.closeScreens) APL.closeScreens("home");
         var fresh = !root;
         if (fresh) build();
         var first = !openFlag;   /* v1.30: the screen opens on its own content, never on the top bar */
@@ -37154,7 +37175,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     /* v0.2.1 (AI round 11, session-resume): the TV tore the webview down on the screen the
                        reader was on; the Home Screen is up and quiet, so put that screen back - silently,
                        once, and only if it is still a screen this build can open. */
-                    if (APL.sessionResume && APL.sessionResume.resume) {
+                    /* 14 Dec 2026 (measured): this ran on EVERY Home open, not only at start-up. Pressing the
+                       bar's «Home» from the calculator closed the calculator, and 250ms later this reopened
+                       it from the record the calculator itself had written - so the press changed nothing on
+                       the glass. It runs only on the cold-start open now, the one that builds the screen. */
+                    if (fresh && APL.sessionResume && APL.sessionResume.resume) {
                         global.setTimeout(function () { try { APL.sessionResume.resume(); } catch (eR) {} }, 250);
                     }
                 });

@@ -168,6 +168,7 @@
         if (this._hold && this.tiles[this._hold.idx] !== tiles[this._hold.idx]) this.cancelHold();
         var prev = this.current();
         if (prev) prev.classList.remove("is-focused");
+        var prevIdx = this.index;
         this.tiles = tiles;
         this.invalidateGeometry();
         clearRings();
@@ -183,7 +184,15 @@
                 }
             } catch (eA) {}
         }
-        var i = keepIndex && this.index >= 0 ? Math.min(this.index, tiles.length - 1) : 0;
+        /* v1.0.24 (infinall finding 1): keepIndex kept the NUMBER of the tile, not the tile. A list that
+           rebuilds with a row added or removed above the cursor left the ring on whatever tile slid into that
+           number, so OK opened something the viewer was not looking at. The ring now follows the element it
+           was on; the number is only the fallback for a tile that left the list. */
+        var i = 0;
+        if (keepIndex && prevIdx >= 0) {
+            var at = prev ? Array.prototype.indexOf.call(tiles, prev) : -1;
+            i = at >= 0 ? at : Math.min(prevIdx, tiles.length - 1);
+        }
         this.index = -1;
         if (tiles.length && !deferFocus) this.focus(i);
     };
