@@ -6904,3 +6904,7 @@ html body .mq__paper.hl-on .mq__ayah.is-target.is-active-ayah {
   .amb__txt-src { font-size: 24px; margin-top: 4px; }
   .amb__txt-card { padding: 4px 24px; border-radius: 16px; }
 }
+
+/* owner 14 Dec 2026 (Muse): the time since the last adhan, under the window line. One step quieter than the
+   window's own text (--ab-text-2) so the white counter stays the hero, and never wrapped. */
+.ah-hero__elapsed { font-size: 28px; line-height: 1.2; font-weight: 500; color: var(--ab-text-3, #B7BECB); white-space: nowrap; }

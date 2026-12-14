@@ -407,6 +407,10 @@
         refs.heroFill.style.width = Math.round(m.pct) + "%";
         track.appendChild(refs.heroFill);
         side.appendChild(track);
+        /* owner 14 Dec 2026 (Muse): how long ago the last adhan was, under the window's own line. It is the
+           third child of the side column and the only thing that moves when it appears. */
+        refs.elapsed = el("div", "ah-hero__elapsed", "");
+        side.appendChild(refs.elapsed);
 
         card.appendChild(main);
         card.appendChild(side);
@@ -826,8 +830,46 @@
     function updateText(node, value) {
         if (node.textContent !== value) node.textContent = value;
     }
+    /* the time since the last adhan, in the reader's own words: «مضى ٤ ساعات و٢٠ دقيقة» / "4 h 20 min ago" /
+       "il y a 4 h 20 min". Arabic-Indic digits in Arabic only, the same rule as every other number here. */
+    function elapsedText() {
+        var mins = -1;
+        try {
+            var list = (APL.prayer && APL.prayer.list) ? APL.prayer.list() : [], now = Date.now(), i, best = null;
+            for (i = 0; i < list.length; i++) {
+                if (list[i].key === "sunrise" || !list[i].at) continue;
+                var t = list[i].at.getTime();
+                if (t <= now && (best === null || t > best)) best = t;
+            }
+            if (best !== null) mins = Math.floor((now - best) / 60000);
+        } catch (e) { mins = -1; }
+        if (mins < 0) return "";
+        var h = Math.floor(mins / 60), m = mins % 60;
+        var n = function (v) { return APL.digits ? APL.digits(String(v)) : String(v); };
+        if (APL.lang === "ar") {
+            if (mins < 1) return "مضت دقيقة واحدة";
+            /* «مضت ساعة» for one hour, «مضى ٤ ساعات» above it: the verb and the noun agree with the number, and
+               the digit is left out where the word already says it */
+            if (h === 1) return "مضت ساعة" + (m ? " و" + (m === 1 ? "دقيقة واحدة" : n(m) + (m <= 10 ? " دقايق" : " دقيقة")) : "");
+            var out = "مضى ";
+            if (h) out += n(h) + (h === 2 ? " ساعتان" : (h <= 10 ? " ساعات" : " ساعة"));
+            if (h && m) out += " و";
+            if (m) out += (m === 1 ? "دقيقة واحدة" : n(m) + (m === 2 ? " دقيقتان" : (m <= 10 ? " دقايق" : " دقيقة")));
+            return out;
+        }
+        if (APL.lang === "fr") {
+            if (mins < 1) return "il y a 1 minute";
+            return "il y a " + (h ? h + " h " : "") + (m || (h ? 0 : 1)) + " min";
+        }
+        if (mins < 1) return "1 minute ago";
+        return (h ? h + " h " : "") + (m || (h ? 0 : 1)) + " min ago";
+    }
     function update() {
         var bp = barParts();
+        if (refs.elapsed) {
+            var et = elapsedText();
+            if (refs.elapsed._t !== et) { refs.elapsed._t = et; refs.elapsed.textContent = et; }
+        }
         if (refs.clock) updateText(refs.clock, clockText(bp));
         if (refs.city) updateText(refs.city, bp ? bp.city : cityName());
         if (refs.date) {
