@@ -445,10 +445,14 @@ body.big-text .pp2-row { height: auto; min-height: 94px; flex: none; }
     .ah-nav { overflow: hidden; }
     .ah-nav__item { min-width: 0; }
     .ah-nav__item span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    /* The bar's own labels keep the 1080 size (28px) on a screen's own bar because the rule above
-       only reaches body > .ah-nav: the label then paints wider than its item and the last one spills
-       past the bar ("Settings et"). Same size as the home bar, nothing geometric. */
+    /* 14 Dec 2026 (owner): a screen's own bar kept every 1080 size because the rules above only reach
+       body > .ah-nav. The same sizes are copied here for the bar a screen builds itself - item height,
+       gap, padding and icon size - with no geometry (no top/left/right/width/height), so the bar stays
+       where the screen puts it. */
+    .ah-nav { gap: 6px; column-gap: 6px; }
+    .ah-nav__item { height: 52px; gap: 6px; padding: 0 6px; }
     .ah-nav__item span, .abset__navt { font-size: 20px; }
+    .ah-nav__item svg { width: 26px; height: 26px; }
 
 
 }
