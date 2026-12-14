@@ -601,13 +601,16 @@
         for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
         return o[0].label;
     }
-    /* owner 14 Dec 2026: the shape of the next-prayer card. «الحالي» is the card as it ships; «ودجت الحكمة» is
-       the floating pill (Muse's block). The Home reads this key when it builds the card, so the choice lands
-       on the next redraw without a reload. */
+    /* owner 14 Dec 2026: the shape of the next-prayer card. «الحالي» is the card as it ships; «ويدجت صلاة
+       لانشر» is the floating pill (Muse's block). The Home reads this key when it builds the card, so the
+       choice lands on the next redraw without a reload.
+       14 Dec 2026 (owner, correcting the name): this option is the launcher's PRAYER widget, not the wisdom
+       widget - «ودجت الحكمة» was wrong and named a different thing entirely (the wisdom text card, its own
+       toggle on the prayer page). Name only; the shape and the behaviour are untouched. */
     function prayerCardOptions() {
         return [
             { id: "current", label: L("الحالي", "Current"), note: "" },
-            { id: "widget", label: L("ودجت الحكمة", "Wisdom widget"), note: "" }
+            { id: "widget", label: L("ويدجت صلاة لانشر", "Launcher prayer widget"), note: "" }
         ];
     }
     function prayerCardName() {
