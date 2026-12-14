@@ -356,6 +356,15 @@
     }
     function rowsAbout() {
         var aboutRows = [
+            /* 14 Dec 2026 (owner): «ما الجديد» used to open by itself eight seconds into a fresh start and
+               read as the app hanging. It does not open by itself at all now; this is where it lives, with
+               the version line right below it in the panel's footer. */
+            {
+                label: L("\u0645\u0627 \u0627\u0644\u062c\u062f\u064a\u062f", "What's New"),
+                value: function () { return L("\u062a\u063a\u064a\u064a\u0631\u0627\u062a \u0643\u0644 \u0625\u0635\u062f\u0627\u0631", "What changed in each release"); },
+                action: L("\u0641\u062a\u062d", "Open"),
+                run: function () { if (APL.whatsNew) APL.whatsNew.show(); }
+            },
             /* v1.0.2 (owner): the app had no way to report anything and the repos carried zero issues,
                so the complaint bot is the channel and this is where a viewer finds it. */
             {
