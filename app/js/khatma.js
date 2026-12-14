@@ -60,7 +60,9 @@
         /* a device that already had a log before this key existed gets the longest run the log still holds */
         if (!o.best) o.best = longestRun(o.log);
         o.kahf = (o.kahf && typeof o.kahf === "object") ? o.kahf : {};
-        o.start = o.start || dayKey();
+        /* 14 Dec 2026 (infinall): whatever string was stored was taken as the start date - a corrupted value
+           then made every day count in this file meaningless. Only a real yyyy-mm-dd is accepted. */
+        o.start = /^\d{4}-\d{2}-\d{2}$/.test(String(o.start || "")) ? String(o.start) : dayKey();
         return o;
     }
     function save() {
@@ -117,7 +119,9 @@
     }
     function readSinceStart() {
         var n = 0, keys = Object.keys(S.log), i, k, from = String(S.start || ""), to = dayKey();
-        for (i = 0; i < keys.length; i++) { k = keys[i]; if (k >= from && k <= to) n += (parseInt(S.log[k], 10) || 0); }
+        /* 14 Dec 2026 (infinall): a negative number in the log was added as it was, so a corrupted day could
+           cancel pages the reader really read. A day's count is never below zero. */
+        for (i = 0; i < keys.length; i++) { k = keys[i]; if (k >= from && k <= to) n += Math.max(0, parseInt(S.log[k], 10) || 0); }
         return n;
     }
     /* v8.9.108 (review 1): changing the plan used to re-count every past day at the new rate, so raising the
@@ -135,7 +139,8 @@
             if (!isFinite(after) || after < 0) after = 0;
             due = S.dueAt + after * S.plan;
         }
-        return Math.min(PAGES, due);
+        /* 14 Dec 2026 (infinall): a stored dueAt/plan pair that came out negative made duePages() negative. */
+        return Math.max(0, Math.min(PAGES, due));
     }
     function behind() { return Math.max(0, duePages() - readSinceStart()); }
     function catchUpNeed() { return Math.min(PAGES - S.page + 1, S.plan + behind()); }
