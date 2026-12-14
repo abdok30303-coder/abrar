@@ -773,13 +773,11 @@
             });
             return;
         }
-        var xhrT = new XMLHttpRequest();
-        xhrT.open("GET", (tfKind === "saadi" ? "data/tafsir/" : "data/tafsir-muyassar/") + surah + ".json", true);
-        xhrT.responseType = "json";
-        xhrT.onload = function () {
-            if (xhrT.status === 200 && xhrT.response && xhrT.response.ayahs) {
-                lruSet(tafsirSurahCache, tafsirOrder, sKey, xhrT.response.ayahs, 2);
-                var tf = xhrT.response.ayahs[String(ayah)];
+        var tfUrl = (tfKind === "saadi" ? "data/tafsir/" : "data/tafsir-muyassar/") + surah + ".json";
+        var tfDone = function (resp) {      /* v1.0.24: one body for a packed file and for an XHR */
+            if (resp && resp.ayahs) {
+                lruSet(tafsirSurahCache, tafsirOrder, sKey, resp.ayahs, 2);
+                var tf = resp.ayahs[String(ayah)];
                 if (tf) {
                     tText = String(tf).replace(/\{[0-9]+\}\s*/g, "").replace(/\{([^}]+)\}/g, "$1").trim();
                 }
@@ -789,6 +787,11 @@
                 cb(vText, tText);
             });
         };
+        if (APL.dataPack && APL.dataPack.has(tfUrl)) { APL.dataPack.get(tfUrl, function (e, d) { tfDone(e ? null : d); }); return; }
+        var xhrT = new XMLHttpRequest();
+        xhrT.open("GET", tfUrl, true);
+        xhrT.responseType = "json";
+        xhrT.onload = function () { tfDone(xhrT.status === 200 ? xhrT.response : null); };
         xhrT.onerror = function () {
             loadOfflineVerseText(surah, ayah, function (vt) {
                 cb(vt || "", "");
@@ -802,17 +805,14 @@
             getVerseFromJuz(surah, ayah, cb);
             return;
         }
+        var metaDone = function (resp) {
+            if (resp) { metaData = resp; getVerseFromJuz(surah, ayah, cb); } else { cb(""); }
+        };
+        if (APL.dataPack && APL.dataPack.has("data/quran/meta.json")) { APL.dataPack.get("data/quran/meta.json", function (e, d) { metaDone(e ? null : d); }); return; }
         var xhrM = new XMLHttpRequest();
         xhrM.open("GET", "data/quran/meta.json", true);
         xhrM.responseType = "json";
-        xhrM.onload = function () {
-            if (xhrM.status === 200 && xhrM.response) {
-                metaData = xhrM.response;
-                getVerseFromJuz(surah, ayah, cb);
-            } else {
-                cb("");
-            }
-        };
+        xhrM.onload = function () { metaDone(xhrM.status === 200 ? xhrM.response : null); };
         xhrM.onerror = function () { cb(""); };
         xhrM.send();
     }
@@ -835,18 +835,21 @@
                 return;
             }
             var padJuz = juzNum < 10 ? "0" + juzNum : String(juzNum);
-            var xhrJ = new XMLHttpRequest();
-            xhrJ.open("GET", "data/quran/juz/" + padJuz + ".json", true);
-            xhrJ.responseType = "json";
-            xhrJ.onload = function () {
-                if (xhrJ.status === 200 && xhrJ.response) {
-                    lruSet(juzCache, juzOrder, juzNum, xhrJ.response, 3);
+            var juzUrl = "data/quran/juz/" + padJuz + ".json";
+            var juzDone = function (resp) {
+                if (resp) {
+                    lruSet(juzCache, juzOrder, juzNum, resp, 3);
                     var vInJuz = globalIdx - metaData.juz[juzNum - 1];
-                    cb(xhrJ.response.verses[vInJuz] || "");
+                    cb(resp.verses[vInJuz] || "");
                 } else {
                     cb("");
                 }
             };
+            if (APL.dataPack && APL.dataPack.has(juzUrl)) { APL.dataPack.get(juzUrl, function (e, d) { juzDone(e ? null : d); }); return; }
+            var xhrJ = new XMLHttpRequest();
+            xhrJ.open("GET", juzUrl, true);
+            xhrJ.responseType = "json";
+            xhrJ.onload = function () { juzDone(xhrJ.status === 200 ? xhrJ.response : null); };
             xhrJ.onerror = function () { cb(""); };
             xhrJ.send();
         } catch (e) { cb(""); }
@@ -1468,15 +1471,10 @@
         if (c) return c[ayah] || "";
         if (!enLoading[surah]) {
             enLoading[surah] = true;
-            var xhr = new XMLHttpRequest();
-            xhr.open("GET", "data/tafsir-en/" + surah + ".json", true);
-            xhr.timeout = 8000;
             var fin = function (ok) {
                 window.setTimeout(function () { enLoading[surah] = false; }, ok ? 0 : 20000);   /* a failed surah is retried after 20 s */
             };
-            xhr.onload = function () {
-                var d = null;
-                try { d = JSON.parse(xhr.responseText); } catch (e0) { d = null; }
+            var enDone = function (d) {      /* v1.0.24: one body for a packed file and for an XHR */
                 var src = d && d.ayahs, m = {}, k;
                 if (src && typeof src === "object") {
                     for (k in src) if (Object.prototype.hasOwnProperty.call(src, k)) m[k] = String(src[k]);
@@ -1485,6 +1483,16 @@
                     fin(true);
                     if (isOpen && curSurah === surah) renderVerseArea();
                 } else { fin(false); }
+            };
+            var enUrl = "data/tafsir-en/" + surah + ".json";
+            if (APL.dataPack && APL.dataPack.has(enUrl)) { APL.dataPack.get(enUrl, function (e, d) { enDone(e ? null : d); }); return ""; }
+            var xhr = new XMLHttpRequest();
+            xhr.open("GET", enUrl, true);
+            xhr.timeout = 8000;
+            xhr.onload = function () {
+                var d = null;
+                try { d = JSON.parse(xhr.responseText); } catch (e0) { d = null; }
+                enDone(d);
             };
             xhr.onerror = function () { fin(false); };
             xhr.ontimeout = function () { fin(false); };
@@ -1787,12 +1795,9 @@
                 }
             }
             if (!searchData) {
-                var xhrS = new XMLHttpRequest();
-                xhrS.open("GET", "data/quran/search.json", true);
-                xhrS.responseType = "json";
-                xhrS.onload = function () {
-                    if (xhrS.status === 200 && xhrS.response && xhrS.response.search) {
-                        searchData = xhrS.response.search;
+                var searchDone = function (resp) {      /* v1.0.24: one body for a packed file and for an XHR */
+                    if (resp && resp.search) {
+                        searchData = resp.search;
                         normalizedSearchData = [];
                         for (var si = 0; si < searchData.length; si++) {
                             normalizedSearchData.push(normalizeArabic(searchData[si]));
@@ -1800,23 +1805,34 @@
                     }
                     checkDone();
                 };
-                xhrS.onerror = checkDone;
-                xhrS.send();
+                if (APL.dataPack && APL.dataPack.has("data/quran/search.json")) {
+                    APL.dataPack.get("data/quran/search.json", function (e, d) { searchDone(e ? null : d); });
+                } else {
+                    var xhrS = new XMLHttpRequest();
+                    xhrS.open("GET", "data/quran/search.json", true);
+                    xhrS.responseType = "json";
+                    xhrS.onload = function () { searchDone(xhrS.status === 200 ? xhrS.response : null); };
+                    xhrS.onerror = checkDone;
+                    xhrS.send();
+                }
             } else {
                 needed--;
             }
             if (!metaData) {
-                var xhrM = new XMLHttpRequest();
-                xhrM.open("GET", "data/quran/meta.json", true);
-                xhrM.responseType = "json";
-                xhrM.onload = function () {
-                    if (xhrM.status === 200 && xhrM.response) {
-                        metaData = xhrM.response;
-                    }
+                var metaDone2 = function (resp) {
+                    if (resp) { metaData = resp; }
                     checkDone();
                 };
-                xhrM.onerror = checkDone;
-                xhrM.send();
+                if (APL.dataPack && APL.dataPack.has("data/quran/meta.json")) {
+                    APL.dataPack.get("data/quran/meta.json", function (e, d) { metaDone2(e ? null : d); });
+                } else {
+                    var xhrM = new XMLHttpRequest();
+                    xhrM.open("GET", "data/quran/meta.json", true);
+                    xhrM.responseType = "json";
+                    xhrM.onload = function () { metaDone2(xhrM.status === 200 ? xhrM.response : null); };
+                    xhrM.onerror = checkDone;
+                    xhrM.send();
+                }
             } else {
                 needed--;
             }

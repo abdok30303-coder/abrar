@@ -181,6 +181,14 @@
        otherwise the promise is rejected (and the request aborted where the browser can) so the callers' own
        error paths run: before, a stalled request left the weather "busy" for ever. */
     function fetchJSON(url, ms, opts) {
+        /* v1.0.24: the data files ship packed (data/pack/*.pk). APL.dataPack expands one file on demand with the
+           data still inside the package, so a packed path never reaches the network layer at all. */
+        if (APL.dataPack && APL.dataPack.has(url)) {
+            if (APL.netBusy) APL.netBusy(true, (opts && opts.busyWord) || "");
+            var packed = APL.dataPack.getP(url);
+            if (APL.netBusy) { var packedOff = function () { APL.netBusy(false); }; packed.then(packedOff, packedOff); }
+            return packed;
+        }
         if (APL.netBusy) APL.netBusy(true, (opts && opts.busyWord) || "");   /* v8.9.108 (audit B42): the line comes from the fetch layer */
         var pr = new Promise(function (resolve, reject) {
             var done = false, ctl = null, o = opts || {};

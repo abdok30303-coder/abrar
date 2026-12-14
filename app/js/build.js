@@ -1,13 +1,14 @@
 /* Build manifest for Abrar v1.0.23 (t5-build-260: Tizen 5.0 compat) */
 window.APL_BUILD = {
-  "commit": "6a177b1",
-  "builtAt": "2026-12-14T02:37:17",
+  "commit": "4cc8249",
+  "builtAt": "2026-12-14T02:40:11",
   "version": "1.0.23",
   "custom": true,
   "scripts": [
     "js/errlog.js",
     "js/lazy-load.js",
     "js/inflate.js",
+    "js/lzma.js",
     "js/data-pack.js",
     "js/safe-store.js",
     "js/timers.js",
