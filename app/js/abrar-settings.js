@@ -453,6 +453,26 @@
     }
     function rowsLook() {
         return [
+            /* 14 Dec 2026 (owner, via Muse): the theme, the text colour and the home text sit together at the
+               top of «المظهر», each showing its current value and each opening a list. */
+            {
+                label: L("الثيم", "Theme"),
+                value: function () { return uiThemeName(); },
+                action: L("تغيير", "Change"),
+                run: function () { openPick("uiTheme", nav ? nav.index : null); }
+            },
+            {
+                label: L("لون النص", "Text colour"),
+                value: function () { return textColorName(); },
+                action: L("تغيير", "Change"),
+                run: function () { openPick("textColor", nav ? nav.index : null); }
+            },
+            {
+                label: L("نص الرئيسية", "Home text"),
+                value: function () { return homeTextName(); },
+                action: L("تغيير", "Change"),
+                run: function () { openPick("homeText", nav ? nav.index : null); }
+            },
             /* 12 Dec 2026 (owner): the Living Mihrab had no door and no settings after the launcher's
                desktop was deleted. Its six settings are a screen of their own (js/mihrab-screen.js);
                this row is the way in. The section list stays at the eight it was laid out for - a ninth
@@ -502,9 +522,6 @@
         { ar: "حجم خط الواجهة", en: "Interface text size", rows: rowsFont },
         { ar: "الصوت والتنبيهات", en: "Sound and alerts", rows: rowsSound },
         { ar: "المظهر", en: "Appearance", rows: rowsLook },
-        { ar: "الثيم", en: "Theme", rows: uiThemeRows },
-        { ar: "لون النص", en: "Text colour", rows: themeRows },
-        { ar: "نص الرئيسية", en: "Home text", rows: rowsHomeText },
         { ar: "عن أبرار", en: "About Abrar", rows: rowsAbout }
     ];
     /* 14 Dec 2026 (measured): SEC_COUNT was the literal 8 and stayed 8 when the «الثيم» section was added, so
@@ -564,6 +581,31 @@
         for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
         return o[0].label;
     }
+    /* Muse, 14 Dec 2026: «الثيم» and «لون النص» were sections of their own with four rows each, and the
+       owner went looking for the text colour under the theme and did not find it. Both are rows inside
+       «المظهر» now and each opens a list, so the panel stays eight rows and the panel never scrolls. */
+    function uiThemeOptions() {
+        var list = [];
+        try { list = APL.uiThemes ? APL.uiThemes() : []; } catch (e) { list = []; }
+        return list.map(function (t) { return { id: String(t.key), label: L(t.ar, t.en), note: "" }; });
+    }
+    function uiThemeNow() { try { return APL.uiTheme ? APL.uiTheme() : "glass"; } catch (e) { return "glass"; } }
+    function uiThemeName() {
+        var cur = uiThemeNow(), o = uiThemeOptions(), i;
+        for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
+        return o.length ? o[0].label : "";
+    }
+    function textColorOptions() {
+        var list = [];
+        try { list = APL.uiTextThemes ? APL.uiTextThemes() : []; } catch (e) { list = []; }
+        return list.map(function (t) { return { id: String(t.key), label: L(t.ar, t.en), note: "" }; });
+    }
+    function textColorNow() { return themeNow(); }
+    function textColorName() {
+        var cur = textColorNow(), o = textColorOptions(), i;
+        for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
+        return o.length ? o[0].label : "";
+    }
     function rowsHomeText() {
         return [{
             label: L("نص الرئيسية", "Home text"),
@@ -593,8 +635,16 @@
         return (v === undefined || v === null || v === "auto") ? "auto" : String(parseInt(v, 10));
     }
     function openPick(kind, openerIdx) {
-        var opts = kind === "lang" ? langOptions() : (kind === "homeText" ? homeTextOptions() : methodOptions());
-        var curId = kind === "lang" ? (pref("language") || "auto") : (kind === "homeText" ? (pref("homeText") || "ayah") : curMethodId());
+        var opts = kind === "lang" ? langOptions()
+                 : kind === "homeText" ? homeTextOptions()
+                 : kind === "uiTheme" ? uiThemeOptions()
+                 : kind === "textColor" ? textColorOptions()
+                 : methodOptions();
+        var curId = kind === "lang" ? (pref("language") || "auto")
+                  : kind === "homeText" ? (pref("homeText") || "ayah")
+                  : kind === "uiTheme" ? uiThemeNow()
+                  : kind === "textColor" ? textColorNow()
+                  : curMethodId();
         var at = 0, i;
         for (i = 0; i < opts.length; i++) if (opts[i].id === curId) { at = i; break; }
         pick = { kind: kind, options: opts, at: at, opener: (openerIdx === undefined ? null : openerIdx), sec: secIdx };
@@ -631,6 +681,19 @@
                 return;
             }
             global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
+            return;
+        }
+        if (kind === "uiTheme") {
+            try { if (APL.setUiTheme) APL.setUiTheme(o.id); } catch (e1) {}
+            render(back);
+            if (back !== null && back !== undefined) nav.focus(back);
+            return;
+        }
+        if (kind === "textColor") {
+            /* safe-mode.js listens on this pref and repaints the body class at once */
+            setPref("uiTextColor", o.id);
+            render(back);
+            if (back !== null && back !== undefined) nav.focus(back);
             return;
         }
         if (kind === "homeText") {

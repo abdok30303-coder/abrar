@@ -105,14 +105,17 @@ html[dir="ltr"] .abset__chev svg { transform: scaleX(-1); }
        row looked broken. The height now follows the rows, and the cap keeps a long panel on screen. */
     position: absolute; top: 276px; right: 760px; width: 1080px; height: auto; max-height: 624px;
     box-sizing: border-box; padding: 6px 30px 10px;
-    display: flex; flex-direction: column;
+    display: flex; flex-direction: column; row-gap: 6px;
     border-radius: 24px;
     background: rgba(255, 255, 255, .055);
     border: 2px solid rgba(255, 255, 255, .10);
     box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
 }
 .abset__row {
-    height: 96px; flex: none; box-sizing: border-box;
+    /* 14 Dec 2026 (Muse, for the owner): «المظهر» holds eight rows now and eight rows at 96px came to 768px
+       inside a 624px panel, so the last two rows were cut. The row takes the picker's own 64px and the panel
+       takes the picker's 6px gap: 8 x 64 + 7 x 6 = 554, and every section keeps its shape. */
+    height: 64px; flex: none; box-sizing: border-box;
     display: flex; align-items: center; gap: 16px;
     border-bottom: 1px solid rgba(255, 255, 255, .08);
 }
