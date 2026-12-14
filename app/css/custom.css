@@ -6652,7 +6652,11 @@ body.quran-audio-active .qa-widget-slot .statusx__row--pers { display: none !imp
    instead: same information, three occasions kept, 329px used of 350. */
 body.quran-audio-active .qa-widget-slot .qa-occ { width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
 body.quran-audio-active .qa-widget-slot .qa-occ > .qa-occ__h { grid-column: 1; grid-row: 1; }
-body.quran-audio-active .qa-widget-slot .qa-occ > .sx-oc--more { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; min-height: 0; }
+/* 14 Dec 2026 (#1, measured): this put the «+13 autres» chip in column 2 of a grid whose columns are
+   «627px 0px» - a zero-width column - so it overflowed back over row 1 and sat on the card's heading
+   line, at the heading's own x. It is the last line of the list, not a badge on the title: its own row
+   under the three occasions, aligned with their text. */
+body.quran-audio-active .qa-widget-slot .qa-occ > .sx-oc--more { grid-column: 1 / -1; grid-row: auto; justify-self: stretch; margin: 0; min-height: 0; }
 body.quran-audio-active .qa-widget-slot .qa-occ > .sx-oc { grid-column: 1 / -1; }
 body.quran-audio-active .qa-widget-slot .qa-occ__h { font-size: 28px; line-height: 42px; height: 42px; margin: 0; }
 /* weather and tasks: every label at the 28px floor, and no pinned height shorter than its line box

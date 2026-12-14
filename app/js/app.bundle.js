@@ -10075,6 +10075,11 @@ APL.countBlocks = function (ms, cls) {
                 var occCell = function (cls, title, inner) {
                     var r = document.createElement("div");
                     r.className = "statusx__row statusx__row--" + cls;
+                    /* 14 Dec 2026 (#2, measured on fr@1920): the card took the page's direction, which is RTL even
+                       on the French build, so a Latin occasion name read «Isra et Miraj •» with its bullet at the
+                       end, «Ramadan» carried its «≈» at the end, and the count line read «autres 13+». The card
+                       follows the language now: RTL in Arabic, LTR in English and French. */
+                    r.setAttribute("dir", APL.lang === "ar" ? "rtl" : "ltr");
                     r.innerHTML = '<div class="qa-occ"><div class="qa-occ__h">' + esc(title) + '</div>' + inner + '</div>';
                     return r;
                 };
