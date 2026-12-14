@@ -200,6 +200,21 @@ html[data-theme="nightink"] .adh-card__c { color: var(--ab-text-2); }
 html[data-theme="nightink"] .adh-card__ico { color: var(--ab-text-2); }
 html[data-theme="nightink"] .adh-card.is-done { border-color: var(--ab-edge-2); }
 html[data-theme="nightink"] .adh-card.is-done .adh-card__c { color: var(--ab-gold-light); }
+/* the Home Screen's «radio is playing» pill: its colours were inline literals, so this theme kept the old gold */
+html[data-theme="nightink"] { --ab-pill-bg: rgba(198, 161, 91, .12); --ab-pill-edge: rgba(198, 161, 91, .45); --ab-pill-ink: #C6A15B; }
+/* .ah-radio-on is also .ab-card, and this theme paints every .ab-card, so the pill's own surface needs one more
+   step of specificity or it took the card's glass (measured: rgba(42,48,36,.48) instead of the pill's .12) */
+html[data-theme="nightink"] .ah-radio-on.ab-card { background: var(--ab-pill-bg); border-color: var(--ab-pill-edge); }
+/* the last old-gold literals the owner's scan found on this theme: the radio's «all stations» pill and the
+   favourite star on every station row (181 of them), the settings tick, the drawer's lit icon, the brand star
+   and the khatma button. Measured after: 0 properties left on rgb(245,200,66) / rgb(232,182,76). */
+html[data-theme="nightink"] .ard__lt.is-on,
+html[data-theme="nightink"] .ard__lt.is-on:hover { background: var(--ab-gold); color: var(--ab-on-gold); border-color: transparent; }
+html[data-theme="nightink"] .ard__rfav { color: var(--ab-gold); border-color: var(--ab-gold); }
+html[data-theme="nightink"] .abset__tick { color: var(--ab-gold); }
+html[data-theme="nightink"] .ah-drawer__row.is-focused .ah-drawer__ico { color: var(--ab-gold); }
+html[data-theme="nightink"] .ah-brand__star { color: var(--ab-gold); }
+html[data-theme="nightink"] .abk__btn1 { background: var(--ab-gold); color: var(--ab-on-gold); }
 
 /* the owner's motion, on the cards: 180ms on the curve the spec names. It needs !important because
    custom.css carries a global `.is-focused { transition: … 160ms … !important }` that reaches every focused

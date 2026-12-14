@@ -1843,7 +1843,7 @@ window.APL_LANG_FR = {
  "▲▼ scroll · Back": "▲▼ défiler · Retour",
  "◀▶ choose · OK · Back to leave": "◀▶ choisir · OK · Retour pour quitter",
  "Locked": "Verrouillé",
- "✓ set": "✓ réglé",
+ "✓ set": "✓ Réglé",
  "Arrows move · OK select · Back": "Les flèches déplacent · OK choisir · Retour",
  "Arrows move · OK select · Back · CH: Skip": "Les flèches déplacent · OK choisir · Retour · CH : passer",
  "◀▶ choose · OK · Back · CH: Skip": "◀▶ choisir · OK · Retour · CH : passer",
@@ -3625,8 +3625,8 @@ window.APL_LANG_FR = {
     "Not synced yet": "Pas encore synchronisé",
     "Not started": "Pas commencée",
     "In progress": "En cours",
-    "✓ On": "✓ activé",
-    "✓ set": "✓ réglé",
+    "✓ On": "✓ Activé",
+    "✓ set": "✓ Réglé",
     "Zakat on money, gold and livestock": "Zakât sur l'argent, l'or et le bétail",
     "Shares of an estate between heirs": "Partage d'une succession entre héritiers",
     "Expiation for an oath or a broken fast": "Expiation d'un serment ou d'un jeûne rompu",
@@ -3816,7 +3816,7 @@ window.APL_LANG_FR = {
     "This text is ours, from the rules already in the calculator and the sources named, not your words. ⚖ means scholars differ.": "Ce texte est le nôtre, tiré des règles déjà présentes dans le calculateur et des sources citées, et non de vos mots. ⚖ signifie que les savants divergent.",
     "⚖ Scholars differ": "⚖ Les savants divergent",
     "▲▼ scroll · Back": "▲▼ défiler · Retour",
-    "✓ set": "✓ défini",
+    "✓ set": "✓ Défini",
     "✕ Off": "✕ Désactivé",
     /* 13 Dec 2026: «قصص الصحابة», the radio's new page. The story names themselves come from the data
        file in English (the source publishes no French), so only the page's own words are here. */
