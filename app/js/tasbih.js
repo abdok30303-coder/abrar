@@ -440,9 +440,10 @@
                is written here that the source did not say. */
             var enTxt = src[i].e || adhkarEn(tab, i) || "", refEn = "", em = enTxt.match(/\(([^()]*:\s*\d+[^()]*)\)/);
             if (em) refEn = em[1].replace(/^(.+?)\s+\d+:(\d+)$/, "$1 $2");
-            /* 13 Dec 2026 (owner): in French the translation is the French one, and the six cards with no French
-               (morning 14/20/21, evening 13/19/20 - one of them the three-surahs instruction) hide the line
-               instead of showing English in a French interface. src[i].e is the English text and it used to win. */
+            /* 13 Dec 2026 (owner): in French the translation line is the French one. Only the three-surahs card
+               (morning 14 / evening 13) carries fr === "" and hides the line; the four cards with no French entry
+               (morning 20/21, evening 19/20) keep the English line by the owner's decision. src[i].e used to win
+               over the French; it no longer does. */
             var enTxt = adhkarEn(tab, i);
             if (APL.lang !== "fr") enTxt = src[i].e || enTxt;
             items.push({ id: pfx + i, ar: stripRef(raw), en: enTxt, target: src[i].count || 1, long: true, idx: i, src: ref, srcEn: refEn });
