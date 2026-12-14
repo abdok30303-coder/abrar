@@ -150,7 +150,6 @@
            was reading something keeps their place. The reload stays as the fallback for an old bundle. */
         var want = APL.resolveLang ? APL.resolveLang(next) : next;
         if (APL.setLang && APL.setLang(want)) {
-            try { if (APL.abrarHome && APL.abrarHome.open) APL.abrarHome.open(); } catch (e1) {}
             try { render(); } catch (e2) { try { open(); } catch (e3) {} }
             return;
         }
@@ -672,12 +671,15 @@
         secIdx = keepSec;
         lockSec();
         if (kind === "lang") {
+            /* 14 Dec 2026 (hunter, 1280x720, real remote): this opened the Home after saving, so choosing a
+               language closed Settings and looked like it had worked because the screen changed - while the
+               interface stayed in the old language. Settings stays where it is and redraws itself in the new
+               language, with the cursor back on the language row. */
             setPref("language", o.id);
             var want = APL.resolveLang ? APL.resolveLang(o.id) : o.id;
             if (APL.setLang && APL.setLang(want)) {
-                try { if (APL.abrarHome && APL.abrarHome.open) APL.abrarHome.open(); } catch (e1) {}
                 try { render(back); } catch (e2) { try { open(); } catch (e3) {} }
-                if (back !== null && back !== undefined) nav.focus(back);
+                if (back !== null && back !== undefined) { try { nav.focus(back); } catch (e4) {} }
                 return;
             }
             global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
