@@ -1,0 +1,37 @@
+/* ============================================================================================
+   abrar-ui-theme.js · design/themes · Muse, 14 Dec 2026
+   The four looks live in css/abrar-themes.css, keyed on <html data-theme="...">. This file owns the
+   choice: it reads the pref, writes the attribute on the document element, and re-applies it when
+   the pref changes - no reload, and the same path at boot and from Settings.
+   Pref: uiTheme = glass | mashrabiya | night | sepia   (glass is the shipped default)
+   ============================================================================================ */
+(function (global) {
+    var APL = global.APL = global.APL || {};
+    var KEY = "uiTheme";
+    var LIST = [
+        { key: "glass",      ar: "زجاج وذهب",  en: "Glass & gold",  fr: "Verre et or",   swatch: "linear-gradient(90deg,#0A1020,#F5C842)" },
+        { key: "mashrabiya", ar: "مشربية",     en: "Mashrabiya",    fr: "Moucharabieh",  swatch: "linear-gradient(90deg,#04140D,#C9A227)" },
+        { key: "night",      ar: "مسجد ليلي",  en: "Night mosque",  fr: "Mosquée de nuit", swatch: "linear-gradient(90deg,#060B24,#DCE6F5)" },
+        { key: "sepia",      ar: "ورق ومصحف",  en: "Parchment",     fr: "Parchemin",     swatch: "linear-gradient(90deg,#221A12,#D08A5A)" }
+    ];
+    var cur = "glass";
+    function known(k) { for (var i = 0; i < LIST.length; i++) if (LIST[i].key === k) return true; return false; }
+    function stored() { try { return String(global.sys.pref(KEY) || "glass"); } catch (e) { return "glass"; } }
+    function apply() {
+        var k = stored();
+        if (!known(k)) k = "glass";          /* an older build's value lands on the default, never nowhere */
+        cur = k;
+        try { global.document.documentElement.setAttribute("data-theme", k); } catch (e) {}
+    }
+    APL.uiTheme = function () { return cur; };
+    APL.uiThemes = function () { return LIST; };
+    APL.setUiTheme = function (k) {
+        if (!known(k)) k = "glass";
+        try { global.sys.setPref(KEY, k); } catch (e) {}
+        apply();
+    };
+    apply();
+    try { global.sys.onPref(KEY, apply); } catch (e) {}
+    try { global.document.addEventListener("DOMContentLoaded", apply); } catch (e) {}
+    try { global.addEventListener("load", apply); } catch (e) {}
+})(window);
