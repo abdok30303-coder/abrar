@@ -860,6 +860,16 @@
        cursor is the same ring, the same sound and the same DOM focus as everywhere else in the app. */
     function rowCount() { return panelRows.length; }
     function inRows() { return !!nav && nav.index >= ROW0 && nav.index < ROW0 + rowCount(); }
+    /* the index of the bottom bar's first button in this screen's tile list, or -1 */
+    function firstBarTile() {
+        if (!nav || !nav.tiles) return -1;
+        for (var q = 0; q < nav.tiles.length; q++) {
+            var tb = false;
+            try { tb = !!(nav.tiles[q] && nav.tiles[q].closest && nav.tiles[q].closest(".ah-nav")); } catch (eB) { tb = false; }
+            if (tb) return q;
+        }
+        return -1;
+    }
 
     var lastEnterAt = 0, lastEnterIdx = -1;
     /* one press = one change: a remote that repeats OK a few milliseconds apart must not flip a switch twice */
@@ -901,8 +911,13 @@
                wandered into the rows of the left panel (12, 11, 10, 9 ... and then six presses with no
                movement at all): the viewer had no way back to the sections. The bar is left with Back, which
                is what a viewer reaches for anyway. */
+            /* 14 Dec 2026 (owner's decision, ب): Settings is like the other eight screens - Down on the last
+               section hands the cursor to the bottom bar's first button instead of wrapping back to the top.
+               The closed ring it had was a workaround for the bar's own broken keys; those are fixed now, so
+               the wrap is gone. */
             if (code === down && i === ROW0 - 1) {
-                nav.focus(0);
+                var fb = firstBarTile();
+                if (fb >= 0) nav.focus(fb); else nav.focus(0);
                 if (APL.sound) APL.sound.tick();
                 return true;
             }
@@ -938,12 +953,7 @@
                    (9 -> 0 -> 1), so the bottom bar could not be reached with Down at all. The bar is the next
                    stop below the last row, and it is entered at its FIRST button - the rule the radio, the
                    wisdom page and the prayer page follow. The list keeps its own closed ring above this. */
-                var bf = -1, q;
-                for (q = 0; q < nav.tiles.length; q++) {
-                    var tb = false;
-                    try { tb = !!(nav.tiles[q] && nav.tiles[q].closest && nav.tiles[q].closest(".ah-nav")); } catch (eB) { tb = false; }
-                    if (tb) { bf = q; break; }
-                }
+                var bf = firstBarTile();
                 if (bf >= 0) nav.focus(bf);
                 else nav.focus(secIdx);
                 if (APL.sound) APL.sound.tick();
@@ -1017,6 +1027,10 @@
                 return true;
             }
         });
+        /* 14 Dec 2026 (owner's decision, ب): Up from the bar goes back to the last section. The Nav asks the
+           screen where that is; without this, English and French landed on a settings row that happens to sit
+           directly above the bar (measured: en «You're on …» y=564, fr the same row). */
+        nav.barUpTarget = function () { return ROW0 - 1; };
         global.addEventListener("resize", fit);
     }
 

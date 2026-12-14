@@ -9622,7 +9622,10 @@ APL.countBlocks = function (ms, cls) {
     }
     function ayahBlock() {
         var a = ayahCache; if (!a || !a.text) return "";
-        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">\uFD3F ' + esc(a.text) + ' \uFD3E</div><div class="sx-ayah__s">' + APL.enx("سورة ") + esc(a.name) + APL.enx(" · آية ") + APL.digits(String(a.n)) + '</div></div>';
+        /* 14 Dec 2026 (owner): the ornate parens U+FD3E/U+FD3F around the verse are the same pair the owner
+           rejected on the mushaf's ayah marker («قوسين معكوسين»). They were invisible only because this
+           card is not mounted; the wrong string would have shown the moment it was. */
+        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + esc(a.text) + '</div><div class="sx-ayah__s">' + APL.enx("سورة ") + esc(a.name) + APL.enx(" · آية ") + APL.digits(String(a.n)) + '</div></div>';
     }
 
     /* v8.2.0/v8.5.0: fifth choice, today's ayah + its Saadi tafsir excerpt (verified data/tafsir/NN.json). */
@@ -19301,6 +19304,44 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var onBar = false;
         try { onBar = !!(curTile && curTile.closest && curTile.closest(".ah-nav, .ah-top")); } catch (eBar) {}
         if (!onBar && this.onKey && this.onKey(code, e) === true) { e.preventDefault(); return; }
+        /* 14 Dec 2026 (owner's decision, ب): the bar is the last row on every screen, so Down on it went
+           nowhere (measured on Settings: Down on «الرئيسية» in the bar moved nothing, while Up reached the
+           last section). Down on a bar tile comes back to the screen's first tile now - the same rule the
+           last content tile already follows into the bar. The page's own handler stays out of it: while the
+           cursor is on the bar the bar owns the keys. */
+        if (onBar && code === KEY.DOWN) {
+            var firstContent = -1;
+            for (var fc = 0; fc < this.tiles.length; fc++) {
+                var inBar = false;
+                try { inBar = !!(this.tiles[fc] && this.tiles[fc].closest && this.tiles[fc].closest(".ah-nav, .ah-top")); } catch (eFc) { inBar = false; }
+                if (!inBar) { firstContent = fc; break; }
+            }
+            if (firstContent >= 0) { this.focus(firstContent); if (global.APL.sound) global.APL.sound.tick(); e.preventDefault(); return; }
+        }
+        /* Left/Right on the bar walk the bar and never step into the page. Measured on Settings before this:
+           Left or Right from «الرئيسية» in the bar jumped to the last section of the list, because the
+           geometry picked the nearest tile anywhere on the screen. The bar is one row, so its own order is
+           the answer; the DOM order runs with the reading direction (RTL: index+1 is to the LEFT). */
+        /* a screen may say where Up from the bar should land. Settings needs it: in English and French the
+           tile directly above the bar is a settings row, so Up from «Home» in the bar landed on a row
+           instead of the last section (measured en/fr, 1080 and 720). */
+        if (onBar && code === KEY.UP && typeof this.barUpTarget === "function") {
+            var upTo = -1;
+            try { upTo = this.barUpTarget(); } catch (eUp) { upTo = -1; }
+            if (typeof upTo === "number" && upTo >= 0) { this.focus(upTo); if (global.APL.sound) global.APL.sound.tick(); e.preventDefault(); return; }
+        }
+        if (onBar && (code === KEY.LEFT || code === KEY.RIGHT)) {
+            var rtl = false;
+            try { rtl = (global.document.documentElement.getAttribute("dir") || "").toLowerCase() === "rtl"; } catch (eRtl) { rtl = false; }
+            var step = (code === KEY.LEFT) ? (rtl ? 1 : -1) : (rtl ? -1 : 1);
+            var j = this.index + step;
+            var isBarTile = false;
+            try { isBarTile = !!(this.tiles[j] && this.tiles[j].closest && this.tiles[j].closest(".ah-nav, .ah-top")); } catch (eJ) { isBarTile = false; }
+            if (isBarTile) { this.focus(j); if (global.APL.sound) global.APL.sound.tick(); }
+            else if (global.APL.sound) global.APL.sound.edge();
+            e.preventDefault();
+            return;
+        }
         /* v8.9.108 (review 1): the guard is per screen and per item. One module-wide stamp let an OK on one screen
            swallow the next OK on another screen within 180 ms, and screens with a long press - the Home tiles,
            where the double activation was actually reported - were left out of the guard entirely. */
@@ -39029,6 +39070,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        cursor is the same ring, the same sound and the same DOM focus as everywhere else in the app. */
     function rowCount() { return panelRows.length; }
     function inRows() { return !!nav && nav.index >= ROW0 && nav.index < ROW0 + rowCount(); }
+    /* the index of the bottom bar's first button in this screen's tile list, or -1 */
+    function firstBarTile() {
+        if (!nav || !nav.tiles) return -1;
+        for (var q = 0; q < nav.tiles.length; q++) {
+            var tb = false;
+            try { tb = !!(nav.tiles[q] && nav.tiles[q].closest && nav.tiles[q].closest(".ah-nav")); } catch (eB) { tb = false; }
+            if (tb) return q;
+        }
+        return -1;
+    }
 
     var lastEnterAt = 0, lastEnterIdx = -1;
     /* one press = one change: a remote that repeats OK a few milliseconds apart must not flip a switch twice */
@@ -39070,8 +39121,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                wandered into the rows of the left panel (12, 11, 10, 9 ... and then six presses with no
                movement at all): the viewer had no way back to the sections. The bar is left with Back, which
                is what a viewer reaches for anyway. */
+            /* 14 Dec 2026 (owner's decision, ب): Settings is like the other eight screens - Down on the last
+               section hands the cursor to the bottom bar's first button instead of wrapping back to the top.
+               The closed ring it had was a workaround for the bar's own broken keys; those are fixed now, so
+               the wrap is gone. */
             if (code === down && i === ROW0 - 1) {
-                nav.focus(0);
+                var fb = firstBarTile();
+                if (fb >= 0) nav.focus(fb); else nav.focus(0);
                 if (APL.sound) APL.sound.tick();
                 return true;
             }
@@ -39107,12 +39163,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                    (9 -> 0 -> 1), so the bottom bar could not be reached with Down at all. The bar is the next
                    stop below the last row, and it is entered at its FIRST button - the rule the radio, the
                    wisdom page and the prayer page follow. The list keeps its own closed ring above this. */
-                var bf = -1, q;
-                for (q = 0; q < nav.tiles.length; q++) {
-                    var tb = false;
-                    try { tb = !!(nav.tiles[q] && nav.tiles[q].closest && nav.tiles[q].closest(".ah-nav")); } catch (eB) { tb = false; }
-                    if (tb) { bf = q; break; }
-                }
+                var bf = firstBarTile();
                 if (bf >= 0) nav.focus(bf);
                 else nav.focus(secIdx);
                 if (APL.sound) APL.sound.tick();
@@ -39186,6 +39237,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 return true;
             }
         });
+        /* 14 Dec 2026 (owner's decision, ب): Up from the bar goes back to the last section. The Nav asks the
+           screen where that is; without this, English and French landed on a settings row that happens to sit
+           directly above the bar (measured: en «You're on …» y=564, fr the same row). */
+        nav.barUpTarget = function () { return ROW0 - 1; };
         global.addEventListener("resize", fit);
     }
 

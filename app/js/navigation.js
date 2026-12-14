@@ -661,6 +661,44 @@
         var onBar = false;
         try { onBar = !!(curTile && curTile.closest && curTile.closest(".ah-nav, .ah-top")); } catch (eBar) {}
         if (!onBar && this.onKey && this.onKey(code, e) === true) { e.preventDefault(); return; }
+        /* 14 Dec 2026 (owner's decision, ب): the bar is the last row on every screen, so Down on it went
+           nowhere (measured on Settings: Down on «الرئيسية» in the bar moved nothing, while Up reached the
+           last section). Down on a bar tile comes back to the screen's first tile now - the same rule the
+           last content tile already follows into the bar. The page's own handler stays out of it: while the
+           cursor is on the bar the bar owns the keys. */
+        if (onBar && code === KEY.DOWN) {
+            var firstContent = -1;
+            for (var fc = 0; fc < this.tiles.length; fc++) {
+                var inBar = false;
+                try { inBar = !!(this.tiles[fc] && this.tiles[fc].closest && this.tiles[fc].closest(".ah-nav, .ah-top")); } catch (eFc) { inBar = false; }
+                if (!inBar) { firstContent = fc; break; }
+            }
+            if (firstContent >= 0) { this.focus(firstContent); if (global.APL.sound) global.APL.sound.tick(); e.preventDefault(); return; }
+        }
+        /* Left/Right on the bar walk the bar and never step into the page. Measured on Settings before this:
+           Left or Right from «الرئيسية» in the bar jumped to the last section of the list, because the
+           geometry picked the nearest tile anywhere on the screen. The bar is one row, so its own order is
+           the answer; the DOM order runs with the reading direction (RTL: index+1 is to the LEFT). */
+        /* a screen may say where Up from the bar should land. Settings needs it: in English and French the
+           tile directly above the bar is a settings row, so Up from «Home» in the bar landed on a row
+           instead of the last section (measured en/fr, 1080 and 720). */
+        if (onBar && code === KEY.UP && typeof this.barUpTarget === "function") {
+            var upTo = -1;
+            try { upTo = this.barUpTarget(); } catch (eUp) { upTo = -1; }
+            if (typeof upTo === "number" && upTo >= 0) { this.focus(upTo); if (global.APL.sound) global.APL.sound.tick(); e.preventDefault(); return; }
+        }
+        if (onBar && (code === KEY.LEFT || code === KEY.RIGHT)) {
+            var rtl = false;
+            try { rtl = (global.document.documentElement.getAttribute("dir") || "").toLowerCase() === "rtl"; } catch (eRtl) { rtl = false; }
+            var step = (code === KEY.LEFT) ? (rtl ? 1 : -1) : (rtl ? -1 : 1);
+            var j = this.index + step;
+            var isBarTile = false;
+            try { isBarTile = !!(this.tiles[j] && this.tiles[j].closest && this.tiles[j].closest(".ah-nav, .ah-top")); } catch (eJ) { isBarTile = false; }
+            if (isBarTile) { this.focus(j); if (global.APL.sound) global.APL.sound.tick(); }
+            else if (global.APL.sound) global.APL.sound.edge();
+            e.preventDefault();
+            return;
+        }
         /* v8.9.108 (review 1): the guard is per screen and per item. One module-wide stamp let an OK on one screen
            swallow the next OK on another screen within 180 ms, and screens with a long press - the Home tiles,
            where the double activation was actually reported - were left out of the guard entirely. */

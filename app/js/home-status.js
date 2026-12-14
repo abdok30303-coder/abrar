@@ -136,7 +136,10 @@
     }
     function ayahBlock() {
         var a = ayahCache; if (!a || !a.text) return "";
-        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">\uFD3F ' + esc(a.text) + ' \uFD3E</div><div class="sx-ayah__s">' + APL.enx("سورة ") + esc(a.name) + APL.enx(" · آية ") + APL.digits(String(a.n)) + '</div></div>';
+        /* 14 Dec 2026 (owner): the ornate parens U+FD3E/U+FD3F around the verse are the same pair the owner
+           rejected on the mushaf's ayah marker («قوسين معكوسين»). They were invisible only because this
+           card is not mounted; the wrong string would have shown the moment it was. */
+        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + esc(a.text) + '</div><div class="sx-ayah__s">' + APL.enx("سورة ") + esc(a.name) + APL.enx(" · آية ") + APL.digits(String(a.n)) + '</div></div>';
     }
 
     /* v8.2.0/v8.5.0: fifth choice, today's ayah + its Saadi tafsir excerpt (verified data/tafsir/NN.json). */
