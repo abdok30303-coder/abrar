@@ -1439,7 +1439,8 @@
                 prevText = rawTxt;
 
                 var blockWrap = el("div", "mq__tafsir-block");
-                var badge = el("div", "mq__surah-note", "الآية \u06DD" + dg(a));
+                var badge = el("div", "mq__surah-note", quranFaceInUse() ? ("الآية \u06DD" + dg(a)) : "الآية ");
+                if (!quranFaceInUse()) { var bd = el("span", "", dg(a)); ayahRingStyle(bd); badge.appendChild(bd); }
                 blockWrap.appendChild(badge);
 
                 txt.split("\n").forEach(function (para) {
@@ -1507,26 +1508,36 @@
        any more: when the face is not in use the digits get a drawn ring of their own, which looks the same on
        every device. */
     var quranFaceOK = null;
-    /* the width probe: does the mushaf stack paint U+06DD with a face of its own, or fall back to serif? */
+    function mqMeasure(text, fam) {
+        var d = global.document, s = d.createElement("span");
+        s.style.cssText = "position:absolute;left:-9999px;top:0;font-size:100px;white-space:pre";
+        s.style.fontFamily = fam;
+        s.textContent = text;
+        d.body.appendChild(s);
+        var w = s.getBoundingClientRect().width;
+        d.body.removeChild(s);
+        return w;
+    }
+    /* 14 Dec 2026 (owner, third reading of the same report): the device can HAVE the mushaf face and still
+       draw the sign and the number side by side - a shaper that does not substitute the composite glyph. So
+       "is the font there" is not the question. The question is whether the sign swallows the number:
+         width(«\u06DD») vs width(«\u06DD» + a digit)
+       an enclosing sign takes the digit inside it and the run does not grow; where the digit is painted
+       beside the sign the run grows by about the digit's own width. */
     function probeQuranFace() {
         try {
             var d = global.document;
             if (!d || !d.body || !d.fonts || !d.fonts.check) { quranFaceOK = false; return; }
             if (!d.fonts.check('41px "APL Hafs"')) return;          /* not loaded yet: still unknown */
-            var probe = d.createElement("span");
-            probe.style.cssText = "position:absolute;left:-9999px;top:0;font-size:100px;white-space:nowrap";
-            probe.textContent = "\u06DD";
-            probe.style.fontFamily = '"APL Hafs", serif';
-            d.body.appendChild(probe);
-            var wFace = probe.getBoundingClientRect().width;
-            probe.style.fontFamily = "serif";
-            var wSerif = probe.getBoundingClientRect().width;
-            d.body.removeChild(probe);
-            quranFaceOK = Math.abs(wFace - wSerif) > 0.5;
+            var fam = '"APL Hafs", serif';
+            var wSign = mqMeasure("\u06DD", fam);
+            var wBoth = mqMeasure("\u06DD\u0661", fam);
+            var wDigit = mqMeasure("\u0661", fam);
+            if (!(wSign > 0) || !(wDigit > 0)) { quranFaceOK = false; return; }
+            quranFaceOK = (wBoth - wSign) < (wDigit * 0.5);
         } catch (eQF) { quranFaceOK = false; }
     }
-    /* the face is asked for at load, and the answer is settled within four seconds whatever happens: a face
-       that never arrives leaves the sign to a fallback font, and that is the case the ring is drawn for */
+    /* asked for at load and settled within four seconds whatever happens */
     (function askForTheFace() {
         try {
             var d = global.document;
@@ -1591,7 +1602,8 @@
                 aText = split.body;
             }
         }
-        var verseTextEl = el("div", "mq__tf-verse-text", (aText ? aText + " \u06DD" + dg(tfModalAyah) : "الآية " + dg(tfModalAyah)));
+        var verseTextEl = el("div", "mq__tf-verse-text", (quranFaceInUse() ? (aText ? aText + " \u06DD" + dg(tfModalAyah) : "الآية " + dg(tfModalAyah)) : (aText ? aText + " " : "الآية ")));
+        if (!quranFaceInUse()) { var tfRing = el("span", "", dg(tfModalAyah)); ayahRingStyle(tfRing); verseTextEl.appendChild(tfRing); }
         verseCard.appendChild(verseTextEl);
         body.appendChild(verseCard);
 
