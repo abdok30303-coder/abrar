@@ -6500,6 +6500,9 @@ window.APL_LANG_FR = {
  "Ayah": "Verset",
  "Hadith": "Hadith",
  "Home text": "Texte d'accueil",
+ "Prayer card": "Carte de prière",
+ "Current": "Actuelle",
+ "Wisdom widget": "Widget de sagesse",
  "Hadith of the day": "Hadith du jour",
  "From Riyad as-Salihin": "Extrait de Riyad as-Salihin",
  "Verse and tafsir": "Verset et tafsir",
@@ -38365,6 +38368,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 action: L("تغيير", "Change"),
                 run: function () { openPick("homeText", nav ? nav.index : null); }
             },
+            {
+                label: L("شكل كارت الصلاة", "Prayer card"),
+                value: function () { return prayerCardName(); },
+                action: L("تغيير", "Change"),
+                run: function () { openPick("prayerCard", nav ? nav.index : null); }
+            },
             /* 12 Dec 2026 (owner): the Living Mihrab had no door and no settings after the launcher's
                desktop was deleted. Its six settings are a screen of their own (js/mihrab-screen.js);
                this row is the way in. The section list stays at the eight it was laid out for - a ninth
@@ -38473,6 +38482,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
         return o[0].label;
     }
+    /* owner 14 Dec 2026: the shape of the next-prayer card. «الحالي» is the card as it ships; «ودجت الحكمة» is
+       the floating pill (Muse's block). The Home reads this key when it builds the card, so the choice lands
+       on the next redraw without a reload. */
+    function prayerCardOptions() {
+        return [
+            { id: "current", label: L("الحالي", "Current"), note: "" },
+            { id: "widget", label: L("ودجت الحكمة", "Wisdom widget"), note: "" }
+        ];
+    }
+    function prayerCardName() {
+        var cur = pref("prayerCard") || "current", i, o = prayerCardOptions();
+        for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
+        return o[0].label;
+    }
     /* Muse, 14 Dec 2026: «الثيم» and «لون النص» were sections of their own with four rows each, and the
        owner went looking for the text colour under the theme and did not find it. Both are rows inside
        «المظهر» now and each opens a list, so the panel stays eight rows and the panel never scrolls. */
@@ -38528,11 +38551,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function openPick(kind, openerIdx) {
         var opts = kind === "lang" ? langOptions()
+                 : kind === "prayerCard" ? prayerCardOptions()
                  : kind === "homeText" ? homeTextOptions()
                  : kind === "uiTheme" ? uiThemeOptions()
                  : kind === "textColor" ? textColorOptions()
                  : methodOptions();
         var curId = kind === "lang" ? (pref("language") || "auto")
+                  : kind === "prayerCard" ? (pref("prayerCard") || "current")
                   : kind === "homeText" ? (pref("homeText") || "ayah")
                   : kind === "uiTheme" ? uiThemeNow()
                   : kind === "textColor" ? textColorNow()
@@ -38587,6 +38612,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (kind === "textColor") {
             /* safe-mode.js listens on this pref and repaints the body class at once */
             setPref("uiTextColor", o.id);
+            render(back);
+            if (back !== null && back !== undefined) nav.focus(back);
+            return;
+        }
+        if (kind === "prayerCard") {
+            setPref("prayerCard", o.id);
+            try { if (APL.abrarHome && APL.abrarHome.refresh) APL.abrarHome.refresh(); } catch (e1) {}
             render(back);
             if (back !== null && back !== undefined) nav.focus(back);
             return;
