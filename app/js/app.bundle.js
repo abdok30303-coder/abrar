@@ -28572,6 +28572,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.27:  ثيم «حبر الليل» بقى خامس شكل اختياري، والسبحة: الترجمة سطر واحد بقصّ ظاهر والقراءة بحجمها الكامل في كل لغة، و«اقرأ الترجمة» بيفتح النص كله، وسطر البار ما بيجريش تحت زرار الرجوع، والحد الأدنى بقى Tizen 6.0",
                 "✔ 1.0.26:  التركيز بيرجع على نفس البلاطة اللي فتحت الشاشة، والمصحف والاستماع بيقولوا إزاي تخرج في سطر ٥ ثواني، وقراءة السبحة وترجمتها دخلوا في كرتها على ٧٢٠ زي ١٠٨٠، ودليل الريموت الفرنسي بيلف بدل ما يتقص",
                 "✔ 1.0.25:  شكل كارت الصلاة بقى اختيار — «الحالي» أو «ودجت الحكمة»: حبة عايمة من غير كارت خارجي، والعدّاد فضل ١٢٠px، وسطحها بلون الثيم",
                 "✔ 1.0.24:  الكارت اللي فوق الساعة بقى اختيار — آية اليوم أو حديث أو حكمة أو «بدون»، و«بدون» بيرجّع المساحة لكارت الصلاة القادمة والمواقيت، وأربع ثيمات (زجاج، مشربية، ليل، سيبيا)، وآية المصحف اللي بتتلا بقت متعلّمة بقلم تظليل بلون المصحف، والحرارة جنب الساعة والتاريخ بيمشي مع اليوم الهجري، وسطر «مضى» بيقول فات قد إيه على آخر أذان، والباقة فضلت ١٤٫٨ ميجا رغم الثيمات والبيانات الجديدة",
@@ -28635,6 +28636,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.27:  «Night Ink» is a fifth optional look, the tasbih's translation is one line with a visible ellipsis and its reading stays at full size in every language, «Read the translation» opens the whole text, the top bar's line never runs under the back button, and the floor is Tizen 6.0",
                 "✔ 1.0.26:  Focus lands back on the tile that opened a screen, the mushaf and the listening page say how to leave in a five-second line, the tasbih's reading and its translation screen fit their card at 720 as well as 1080, and the French remote guide wraps instead of being cut",
                 "✔ 1.0.25:  The prayer card has two shapes - the card as it ships, or a floating wisdom widget: no outer card, the counter still 120px, on the theme's own surface",
                 "✔ 1.0.24:  The card above the clock is a choice - the day's ayah, a hadith, a wisdom or nothing - and with nothing chosen the next-prayer card and the times take its row back, four looks (glass, mashrabiya, night, sepia), the playing ayah marked with a highlighter stroke in the mushaf's own gold, the temperature beside the clock and a date that follows the Hijri day, a line saying how long since the last adhan, and a package that stays at 14.8 MB with the four looks and the new data in it",
