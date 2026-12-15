@@ -88,7 +88,11 @@
         /* a card that scrolls says so: its bottom edge fades out instead of stopping on a hard line */
         ".tb-dhikr-long--scroll{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%)}" +
         /* 13 Dec 2026 (owner): the translation under the Arabic, on screen from the first frame, two lines at most */
-        ".tb-dhikr-tr{font-size:28px;line-height:1.45;color:rgba(255,255,255,.82);margin-top:12px;max-width:840px;margin-left:auto;margin-right:auto;overflow:hidden;text-align:center}" +
+        /* 15 Dec 2026 (owner, on the French tasbih card): the line measured 13px with 450px of text in it. It is a flex
+   item of .tb-textcol (a column flex box), so it shrank with the column and the two-line cap never applied -
+   French is the longest translation and hit it first. flex:none keeps its own two lines and the reading above it
+   takes the shrink, which is what the reading is built to do. */
+        ".tb-dhikr-tr{flex:none;font-size:28px;line-height:1.45;color:rgba(255,255,255,.82);margin-top:12px;max-width:840px;margin-left:auto;margin-right:auto;overflow:hidden;text-align:center}" +
         ".tb-dhikr-tr--clip{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 22px),transparent 100%)}" +
         /* the short screen's sizes come after the rule above, or the 26px wins and the line eats the card */
         "@media (max-height:800px){.tb-dhikr-tr{font-size:22px;line-height:1.35;margin-top:6px}}" +
@@ -612,7 +616,7 @@
                reserved and the column overflowed by its height (count block 352 in a 322 box, 30px gone, the
                Arabic's top lines hidden under the header). The line and the button are decided first now, and
                the reserve is measured with the button in it. */
-            var tbtn = null;
+            var tbtn = null, trCap = 0;
             if (trLine) {
                 /* two lines at most: the card is a reading surface and the translation is a reference line, not a
                    second reading. Measured, not assumed: the line box comes from the computed style, and the fade
@@ -620,6 +624,7 @@
                 try {
                     var cs0 = getComputedStyle(trLine), lh0 = parseFloat(cs0.lineHeight) || (parseFloat(cs0.fontSize) || 26) * 1.45;
                     var maxH0 = Math.round(lh0 * 2) + 2;
+                    trCap = Math.min(trLine.scrollHeight || 0, maxH0);
                     if (trLine.scrollHeight > maxH0 + 2) { trLine.style.maxHeight = maxH0 + "px"; trLine.classList.add("tb-dhikr-tr--clip"); }
                 } catch (eTR0) {}
                 /* 14 Dec 2026 (owner): a cut translation gets one visible line and one key. Measured, not
@@ -633,8 +638,32 @@
                 }
             }
             var reserve = 300;
-            try { reserve = (num.offsetHeight || 0) + (of.offsetHeight || 0) + (dias.offsetHeight || 0) + 90 + (trLine ? (trLine.offsetHeight || 0) + 12 : 0) + (tbtn ? (tbtn.offsetHeight || 0) + 10 : 0); } catch (e) { reserve = 300; }
-            var limit = Math.max(220, wrap.clientHeight - reserve), fs = 44; /* space the column actually has (the column itself grows with content, so it cannot be the measure) */
+            /* 15 Dec 2026 (measured): offsetHeight read 13 for a line that ends up 83, so the reserve under-counted
+               by exactly the translation's growth and the column overflowed. The cap the line is given is the
+               height it will take, so the reserve is built from that - no dependence on layout timing. */
+            /* 15 Dec 2026 (measured, fr@1920): the reserve was built from three named blocks plus a flat 90, and at
+               that moment the counter and the source line still measured 0 - so the reserve said 248 while the
+               column really carried 445 under the reading. The reading then grew to 353 in a 220px space, and a
+               centred column spills its overflow BOTH ways: the Arabic's first line sat 35px above the card's top
+               edge (measured top -35 against a card at 0). Every sibling is measured now, margins included, after
+               a forced reflow - no named-block guesswork and no dependence on layout timing. */
+            try {
+                void wrap.offsetHeight;                                   /* force layout before measuring */
+                var others = 0;
+                for (var ci = 0; ci < wrap.children.length; ci++) {
+                    var ch = wrap.children[ci];
+                    if (ch === longFit) continue;
+                    var ccs = getComputedStyle(ch);
+                    others += (ch.offsetHeight || 0) + (parseFloat(ccs.marginTop) || 0) + (parseFloat(ccs.marginBottom) || 0);
+                }
+                if (others > 60) reserve = others;
+            } catch (eR) { reserve = 300; }
+            /* 15 Dec 2026 (measured, fr@1920): the 220px floor overrode the space that was really left once the
+               translation line took its two lines - the reading got 353px in a column that had 165, and a centred
+               column spills its overflow BOTH ways, so the Arabic's first line sat above the card's top edge.
+               The floor is a floor for a readable reading, not a licence to overflow: below it the reading
+               scrolls, which is what the card is built to do. */
+            var limit = Math.max(140, wrap.clientHeight - reserve), fs = 44; /* space the column actually has (the column itself grows with content, so it cannot be the measure) */
             longFit.style.fontSize = fs + "px";
             /* 14 Dec 2026 (owner: «المحتوى الديني مايتخبّاش»): the floor was 32px, and ayaat al-kursi needs about
                26px to fit a 1080 card - so it was cut and auto-scrolled while a size that fits was one step
