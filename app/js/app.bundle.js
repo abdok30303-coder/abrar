@@ -3347,12 +3347,13 @@ window.APL_LANG_AR_EXTRA = {
    « Red{n} » est volontairement laissé en anglais.
    ============================================================ */
 window.APL_LANG_FR = {
+ "Up Down: scroll · any other key closes": "Haut Bas : défiler · une autre touche ferme",
+ "The commentary and the word meanings are in Arabic.": "Le commentaire et le sens des mots sont en arabe.",
  "The hadith explained, and its difficult words": "Le hadith expliqué, et ses mots difficiles",
  "Difficult words": "Mots difficiles",
  "The explanation": "L'explication",
  "No explanation available": "Aucune explication disponible",
  "any key closes": "une touche ferme",
- "Up Down: scroll · any key closes": "Haut Bas : défiler · une touche ferme",
  "Source: ": "Source : ",
  "An excerpt; the rest is at the source": "Un extrait ; la suite est à la source",
  "The conversion is offline on your device, and honours any manual correction.": "La conversion se fait hors ligne sur votre appareil et tient compte des corrections manuelles.",

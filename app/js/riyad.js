@@ -190,7 +190,7 @@
             ".rd-mean--none .rd-mean__t{color:#C9BFA9}" +
             /* v8.9.119: the word glosses of a hadith with no commentary: word in gold, meaning beside it, scrolled
                inside the panel; the «لا شرح متاح» line is a small note under them, never the panel's headline */
-            ".rd-mean__gl{margin:0 0 10px;font-size:28px;font-weight:700;color:#F2D492}" + ".rd-mean__gl2{margin:22px 0 8px;font-size:28px;font-weight:700;color:#F2D492}" +
+            ".rd-mean__gl{margin:0 0 10px;font-size:28px;font-weight:700;color:#F2D492}" + ".rd-mean__gl2{margin:22px 0 8px;font-size:28px;font-weight:700;color:#F2D492}" + ".rd-mean__note{margin:0 0 14px;font-size:24px;font-weight:600;color:rgba(242,212,146,.82)}" +
             ".rd-mean__gl-list{max-height:46vh;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;display:flex;flex-direction:column;gap:10px}" +
             ".rd-mean__gl-list::-webkit-scrollbar{width:0;height:0}" +
             ".rd-mean__gl-list.is-more{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 30px),transparent)}" +
@@ -382,6 +382,10 @@
         var hint = el("span", "rd-mean__hint", T("أي زر يقفل", "any key closes"));
         h.appendChild(hl); h.appendChild(hint);
         p.appendChild(h);
+        /* 15 Dec 2026 (owner): the commentary and the glosses are Arabic text in every interface, and the English
+           and French screens say so rather than let the reader think the app is broken. Nothing is translated
+           here and nothing is invented - the note only names the language of what the data file carries. */
+        if (!ar()) p.appendChild(el("div", "rd-mean__note", TX("The commentary and the word meanings are in Arabic.")));
         var bodyEl = el("div", "rd-mean__body");
         if (gl.length) {
             bodyEl.appendChild(el("div", "rd-mean__gl", T("معاني الكلمات الغريبة", "Difficult words") + " (" + dg(gl.length) + ")"));
@@ -416,7 +420,7 @@
         /* one scroller for the whole panel: a commentary plus 20 glosses is taller than the window */
         st.gl = bodyEl;
         if (bodyEl.scrollHeight > bodyEl.clientHeight + 1) {
-            hint.textContent = T("▲▼ للتمرير · أي زر يقفل", "Up Down: scroll · any key closes");
+            hint.textContent = T("▲▼ للتمرير · أي زر تاني يقفل", "Up Down: scroll · any other key closes");
             bodyEl.className += " is-more";
         }
     }
@@ -516,7 +520,16 @@
         /* 15 Dec 2026 (owner): a HELD OK opens the hadith's details. This sits before the pace guard below, because
            that guard drops a repeat that arrives sooner than 220ms - and a hold on this set repeats faster than
            that, so the hold was being thrown away as a navigation step. */
-        if (e.repeat && (c === K.ENTER || c === 34) && st.view === "read" && !st.mean) { showMean(); return; }
+        if (e.repeat && (c === K.ENTER || c === 34) && st.view === "read" && !st.mean) {
+            /* 15 Dec 2026 (owner): the boundary is 500ms of holding, not "the second event". A repeat that arrives
+               sooner is the remote repeating early: it opens nothing and it is not a tap either - the tap's own
+               timer still runs, so a short press keeps exactly its old action. */
+            /* a repeat is proof the key is being held: the tap's deferred action is cancelled at once, so a hold
+               can never scroll the text or move to the next hadith before the panel opens */
+            if (st.okHold) { clearTimeout(st.okHold); st.okHold = 0; }
+            if (!st.okDownAt || now - st.okDownAt < 500) return;
+            showMean(); return;
+        }
         if (e.repeat && st._lk === c && now - st._lt < 220) return;   /* a held key moves at a readable pace */
         st._lk = c; st._lt = now;
         if (c === K.RETURN || c === K.ESC || c === K.BACKSPACE) {
@@ -563,13 +576,10 @@
                    meanings - on any hadith. A hold is what the set sends as repeated ENTERs, so the tap's own
                    action waits 450ms: if a repeat arrives first the panel opens and the tap never fires, and a
                    plain tap behaves exactly as it did (scroll the text, then the next hadith). */
-                if (e.repeat) {
-                    if (st.okHold) { clearTimeout(st.okHold); st.okHold = 0; }
-                    showMean();
-                    return;
-                }
+                if (e.repeat) { return; }   /* a hold is handled above, at the 500ms boundary */
                 if (st._lastTapAt && now - st._lastTapAt < 100) return;
                 st._lastTapAt = now;
+                st.okDownAt = now;
                 if (st.okHold) clearTimeout(st.okHold);
                 st.okHold = setTimeout(function () {
                     st.okHold = 0;
@@ -577,7 +587,7 @@
                     if (scrollText(1)) return;
                     st.hi = st.hi >= last ? 0 : st.hi + 1;
                     paintRead();
-                }, 450);
+                }, 550);   /* after the 500ms hold boundary: a hold never scrolls the text first */
                 return;
             }
             else if (c === K.DOWN) {
