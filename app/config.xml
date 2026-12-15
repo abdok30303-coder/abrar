@@ -7,14 +7,14 @@
 
     <tizen:application id="abrarsalah.Abrar"
                        package="abrarsalah"
-                       required_version="5.0"/>
+                       required_version="6.0"/>
 
     <tizen:profile name="tv"/>
 
     <content src="index.html"/>
     <icon src="icon.png"/>
     <name>أبرار</name>
-    <description>Abrar: a prayer and Quran app for Samsung Tizen 6.5+ TVs. Prayer times and the adhan, the Hijri calendar, Ramadan and the two Eids, the Mushaf with tafsir, memorisation, reciters, radio and nasheeds, adhkar, tasbih, wallpapers and widgets, and the inheritance, zakat and qada/kaffara calculators. A standalone app: no root, no launcher, no account, no ads.</description>
+    <description>Abrar: a prayer and Quran app for Samsung Tizen 6.0+ TVs. Prayer times and the adhan, the Hijri calendar, Ramadan and the two Eids, the Mushaf with tafsir, memorisation, reciters, radio and nasheeds, adhkar, tasbih, wallpapers and widgets, and the inheritance, zakat and qada/kaffara calculators. A standalone app: no root, no launcher, no account, no ads.</description>
     <author>Abrar contributors</author>
 
     <feature name="http://tizen.org/feature/screen.size.all"/>

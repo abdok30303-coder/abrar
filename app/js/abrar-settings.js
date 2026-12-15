@@ -258,6 +258,9 @@
     function rowsLang() {
         return [
             { label: L("لغة الواجهة", "Interface language"), value: langLabel, action: L("تغيير", "Change"),
+              /* bare: the row carries the label and the three-cell table, and nothing else - no value text and no
+                 «Changer» button (owner, on the 1280x720 shot: the same language was on screen three times) */
+              bare: true,
               run: function () { openPick("lang", nav ? nav.index : null); } }
         ];
     }
@@ -618,7 +621,15 @@
     function uiThemeOptions() {
         var list = [];
         try { list = APL.uiThemes ? APL.uiThemes() : []; } catch (e) { list = []; }
-        return list.map(function (t) { return { id: String(t.key), label: L(t.ar, t.en), note: "" }; });
+        return list.map(function (t) { return { id: String(t.key), label: themeLabel(t), note: "" }; });
+    }
+    /* 14 Dec 2026 (owner): the theme list carries a French name and the row showed the English one, because
+       L(ar, en) has no French side. The French column is used when the interface is French. */
+    function themeLabel(t) {
+        if (!t) return "";
+        if (APL.lang === "ar") return t.ar || t.en || "";
+        if (APL.lang === "fr" && t.fr) return t.fr;
+        return t.en || t.ar || "";
     }
     function uiThemeNow() { try { return APL.uiTheme ? APL.uiTheme() : "glass"; } catch (e) { return "glass"; } }
     function uiThemeName() {
@@ -681,7 +692,24 @@
         var at = 0, i;
         for (i = 0; i < opts.length; i++) if (opts[i].id === curId) { at = i; break; }
         pick = { kind: kind, options: opts, at: at, opener: (openerIdx === undefined ? null : openerIdx), sec: secIdx };
-        render(at);
+        /* 14 Dec 2026 (owner, Claude's review): the language switch is three cells in one 420px table, in a FIXED
+           physical order - Français, English, عربي - so the Arabic cell is always on the right whatever the
+           interface language is. The table is built left to right (direction:ltr) and the Arabic label is the only
+           right-to-left text inside it. «تلقائي» is not a cell: when the pref is auto the cell of the language
+           actually in use is the selected one. */
+        if (kind === "lang") {
+            pick.cells = [{ id: "fr", label: "Français" }, { id: "en", label: "English" }, { id: "ar", label: "العربية" }];
+            var live = (pref("language") || "auto");
+            if (live === "auto") live = APL.lang || "ar";
+            pick.at = 0;
+            for (var ci = 0; ci < pick.cells.length; ci++) if (pick.cells[ci].id === live) pick.at = ci;
+        }
+        /* `at` above is the index in the OPTIONS list (which still carries «تلقائي»); the cells are a different,
+           three-item list, so the ring has to use pick.at. Measured on 1280x720: with pref=ar the ring landed on
+           «Français» and with pref=fr on «العربية» - exactly the index of the pref inside langOptions(). */
+        render(pick.at);
+        var ringAt = pick.at;
+        global.setTimeout(function () { if (pick && nav) nav.focus(ringAt); }, 32);
     }
     /* the section the picker was opened from must still be the open one when it closes: the rows are
        rebuilt with the list, and a focus that lands on the list on the way back used to switch sections */
@@ -698,7 +726,7 @@
     }
     function pickApply(idx) {
         if (!pick) return;
-        var o = pick.options[idx];
+        var o = (pick.cells && pick.cells[idx]) ? pick.cells[idx] : pick.options[idx];
         if (!o) return;
         var back = pick.opener, kind = pick.kind, keepSec = pick.sec;
         pick = null;
@@ -712,8 +740,16 @@
             setPref("language", o.id);
             var want = APL.resolveLang ? APL.resolveLang(o.id) : o.id;
             if (APL.setLang && APL.setLang(want)) {
-                try { render(back); } catch (e2) { try { open(); } catch (e3) {} }
-                if (back !== null && back !== undefined) { try { nav.focus(back); } catch (e4) {} }
+                /* 14 Dec 2026 (measured, 1280x720): render() only rebuilds the list and the panel, so the title,
+                   the top bar and the screen's own direction stayed in the old language - the rows came back in
+                   Arabic under a French «Réglages». The screen is rebuilt whole, in place, with no reload and
+                   no black frame, and the cursor goes back to the row that was used. */
+                try { rebuildScreen(keepSec, back); } catch (e2) { try { open(); } catch (e3) {} }
+                /* 14 Dec 2026 (the panel's warning, measured): rebuilding the screen put the ring back on the row
+                   one level up, so the cursor left the control the viewer was standing on. The picker comes back
+                   with the ring on the cell that was chosen - openPick() reads the language now in force, so its
+                   pick.at is exactly that cell, and it is not the first cell unless the first cell is the choice. */
+                try { openPick("lang", back); } catch (e4) {}
                 return;
             }
             global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
@@ -754,6 +790,22 @@
 
     function buildList() {
         listEl.innerHTML = "";
+        if (pick && pick.cells) {
+            var langRow = el("div", "abset__lang");
+            pick.cells.forEach(function (o, i) {
+                var cell = el("div", "abset__sec abset__pick abset__langcell" + (i === pick.at ? " is-sel" : ""));
+                cell.setAttribute("data-lang", o.id);
+                var lbl = el("span", "abset__langlbl", o.label);
+                if (o.id === "ar") lbl.setAttribute("dir", "rtl");
+                cell.appendChild(lbl);
+                var crun = function () { pickApply(i); };
+                cell.addEventListener("click", crun);
+                reg(cell, crun);
+                langRow.appendChild(cell);
+            });
+            listEl.appendChild(langRow);
+            return;
+        }
         if (pick) {
             pick.options.forEach(function (o, i) {
                 var prow = el("div", "abset__sec abset__pick" + (i === pick.at ? " is-sel" : ""));
@@ -792,10 +844,16 @@
                 dot.style.background = r.swatch;
                 row.appendChild(dot);
             }
-            row.appendChild(el("span", "abset__val", String(r.value())));
+            /* 14 Dec 2026 (owner's review): a row marked bare shows its label and its own control only. The language
+               row is the one: the table states the language in use (700 weight + the gold rule), so a value text and
+               a «Changer» button beside it were two more controls for the same thing. */
+            if (!r.bare) row.appendChild(el("span", "abset__val", String(r.value())));
             var act = el("span", "abset__act");
             var run = null;
-            if (r.sw) {
+            if (r.bare) {
+                run = function () { r.run(); };
+                row.addEventListener("click", run);
+            } else if (r.sw) {
                 var on = !!r.sw.on();
                 var sw = switchEl(on, r.sw.set);
                 act.appendChild(sw);
@@ -816,7 +874,7 @@
                 act.appendChild(el("span", ""));
                 row.addEventListener("click", run);
             }
-            row.appendChild(act);
+            if (!r.bare) row.appendChild(act);
             panelEl.appendChild(row);
             /* every row takes the cursor, including the ones that only display a value: a row you can
                look at but cannot reach is what made the arrows leave the section instead of walking it */
@@ -895,6 +953,14 @@
                method stopped dead. Both wrap now - one rule for the column, whether it lists sections or
                choices. */
             if (code === enter) { if (!enterSeen(i, e)) pickApply(i); return true; }
+            if (pick.cells && (code === left || code === right)) {
+                /* physical arrows: the row is laid out left to right, so Right is the cell on the right */
+                var nj = i + (code === right ? 1 : -1);
+                if (nj < 0 || nj >= pick.cells.length) return true;
+                nav.focus(nj);
+                if (APL.sound) APL.sound.tick();
+                return true;
+            }
             var pn = pick.options.length;
             if (code === down && i === pn - 1) { nav.focus(0); if (APL.sound) APL.sound.tick(); return true; }
             if (code === up && i === 0) { nav.focus(pn - 1); if (APL.sound) APL.sound.tick(); return true; }
@@ -1067,7 +1133,10 @@
            ended up with no ring at all until the Home Screen put one back on its own tile. */
         if (!(keep >= 0)) keep = 0;
         tiles = [];
-        ROW0 = pick ? pick.options.length : SEC_COUNT;
+        /* 14 Dec 2026 (measured, 1280x720, real remote): the language picker has no pick.options - it has
+           pick.cells - so ROW0 came out undefined, the cells were not treated as rows at all, and the cursor
+           landed on the LAST cell instead of the selected one. */
+        ROW0 = pick ? ((pick.cells && pick.cells.length) ? pick.cells.length : pick.options.length) : SEC_COUNT;
         buildList();
         if (pick) panelRows = []; else buildPanel();
         /* the nav bar is rebuilt with the tiles: it is not part of the section list */
@@ -1088,6 +1157,22 @@
         if (topBack) reg(topBack, function () { close(); });
         nav.setTiles(tiles.map(function (t) { return t.el; }), true);
         nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
+    }
+
+    /* a whole-screen redraw in the language now in force: same geometry, same section, same cursor, no reload */
+    function rebuildScreen(keepSec, back) {
+        var parent = root && root.parentNode;
+        if (!parent) { open(keepSec); return; }
+        try { APL.popNav(nav); } catch (e) {}
+        parent.removeChild(root);
+        root = null; inner = null; nav = null; listEl = null; panelEl = null; tiles = []; focusIndex = keepSec;
+        build();
+        secIdx = keepSec;
+        render(keepSec, keepSec);
+        fit();
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
+        APL.pushNav(nav);
+        if (back !== null && back !== undefined) nav.focus(back);
     }
 
     function open(sec) {

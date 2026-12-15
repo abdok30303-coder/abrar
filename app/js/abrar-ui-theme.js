@@ -12,7 +12,10 @@
         { key: "glass",      ar: "زجاج وذهب",  en: "Glass & gold",  fr: "Verre et or",   swatch: "linear-gradient(90deg,#0A1020,#F5C842)" },
         { key: "mashrabiya", ar: "مشربية",     en: "Mashrabiya",    fr: "Moucharabieh",  swatch: "linear-gradient(90deg,#04140D,#C9A227)" },
         { key: "night",      ar: "مسجد ليلي",  en: "Night mosque",  fr: "Mosquée de nuit", swatch: "linear-gradient(90deg,#060B24,#DCE6F5)" },
-        { key: "sepia",      ar: "ورق ومصحف",  en: "Parchment",     fr: "Parchemin",     swatch: "linear-gradient(90deg,#221A12,#D08A5A)" }
+        { key: "sepia",      ar: "ورق ومصحف",  en: "Parchment",     fr: "Parchemin",     swatch: "linear-gradient(90deg,#221A12,#D08A5A)" },
+        /* 14 Dec 2026 (owner): «حبر الليل» - ink #0D0F0B, copper #C6A15B, ivory #F2EDE3. A fifth look, so the
+           four that shipped keep their values and the owner's palette is one choice away. */
+        { key: "nightink",   ar: "حبر الليل",  en: "Night ink",     fr: "Encre de nuit", swatch: "linear-gradient(90deg,#0D0F0B,#C6A15B)" }
     ];
     var cur = "glass";
     function known(k) { for (var i = 0; i < LIST.length; i++) if (LIST[i].key === k) return true; return false; }

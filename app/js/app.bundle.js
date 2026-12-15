@@ -5179,7 +5179,7 @@ window.APL_LANG_FR = {
  "▲▼ scroll · Back": "▲▼ défiler · Retour",
  "◀▶ choose · OK · Back to leave": "◀▶ choisir · OK · Retour pour quitter",
  "Locked": "Verrouillé",
- "✓ set": "✓ réglé",
+ "✓ set": "✓ Réglé",
  "Arrows move · OK select · Back": "Les flèches déplacent · OK choisir · Retour",
  "Arrows move · OK select · Back · CH: Skip": "Les flèches déplacent · OK choisir · Retour · CH : passer",
  "◀▶ choose · OK · Back · CH: Skip": "◀▶ choisir · OK · Retour · CH : passer",
@@ -6961,8 +6961,8 @@ window.APL_LANG_FR = {
     "Not synced yet": "Pas encore synchronisé",
     "Not started": "Pas commencée",
     "In progress": "En cours",
-    "✓ On": "✓ activé",
-    "✓ set": "✓ réglé",
+    "✓ On": "✓ Activé",
+    "✓ set": "✓ Réglé",
     "Zakat on money, gold and livestock": "Zakât sur l'argent, l'or et le bétail",
     "Shares of an estate between heirs": "Partage d'une succession entre héritiers",
     "Expiation for an oath or a broken fast": "Expiation d'un serment ou d'un jeûne rompu",
@@ -7152,7 +7152,7 @@ window.APL_LANG_FR = {
     "This text is ours, from the rules already in the calculator and the sources named, not your words. ⚖ means scholars differ.": "Ce texte est le nôtre, tiré des règles déjà présentes dans le calculateur et des sources citées, et non de vos mots. ⚖ signifie que les savants divergent.",
     "⚖ Scholars differ": "⚖ Les savants divergent",
     "▲▼ scroll · Back": "▲▼ défiler · Retour",
-    "✓ set": "✓ défini",
+    "✓ set": "✓ Défini",
     "✕ Off": "✕ Désactivé",
     /* 13 Dec 2026: «قصص الصحابة», the radio's new page. The story names themselves come from the data
        file in English (the source publishes no French), so only the page's own words are here. */
@@ -7179,6 +7179,96 @@ window.APL_LANG_FR = {
     "Shift the Mihrab (OLED)": "Décaler le mihrab (OLED)",
     "OK starts the Quran radio": "OK lance la radio du Coran",
     "Still": "Fixe",
+    /* 14 Dec 2026: the strings the French interface was still showing in English, found by
+       translating every L()/TX() string through APL.t in a French build and keeping the ones that
+       came back unchanged. */
+    " · Download and install manually": " · Télécharger et installer manuellement",
+    "Abrar update": "Mise à jour d'Abrar",
+    "Add to favourites": "Ajouter aux favoris",
+    "Back to close": "Retour pour fermer",
+    "Choose": "Choisir",
+    "Closes Abrar and puts the TV back on the channel": "Ferme Abrar et remet la TV sur la chaîne",
+    "Continue reading": "Continuer la lecture",
+    "Could not find the location": "Impossible de trouver la position",
+    "Could not start the recitation (the TV stopped it) - press play again": "Impossible de lancer la récitation (la TV l'a arrêtée) - appuyez de nouveau sur lecture",
+    "Couldn't check for updates": "Impossible de vérifier les mises à jour",
+    "English Quran translation": "Traduction anglaise du Coran",
+    "Exit": "Quitter",
+    "Finding the location…": "Recherche de la position…",
+    "In favourites": "Dans les favoris",
+    "Location set": "Position enregistrée",
+    "Move the cursor between items": "Déplacez le curseur entre les éléments",
+    "No saved times — check the connection": "Aucun horaire enregistré — vérifiez la connexion",
+    "Not in favourites": "Pas dans les favoris",
+    "OK to stop": "OK pour arrêter",
+    "Open the selected item · hold OK on a verse to play its recitation": "Ouvrir l'élément sélectionné · maintenir OK sur un verset pour écouter sa récitation",
+    "Original radio · Cairo": "Radio originale · Le Caire",
+    "Reading position: page ": "Position de lecture : page ",
+    "Remove from favourites": "Retirer des favoris",
+    "Selected": "Sélectionné",
+    "Set the daily share": "Définir la part quotidienne",
+    "The Home Screen, from anywhere": "L'écran d'accueil, de partout",
+    "The full licence text is included with the app": "Le texte complet de la licence est inclus avec l'application",
+    "The menu is not available": "Le menu n'est pas disponible",
+    "The tasbih": "Le tasbih",
+    "This screen": "Cet écran",
+    "Up / Down / Left / Right": "Haut / Bas / Gauche / Droite",
+    "Wisdom look": "Style de la sagesse",
+    "Yellow": "Jaune",
+    "You are at": "Vous êtes à",
+    "You're on the latest version": "Vous avez la dernière version",
+    /* the radio's own category names (js/radio-stations.js holds an Arabic and an English name per station) */
+    "Amazing short Recitations": "Courtes récitations remarquables",
+    "Calm Recitations": "Récitations apaisantes",
+    "Many Reciters": "Nombreux récitateurs",
+    "Main Radio": "Radio principale",
+    "Beautiful Recitations": "Belles récitations",
+    "Stories of the Prophets": "Histoires des Prophètes",
+    "Quran Tafseer": "Tafsir du Coran",
+    "Short Version": "Version courte",
+    "Quran Tafseer Summary": "Résumé du tafsir du Coran",
+    "Tafsir of Difficult Quran Words": "Tafsir des mots difficiles du Coran",
+    "EID's TAKBEER": "Takbir de l'Aïd",
+    "ROQYAH": "Roqya",
+    "FATAWA": "Fatwas",
+    "Sahaba Stories": "Histoires des Compagnons",
+    "Mama Roza Stories (kids, Arabic)": "Histoires de Mama Roza (enfants, arabe)",
+    "Granny's Tales (kids, Arabic)": "Contes de grand-mère (enfants, arabe)",
+    "Kids Bedtime Stories (live, English)": "Histoires du soir pour enfants (direct, anglais)",
+    "Kalila wa-Dimna": "Kalila wa-Dimna",
+    "Sahih Muslim": "Sahih Muslim",
+    "Sahih Al-Bukhari": "Sahih Al-Bukhari",
+    "Riyad Al-Salihin": "Riyad Al-Salihin",
+    "Ramadan": "Ramadan",
+    "Mushaf": "Mushaf",
+    /* the radio's Qur'an-translation streams: the station table names them in English only */
+    "Translation of the meanings of the Noble Qur’an in the urdu language": "Traduction des sens du Noble Coran en ourdou",
+    "Translation of the meanings of the Noble Qur’an in the spanish language": "Traduction des sens du Noble Coran en espagnol",
+    "Translation of the meanings of the Noble Qur’an in the albanian language": "Traduction des sens du Noble Coran en albanais",
+    "Translation of the meanings of the Noble Qur’an in the german language": "Traduction des sens du Noble Coran en allemand",
+    "Translation of the meanings of the Noble Qur’an in the tamazight language": "Traduction des sens du Noble Coran en tamazight",
+    "Translation of the meanings of the Noble Qur’an in the portuguese language": "Traduction des sens du Noble Coran en portugais",
+    "Translation of the meanings of the Noble Qur’an in the Bosnian language": "Traduction des sens du Noble Coran en bosniaque",
+    "Translation of the meanings of the Noble Qur’an in the turkish language": "Traduction des sens du Noble Coran en turc",
+    "Translation of the meanings of the Noble Qur’an in the chinese language": "Traduction des sens du Noble Coran en chinois",
+    "Translation of the meanings of the Noble Qur’an in the french language": "Traduction des sens du Noble Coran en français",
+    "Translation of the meanings of the Noble Qur’an in the kurdish language": "Traduction des sens du Noble Coran en kurde",
+    "Translation of the meanings of the Noble Qur’an in the hungarian language": "Traduction des sens du Noble Coran en hongrois",
+    "Translation of the meanings of the Noble Qur’an in the greek language": "Traduction des sens du Noble Coran en grec",
+    "Translation of the meanings of the Noble Qur’an in the english language": "Traduction des sens du Noble Coran en anglais",
+    "Translation of the meanings of the Noble Qur’an in the english": "Traduction des sens du Noble Coran en anglais",
+    "Translation of the meanings of the Noble Qur'an in the Russian language": "Traduction des sens du Noble Coran en russe",
+    "Translation of the meanings of the Noble Qur'an in the Korean language": "Traduction des sens du Noble Coran en coréen",
+    "Translation of the meanings of the Noble Qur'an in the Hausa language": "Traduction des sens du Noble Coran en haoussa",
+    "Translating the meanings of the Noble Qur’an into Persian": "Traduction des sens du Noble Coran en persan",
+    "The Concise Interpretation in English": "L'interprétation concise en anglais",
+    "A Concise Interpretation of the Holy Qur'an in the Urdu Language": "Une interprétation concise du Saint Coran en ourdou",
+    "A Concise Interpretation of the Holy Qur'an in the Hausa Language": "Une interprétation concise du Saint Coran en haoussa",
+    "A Concise Interpretation of the Holy Qur'an in the Kyrgyz Language": "Une interprétation concise du Saint Coran en kirghize",
+    "Brief of the biography of the Prophet Muhammad (PBUH)": "Résumé de la biographie du Prophète Muhammad (PSL)",
+    "Biography of the Prophet Muhammad (PBUH)": "Biographie du Prophète Muhammad (PSL)",
+    "The Book of Jurisprudential Choices in Issues of Worship and Transactions from the Fatwas of Sheikh Ibn Baz": "Le livre des choix jurisprudentiels dans le culte et les transactions, d'après les fatwas du cheikh Ibn Baz",
+    "Tafseer": "Tafsir",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -13915,8 +14005,12 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                call). The test is written as «not Arabic and not French» on purpose: this repo forbids
                comparing a language to "en", because that sends every other language into the Arabic
                branch. */
-            if (APL.lang !== "ar" && APL.lang !== "fr" && APL.quran && APL.quran.surahName && v.s) {
-                ref = "Surah " + APL.quran.surahName(v.s) + ": " + v.a;
+            /* 14 Dec 2026 (owner, on the French Home shot): «سورة القصص: 24» was the last Arabic line on a
+               French screen. French has no surah-name list of its own, and the English one is the standard
+               transliteration, so French uses the same names with «Sourate» and French spacing before the
+               colon - one list, no second copy. */
+            if (APL.lang !== "ar" && APL.quran && APL.quran.surahName && v.s) {
+                ref = (APL.lang === "fr" ? "Sourate " : "Surah ") + APL.quran.surahName(v.s) + (APL.lang === "fr" ? " : " : ": ") + v.a;
             }
             return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + v.text +
                 '</div><div class="sx-ayah__s">' + ref + '</div></div>';
@@ -36601,12 +36695,21 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             /* v1.41: a hard space, or Arabic-Indic digits swallow the gap and «١٢ديسمبر٢٠٢٦» reads as one word */
             return (dn ? dn + " " : "") + barNum(day + "\u00A0" + MON_AR[mon - 1] + "\u00A0" + year);
         }
-        return (dn ? dn + " " : "") + day + " " + (APL.lang === "fr" ? MON_FR : MON_EN)[mon - 1] + " " + year;
+        /* 14 Dec 2026 (owner): the long date did not fit the bar beside «Retour» and ended in an ellipsis -
+           a date nobody can read. Outside Arabic the bar prints the short form with no year: «lun. 14 déc.» /
+           «Mon 14 Dec». The full date is still what every other screen prints through dayLine(). */
+        var dowA = (typeof dow === "number") ? (APL.lang === "fr" ? DOW_FR_A[dow] : DOW_EN_A[dow]) : "";
+        return (dowA ? dowA + " " : "") + day + " " + (APL.lang === "fr" ? MON_FR_A : MON_EN_A)[mon - 1];
     }
     /* design round 28 (Muse 26): a day that is not today needs the same line every other screen prints -
        «السبت • ١٢ ديسمبر ٢٠٢٦» - from one place, so the prayer page can never show «أمس» once and a raw
        ISO date on the next press. */
     var DAY_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+    /* the short forms the bar prints outside Arabic (owner, 14 Dec 2026) */
+    var DOW_FR_A = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+    var DOW_EN_A = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    var MON_FR_A = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+    var MON_EN_A = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     var DAY_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     var DAY_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
     function dayLine(iso) {
@@ -36625,7 +36728,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function barHijri() {
         var s = "";
         try { if (APL.prayer && APL.prayer.hijri) s = APL.prayer.hijri() || ""; } catch (e) { s = ""; }
-        if (!s || APL.lang !== "ar") return s;
+        if (!s) return s;
+        /* outside Arabic the Hijri date carries no «H» / «AH» marker: «6 Rajab 1448» */
+        if (APL.lang !== "ar") return s.replace(/\s*(A\.?H\.?|H\.?)\s*$/, "");
         /* «٣ رجب ١٤٤٨ هـ» -> «٣ رجب ١٤٤٨هـ»: the suffix is normalised once, never doubled */
         return barNum(String(s).replace(/\s*(هـ|AH)\s*$/i, "").replace(/\s+$/, "")) + "\u0647\u0640";
     }
@@ -37649,7 +37754,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            The only free strip on this screen is the 60px above the bar, so the line lives there. */
         refs.radioPill.style.cssText = "display:none;position:absolute;top:2px;right:80px;left:80px;" +
             "height:52px;align-items:center;justify-content:space-between;padding:0 26px;border-radius:16px;" +
-            "background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.45);font-size:28px;font-weight:600;color:#F5C842";
+            "font-size:28px;font-weight:600";
+        /* 14 Dec 2026 (owner): the pill's three colours were written into the inline style, so «حبر الليل» kept the
+           old gold #F5C842 on the Home screen while every other surface took the theme's copper. They are tokens
+           now, with the old values as the fallback for the four shipped themes. */
+        refs.radioPill.className = "ab-card ah-radio-on";
         inner.appendChild(refs.radioPill);
         var radioRun = function () {
             try {
@@ -38691,6 +38800,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function rowsLang() {
         return [
             { label: L("لغة الواجهة", "Interface language"), value: langLabel, action: L("تغيير", "Change"),
+              /* bare: the row carries the label and the three-cell table, and nothing else - no value text and no
+                 «Changer» button (owner, on the 1280x720 shot: the same language was on screen three times) */
+              bare: true,
               run: function () { openPick("lang", nav ? nav.index : null); } }
         ];
     }
@@ -39051,7 +39163,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function uiThemeOptions() {
         var list = [];
         try { list = APL.uiThemes ? APL.uiThemes() : []; } catch (e) { list = []; }
-        return list.map(function (t) { return { id: String(t.key), label: L(t.ar, t.en), note: "" }; });
+        return list.map(function (t) { return { id: String(t.key), label: themeLabel(t), note: "" }; });
+    }
+    /* 14 Dec 2026 (owner): the theme list carries a French name and the row showed the English one, because
+       L(ar, en) has no French side. The French column is used when the interface is French. */
+    function themeLabel(t) {
+        if (!t) return "";
+        if (APL.lang === "ar") return t.ar || t.en || "";
+        if (APL.lang === "fr" && t.fr) return t.fr;
+        return t.en || t.ar || "";
     }
     function uiThemeNow() { try { return APL.uiTheme ? APL.uiTheme() : "glass"; } catch (e) { return "glass"; } }
     function uiThemeName() {
@@ -39114,7 +39234,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var at = 0, i;
         for (i = 0; i < opts.length; i++) if (opts[i].id === curId) { at = i; break; }
         pick = { kind: kind, options: opts, at: at, opener: (openerIdx === undefined ? null : openerIdx), sec: secIdx };
-        render(at);
+        /* 14 Dec 2026 (owner, Claude's review): the language switch is three cells in one 420px table, in a FIXED
+           physical order - Français, English, عربي - so the Arabic cell is always on the right whatever the
+           interface language is. The table is built left to right (direction:ltr) and the Arabic label is the only
+           right-to-left text inside it. «تلقائي» is not a cell: when the pref is auto the cell of the language
+           actually in use is the selected one. */
+        if (kind === "lang") {
+            pick.cells = [{ id: "fr", label: "Français" }, { id: "en", label: "English" }, { id: "ar", label: "العربية" }];
+            var live = (pref("language") || "auto");
+            if (live === "auto") live = APL.lang || "ar";
+            pick.at = 0;
+            for (var ci = 0; ci < pick.cells.length; ci++) if (pick.cells[ci].id === live) pick.at = ci;
+        }
+        /* `at` above is the index in the OPTIONS list (which still carries «تلقائي»); the cells are a different,
+           three-item list, so the ring has to use pick.at. Measured on 1280x720: with pref=ar the ring landed on
+           «Français» and with pref=fr on «العربية» - exactly the index of the pref inside langOptions(). */
+        render(pick.at);
+        var ringAt = pick.at;
+        global.setTimeout(function () { if (pick && nav) nav.focus(ringAt); }, 32);
     }
     /* the section the picker was opened from must still be the open one when it closes: the rows are
        rebuilt with the list, and a focus that lands on the list on the way back used to switch sections */
@@ -39131,7 +39268,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function pickApply(idx) {
         if (!pick) return;
-        var o = pick.options[idx];
+        var o = (pick.cells && pick.cells[idx]) ? pick.cells[idx] : pick.options[idx];
         if (!o) return;
         var back = pick.opener, kind = pick.kind, keepSec = pick.sec;
         pick = null;
@@ -39145,8 +39282,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             setPref("language", o.id);
             var want = APL.resolveLang ? APL.resolveLang(o.id) : o.id;
             if (APL.setLang && APL.setLang(want)) {
-                try { render(back); } catch (e2) { try { open(); } catch (e3) {} }
-                if (back !== null && back !== undefined) { try { nav.focus(back); } catch (e4) {} }
+                /* 14 Dec 2026 (measured, 1280x720): render() only rebuilds the list and the panel, so the title,
+                   the top bar and the screen's own direction stayed in the old language - the rows came back in
+                   Arabic under a French «Réglages». The screen is rebuilt whole, in place, with no reload and
+                   no black frame, and the cursor goes back to the row that was used. */
+                try { rebuildScreen(keepSec, back); } catch (e2) { try { open(); } catch (e3) {} }
+                /* 14 Dec 2026 (the panel's warning, measured): rebuilding the screen put the ring back on the row
+                   one level up, so the cursor left the control the viewer was standing on. The picker comes back
+                   with the ring on the cell that was chosen - openPick() reads the language now in force, so its
+                   pick.at is exactly that cell, and it is not the first cell unless the first cell is the choice. */
+                try { openPick("lang", back); } catch (e4) {}
                 return;
             }
             global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
@@ -39187,6 +39332,22 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     function buildList() {
         listEl.innerHTML = "";
+        if (pick && pick.cells) {
+            var langRow = el("div", "abset__lang");
+            pick.cells.forEach(function (o, i) {
+                var cell = el("div", "abset__sec abset__pick abset__langcell" + (i === pick.at ? " is-sel" : ""));
+                cell.setAttribute("data-lang", o.id);
+                var lbl = el("span", "abset__langlbl", o.label);
+                if (o.id === "ar") lbl.setAttribute("dir", "rtl");
+                cell.appendChild(lbl);
+                var crun = function () { pickApply(i); };
+                cell.addEventListener("click", crun);
+                reg(cell, crun);
+                langRow.appendChild(cell);
+            });
+            listEl.appendChild(langRow);
+            return;
+        }
         if (pick) {
             pick.options.forEach(function (o, i) {
                 var prow = el("div", "abset__sec abset__pick" + (i === pick.at ? " is-sel" : ""));
@@ -39225,10 +39386,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 dot.style.background = r.swatch;
                 row.appendChild(dot);
             }
-            row.appendChild(el("span", "abset__val", String(r.value())));
+            /* 14 Dec 2026 (owner's review): a row marked bare shows its label and its own control only. The language
+               row is the one: the table states the language in use (700 weight + the gold rule), so a value text and
+               a «Changer» button beside it were two more controls for the same thing. */
+            if (!r.bare) row.appendChild(el("span", "abset__val", String(r.value())));
             var act = el("span", "abset__act");
             var run = null;
-            if (r.sw) {
+            if (r.bare) {
+                run = function () { r.run(); };
+                row.addEventListener("click", run);
+            } else if (r.sw) {
                 var on = !!r.sw.on();
                 var sw = switchEl(on, r.sw.set);
                 act.appendChild(sw);
@@ -39249,7 +39416,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 act.appendChild(el("span", ""));
                 row.addEventListener("click", run);
             }
-            row.appendChild(act);
+            if (!r.bare) row.appendChild(act);
             panelEl.appendChild(row);
             /* every row takes the cursor, including the ones that only display a value: a row you can
                look at but cannot reach is what made the arrows leave the section instead of walking it */
@@ -39328,6 +39495,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                method stopped dead. Both wrap now - one rule for the column, whether it lists sections or
                choices. */
             if (code === enter) { if (!enterSeen(i, e)) pickApply(i); return true; }
+            if (pick.cells && (code === left || code === right)) {
+                /* physical arrows: the row is laid out left to right, so Right is the cell on the right */
+                var nj = i + (code === right ? 1 : -1);
+                if (nj < 0 || nj >= pick.cells.length) return true;
+                nav.focus(nj);
+                if (APL.sound) APL.sound.tick();
+                return true;
+            }
             var pn = pick.options.length;
             if (code === down && i === pn - 1) { nav.focus(0); if (APL.sound) APL.sound.tick(); return true; }
             if (code === up && i === 0) { nav.focus(pn - 1); if (APL.sound) APL.sound.tick(); return true; }
@@ -39500,7 +39675,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            ended up with no ring at all until the Home Screen put one back on its own tile. */
         if (!(keep >= 0)) keep = 0;
         tiles = [];
-        ROW0 = pick ? pick.options.length : SEC_COUNT;
+        /* 14 Dec 2026 (measured, 1280x720, real remote): the language picker has no pick.options - it has
+           pick.cells - so ROW0 came out undefined, the cells were not treated as rows at all, and the cursor
+           landed on the LAST cell instead of the selected one. */
+        ROW0 = pick ? ((pick.cells && pick.cells.length) ? pick.cells.length : pick.options.length) : SEC_COUNT;
         buildList();
         if (pick) panelRows = []; else buildPanel();
         /* the nav bar is rebuilt with the tiles: it is not part of the section list */
@@ -39521,6 +39699,22 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (topBack) reg(topBack, function () { close(); });
         nav.setTiles(tiles.map(function (t) { return t.el; }), true);
         nav.focus(tiles.length ? Math.min(keep, tiles.length - 1) : 0);
+    }
+
+    /* a whole-screen redraw in the language now in force: same geometry, same section, same cursor, no reload */
+    function rebuildScreen(keepSec, back) {
+        var parent = root && root.parentNode;
+        if (!parent) { open(keepSec); return; }
+        try { APL.popNav(nav); } catch (e) {}
+        parent.removeChild(root);
+        root = null; inner = null; nav = null; listEl = null; panelEl = null; tiles = []; focusIndex = keepSec;
+        build();
+        secIdx = keepSec;
+        render(keepSec, keepSec);
+        fit();
+        (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
+        APL.pushNav(nav);
+        if (back !== null && back !== undefined) nav.focus(back);
     }
 
     function open(sec) {
@@ -40280,9 +40474,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        so the row reads as a name 28px and a line 22px instead of one long line that has to be clipped */
     function splitName(o) {
         var n = o ? (APL.lang === "ar" ? o.ar : (o.en || o.ar)) : "", at = n.indexOf(" - ");
-        if (at > 0) return { name: n.slice(0, at), sub: n.slice(at + 3).replace(/^\s+/, "") };
+        /* 14 Dec 2026 (French scan of every screen): the station table carries an Arabic and an English name
+           only, so a French interface showed the English one. APL.t translates what the French table knows -
+           the category names - and returns every reciter's name unchanged. */
+        var fr = (APL.lang !== "ar" && APL.t) ? APL.t : null;
+        if (at > 0) { var nm = n.slice(0, at), sub = n.slice(at + 3).replace(/^\s+/, ""); if (fr) { nm = fr(nm); sub = fr(sub); } return { name: nm, sub: sub }; }
         /* a station with no riwaya needs no second line: the category is already the list header */
-        return { name: n, sub: "" };
+        return { name: fr ? fr(n) : n, sub: "" };
     }
 
     /* ---------- playback ---------- */
@@ -40726,9 +40924,17 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var body = inner.querySelector(".ard__lbody"), row = inner.querySelector(".ard__row.is-playing");
         if (!body || !row) return;
         var rb = row.getBoundingClientRect(), bb = body.getBoundingClientRect();
-        /* snap to a row boundary so the list never opens on a half row */
-        var step = 102, y = Math.max(0, body.scrollTop + (rb.top - bb.top) - 140);
-        body.scrollTop = Math.round(y / step) * step;
+        /* snap to a row boundary so the list never opens on a half row.
+           14 Dec 2026 (measured): the step was the constant 102 - an older row height - while the rows are
+           52px plus the list's 8px gap, so every snap drifted and the list opened between two rows. The pitch
+           is measured from the DOM now (two rows apart, so padding and the big-text height come with it), and
+           the boundary is counted from the first row, not from the top of the padding box. */
+        var rows = body.querySelectorAll(".ard__row"), step = 0;
+        if (rows.length > 1) step = Math.round(rows[1].getBoundingClientRect().top - rows[0].getBoundingClientRect().top);
+        if (!(step > 0)) step = Math.round(row.getBoundingClientRect().height) + 8;
+        var firstTop = rows.length ? (rows[0].getBoundingClientRect().top - bb.top + body.scrollTop) : 0;
+        var y = Math.max(0, body.scrollTop + (rb.top - bb.top) - 140);
+        body.scrollTop = Math.max(0, firstTop + Math.round((y - firstTop) / step) * step);
     }
 
     /* the play button is where the screen opens (the panel's main action) */
@@ -41867,7 +42073,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { key: "glass",      ar: "زجاج وذهب",  en: "Glass & gold",  fr: "Verre et or",   swatch: "linear-gradient(90deg,#0A1020,#F5C842)" },
         { key: "mashrabiya", ar: "مشربية",     en: "Mashrabiya",    fr: "Moucharabieh",  swatch: "linear-gradient(90deg,#04140D,#C9A227)" },
         { key: "night",      ar: "مسجد ليلي",  en: "Night mosque",  fr: "Mosquée de nuit", swatch: "linear-gradient(90deg,#060B24,#DCE6F5)" },
-        { key: "sepia",      ar: "ورق ومصحف",  en: "Parchment",     fr: "Parchemin",     swatch: "linear-gradient(90deg,#221A12,#D08A5A)" }
+        { key: "sepia",      ar: "ورق ومصحف",  en: "Parchment",     fr: "Parchemin",     swatch: "linear-gradient(90deg,#221A12,#D08A5A)" },
+        /* 14 Dec 2026 (owner): «حبر الليل» - ink #0D0F0B, copper #C6A15B, ivory #F2EDE3. A fifth look, so the
+           four that shipped keep their values and the owner's palette is one choice away. */
+        { key: "nightink",   ar: "حبر الليل",  en: "Night ink",     fr: "Encre de nuit", swatch: "linear-gradient(90deg,#0D0F0B,#C6A15B)" }
     ];
     var cur = "glass";
     function known(k) { for (var i = 0; i < LIST.length; i++) if (LIST[i].key === k) return true; return false; }

@@ -369,7 +369,11 @@
            The only free strip on this screen is the 60px above the bar, so the line lives there. */
         refs.radioPill.style.cssText = "display:none;position:absolute;top:2px;right:80px;left:80px;" +
             "height:52px;align-items:center;justify-content:space-between;padding:0 26px;border-radius:16px;" +
-            "background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.45);font-size:28px;font-weight:600;color:#F5C842";
+            "font-size:28px;font-weight:600";
+        /* 14 Dec 2026 (owner): the pill's three colours were written into the inline style, so «حبر الليل» kept the
+           old gold #F5C842 on the Home screen while every other surface took the theme's copper. They are tokens
+           now, with the old values as the fallback for the four shipped themes. */
+        refs.radioPill.className = "ab-card ah-radio-on";
         inner.appendChild(refs.radioPill);
         var radioRun = function () {
             try {

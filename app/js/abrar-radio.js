@@ -144,9 +144,13 @@
        so the row reads as a name 28px and a line 22px instead of one long line that has to be clipped */
     function splitName(o) {
         var n = o ? (APL.lang === "ar" ? o.ar : (o.en || o.ar)) : "", at = n.indexOf(" - ");
-        if (at > 0) return { name: n.slice(0, at), sub: n.slice(at + 3).replace(/^\s+/, "") };
+        /* 14 Dec 2026 (French scan of every screen): the station table carries an Arabic and an English name
+           only, so a French interface showed the English one. APL.t translates what the French table knows -
+           the category names - and returns every reciter's name unchanged. */
+        var fr = (APL.lang !== "ar" && APL.t) ? APL.t : null;
+        if (at > 0) { var nm = n.slice(0, at), sub = n.slice(at + 3).replace(/^\s+/, ""); if (fr) { nm = fr(nm); sub = fr(sub); } return { name: nm, sub: sub }; }
         /* a station with no riwaya needs no second line: the category is already the list header */
-        return { name: n, sub: "" };
+        return { name: fr ? fr(n) : n, sub: "" };
     }
 
     /* ---------- playback ---------- */
@@ -590,9 +594,17 @@
         var body = inner.querySelector(".ard__lbody"), row = inner.querySelector(".ard__row.is-playing");
         if (!body || !row) return;
         var rb = row.getBoundingClientRect(), bb = body.getBoundingClientRect();
-        /* snap to a row boundary so the list never opens on a half row */
-        var step = 102, y = Math.max(0, body.scrollTop + (rb.top - bb.top) - 140);
-        body.scrollTop = Math.round(y / step) * step;
+        /* snap to a row boundary so the list never opens on a half row.
+           14 Dec 2026 (measured): the step was the constant 102 - an older row height - while the rows are
+           52px plus the list's 8px gap, so every snap drifted and the list opened between two rows. The pitch
+           is measured from the DOM now (two rows apart, so padding and the big-text height come with it), and
+           the boundary is counted from the first row, not from the top of the padding box. */
+        var rows = body.querySelectorAll(".ard__row"), step = 0;
+        if (rows.length > 1) step = Math.round(rows[1].getBoundingClientRect().top - rows[0].getBoundingClientRect().top);
+        if (!(step > 0)) step = Math.round(row.getBoundingClientRect().height) + 8;
+        var firstTop = rows.length ? (rows[0].getBoundingClientRect().top - bb.top + body.scrollTop) : 0;
+        var y = Math.max(0, body.scrollTop + (rb.top - bb.top) - 140);
+        body.scrollTop = Math.max(0, firstTop + Math.round((y - firstTop) / step) * step);
     }
 
     /* the play button is where the screen opens (the panel's main action) */

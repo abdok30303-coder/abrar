@@ -102,6 +102,11 @@ body.has-abrar-home #skyB { opacity: 0; }
 /* review 7: the clock is 54px and the date 30px */
 .ah-top__clock { font-size: 56px; font-weight: 700; line-height: 1; color: var(--ab-text); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .ah-top__date { font-size: 30px; font-weight: 500; color: var(--ab-text-2); }
+/* 14 Dec 2026 (owner, on the French radio shot): «6 Rajab 1448 H» ran under «Retour» - the centre's items are
+   nowrap and could not shrink below their text, so the date pushed out of its own row. The date is the one item
+   allowed to give way: it shrinks and ends in an ellipsis, and the buttons beside it never move. */
+.ah-top__center { min-width: 0; margin-inline-end: 16px; }   /* the measured gap: the Hijri date ended exactly on «Retour»'s left edge (1439 vs 1439) */
+.ah-top__date { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ah-top__city { font-size: 28px; font-weight: 600; color: var(--ab-text-2); }
 /* v1.46 (AI panel 12 Dec 2026): the same reason as the counter - the bar's «•» sat right before an
    Arabic-Indic number («مكة المكرمة • ١٢ ديسمبر»), and a round dot there reads as «٠». The glyph is
@@ -109,6 +114,8 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-top__dot { font-size: 0; line-height: 0; width: 2px; height: 22px; border-radius: 1px; background: rgba(199, 205, 216, .38); display: inline-block; vertical-align: middle; flex: none; }
 .ah-brand { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 700; color: var(--ab-text); }
 .ah-brand__star { width: 34px; height: 34px; color: #F5C842; }
+/* the «radio is playing» pill on the Home Screen: the three colours are tokens so a theme can own them */
+.ah-radio-on { background: var(--ab-pill-bg, rgba(245, 200, 66, .12)); border: 1px solid var(--ab-pill-edge, rgba(245, 200, 66, .45)); color: var(--ab-pill-ink, #F5C842); }
 /* review 2: no white frame on any control - the focus ring is the only frame */
 .ah-ico {
     min-width: 84px; height: 76px; border-radius: 18px; box-sizing: border-box;
@@ -279,7 +286,7 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
 /* ---------- bottom navigation: nine items, even spacing ---------- */
 .ah-nav {
     position: absolute; top: 924px; right: 80px; width: 1760px; height: 96px;
-    box-sizing: border-box; padding: 0 8px; display: flex; align-items: center; gap: 2px;
+    box-sizing: border-box; padding: 0 8px; display: flex; align-items: center; gap: 24px;
     background: var(--ab-bar);
     border: 1.5px solid rgba(255, 255, 255, .16);
     border-radius: 24px;
@@ -294,10 +301,12 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
        share: 10px of gap and 8px of padding on every item was 198px of the bar spent on air. Tighter, the
        longest label in the longest language has its room and nothing is clipped or overlapped. */
     flex: 1 1 auto; min-width: 0; height: 72px; border-radius: 16px;
-    display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 4px; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 2px; box-sizing: border-box;
     font-size: 28px; white-space: nowrap; font-weight: 600; color: var(--ab-text);
 }
-.ah-nav__item svg { width: 40px; height: 40px; flex: none; }   /* v8.9.122: the file asks for a 40px icon with the 28px label */
+/* 14 Dec 2026 (owner): eleven labelled items and a 24px gap between them do not fit with a 40px icon; the icon
+   gives way before the label, which stays 28px. The pill then never touches the neighbour's text. */
+.ah-nav__item svg { width: 24px; height: 24px; flex: none; }
 .ah-nav__item span { flex: none; letter-spacing: 0; font-size: 28px; }
 /* review 2: the gold fill belongs to the active element only */
 /* v1.41: the current item is white, not gold. Gold in this app is one thing - an indicator - and a

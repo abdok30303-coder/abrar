@@ -83,8 +83,12 @@
                call). The test is written as «not Arabic and not French» on purpose: this repo forbids
                comparing a language to "en", because that sends every other language into the Arabic
                branch. */
-            if (APL.lang !== "ar" && APL.lang !== "fr" && APL.quran && APL.quran.surahName && v.s) {
-                ref = "Surah " + APL.quran.surahName(v.s) + ": " + v.a;
+            /* 14 Dec 2026 (owner, on the French Home shot): «سورة القصص: 24» was the last Arabic line on a
+               French screen. French has no surah-name list of its own, and the English one is the standard
+               transliteration, so French uses the same names with «Sourate» and French spacing before the
+               colon - one list, no second copy. */
+            if (APL.lang !== "ar" && APL.quran && APL.quran.surahName && v.s) {
+                ref = (APL.lang === "fr" ? "Sourate " : "Surah ") + APL.quran.surahName(v.s) + (APL.lang === "fr" ? " : " : ": ") + v.a;
             }
             return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + v.text +
                 '</div><div class="sx-ayah__s">' + ref + '</div></div>';

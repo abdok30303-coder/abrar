@@ -115,6 +115,118 @@ html[data-theme="mashrabiya"] .adh-card {
 }
 
 /* ---------- 3. night · مسجد ليلي · Night mosque · Mosquée de nuit ---------- */
+/* ---------- 5. حبر الليل · Night ink · Encre de nuit  (owner, 14 Dec 2026) ----------
+   The owner's own palette, verbatim: ink ground #0D0F0B, surface #242A1E, focus #38412E, ivory #F2EDE3,
+   muted #C9C2B2, faint #B0A992, copper #C6A15B, edge #8A6A34 (a material, never text), touch gold #E8C87E,
+   sage #8FA98F, warning #D9734F, text on gold #1A1608. Shape facts follow the night theme: radius 20/14, a
+   small shadow, no border drawn in the text colour. */
+html[data-theme="nightink"] {
+    --ab-ico:        rgba(242, 237, 227, .06);
+    --ab-nav-on:     #F2EDE3;
+    --ab-nav-on-ink: #1A1608;
+    --ab-chip:      rgba(56, 65, 46, .55);
+    --ab-chip-on:   rgba(56, 65, 46, .88);
+    --ab-chip-next: rgba(56, 65, 46, .70);
+    /* the marker on the mushaf paper: the touch gold, deeper, so it reads on cream */
+    --ab-hl-a: rgba(232, 200, 126, .30);
+    --ab-hl-b: rgba(232, 200, 126, .15);
+    /* the owner's rule: one flat ground, the token's own value, and no invented shade on either side of it */
+    --ab-bg-top: #0D0F0B;
+    --ab-bg: #0D0F0B;
+    --ab-bg-deep: #0D0F0B;
+    --ab-card-glass-a: rgba(36, 42, 30, 0.94);
+    --ab-card-glass-b: rgba(30, 36, 25, 0.97);
+    /* the sage and copper halos were mine, not the owner's: the spec has no glow, it has a vignette */
+    --ab-screen-glow: none;
+    --ab-gold: #C6A15B;
+    --ab-gold-light: #E8C87E;
+    --ab-gold-dark: #8A6A34;
+    --ab-gold-btn: #C6A15B;
+    --ab-on-gold: #1A1608;
+    --ab-gold-num: linear-gradient(180deg, #F2EDE3 0%, #E8C87E 55%, #C6A15B 100%);
+    --ab-text: #F2EDE3;
+    --ab-text-2: #C9C2B2;
+    --ab-text-3: #B0A992;
+    --ab-focus: #E8C87E;
+    --ab-focus-ring-in: #1A1608;
+    --ab-glass: rgba(42, 48, 36, .48);
+    --ab-glass-2: rgba(30, 36, 25, .94);
+    --ab-edge: rgba(138, 106, 52, .35);
+    --ab-edge-2: rgba(138, 106, 52, .55);
+    --ab-shadow: 0 8px 24px rgba(4, 5, 3, .45);
+    --ab-shadow-2: 0 4px 14px rgba(4, 5, 3, .40);
+    --ab-r: 20px;
+    --ab-r-2: 14px;
+    /* the owner's glass recipe, scoped to this theme */
+    --glass-tint: rgba(42, 48, 36, .48);
+    --glass-fallback: rgba(30, 36, 25, .94);
+    --glass-blur: 16px;
+    --glass-blur-hero: 14px;
+    --ink-vignette: rgba(4, 5, 3, .28);
+}
+/* The three layers the owner's spec asks for, in its order: the flat ground (the .ab-screen background, now one
+   colour), the vignette above it, and the grain above the vignette. Scoped to this theme - the four that shipped
+   keep their own glow and their own gradient. */
+html[data-theme="nightink"] .ab-screen::before {
+    background: radial-gradient(ellipse at center, rgba(4, 5, 3, 0) 45%, rgba(4, 5, 3, .28) 100%);
+}
+html[data-theme="nightink"] .ab-screen::after {
+    content: "";
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    pointer-events: none;
+    background-image: url(../images/grain.png);
+    background-repeat: repeat;
+    background-size: 128px 128px;
+    opacity: .03;
+}
+/* the kill switch the owner asked for: no blur, no grain */
+html.no-blur[data-theme="nightink"] .ab-screen::after { display: none; }
+
+/* ---------- the adhkar grid, on «حبر الليل»'s own tokens ----------
+   14 Dec 2026 (owner's decision): the spec's adhkar LIST (104px rows, 1740x816, a 45% focus, a transform
+   scroll) describes a screen the app does not have - the live screen is this grid of 27 category cards. The
+   list items are N/A; the tokens, the surface and the motion land on the real cards instead, and the geometry
+   does not move: 422x116, 24 gap, 552 zone. Scoped to this theme so the four shipped themes keep the surface
+   they have today. */
+html[data-theme="nightink"] .adh-card {
+    background: var(--ab-glass); border-color: var(--ab-edge);
+}
+html[data-theme="nightink"] .adh-card.is-focused {
+    background: var(--ab-glass-2); border-color: var(--ab-edge-2);
+}
+html[data-theme="nightink"] .adh-card__n { color: var(--ab-text); }
+html[data-theme="nightink"] .adh-card__c { color: var(--ab-text-2); }
+html[data-theme="nightink"] .adh-card__ico { color: var(--ab-text-2); }
+html[data-theme="nightink"] .adh-card.is-done { border-color: var(--ab-edge-2); }
+html[data-theme="nightink"] .adh-card.is-done .adh-card__c { color: var(--ab-gold-light); }
+/* the Home Screen's «radio is playing» pill: its colours were inline literals, so this theme kept the old gold */
+html[data-theme="nightink"] { --ab-pill-bg: rgba(198, 161, 91, .12); --ab-pill-edge: rgba(198, 161, 91, .45); --ab-pill-ink: #C6A15B; }
+/* .ah-radio-on is also .ab-card, and this theme paints every .ab-card, so the pill's own surface needs one more
+   step of specificity or it took the card's glass (measured: rgba(42,48,36,.48) instead of the pill's .12) */
+html[data-theme="nightink"] .ah-radio-on.ab-card { background: var(--ab-pill-bg); border-color: var(--ab-pill-edge); }
+/* the last old-gold literals the owner's scan found on this theme: the radio's «all stations» pill and the
+   favourite star on every station row (181 of them), the settings tick, the drawer's lit icon, the brand star
+   and the khatma button. Measured after: 0 properties left on rgb(245,200,66) / rgb(232,182,76). */
+html[data-theme="nightink"] .ard__lt.is-on,
+html[data-theme="nightink"] .ard__lt.is-on:hover { background: var(--ab-gold); color: var(--ab-on-gold); border-color: transparent; }
+html[data-theme="nightink"] .ard__rfav { color: var(--ab-gold); border-color: var(--ab-gold); }
+html[data-theme="nightink"] .abset__tick { color: var(--ab-gold); }
+html[data-theme="nightink"] .ah-drawer__row.is-focused .ah-drawer__ico { color: var(--ab-gold); }
+html[data-theme="nightink"] .ah-brand__star { color: var(--ab-gold); }
+html[data-theme="nightink"] .abk__btn1 { background: var(--ab-gold); color: var(--ab-on-gold); }
+
+/* the owner's motion, on the cards: 180ms on the curve the spec names. It needs !important because
+   custom.css carries a global `.is-focused { transition: … 160ms … !important }` that reaches every focused
+   element in the app; this is scoped to the adhkar cards only, so no other screen changes speed. */
+html body .adh-card,
+html body .adh-card.is-focused {
+    transition: background-color 180ms cubic-bezier(.22, 1, .36, 1),
+                border-color 180ms cubic-bezier(.22, 1, .36, 1),
+                box-shadow 180ms cubic-bezier(.22, 1, .36, 1) !important;
+}
+
+
 html[data-theme="night"] {
   --ab-ico:        rgba(220, 230, 245, .08);
   --ab-nav-on:     #DCE6F5;
