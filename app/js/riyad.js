@@ -171,7 +171,7 @@
             "body.rd-modal .aplpage__title,body.rd-modal .aplpage__sub{visibility:hidden}" +
             /* v8.9.119: a long press on OK opens the hadith's short meaning in the same frame. The text comes only from the
                data (a "meaning" field); with no meaning the panel says so. The launcher never writes a meaning itself. */
-            ".rd-mean{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:6;width:1180px;max-width:calc(100% - 90px);box-sizing:border-box;border-radius:32px;padding:30px 44px 34px;background:linear-gradient(160deg,rgba(30,26,22,.985),rgba(16,14,12,.995));border:2px solid rgba(232,200,106,.55);box-shadow:0 30px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.10);color:#F7F1E3;text-align:start}" +
+            ".rd-mean{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:60;width:1180px;max-width:calc(100% - 90px);box-sizing:border-box;border-radius:32px;padding:30px 44px 34px;background:linear-gradient(160deg,#1e1a16,#100e0c);border:2px solid rgba(232,200,106,.55);box-shadow:0 30px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.10);color:#F7F1E3;text-align:start}" +
             /* E12 (11 Dec): this panel was pinned right-to-left with no language condition, so in English the
                header's two ends and the source line were mirrored. It now takes the interface direction like
                every other rule; the space-between header flips with it. */
