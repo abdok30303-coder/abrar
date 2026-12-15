@@ -36574,7 +36574,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var h12 = h % 12; if (!h12) h12 = 12;
         return barNum(h12 + ":" + pad(mi)) + " " + (h < 12 ? L("ص", "AM") : L("م", "PM")) + driftNote();
     }
-    function barDate() {
+    /* 15 Dec 2026 (owner, measured at 1920 in fr/en): on the overlay bars (tasbih, radio) the full day name and
+       the full month name push the line past the bar - the Hijri date ran 26px UNDER the «Retour» button.
+       The owner's rule for that line is that the space comes from the icons, the padding or a shorter date,
+       never from the type, so the overlay bars print the short date («mar. 15 déc. 2026» / «Tue 15 Dec 2026»).
+       Arabic keeps its own line as it is. */
+    var SD_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    var SD_FR = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+    var SM_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var SM_FR = ["janv.", "f\u00e9vr.", "mars", "avr.", "mai", "juin", "juil.", "ao\u00FBt", "sept.", "oct.", "nov.", "d\u00E9c."];
+    function barDate(short) {
         var day, mon, year, dow;
         try {
             var c = APL.cityClock;
@@ -36600,6 +36609,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (APL.lang === "ar") {
             /* v1.41: a hard space, or Arabic-Indic digits swallow the gap and «١٢ديسمبر٢٠٢٦» reads as one word */
             return (dn ? dn + " " : "") + barNum(day + "\u00A0" + MON_AR[mon - 1] + "\u00A0" + year);
+        }
+        if (short) {
+            var sd = (typeof dow === "number") ? (APL.lang === "fr" ? SD_FR : SD_EN)[dow] : "";
+            return (sd ? sd + " " : "") + day + " " + (APL.lang === "fr" ? SM_FR : SM_EN)[mon - 1] + " " + year;
         }
         return (dn ? dn + " " : "") + day + " " + (APL.lang === "fr" ? MON_FR : MON_EN)[mon - 1] + " " + year;
     }
@@ -36666,10 +36679,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* 14 Dec 2026: this file is two closures - wxTick lives in the first one, so it is published here, where
        it is in scope, and the Home screen's own top bar calls it after it builds the node. */
     try { APL.paintWeather = wxTick; } catch (ePW) {}
-    function barParts() {
+    function barParts(short) {
         var city = "";
         try { city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
-        return { city: city, date: barDate(), clock: barClock(), hijri: barHijri() };
+        return { city: city, date: barDate(short), clock: barClock(), hijri: barHijri() };
     }
 
     var BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>';
@@ -36687,7 +36700,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
         var mid = el("div", "ah-top__center");
         /* v0.2.1: the shared bar prints the same line as the Home Screen, from barParts() */
-        var p = barParts();
+        var p = barParts(true);   /* the overlay bars print the short date: the full one ran under the back button */
         if (p.city) mid.appendChild(el("span", "ah-top__city", p.city));
         if (p.city && p.date) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
         /* v1.41: the date is three spans, not one string. With Arabic-Indic digits the space between «11»
@@ -36712,7 +36725,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* Muse, 14 Dec 2026 (owner): the temperature rides beside the clock in the bar - no card, no border,
            and no focus. It is a span, nothing registers it in the nav, and with no reading it is display:none
            rather than a dash. */
-        try {
+        /* 15 Dec 2026 (owner, measured at 1920 in fr): a sub-screen bar carries a screen title AND the back
+           button on top of the shared line, and the French radio line ran 47px under «Retour». The owner's rule
+           is that the space comes from the icons, the padding or a shorter date, never from the type - so the
+           temperature chip, which the Home bar already shows, is not built on a bar that has a way back. */
+        if (!(opts && opts.back)) try {
             var wxEl = el("span", "ah-top__wx is-off", wxIcon(0, true) + "<b></b>");
             mid.appendChild(wxEl);
             wxPaint(wxEl);
