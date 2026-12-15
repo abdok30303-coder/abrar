@@ -431,6 +431,10 @@ body.big-text .ah-nav, body.font-150 .ah-nav { height: auto; min-height: 96px; }
    rows keep their own height in the scaled modes and the column scrolls instead. */
 body.big-text .pp2-row { height: auto; min-height: 94px; flex: none; }
 
+/* 15 Dec 2026 (owner, measured at 1920 in fr): the overlay bars (tasbih, radio) carry a screen title AND the
+   back button on top of the shared line, and the French line ran 47px under «Retour». The owner's rule is that
+   the space comes from the icons, the padding or a shorter date - never from the type - so the temperature
+   chip, which duplicates the Home bar, is not on the overlay bars. */
 /* ---------- the bars that sit outside the scaled 1920x1080 canvas ----------
    13 Dec 2026 (owner, measured): the tasbih is an overlay appended to <body>, so its bars are not inside
    .ab-screen__inner and not covered by its scale. At 1280x720 the shared top bar kept its 1760px width on a
