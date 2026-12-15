@@ -36700,6 +36700,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            «Mon 14 Dec». The full date is still what every other screen prints through dayLine(). */
         var dowA = (typeof dow === "number") ? (APL.lang === "fr" ? DOW_FR_A[dow] : DOW_EN_A[dow]) : "";
         return (dowA ? dowA + " " : "") + day + " " + (APL.lang === "fr" ? MON_FR_A : MON_EN_A)[mon - 1];
+
     }
     /* design round 28 (Muse 26): a day that is not today needs the same line every other screen prints -
        «السبت • ١٢ ديسمبر ٢٠٢٦» - from one place, so the prayer page can never show «أمس» once and a raw
@@ -36817,7 +36818,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* Muse, 14 Dec 2026 (owner): the temperature rides beside the clock in the bar - no card, no border,
            and no focus. It is a span, nothing registers it in the nav, and with no reading it is display:none
            rather than a dash. */
-        try {
+        /* 15 Dec 2026 (owner, measured at 1920 in fr): a sub-screen bar carries a screen title AND the back
+           button on top of the shared line, and the French radio line ran 47px under «Retour». The owner's rule
+           is that the space comes from the icons, the padding or a shorter date, never from the type - so the
+           temperature chip, which the Home bar already shows, is not built on a bar that has a way back. */
+        if (!(opts && opts.back)) try {
             var wxEl = el("span", "ah-top__wx is-off", wxIcon(0, true) + "<b></b>");
             mid.appendChild(wxEl);
             wxPaint(wxEl);

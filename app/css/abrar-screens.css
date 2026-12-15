@@ -89,6 +89,11 @@ body.has-abrar-home #skyB { opacity: 0; }
     position: absolute; top: 60px; right: 80px; width: 1760px; height: 96px;
     box-sizing: border-box; padding: 0 24px;
     display: flex; align-items: center; justify-content: space-between;
+    /* 15 Dec 2026 (owner, measured at 1920 in French): the bar carries three groups and space-between only
+       leaves a gap when there is slack - on the crowded French line the brand and the city met with 0px
+       between them and the bar read «AbrarMakkah» (measured brand right edge 185, city left edge 185 on the
+       overlay bar). The words are separate elements, not one word, so the row keeps a real gap of its own. */
+    column-gap: 24px;
     background: var(--ab-bar);
     border: 1.5px solid rgba(255, 255, 255, .16);
     border-radius: 24px;
@@ -435,6 +440,10 @@ body.big-text .ah-nav, body.font-150 .ah-nav { height: auto; min-height: 96px; }
    rows keep their own height in the scaled modes and the column scrolls instead. */
 body.big-text .pp2-row { height: auto; min-height: 94px; flex: none; }
 
+/* 15 Dec 2026 (owner, measured at 1920 in fr): the overlay bars (tasbih, radio) carry a screen title AND the
+   back button on top of the shared line, and the French line ran 47px under «Retour». The owner's rule is that
+   the space comes from the icons, the padding or a shorter date - never from the type - so the temperature
+   chip, which duplicates the Home bar, is not on the overlay bars. */
 /* ---------- the bars that sit outside the scaled 1920x1080 canvas ----------
    13 Dec 2026 (owner, measured): the tasbih is an overlay appended to <body>, so its bars are not inside
    .ab-screen__inner and not covered by its scale. At 1280x720 the shared top bar kept its 1760px width on a
@@ -444,7 +453,7 @@ body.big-text .pp2-row { height: auto; min-height: 94px; flex: none; }
     body > .ah-top {
         top: 14px; left: 24px; right: 24px; width: auto; height: 60px; padding: 0 16px; border-radius: 16px;
     }
-    body > .ah-top { overflow: hidden; }
+    body > .ah-top { overflow: hidden; column-gap: 12px; }
     body > .ah-top .ah-top__center { font-size: 18px; gap: 8px; }
     body > .ah-top .ah-top__clock { font-size: 26px; }
     body > .ah-top .ah-top__center > * { white-space: nowrap; }

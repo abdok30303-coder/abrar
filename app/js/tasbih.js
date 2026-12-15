@@ -78,17 +78,21 @@
         "@font-face{font-family:'TbNumerals';src:url(fonts/tasbih-numerals.ttf) format('truetype');font-weight:400;font-display:swap}" +
         ".tb-dhikr{font-size:110px;font-weight:400;font-family:'TbAmiri',serif;color:var(--tb-tint,#f5ead6);line-height:1.5}" +
         ".tb-translit{font-size:26px;font-family:'TbCormorant',serif;font-weight:500;letter-spacing:7px;text-transform:uppercase;opacity:.75;margin-top:2px;display:flex;align-items:center;justify-content:center}" +
-        ".tb-num{font-size:170px;font-weight:400;color:var(--tb-tint,#e9dfce);line-height:1.1;margin-top:6px}" +
+        ".tb-num{font-size:170px;font-weight:400;color:var(--tb-tint,#e9dfce);line-height:1.1;margin-top:2px}" +
         ".tb-countwrap.tb-ar .tb-num{font-family:'TbCounter','TbAmiri',serif}" +
         ".tb-countwrap.tb-en .tb-num{font-family:'TbNumerals','TbCormorant',serif}" +
         ".tb-of{font-family:'TbCormorant','TbAmiri',serif;font-feature-settings:'lnum' 1}" +  /* lining figures like the reference "OF 33" (audit r4) */
-        ".tb-of{font-size:26px;letter-spacing:4px;opacity:.8;margin-top:2px}" +
-        ".tb-src{font-size:28px;font-weight:600;font-family:'Plex Arabic',sans-serif;color:#C7CDD8;margin-top:10px}" +
+        ".tb-of{font-size:26px;letter-spacing:4px;opacity:.8;margin-top:0}" +
+        ".tb-src{font-size:28px;font-weight:600;font-family:'Plex Arabic',sans-serif;color:#C7CDD8;margin-top:4px}" +
         ".tb-dhikr-long{font-size:44px;font-family:'TbAmiri',serif;color:var(--tb-tint,#f5ead6);line-height:1.65;text-align:center}" +
         /* a card that scrolls says so: its bottom edge fades out instead of stopping on a hard line */
         ".tb-dhikr-long--scroll{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%)}" +
         /* 13 Dec 2026 (owner): the translation under the Arabic, on screen from the first frame, two lines at most */
-        ".tb-dhikr-tr{font-size:28px;line-height:1.45;color:rgba(255,255,255,.82);margin-top:12px;max-width:840px;margin-left:auto;margin-right:auto;overflow:hidden;text-align:center}" +
+        /* 15 Dec 2026 (owner, on the French tasbih card): the line measured 13px with 450px of text in it. It is a flex
+   item of .tb-textcol (a column flex box), so it shrank with the column and the two-line cap never applied -
+   French is the longest translation and hit it first. flex:none keeps its own two lines and the reading above it
+   takes the shrink, which is what the reading is built to do. */
+        ".tb-dhikr-tr{flex:none;font-size:26px;line-height:1.4;color:rgba(255,255,255,.82);margin-top:6px;max-width:840px;margin-left:auto;margin-right:auto;overflow:hidden;text-align:center;white-space:nowrap;text-overflow:ellipsis}" +
         ".tb-dhikr-tr--clip{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 22px),transparent 100%)}" +
         /* the short screen's sizes come after the rule above, or the 26px wins and the line eats the card */
         "@media (max-height:800px){.tb-dhikr-tr{font-size:22px;line-height:1.35;margin-top:6px}}" +
@@ -107,7 +111,7 @@
         ".tb-tr-ar{font-family:'TbAmiri',serif !important;font-size:40px;line-height:1.6;color:#f5ead6;margin-bottom:28px}" +
         ".tb-tr-fr{font-size:36px;line-height:1.6;color:#e6e9ef;direction:ltr;text-align:center}" +
         "@media (max-height:800px){.tb-tr-panel{padding:24px 40px}.tb-tr-ar{font-size:30px;line-height:1.5;margin-bottom:14px}.tb-tr-fr{font-size:26px;line-height:1.55}}" +
-        ".tb-setlbl{font-size:28px;opacity:.7;margin-top:6px}" +
+        ".tb-setlbl{font-size:28px;opacity:.7;margin-top:2px}" +
         ".tb-longen{font-size:0.5em;font-family:sans-serif;line-height:1.4;opacity:.8;margin-top:10px;text-align:center;letter-spacing:0}" +
         "@keyframes tbfade{from{opacity:0}to{opacity:1}}.tb-fadein{animation:tbfade .45s ease-out}" +
         ".tb-dias{display:flex;justify-content:center;margin-top:14px;direction:ltr}" +  /* the reference fills the diamonds left to right in every UI language (audit r6) */
@@ -612,15 +616,18 @@
                reserved and the column overflowed by its height (count block 352 in a 322 box, 30px gone, the
                Arabic's top lines hidden under the header). The line and the button are decided first now, and
                the reserve is measured with the button in it. */
-            var tbtn = null;
+            var tbtn = null, trCap = 0;
             if (trLine) {
                 /* two lines at most: the card is a reading surface and the translation is a reference line, not a
                    second reading. Measured, not assumed: the line box comes from the computed style, and the fade
                    only goes on when the text is actually cut. */
                 try {
                     var cs0 = getComputedStyle(trLine), lh0 = parseFloat(cs0.lineHeight) || (parseFloat(cs0.fontSize) || 26) * 1.45;
-                    var maxH0 = Math.round(lh0 * 2) + 2;
-                    if (trLine.scrollHeight > maxH0 + 2) { trLine.style.maxHeight = maxH0 + "px"; trLine.classList.add("tb-dhikr-tr--clip"); }
+                    /* 15 Dec 2026 (owner): ONE line with a visible ellipsis. Two lines took 83px from the reading and
+                       the reading is the point of the card; the whole translation is one key away. */
+                    var maxH0 = Math.round(lh0) + 2;
+                    trCap = Math.min(trLine.scrollHeight || 0, maxH0);
+                    if (trLine.scrollWidth > trLine.clientWidth + 1) { trLine.classList.add("tb-dhikr-tr--clip"); }
                 } catch (eTR0) {}
                 /* 14 Dec 2026 (owner): a cut translation gets one visible line and one key. Measured, not
                    assumed: the button is built only when the clip class is really on the line. */
@@ -633,15 +640,45 @@
                 }
             }
             var reserve = 300;
-            try { reserve = (num.offsetHeight || 0) + (of.offsetHeight || 0) + (dias.offsetHeight || 0) + 90 + (trLine ? (trLine.offsetHeight || 0) + 12 : 0) + (tbtn ? (tbtn.offsetHeight || 0) + 10 : 0); } catch (e) { reserve = 300; }
-            var limit = Math.max(220, wrap.clientHeight - reserve), fs = 44; /* space the column actually has (the column itself grows with content, so it cannot be the measure) */
+            /* 15 Dec 2026 (measured): offsetHeight read 13 for a line that ends up 83, so the reserve under-counted
+               by exactly the translation's growth and the column overflowed. The cap the line is given is the
+               height it will take, so the reserve is built from that - no dependence on layout timing. */
+            /* 15 Dec 2026 (measured, fr@1920): the reserve was built from three named blocks plus a flat 90, and at
+               that moment the counter and the source line still measured 0 - so the reserve said 248 while the
+               column really carried 445 under the reading. The reading then grew to 353 in a 220px space, and a
+               centred column spills its overflow BOTH ways: the Arabic's first line sat 35px above the card's top
+               edge (measured top -35 against a card at 0). Every sibling is measured now, margins included, after
+               a forced reflow - no named-block guesswork and no dependence on layout timing. */
+            try {
+                void wrap.offsetHeight;                                   /* force layout before measuring */
+                var others = 0;
+                /* the reading's own siblings, not the children of the card: wrap is the card body, and its children
+                   include the whole count block - counting that made the reserve equal to the card and the reading
+                   fell to the 140px floor (measured: reading 140 with 350 of text, scrolling). */
+                var par = longFit.parentNode || wrap;
+                for (var ci = 0; ci < par.children.length; ci++) {
+                    var ch = par.children[ci];
+                    if (ch === longFit || (ch.contains && ch.contains(longFit))) continue;   /* the reading itself, or a wrapper holding it, is not part of the reserve */
+                    var ccs = getComputedStyle(ch);
+                    others += (ch.offsetHeight || 0) + (parseFloat(ccs.marginTop) || 0) + (parseFloat(ccs.marginBottom) || 0);
+                }
+                if (others > 60) reserve = others;
+            } catch (eR) { reserve = 300; }
+            /* 15 Dec 2026 (measured, fr@1920): the 220px floor overrode the space that was really left once the
+               translation line took its two lines - the reading got 353px in a column that had 165, and a centred
+               column spills its overflow BOTH ways, so the Arabic's first line sat above the card's top edge.
+               The floor is a floor for a readable reading, not a licence to overflow: below it the reading
+               scrolls, which is what the card is built to do. */
+            var limit = Math.max(140, wrap.clientHeight - reserve), fs = 44; /* space the column actually has (the column itself grows with content, so it cannot be the measure) */
             longFit.style.fontSize = fs + "px";
             /* 14 Dec 2026 (owner: «المحتوى الديني مايتخبّاش»): the floor was 32px, and ayaat al-kursi needs about
                26px to fit a 1080 card - so it was cut and auto-scrolled while a size that fits was one step
                away. The ladder goes to 24px now, and only a reading that still does not fit below that scrolls. */
             /* a few pixels of rounding are not a cut: 6px of tolerance keeps the ladder from shrinking for a
                sub-pixel and keeps the scroll (and its 12-second animation) off a card that fits. */
-            while (longFit.scrollHeight > limit + 6 && fs > 24) { fs -= 2; longFit.style.fontSize = fs + "px"; }
+            /* 15 Dec 2026 (owner): the Qur'an is the card, the translation is a reference line. The reading does not
+               shrink to make room for it - the ladder stops at 38 and the card is what gives. */
+            while (longFit.scrollHeight > limit + 6 && fs > 38) { fs -= 2; longFit.style.fontSize = fs + "px"; }
             /* 14 Dec 2026 (measured): the card is only pinned to the budget when the reading really passes it -
                otherwise it grows to fit and the whole reading is on the glass (fr@1920: 353px of text in a
                347px budget, nothing hidden). And the distance it scrolls is what is really below its own edge,
@@ -651,30 +688,37 @@
                20px question was asked, so a reading 2px past it (355 in a 353 box) lost its last 2px and never
                scrolled - a hairline cut with nothing moving. The height is pinned only when the card really has
                to scroll; anything under that grows to fit and shows every line. */
-            var over = longFit.scrollHeight - limit;
-            if (over > 20) {
-                longFit.style.height = limit + "px"; longFit.style.overflow = "hidden";
-                over = longFit.scrollHeight - (longFit.clientHeight || limit);
-            }
-            if (over > 20) { /* still too long at 24px (ayaat al-kursi at 720): SCROLL it, never shrink further */
-                var inn = longFit.firstChild;
-                /* 13 Dec 2026 (owner): the speed was a flat 40px a second, so the French card - a longer line than the
-                   English one in the same box - went by faster than anyone could read it. The pace follows the text
-                   now: about 16 characters a second (a calm reading speed for a second language on a TV), never
-                   under 12s for the whole card. The bottom edge fades while the card scrolls, so the reader can see
-                   there is more below. */
-                longFit.classList.add("tb-dhikr-long--scroll");
-                var chars = (longFit.textContent || "").length;
-                var secs = Math.max(12, Math.round(chars / 16));
-                setTimeout(function () { inn.style.transition = "transform " + secs + "s linear"; inn.style.transform = "translateY(" + (-over) + "px)"; }, 1600);
-            } else {
-                /* 14 Dec 2026 (measured): the card that fits must not keep a scroll from an earlier draw - the
-                   class carries the fade, the fixed height and the transform, and a leftover one scrolled a
-                   1px overflow for twelve seconds. */
+            /* 15 Dec 2026 (measured, fr@1920 at 38px): the fit was decided once, in the same frame the card was
+               built - and the reading's own layout had not settled (the Arabic block is set in 1.15em and the
+               Amiri face lands a frame later). The card came out pinned to 352px with a fade mask and a
+               12-second scroll over ONE pixel of overflow, while the settled reading measured 352 of 352.
+               The decision is a function now, re-run on the next frame and once more after the fonts settle,
+               so the pin, the fade and the scroll only exist where something is really hidden. */
+            function fitReading() {
                 longFit.classList.remove("tb-dhikr-long--scroll");
                 longFit.style.height = ""; longFit.style.overflow = "";
                 if (longFit.firstChild) { longFit.firstChild.style.transition = ""; longFit.firstChild.style.transform = ""; }
+                var over = longFit.scrollHeight - limit;
+                if (over > 20) {
+                    longFit.style.height = limit + "px"; longFit.style.overflow = "hidden";
+                    void longFit.offsetHeight;
+                    over = longFit.scrollHeight - (longFit.clientHeight || limit);
+                    if (over <= 20) { longFit.style.height = ""; longFit.style.overflow = ""; over = 0; }
+                }
+                if (over > 20) { /* a real cut: SCROLL it, never shrink below 38px */
+                    var inn = longFit.firstChild;
+                    /* 13 Dec 2026 (owner): the pace follows the text now: about 16 characters a second, never
+                       under 12s for the whole card. The bottom edge fades while the card scrolls. */
+                    longFit.classList.add("tb-dhikr-long--scroll");
+                    var chars = (longFit.textContent || "").length;
+                    var secs = Math.max(12, Math.round(chars / 16));
+                    if (st.scrollT) clearTimeout(st.scrollT);
+                    st.scrollT = setTimeout(function () { inn.style.transition = "transform " + secs + "s linear"; inn.style.transform = "translateY(" + (-over) + "px)"; }, 1600);
+                }
             }
+            fitReading();
+            if (window.requestAnimationFrame) requestAnimationFrame(fitReading);
+            setTimeout(fitReading, 420);
         }
         /* 12 Dec 2026 (Claude, on the code): the line named the YELLOW key for reset, and the 6-button
            remote has no colour keys at all - there was no way to reset. Reset is on a held LEFT now (a
