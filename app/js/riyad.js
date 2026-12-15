@@ -171,13 +171,17 @@
             "body.rd-modal .aplpage__title,body.rd-modal .aplpage__sub{visibility:hidden}" +
             /* v8.9.119: a long press on OK opens the hadith's short meaning in the same frame. The text comes only from the
                data (a "meaning" field); with no meaning the panel says so. The launcher never writes a meaning itself. */
-            ".rd-mean{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:6;width:1180px;max-width:calc(100% - 90px);box-sizing:border-box;border-radius:32px;padding:30px 44px 34px;background:linear-gradient(160deg,rgba(30,26,22,.94),rgba(16,14,12,.97));border:2px solid rgba(232,200,106,.55);box-shadow:0 30px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.10);color:#F7F1E3;text-align:start}" +
+            ".rd-mean{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:6;width:1180px;max-width:calc(100% - 90px);box-sizing:border-box;border-radius:32px;padding:30px 44px 34px;background:linear-gradient(160deg,rgba(30,26,22,.985),rgba(16,14,12,.995));border:2px solid rgba(232,200,106,.55);box-shadow:0 30px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.10);color:#F7F1E3;text-align:start}" +
             /* E12 (11 Dec): this panel was pinned right-to-left with no language condition, so in English the
                header's two ends and the source line were mirrored. It now takes the interface direction like
                every other rule; the space-between header flips with it. */
             "html[dir='rtl'] .rd-mean{direction:rtl;text-align:right}" +
             ".rd-mean__h{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 14px;color:#F2D492;font-size:28px;font-weight:700}" +
-            ".rd-mean__t{font-family:'RdAmiri',serif;font-size:34px;line-height:1.85;max-height:46vh;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}" + ".rd-mean__t::-webkit-scrollbar{width:0;height:0}" + ".rd-mean__s{margin-top:16px;font-size:28px;font-weight:600;color:rgba(201,191,169,.92);line-height:1.4}" +
+            /* 15 Dec 2026: the commentary and the glosses share one scroller now, so the text block itself never scrolls */
+            ".rd-mean__body{max-height:56vh;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}" +
+            ".rd-mean__body::-webkit-scrollbar{width:0;height:0}" +
+            ".rd-mean__body.is-more{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 30px),transparent)}" +
+            ".rd-mean__t{font-family:'RdAmiri',serif;font-size:34px;line-height:1.85}" + ".rd-mean__s{margin-top:16px;font-size:28px;font-weight:600;color:rgba(201,191,169,.92);line-height:1.4}" +
             ".rd-mean__e{color:#C9BFA9;font-size:30px;line-height:1.7}" +
             /* v8.9.119: the source page under the source line, and the «excerpt» note when the commentary was cut */
             ".rd-mean__u{margin-top:6px;font-size:28px;font-weight:600;color:rgba(201,191,169,.78);direction:ltr;text-align:left;word-break:break-all;line-height:1.35}" +
@@ -186,7 +190,7 @@
             ".rd-mean--none .rd-mean__t{color:#C9BFA9}" +
             /* v8.9.119: the word glosses of a hadith with no commentary: word in gold, meaning beside it, scrolled
                inside the panel; the «لا شرح متاح» line is a small note under them, never the panel's headline */
-            ".rd-mean__gl{margin:0 0 10px;font-size:28px;font-weight:700;color:#F2D492}" +
+            ".rd-mean__gl{margin:0 0 10px;font-size:28px;font-weight:700;color:#F2D492}" + ".rd-mean__gl2{margin:22px 0 8px;font-size:28px;font-weight:700;color:#F2D492}" +
             ".rd-mean__gl-list{max-height:46vh;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;display:flex;flex-direction:column;gap:10px}" +
             ".rd-mean__gl-list::-webkit-scrollbar{width:0;height:0}" +
             ".rd-mean__gl-list.is-more{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 30px),transparent)}" +
@@ -366,57 +370,55 @@
     }
     function showMean() {
         if (!st || st.view !== "read" || !box) return;
+        if (st.mean) return;                       /* already open: a held key must not redraw it */
         hideMean();
-        var it = st.items[st.hi], m = meaningOf(it);
+        var it = st.items[st.hi], m = meaningOf(it), gl = it.gloss || [];
         var p = el("div", "rd-mean rd-in-mean" + (m ? "" : " rd-mean--none"));
         var h = el("div", "rd-mean__h");
-        var hl = el("span", "", T("شرح الحديث", "The hadith explained"));
+        /* 15 Dec 2026 (owner): the panel carries BOTH - the hadith's commentary and the meanings of its difficult
+           words. Before this the glosses were only a fallback for a hadith with no commentary, so the reader lost
+           one of the two on most hadiths. Everything shown here comes from the data file; nothing is written here. */
+        var hl = el("span", "", T("شرح الحديث ومعاني الكلمات", "The hadith explained, and its difficult words"));
         var hint = el("span", "rd-mean__hint", T("أي زر يقفل", "any key closes"));
         h.appendChild(hl); h.appendChild(hint);
         p.appendChild(h);
-        if (!m) {
-            /* v8.9.119: no commentary for this hadith, so the panel shows what the file does have - the hadith's own
-               word glosses (the field "gloss": pairs of word and meaning) - and «لا شرح متاح» becomes one small line
-               underneath them instead of the big line across the middle of the window. */
-            var gl = it.gloss || [];
-            if (gl.length) {
-                p.appendChild(el("div", "rd-mean__gl", T("معاني الكلمات الغريبة", "Difficult words") + " (" + dg(gl.length) + ")"));
-                var gwrap = el("div", "rd-mean__gl-list");
-                gwrap.setAttribute("dir", "rtl");
-                gl.forEach(function (pair) {
-                    var row = el("div", "rd-mean__grow");
-                    row.appendChild(el("span", "rd-mean__gk", String(pair[0] || "")));
-                    row.appendChild(el("span", "rd-mean__gv", String(pair[1] || "")));
-                    gwrap.appendChild(row);
-                });
-                p.appendChild(gwrap);
-            }
-            p.appendChild(el("div", "rd-mean__na", T("لا شرح متاح", "No explanation available")));
-            box.appendChild(p);
-            st.meanEl = p; st.mean = true;
-            /* a hadith can carry 20+ glosses: the list scrolls with up/down and the hint says so */
-            st.gl = gwrap || null;
-            if (gwrap && gwrap.scrollHeight > gwrap.clientHeight + 1) {
-                hint.textContent = T("▲▼ للتمرير · أي زر يقفل", "Up Down: scroll · any key closes");
-                gwrap.className += " is-more";   /* the last row fades, so a cut row reads as «more below» */
-            }
-            return;
+        var bodyEl = el("div", "rd-mean__body");
+        if (gl.length) {
+            bodyEl.appendChild(el("div", "rd-mean__gl", T("معاني الكلمات الغريبة", "Difficult words") + " (" + dg(gl.length) + ")"));
+            var gwrap = el("div", "rd-mean__gl-list");
+            gwrap.setAttribute("dir", "rtl");
+            gl.forEach(function (pair) {
+                var row = el("div", "rd-mean__grow");
+                row.appendChild(el("span", "rd-mean__gk", String(pair[0] || "")));
+                row.appendChild(el("span", "rd-mean__gv", String(pair[1] || "")));
+                gwrap.appendChild(row);
+            });
+            bodyEl.appendChild(gwrap);
         }
-        var t = el("div", "rd-mean__t", m);
-        t.setAttribute("dir", "rtl");
-        p.appendChild(t);
-        /* the source, from the data: «المصدر: الدرر السنية» or «إسلام ويب» by the record's own source_url */
-        if (m && it.meaningSrc) p.appendChild(el("div", "rd-mean__s", T("المصدر: ", "Source: ") + it.meaningSrc));
-        /* v8.9.119: the source page, as a small line under the source (the TV has no browser: the address is shown, not opened) */
-        if (m && it.meaningUrl) {
-            var u = el("div", "rd-mean__u", it.meaningUrl);
-            u.setAttribute("dir", "ltr");
-            p.appendChild(u);
+        if (m) {
+            /* 15 Dec 2026: the word meanings come first - they are one to three short rows and answer the reader at
+               a glance; the commentary under them is long enough to need the panel's scroller either way. */
+            bodyEl.appendChild(el("div", "rd-mean__gl2", T("شرح الحديث", "The explanation")));
+            var t = el("div", "rd-mean__t", m);
+            t.setAttribute("dir", "rtl");
+            bodyEl.appendChild(t);
+            /* the source, from the data: «المصدر: الدرر السنية» */
+            if (it.meaningSrc) bodyEl.appendChild(el("div", "rd-mean__s", T("المصدر: ", "Source: ") + it.meaningSrc));
+            /* the source page, as a small line under the source (the TV has no browser: the address is shown, not opened) */
+            if (it.meaningUrl) { var u = el("div", "rd-mean__u", it.meaningUrl); u.setAttribute("dir", "ltr"); bodyEl.appendChild(u); }
+            /* a cut commentary says so, so nobody thinks the explanation ends there */
+            if (it.meaningCut) bodyEl.appendChild(el("div", "rd-mean__cut", T("مقتطف، والباقي في المصدر", "An excerpt; the rest is at the source")));
         }
-        /* a cut commentary says so, so nobody thinks the explanation ends there */
-        if (m && it.meaningCut) p.appendChild(el("div", "rd-mean__cut", T("مقتطف، والباقي في المصدر", "An excerpt; the rest is at the source")));
+        if (!m) bodyEl.appendChild(el("div", "rd-mean__na", T("لا شرح متاح", "No explanation available")));
+        p.appendChild(bodyEl);
         box.appendChild(p);
         st.meanEl = p; st.mean = true;
+        /* one scroller for the whole panel: a commentary plus 20 glosses is taller than the window */
+        st.gl = bodyEl;
+        if (bodyEl.scrollHeight > bodyEl.clientHeight + 1) {
+            hint.textContent = T("▲▼ للتمرير · أي زر يقفل", "Up Down: scroll · any key closes");
+            bodyEl.className += " is-more";
+        }
     }
     function paintRead() {
         var it = st.items[st.hi], i;
@@ -511,6 +513,10 @@
         /* v8.9.119: CH+ / CH- = the reader theme (classic / emerald / royal), saved at once */
         if (c === 427 || c === 428) { cycleTheme(c === 427 ? 1 : -1); return; }
         var now = Date.now();
+        /* 15 Dec 2026 (owner): a HELD OK opens the hadith's details. This sits before the pace guard below, because
+           that guard drops a repeat that arrives sooner than 220ms - and a hold on this set repeats faster than
+           that, so the hold was being thrown away as a navigation step. */
+        if (e.repeat && (c === K.ENTER || c === 34) && st.view === "read" && !st.mean) { showMean(); return; }
         if (e.repeat && st._lk === c && now - st._lt < 220) return;   /* a held key moves at a readable pace */
         st._lk = c; st._lt = now;
         if (c === K.RETURN || c === K.ESC || c === K.BACKSPACE) {
@@ -526,6 +532,9 @@
             var last = st.items.length - 1;
             /* the meaning panel: up/down scroll the word glosses when they run past the panel, any other key closes it */
             if (st.mean) {
+                /* 15 Dec 2026: a repeat of the key that OPENED the panel must not close it - holding OK sends
+                   repeats for as long as the finger is down, and closing on the second one flickered the panel */
+                if (e.repeat) return;
                 if (st.gl && (c === K.DOWN || c === K.UP)) {
                     var glEl = st.gl, glMax = glEl.scrollHeight - glEl.clientHeight;
                     if (glMax > 1) {
@@ -550,12 +559,25 @@
                 /* 13 Dec 2026: the tap acts on the PRESS now (keyup never arrives on his set). A press less
                    than 100 ms after the one before it is the remote's autorepeat and is dropped. */
                 if (st.mean) { hideMean(); return; }
-                if (e.repeat) return;
+                /* 15 Dec 2026 (owner): a HELD OK opens the hadith's details - the commentary and the word
+                   meanings - on any hadith. A hold is what the set sends as repeated ENTERs, so the tap's own
+                   action waits 450ms: if a repeat arrives first the panel opens and the tap never fires, and a
+                   plain tap behaves exactly as it did (scroll the text, then the next hadith). */
+                if (e.repeat) {
+                    if (st.okHold) { clearTimeout(st.okHold); st.okHold = 0; }
+                    showMean();
+                    return;
+                }
                 if (st._lastTapAt && now - st._lastTapAt < 100) return;
                 st._lastTapAt = now;
-                if (scrollText(1)) return;
-                st.hi = st.hi >= last ? 0 : st.hi + 1;
-                paintRead();
+                if (st.okHold) clearTimeout(st.okHold);
+                st.okHold = setTimeout(function () {
+                    st.okHold = 0;
+                    if (!st || st.view !== "read" || st.mean) return;
+                    if (scrollText(1)) return;
+                    st.hi = st.hi >= last ? 0 : st.hi + 1;
+                    paintRead();
+                }, 450);
                 return;
             }
             else if (c === K.DOWN) {
