@@ -28620,6 +28620,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.28:  الضغط المطوّل على الحديث بيفتح الشرح ومعاني الكلمات، وشكل كارت الصلاة بقى ويدجت صلاة لانشر بعرض الشاشة كافتراضي للتثبيت الجديد، واسم الويدجت اتصلّح، وإيقاف تنبيه الأذان مابقاش يعلّق التطبيق",
                 "✔ 1.0.27:  ثيم «حبر الليل» بقى خامس شكل اختياري، والسبحة: الترجمة سطر واحد بقصّ ظاهر والقراءة بحجمها الكامل في كل لغة، و«اقرأ الترجمة» بيفتح النص كله، وسطر البار ما بيجريش تحت زرار الرجوع، والحد الأدنى بقى Tizen 6.0",
                 "✔ 1.0.26:  التركيز بيرجع على نفس البلاطة اللي فتحت الشاشة، والمصحف والاستماع بيقولوا إزاي تخرج في سطر ٥ ثواني، وقراءة السبحة وترجمتها دخلوا في كرتها على ٧٢٠ زي ١٠٨٠، ودليل الريموت الفرنسي بيلف بدل ما يتقص",
                 "✔ 1.0.25:  شكل كارت الصلاة بقى اختيار — «الحالي» أو «ويدجت صلاة لانشر»: حبة عايمة من غير كارت خارجي، والعدّاد فضل ١٢٠px، وسطحها بلون الثيم",
@@ -28684,6 +28685,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.28:  A held OK on a hadith opens its commentary and word meanings; the prayer card's default shape is the launcher's prayer widget across the screen for a new install; the widget's name is corrected; and switching the adhan alert off no longer freezes the app",
                 "✔ 1.0.27:  «Night Ink» is a fifth optional look, the tasbih's translation is one line with a visible ellipsis and its reading stays at full size in every language, «Read the translation» opens the whole text, the top bar's line never runs under the back button, and the floor is Tizen 6.0",
                 "✔ 1.0.26:  Focus lands back on the tile that opened a screen, the mushaf and the listening page say how to leave in a five-second line, the tasbih's reading and its translation screen fit their card at 720 as well as 1080, and the French remote guide wraps instead of being cut",
                 "✔ 1.0.25:  The prayer card has two shapes - the card as it ships, or a floating wisdom widget: no outer card, the counter still 120px, on the theme's own surface",
