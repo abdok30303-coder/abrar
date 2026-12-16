@@ -364,6 +364,8 @@
     function hideMean() {
         if (!st) return;
         st.mean = false;
+        st.meanAt = 0;
+        st.meanLastAt = 0;
         st.gl = null;
         if (st.meanEl && st.meanEl.parentNode) st.meanEl.parentNode.removeChild(st.meanEl);
         st.meanEl = null;
@@ -417,6 +419,13 @@
         p.appendChild(bodyEl);
         box.appendChild(p);
         st.meanEl = p; st.mean = true;
+        st.meanAt = Date.now();
+        st.meanLastAt = st.meanAt;
+        /* 16 Dec 2026: the press that opened the panel is answered; the next press is a new one, so the held
+           key's own repeats are told apart from the press that closes it by this stamp alone. */
+        st.okDownAt = 0;
+        st.okLastAt = 0;
+        if (st.okHold) { clearTimeout(st.okHold); st.okHold = 0; }
         /* one scroller for the whole panel: a commentary plus 20 glosses is taller than the window */
         st.gl = bodyEl;
         if (bodyEl.scrollHeight > bodyEl.clientHeight + 1) {
@@ -520,7 +529,19 @@
         /* 15 Dec 2026 (owner): a HELD OK opens the hadith's details. This sits before the pace guard below, because
            that guard drops a repeat that arrives sooner than 220ms - and a hold on this set repeats faster than
            that, so the hold was being thrown away as a navigation step. */
-        if (e.repeat && (c === K.ENTER || c === 34) && st.view === "read" && !st.mean) {
+        /* 16 Dec 2026: "the key is still down" is decided by the press stream itself, not by the browser's e.repeat
+           flag. A set that does not mark its autorepeat sends plain ENTERs every ~120ms; those passed for taps, so
+           a hold opened nothing and the hadith moved on underneath it. A press that arrives within 220ms of the
+           previous press is the same finger repeating: the tap's timer is cancelled at once, nothing navigates, and
+           from 500ms of holding the panel opens. */
+        var isEnter = (c === K.ENTER || c === 34);
+        if (isEnter && st.view === "read" && !st.mean && st.okDownAt && now - st.okLastAt < 220) {
+            st.okLastAt = now;
+            if (st.okHold) { clearTimeout(st.okHold); st.okHold = 0; }
+            if (now - st.okDownAt >= 500) showMean();
+            return;
+        }
+        if (e.repeat && isEnter && st.view === "read" && !st.mean) {
             /* 15 Dec 2026 (owner): the boundary is 500ms of holding, not "the second event". A repeat that arrives
                sooner is the remote repeating early: it opens nothing and it is not a tap either - the tap's own
                timer still runs, so a short press keeps exactly its old action. */
@@ -548,6 +569,11 @@
                 /* 15 Dec 2026: a repeat of the key that OPENED the panel must not close it - holding OK sends
                    repeats for as long as the finger is down, and closing on the second one flickered the panel */
                 if (e.repeat) return;
+                /* 16 Dec 2026: the same for a set that does not flag its repeats - a press within 220ms of the one
+                   before it is still the same finger, and it must not close the panel it just opened. */
+                var mgap = st.meanLastAt ? now - st.meanLastAt : 9999;
+                st.meanLastAt = now;
+                if (mgap < 220) return;
                 if (st.gl && (c === K.DOWN || c === K.UP)) {
                     var glEl = st.gl, glMax = glEl.scrollHeight - glEl.clientHeight;
                     if (glMax > 1) {
@@ -579,8 +605,9 @@
                 if (e.repeat) { return; }   /* a hold is handled above, at the 500ms boundary */
                 if (st._lastTapAt && now - st._lastTapAt < 100) return;
                 st._lastTapAt = now;
-                st.okDownAt = now;
                 if (st.okHold) clearTimeout(st.okHold);
+                st.okDownAt = now;
+                st.okLastAt = now;
                 st.okHold = setTimeout(function () {
                     st.okHold = 0;
                     if (!st || st.view !== "read" || st.mean) return;
