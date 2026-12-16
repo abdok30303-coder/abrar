@@ -8181,6 +8181,19 @@ APL.countBlocks = function (ms, cls) {
     }
 
     var prefs = load("apl.prefs", {});
+    /* 16 Dec 2026 (owner: «ودا هيبقي الافتراضي ببرار كمان»): the launcher's prayer widget is the shape a NEW
+       install opens with, and an install that is already on a TV keeps the shape it has. This is the one place
+       that can still tell the two apart: "apl.prefs" existing at load means Abrar has run on this TV before
+       (the migration just below writes it on the very first boot, so it has to be read here, before that).
+       An existing install whose card was never chosen is pinned to "current" once; a fresh install saves
+       nothing here and the new default applies. The flag makes it a single run. */
+    var prefsWereThere = false;
+    try { prefsWereThere = !!global.localStorage.getItem("apl.prefs"); } catch (ePC0) {}
+    if (!prefs.migPrayerCardDefault) {
+        prefs.migPrayerCardDefault = 1;
+        if (prefsWereThere && prefs.prayerCard === undefined) prefs.prayerCard = "current";
+        try { save("apl.prefs", prefs); } catch (ePC1) {}
+    }
     /* v8.9.89: one time, the Home Screen prayer widget goes to 175% on this device (prayerWidgetScale 75). The flag lives in the prefs themselves, so it is applied once; after that every size stays his to choose and nothing forces it again. */
     if (!prefs.migPws175) { prefs.migPws175 = 1; prefs.prayerWidgetScale = 75; try { save("apl.prefs", prefs); } catch (eMig) {} }
     var household = load("apl.profiles", null);
@@ -37840,7 +37853,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        so the six columns, their order, their icons and their relative sizes are the launcher's by
        construction and cannot drift from it. Only the frame around it is Abrar's glass. */
     function heroWidgetShape() {
-        try { return !!(APL.sys && APL.sys.pref && APL.sys.pref("prayerCard") === "widget"); } catch (e) { return false; }
+        /* the default is the launcher widget (owner 16 Dec 2026); an install that predates it was pinned to
+           "current" by the one-time migration in js/system.js, so only a new install lands here unset */
+        try { return !!(APL.sys && APL.sys.pref && (APL.sys.pref("prayerCard") || "widget") === "widget"); } catch (e) { return false; }
     }
     function fillHeroWidget() {
         if (!refs.pwWrap) return;
@@ -39235,7 +39250,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         ];
     }
     function prayerCardName() {
-        var cur = pref("prayerCard") || "current", i, o = prayerCardOptions();
+        var cur = pref("prayerCard") || "widget", i, o = prayerCardOptions();
         for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
         return o[0].label;
     }
@@ -39308,7 +39323,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                  : kind === "textColor" ? textColorOptions()
                  : methodOptions();
         var curId = kind === "lang" ? (pref("language") || "auto")
-                  : kind === "prayerCard" ? (pref("prayerCard") || "current")
+                  : kind === "prayerCard" ? (pref("prayerCard") || "widget")
                   : kind === "homeText" ? (pref("homeText") || "ayah")
                   : kind === "uiTheme" ? uiThemeNow()
                   : kind === "textColor" ? textColorNow()

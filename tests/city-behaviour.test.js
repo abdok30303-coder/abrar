@@ -82,6 +82,10 @@ function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     assert.ok(!win.APL_BOOT_ERR, "boot reported an error: " + win.APL_BOOT_ERR);
 
     function hero() {
+        /* 16 Dec 2026: the Home Screen's next prayer is now drawn by the launcher's prayer widget by default,
+           which names it in the .is-next column; the older card is still read for a TV that is pinned to it. */
+        var w = win.document.querySelector(".ah-pw .pw__col.is-next .pw__t");
+        if (w) return (w.textContent || "").replace(/\s+/g, " ").trim();
         var e = win.document.querySelector(".ah-hero__adhan");
         return e ? e.textContent.replace(/\s+/g, " ").trim() : "";
     }

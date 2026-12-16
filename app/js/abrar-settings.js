@@ -614,7 +614,7 @@
         ];
     }
     function prayerCardName() {
-        var cur = pref("prayerCard") || "current", i, o = prayerCardOptions();
+        var cur = pref("prayerCard") || "widget", i, o = prayerCardOptions();
         for (i = 0; i < o.length; i++) if (o[i].id === cur) return o[i].label;
         return o[0].label;
     }
@@ -687,7 +687,7 @@
                  : kind === "textColor" ? textColorOptions()
                  : methodOptions();
         var curId = kind === "lang" ? (pref("language") || "auto")
-                  : kind === "prayerCard" ? (pref("prayerCard") || "current")
+                  : kind === "prayerCard" ? (pref("prayerCard") || "widget")
                   : kind === "homeText" ? (pref("homeText") || "ayah")
                   : kind === "uiTheme" ? uiThemeNow()
                   : kind === "textColor" ? textColorNow()

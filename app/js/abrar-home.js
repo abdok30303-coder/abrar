@@ -413,7 +413,9 @@
        so the six columns, their order, their icons and their relative sizes are the launcher's by
        construction and cannot drift from it. Only the frame around it is Abrar's glass. */
     function heroWidgetShape() {
-        try { return !!(APL.sys && APL.sys.pref && APL.sys.pref("prayerCard") === "widget"); } catch (e) { return false; }
+        /* the default is the launcher widget (owner 16 Dec 2026); an install that predates it was pinned to
+           "current" by the one-time migration in js/system.js, so only a new install lands here unset */
+        try { return !!(APL.sys && APL.sys.pref && (APL.sys.pref("prayerCard") || "widget") === "widget"); } catch (e) { return false; }
     }
     function fillHeroWidget() {
         if (!refs.pwWrap) return;
