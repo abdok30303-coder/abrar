@@ -407,7 +407,41 @@
     }
 
     /* ---------- the hero: one counter for the screen ---------- */
+    /* owner 16 Dec 2026: «عاوزين الخيار دا يطابق ويديجت الصلاة بالضبط». The second shape is not a restyle of
+       this card any more - it is the launcher's prayer widget itself: the markup comes from
+       APL.prayer.widgetHtml({variant:"home"}), which is the same function apl-plus-musalla's own home calls,
+       so the six columns, their order, their icons and their relative sizes are the launcher's by
+       construction and cannot drift from it. Only the frame around it is Abrar's glass. */
+    function heroWidgetShape() {
+        try { return !!(APL.sys && APL.sys.pref && APL.sys.pref("prayerCard") === "widget"); } catch (e) { return false; }
+    }
+    function fillHeroWidget() {
+        if (!refs.pwWrap) return;
+        var html = "";
+        try { html = (APL.prayer && APL.prayer.widgetHtml) ? APL.prayer.widgetHtml({ variant: "home" }) : ""; } catch (e) { html = ""; }
+        /* the widget reads its own data; with no times yet it draws nothing, and an empty card would say
+           nothing at all, so the reason is written in the card the same way the hero says it */
+        refs.pwWrap.innerHTML = html || ('<div class="ah-pw__none">' + L("المواقيت غير متاحة: وصّل التلفاز بالإنترنت مرة واحدة.",
+            "Times unavailable: connect the screen to the internet once.") + "</div>");
+        /* the home is built before the prayer engine has its times (it starts ~1.8 s after boot), and the
+           widget draws nothing without them. Remember which one this is, so update() keeps asking until the
+           card really has the widget in it instead of leaving the frame empty. */
+        refs.pwFilled = !!html;
+        refs.pwAt = Date.now();
+    }
+    function buildHeroWidget() {
+        var card = el("div", "ab-card ah-hero ah-hero--pw");
+        var wrap = el("div", "ah-pw");
+        refs.pwWrap = wrap;
+        fillHeroWidget();
+        card.appendChild(wrap);
+        var run = function () { if (APL.prayerPage) APL.prayerPage.open(); };
+        card.addEventListener("click", run);
+        reg(card, run);
+        return card;
+    }
     function buildHero() {
+        if (heroWidgetShape()) return buildHeroWidget();
         var m = model || buildModel();
         var card = el("div", "ab-card ah-hero");
         var main = el("div", "ah-hero__main");
@@ -543,13 +577,10 @@
         /* Muse, 14 Dec 2026: with no text card the two rows above take its row back, so the flag the layout
            reads is set here, on every render, from the same choice the card itself reads. */
         try { document.body.classList.toggle("wis-none", homeTextKind() === "none"); } catch (eW) {}
-        /* owner 14 Dec 2026 (ب): the same one-class switch for the next-prayer card's shape - «ويدجت صلاة
-           لانشر» is Muse's floating pill (body.hero-pill in custom.css), «الحالي» is the card as it ships. */
-        try {
-            var pc = "current";
-            if (APL.sys && APL.sys.pref) pc = APL.sys.pref("prayerCard") || "current";
-            document.body.classList.toggle("hero-pill", pc === "widget");
-        } catch (ePC) {}
+        /* owner 14 Dec 2026 (ب), corrected 16 Dec 2026: the second shape of the next-prayer card is the
+           launcher's own prayer widget, so the one class on <body> is what custom.css keys the frame on and
+           buildHero() is what puts the launcher's markup inside it. */
+        try { document.body.classList.toggle("hero-pw", heroWidgetShape()); } catch (ePC) {}
         var card = el("div", "ab-card ah-wis");
         var lab = el("div", "ah-wis__lab", wisdomLabel());
         var box = el("div", "ah-wis__in");
@@ -948,6 +979,12 @@
             }
         }
         if (refs.hijri) updateText(refs.hijri, hijriText(bp));
+        if (refs.pwWrap) {
+            /* the widget carries its own "since" and "left" lines; the launcher redraws it on every refresh,
+               and so does this - once every 15 s, the cadence the launcher's own home uses - and every tick
+               while it is still empty, because an empty frame is the one thing this card may not show */
+            if (!refs.pwFilled || !refs.pwAt || Date.now() - refs.pwAt > 15000) fillHeroWidget();
+        }
         if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
         goPosText();
         if (refs.count && model && model.next) {

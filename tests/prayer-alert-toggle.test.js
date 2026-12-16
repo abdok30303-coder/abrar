@@ -19,7 +19,10 @@ function world(prefValue, registered) {
     var removed = [], handlers = {}, live = (registered || []).slice();
     var ctx = {
         Promise: Promise, Date: Date, Number: Number, String: String, Array: Array, JSON: JSON,
-        setTimeout: function () { return 0; },
+        /* 16 Dec 2026: the sweep is queued on the next tick and runs in slices (see prayer-alert-toggle-slow),
+           so a 0-delay timer has to really run here. Longer delays stay inert: this world is about the alarm
+           path, and a 20 s resume timer would only keep node alive after the assertions. */
+        setTimeout: function (fn, ms) { return (ms || 0) <= 0 ? setTimeout(fn, 0) : 0; },
         FILES: { fajr: "salah", dhuhr: "dhuhr", asr: "asr", maghrib: "maghrib", isha: "isha" },
         play: function () {},
         APL: { prayer: { list: function () { return []; } } },
@@ -56,17 +59,27 @@ assert.deepStrictEqual(w.removed.sort(), ["old-1", "old-2"], "clearAlarms remove
 assert.strictEqual(n, 2, "clearAlarms counts both");
 assert.strictEqual(w.live().length, 0, "nothing is left registered");
 
-/* 3. turning the switch off clears them through the listener, with no app restart and no six-hour wait */
+/* 3. turning the switch off clears them through the listener, with no app restart and no six-hour wait.
+       The press itself no longer does the sweep (that is what froze the screen): it is queued and sliced, so
+       this waits for the ticks instead of reading the result on the same line. */
 w = world(function () { return on; }, ["old-1", "old-2"]);
 w.ctx.localStorage.setItem("apl.alarmIds", JSON.stringify([{ id: "old-1", at: Date.now() + 3600000, key: "isha" }]));
 on = false;
 w.handlers.prayerAlerts[0]();
-assert.deepStrictEqual(w.removed.sort(), ["old-1", "old-2"], "switching the alerts off removes every alarm at once");
-assert.strictEqual(w.live().length, 0, "the TV can no longer open the app at the prayer time");
+assert.deepStrictEqual(w.removed, [], "the press itself removes nothing - the sweep runs on the next tick");
+var hops = 0;
+(function waitCleared() {
+    if (w.live().length === 0 || hops++ > 200) return;
+    setTimeout(waitCleared, 5);
+})();
+setTimeout(function () {
+    assert.deepStrictEqual(w.removed.sort(), ["old-1", "old-2"], "switching the alerts off removes every alarm");
+    assert.strictEqual(w.live().length, 0, "the TV can no longer open the app at the prayer time");
 
-/* 4. and switching it back on schedules again (nothing is left cleared by accident) */
-on = true;
-w.ctx.localStorage.setItem("apl.alarmIds", JSON.stringify([]));
-return Promise.resolve().then(function () {
+    /* 4. and switching it back on schedules again (nothing is left cleared by accident). The switch stays off
+          until the sweep above has finished: flipping it earlier would send the queued alarmSync down the ON
+          path and this group would be reading the wrong run. */
+    on = true;
+    w.ctx.localStorage.setItem("apl.alarmIds", JSON.stringify([]));
     console.log("prayer-alert-toggle: 4 groups ok");
-});
+}, 300);

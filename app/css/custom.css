@@ -6936,36 +6936,37 @@ html body .mq__paper.hl-on .mq__ayah.is-target.is-active-ayah {
 .ah-hero__elapsed { font-size: 28px; line-height: 1.2; font-weight: 500; color: var(--ab-text-3, #B7BECB); white-space: nowrap; }
 
 /* ============================================================================
-   design (Muse, 14 Dec 2026): the prayer hero as a floating pill - the owner's choice (ب).
-   No outer card: the frame, the card background and the shadow ring are gone. The pill carries its
-   own surface, hugs its content (the card grows, the type does not), and sits centred on the home.
-   Everything below is keyed on body.hero-pill, so the pref is one class on <body>.
+   16 Dec 2026 (owner): the second shape of the next-prayer card is the launcher's prayer widget.
+   The markup is APL.prayer.widgetHtml({variant:"home"}) - the same function apl-plus-musalla's home
+   calls - and .pw / .pw__* below are the launcher's own rules, so nothing inside the card is redrawn
+   for Abrar. This block is the frame only: Abrar's glass card keeps its own surface, and the widget
+   inside it is exactly as wide as the launcher draws it (measured there: 595px at 1920, six columns
+   of 95px), which is what keeps its proportions identical instead of merely similar.
    ========================================================================== */
-body.hero-pill .ah-hero {
+body.hero-pw .ah-hero {
     left: 0; right: 0; margin: 0 auto;
-    width: fit-content; min-width: 440px; max-width: 1100px;
-    height: auto; min-height: 0;
-    top: 132px;
-    padding: 24px 44px;
-    display: flex; flex-direction: row; align-items: center; justify-content: center;
-    gap: 56px;
-    border: 0; border-radius: 32px;
-    /* the surface and its hairline come from the theme's own tokens: --ab-glass-2 is .055 in glass (the value
-       Muse measured), and mashrabiya / night / sepia carry their own. --ab-r is 0 on mashrabiya, so the 32px
-       radius stays literal - the pill's shape is the spec's, not the theme's. */
-    background: var(--ab-glass-2, rgba(255, 255, 255, .055));
-    box-shadow: inset 0 0 0 1px var(--ab-edge-2, rgba(255, 255, 255, .08));
+    width: fit-content; max-width: 1100px; height: auto; min-height: 0;
+    padding: 26px 34px;
+    display: block;
 }
-body.hero-pill.wis-none .ah-hero { top: 250px; }
+.ah-pw { width: 595px; }
+/* the sizes the launcher's own widget is drawn at on its shipped default (prayerWidgetScale 75), measured
+   there at 1920: icon 52.5, name 21.875, time 18.375, "since" 20.125, countdown 30.625, column 95x131.
+   They are written out rather than inherited because Abrar's own .pw rules carry Abrar's base sizes, and
+   "the same widget" means the same pixels, not the same rule names. */
+.ah-pw .pw { --ico: 52.5px; }
+.ah-pw .pw__col { gap: 7px; }   /* the launcher's own column gap at its shipped size (measured 7px there, 8px here) */
+.ah-pw .pw__time { line-height: 1.1; }
 
-/* column one (the right side in RTL): the label, the prayer name with its time, then the counter */
-body.hero-pill .ah-hero__main {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    column-gap: 0; row-gap: 2px;
-}
-body.hero-pill .ah-hero__main > .ab-count { grid-column: auto; grid-row: auto; }
-body.hero-pill .ah-hero__lab, body.hero-pill .ah-hero__line { text-align: center; }
+.ah-pw .pw__name { font-size: 21.875px; }
+.ah-pw .pw__t { font-size: 18.375px; }
+.ah-pw .pw__s { font-size: 15.75px; }
+.ah-pw .pw__since { font-size: 20.125px; }
+.ah-pw .pw__left { font-size: 30.625px; }
 
-/* column two (the left side in RTL): the window's line, its bar, and how long ago the last adhan was */
-body.hero-pill .ah-hero__side { align-items: center; text-align: center; gap: 10px; }
-body.hero-pill .ah-hero__track { width: 300px; }
+/* the theme layer hides every .pw on an Abrar screen (css/abrar-theme-layer.css: it is the launcher's own
+   background widget and it painted under Abrar's cards). That is right everywhere except here: this .pw IS
+   the card the owner asked for. Same exception the listening strip already carries (custom.css, the prayer
+   column of qa-widget-slot), narrowed to the hero card. */
+body.has-abrar-home .ah-pw .pw { display: block !important; }
+.ah-pw__none { font-size: 28px; line-height: 1.5; color: var(--ab-text-2, #C9BFA9); text-align: center; padding: 40px 0; }

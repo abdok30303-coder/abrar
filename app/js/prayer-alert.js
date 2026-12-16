@@ -357,9 +357,9 @@
         return out;
     }
     function clearAlarms() {
-        var A = TZ("alarm"), n = 0, known = {};
+        var A = TZ("alarm"), n = 0, known = {}, ids = [];
         if (!A || typeof A.remove !== "function") { try { global.localStorage.removeItem(ALARM_KEY); } catch (e0) {} return 0; }
-        alarmList().forEach(function (e) { known[e.id] = 1; try { A.remove(e.id); n++; } catch (e) {} });
+        alarmList().forEach(function (e) { known[e.id] = 1; ids.push(e.id); });
         /* 14 Dec 2026 (owner: «عند إيقاف تنبيهات صلاة لانشر وأبرار لسه برضه بيفتح على الشاشة»): the stored list is the
            only place this app knows its own alarm ids from, so an alarm registered by an older build, or by a run
            whose list was lost, stayed registered forever and kept opening the app at the prayer time with the
@@ -370,13 +370,30 @@
                 var all = A.getAll() || [];
                 for (var gi = 0; gi < all.length; gi++) {
                     var gid = all[gi] && all[gi].id;
-                    if (gid && !known[gid]) { try { A.remove(gid); n++; } catch (eg) {} }
+                    if (gid && !known[gid]) { known[gid] = 1; ids.push(gid); }
                 }
             }
         } catch (eG) {}
-        try { global.localStorage.removeItem(ALARM_KEY); } catch (e2) {}
-        return n;
+        /* 16 Dec 2026 (owner: «لما اضغط عدم تفعيل التنبيهات في ابرار بيقوم معلق»): a month of alarms is about 150
+           of them (ALARM_DAYS x five prayers), and every remove() is a call out of the web process. Removing them
+           one after another inside the switch's own handler kept the screen frozen for seconds - the switch never
+           repainted and the app read as hung. They are removed in slices now: each tick removes what fits in
+           CLEAR_SLICE_MS and hands the rest to the next tick, so the screen keeps painting while they go. */
+        var i = 0;
+        function slice() {
+            var t0 = Date.now();
+            while (i < ids.length) {
+                try { A.remove(ids[i]); n++; } catch (e) {}
+                i++;
+                if (Date.now() - t0 >= CLEAR_SLICE_MS) break;
+            }
+            if (i < ids.length) { setTimeout(slice, 0); return; }
+            try { global.localStorage.removeItem(ALARM_KEY); } catch (e2) {}
+        }
+        slice();
+        return n;   /* what this tick removed; the rest follow on the next ones */
     }
+    var CLEAR_SLICE_MS = 8;
     /* One alarm per prayer still ahead today, each carrying the prayer's name into the launch. */
     function alarmSync() {
         if (alertsOff()) { clearAlarms(); diag({ route: "off" }); return Promise.resolve(0); }
@@ -472,7 +489,15 @@
        place that clears the alarms (alarmSync) ran at start, every six hours, on visibilitychange and on a
        clock change. So a TV holding a month of alarms went on opening the app at every prayer time with the
        switch off. The switch now clears them the moment it is turned off. */
-    try { if (sys && sys.onPref) sys.onPref("prayerAlerts", function () { try { alarmSync(); } catch (ePA) {} }); } catch (ePS) {}
+    /* 16 Dec 2026 (owner: «لما اضغط عدم تفعيل التنبيهات في ابرار بيقوم معلق»): the switch's own handler used to
+       run the whole alarm sweep inside the pref write, so the settings screen could not repaint until it ended.
+       The sweep now starts on the next tick: the switch flips, the screen paints, and only then does the work
+       begin (and it runs in slices, see clearAlarms). */
+    try {
+        if (sys && sys.onPref) sys.onPref("prayerAlerts", function () {
+            setTimeout(function () { try { alarmSync(); } catch (ePA) {} }, 0);
+        });
+    } catch (ePS) {}
 
     /* v8.9.124: which route carries the prayer alert.
        Root daemon reachable AND holding a fresh prayer schedule: the daemon plays the prayer itself in the background
