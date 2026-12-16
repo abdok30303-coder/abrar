@@ -6943,13 +6943,17 @@ html body .mq__paper.hl-on .mq__ayah.is-target.is-active-ayah {
    inside it is exactly as wide as the launcher draws it (measured there: 595px at 1920, six columns
    of 95px), which is what keeps its proportions identical instead of merely similar.
    ========================================================================== */
+/* owner 16 Dec 2026: «الويديجت هياخد عرض الشاشة الفاضي دا» - the card takes the strip's own margins
+   (right 80, width 1760, the same box .ah-times sits in), so the widget inside it widens with the card.
+   The type does not grow with it: the widget's own sizes stay exactly the launcher's, and only the
+   container gets wider, which is what keeps its proportions and its element sizes identical. */
 body.hero-pw .ah-hero {
-    left: 0; right: 0; margin: 0 auto;
-    width: fit-content; max-width: 1100px; height: auto; min-height: 0;
+    left: auto; right: 80px; margin: 0;
+    width: 1760px; max-width: none; height: auto; min-height: 0;
     padding: 26px 34px;
     display: block;
 }
-.ah-pw { width: 595px; }
+.ah-pw { width: 100%; }
 /* the sizes the launcher's own widget is drawn at on its shipped default (prayerWidgetScale 75), measured
    there at 1920: icon 52.5, name 21.875, time 18.375, "since" 20.125, countdown 30.625, column 95x131.
    They are written out rather than inherited because Abrar's own .pw rules carry Abrar's base sizes, and
@@ -6969,4 +6973,9 @@ body.hero-pw .ah-hero {
    the card the owner asked for. Same exception the listening strip already carries (custom.css, the prayer
    column of qa-widget-slot), narrowed to the hero card. */
 body.has-abrar-home .ah-pw .pw { display: block !important; }
+/* owner 16 Dec 2026 (final): «المواقيت الي تحته دي كمان مش هنحتاجها لانها بالفعل بالويديجت». The widget
+   carries all six times, so the strip under it is gone in this shape, and the verse/wisdom card takes the
+   space the strip was using (it sat at 456 for 136px; the card now runs from there to where it always ended). */
+body.hero-pw .ah-times { display: none; }
+body.hero-pw .ah-wis { top: 456px; height: 444px; min-height: 444px; }
 .ah-pw__none { font-size: 28px; line-height: 1.5; color: var(--ab-text-2, #C9BFA9); text-align: center; padding: 40px 0; }
