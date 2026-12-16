@@ -24,6 +24,12 @@ window.addEventListener("load", function () {
         try { Object.defineProperty(e, "which", { get: function () { return code; } }); } catch (e2) {}
         (document.body || document).dispatchEvent(e);
     }
+    function fireUp(code) {
+        var e = new KeyboardEvent("keyup", { bubbles: true, cancelable: true });
+        try { Object.defineProperty(e, "keyCode", { get: function () { return code; } }); } catch (e1) {}
+        try { Object.defineProperty(e, "which", { get: function () { return code; } }); } catch (e2) {}
+        (document.body || document).dispatchEvent(e);
+    }
     function panel() { return document.querySelector(".rd-mean"); }
     function head() { var h = document.querySelector(".rd-head"); return h ? h.textContent : ""; }
     function body() { var t = document.querySelector(".rd-text"); return t ? t.textContent : ""; }
@@ -114,6 +120,21 @@ window.addEventListener("load", function () {
         out.C = { panel: !!panel(), moved: sig() !== before, rail: rail() };
         if (panel()) { document.title = "HOLD-FAIL C: a tap opened the panel"; return; }
         if (!out.C.moved) { document.title = "HOLD-FAIL C: a tap did not move to the next hadith " + JSON.stringify(out); return; }
+
+        /* D: a set that DOES send keyup - the tap acts on the release, so the hadith moves at once instead of
+              waiting out the 550ms hold window. Nothing is configured for it: the release is the signal. */
+        var beforeD = sig(), tD = Date.now(), movedAt = -1;
+        fire(ENTER, false);
+        await pause(120);
+        fireUp(ENTER);
+        while (Date.now() - tD < 700) {
+            await pause(30);
+            if (sig() !== beforeD) { movedAt = Date.now() - tD; break; }
+        }
+        out.D = { movedAt: movedAt, panel: !!panel() };
+        if (out.D.panel) { document.title = "HOLD-FAIL D: a released tap opened the panel " + JSON.stringify(out); return; }
+        if (movedAt < 0) { document.title = "HOLD-FAIL D: a released tap did not move on " + JSON.stringify(out); return; }
+        if (movedAt > 300) { document.title = "HOLD-FAIL D: the release path took " + movedAt + "ms, not the keyup path"; return; }
 
         document.title = "HOLD-OK " + JSON.stringify(out);
     }

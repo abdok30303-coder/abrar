@@ -634,6 +634,21 @@
         var K = APL.KEY;
         if (e.keyCode !== K.ENTER && e.keyCode !== 34) return;
         if (st._hold) { clearTimeout(st._hold); st._hold = null; }
+        /* 16 Dec 2026 (owner): a set that sends keyup gets the tap on the RELEASE, so a short press moves on at
+           once instead of waiting out the 550ms hold window - measured 0-20ms after the release. A set that
+           sends no keyup never reaches this point and keeps the timer, exactly as before. Nothing is
+           configured for it: the release itself is what tells the two kinds of set apart. */
+        if (!st.mean && st.view === "read" && st.okDownAt && Date.now() - st.okDownAt < 500) {
+            if (st.okHold) { clearTimeout(st.okHold); st.okHold = 0; }
+            st.okDownAt = 0; st.okLastAt = 0;
+            if (!scrollText(1)) {
+                var lastI = st.items.length - 1;
+                st.hi = st.hi >= lastI ? 0 : st.hi + 1;
+                paintRead();
+            }
+            st._enterPending = false; st._held = false;
+            return;
+        }
         /* 13 Dec 2026: the tap is handled on the press now - nothing is left to do on release except drop
            the old flags a remote that does send keyup might still set. */
         st._enterPending = false;
