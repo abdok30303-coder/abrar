@@ -10426,7 +10426,15 @@ APL.countBlocks = function (ms, cls) {
     function render(stale) {
         if (!APL.homeStatus) return;
         var w = last;
-        if (!w) { APL.homeStatus.set("weather", null, 10); return; }
+        /* 17 Dec 2026 (owner): no answer yet is not "no cell". The cell keeps its place with a quiet loading
+           line, so the dashboard does not move when the weather lands, and a failed or slow request is a line
+           in a cell - never a wait. */
+        if (!w) {
+            if (failed) APL.homeStatus.set("weather", null, 10);
+            else APL.homeStatus.set("weather", '<div class="statusx__wx-wait">' +
+                (APL.lang === "ar" ? "الطقس…" : TX("Weather") + "…") + '</div>', 10);
+            return;
+        }
         var text = APL.lang === "ar" ? w.textAr : TX(w.textEn);
         var p = global.APL_CITY ? global.APL_CITY(w.placeKey) : null;
         var name = p ? (APL.lang === "ar" ? p.ar : p.en) : "";
@@ -26705,6 +26713,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* v1.99.0 FIX: this function used to be the home-screen refresh, but a second one (reload of the app list,
        further down) replaced it, so on Home / coming back the prayer and task cards waited for their 15 s tick.
        It is now APL.refreshWidgets and every return path calls it: the cards are redrawn at once (< 1 s). */
+    /* runs now when the app is already on screen, otherwise the moment the splash comes down (or 6 s at the
+       latest, so a build that never sets the flag still gets its weather) */
+    function whenBooted(fn) {
+        var waited = 0;
+        (function wait() {
+            if (global.APL_BOOT_OK || waited > 6000) { try { fn(); } catch (e) {} return; }
+            waited += 120;
+            setTimeout(wait, 120);
+        })();
+    }
     APL.refreshWidgets = function (force) {
         var now = Date.now();
         /* v8.8.2: forced calls get the same 250 ms guard, but instead of being dropped they are
@@ -26722,7 +26740,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var w = APL.weather;
             if (w && w.refresh && !(w.busy && w.busy())) {
                 var cur = w.get && w.get();
-                if (!cur || now - (cur.at || 0) > 300000) w.refresh();
+                if (!cur || now - (cur.at || 0) > 300000) {
+                    /* 17 Dec 2026 (owner): «ابرار ديما بيعلق ٣ثوانى اول ميفتح وهو بيدور عن الطقس». This refresh runs
+                       from the Home's own first paint, which is inside the boot window - the weather request was on
+                       the air at 339 ms, before the splash came down at 488 ms. Nothing may be asked of the network
+                       until the viewer is looking at the app: the request waits for APL_BOOT_OK. The Home is complete
+                       without it (the times and the widget are drawn from local data), and the weather fills its own
+                       cell when it arrives. */
+                    whenBooted(function () { try { w.refresh(); } catch (eW2) {} });
+                }
             }
         } catch (e) {}
     };

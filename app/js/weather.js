@@ -205,7 +205,15 @@
     function render(stale) {
         if (!APL.homeStatus) return;
         var w = last;
-        if (!w) { APL.homeStatus.set("weather", null, 10); return; }
+        /* 17 Dec 2026 (owner): no answer yet is not "no cell". The cell keeps its place with a quiet loading
+           line, so the dashboard does not move when the weather lands, and a failed or slow request is a line
+           in a cell - never a wait. */
+        if (!w) {
+            if (failed) APL.homeStatus.set("weather", null, 10);
+            else APL.homeStatus.set("weather", '<div class="statusx__wx-wait">' +
+                (APL.lang === "ar" ? "الطقس…" : TX("Weather") + "…") + '</div>', 10);
+            return;
+        }
         var text = APL.lang === "ar" ? w.textAr : TX(w.textEn);
         var p = global.APL_CITY ? global.APL_CITY(w.placeKey) : null;
         var name = p ? (APL.lang === "ar" ? p.ar : p.en) : "";

@@ -336,6 +336,11 @@ html[dir="rtl"] .tile__label { direction: rtl; }
 /* ---------- light mode: fewer moving parts ---------- */
 .light-mode .bg.is-slide, .light-mode .bg.is-slide > img { animation: none; }
 
+/* 17 Dec 2026 (owner): the weather cell's loading line - «الطقس…» until the answer comes, in the cell the
+   weather itself will use, on one line, so the dashboard does not move when it lands and a slow request
+   never reads as a hang. */
+.statusx__wx-wait { opacity: .6; line-height: inherit; white-space: nowrap; }
+
 /* ---------- toast tweak for the new pages ---------- */
 .has-aplpage .hint { opacity: 0; }
 
