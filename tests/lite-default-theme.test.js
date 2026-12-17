@@ -1,9 +1,11 @@
-/* node tests/lite-default-theme.test.js - the light look is the default, the glass looks are still there.
+/* node tests/lite-default-theme.test.js - the default look, and the looks that are still there.
 
-   Owner 17 Dec 2026: «خلي الثيم الافتراضي يكون ثيم خفيف مش زجاجي تقيل وسيب باقي الثيمات اختيارية». The new
-   install opens on «خفيف»; every look that shipped before is still in the list and still reachable; and a TV
-   that was already set up keeps the look it has been seeing (a prefs file that never named a theme is pinned
-   to the old default, the same one-time rule the prayer card got).
+   Owner 17 Dec 2026 (morning): «خلي الثيم الافتراضي يكون ثيم خفيف مش زجاجي تقيل وسيب باقي الثيمات اختيارية» - the
+   new install opened on «خفيف» and every other look stayed optional.
+   Owner 17 Dec 2026 (evening), after asking Claude to decide the new-install defaults: the default is
+   «حبر الليل» nightink (one accent on a dark ground: ivory 16.51:1, copper 7.93:1, white text). That is the
+   later decision, so the two assertions below name nightink now; «خفيف» is still in the list and still
+   reachable, and a TV that was already set up keeps the look it has been seeing.
 
    The blur count is a stylesheet fact here, not a rendering one: the theme must declare no backdrop-filter and
    no blur filter at all, so no element on any screen can inherit one from it. */
@@ -23,8 +25,8 @@ var sys = read("app/js/system.js");
 });
 
 /* 2. it is the default for a prefs file that names no theme */
-assert.ok(/return String\(\(s && s\.pref\(KEY\)\) \|\| "lite"\)/.test(themeJs), "the theme default is not «lite»");
-assert.ok(/if \(!known\(k\)\) k = "lite";/.test(themeJs), "an unknown saved value does not land on «lite»");
+assert.ok(/return String\(\(s && s\.pref\(KEY\)\) \|\| "nightink"\)/.test(themeJs), "the theme default is not «حبر الليل» (nightink)");
+assert.ok(/if \(!known\(k\)\) k = "nightink";/.test(themeJs), "an unknown saved value does not land on «حبر الليل»");
 
 /* 3. an install that was already here keeps what it had */
 assert.ok(/if \(prefsWereThere && prefs\.uiTheme === undefined\) prefs\.uiTheme = "glass";/.test(sys),

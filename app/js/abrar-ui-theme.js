@@ -23,13 +23,13 @@
            keeps it (js/system.js pins the old default for a prefs file that never named a theme). */
         { key: "lite",       ar: "خفيف",       en: "Lite",          fr: "Léger",         swatch: "linear-gradient(90deg,#0A1020,#F5C842)" }
     ];
-    var cur = "lite";
+    var cur = "nightink";   /* 17 Dec 2026 (owner asked Claude, Claude decided): a new install starts on «حبر الليل» - one accent on a dark ground, ivory 16.51:1 and copper 7.93:1. A saved choice is never touched. */
     function known(k) { for (var i = 0; i < LIST.length; i++) if (LIST[i].key === k) return true; return false; }
     function store() { return APL.sys || global.sys || null; }   /* the pref store is APL.sys in this build */
-    function stored() { try { var s = store(); return String((s && s.pref(KEY)) || "lite"); } catch (e) { return "lite"; } }
+    function stored() { try { var s = store(); return String((s && s.pref(KEY)) || "nightink"); } catch (e) { return "lite"; } }
     function apply() {
         var k = stored();
-        if (!known(k)) k = "lite";           /* an older build's value lands on the default, never nowhere */
+        if (!known(k)) k = "nightink";           /* an older build's value lands on the default, never nowhere */
         cur = k;
         try { global.document.documentElement.setAttribute("data-theme", k); } catch (e) {}
     }
