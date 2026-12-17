@@ -38013,6 +38013,126 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return card;
     }
 
+    /* owner 14 Dec 2026 (ب), corrected 16 Dec 2026: the second shape of the next-prayer card is the
+       launcher's own prayer widget, so the one class on <body> is what custom.css keys the frame on and
+       buildHero() is what puts the launcher's markup inside it. The same call sets the flag the text area
+       reads: with the widget's own six times on screen the strip is gone, and the texts take its place. */
+    function paintShapeClasses() {
+        try { document.body.classList.toggle("wis-none", homeTextKind() === "none"); } catch (eW) {}
+        try { document.body.classList.toggle("hero-pw", heroWidgetShape()); } catch (ePC) {}
+    }
+
+    /* ---------- the three texts of the day (owner 17 Dec 2026) ----------
+       «هيتعرض اية اليوم تحتها حديث تحتها حكمة»: the space the verse card used to take alone now holds three
+       stacked cards - the verse, a hadith and a wisdom - each with its own small title and its own source
+       line, each drawn from the same data the single card used and each loaded on its own so a slow pack
+       never holds the other two. A press opens the full text in the reader that already exists for it. */
+    function buildTextStack() {
+        var stack = el("div", "ah-stack");
+        var cards = {};
+        var rows = [
+            ["ayah", L("آية اليوم", "Verse of the day")],
+            ["hadith", L("حديث اليوم", "Hadith of the day")],
+            ["hikma", L("حكمة اليوم", "Wisdom of the day")]
+        ];
+        rows.forEach(function (row) {
+            var card = el("div", "ab-card ah-scard ah-scard--" + row[0]);
+            card.appendChild(el("div", "ah-scard__lab", row[1]));
+            var t = el("div", "ah-scard__t"), src = el("div", "ah-scard__s");
+            card.appendChild(t); card.appendChild(src);
+            var run = function () { openTextOf(row[0]); };
+            card.addEventListener("click", run);
+            reg(card, run);
+            cards[row[0]] = { card: card, t: t, s: src };
+            stack.appendChild(card);
+        });
+        refs.stack = cards;
+        fillStack();
+        return stack;
+    }
+    /* the pack the card is showing, kept so a press can open exactly that one */
+    var stackData = { ayah: null, hadith: null, hikma: null };
+    function putText(kind, text, source) {
+        var c = refs.stack && refs.stack[kind];
+        if (!c) return;
+        c.t.textContent = String(text || "");
+        c.s.textContent = String(source || "");
+        c.card.classList.toggle("is-empty", !text);
+    }
+    function fillStack() {
+        /* 1. the verse: the shipped daily ayah, with its reference - the same call the single card made */
+        try {
+            if (APL.dailyAyah) {
+                var v = APL.dailyAyah.today();
+                if (v) {
+                    stackData.ayah = v;
+                    var ref = v.ref;
+                    try {
+                        if (APL.lang !== "ar" && APL.quran && APL.quran.surahName && v.s) {
+                            ref = (APL.lang === "fr" ? "Sourate " : "Surah ") + APL.quran.surahName(v.s) + (APL.lang === "fr" ? " : " : ": ") + v.a;
+                        }
+                    } catch (eR) {}
+                    putText("ayah", v.text, ref);
+                } else {
+                    APL.dailyAyah.load(function () { if (refs.stack) fillStack(); });
+                }
+            }
+        } catch (e0) {}
+        /* 2. a hadith from the shipped Riyad pack, the day's index in the first door */
+        var landHadith = function () {
+            try {
+                APL.riyad.load(function (ok) {
+                    if (!ok || !APL.riyad.text) return;
+                    var n = APL.riyad.count(1), i = dayIndex(n), t = APL.riyad.text(1, i);
+                    if (!t) return;
+                    stackData.hadith = { door: 1, at: i };
+                    putText("hadith", t, L("من رياض الصالحين", "From Riyad as-Salihin"));
+                });
+            } catch (e1) {}
+        };
+        if (APL.riyad) landHadith();
+        else if (APL.lazyLoad) APL.lazyLoad("js/riyad.js", landHadith);
+        /* 3. a wisdom from the shipped hekam data, with the reference the section itself carries */
+        var get = function (url, done) {
+            try {
+                if (APL.fetchJSON) { APL.fetchJSON(url, 10000).then(function (d) { done(d); }, function () { done(null); }); return; }
+            } catch (e2) {}
+            done(null);
+        };
+        get("data/hekam/sections.json", function (secs) {
+            if (!secs || !secs.length || !refs.stack) return;
+            var si = dayIndex(secs.length), sec = secs[si];
+            get("data/hekam/" + sec.file, function (d) {
+                var items = (d && d.items) || [];
+                if (!items.length || !refs.stack) return;
+                var it = items[dayIndex(items.length)];
+                stackData.hikma = { section: si, at: dayIndex(items.length) };
+                putText("hikma", it.text || "", it.ref || d.name || sec.name || "");
+            });
+        });
+    }
+    /* the press: the full text, in the reader that already exists for each of the three */
+    function openTextOf(kind) {
+        if (kind === "ayah") {
+            var v = stackData.ayah;
+            try {
+                if (v && APL.quran && APL.quran.atVerse) { APL.quran.atVerse(v.s, v.a); return; }
+                if (APL.quran) { APL.quran.open(); return; }
+            } catch (eA) {}
+            if (APL.prayerPage && APL.prayerPage.open) APL.prayerPage.open();
+            return;
+        }
+        if (kind === "hadith") {
+            var h = stackData.hadith;
+            try {
+                if (h && APL.riyad && APL.riyad.openHadith) { APL.riyad.openHadith(h.door, h.at); return; }
+            } catch (eH) {}
+            if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad();
+            return;
+        }
+        if (APL.prayerPage && APL.prayerPage.openHekam) APL.prayerPage.openHekam();
+    }
+
     /* ---------- «حكمة اليوم»: a wisdom, with its source ----------
        A religious text never appears on this screen without its citation, so
        the card keeps the launcher's own markup (text + .sx-ayah__s) and only
@@ -38020,11 +38140,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function buildWisdom() {
         /* Muse, 14 Dec 2026: with no text card the two rows above take its row back, so the flag the layout
            reads is set here, on every render, from the same choice the card itself reads. */
-        try { document.body.classList.toggle("wis-none", homeTextKind() === "none"); } catch (eW) {}
-        /* owner 14 Dec 2026 (ب), corrected 16 Dec 2026: the second shape of the next-prayer card is the
-           launcher's own prayer widget, so the one class on <body> is what custom.css keys the frame on and
-           buildHero() is what puts the launcher's markup inside it. */
-        try { document.body.classList.toggle("hero-pw", heroWidgetShape()); } catch (ePC) {}
+        paintShapeClasses();
         var card = el("div", "ab-card ah-wis");
         var lab = el("div", "ah-wis__lab", wisdomLabel());
         var box = el("div", "ah-wis__in");
@@ -38291,6 +38407,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         inner.innerHTML = "";
         tiles = [];
         refs = {};
+        /* the shape classes decide what the text area and the strip do, so they are set before anything is
+           built - and here rather than inside the text card, because in the widget shape that card is not
+           built at all and the class would never be set (measured 17 Dec 2026: the strip stayed on screen). */
+        paintShapeClasses();
         buildTop();
         primaryIdx = tiles.length;
         heroEl = buildHero();
@@ -38298,8 +38418,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         inner.appendChild(buildTimes());
         /* 14 Dec 2026 (owner): the screen opens on the «آية اليوم» card, not on the counter. The Home button
            in the bar still goes to the hero; only the open moves. */
-        wisEl = buildWisdom();
-        inner.appendChild(wisEl);
+        if (heroWidgetShape()) {
+            /* 17 Dec 2026: the widget's own times are on the card above, so the strip is not drawn and the
+               three texts take its place and the verse card's */
+            var stack = buildTextStack();
+            inner.appendChild(stack);
+            wisEl = (refs.stack && refs.stack.ayah && refs.stack.ayah.card) || stack;
+        } else {
+            wisEl = buildWisdom();
+            inner.appendChild(wisEl);
+        }
         var tasksCard = buildTasksCard();
         if (tasksCard) inner.appendChild(tasksCard);
         /* 14 Dec 2026 (owner, 5:30): the «متابعة من حيث توقفت» card is gone from the screen - the text card

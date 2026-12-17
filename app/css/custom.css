@@ -6977,5 +6977,14 @@ body.has-abrar-home .ah-pw .pw { display: block !important; }
    carries all six times, so the strip under it is gone in this shape, and the verse/wisdom card takes the
    space the strip was using (it sat at 456 for 136px; the card now runs from there to where it always ended). */
 body.hero-pw .ah-times { display: none; }
-body.hero-pw .ah-wis { top: 456px; height: 444px; min-height: 444px; }
+/* owner 17 Dec 2026: the space the verse card held alone now carries three stacked texts - the verse, a
+   hadith and a wisdom. Same box as the strip they replaced (right 80, width 1760, 456..900), split evenly,
+   each card with its own small title and source line. Two lines of text per card with a clean clamp: nothing
+   is cut mid-word, nothing leaves the frame, and the home never scrolls. */
+.ah-stack { position: absolute; right: 80px; width: 1760px; top: 456px; height: 460px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; }
+.ah-scard { position: relative; flex: 1 1 0; min-height: 0; box-sizing: border-box; padding: 8px 26px; display: flex; flex-direction: column; justify-content: center; gap: 2px; overflow: hidden; }
+.ah-scard__lab { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--ab-gold, #F2D492); }
+.ah-scard__t { font-size: 27px; line-height: 1.35; color: var(--ab-text, #F7F1E3); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-overflow: ellipsis; }
+.ah-scard__s { font-size: 20px; line-height: 1.3; font-weight: 600; color: var(--ab-text-3, #B7BECB); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ah-scard.is-empty .ah-scard__t { opacity: .55; }
 .ah-pw__none { font-size: 28px; line-height: 1.5; color: var(--ab-text-2, #C9BFA9); text-align: center; padding: 40px 0; }
