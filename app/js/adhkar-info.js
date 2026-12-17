@@ -173,8 +173,8 @@
     /* The two quick items js/adhkar-more.js appends to each list (a short praise said three times) are the last
        cards of the morning and the evening list on the screen. DRAFTS as well: they follow the wording above and
        wait for the owner's review. */
-    var FR_ATHNI_M = "« J’ai atteint le matin en Te louant de toute louange, et j’atteste qu’il n’y a de divinité qu’Allah. » (trois fois)";
-    var FR_ATHNI_E = "« J’ai atteint le soir en Te louant de toute louange, et j’atteste qu’il n’y a de divinité qu’Allah. » (trois fois)";
+    var FR_ATHNI_M = "« Me voici au matin, T’adressant mes louanges, et j’atteste qu’il n’y a de divinité [digne d’adoration] qu’Allah. » (trois fois)";   /* Claude, 17 Dec 2026: «de toute louange» generalised what the Arabic does not say */
+    var FR_ATHNI_E = "« Me voici au soir, T’adressant mes louanges, et j’atteste qu’il n’y a de divinité [digne d’adoration] qu’Allah. » (trois fois)";   /* Claude, 17 Dec 2026 */
     var FR = {
         morning: {
             0: "« Allah ! Il n’y a de divinité [digne d’adoration] que Lui, le Vivant, Celui qui subsiste par Lui-même et qui fait subsister toute chose. Ni somnolence ni sommeil ne Le saisissent. À Lui appartient tout ce qui est dans les cieux et sur la Terre. Qui peut intercéder auprès de Lui sans Sa permission ? Il sait ce qui est devant eux et ce qui est derrière eux, tandis qu’ils n’embrassent de Sa science que ce qu’Il veut. Son Repose-pied s’étend sur les cieux et la Terre, dont la garde ne Lui coûte aucune peine. Et Il est le Très-Haut, le Très-Grand. »",
