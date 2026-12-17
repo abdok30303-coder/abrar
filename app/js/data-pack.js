@@ -92,7 +92,10 @@
         function done(err, parsed) {
             var cbs = waiting[g] || [];
             delete waiting[g];
-            containers[g] = parsed ? parsed : { ok: false, err: err || new Error("no pack: " + g) };
+            /* 17 Dec 2026 (review N15): the failure itself was stored as the container, so one timeout (20 s)
+               or one dropped network poisoned the group - tafsir, hikam or the Quran - until the app was
+               restarted. Only a real pack is kept; a failure goes back to the caller and the next get() retries. */
+            if (parsed) containers[g] = parsed;
             for (var i = 0; i < cbs.length; i++) { try { cbs[i](err, parsed); } catch (e) {} }
         }
         x.onload = function () {

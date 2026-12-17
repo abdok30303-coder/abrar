@@ -446,11 +446,35 @@
     }
     function drawResult() {
         st.kind = "result";
-        overflowSeen = false; var res = E.calc(st.c, st.male, st.school || "eg"), v = st.vals || {}, net = v.amount ? E.netEstate(+v.amount, +v.funeral || 0, +v.debts || 0, +v.will || 0, !!st.approved) : null, list = el("div", "mw-list"); body.appendChild(list);
+        overflowSeen = false; var res = E.calc(st.c, st.male, st.school || "eg"), v = st.vals || {}, net = v.amount ? E.netEstate(v.amount, v.funeral, v.debts, v.will, !!st.approved) : null, list = el("div", "mw-list"); body.appendChild(list);
         var again = el("div", "mw-btn", esc(T("again"))), ed = el("div", "mw-btn", esc(T("edit")));
         var bqLines = st.bqOn ? [{ kind: "son", boys: st.c.bq_sb || 0, girls: st.c.bq_sg || 0 }, { kind: "daughter", boys: st.c.bq_db || 0, girls: st.c.bq_dg || 0 }] : [];
         var pg = (st.preg && res.ok) ? E.calcPregnancy(st.c, st.male, st.school || "eg", st.fetus || "ibn") : ((st.missing && res.ok) ? E.calcMissing(st.c, st.male, st.school || "eg", st.missKey) : null);
         var bqr = (st.bqOn && res.ok && bqLines.some(function (l) { return l.boys + l.girls > 0; })) ? E.calcBequest(st.c, st.male, st.school || "eg", bqLines) : null;
+        /* 17 Dec 2026 (review 20.8c): each share was converted to money on its own, so three thirds of 100 printed
+           99.99 and six sixths printed 100.02. The estate's cents are handed out once (largest remainder), and the
+           rows print that figure, so what the owner adds up on screen is the estate itself. */
+        var cmap = null;
+        if (net && !net.invalid) {
+            var mshares = [];
+            if (pg && pg.ok) {
+                pg.rows.forEach(function (r) { if (!r.blocked) mshares.push({ key: r.key, f: r.paid }); });
+                mshares.push({ key: "__held", f: pg.held });
+            } else if (res && res.ok) {
+                res.rows.forEach(function (r) { if (!r.blocked) mshares.push({ key: r.key, f: r.count > 1 ? r.share : r.each }); });
+                if (res.bayt) mshares.push({ key: "__bayt", f: res.bayt });
+            }
+            if (mshares.length) cmap = E.centsMap(net.net, mshares);
+        }
+        /* 17 Dec 2026: a share that the largest-remainder pass moved by a qirsh is marked with ≈, so the reader can see
+           that the figure is the exact share rounded to the cent, not the share itself. */
+        function moneyOf(key, f) {
+            if (cmap && cmap[key] !== undefined) {
+                var exact = net ? E.centsOf(net.net, f) : null;
+                return ((exact !== null && exact !== cmap[key]) ? "\u2248 " : "") + moneyC(cmap[key]);
+            }
+            return net ? moneyC(E.centsOf(net.net, f)) : "";
+        }
         if (res.clamped && res.clamped.length) list.appendChild(el("div", "mw-ban mw-warn", esc(T("clampNote"))));   /* v8.9.108: a cut count is never silent */
         if (res.invalid && res.invalid.length) list.appendChild(el("div", "mw-ban mw-warn", esc(T("badNote"))));
         if (bqr && pg) list.appendChild(el("div", "mw-ban mw-warn", esc(T("bqWithHeld"))));
@@ -478,10 +502,10 @@
             pg.rows.forEach(function (r) {
                 var d = el("div", "mw-row" + (r.blocked ? " mw-ex" : "")), ex = isZ(r.extra) ? "" : "<small>" + esc(T("extraLbl") + ": " + (r.extra.n + "/" + r.extra.d).replace(/\d+/g, dg)) + "</small>";
                 var why2 = reason(r);
-                d.innerHTML = "<div>" + esc(nm(r.key)) + (r.count > 1 ? " (" + dg(r.count) + ")" : "") + ex + (why2 ? "<small>" + esc(why2) + "</small>" : "") + (!r.blocked && r.count > 1 ? perHtml(r.each, net) : "") + '</div>' + (r.blocked ? "" : resCluster(net ? moneyC(E.centsOf(net.net, r.count > 1 ? r.paid : r.each)) : "", r.count > 1 ? r.paid : r.each));
+                d.innerHTML = "<div>" + esc(nm(r.key)) + (r.count > 1 ? " (" + dg(r.count) + ")" : "") + ex + (why2 ? "<small>" + esc(why2) + "</small>" : "") + (!r.blocked && r.count > 1 ? perHtml(r.each, net) : "") + '</div>' + (r.blocked ? "" : resCluster(moneyOf(r.key, r.count > 1 ? r.paid : r.each), r.count > 1 ? r.paid : r.each));
                 st.items.push(d); list.appendChild(d);
             });
-            var hd = el("div", "mw-row", "<div>" + esc(T(st.preg ? "heldLbl" : "heldMiss")) + '</div>' + resCluster(net ? moneyC(E.centsOf(net.net, pg.held)) : "", pg.held));
+            var hd = el("div", "mw-row", "<div>" + esc(T(st.preg ? "heldLbl" : "heldMiss")) + '</div>' + resCluster(moneyOf("__held", pg.held), pg.held));
             st.items.push(hd); list.appendChild(hd);
             list.appendChild(el("div", "mw-ban mw-warn", esc(!st.preg ? T("missNote") : (ar() ? "الحمل: يُصرف الأقل ويُوقف الباقي حتى الولادة. يتبع موقع المواريث ولم يُراجع بشكل مستقل." : TX("Pregnancy: the smallest share is paid now and the rest is held until birth. Follows a specialist inheritance site, not independently verified.")))));
         } else if (!res.ok) {
@@ -502,10 +526,10 @@
                 }
                 var name = esc(nm(r.key)) + (r.count > 1 ? " (" + dg(r.count) + ")" : "") + (why ? "<small>" + esc(why) + "</small>" : "") + per;
                 var grp = r.count > 1 ? r.share : r.each;
-                var val = r.blocked ? "" : resCluster(net ? moneyC(E.centsOf(net.net, grp)) : "", grp);
+                var val = r.blocked ? "" : resCluster(moneyOf(r.key, grp), grp);
                 d.innerHTML = "<div>" + name + "</div>" + val; st.items.push(d); list.appendChild(d);
             });
-            if (res.bayt) { var bd = el("div", "mw-row", "<div>" + esc(T("bayt")) + '</div>' + resCluster(net ? moneyC(E.centsOf(net.net, res.bayt)) : "", res.bayt)); st.items.push(bd); list.appendChild(bd); }
+            if (res.bayt) { var bd = el("div", "mw-row", "<div>" + esc(T("bayt")) + '</div>' + resCluster(moneyOf("__bayt", res.bayt), res.bayt)); st.items.push(bd); list.appendChild(bd); }
             res.cases.forEach(function (cs) { if (CASE_TXT[cs]) list.appendChild(el("div", "mw-ban" + (res.unverified.indexOf(cs) >= 0 || cs.indexOf("grandfather") === 0 ? " mw-warn" : ""), esc(LT(CASE_TXT[cs], 0, 1)))); });
             res.unverified.forEach(function (cs) { if (res.cases.indexOf(cs) < 0 && CASE_TXT[cs]) list.appendChild(el("div", "mw-ban mw-warn", esc(LT(CASE_TXT[cs], 0, 1)))); });
             if (res.rows.some(function (r) { return !r.blocked && r.count > 1; })) list.appendChild(el("div", "mw-ban", esc(ar() ? "الرقم الكبير نصيب المجموعة كلها، والمكتوب تحت الاسم نصيب الفرد الواحد." : TX("The large figure is the whole group's share; the line under the name is each one person's share."))));

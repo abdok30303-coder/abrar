@@ -321,6 +321,12 @@
                 store[isoDay] = out;
                 days[isoDay] = out;
             });
+            /* 17 Dec 2026 (review N10): three good days used to be saved as the whole month, marked loaded and
+               stamped as synced, so the rest of the week stayed empty until the cache aged out. A month is only
+               stored when every day of it arrived; until then the days we did get stay in memory and the month is
+               asked for again on the next sync. */
+            var need = new Date(y, m + 1, 0).getDate(), got = Object.keys(store).length;
+            if (got < need) throw new Error("incomplete month: " + got + " of " + need + " days");
             try { global.localStorage.setItem(monthKey(y, m), JSON.stringify({ at: Date.now(), city: reqSig, days: store })); } catch (e) {}
             /* v1.22: the Settings footer says when the times were last brought down from the network, so the
                screen needs a real stamp rather than a guess. */

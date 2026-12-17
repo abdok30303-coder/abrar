@@ -54,6 +54,7 @@
        reason, the separate files are loaded one by one, in the same order, as before. */
     var list = BUILD.scripts || [], i = 0;
     var TIMEOUT_MS = 6000;
+    var BUNDLE_TIMEOUT_MS = 12000;   /* 17 Dec 2026 (N1): the 2.9 MB bundle gets twice a single file's limit, then the separate files take over */
     /* Files the launcher cannot run without. If one of these fails or hangs, loading stops and a
        plain error screen says which file, instead of a black screen or a half-started launcher. */
     var CRITICAL = { "js/safe-store.js": 1, "js/i18n.js": 1, "js/system.js": 1, "js/navigation.js": 1, "js/apps.js": 1, "js/shell-widgets.js": 1 };
@@ -112,20 +113,32 @@
     }
     if (BUILD.bundle) {
         var b = document.createElement("script");
+        /* 17 Dec 2026 (review N1): the bundle is 2.9 MB and had an onerror but no timeout, and onload set
+           __APL_BOOT_OK before checking the end marker - so a load that hung left a black screen for ever, and
+           a bundle that stopped half-way was recorded as a good start. One path now, taken once: the end marker
+           decides, a 12 s timer covers a hang, and a late onload after the fallback has started is ignored
+           (otherwise the two initialise the launcher twice). */
+        var bDone = false, bTimer = 0;
+        function bundleFail(why) {
+            if (bDone) return;
+            bDone = true;
+            if (bTimer) { clearTimeout(bTimer); bTimer = 0; }
+            try { if (global.console && console.error) console.error("boot: app.bundle.js " + why + "; loading the separate files"); } catch (eC) {}
+            separate();
+        }
         b.src = BUILD.bundle;
-        b.onerror = separate;
+        b.onerror = function () { bundleFail("failed to load"); };
         /* v1.2.101: time from the start of the page to the end of the bundle (shown in Settings > Performance > Error Report) */
         b.onload = function () {
+            if (bDone) return;
+            if (!global.APL_BUNDLE_END) { bundleFail("did not run to its end"); return; }
+            bDone = true;
+            if (bTimer) { clearTimeout(bTimer); bTimer = 0; }
             try { global.APL_BOOT_MS = Math.round(global.performance.now()); } catch (e) {}
             try { global.APL_BOOT_SCRIPTS = { loaded: list.length, total: list.length, bundle: true }; } catch (eB) {}
             try { global.__APL_BOOT_OK = true; } catch (eO) {}
-            /* cgn-18: a bundle that loads but throws before its end marker leaves a half-started
-               launcher with no recovery - onload fires either way, so check the marker. */
-            if (!global.APL_BUNDLE_END) {
-                try { if (global.console && console.error) console.error("boot: app.bundle.js did not run to its end; loading the separate files"); } catch (eC) {}
-                separate();
-            }
         };
+        bTimer = setTimeout(function () { bundleFail("timed out after " + BUNDLE_TIMEOUT_MS + " ms"); }, BUNDLE_TIMEOUT_MS);
         document.body.appendChild(b);
     } else {
         separate();

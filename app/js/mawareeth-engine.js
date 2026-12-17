@@ -18,6 +18,41 @@
     function isZero(a) { return a.n === 0; }
     var ZERO = F(0), ONE = F(1);
     function lcm(a, b) { return a / gcd(a, b) * b; }
+    /* 17 Dec 2026 (review 18.8a / 20.8a+b): one reader for every number the engines take. Arabic-Indic and Persian
+       digits, the Arabic decimal mark and a proper thousands separator are understood; anything else is NaN so the
+       caller can say «invalid» instead of reading zero. «١٠٠٠٠٠» used to become 0 - the whole estate with it - and a
+       debt typed «20,000» was dropped in silence. */
+    function normNum(x) {
+        if (typeof x === "number") return x;
+        if (x === null || x === undefined || x === "") return NaN;
+        var s = String(x).trim()
+            .replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x660); })
+            .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x6F0); })
+            .replace(/\u066B/g, ".");
+        var grouped = /^-?\d{1,3}(?:[,\u066C\u00A0' ]\d{3})+(?:\.\d+)?$/, plain = /^-?(?:\d+(?:\.\d*)?|\.\d+)$/;
+        if (grouped.test(s)) return Number(s.replace(/[,\u066C\u00A0' ]/g, ""));
+        return plain.test(s) ? Number(s) : NaN;
+    }
+    /* 17 Dec 2026 (review 20.8c): shares were each rounded on their own, so a third of 100 three times printed
+       99.99 and six sixths printed 100.02. The estate's cents are handed out once: every row takes its floor, and the
+       cents left over go to the rows with the largest remainder (ties: the larger share), so the printed shares add
+       up to the estate exactly. */
+    function centsMap(netCents, shares) {
+        var out = {}, rem = [], i, used = 0, big = false;
+        for (i = 0; i < shares.length; i++) {
+            var f = shares[i].f;
+            if (!f || !f.d) continue;
+            if (netCents * f.n > 9000000000000000) { big = true; break; }
+            var v = netCents * f.n, base = Math.floor(v / f.d);
+            out[shares[i].key] = base; used += base;
+            rem.push({ key: shares[i].key, r: v - base * f.d, n: f.n, d: f.d });
+        }
+        if (big) { for (i = 0; i < shares.length; i++) out[shares[i].key] = shares[i].f ? Math.floor(netCents * shares[i].f.n / shares[i].f.d) : 0; return out; }
+        var left = netCents - used;
+        rem.sort(function (a, b) { var d = b.r - a.r; if (d) return d; return b.n * a.d - a.n * b.d; });
+        for (i = 0; i < left && rem.length; i++) out[rem[i % rem.length].key] += 1;
+        return out;
+    }
 
     var KEYS = ["husband", "wife", "father", "mother", "grandfather", "gmother_m", "gmother_p", "son", "daughter", "sonson", "sondau",
         "bro_f", "sis_f", "bro_p", "sis_p", "bro_m", "sis_m", "nephew_f", "nephew_p", "uncle_f", "uncle_p"];
@@ -27,26 +62,30 @@
 
     function calc(input, deceasedMale, school) {
         school = school || "eg";
+        deceasedMale = deceasedMale === true;   /* 18.11: «false» as a string is truthy, and the call said female_with_wife */
         if (["eg", "gm", "nf", "mk", "sh", "bl", "sa", "dz", "ma", "jo", "ae", "om", "kw", "tn"].indexOf(school) < 0) return { ok: false, error: null, unsupported: "school", noHeirs: false, rows: [], cases: [], unverified: [], notes: [], base: 1 };
         var c = {}, i, k, notes = [], cases = [], unverified = [], clamped = [], invalid = [];
         /* v8.9.108 (audit): a count may arrive as text with separators or Arabic-Indic digits ("١٢٠", "1,200"); one that is not a number is
            reported in `invalid` (counted as 0), and a count cut to its limit (99, or the fixed limit of a single heir) is reported in `clamped`. */
         function nn(x) {
-            if (typeof x === "number") return x;
             if (x === null || x === undefined || x === "") return 0;
-            var t = String(x).trim().replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x660); }).replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x6F0); }).replace(/[\u066C,\s\u00A0']/g, "");
-            return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
+            return normNum(x);   /* one reader for the whole engine: Arabic-Indic digits and a proper separator */
         }
         for (i = 0; i < KEYS.length; i++) {
             k = KEYS[i];
             var raw = nn(input && input[k]), asked;
-            if (!isFinite(raw)) { invalid.push(k); raw = 0; }
+            /* 18.11 / 20.7c: a count that is not a whole non-negative number is an input error, not a silent 0 or a
+               silent floor - «1,2» used to read as 12 heirs and 1.9 as 1. The caller gets ok:false below. */
+            if (!isFinite(raw) || raw < 0 || raw !== Math.floor(raw)) { invalid.push(k); raw = 0; }
             asked = Math.max(0, Math.floor(raw)); c[k] = asked;
             if (MAXC[k] !== undefined && c[k] > MAXC[k]) c[k] = MAXC[k];
             if (c[k] > 99) c[k] = 99;
             if (c[k] !== asked) clamped.push({ key: k, asked: asked, used: c[k] });
         }
         var out = { clamped: clamped, invalid: invalid, ok: true, error: null, unsupported: null, noHeirs: false, rows: [], cases: cases, unverified: unverified, notes: notes, base: 1 };
+        /* 20.7c: shares were still handed out with ok:true while a count had been thrown away - the result looked
+           final and one heir was simply missing. An unreadable count stops the calculation. */
+        if (invalid.length) { out.ok = false; out.error = "invalid_count"; return out; }
         /* ---- validation ---- */
         if (deceasedMale && c.husband) { out.ok = false; out.error = "male_with_husband"; return out; }
         if (!deceasedMale && c.wife) { out.ok = false; out.error = "female_with_wife"; return out; }
@@ -129,7 +168,12 @@
         var umariyya = false;
         if (active("mother")) {
             if (anyDesc || sibCount >= 2) setFixed("mother", F(1, 6));
-            else if (c.father && !anyDesc && (c.husband || c.wife) && sibCount === 0) {
+            /* 17 Dec 2026 (review 18.11, Muse + Claude + the Egyptian article 14): the old condition also asked
+               for sibCount === 0, and sibCount counts BLOCKED siblings (art 14). One brother blocked by the father
+               therefore pushed the mother from a sixth to a third of the whole estate, and the father down to a
+               sixth. A blocked sibling inherits nothing, so it cannot move the mother: the condition is gone. The
+               sibCount >= 2 branch above still lowers her to 1/6 when the siblings are not blocked. */
+            else if (c.father && !anyDesc && (c.husband || c.wife)) {
                 umariyya = true;
                 setFixed("mother", div(sub(ONE, c.husband ? F(1, 2) : F(1, 4)), F(3)));
                 cases.push("umariyya");
@@ -184,7 +228,9 @@
             /* The akdariyya (الغرّاء): husband, mother, grandfather, one full sister. Zaid's answer, and the one the
                project follows for Egypt too (IslamWeb fatwa 204760: the mother takes a third, the case awls 6 -> 9,
                then the grandfather and the sister share 4/9 as residuaries, the male twice the female: 9/27, 6/27, 8/27, 4/27). */
-            var akdZ = (zayd || school === "eg") && sibs === "f" && nb === 0 && c.husband === 1 && c.mother === 1 && c.grandfather === 1 && c.sis_f === 1 && !anyDesc && !c.wife && Object.keys(fixed).length === 3 && fixed.sis_f;
+            /* 20.7b: the akdariyya was applied even with maternal siblings present, where the mother is on 1/6 and the
+               whole case is a different one. It needs the mother on a third: no other sibling may be counted. */
+            var akdZ = (zayd || school === "eg") && sibs === "f" && nb === 0 && sibCount < 2 && c.husband === 1 && c.mother === 1 && c.grandfather === 1 && c.sis_f === 1 && !anyDesc && !c.wife && Object.keys(fixed).length === 3 && fixed.sis_f;
             if (akdZ) {
                 setFixed("husband", F(9, 27)); setFixed("mother", F(6, 27)); setFixed("grandfather", F(8, 27)); setFixed("sis_f", F(4, 27));
                 cases.push("akdariyya"); unverified.push("akdariyya");
@@ -195,7 +241,7 @@
                 asabaKey.grandfather = false;
                 if (cmp(rem, sixth) < 0 && cmp(total(), ONE) > 0) cases.push("awl");
                 if (!(unverified.indexOf("grandfather_sisters") >= 0)) unverified.push("grandfather_sisters");
-                if (c.husband && c.mother && !c.father && c.sis_f === 1 && sibs === "f" && Object.keys(fixed).length === 4 && !anyDesc && !c.wife) { cases.push("akdariyya"); unverified.push("akdariyya"); }
+                if (c.husband && c.mother && !c.father && c.sis_f === 1 && sibs === "f" && sibCount < 2 && Object.keys(fixed).length === 4 && !anyDesc && !c.wife) { cases.push("akdariyya"); unverified.push("akdariyya"); }
             } else {
                 /* muqasama as a brother: units grandfather 2, brother 2, sister 1; female descendants take their fixed shares first */
                 if (zayd) { delete fixed[ks]; delete fixed[kb]; }
@@ -321,12 +367,23 @@
     /* estate settlement order: funeral costs, then debts, then the will (max 1/3 of what is left unless the heirs approve), then the heirs.
        All inputs are whole units; the result is in cents. */
     function netEstate(total, funeral, debts, will, approved) {
-        function c100(x) { return Math.round((+x || 0) * 100); }   /* whole cents, no float drift */
+        /* 17 Dec 2026 (review 18.8a/b, 20.8a/b): this read every amount with +x || 0, so Arabic-Indic digits and any
+           thousands separator turned into zero - «١٠٠٠٠٠» was an estate of nothing and «20,000» a debt of nothing.
+           One reader now, and a field it cannot read is reported in `invalid` instead of being counted as zero. */
+        var inv = [];
+        function c100(x) {
+            if (x === null || x === undefined || x === "") return 0;
+            var n = normNum(x);
+            if (!isFinite(n)) { inv.push(true); return 0; }
+            return Math.round(Number((n * 100).toPrecision(15)));   /* 18.12/2: 1.005 * 100 is 100.4999… in floating point */
+        }
         var t = Math.max(0, c100(total)), fu = Math.max(0, Math.min(c100(funeral), t)), afterF = t - fu;   /* floors: a negative estate never shows a negative funeral or debt */
         var de = Math.max(0, Math.min(c100(debts), afterF)), afterD = afterF - de;
-        var third = Math.floor(afterD / 3), w = Math.min(c100(will), afterD), capped = false;
+        var wIn = c100(will), willNegative = wIn < 0;
+        var third = Math.floor(afterD / 3), w = Math.min(wIn, afterD), capped = false;
+        if (w < 0) w = 0;   /* 18.12/1: a negative will used to ADD to the estate (net 1000 with will -100 became 1100) */
         if (w > third && !approved) { w = third; capped = true; }
-        return { total: t, funeral: fu, debts: de, afterDebts: afterD, will: w, willCapped: capped, willInput: c100(will), net: afterD - w, debtsExceeded: c100(debts) > afterF || c100(funeral) > t };
+        return { total: t, funeral: fu, debts: de, afterDebts: afterD, will: w, willCapped: capped, willInput: wIn, willNegative: willNegative, invalid: inv.length > 0, net: afterD - w, debtsExceeded: c100(debts) > afterF || c100(funeral) > t };
     }
     /* pregnancy: the fetus may be a child etc. Paid now = each existing heir's smallest share over the possible outcomes
        (fetus not born, one boy, one girl); held = what is kept back for the fetus. extra = most the heir could still receive.
@@ -339,7 +396,7 @@
         var base = calc(input, deceasedMale, school);
         if (!base.ok) return { ok: false, error: base.error, unsupported: base.unsupported };
         var scen = [], i, k;
-        function withFetus(key, n) { var o = {}; for (k in input) if (input.hasOwnProperty(k)) o[k] = input[k]; o[key] = (+o[key] || 0) + n; return calc(o, deceasedMale, school); }
+        function withFetus(key, n) { var o = {}; for (k in input) if (input.hasOwnProperty(k)) o[k] = input[k]; var cur = normNum(o[key]); o[key] = (isFinite(cur) ? cur : 0) + n; return calc(o, deceasedMale, school); }
         scen.push(base);
         if (fk[0]) scen.push(withFetus(fk[0], 1));
         if (fk[1]) { scen.push(withFetus(fk[1], 1)); }
@@ -361,10 +418,10 @@
        (and so not counted). Paid now = smallest share; extra = most the heir could still get; held = what stays for the missing heir.
        Checked on almwareeth.com (wife + mother + father, each of the three missing); follows almwareeth, not independently verified. */
     function calcMissing(input, deceasedMale, school, key) {
-        if (!input || !(+input[key] > 0)) return { ok: false, unsupported: "missing_key" };
+        if (!input || !(normNum(input[key]) > 0)) return { ok: false, unsupported: "missing_key" };
         var alive = calc(input, deceasedMale, school), o = {}, k;
         for (k in input) if (input.hasOwnProperty(k)) o[k] = input[k];
-        o[key] = (+o[key]) - 1;
+        o[key] = normNum(o[key]) - 1;
         var dead = calc(o, deceasedMale, school);
         if (!alive.ok) return { ok: false, error: alive.error, unsupported: alive.unsupported };
         if (!dead.ok && dead.error !== "no_heirs") return { ok: false, error: dead.error, unsupported: dead.unsupported || "missing_case" };
@@ -392,7 +449,17 @@
     function calcBequest(input, deceasedMale, school, lines) {
         var k, withG = {}, plain = {}, third = F(1, 3), dues = [], totalDue = ZERO_F(), i;
         for (k in input) if (input.hasOwnProperty(k)) { withG[k] = input[k]; plain[k] = input[k]; }
-        lines = (lines || []).filter(function (l) { return (+l.boys || 0) + (+l.girls || 0) > 0; });
+        /* 18.12/3: a line whose kind is neither son nor daughter was treated as a daughter's line and returned a third.
+           The counts are read with the same reader as everything else, and a bad line stops the calculation. */
+        lines = (lines || []).slice(0);
+        for (i = 0; i < lines.length; i++) {
+            var lb = normNum(lines[i] && lines[i].boys), lg = normNum(lines[i] && lines[i].girls);
+            var okb = (lines[i] && lines[i].boys === undefined) || (isFinite(lb) && lb >= 0 && lb === Math.floor(lb));
+            var okg = (lines[i] && lines[i].girls === undefined) || (isFinite(lg) && lg >= 0 && lg === Math.floor(lg));
+            if (!lines[i] || (lines[i].kind !== "son" && lines[i].kind !== "daughter") || !okb || !okg) return { ok: false, unsupported: "bequest_line", error: "invalid_line" };
+            lines[i] = { kind: lines[i].kind, boys: isFinite(lb) ? lb : 0, girls: isFinite(lg) ? lg : 0 };
+        }
+        lines = lines.filter(function (l) { return (l.boys || 0) + (l.girls || 0) > 0; });
         if (!lines.length) return { ok: false, unsupported: "bequest_none" };
         for (i = 0; i < lines.length; i++) if (lines[i].kind === "son") { withG.sonson = (+withG.sonson || 0) + (+lines[i].boys || 0); withG.sondau = (+withG.sondau || 0) + (+lines[i].girls || 0); }
         var base = calc(withG, deceasedMale, school);
@@ -430,7 +497,7 @@
         return { ok: true, rows: rows, bequests: bq, total: totalDue, base: base };
     }
     function ZERO_F() { return F(0, 1); }
-    var api = { centsOf: centsOf, netEstate: netEstate, cents: cents, calc: calc, calcPregnancy: calcPregnancy, calcMissing: calcMissing, calcBequest: calcBequest, KEYS: KEYS, UNVERIFIED: UNVERIFIED, F: F, add: add, sub: sub, mul: mul, div: div, cmp: cmp, gcd: gcd, lcm: lcm };
+    var api = { normNum: normNum, centsMap: centsMap, centsOf: centsOf, netEstate: netEstate, cents: cents, calc: calc, calcPregnancy: calcPregnancy, calcMissing: calcMissing, calcBequest: calcBequest, KEYS: KEYS, UNVERIFIED: UNVERIFIED, F: F, add: add, sub: sub, mul: mul, div: div, cmp: cmp, gcd: gcd, lcm: lcm };
     if (typeof module !== "undefined" && module.exports) module.exports = api;
     if (root) { root.APL = root.APL || {}; root.APL.mawEngine = api; }
 })(typeof window !== "undefined" ? window : null);
