@@ -20803,6 +20803,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         grid.appendChild(t);
     }
     var adhScroll = null;
+    /* 17 Dec 2026 (the CI memory test): the rail lives in document.body, outside the page, and the scroll
+       listener was added to bodyEl on every build - so a visit left one rail behind in the document and one
+       more listener on the body for every open. One listener now, reading the painter of the current build. */
+    var adhPaint = null, adhScrollBound = false;
     /* 12 Dec 2026 (performance, measured): opening the adhkar home rebuilt all 27 cards and threw the reader's
        place away - on every reopen bodyEl.scrollTop went 180 -> 0 and the focus went tile 16 -> tile 0. The
        built body is kept and reused while nothing it draws from has changed (the language, the section sizes,
@@ -20892,7 +20896,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             var t = Math.round((bodyEl.scrollTop / max) * 208);
             handle.style.transform = "translateY(" + t + "px)";
         };
-        bodyEl.addEventListener("scroll", paintRail);
+        adhPaint = paintRail;
+        if (!adhScrollBound) {
+            adhScrollBound = true;
+            bodyEl.addEventListener("scroll", function () { if (adhPaint) adhPaint(); });
+        }
         paintRail();
         global.setTimeout(paintRail, 120);
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
@@ -24077,6 +24085,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            one open left its box in the DOM and its keydown listener on document, so Back and the arrows were
            swallowed on whatever screen came next */
         popClose();
+        /* the adhkar rail is a child of document.body, so clearing the page does not remove it: leaving the
+           screen with it attached left one .adh-scroll behind for every visit (found by the CI memory test) */
+        adhPaint = null;
+        if (adhScroll) { try { adhScroll.parentNode.removeChild(adhScroll); } catch (eR) {} adhScroll = null; }
         APL.popNav(nav);
     }
 
@@ -28845,6 +28857,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.34:  الأذكار: الصفحة بترجّع كل اللي بتبنيه لما تتقفل — مفيش عناصر بتتراكم مع كل فتح وقفل، ولا مستمع تمرير بيتكرر على الصفحة.",
                 "✔ 1.0.33:  أداء: توقيع «الحكمة في القوس» بقى بحث ثنائي — كان ينزل ١٫٥px في المرة ويقيس كل خطوة (لحد ٤٠ مرور layout على التلفزيون)، ودلوقتي بيوصل لأكبر حجم بفرق نص بكسل في ٦ مرورات كتير. وفي الاستماع: الصوت الخام للآية بيتحرر أول ما تتفك، فمابقاش يمسك النسختين. مفيش تغيير في الشكل.",
                 "✔ 1.0.32:  الافتراضيات الجديدة للتثبيت: الثيم «حبر الليل» (لون تمييز واحد على أرضية غامقة)، النص أبيض، وتقليل الحركة مفعّل — والاختيارات المحفوظة على تلفزيون مستعمل زي ما هي. والأذكار الفرنسية كمّلت: التسبيح ١٠٠ وبند الصبح وبند المسا بقوا بالفرنسي، بصياغة راجعها كلود. وسطر المتجر بقى «يتطلب Tizen 6.0 أو أحدث».",
                 "✔ 1.0.31:  رجّعت إصلاح إعادة رسم الرئيسية اللي كان في 1.0.30: القياس على سيرفر البناء بيّن إنه بيخلّي الرئيسية تزوّد ٨١ عنصر DOM كل دورة، فرجعته لسلوكه الأول (لو الرسم وقع في نصه الرئيسية تفضل ناقصة لحد ما حاجة تتغيّر — وده أخف من تسريب). مفيش أي تغيير تاني غير ده.",
@@ -28915,6 +28928,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.34:  Adhkar: the screen gives back everything it builds when it closes - no cards or scroll rail left behind per open, and one scroll listener instead of one per build.",
                 "✔ 1.0.33:  Performance: the dome fit is a binary search now (it stepped 1.5px at a time and measured every step - up to forty layout passes on the TV - and lands within half a pixel in at most six). In listening, the raw audio of an ayah is released as soon as it is decoded, so it no longer holds both copies. No visual change.",
                 "✔ 1.0.32:  New-install defaults: the «Night Ink» look (one accent on a dark ground), white text and motion reduction on - a TV that is already set up keeps its own choices. The French adhkar are complete: the tasbih-100 card and the morning and evening quick cards are in French, with the wording Claude reviewed. The store line now reads «Requires Tizen 6.0 or later».",
                 "✔ 1.0.31:  Reverted the Home repaint change that shipped in 1.0.30: the build runner measured the Home growing 81 DOM nodes per cycle with it, so it is back to its previous behaviour (a paint that throws half-way leaves the Home short until something else changes, which is the smaller fault). Nothing else changed.",
