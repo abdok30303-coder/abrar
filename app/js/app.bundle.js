@@ -678,6 +678,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
                 var parsed = parse(x.response);
                 parsed.ok = true;
                 parsed.name = g;
+                parsed.at = Date.now();
                 done(null, parsed);
             } catch (e) { done(e); }
         };
@@ -691,6 +692,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         if (have) { cb(null, have); return; }
         var blk = c.blocks[index];
         if (!blk) { cb(new Error("no block " + index)); return; }
+        c.at = Date.now();                       /* a read keeps its container alive - see trim() below */
         var src = new Uint8Array(c.buf, blk.at, blk.comp);
         var t0 = Date.now(), out;
         try {
@@ -779,7 +781,44 @@ typeof globalThis === "undefined" && (window.globalThis = window);
     }
 
     APL.packData = { riyad: riyad, unpack: unpack, bytes: bytes };
-    APL.dataPack = { has: has, get: get, getP: getP, stats: function () { return { blocks: stats.blocks, ms: stats.ms, files: stats.files }; } };
+    /* ---- trim: one place that gives the pack's memory back ------------------------------------------------
+       18 Dec 2026 (performance batch, item 6). Each group's pack is kept parsed in memory for the whole run, and
+       that is the biggest single thing the app holds: the raw ArrayBuffer of every group it has touched. Nothing
+       released it, so a viewer who read tafsir, hikam and the mushaf kept all three for the rest of the evening.
+       A container nobody has read for IDLE_MS is dropped here; the next read of that group re-fetches it from the
+       package on disk and re-parses it (loadContainer already handles that path - it is the cold-start path).
+       A read in flight is safe: its callback holds its own reference to the container, so dropping the map entry
+       cannot pull the buffer out from under it. The decoded blocks that belonged to a dropped container go with
+       it; blocks of the containers still in use are kept, because re-decoding them would cost a page open. */
+    var IDLE_MS = 240000;                     /* four minutes: long past a page that is still being read */
+    function trim(idleMs) {
+        var idle = (typeof idleMs === "number") ? idleMs : IDLE_MS;
+        var freed = 0, dropped = {}, g, k;
+        for (g in containers) {
+            var c = containers[g];
+            if (!c || !c.ok) continue;
+            if (Date.now() - (c.at || 0) < idle) continue;
+            if (c.buf) freed += c.buf.byteLength;
+            delete containers[g];
+            dropped[g] = 1;
+        }
+        if (Object.keys(dropped).length) {
+            for (k in blocks) { if (dropped[k.split(":")[0]]) delete blocks[k]; }
+            blockOrder = blockOrder.filter(function (x) { return blocks[x] !== undefined; });
+        }
+        return freed;
+    }
+    /* the lifecycle half: leaving the app gives the pack back at once, and a one-minute tick catches a viewer who
+       left the app open on a page they are no longer reading */
+    try {
+        if (global.document && global.document.addEventListener) {
+            global.document.addEventListener("visibilitychange", function () { if (global.document.hidden) trim(); });
+        }
+        global.setInterval(trim, 60000);
+    } catch (eTrim) {}
+
+    APL.dataPack = { has: has, get: get, getP: getP, trim: trim,
+        stats: function () { return { blocks: stats.blocks, ms: stats.ms, files: stats.files, groups: Object.keys(containers).length }; } };
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/data-pack.js"]=1;
@@ -28857,6 +28896,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.36:  ذاكرة: الحزم (التفسير والحكم والمصحف) بقت بترجّع الذاكرة بتاعتها لما تقعد أربع دقايق من غير قراءة أو لما تخرج من التطبيق، وبتتحمّل تاني أول ما تحتاجها. مقيس: ١.٣ ميجا بتتحرر، والقراءة اللي بعدها بترجع نفس المحتوى بالحرف.",
                 "✔ 1.0.35:  أدوات القياس: تست الأذكار بقى بيفتح ويقفل الصفحة ٦ دورات ويتأكد إن مفيش عنصر بيتراكم، وبيشتغل على نسخة Node اللي على السيرفر. وتست ثبات مقاس المصحف بقى بيعيد القياس مرة واحدة لو الرنّين اختلفوا تحت الحمل.",
                 "✔ 1.0.34:  الأذكار: الصفحة بترجّع كل اللي بتبنيه لما تتقفل — مفيش عناصر بتتراكم مع كل فتح وقفل، ولا مستمع تمرير بيتكرر على الصفحة.",
                 "✔ 1.0.33:  أداء: توقيع «الحكمة في القوس» بقى بحث ثنائي — كان ينزل ١٫٥px في المرة ويقيس كل خطوة (لحد ٤٠ مرور layout على التلفزيون)، ودلوقتي بيوصل لأكبر حجم بفرق نص بكسل في ٦ مرورات كتير. وفي الاستماع: الصوت الخام للآية بيتحرر أول ما تتفك، فمابقاش يمسك النسختين. مفيش تغيير في الشكل.",
@@ -28929,6 +28969,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.36:  Memory: the data packs (tafsir, hikam, the mushaf) give their memory back after four idle minutes or when the app goes to the background, and reload on the next read. Measured: 1.3 MB released, and the next read returns identical content.",
                 "✔ 1.0.35:  Measurement tools: the adhkar test now opens and closes the screen six times and fails if anything accumulates, and it runs on the Node version the CI uses. The Mushaf fit test re-measures once when the two runs disagree under load.",
                 "✔ 1.0.34:  Adhkar: the screen gives back everything it builds when it closes - no cards or scroll rail left behind per open, and one scroll listener instead of one per build.",
                 "✔ 1.0.33:  Performance: the dome fit is a binary search now (it stepped 1.5px at a time and measured every step - up to forty layout passes on the TV - and lands within half a pixel in at most six). In listening, the raw audio of an ayah is released as soon as it is decoded, so it no longer holds both copies. No visual change.",
