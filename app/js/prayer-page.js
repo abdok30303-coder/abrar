@@ -412,6 +412,10 @@
         grid.appendChild(t);
     }
     var adhScroll = null;
+    /* 17 Dec 2026 (the CI memory test): the rail lives in document.body, outside the page, and the scroll
+       listener was added to bodyEl on every build - so a visit left one rail behind in the document and one
+       more listener on the body for every open. One listener now, reading the painter of the current build. */
+    var adhPaint = null, adhScrollBound = false;
     /* 12 Dec 2026 (performance, measured): opening the adhkar home rebuilt all 27 cards and threw the reader's
        place away - on every reopen bodyEl.scrollTop went 180 -> 0 and the focus went tile 16 -> tile 0. The
        built body is kept and reused while nothing it draws from has changed (the language, the section sizes,
@@ -501,7 +505,11 @@
             var t = Math.round((bodyEl.scrollTop / max) * 208);
             handle.style.transform = "translateY(" + t + "px)";
         };
-        bodyEl.addEventListener("scroll", paintRail);
+        adhPaint = paintRail;
+        if (!adhScrollBound) {
+            adhScrollBound = true;
+            bodyEl.addEventListener("scroll", function () { if (adhPaint) adhPaint(); });
+        }
         paintRail();
         global.setTimeout(paintRail, 120);
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
@@ -3686,6 +3694,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            one open left its box in the DOM and its keydown listener on document, so Back and the arrows were
            swallowed on whatever screen came next */
         popClose();
+        /* the adhkar rail is a child of document.body, so clearing the page does not remove it: leaving the
+           screen with it attached left one .adh-scroll behind for every visit (found by the CI memory test) */
+        adhPaint = null;
+        if (adhScroll) { try { adhScroll.parentNode.removeChild(adhScroll); } catch (eR) {} adhScroll = null; }
         APL.popNav(nav);
     }
 

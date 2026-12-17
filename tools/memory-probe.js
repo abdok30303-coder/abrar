@@ -28,7 +28,11 @@ var PROBE = [
     '  var CYCLES = ' + cycles + ';',
     '  var SCREENS = [',
     '    ["settings", function () { APL.abrarSettings.open(); }, function () { APL.abrarSettings.close(); }, function () { return APL.abrarSettings.isOpen && APL.abrarSettings.isOpen(); }],',
-    '    ["adhkar", function () { APL.prayerPage.openAdhkar(); }, function () { APL.prayerPage.back(); }, function () { return document.body.classList.contains("has-aplpage"); }],',
+    /* 17 Dec 2026 (the CI memory test): this line called APL.prayerPage.back(), which the page has never
+       exported - the throw was swallowed and the adhkar screen was never closed, so the probe measured a
+       page that stayed open while the other screens' closes cleared the flag it reads as "closed". It closes
+       the page for real now, and asks the page itself whether it is open. */
+    '    ["adhkar", function () { APL.prayerPage.openAdhkar(); }, function () { APL.prayerPage.close(); }, function () { return (APL.prayerPage.isOpen && APL.prayerPage.isOpen()) || document.body.classList.contains("has-aplpage"); }],',
     '    ["calc", function () { APL.abrarCalc.open(); }, function () { APL.abrarCalc.close(); }, function () { return APL.abrarCalc.isOpen && APL.abrarCalc.isOpen(); }],',
     '    ["radio", function () { APL.abrarRadio.open(); }, function () { APL.abrarRadio.close(); }, function () { return APL.abrarRadio.isOpen && APL.abrarRadio.isOpen(); }],',
     '    ["mushaf", function () { APL.quran.open(); }, function () { APL.quran.close(); }, function () { return APL.quran.isOpen && APL.quran.isOpen(); }],',
@@ -45,6 +49,14 @@ var PROBE = [
     '      m[k] = (m[k] || 0) + 1;',
     '    }',
     '    return m;',
+    '  }',
+    /* 17 Dec 2026 (the red v1.0.33 gate): the failure named the adhkar cards, and the log could not say
+       whether they were in the page at sample time or left behind by a screen that never closed. These three
+       counts go into every sample so a failing run answers that question itself. */
+    '  function adhState() {',
+    '    return { cards: document.querySelectorAll(".adh-card").length,',
+    '             rails: document.querySelectorAll(".adh-scroll").length,',
+    '             zones: document.querySelectorAll(".adh-zone").length };',
     '  }',
     '  function allClosed() { for (var i = 0; i < SCREENS.length; i++) { try { if (SCREENS[i][3]()) return false; } catch (e) {} } return true; }',
     '  var tries = 0;',
@@ -81,7 +93,7 @@ var PROBE = [
        as growth on the next cycle). The sample is taken only when every screen reports closed as well. */
     '          if (!allClosed()) same = 0;',
     '          if (same < 2 && guard++ < 40) { setTimeout(settle, 40); return; }',
-    '          c++; si = 0; samples.push({ cycle: c, heap: heap(), nodes: nodes(), hist: hist() }); setTimeout(step, 40);',
+    '          c++; si = 0; samples.push({ cycle: c, heap: heap(), nodes: nodes(), hist: hist(), adh: adhState() }); setTimeout(step, 40);',
     '        })();',
     '        return;',
     '      }',
@@ -181,8 +193,13 @@ setTimeout(function () {
             grew.sort(function (a, b) { return parseInt(b.split("+")[1], 10) - parseInt(a.split("+")[1], 10); });
             if (grew.length) console.log("grew by class: " + grew.slice(0, 8).join(" · "));
         } catch (eH) {}
+        var adb = last.adh || {};
+        console.log("at the last sample: adhkar " + (adb.cards || 0) + " cards / " + (adb.rails || 0) +
+            " rails / " + (adb.zones || 0) + " zones");
         console.log("LEAK? " + bad.join(" | "));
         process.exit(2);
     }
-    console.log("ok   memory: stable over " + v.cycles + " cycles (" + last.heap + " MB, " + last.nodes + " nodes)");
+    var ad = last.adh || {};
+    console.log("ok   memory: stable over " + v.cycles + " cycles (" + last.heap + " MB, " + last.nodes +
+        " nodes, adhkar " + (ad.cards || 0) + " cards / " + (ad.rails || 0) + " rails / " + (ad.zones || 0) + " zones)");
 }, 1500);
