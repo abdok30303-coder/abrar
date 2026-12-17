@@ -3698,6 +3698,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            screen with it attached left one .adh-scroll behind for every visit (found by the CI memory test) */
         adhPaint = null;
         if (adhScroll) { try { adhScroll.parentNode.removeChild(adhScroll); } catch (eR) {} adhScroll = null; }
+        /* leaving the pages is a teardown point: a pack nobody has read for four minutes goes back to the system
+           here instead of on a timer (a repeating timer keeps a Node process alive - see data-pack.js) */
+        try { if (APL.dataPack && APL.dataPack.trim) APL.dataPack.trim(); } catch (eDP) {}
         APL.popNav(nav);
     }
 
