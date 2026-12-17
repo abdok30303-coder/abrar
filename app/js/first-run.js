@@ -63,6 +63,19 @@
        viewer on a remote without a Back key (or who did not think to press it) was stuck in the question.
        The word «رجوع» sits next to the title; Up from the first row of the grid reaches it and OK presses it. */
     var onBack = false;
+    var LIT = "rgba(255,255,255,.22)", DIM = "rgba(255,255,255,.06)";
+    var RING = "0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus, #E8B64C)";
+    var litEl = null, ringEl = null, builtStage = "", fitKey = "";
+    var waiting = [], settled = false;
+    function whenClosed(fn) {
+        if (box || (!settled && shouldShow())) waiting.push(fn);
+        else fn();
+    }
+    function release() {
+        var q = waiting, i;
+        waiting = []; settled = true;
+        for (i = 0; i < q.length; i++) global.setTimeout(q[i], 0);   /* one task each */
+    }
 
     function citiesOf(cc) {
         var L = cityList().filter(function (c) { return (c.cc || "") === cc; });
@@ -87,17 +100,21 @@
     }
     function ccName(cc) { try { return global.APL_COUNTRY_NAME(cc) || cc; } catch (e) { return cc; } }
     function itemsNow() { return stage === "cc" ? countries() : citiesOf(ccSel); }
+    /* Touches only the elements whose look changes. */
     function paint() {
-        var i, total = itemsNow().length;
-        for (i = 0; i < tiles.length; i++) {
-            var on = i === g - page * PER_PAGE;
-            tiles[i].style.background = on ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.06)";
-            /* 13 Dec 2026 (owner): the ring here was a 3px white outline, not the app's own focus ring -
-               2px of the page colour and 5px of the focus colour, the one number the owner settled on. */
-            tiles[i].style.outline = "none";
-            tiles[i].style.boxShadow = (on && !onBack) ? "0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus, #E8B64C)" : "none";
+        var cur = tiles[g - page * PER_PAGE] || null, ring = onBack ? backEl : cur;
+        if (cur !== litEl) {
+            if (litEl) litEl.style.background = DIM;
+            if (cur) cur.style.background = LIT;
+            litEl = cur;
         }
-        if (backEl) backEl.style.boxShadow = onBack ? "0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus, #E8B64C)" : "none";
+        if (ring !== ringEl) {
+            if (ringEl) ringEl.style.boxShadow = "none";
+            if (ring) ring.style.boxShadow = RING;
+            ringEl = ring;
+        }
+    }
+    function header(total) {
         if (pageEl) {
             var pages = Math.max(1, Math.ceil(total / PER_PAGE));
             var n1 = APL.digits ? APL.digits(String(page + 1)) : String(page + 1), n2 = APL.digits ? APL.digits(String(pages)) : String(pages);
@@ -107,28 +124,7 @@
         }
         if (titleEl) titleEl.textContent = stage === "cc" ? (ar() ? "بلدك؟" : TX("Your country?")) : (ar() ? "مدينتك في " + ccName(ccSel) + "؟" : TX("Your city?") + " \u00b7 " + ccName(ccSel));
     }
-    function render() {
-        var d = global.document, all = itemsNow(), slice;
-        page = Math.max(0, Math.min(page, Math.max(0, Math.ceil(all.length / PER_PAGE) - 1)));
-        if (g < page * PER_PAGE) g = page * PER_PAGE;
-        if (g > all.length - 1) g = Math.max(0, all.length - 1);
-        page = Math.floor(g / PER_PAGE);
-        slice = all.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
-        gridEl.innerHTML = ""; tiles = [];
-        if (stage === "cc") onBack = false;
-        slice.forEach(function (item, i) {
-            var t = d.createElement("div");
-            t.style.cssText = "width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1.2;border-radius:16px;background:rgba(255,255,255,.06);box-sizing:border-box;text-align:center;padding:0 14px;overflow:hidden;word-break:break-word";
-            t.textContent = stage === "cc" ? ccName(item) : (ar() ? (item.ar || item.en) : (item.en || item.ar));
-            if (stage === "city") t.setAttribute("data-k", item.key);
-            t.setAttribute("data-cc", stage === "cc" ? item : "");
-            t.setAttribute("tabindex", "-1");
-            t.className = "fr__tile";
-            t.setAttribute("role", "button");
-            gridEl.appendChild(t); tiles.push(t);
-        });
-        paint();
-        fitGrid();
+    function focusRing() {
         /* the ring this screen draws is its own; the DOM focus goes with it, so a screen reader and the
            app's own activeElement both stay inside the question */
         frNav.tiles = tiles;
@@ -136,7 +132,46 @@
         try {
             var cur = onBack ? backEl : tiles[frNav.index];
             if (cur && cur.focus) cur.focus({ preventScroll: true });
+
         } catch (eFoc) {}
+    }
+    /* Runs only when the page or the stage changes. */
+    function render() {
+        var d = global.document, all = itemsNow(), slice, i, t, item, key;
+        page = Math.max(0, Math.min(page, Math.max(0, Math.ceil(all.length / PER_PAGE) - 1)));
+        if (g < page * PER_PAGE) g = page * PER_PAGE;
+        if (g > all.length - 1) g = Math.max(0, all.length - 1);
+        page = Math.floor(g / PER_PAGE);
+        slice = all.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
+        if (stage === "cc") onBack = false;
+        if (builtStage !== stage) {
+            gridEl.innerHTML = ""; tiles = []; litEl = null;
+            if (ringEl !== backEl) ringEl = null;
+            builtStage = stage;
+        }
+        while (tiles.length > slice.length) gridEl.removeChild(tiles.pop());
+        for (i = 0; i < slice.length; i++) {
+            item = slice[i]; t = tiles[i];
+            if (!t) {
+                t = d.createElement("div");
+                t.style.cssText = "width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1.2;border-radius:16px;background:rgba(255,255,255,.06);box-sizing:border-box;text-align:center;padding:0 14px;overflow:hidden;word-break:break-word";
+                t.style.outline = "none";
+                t.style.boxShadow = "none";
+                t.setAttribute("tabindex", "-1");
+                t.className = "fr__tile";
+                t.setAttribute("role", "button");
+                gridEl.appendChild(t); tiles.push(t);
+            }
+            t.textContent = stage === "cc" ? ccName(item) : (ar() ? (item.ar || item.en) : (item.en || item.ar));
+            if (stage === "city") t.setAttribute("data-k", item.key);
+            t.setAttribute("data-cc", stage === "cc" ? item : "");
+
+        }
+        header(all.length);
+        paint();
+        key = stage + ":" + Math.ceil(slice.length / COLS);
+        if (key !== fitKey) { fitKey = key; fitGrid(); }   /* forced layout only when the row count can change */
+        focusRing();
     }
     /* 14 Dec 2026 (measured at 1280x720): the box is 40px of padding, the title line, the hint, six grid rows
        and the page counter. The rows are sized from the WIDTH (clamp(52px, 5.4167vw, 104px)), so at 720 the six
@@ -154,12 +189,20 @@
             gridEl.style.gridAutoRows = Math.max(40, Math.floor(rowH - Math.ceil(over / ROWS))) + "px";
         } catch (eFG) {}
     }
+    /* 17 Dec 2026 (Claude review, measured on the grid): the old render() clamped g up to the page it was
+       already on, so the first row of page 2 could not go back up and no key ever turned a page backwards -
+       121 cities, 11 pages, and page 1 was reachable only by leaving the city question. The page now follows
+       the cursor: a move that lands on another page is rendered as that page, in both directions. */
     function move(delta) {
-        var all = itemsNow(), n = all.length, next = g + delta;
+        var n = itemsNow().length, next = g + delta, wasPage = page;
         if (next < 0) next = 0;
         if (next > n - 1) next = n - 1;
         if (next === g) return;
-        g = next; render();
+        g = next;
+        page = Math.floor(g / PER_PAGE);
+        if (page !== wasPage) { render(); return; }
+        paint();
+        focusRing();
     }
     function close() {
         markDone();
@@ -171,6 +214,7 @@
         doneEl = null;
         if (eatKeys) { global.removeEventListener("keydown", eatKeys, true); eatKeys = null; }
         box = null; tiles = []; gridEl = null; titleEl = null; hintEl = null; pageEl = null; backEl = null; onBack = false;
+        litEl = null; ringEl = null; builtStage = ""; fitKey = ""; release();
     }
     /* 13 Dec 2026 (owner): the screen used to vanish on OK with no word about what was chosen. It says so
        for two seconds and only then closes. The line follows the RESULT: the city is applied first and the
@@ -245,6 +289,7 @@
         if (box) return false;
         var d = global.document, L = cityList();
         if (!L.length) return false;
+        settled = false;
         stage = "cc"; ccSel = ""; page = 0; g = 0; tiles = [];
         box = d.createElement("div");
         box.setAttribute("role", "dialog");
@@ -259,6 +304,7 @@
         backEl.setAttribute("data-fr-back", "1");
         backEl.style.cssText = "font-size:28px;line-height:1.2;padding:12px 30px;border-radius:16px;background:rgba(255,255,255,.06);box-sizing:border-box;margin:0 0 8px 28px";
         backEl.style.margin = ar() ? "0 0 8px 28px" : "0 28px 8px 0";
+        backEl.style.boxShadow = "none";
         backEl.textContent = ar() ? "رجوع" : TX("Back");
         var headEl = d.createElement("div");
         headEl.style.cssText = "display:flex;align-items:center;justify-content:center;direction:" + (ar() ? "rtl" : "ltr");
@@ -286,9 +332,12 @@
         return true;
     }
     /* Called once the Home Screen is up; never throws. */
-    function maybeAsk() { try { if (shouldShow()) open(); } catch (e) {} }
+    function maybeAsk() {
+        try { if (shouldShow()) open(); } catch (e) { release(); return; }
+        if (!box) release();
+    }
 
-    APL.firstRun = { shouldShow: shouldShow, open: open, close: close, maybeAsk: maybeAsk, _flag: FLAG,
+    APL.firstRun = { shouldShow: shouldShow, open: open, close: close, maybeAsk: maybeAsk, whenClosed: whenClosed, _flag: FLAG,
         isOpen: function () { return !!box; } };
     /* 13 Dec 2026 (owner): the question waited six seconds, by which time the viewer had already read Cairo's
        times and moved on - the city was decided for him by a default. It asks as soon as the Home Screen is
@@ -299,7 +348,7 @@
             var home = false;
             try { home = !!(global.APL && APL.abrarHome && APL.abrarHome.isOpen && APL.abrarHome.isOpen()); } catch (e) {}
             if (home) { maybeAsk(); return; }
-            if (tries++ < 200) global.setTimeout(tick, 50);
+            if (tries++ < 200) global.setTimeout(tick, 50); else release();
         })();
     })();
 })(window);
