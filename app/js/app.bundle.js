@@ -31812,18 +31812,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             verse.appendChild(verseNodes(split.body));
             /* design row 31: on the paper page the mark was gold and the number inside it gold too, 1.85:1.
                The mark stays gold; the digits get their own span so they can be dark (10.9:1). */
-            /* 14 Dec 2026 (owner, on his TV): with the digits in their own span the shaper never sees the
-               sign and the number together, so Tizen painted the number beside the rosette. One text node
-               lets the font substitute its composite glyph: measured advance for "\u06DD" + digits is
-               1.279em, exactly the sign alone. */
-            var anEl = el("span", "mq__ayah-number", "");
-            if (quranFaceInUse()) {
-                anEl.textContent = " \u06DD" + ayaNum(info.ayah) + " ";
-            } else {
-                /* no mushaf face on this device: the rosette is drawn, the digits sit inside it */
-                anEl.textContent = ayaNum(info.ayah);
-                ayahRingStyle(anEl);
-            }
+            /* 17 Dec 2026 (owner, on his TV): «رمز الاية في ابرار عبارة عن دايرة بالمصحف» - the mark was a
+               plain circle. U+06DD only draws its rosette when the shaper substitutes the composite glyph
+               with the digits inside it; where it does not, the device got a bare circle with the number
+               beside it, and the fallback drew a thin CSS ring instead - a circle either way. The launcher
+               has never had this: it prints the two ornate parentheses around the digits (\ufd3f .. \ufd3e),
+               which are ordinary glyphs in the same AmiriQuran face, so they look the same on every device.
+               Abrar now prints what the launcher prints - same glyphs, same face, no composite to rely on
+               and no drawn ring. */
+            var anEl = el("span", "mq__ayah-number", " \ufd3f" + ayaNum(info.ayah) + "\ufd3e ");
             verse.appendChild(anEl);
             flow.appendChild(verse); flow.appendChild(document.createTextNode(" "));
         }
@@ -32330,8 +32327,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 prevText = rawTxt;
 
                 var blockWrap = el("div", "mq__tafsir-block");
-                var badge = el("div", "mq__surah-note", quranFaceInUse() ? ("الآية \u06DD" + dg(a)) : "الآية ");
-                if (!quranFaceInUse()) { var bd = el("span", "", dg(a)); ayahRingStyle(bd); badge.appendChild(bd); }
+                /* the same mark as the page itself (17 Dec 2026): ornate parentheses, no drawn ring */
+                var badge = el("div", "mq__surah-note", "الآية \ufd3f" + dg(a) + "\ufd3e");
                 blockWrap.appendChild(badge);
 
                 txt.split("\n").forEach(function (para) {
@@ -32392,62 +32389,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         return frag;
     }
-    /* 14 Dec 2026 (owner, on his TV, second report): «الرقم بيظهر قبل رمز الدائرة». U+06DD + the digits only
-       draws the number INSIDE the rosette when the mushaf face is really what paints the run and its shaper
-       substitutes the composite glyph. Where the fallback font draws the sign, an RTL run puts the digits
-       before it - «٢۝» instead of «۝٢» - which is exactly what he sees. The mark is not trusted to the font
-       any more: when the face is not in use the digits get a drawn ring of their own, which looks the same on
-       every device. */
-    var quranFaceOK = null;
-    function mqMeasure(text, fam) {
-        var d = global.document, s = d.createElement("span");
-        s.style.cssText = "position:absolute;left:-9999px;top:0;font-size:100px;white-space:pre";
-        s.style.fontFamily = fam;
-        s.textContent = text;
-        d.body.appendChild(s);
-        var w = s.getBoundingClientRect().width;
-        d.body.removeChild(s);
-        return w;
-    }
-    /* 14 Dec 2026 (owner, third reading of the same report): the device can HAVE the mushaf face and still
-       draw the sign and the number side by side - a shaper that does not substitute the composite glyph. So
-       "is the font there" is not the question. The question is whether the sign swallows the number:
-         width(«\u06DD») vs width(«\u06DD» + a digit)
-       an enclosing sign takes the digit inside it and the run does not grow; where the digit is painted
-       beside the sign the run grows by about the digit's own width. */
-    function probeQuranFace() {
-        try {
-            var d = global.document;
-            if (!d || !d.body || !d.fonts || !d.fonts.check) { quranFaceOK = false; return; }
-            if (!d.fonts.check('41px "APL Hafs"')) return;          /* not loaded yet: still unknown */
-            var fam = '"APL Hafs", serif';
-            var wSign = mqMeasure("\u06DD", fam);
-            var wBoth = mqMeasure("\u06DD\u0661", fam);
-            var wDigit = mqMeasure("\u0661", fam);
-            if (!(wSign > 0) || !(wDigit > 0)) { quranFaceOK = false; return; }
-            quranFaceOK = (wBoth - wSign) < (wDigit * 0.5);
-        } catch (eQF) { quranFaceOK = false; }
-    }
-    /* asked for at load and settled within four seconds whatever happens */
-    (function askForTheFace() {
-        try {
-            var d = global.document;
-            if (d && d.fonts && d.fonts.load) {
-                d.fonts.load('41px "APL Hafs"').then(probeQuranFace, function () { quranFaceOK = false; });
-            }
-            global.setTimeout(function () { if (quranFaceOK === null) { probeQuranFace(); if (quranFaceOK === null) quranFaceOK = false; } }, 4000);
-        } catch (eAF) {}
-    })();
-    function quranFaceInUse() {
-        if (quranFaceOK === null) probeQuranFace();
-        return quranFaceOK !== false;                                /* unknown: keep what the app always did */
-    }
-    /* the drawn ring: the number in a circle we own, not a glyph we hope for */
-    function ayahRingStyle(e) {
-        e.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-width:1.15em;height:1.15em;" +
-            "border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box;font-size:.62em;line-height:1;" +
-            "vertical-align:middle;margin:0 .2em;padding:0 .1em";
-    }
+    /* 17 Dec 2026: the drawn ring and the U+06DD composite probe that fed it are gone with the marker they
+       served - the page prints the ornate parentheses the launcher prints (see the note where the verse is
+       built), so nothing has to be measured at load and no device gets a fallback circle. */
     function stripAyahMark(t) { return String(t).replace(/[\s\u00a0]*(?:\ufd3f[^\ufd3e\ufd3f]*\ufd3e|\u06dd[\u0660-\u0669]*)[\s\u00a0]*$/, ""); }
     function openAyahTafsir(surah, ayah, surahName, ayahText) {
         if (tafModal && tafModal.parentNode) {
@@ -32493,8 +32437,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 aText = split.body;
             }
         }
-        var verseTextEl = el("div", "mq__tf-verse-text", (quranFaceInUse() ? (aText ? aText + " \u06DD" + dg(tfModalAyah) : "الآية " + dg(tfModalAyah)) : (aText ? aText + " " : "الآية ")));
-        if (!quranFaceInUse()) { var tfRing = el("span", "", dg(tfModalAyah)); ayahRingStyle(tfRing); verseTextEl.appendChild(tfRing); }
+        var verseTextEl = el("div", "mq__tf-verse-text", (aText ? aText + " \ufd3f" + dg(tfModalAyah) + "\ufd3e" : "الآية \ufd3f" + dg(tfModalAyah) + "\ufd3e"));
         verseCard.appendChild(verseTextEl);
         body.appendChild(verseCard);
 
