@@ -64,7 +64,10 @@ assert.ok(/function firstBarTile\(\)/.test(st) && /\.closest\("\.ah-nav"\)/.test
 
 /* ---------- 3: home focus stations ---------- */
 var home = read("app/js/abrar-home.js");
-var times = block(home, "function buildTimes()", "function buildWisdom()");
+/* 17 Dec 2026: the slice used to run to buildWisdom(), which now sits AFTER buildTextStack() - so the
+   block swallowed the three text cards, which are focus stations on purpose (each opens its own reading),
+   and this assertion failed on code that is right. The block ends at the function that follows buildTimes. */
+var times = block(home, "function buildTimes()", "function paintShapeClasses()");
 assert.ok(times.indexOf("reg(card") === -1, "the times card is still a focus station");
 
 var wis = block(home, "function buildWisdom()", "function fillWisdom");

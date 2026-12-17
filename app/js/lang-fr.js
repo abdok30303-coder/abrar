@@ -2818,6 +2818,8 @@ window.APL_LANG_FR = {
  "Open in Mushaf": "Ouvrir dans le Mushaf",
  "Quran Radio is playing in the background": "La radio du Coran joue en arrière-plan",
  "Quran Radio stopped": "La radio du Coran est arrêtée",
+ "Added to favourites: ": "Ajouté aux favoris : ",
+ "Removed from favourites: ": "Retiré des favoris : ",
  "The 114 surahs in order · open a surah from its first verse": "Les 114 sourates dans l'ordre · ouvrez une sourate depuis son premier verset",
  "The 30 juz in order · jumps to the first verse of the juz": "Les 30 juz dans l'ordre · saute au premier verset du juz",
  "Arrows to move · OK to open · Back from reading returns you to the same place in the index": "Flèches pour se déplacer · OK pour ouvrir · Retour depuis la lecture vous ramène au même endroit dans l'index",

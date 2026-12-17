@@ -199,6 +199,18 @@
         var i = navTileIndex(el);
         nav.focus(i >= 0 ? i : (typeof fallback === "number" ? fallback : 0));
     }
+    /* 17 Dec 2026: the cursor on one named button of the bottom bar, by the key the bar carries */
+    var homeOpenedOnce = false;
+    function focusBarKey(key) {
+        try {
+            var el2 = root && root.querySelector ? root.querySelector('.ah-nav__item[data-nav="' + key + '"]') : null;
+            if (!el2 || !nav) return false;
+            var i = navTileIndex(el2);
+            if (i < 0) return false;
+            nav.focus(i);
+            return true;
+        } catch (eB) { return false; }
+    }
     function navTiles() {
         return allTiles().filter(function (t) {
             try { return !t || !t.el || t.el.style.display !== "none"; } catch (e) { return true; }
@@ -617,26 +629,35 @@
         c.s.textContent = String(source || "");
         c.card.classList.toggle("is-empty", !text);
     }
-    function fillStack() {
-        /* 1. the verse: the shipped daily ayah, with its reference - the same call the single card made */
+    /* 17 Dec 2026 (review): every renderHome - the 60 s rebuild and every return to the Home - re-read the three
+       texts from the packed data. The wisdom's two files went through the pack (a decompress each time) and the
+       door was scanned again for the same hadith, for a text that only changes with the day. Both are held for the
+       session now, keyed by the day index, and the three cards are filled independently so a late ayah no longer
+       reloads the other two. */
+    var stackCache = { day: null, secs: null, items: {}, hadith: null };
+    function stackDay() { return dayIndex(1e9); }   /* the app's own day counter: changes at midnight only */
+
+    function fillAyah() {
         try {
-            if (APL.dailyAyah) {
-                var v = APL.dailyAyah.today();
-                if (v) {
-                    stackData.ayah = v;
-                    var ref = v.ref;
-                    try {
-                        if (APL.lang !== "ar" && APL.quran && APL.quran.surahName && v.s) {
-                            ref = (APL.lang === "fr" ? "Sourate " : "Surah ") + APL.quran.surahName(v.s) + (APL.lang === "fr" ? " : " : ": ") + v.a;
-                        }
-                    } catch (eR) {}
-                    putText("ayah", v.text, ref);
-                } else {
-                    APL.dailyAyah.load(function () { if (refs.stack) fillStack(); });
-                }
+            if (!APL.dailyAyah) return;
+            var v = APL.dailyAyah.today();
+            if (v) {
+                stackData.ayah = v;
+                var ref = v.ref;
+                try {
+                    if (APL.lang !== "ar" && APL.quran && APL.quran.surahName && v.s) {
+                        ref = (APL.lang === "fr" ? "Sourate " : "Surah ") + APL.quran.surahName(v.s) + (APL.lang === "fr" ? " : " : ": ") + v.a;
+                    }
+                } catch (eR) {}
+                putText("ayah", v.text, ref);
+            } else {
+                /* only this card is redrawn when the verse arrives: the hadith and the wisdom are already there */
+                APL.dailyAyah.load(function () { if (refs.stack) fillAyah(); });
             }
         } catch (e0) {}
-        /* 2. a hadith from the shipped Riyad pack, the day's index in the first door */
+    }
+
+    function fillHadith() {
         var landHadith = function () {
             try {
                 APL.riyad.load(function (ok) {
@@ -650,24 +671,45 @@
         };
         if (APL.riyad) landHadith();
         else if (APL.lazyLoad) APL.lazyLoad("js/riyad.js", landHadith);
-        /* 3. a wisdom from the shipped hekam data, with the reference the section itself carries */
+    }
+
+    function fillHikma() {
         var get = function (url, done) {
             try {
                 if (APL.fetchJSON) { APL.fetchJSON(url, 10000).then(function (d) { done(d); }, function () { done(null); }); return; }
             } catch (e2) {}
             done(null);
         };
-        get("data/hekam/sections.json", function (secs) {
+        var paintSection = function (secs) {
             if (!secs || !secs.length || !refs.stack) return;
             var si = dayIndex(secs.length), sec = secs[si];
-            get("data/hekam/" + sec.file, function (d) {
+            var put = function (d) {
                 var items = (d && d.items) || [];
                 if (!items.length || !refs.stack) return;
                 var it = items[dayIndex(items.length)];
                 stackData.hikma = { section: si, at: dayIndex(items.length) };
                 putText("hikma", it.text || "", it.ref || d.name || sec.name || "");
+            };
+            if (stackCache.items[sec.file]) { put(stackCache.items[sec.file]); return; }
+            get("data/hekam/" + sec.file, function (d) {
+                if (d) stackCache.items[sec.file] = d;
+                put(d);
             });
+        };
+        if (stackCache.secs) { paintSection(stackCache.secs); return; }
+        get("data/hekam/sections.json", function (secs) {
+            if (secs && secs.length) stackCache.secs = secs;
+            paintSection(secs);
         });
+    }
+
+    function fillStack() {
+        /* the texts change with the day, so a new day drops what was held (and nothing else does) */
+        var d = stackDay();
+        if (stackCache.day !== d) { stackCache.day = d; stackCache.items = {}; stackCache.hadith = null; }
+        fillAyah();
+        fillHadith();
+        fillHikma();
     }
     /* the press: the full text, in the reader that already exists for each of the three */
     function openTextOf(kind) {
@@ -948,6 +990,8 @@
         NAV_ITEMS.forEach(function (it) {
             var item = el("div", "ah-nav__item" + (it.key === "home" ? " is-current" : ""), SVG[it.icon] + "<span>" + L(it.ar, it.en) + "</span>");
             item.setAttribute("role", "button");
+            /* 17 Dec 2026: the button's own key, so the first open can put the cursor on «السبحة» by name */
+            item.setAttribute("data-nav", it.key);
             item.addEventListener("click", it.run);
             reg(item, it.run);
             bar.appendChild(item);
@@ -1173,8 +1217,19 @@
         /* 14 Dec 2026 (owner): every open of this screen lands on «آية اليوم» - the first one and the ones
            that come back to it from another screen (open() closes whatever was on top). A 60 s rebuild does
            not come through here, so it never steals the ring. */
-        focusTile(wisEl, primaryIdx);
+        /* 17 Dec 2026 (owner): «لما نفتح ابرار يبقي الريموت واقف بشكل افتراضي على زر السبحة بس من غير ميفتحها
+           علشان نسهل الحركة» - the app opens with the cursor on «السبحة» in the bottom bar, the screen stays
+           Home and nothing opens. Only the FIRST open of a run: coming back from another screen still lands
+           on the day's verse, and the 60 s rebuild never comes through here at all. */
+        var firstOfRun = first && !homeOpenedOnce;
+        homeOpenedOnce = true;
+        if (!(firstOfRun && focusBarKey("tasbih"))) focusTile(wisEl, primaryIdx);
         reassertRingSoon();
+        /* Holds fn while the first-run question is up or still due; otherwise runs it now. */
+        var whenFree = function (fn) {
+            if (APL.firstRun && APL.firstRun.whenClosed) APL.firstRun.whenClosed(fn);
+            else fn();
+        };
         /* two frames after the class goes on is the first frame the user can actually see */
         if (global.APL_MARK && global.requestAnimationFrame) {
             global.requestAnimationFrame(function () {
@@ -1182,29 +1237,34 @@
                     global.APL_MARK("home:painted");
                     /* v0.2.1 (AI round 5): the shelf the boot held back is drawn now that the Home Screen
                        is on screen. It is a fallback and a settings surface, not the first thing shown. */
-                    if (global.APL_DRAW_SHELF) { var draw = global.APL_DRAW_SHELF; global.APL_DRAW_SHELF = null; global.setTimeout(draw, 0); }
+                    whenFree(function () {
+                        if (global.APL_DRAW_SHELF) { var draw = global.APL_DRAW_SHELF; global.APL_DRAW_SHELF = null; global.setTimeout(draw, 0); }
+                    });
                     /* v0.2.1 (AI round 9): the mushaf's index is fetched while the TV sits on the Home
                        Screen, so the first press on «المصحف» does not wait for it. */
                     /* design round 21: on an idle callback rather than a flat 1.5s, so the index is
                        usually there before the first press (the mushaf's cold open measured 380ms with
                        the index still pending and 140ms with it loaded) and never competes with the
                        Home Screen's own paint. The timeout is the guarantee, not the schedule. */
-                    (function () {
+                    whenFree(function () {
                         var go = function () { try { if (APL.quran && APL.quran.prewarm) APL.quran.prewarm(); } catch (eP) {} };
                         try {
                             if (global.requestIdleCallback) global.requestIdleCallback(go, { timeout: 2500 });
                             else global.setTimeout(go, 1500);
                         } catch (eI) { global.setTimeout(go, 1500); }
-                    })();
+                    });
                     /* v0.2.1 (AI round 11, session-resume): the TV tore the webview down on the screen the
                        reader was on; the Home Screen is up and quiet, so put that screen back - silently,
                        once, and only if it is still a screen this build can open. */
                     /* 14 Dec 2026 (measured): this ran on EVERY Home open, not only at start-up. Pressing the
+
                        bar's «Home» from the calculator closed the calculator, and 250ms later this reopened
                        it from the record the calculator itself had written - so the press changed nothing on
                        the glass. It runs only on the cold-start open now, the one that builds the screen. */
                     if (fresh && APL.sessionResume && APL.sessionResume.resume) {
-                        global.setTimeout(function () { try { APL.sessionResume.resume(); } catch (eR) {} }, 250);
+                        whenFree(function () {
+                            global.setTimeout(function () { try { APL.sessionResume.resume(); } catch (eR) {} }, 250);
+                        });
                     }
                 });
             });
@@ -1212,6 +1272,11 @@
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
         if (p() && p().refresh) {
+            /* 17 Dec 2026: the re-render after the prayer refresh stays immediate. Deferring it behind the
+               first-run question left the Home's prayer widget empty until the question was answered - the
+               city-behaviour test caught it (the next prayer read "" for ten seconds). What the question
+               really shared the thread with was the shelf draw, the prewarm and session resume, and those
+               still wait. */
             try { p().refresh().then(function () { if (openFlag) render(); }, function () {}); } catch (e) {}
         }
         if (ticker) clearInterval(ticker);

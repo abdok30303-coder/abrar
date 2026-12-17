@@ -6154,6 +6154,8 @@ window.APL_LANG_FR = {
  "Open in Mushaf": "Ouvrir dans le Mushaf",
  "Quran Radio is playing in the background": "La radio du Coran joue en arrière-plan",
  "Quran Radio stopped": "La radio du Coran est arrêtée",
+ "Added to favourites: ": "Ajouté aux favoris : ",
+ "Removed from favourites: ": "Retiré des favoris : ",
  "The 114 surahs in order · open a surah from its first verse": "Les 114 sourates dans l'ordre · ouvrez une sourate depuis son premier verset",
  "The 30 juz in order · jumps to the first verse of the juz": "Les 30 juz dans l'ordre · saute au premier verset du juz",
  "Arrows to move · OK to open · Back from reading returns you to the same place in the index": "Flèches pour se déplacer · OK pour ouvrir · Retour depuis la lecture vous ramène au même endroit dans l'index",
@@ -8192,6 +8194,10 @@ APL.countBlocks = function (ms, cls) {
     if (!prefs.migPrayerCardDefault) {
         prefs.migPrayerCardDefault = 1;
         if (prefsWereThere && prefs.prayerCard === undefined) prefs.prayerCard = "current";
+        /* 17 Dec 2026 (owner): the default look is «خفيف» for a NEW install. A TV that was already set up keeps
+           the look it has been seeing: a prefs file that never named a theme is pinned to the old default
+           («glass»), the same one-time rule the prayer card got, so nothing changes under an existing viewer. */
+        if (prefsWereThere && prefs.uiTheme === undefined) prefs.uiTheme = "glass";
         try { save("apl.prefs", prefs); } catch (ePC1) {}
     }
     /* v8.9.89: one time, the Home Screen prayer widget goes to 175% on this device (prayerWidgetScale 75). The flag lives in the prefs themselves, so it is applied once; after that every size stays his to choose and nothing forces it again. */
@@ -10426,7 +10432,15 @@ APL.countBlocks = function (ms, cls) {
     function render(stale) {
         if (!APL.homeStatus) return;
         var w = last;
-        if (!w) { APL.homeStatus.set("weather", null, 10); return; }
+        /* 17 Dec 2026 (owner): no answer yet is not "no cell". The cell keeps its place with a quiet loading
+           line, so the dashboard does not move when the weather lands, and a failed or slow request is a line
+           in a cell - never a wait. */
+        if (!w) {
+            if (failed) APL.homeStatus.set("weather", null, 10);
+            else APL.homeStatus.set("weather", '<div class="statusx__wx-wait">' +
+                (APL.lang === "ar" ? "الطقس…" : TX("Weather") + "…") + '</div>', 10);
+            return;
+        }
         var text = APL.lang === "ar" ? w.textAr : TX(w.textEn);
         var p = global.APL_CITY ? global.APL_CITY(w.placeKey) : null;
         var name = p ? (APL.lang === "ar" ? p.ar : p.en) : "";
@@ -10462,10 +10476,16 @@ APL.countBlocks = function (ms, cls) {
         APL.homeStatus.set("weather", html, 10);
     }
 
+    /* 17 Dec 2026 (owner): «مش لازم كل مره يفتح يبحث عن الطقس!». A saved answer is shown at once and the
+       network is not touched again until it is old: 45 minutes. Chosen because the shortest weather change a
+       person notices on a TV is the hour-to-hour one (Open-Meteo's own hourly steps), 45 minutes keeps the
+       reading current to within one step, and a relaunch inside that window costs nothing at all. An expired
+       value is still shown first - the refresh runs behind it, never in front of it. */
+    var FRESH_MS = 45 * 60000;
     function start() {
         last = readSaved();
         render();
-        if (last && Date.now() - last.at < 60000) { schedule(); return; }
+        if (last && Date.now() - last.at < FRESH_MS) { schedule(); return; }
         fetchNow().then(schedule, schedule);
     }
     function schedule() {
@@ -10482,6 +10502,7 @@ APL.countBlocks = function (ms, cls) {
         start: start,
         placeName: function () { var p = place(); return APL.lang === "ar" ? p.ar : p.en; },
         windUnit: function () { return unitF() ? "mph" : "km/h"; },
+        freshMs: FRESH_MS,
         describe: describe
     };
 
@@ -14122,6 +14143,9 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     }
 
     function finish(force) {   /* v8.9.136: force = the alert never played (daemon failed), so the paused sources come back whatever the key is */
+        /* 17 Dec 2026: the trial clip in Settings > Sound and alerts ended. Nothing fired, so nothing resumes and
+           nothing is written to the alert line - it is not an alert, and the readiness check must not read it as one. */
+        if (testKey) { testKey = ""; clearTimeout(testT); testT = 0; return; }
         if (alarmRestore) { var putBack = alarmRestore; putBack(); }   /* 13 Dec 2026: the mute comes back when the adhan ends, not on a blind timer */
         var ended = playingKey;                 /* v8.9.136: what just ended decides the resume and the diagnostic line */
         clearTimeout(resumeTimer);
@@ -14309,6 +14333,43 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         clearTimeout(resumeTimer);
         resumeTimer = null;
         playingKey = "";
+    }
+
+    /* 17 Dec 2026 (owner): «ضيف خيار في الصوت والتنبيهات اسمه تجربة صوت التنبيه», and «الى هو حان الان موعد ...» -
+       the spoken «حان الآن موعد صلاة الفجر» clip the alert plays, not the adhan and not a chime. It goes through
+       the same file table and the same element at the same volume as the alert, so what the owner hears in the
+       test is what he will hear at the prayer - and it is deliberately NOT markAlert()'d: nothing fired, so the
+       catch-up must never think this prayer's alert is done. It never takes the speaker from a real alert, and it
+       never outlives its own file (a 15 s ceiling in case the clip's ended event is lost). */
+    var testKey = "", testT = 0;
+    function testSound(key) {
+        var k = (key === "maghrib_ramadan") ? "maghrib" : (FILES[key] && PRAYER_KEYS[key] ? key : "isha");
+        if (testKey) { stopTest(); return "stopped"; }
+        if (playingKey && isPrayerAlert(playingKey)) return "busy";     /* a real alert is on the speaker: leave it */
+        var a = audio();
+        testKey = k;
+        try {
+            a.pause();
+            a.src = asset(FILES[k]);
+            a.volume = volume();
+            try { a.currentTime = 0; } catch (e0) {}
+            var pr = a.play();
+            if (pr && pr.catch) pr.catch(function () { stopTest(); });
+        } catch (e) { stopTest(); return "failed"; }
+        clearTimeout(testT);
+        testT = setTimeout(stopTest, 15000);
+        return "started";
+    }
+    function stopTest() {
+        clearTimeout(testT); testT = 0;
+        if (!testKey) return;
+        testKey = "";
+        try { if (el) { el.pause(); try { el.currentTime = 0; } catch (e0) {} } } catch (e1) {}
+    }
+    function testSoundState() {
+        var dur = 0, at = 0;
+        try { dur = (el && isFinite(el.duration)) ? el.duration : 0; at = (el && isFinite(el.currentTime)) ? el.currentTime : 0; } catch (e) {}
+        return { playing: !!testKey, key: testKey, file: testKey ? asset(FILES[testKey]) : "", duration: dur, at: at };
     }
 
     function play(key) {
@@ -14790,6 +14851,8 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             return APL.bgAudio.playAlertIn(k, seconds || 8, volume(), sys.pref("radioDuringAlert") !== false);
         },
         isPlaying: function () { return !!playingKey; },
+        /* the trial row in Settings > Sound and alerts (17 Dec 2026) */
+        testSound: testSound, stopTest: stopTest, testSoundState: testSoundState,
         /* for the measurement only: which alert has the speaker, and which one lost its sound to it */
         _state: function () { return { playing: playingKey, held: heldAlert && heldAlert.key, waiting: afterQueue.length }; },
         _finish: finish,
@@ -16248,6 +16311,19 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        viewer on a remote without a Back key (or who did not think to press it) was stuck in the question.
        The word «رجوع» sits next to the title; Up from the first row of the grid reaches it and OK presses it. */
     var onBack = false;
+    var LIT = "rgba(255,255,255,.22)", DIM = "rgba(255,255,255,.06)";
+    var RING = "0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus, #E8B64C)";
+    var litEl = null, ringEl = null, builtStage = "", fitKey = "";
+    var waiting = [], settled = false;
+    function whenClosed(fn) {
+        if (box || (!settled && shouldShow())) waiting.push(fn);
+        else fn();
+    }
+    function release() {
+        var q = waiting, i;
+        waiting = []; settled = true;
+        for (i = 0; i < q.length; i++) global.setTimeout(q[i], 0);   /* one task each */
+    }
 
     function citiesOf(cc) {
         var L = cityList().filter(function (c) { return (c.cc || "") === cc; });
@@ -16272,17 +16348,21 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     }
     function ccName(cc) { try { return global.APL_COUNTRY_NAME(cc) || cc; } catch (e) { return cc; } }
     function itemsNow() { return stage === "cc" ? countries() : citiesOf(ccSel); }
+    /* Touches only the elements whose look changes. */
     function paint() {
-        var i, total = itemsNow().length;
-        for (i = 0; i < tiles.length; i++) {
-            var on = i === g - page * PER_PAGE;
-            tiles[i].style.background = on ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.06)";
-            /* 13 Dec 2026 (owner): the ring here was a 3px white outline, not the app's own focus ring -
-               2px of the page colour and 5px of the focus colour, the one number the owner settled on. */
-            tiles[i].style.outline = "none";
-            tiles[i].style.boxShadow = (on && !onBack) ? "0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus, #E8B64C)" : "none";
+        var cur = tiles[g - page * PER_PAGE] || null, ring = onBack ? backEl : cur;
+        if (cur !== litEl) {
+            if (litEl) litEl.style.background = DIM;
+            if (cur) cur.style.background = LIT;
+            litEl = cur;
         }
-        if (backEl) backEl.style.boxShadow = onBack ? "0 0 0 2px #0A0F1A, 0 0 0 5px var(--ab-focus, #E8B64C)" : "none";
+        if (ring !== ringEl) {
+            if (ringEl) ringEl.style.boxShadow = "none";
+            if (ring) ring.style.boxShadow = RING;
+            ringEl = ring;
+        }
+    }
+    function header(total) {
         if (pageEl) {
             var pages = Math.max(1, Math.ceil(total / PER_PAGE));
             var n1 = APL.digits ? APL.digits(String(page + 1)) : String(page + 1), n2 = APL.digits ? APL.digits(String(pages)) : String(pages);
@@ -16292,28 +16372,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         }
         if (titleEl) titleEl.textContent = stage === "cc" ? (ar() ? "بلدك؟" : TX("Your country?")) : (ar() ? "مدينتك في " + ccName(ccSel) + "؟" : TX("Your city?") + " \u00b7 " + ccName(ccSel));
     }
-    function render() {
-        var d = global.document, all = itemsNow(), slice;
-        page = Math.max(0, Math.min(page, Math.max(0, Math.ceil(all.length / PER_PAGE) - 1)));
-        if (g < page * PER_PAGE) g = page * PER_PAGE;
-        if (g > all.length - 1) g = Math.max(0, all.length - 1);
-        page = Math.floor(g / PER_PAGE);
-        slice = all.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
-        gridEl.innerHTML = ""; tiles = [];
-        if (stage === "cc") onBack = false;
-        slice.forEach(function (item, i) {
-            var t = d.createElement("div");
-            t.style.cssText = "width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1.2;border-radius:16px;background:rgba(255,255,255,.06);box-sizing:border-box;text-align:center;padding:0 14px;overflow:hidden;word-break:break-word";
-            t.textContent = stage === "cc" ? ccName(item) : (ar() ? (item.ar || item.en) : (item.en || item.ar));
-            if (stage === "city") t.setAttribute("data-k", item.key);
-            t.setAttribute("data-cc", stage === "cc" ? item : "");
-            t.setAttribute("tabindex", "-1");
-            t.className = "fr__tile";
-            t.setAttribute("role", "button");
-            gridEl.appendChild(t); tiles.push(t);
-        });
-        paint();
-        fitGrid();
+    function focusRing() {
         /* the ring this screen draws is its own; the DOM focus goes with it, so a screen reader and the
            app's own activeElement both stay inside the question */
         frNav.tiles = tiles;
@@ -16321,7 +16380,46 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         try {
             var cur = onBack ? backEl : tiles[frNav.index];
             if (cur && cur.focus) cur.focus({ preventScroll: true });
+
         } catch (eFoc) {}
+    }
+    /* Runs only when the page or the stage changes. */
+    function render() {
+        var d = global.document, all = itemsNow(), slice, i, t, item, key;
+        page = Math.max(0, Math.min(page, Math.max(0, Math.ceil(all.length / PER_PAGE) - 1)));
+        if (g < page * PER_PAGE) g = page * PER_PAGE;
+        if (g > all.length - 1) g = Math.max(0, all.length - 1);
+        page = Math.floor(g / PER_PAGE);
+        slice = all.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
+        if (stage === "cc") onBack = false;
+        if (builtStage !== stage) {
+            gridEl.innerHTML = ""; tiles = []; litEl = null;
+            if (ringEl !== backEl) ringEl = null;
+            builtStage = stage;
+        }
+        while (tiles.length > slice.length) gridEl.removeChild(tiles.pop());
+        for (i = 0; i < slice.length; i++) {
+            item = slice[i]; t = tiles[i];
+            if (!t) {
+                t = d.createElement("div");
+                t.style.cssText = "width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1.2;border-radius:16px;background:rgba(255,255,255,.06);box-sizing:border-box;text-align:center;padding:0 14px;overflow:hidden;word-break:break-word";
+                t.style.outline = "none";
+                t.style.boxShadow = "none";
+                t.setAttribute("tabindex", "-1");
+                t.className = "fr__tile";
+                t.setAttribute("role", "button");
+                gridEl.appendChild(t); tiles.push(t);
+            }
+            t.textContent = stage === "cc" ? ccName(item) : (ar() ? (item.ar || item.en) : (item.en || item.ar));
+            if (stage === "city") t.setAttribute("data-k", item.key);
+            t.setAttribute("data-cc", stage === "cc" ? item : "");
+
+        }
+        header(all.length);
+        paint();
+        key = stage + ":" + Math.ceil(slice.length / COLS);
+        if (key !== fitKey) { fitKey = key; fitGrid(); }   /* forced layout only when the row count can change */
+        focusRing();
     }
     /* 14 Dec 2026 (measured at 1280x720): the box is 40px of padding, the title line, the hint, six grid rows
        and the page counter. The rows are sized from the WIDTH (clamp(52px, 5.4167vw, 104px)), so at 720 the six
@@ -16339,12 +16437,20 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             gridEl.style.gridAutoRows = Math.max(40, Math.floor(rowH - Math.ceil(over / ROWS))) + "px";
         } catch (eFG) {}
     }
+    /* 17 Dec 2026 (Claude review, measured on the grid): the old render() clamped g up to the page it was
+       already on, so the first row of page 2 could not go back up and no key ever turned a page backwards -
+       121 cities, 11 pages, and page 1 was reachable only by leaving the city question. The page now follows
+       the cursor: a move that lands on another page is rendered as that page, in both directions. */
     function move(delta) {
-        var all = itemsNow(), n = all.length, next = g + delta;
+        var n = itemsNow().length, next = g + delta, wasPage = page;
         if (next < 0) next = 0;
         if (next > n - 1) next = n - 1;
         if (next === g) return;
-        g = next; render();
+        g = next;
+        page = Math.floor(g / PER_PAGE);
+        if (page !== wasPage) { render(); return; }
+        paint();
+        focusRing();
     }
     function close() {
         markDone();
@@ -16356,6 +16462,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         doneEl = null;
         if (eatKeys) { global.removeEventListener("keydown", eatKeys, true); eatKeys = null; }
         box = null; tiles = []; gridEl = null; titleEl = null; hintEl = null; pageEl = null; backEl = null; onBack = false;
+        litEl = null; ringEl = null; builtStage = ""; fitKey = ""; release();
     }
     /* 13 Dec 2026 (owner): the screen used to vanish on OK with no word about what was chosen. It says so
        for two seconds and only then closes. The line follows the RESULT: the city is applied first and the
@@ -16430,6 +16537,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (box) return false;
         var d = global.document, L = cityList();
         if (!L.length) return false;
+        settled = false;
         stage = "cc"; ccSel = ""; page = 0; g = 0; tiles = [];
         box = d.createElement("div");
         box.setAttribute("role", "dialog");
@@ -16444,6 +16552,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         backEl.setAttribute("data-fr-back", "1");
         backEl.style.cssText = "font-size:28px;line-height:1.2;padding:12px 30px;border-radius:16px;background:rgba(255,255,255,.06);box-sizing:border-box;margin:0 0 8px 28px";
         backEl.style.margin = ar() ? "0 0 8px 28px" : "0 28px 8px 0";
+        backEl.style.boxShadow = "none";
         backEl.textContent = ar() ? "رجوع" : TX("Back");
         var headEl = d.createElement("div");
         headEl.style.cssText = "display:flex;align-items:center;justify-content:center;direction:" + (ar() ? "rtl" : "ltr");
@@ -16471,9 +16580,12 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         return true;
     }
     /* Called once the Home Screen is up; never throws. */
-    function maybeAsk() { try { if (shouldShow()) open(); } catch (e) {} }
+    function maybeAsk() {
+        try { if (shouldShow()) open(); } catch (e) { release(); return; }
+        if (!box) release();
+    }
 
-    APL.firstRun = { shouldShow: shouldShow, open: open, close: close, maybeAsk: maybeAsk, _flag: FLAG,
+    APL.firstRun = { shouldShow: shouldShow, open: open, close: close, maybeAsk: maybeAsk, whenClosed: whenClosed, _flag: FLAG,
         isOpen: function () { return !!box; } };
     /* 13 Dec 2026 (owner): the question waited six seconds, by which time the viewer had already read Cairo's
        times and moved on - the city was decided for him by a default. It asks as soon as the Home Screen is
@@ -16484,7 +16596,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             var home = false;
             try { home = !!(global.APL && APL.abrarHome && APL.abrarHome.isOpen && APL.abrarHome.isOpen()); } catch (e) {}
             if (home) { maybeAsk(); return; }
-            if (tries++ < 200) global.setTimeout(tick, 50);
+            if (tries++ < 200) global.setTimeout(tick, 50); else release();
         })();
     })();
 })(window);
@@ -21196,6 +21308,27 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            hosts the grid is the prayer page - but the viewer pressed «الحكم». The bar is the shared one,
            so the screen on top says which item is current. */
         try { bars("wisdom"); } catch (eHk) {}
+        /* 17 Dec 2026 (owner): «عند فتح صفحة الحكم الريموت يبقي واقف على زر حكمة عشوائية افتراضيا». attachBars
+           gives this screen's nav the bar's buttons as well, so the ring render() placed by index landed on the
+           grid's first square instead. The random button is found in the nav's own tile list and focused there -
+           by element, not by position - and nothing is opened: OK is still the viewer's press. */
+        var landOnRandom = function () {
+            try {
+                if (!openFlag || mode !== "hikam-home") return false;
+                var rndEl = root && root.querySelector ? root.querySelector(".adhh-tile--rnd") : null;
+                if (!rndEl || !nav || !nav.tiles) return false;
+                for (var ri = 0; ri < nav.tiles.length; ri++) {
+                    if (nav.tiles[ri] === rndEl) { nav.focus(ri); return true; }
+                }
+            } catch (eR2) {}
+            return false;
+        };
+        /* the grid is built from the lazy-loaded library on a cold open, and the bar arrives after the render,
+           so the ring is set again once each of those has settled - but only while this page is still the one
+           on screen, so it can never steal the ring from something the viewer opened meanwhile */
+        landOnRandom();
+        global.setTimeout(landOnRandom, 320);
+        global.setTimeout(landOnRandom, 900);
     }
     /* Wisdom & Sermons: section squares like the adhkar page; OK opens the section on its first wisdom in the reading window
        (js/hikam.js). The last square opens the full library list (the older reader) so nothing in the library is lost. */
@@ -26663,6 +26796,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* v1.99.0 FIX: this function used to be the home-screen refresh, but a second one (reload of the app list,
        further down) replaced it, so on Home / coming back the prayer and task cards waited for their 15 s tick.
        It is now APL.refreshWidgets and every return path calls it: the cards are redrawn at once (< 1 s). */
+    /* runs now when the app is already on screen, otherwise the moment the splash comes down (or 6 s at the
+       latest, so a build that never sets the flag still gets its weather) */
+    function whenBooted(fn) {
+        var waited = 0;
+        (function wait() {
+            if (global.APL_BOOT_OK || waited > 6000) { try { fn(); } catch (e) {} return; }
+            waited += 120;
+            setTimeout(wait, 120);
+        })();
+    }
     APL.refreshWidgets = function (force) {
         var now = Date.now();
         /* v8.8.2: forced calls get the same 250 ms guard, but instead of being dropped they are
@@ -26680,7 +26823,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var w = APL.weather;
             if (w && w.refresh && !(w.busy && w.busy())) {
                 var cur = w.get && w.get();
-                if (!cur || now - (cur.at || 0) > 300000) w.refresh();
+                /* a saved reading is good for the weather's own window (45 min), so opening the app shows it
+                   without touching the network; only an older one is refreshed, and that behind the value */
+                if (!cur || now - (cur.at || 0) > (w.freshMs || 2700000)) {
+                    /* 17 Dec 2026 (owner): «ابرار ديما بيعلق ٣ثوانى اول ميفتح وهو بيدور عن الطقس». This refresh runs
+                       from the Home's own first paint, which is inside the boot window - the weather request was on
+                       the air at 339 ms, before the splash came down at 488 ms. Nothing may be asked of the network
+                       until the viewer is looking at the app: the request waits for APL_BOOT_OK. The Home is complete
+                       without it (the times and the widget are drawn from local data), and the weather fills its own
+                       cell when it arrives. */
+                    /* start() shows the saved reading first and only asks the network when it is older than the
+                       weather's own window; refresh() would ask every time. */
+                    whenBooted(function () { try { if (w.start) w.start(); else w.refresh(); } catch (eW2) {} });
+                }
             }
         } catch (e) {}
     };
@@ -31812,18 +31967,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             verse.appendChild(verseNodes(split.body));
             /* design row 31: on the paper page the mark was gold and the number inside it gold too, 1.85:1.
                The mark stays gold; the digits get their own span so they can be dark (10.9:1). */
-            /* 14 Dec 2026 (owner, on his TV): with the digits in their own span the shaper never sees the
-               sign and the number together, so Tizen painted the number beside the rosette. One text node
-               lets the font substitute its composite glyph: measured advance for "\u06DD" + digits is
-               1.279em, exactly the sign alone. */
-            var anEl = el("span", "mq__ayah-number", "");
-            if (quranFaceInUse()) {
-                anEl.textContent = " \u06DD" + ayaNum(info.ayah) + " ";
-            } else {
-                /* no mushaf face on this device: the rosette is drawn, the digits sit inside it */
-                anEl.textContent = ayaNum(info.ayah);
-                ayahRingStyle(anEl);
-            }
+            /* 17 Dec 2026 (owner, on his TV): «رمز الاية في ابرار عبارة عن دايرة بالمصحف» - the mark was a
+               plain circle. U+06DD only draws its rosette when the shaper substitutes the composite glyph
+               with the digits inside it; where it does not, the device got a bare circle with the number
+               beside it, and the fallback drew a thin CSS ring instead - a circle either way. The launcher
+               has never had this: it prints the two ornate parentheses around the digits (\ufd3f .. \ufd3e),
+               which are ordinary glyphs in the same AmiriQuran face, so they look the same on every device.
+               Abrar now prints what the launcher prints - same glyphs, same face, no composite to rely on
+               and no drawn ring. */
+            var anEl = el("span", "mq__ayah-number", " \ufd3f" + ayaNum(info.ayah) + "\ufd3e ");
             verse.appendChild(anEl);
             flow.appendChild(verse); flow.appendChild(document.createTextNode(" "));
         }
@@ -32330,8 +32482,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 prevText = rawTxt;
 
                 var blockWrap = el("div", "mq__tafsir-block");
-                var badge = el("div", "mq__surah-note", quranFaceInUse() ? ("الآية \u06DD" + dg(a)) : "الآية ");
-                if (!quranFaceInUse()) { var bd = el("span", "", dg(a)); ayahRingStyle(bd); badge.appendChild(bd); }
+                /* the same mark as the page itself (17 Dec 2026): ornate parentheses, no drawn ring */
+                var badge = el("div", "mq__surah-note", "الآية \ufd3f" + dg(a) + "\ufd3e");
                 blockWrap.appendChild(badge);
 
                 txt.split("\n").forEach(function (para) {
@@ -32392,62 +32544,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         }
         return frag;
     }
-    /* 14 Dec 2026 (owner, on his TV, second report): «الرقم بيظهر قبل رمز الدائرة». U+06DD + the digits only
-       draws the number INSIDE the rosette when the mushaf face is really what paints the run and its shaper
-       substitutes the composite glyph. Where the fallback font draws the sign, an RTL run puts the digits
-       before it - «٢۝» instead of «۝٢» - which is exactly what he sees. The mark is not trusted to the font
-       any more: when the face is not in use the digits get a drawn ring of their own, which looks the same on
-       every device. */
-    var quranFaceOK = null;
-    function mqMeasure(text, fam) {
-        var d = global.document, s = d.createElement("span");
-        s.style.cssText = "position:absolute;left:-9999px;top:0;font-size:100px;white-space:pre";
-        s.style.fontFamily = fam;
-        s.textContent = text;
-        d.body.appendChild(s);
-        var w = s.getBoundingClientRect().width;
-        d.body.removeChild(s);
-        return w;
-    }
-    /* 14 Dec 2026 (owner, third reading of the same report): the device can HAVE the mushaf face and still
-       draw the sign and the number side by side - a shaper that does not substitute the composite glyph. So
-       "is the font there" is not the question. The question is whether the sign swallows the number:
-         width(«\u06DD») vs width(«\u06DD» + a digit)
-       an enclosing sign takes the digit inside it and the run does not grow; where the digit is painted
-       beside the sign the run grows by about the digit's own width. */
-    function probeQuranFace() {
-        try {
-            var d = global.document;
-            if (!d || !d.body || !d.fonts || !d.fonts.check) { quranFaceOK = false; return; }
-            if (!d.fonts.check('41px "APL Hafs"')) return;          /* not loaded yet: still unknown */
-            var fam = '"APL Hafs", serif';
-            var wSign = mqMeasure("\u06DD", fam);
-            var wBoth = mqMeasure("\u06DD\u0661", fam);
-            var wDigit = mqMeasure("\u0661", fam);
-            if (!(wSign > 0) || !(wDigit > 0)) { quranFaceOK = false; return; }
-            quranFaceOK = (wBoth - wSign) < (wDigit * 0.5);
-        } catch (eQF) { quranFaceOK = false; }
-    }
-    /* asked for at load and settled within four seconds whatever happens */
-    (function askForTheFace() {
-        try {
-            var d = global.document;
-            if (d && d.fonts && d.fonts.load) {
-                d.fonts.load('41px "APL Hafs"').then(probeQuranFace, function () { quranFaceOK = false; });
-            }
-            global.setTimeout(function () { if (quranFaceOK === null) { probeQuranFace(); if (quranFaceOK === null) quranFaceOK = false; } }, 4000);
-        } catch (eAF) {}
-    })();
-    function quranFaceInUse() {
-        if (quranFaceOK === null) probeQuranFace();
-        return quranFaceOK !== false;                                /* unknown: keep what the app always did */
-    }
-    /* the drawn ring: the number in a circle we own, not a glyph we hope for */
-    function ayahRingStyle(e) {
-        e.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-width:1.15em;height:1.15em;" +
-            "border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box;font-size:.62em;line-height:1;" +
-            "vertical-align:middle;margin:0 .2em;padding:0 .1em";
-    }
+    /* 17 Dec 2026: the drawn ring and the U+06DD composite probe that fed it are gone with the marker they
+       served - the page prints the ornate parentheses the launcher prints (see the note where the verse is
+       built), so nothing has to be measured at load and no device gets a fallback circle. */
     function stripAyahMark(t) { return String(t).replace(/[\s\u00a0]*(?:\ufd3f[^\ufd3e\ufd3f]*\ufd3e|\u06dd[\u0660-\u0669]*)[\s\u00a0]*$/, ""); }
     function openAyahTafsir(surah, ayah, surahName, ayahText) {
         if (tafModal && tafModal.parentNode) {
@@ -32493,8 +32592,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 aText = split.body;
             }
         }
-        var verseTextEl = el("div", "mq__tf-verse-text", (quranFaceInUse() ? (aText ? aText + " \u06DD" + dg(tfModalAyah) : "الآية " + dg(tfModalAyah)) : (aText ? aText + " " : "الآية ")));
-        if (!quranFaceInUse()) { var tfRing = el("span", "", dg(tfModalAyah)); ayahRingStyle(tfRing); verseTextEl.appendChild(tfRing); }
+        var verseTextEl = el("div", "mq__tf-verse-text", (aText ? aText + " \ufd3f" + dg(tfModalAyah) + "\ufd3e" : "الآية \ufd3f" + dg(tfModalAyah) + "\ufd3e"));
         verseCard.appendChild(verseTextEl);
         body.appendChild(verseCard);
 
@@ -33625,6 +33723,72 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var modalFocusIdx = 0;
     /* v8.9.9: long-press OK on a reciter row toggles its favorite */
     var lpTimer = null, lpItem = -1, lpFired = false, pickTimer = null;
+    /* 17 Dec 2026 (owner: «ضغطه طويله على اسم القارئ بصفحة الاستماع لازم تضيفه للمفضله»): the reciter pill on the
+       player has two meanings now - a short press opens the picker as before, a held press favourites the
+       reciter that is playing. Told apart the way the hadith reader tells them apart: a release decides when
+       the set sends one, and the press stream decides when it does not (a press that arrives before the short
+       action has run is the same finger, however slowly the set repeats). */
+    var pillDownAt = 0, pillLastAt = 0, pillShort = null;
+    /* 17 Dec 2026 (owner): a held OK on the reciter pill toggles the favourite, and the confirmation has to be
+       read from the sofa. The app's own toast cannot do it here: abrar-screens.css hides #toast on Abrar Home
+       screens (so the old shelf's toast never shows through the new Home) and the toast sits at z-index 140
+       under this page's overlay at 9999. The chip is drawn inside the overlay instead, in the empty band above
+       the panel - measured at 1920x1080: the panel starts at y=82, the chip ends at y=58. */
+    var favChipEl = null, favChipT = 0;
+    function favChipShow(text, added) {
+        try {
+            var host = document.body || overlayEl || rootEl;
+            if (!favChipEl || !favChipEl.parentNode) {
+                favChipEl = document.createElement("div");
+                favChipEl.className = "qa-fav-chip";
+                favChipEl.setAttribute("role", "status");
+                favChipEl.innerHTML = '<span class="qa-fav-chip__h"></span><span class="qa-fav-chip__t"></span>';
+                host.appendChild(favChipEl);
+            }
+            favChipEl.style.direction = (APL.lang === "ar") ? "rtl" : "ltr";
+            favChipEl.querySelector(".qa-fav-chip__h").textContent = added ? "\u2665" : "\u2661";
+            favChipEl.querySelector(".qa-fav-chip__t").textContent = text;
+            favChipEl.classList.toggle("is-added", !!added);
+            favChipEl.classList.add("is-on");
+            clearTimeout(favChipT);
+            favChipT = setTimeout(function () {
+                try { favChipEl.classList.remove("is-on"); } catch (eH) {}
+            }, 2000);
+        } catch (eC) {}
+    }
+    function favChipHide() {
+        try { clearTimeout(favChipT); if (favChipEl) favChipEl.classList.remove("is-on"); } catch (eD) {}
+    }
+
+    function pillTarget() { return !!(btnReciter && isOpen && !activeModal && focusArea === "top" && topFocusIdx === 1); }
+    function pillCancel() { if (pillShort) { clearTimeout(pillShort); pillShort = null; } }
+    function pillShortAction() { pillDownAt = 0; pillLastAt = 0; openReciterPicker(); }
+    function pillFavToggle() {
+        var had = favReciters.indexOf(curReciter) !== -1, r = getReciterObj(curReciter);
+        toggleFavReciter(curReciter, btnReciter);
+        try {
+            var nm = (APL.lang === "ar" ? (r.name_ar || r.name) : (r.name || r.name_ar)) || "";
+            favChipShow(had ? T("أُزيل من المفضلة: ", "Removed from favourites: ") + nm
+                            : T("أُضيف إلى المفضلة: ", "Added to favourites: ") + nm, !had);
+        } catch (eF) {}
+        try { btnReciter.classList.toggle("is-fav", favReciters.indexOf(curReciter) !== -1); } catch (eC) {}
+    }
+    function pillPress() {
+        var now = Date.now();
+        if (pillDownAt && now - pillLastAt < 350) {          /* the same finger, repeating */
+            pillLastAt = now;
+            pillCancel();
+            if (now - pillDownAt >= 500) pillFavToggle();
+            return;
+        }
+        pillDownAt = now; pillLastAt = now;
+        pillCancel();
+        pillShort = setTimeout(function () {
+            pillShort = null;
+            if (!pillTarget()) { pillDownAt = 0; pillLastAt = 0; return; }
+            pillShortAction();
+        }, 550);
+    }
     function lpCancel() { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
     function pickCancel() { if (pickTimer) { clearTimeout(pickTimer); pickTimer = null; } }
 
@@ -35833,7 +35997,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         } else {
             var isEnterKey = (code === 13 || code === 65385 || code === 29443 || code === (K && K.ENTER));
             if (isEnterKey) {
-                activateFocusedItem();
+                if (pillTarget()) pillPress(); else activateFocusedItem();
                 e.preventDefault();
                 if (e.stopPropagation) e.stopPropagation();
             }
@@ -35847,6 +36011,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function onKeyUp(e) {
         if (!isOpen) return;
         var code = e.keyCode;
+        /* the reciter pill: held past the boundary favourites it, anything shorter opens the picker */
+        var pillEnter = (code === 13 || code === 65385 || code === 29443 || code === (K && K.ENTER));
+        if (pillEnter && pillDownAt && !activeModal) {
+            var heldMs = Date.now() - pillDownAt;
+            pillCancel();
+            pillDownAt = 0; pillLastAt = 0;
+            if (heldMs >= 500) pillFavToggle(); else pillShortAction();
+            return;
+        }
         if (activeModal !== "reciter") { lpCancel(); pickCancel(); return; }
         var lpEnter = (code === 13 || code === 65385 || code === 29443 || code === (K && K.ENTER));
         if (!lpEnter) return;
@@ -37163,6 +37336,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                count saw two answers. showScreen() turns the declaration into the white pill when the screen
                actually opens. */
             item.className = "ah-nav__item";
+            /* 17 Dec 2026: the item's own name on the element, so a screen can put the cursor on one button
+               by key («السبحة» on the first open of Home) instead of by its position in the row. */
+            item.setAttribute("data-nav", it.key);
             if (it.key === opts.current) item.setAttribute("data-current", "1");
             item.setAttribute("role", "button");
             item.innerHTML = ((APL.navIcons || {})[it.icon] || "");
@@ -37641,6 +37817,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var i = navTileIndex(el);
         nav.focus(i >= 0 ? i : (typeof fallback === "number" ? fallback : 0));
     }
+    /* 17 Dec 2026: the cursor on one named button of the bottom bar, by the key the bar carries */
+    var homeOpenedOnce = false;
+    function focusBarKey(key) {
+        try {
+            var el2 = root && root.querySelector ? root.querySelector('.ah-nav__item[data-nav="' + key + '"]') : null;
+            if (!el2 || !nav) return false;
+            var i = navTileIndex(el2);
+            if (i < 0) return false;
+            nav.focus(i);
+            return true;
+        } catch (eB) { return false; }
+    }
     function navTiles() {
         return allTiles().filter(function (t) {
             try { return !t || !t.el || t.el.style.display !== "none"; } catch (e) { return true; }
@@ -38059,26 +38247,35 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         c.s.textContent = String(source || "");
         c.card.classList.toggle("is-empty", !text);
     }
-    function fillStack() {
-        /* 1. the verse: the shipped daily ayah, with its reference - the same call the single card made */
+    /* 17 Dec 2026 (review): every renderHome - the 60 s rebuild and every return to the Home - re-read the three
+       texts from the packed data. The wisdom's two files went through the pack (a decompress each time) and the
+       door was scanned again for the same hadith, for a text that only changes with the day. Both are held for the
+       session now, keyed by the day index, and the three cards are filled independently so a late ayah no longer
+       reloads the other two. */
+    var stackCache = { day: null, secs: null, items: {}, hadith: null };
+    function stackDay() { return dayIndex(1e9); }   /* the app's own day counter: changes at midnight only */
+
+    function fillAyah() {
         try {
-            if (APL.dailyAyah) {
-                var v = APL.dailyAyah.today();
-                if (v) {
-                    stackData.ayah = v;
-                    var ref = v.ref;
-                    try {
-                        if (APL.lang !== "ar" && APL.quran && APL.quran.surahName && v.s) {
-                            ref = (APL.lang === "fr" ? "Sourate " : "Surah ") + APL.quran.surahName(v.s) + (APL.lang === "fr" ? " : " : ": ") + v.a;
-                        }
-                    } catch (eR) {}
-                    putText("ayah", v.text, ref);
-                } else {
-                    APL.dailyAyah.load(function () { if (refs.stack) fillStack(); });
-                }
+            if (!APL.dailyAyah) return;
+            var v = APL.dailyAyah.today();
+            if (v) {
+                stackData.ayah = v;
+                var ref = v.ref;
+                try {
+                    if (APL.lang !== "ar" && APL.quran && APL.quran.surahName && v.s) {
+                        ref = (APL.lang === "fr" ? "Sourate " : "Surah ") + APL.quran.surahName(v.s) + (APL.lang === "fr" ? " : " : ": ") + v.a;
+                    }
+                } catch (eR) {}
+                putText("ayah", v.text, ref);
+            } else {
+                /* only this card is redrawn when the verse arrives: the hadith and the wisdom are already there */
+                APL.dailyAyah.load(function () { if (refs.stack) fillAyah(); });
             }
         } catch (e0) {}
-        /* 2. a hadith from the shipped Riyad pack, the day's index in the first door */
+    }
+
+    function fillHadith() {
         var landHadith = function () {
             try {
                 APL.riyad.load(function (ok) {
@@ -38092,24 +38289,45 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         };
         if (APL.riyad) landHadith();
         else if (APL.lazyLoad) APL.lazyLoad("js/riyad.js", landHadith);
-        /* 3. a wisdom from the shipped hekam data, with the reference the section itself carries */
+    }
+
+    function fillHikma() {
         var get = function (url, done) {
             try {
                 if (APL.fetchJSON) { APL.fetchJSON(url, 10000).then(function (d) { done(d); }, function () { done(null); }); return; }
             } catch (e2) {}
             done(null);
         };
-        get("data/hekam/sections.json", function (secs) {
+        var paintSection = function (secs) {
             if (!secs || !secs.length || !refs.stack) return;
             var si = dayIndex(secs.length), sec = secs[si];
-            get("data/hekam/" + sec.file, function (d) {
+            var put = function (d) {
                 var items = (d && d.items) || [];
                 if (!items.length || !refs.stack) return;
                 var it = items[dayIndex(items.length)];
                 stackData.hikma = { section: si, at: dayIndex(items.length) };
                 putText("hikma", it.text || "", it.ref || d.name || sec.name || "");
+            };
+            if (stackCache.items[sec.file]) { put(stackCache.items[sec.file]); return; }
+            get("data/hekam/" + sec.file, function (d) {
+                if (d) stackCache.items[sec.file] = d;
+                put(d);
             });
+        };
+        if (stackCache.secs) { paintSection(stackCache.secs); return; }
+        get("data/hekam/sections.json", function (secs) {
+            if (secs && secs.length) stackCache.secs = secs;
+            paintSection(secs);
         });
+    }
+
+    function fillStack() {
+        /* the texts change with the day, so a new day drops what was held (and nothing else does) */
+        var d = stackDay();
+        if (stackCache.day !== d) { stackCache.day = d; stackCache.items = {}; stackCache.hadith = null; }
+        fillAyah();
+        fillHadith();
+        fillHikma();
     }
     /* the press: the full text, in the reader that already exists for each of the three */
     function openTextOf(kind) {
@@ -38390,6 +38608,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         NAV_ITEMS.forEach(function (it) {
             var item = el("div", "ah-nav__item" + (it.key === "home" ? " is-current" : ""), SVG[it.icon] + "<span>" + L(it.ar, it.en) + "</span>");
             item.setAttribute("role", "button");
+            /* 17 Dec 2026: the button's own key, so the first open can put the cursor on «السبحة» by name */
+            item.setAttribute("data-nav", it.key);
             item.addEventListener("click", it.run);
             reg(item, it.run);
             bar.appendChild(item);
@@ -38615,8 +38835,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* 14 Dec 2026 (owner): every open of this screen lands on «آية اليوم» - the first one and the ones
            that come back to it from another screen (open() closes whatever was on top). A 60 s rebuild does
            not come through here, so it never steals the ring. */
-        focusTile(wisEl, primaryIdx);
+        /* 17 Dec 2026 (owner): «لما نفتح ابرار يبقي الريموت واقف بشكل افتراضي على زر السبحة بس من غير ميفتحها
+           علشان نسهل الحركة» - the app opens with the cursor on «السبحة» in the bottom bar, the screen stays
+           Home and nothing opens. Only the FIRST open of a run: coming back from another screen still lands
+           on the day's verse, and the 60 s rebuild never comes through here at all. */
+        var firstOfRun = first && !homeOpenedOnce;
+        homeOpenedOnce = true;
+        if (!(firstOfRun && focusBarKey("tasbih"))) focusTile(wisEl, primaryIdx);
         reassertRingSoon();
+        /* Holds fn while the first-run question is up or still due; otherwise runs it now. */
+        var whenFree = function (fn) {
+            if (APL.firstRun && APL.firstRun.whenClosed) APL.firstRun.whenClosed(fn);
+            else fn();
+        };
         /* two frames after the class goes on is the first frame the user can actually see */
         if (global.APL_MARK && global.requestAnimationFrame) {
             global.requestAnimationFrame(function () {
@@ -38624,29 +38855,34 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     global.APL_MARK("home:painted");
                     /* v0.2.1 (AI round 5): the shelf the boot held back is drawn now that the Home Screen
                        is on screen. It is a fallback and a settings surface, not the first thing shown. */
-                    if (global.APL_DRAW_SHELF) { var draw = global.APL_DRAW_SHELF; global.APL_DRAW_SHELF = null; global.setTimeout(draw, 0); }
+                    whenFree(function () {
+                        if (global.APL_DRAW_SHELF) { var draw = global.APL_DRAW_SHELF; global.APL_DRAW_SHELF = null; global.setTimeout(draw, 0); }
+                    });
                     /* v0.2.1 (AI round 9): the mushaf's index is fetched while the TV sits on the Home
                        Screen, so the first press on «المصحف» does not wait for it. */
                     /* design round 21: on an idle callback rather than a flat 1.5s, so the index is
                        usually there before the first press (the mushaf's cold open measured 380ms with
                        the index still pending and 140ms with it loaded) and never competes with the
                        Home Screen's own paint. The timeout is the guarantee, not the schedule. */
-                    (function () {
+                    whenFree(function () {
                         var go = function () { try { if (APL.quran && APL.quran.prewarm) APL.quran.prewarm(); } catch (eP) {} };
                         try {
                             if (global.requestIdleCallback) global.requestIdleCallback(go, { timeout: 2500 });
                             else global.setTimeout(go, 1500);
                         } catch (eI) { global.setTimeout(go, 1500); }
-                    })();
+                    });
                     /* v0.2.1 (AI round 11, session-resume): the TV tore the webview down on the screen the
                        reader was on; the Home Screen is up and quiet, so put that screen back - silently,
                        once, and only if it is still a screen this build can open. */
                     /* 14 Dec 2026 (measured): this ran on EVERY Home open, not only at start-up. Pressing the
+
                        bar's «Home» from the calculator closed the calculator, and 250ms later this reopened
                        it from the record the calculator itself had written - so the press changed nothing on
                        the glass. It runs only on the cold-start open now, the one that builds the screen. */
                     if (fresh && APL.sessionResume && APL.sessionResume.resume) {
-                        global.setTimeout(function () { try { APL.sessionResume.resume(); } catch (eR) {} }, 250);
+                        whenFree(function () {
+                            global.setTimeout(function () { try { APL.sessionResume.resume(); } catch (eR) {} }, 250);
+                        });
                     }
                 });
             });
@@ -38654,6 +38890,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         document.body.classList.add("has-abrar-home");
         APL.pushNav(nav);
         if (p() && p().refresh) {
+            /* 17 Dec 2026: the re-render after the prayer refresh stays immediate. Deferring it behind the
+               first-run question left the Home's prayer widget empty until the question was answered - the
+               city-behaviour test caught it (the next prayer read "" for ten seconds). What the question
+               really shared the thread with was the shelf draw, the prewarm and session resume, and those
+               still wait. */
             try { p().refresh().then(function () { if (openFlag) render(); }, function () {}); } catch (e) {}
         }
         if (ticker) clearInterval(ticker);
@@ -39035,7 +39276,60 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             { label: L("حجم خط الواجهة", "Interface text size"), value: function () { return APL.pct ? APL.pct(fontPct()) : fontPct() + "%"; }, action: L("تغيير", "Change"), run: fontNext }
         ];
     }
+    /* 17 Dec 2026 (owner): «تجربة صوت التنبيه» - the spoken «حان الآن موعد صلاة …» clip the alert plays, not the
+       adhan. The default is the next prayer, so one press gives the sound the TV is about to make; the row says
+       what is playing and offers the stop in the same place, which is the visual confirmation (the app's toast is
+       hidden on every Abrar screen, so a toast here would have been invisible). */
+    function nextPrayerKey() {
+        try {
+            var P = APL.prayer;
+            if (P && P.list && APL.prayerState && APL.prayerState.of) {
+                var now = new global.Date(), cands = [], base = now.getTime();
+                for (var d = -1; d <= 1; d++) {
+                    var day = new global.Date(base + d * 86400000);
+                    var iso = day.getFullYear() + "-" + ("0" + (day.getMonth() + 1)).slice(-2) + "-" + ("0" + day.getDate()).slice(-2);
+                    (P.list(iso) || []).forEach(function (r) { if (r && r.at) cands.push(r); });
+                }
+                var st = APL.prayerState.of(cands, now);
+                if (st && st.next && st.next.key && /^(fajr|dhuhr|asr|maghrib|isha)$/.test(String(st.next.key))) return String(st.next.key);
+            }
+        } catch (e) {}
+        return "isha";
+    }
+    function trialState() {
+        try { return APL.prayerAlert && APL.prayerAlert.testSoundState ? APL.prayerAlert.testSoundState() : { playing: false, key: "" }; }
+        catch (e) { return { playing: false, key: "" }; }
+    }
+    function prayerName(k) {
+        var n = { fajr: L("الفجر", "Fajr"), dhuhr: L("الظهر", "Dhuhr"), asr: L("العصر", "Asr"), maghrib: L("المغرب", "Maghrib"), isha: L("العشاء", "Isha") };
+        return n[String(k || "")] || n.isha;
+    }
+    var trialTick = 0, trialShown = false;
+    function trialRun() {
+        var st = trialState();
+        var res = "";
+        try { res = APL.prayerAlert && APL.prayerAlert.testSound ? APL.prayerAlert.testSound(trialKey()) : ""; } catch (e) { res = ""; }
+        if (res === "busy") { say(L("فيه تنبيه صلاة شغال دلوقتي", "A prayer alert is playing right now")); return; }
+        /* the clip ends by itself: repaint the row when it does, once, and never leave a timer behind */
+        clearInterval(trialTick); trialTick = 0;
+        trialShown = trialState().playing;
+        if (trialShown) {
+            trialTick = setInterval(function () {
+                var now = trialState().playing;
+                if (now === trialShown) return;
+                trialShown = now;
+                clearInterval(trialTick); trialTick = 0;
+                try { render(null, focusIndex); } catch (e) {}
+            }, 300);
+        }
+    }
+    /* which prayer the trial speaks for: the next one, unless a trial is already running */
+    function trialKey() {
+        var st = trialState();
+        return st.playing && st.key ? st.key : nextPrayerKey();
+    }
     function rowsSound() {
+        var tr = trialState();
         return [
             {
                 label: L("تنبيه الأذان", "Adhan alert"),
@@ -39047,6 +39341,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 label: L("أصوات التنقل", "Navigation sounds"),
                 value: function () { return pref("uiSounds") !== false ? L("مفعّل", "On") : L("مطفأ", "Off"); },
                 sw: { on: function () { return pref("uiSounds") !== false; }, set: function (v) { setPref("uiSounds", v); } }
+            },
+            {
+                label: L("تجربة صوت التنبيه", "Test the alert sound"),
+                value: function () {
+                    var st = trialState();
+                    if (st.playing) return L("بيشتغل الآن · أوقفه", "Playing now · stop it");
+                    return L("صلاة ", "Prayer: ") + prayerName(trialKey());
+                },
+                action: tr.playing ? L("إيقاف", "Stop") : L("تشغيل", "Play"),
+                run: trialRun
             },
             {
                 label: L("عدم الإزعاج", "Do not disturb"),
@@ -42291,7 +42595,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
    The four looks live in css/abrar-themes.css, keyed on <html data-theme="...">. This file owns the
    choice: it reads the pref, writes the attribute on the document element, and re-applies it when
    the pref changes - no reload, and the same path at boot and from Settings.
-   Pref: uiTheme = glass | mashrabiya | night | sepia   (glass is the shipped default)
+   Pref: uiTheme = glass | mashrabiya | night | sepia | nightink | lite   (lite is the default for a new
+   install since 17 Dec 2026; an install that already had a theme keeps it)
    ============================================================================================ */
 (function (global) {
     var APL = global.APL = global.APL || {};
@@ -42303,15 +42608,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { key: "sepia",      ar: "ورق ومصحف",  en: "Parchment",     fr: "Parchemin",     swatch: "linear-gradient(90deg,#221A12,#D08A5A)" },
         /* 14 Dec 2026 (owner): «حبر الليل» - ink #0D0F0B, copper #C6A15B, ivory #F2EDE3. A fifth look, so the
            four that shipped keep their values and the owner's palette is one choice away. */
-        { key: "nightink",   ar: "حبر الليل",  en: "Night ink",     fr: "Encre de nuit", swatch: "linear-gradient(90deg,#0D0F0B,#C6A15B)" }
+        { key: "nightink",   ar: "حبر الليل",  en: "Night ink",     fr: "Encre de nuit", swatch: "linear-gradient(90deg,#0D0F0B,#C6A15B)" },
+        /* 17 Dec 2026 (owner): «خلي الثيم الافتراضي يكون ثيم خفيف مش زجاجي تقيل». The same Abrar identity with the
+           glass's cost taken out - no backdrop-filter, no blur filters, one shadow - and it is what a NEW install
+           opens on. Every other look stays in the list exactly as it was, and an install that already chose one
+           keeps it (js/system.js pins the old default for a prefs file that never named a theme). */
+        { key: "lite",       ar: "خفيف",       en: "Lite",          fr: "Léger",         swatch: "linear-gradient(90deg,#0A1020,#F5C842)" }
     ];
-    var cur = "glass";
+    var cur = "lite";
     function known(k) { for (var i = 0; i < LIST.length; i++) if (LIST[i].key === k) return true; return false; }
     function store() { return APL.sys || global.sys || null; }   /* the pref store is APL.sys in this build */
-    function stored() { try { var s = store(); return String((s && s.pref(KEY)) || "glass"); } catch (e) { return "glass"; } }
+    function stored() { try { var s = store(); return String((s && s.pref(KEY)) || "lite"); } catch (e) { return "lite"; } }
     function apply() {
         var k = stored();
-        if (!known(k)) k = "glass";          /* an older build's value lands on the default, never nowhere */
+        if (!known(k)) k = "lite";           /* an older build's value lands on the default, never nowhere */
         cur = k;
         try { global.document.documentElement.setAttribute("data-theme", k); } catch (e) {}
     }
