@@ -33625,6 +33625,72 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var modalFocusIdx = 0;
     /* v8.9.9: long-press OK on a reciter row toggles its favorite */
     var lpTimer = null, lpItem = -1, lpFired = false, pickTimer = null;
+    /* 17 Dec 2026 (owner: «ضغطه طويله على اسم القارئ بصفحة الاستماع لازم تضيفه للمفضله»): the reciter pill on the
+       player has two meanings now - a short press opens the picker as before, a held press favourites the
+       reciter that is playing. Told apart the way the hadith reader tells them apart: a release decides when
+       the set sends one, and the press stream decides when it does not (a press that arrives before the short
+       action has run is the same finger, however slowly the set repeats). */
+    var pillDownAt = 0, pillLastAt = 0, pillShort = null;
+    /* 17 Dec 2026 (owner): a held OK on the reciter pill toggles the favourite, and the confirmation has to be
+       read from the sofa. The app's own toast cannot do it here: abrar-screens.css hides #toast on Abrar Home
+       screens (so the old shelf's toast never shows through the new Home) and the toast sits at z-index 140
+       under this page's overlay at 9999. The chip is drawn inside the overlay instead, in the empty band above
+       the panel - measured at 1920x1080: the panel starts at y=82, the chip ends at y=58. */
+    var favChipEl = null, favChipT = 0;
+    function favChipShow(text, added) {
+        try {
+            var host = document.body || overlayEl || rootEl;
+            if (!favChipEl || !favChipEl.parentNode) {
+                favChipEl = document.createElement("div");
+                favChipEl.className = "qa-fav-chip";
+                favChipEl.setAttribute("role", "status");
+                favChipEl.innerHTML = '<span class="qa-fav-chip__h"></span><span class="qa-fav-chip__t"></span>';
+                host.appendChild(favChipEl);
+            }
+            favChipEl.style.direction = (APL.lang === "ar") ? "rtl" : "ltr";
+            favChipEl.querySelector(".qa-fav-chip__h").textContent = added ? "\u2665" : "\u2661";
+            favChipEl.querySelector(".qa-fav-chip__t").textContent = text;
+            favChipEl.classList.toggle("is-added", !!added);
+            favChipEl.classList.add("is-on");
+            clearTimeout(favChipT);
+            favChipT = setTimeout(function () {
+                try { favChipEl.classList.remove("is-on"); } catch (eH) {}
+            }, 2000);
+        } catch (eC) {}
+    }
+    function favChipHide() {
+        try { clearTimeout(favChipT); if (favChipEl) favChipEl.classList.remove("is-on"); } catch (eD) {}
+    }
+
+    function pillTarget() { return !!(btnReciter && isOpen && !activeModal && focusArea === "top" && topFocusIdx === 1); }
+    function pillCancel() { if (pillShort) { clearTimeout(pillShort); pillShort = null; } }
+    function pillShortAction() { pillDownAt = 0; pillLastAt = 0; openReciterPicker(); }
+    function pillFavToggle() {
+        var had = favReciters.indexOf(curReciter) !== -1, r = getReciterObj(curReciter);
+        toggleFavReciter(curReciter, btnReciter);
+        try {
+            var nm = (APL.lang === "ar" ? (r.name_ar || r.name) : (r.name || r.name_ar)) || "";
+            favChipShow(had ? T("أُزيل من المفضلة: ", "Removed from favourites: ") + nm
+                            : T("أُضيف إلى المفضلة: ", "Added to favourites: ") + nm, !had);
+        } catch (eF) {}
+        try { btnReciter.classList.toggle("is-fav", favReciters.indexOf(curReciter) !== -1); } catch (eC) {}
+    }
+    function pillPress() {
+        var now = Date.now();
+        if (pillDownAt && now - pillLastAt < 350) {          /* the same finger, repeating */
+            pillLastAt = now;
+            pillCancel();
+            if (now - pillDownAt >= 500) pillFavToggle();
+            return;
+        }
+        pillDownAt = now; pillLastAt = now;
+        pillCancel();
+        pillShort = setTimeout(function () {
+            pillShort = null;
+            if (!pillTarget()) { pillDownAt = 0; pillLastAt = 0; return; }
+            pillShortAction();
+        }, 550);
+    }
     function lpCancel() { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
     function pickCancel() { if (pickTimer) { clearTimeout(pickTimer); pickTimer = null; } }
 
@@ -35833,7 +35899,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         } else {
             var isEnterKey = (code === 13 || code === 65385 || code === 29443 || code === (K && K.ENTER));
             if (isEnterKey) {
-                activateFocusedItem();
+                if (pillTarget()) pillPress(); else activateFocusedItem();
                 e.preventDefault();
                 if (e.stopPropagation) e.stopPropagation();
             }
@@ -35847,6 +35913,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function onKeyUp(e) {
         if (!isOpen) return;
         var code = e.keyCode;
+        /* the reciter pill: held past the boundary favourites it, anything shorter opens the picker */
+        var pillEnter = (code === 13 || code === 65385 || code === 29443 || code === (K && K.ENTER));
+        if (pillEnter && pillDownAt && !activeModal) {
+            var heldMs = Date.now() - pillDownAt;
+            pillCancel();
+            pillDownAt = 0; pillLastAt = 0;
+            if (heldMs >= 500) pillFavToggle(); else pillShortAction();
+            return;
+        }
         if (activeModal !== "reciter") { lpCancel(); pickCancel(); return; }
         var lpEnter = (code === 13 || code === 65385 || code === 29443 || code === (K && K.ENTER));
         if (!lpEnter) return;

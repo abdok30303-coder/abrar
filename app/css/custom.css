@@ -6942,6 +6942,31 @@ html body .mq__paper.hl-on .mq__ayah.is-target.is-active-ayah {
    so the number the screen exists for was cut off at the bottom. The block is bounded now and fades on its
    last line: the dhikr stays on the screen (it is the text being counted) and the counter stays visible.
    ========================================================================== */
+/* 17 Dec 2026: the reciter pill shows that this reciter is a favourite, the same heart the picker's rows use */
+.qa-pill--reciter.is-fav::after { content: "\2665"; color: #e8546a; margin-inline-start: 8px; font-size: 20px; line-height: 1; }
+/* 17 Dec 2026 (owner): the confirmation of a held OK on the reciter pill. Drawn inside the player overlay, in
+   the empty band above its panel (1920x1080: panel top y=82, chip y=10..58), because the app toast is hidden on
+   Abrar Home screens and would sit under this overlay anyway. 24px so it reads from three metres. */
+.qa-fav-chip {
+    position: fixed; top: 10px; left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    z-index: 10001;
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 9px 24px; border-radius: 9999px;
+    background: rgba(22, 24, 30, .96);
+    border: 1px solid rgba(255, 255, 255, .16);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .10);
+    color: #ffffff;
+    font-family: "APL Punct", "APL Tajawal", "APL Arabic", sans-serif;
+    font-size: 24px; font-weight: 600; line-height: 1.25;
+    white-space: nowrap;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 180ms ease, transform 180ms ease;
+}
+.qa-fav-chip.is-on { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+.qa-fav-chip__h { font-size: 24px; line-height: 1; color: #e8546a; }
+.qa-fav-chip:not(.is-added) .qa-fav-chip__h { color: rgba(255, 255, 255, .55); }
+
 .tb-dhikr-long {
     max-height: 260px;
     overflow: hidden;
