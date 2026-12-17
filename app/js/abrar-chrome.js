@@ -616,6 +616,9 @@
                count saw two answers. showScreen() turns the declaration into the white pill when the screen
                actually opens. */
             item.className = "ah-nav__item";
+            /* 17 Dec 2026: the item's own name on the element, so a screen can put the cursor on one button
+               by key («السبحة» on the first open of Home) instead of by its position in the row. */
+            item.setAttribute("data-nav", it.key);
             if (it.key === opts.current) item.setAttribute("data-current", "1");
             item.setAttribute("role", "button");
             item.innerHTML = ((APL.navIcons || {})[it.icon] || "");

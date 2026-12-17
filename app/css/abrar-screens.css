@@ -68,6 +68,15 @@ body.font-150 .ah-t__s { font-size: calc(28px * 1.35); }
 
 body.big-text .ah-wis__lab { font-size: calc(28px * 1.15); }
 body.font-150 .ah-wis__lab { font-size: calc(28px * 1.35); }
+/* 17 Dec 2026 (review): the three texts of the day are drawn by .ah-scard__*, which the size settings did not
+   know about - «حجم خط الواجهة» changed the Home around them and left them alone. The same two steps as the
+   wisdom label beside them, so one setting still moves one screen. */
+body.big-text .ah-scard__lab { font-size: calc(22px * 1.15); }
+body.font-150 .ah-scard__lab { font-size: calc(22px * 1.35); }
+body.big-text .ah-scard__t { font-size: calc(27px * 1.15); }
+body.font-150 .ah-scard__t { font-size: calc(27px * 1.35); }
+body.big-text .ah-scard__s { font-size: calc(20px * 1.15); }
+body.font-150 .ah-scard__s { font-size: calc(20px * 1.35); }
 body.big-text .ah-go__t, body.big-text .ah-go__s { font-size: calc(28px * 1.15); }
 body.font-150 .ah-go__t, body.font-150 .ah-go__s { font-size: calc(28px * 1.35); }
 /* The old shelf stays in the DOM (the menu button brings it back), but it must not
