@@ -21302,6 +21302,27 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            hosts the grid is the prayer page - but the viewer pressed «الحكم». The bar is the shared one,
            so the screen on top says which item is current. */
         try { bars("wisdom"); } catch (eHk) {}
+        /* 17 Dec 2026 (owner): «عند فتح صفحة الحكم الريموت يبقي واقف على زر حكمة عشوائية افتراضيا». attachBars
+           gives this screen's nav the bar's buttons as well, so the ring render() placed by index landed on the
+           grid's first square instead. The random button is found in the nav's own tile list and focused there -
+           by element, not by position - and nothing is opened: OK is still the viewer's press. */
+        var landOnRandom = function () {
+            try {
+                if (!openFlag || mode !== "hikam-home") return false;
+                var rndEl = root && root.querySelector ? root.querySelector(".adhh-tile--rnd") : null;
+                if (!rndEl || !nav || !nav.tiles) return false;
+                for (var ri = 0; ri < nav.tiles.length; ri++) {
+                    if (nav.tiles[ri] === rndEl) { nav.focus(ri); return true; }
+                }
+            } catch (eR2) {}
+            return false;
+        };
+        /* the grid is built from the lazy-loaded library on a cold open, and the bar arrives after the render,
+           so the ring is set again once each of those has settled - but only while this page is still the one
+           on screen, so it can never steal the ring from something the viewer opened meanwhile */
+        landOnRandom();
+        global.setTimeout(landOnRandom, 320);
+        global.setTimeout(landOnRandom, 900);
     }
     /* Wisdom & Sermons: section squares like the adhkar page; OK opens the section on its first wisdom in the reading window
        (js/hikam.js). The last square opens the full library list (the older reader) so nothing in the library is lost. */
