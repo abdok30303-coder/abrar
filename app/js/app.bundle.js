@@ -10470,10 +10470,16 @@ APL.countBlocks = function (ms, cls) {
         APL.homeStatus.set("weather", html, 10);
     }
 
+    /* 17 Dec 2026 (owner): «مش لازم كل مره يفتح يبحث عن الطقس!». A saved answer is shown at once and the
+       network is not touched again until it is old: 45 minutes. Chosen because the shortest weather change a
+       person notices on a TV is the hour-to-hour one (Open-Meteo's own hourly steps), 45 minutes keeps the
+       reading current to within one step, and a relaunch inside that window costs nothing at all. An expired
+       value is still shown first - the refresh runs behind it, never in front of it. */
+    var FRESH_MS = 45 * 60000;
     function start() {
         last = readSaved();
         render();
-        if (last && Date.now() - last.at < 60000) { schedule(); return; }
+        if (last && Date.now() - last.at < FRESH_MS) { schedule(); return; }
         fetchNow().then(schedule, schedule);
     }
     function schedule() {
@@ -10490,6 +10496,7 @@ APL.countBlocks = function (ms, cls) {
         start: start,
         placeName: function () { var p = place(); return APL.lang === "ar" ? p.ar : p.en; },
         windUnit: function () { return unitF() ? "mph" : "km/h"; },
+        freshMs: FRESH_MS,
         describe: describe
     };
 
@@ -26789,14 +26796,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var w = APL.weather;
             if (w && w.refresh && !(w.busy && w.busy())) {
                 var cur = w.get && w.get();
-                if (!cur || now - (cur.at || 0) > 300000) {
+                /* a saved reading is good for the weather's own window (45 min), so opening the app shows it
+                   without touching the network; only an older one is refreshed, and that behind the value */
+                if (!cur || now - (cur.at || 0) > (w.freshMs || 2700000)) {
                     /* 17 Dec 2026 (owner): «ابرار ديما بيعلق ٣ثوانى اول ميفتح وهو بيدور عن الطقس». This refresh runs
                        from the Home's own first paint, which is inside the boot window - the weather request was on
                        the air at 339 ms, before the splash came down at 488 ms. Nothing may be asked of the network
                        until the viewer is looking at the app: the request waits for APL_BOOT_OK. The Home is complete
                        without it (the times and the widget are drawn from local data), and the weather fills its own
                        cell when it arrives. */
-                    whenBooted(function () { try { w.refresh(); } catch (eW2) {} });
+                    /* start() shows the saved reading first and only asks the network when it is older than the
+                       weather's own window; refresh() would ask every time. */
+                    whenBooted(function () { try { if (w.start) w.start(); else w.refresh(); } catch (eW2) {} });
                 }
             }
         } catch (e) {}

@@ -249,10 +249,16 @@
         APL.homeStatus.set("weather", html, 10);
     }
 
+    /* 17 Dec 2026 (owner): «مش لازم كل مره يفتح يبحث عن الطقس!». A saved answer is shown at once and the
+       network is not touched again until it is old: 45 minutes. Chosen because the shortest weather change a
+       person notices on a TV is the hour-to-hour one (Open-Meteo's own hourly steps), 45 minutes keeps the
+       reading current to within one step, and a relaunch inside that window costs nothing at all. An expired
+       value is still shown first - the refresh runs behind it, never in front of it. */
+    var FRESH_MS = 45 * 60000;
     function start() {
         last = readSaved();
         render();
-        if (last && Date.now() - last.at < 60000) { schedule(); return; }
+        if (last && Date.now() - last.at < FRESH_MS) { schedule(); return; }
         fetchNow().then(schedule, schedule);
     }
     function schedule() {
@@ -269,6 +275,7 @@
         start: start,
         placeName: function () { var p = place(); return APL.lang === "ar" ? p.ar : p.en; },
         windUnit: function () { return unitF() ? "mph" : "km/h"; },
+        freshMs: FRESH_MS,
         describe: describe
     };
 

@@ -192,8 +192,11 @@ window.addEventListener("load", function () {
            12 Dec 2026 added «المحراب الحي» at the top of Appearance - it opens the Mihrab's own screen.
            It sits FIRST in the section on purpose: this probe presses RIGHT on a section's last row and
            expects a value to change, and an action row would navigate away instead. */
-        /* 14 Dec 2026 (measured on fea9365, fr@1920): 3/3/1/1/4/9/5 = 26 rows behind the seven sections. */
-        if (total !== 26) why.push("rows=" + total);
+        /* 14 Dec 2026 (measured on fea9365, fr@1920): 3/3/1/1/4/9/5 = 26 rows behind the seven sections.
+           17 Dec 2026: «تجربة صوت التنبيه» added one row to «الصوت والتنبيهات», so the sound section is 5
+           and the total 27. The count is here to catch a section that loses its rows, not to freeze the
+           list: every section must still have at least one row and the cursor must still walk them all. */
+        if (total !== 27) why.push("rows=" + total);
         at("done");
         document.title = (why.length ? "SET-FAIL " : "SET-OK ") +
             "sections=" + names.length + " rows=" + counts.join("/") +

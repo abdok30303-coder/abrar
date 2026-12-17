@@ -240,14 +240,18 @@
             var w = APL.weather;
             if (w && w.refresh && !(w.busy && w.busy())) {
                 var cur = w.get && w.get();
-                if (!cur || now - (cur.at || 0) > 300000) {
+                /* a saved reading is good for the weather's own window (45 min), so opening the app shows it
+                   without touching the network; only an older one is refreshed, and that behind the value */
+                if (!cur || now - (cur.at || 0) > (w.freshMs || 2700000)) {
                     /* 17 Dec 2026 (owner): «ابرار ديما بيعلق ٣ثوانى اول ميفتح وهو بيدور عن الطقس». This refresh runs
                        from the Home's own first paint, which is inside the boot window - the weather request was on
                        the air at 339 ms, before the splash came down at 488 ms. Nothing may be asked of the network
                        until the viewer is looking at the app: the request waits for APL_BOOT_OK. The Home is complete
                        without it (the times and the widget are drawn from local data), and the weather fills its own
                        cell when it arrives. */
-                    whenBooted(function () { try { w.refresh(); } catch (eW2) {} });
+                    /* start() shows the saved reading first and only asks the network when it is older than the
+                       weather's own window; refresh() would ask every time. */
+                    whenBooted(function () { try { if (w.start) w.start(); else w.refresh(); } catch (eW2) {} });
                 }
             }
         } catch (e) {}
