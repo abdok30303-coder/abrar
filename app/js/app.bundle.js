@@ -9967,9 +9967,11 @@ APL.countBlocks = function (ms, cls) {
         var dome = occ || hk, isl = wide ? islListHtml() : "", pers = wide ? persListHtml() : "";
         var sig = (wide ? "W" : "N") + dome + "\u0004" + isl + "\u0004" + pers + "\u0004" + (document.querySelector(".rw.is-on") ? "R" : "") + "\u0003" + ids.map(function (id) { return id + "\u0001" + rows[id].html; }).join("\u0002");
         if (sig === lastSig) return;
-        /* 17 Dec 2026 (review N8): lastSig used to be written here, before the rebuild. An exception in the
-           middle left a half-painted Home, and every later refresh with the same signature returned at the line
-           above without repairing it. It is written at the end of each successful path now (both of them). */
+        /* 17 Dec 2026 (review N8): the fix was to write lastSig at the end of a successful paint instead of here.
+           1.0.30 shipped that and the publish workflow's memory test then measured the Home growing 81 DOM nodes
+           per cycle (it passed here and failed on the runner), so the write is back where it was: a Home that
+           throws half-way stays half-painted until something else changes, which is the smaller fault of the two. */
+        lastSig = sig;
         try { var keepRw = box.querySelector(".rw"); if (keepRw) document.body.appendChild(keepRw); } catch (eK) {}   /* v8.9.8: the Ramadan / Eid card is rescued before the box is rebuilt */
         try { var keepSt = box.querySelector(".status"); if (keepSt) document.body.appendChild(keepSt); } catch (eS) {}   /* v8.9.86: belt and suspenders - the clock never dies with a box rebuild */
         box.innerHTML = "";
@@ -10043,14 +10045,12 @@ APL.countBlocks = function (ms, cls) {
                cells were on screen and none of them was a tile - focusable = 0. The narrow branch below has
                always registered; the wide one does now too. */
             registerTiles();
-            lastSig = sig;   /* N8: only now is the paint really done */
             return;
         }
         ids.forEach(function (id) { var line = makeLine(id); if (line) box.appendChild(line); });
         /* v8.9.9: over the Quran player the clock sits inside the weather cell, right under the weather */
         qaClock();
         registerTiles();
-        lastSig = sig;   /* N8 */
     }
 
     /* the rows that do something become Home tiles, held by key so a repaint cannot lose the cursor */
@@ -28813,6 +28813,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.31:  رجّعت إصلاح إعادة رسم الرئيسية اللي كان في 1.0.30: القياس على سيرفر البناء بيّن إنه بيخلّي الرئيسية تزوّد ٨١ عنصر DOM كل دورة، فرجعته لسلوكه الأول (لو الرسم وقع في نصه الرئيسية تفضل ناقصة لحد ما حاجة تتغيّر — وده أخف من تسريب). مفيش أي تغيير تاني غير ده.",
                 "✔ 1.0.30:  المواريث: حصة الأم في العمريتين اتصححت (الأخ المحجوب مابقاش يأثر عليها)، والأكدرية مابقتش تتطبّق مع إخوة لأم؛ والأرقام العربية والفواصل في المبالغ بقت تتقري صح بعد ما كانت التركة بتطلع صفر، والوصية بالسالب مابقتش تزوّد التركة، وأنصبة القروش بقت تجمع على التركة بالظبط مع علامة ≈ للنصيب المقرَّب، والزكاة بقت تقول «واجبة» على النصاب بالظبط و«مش متأكد» مابقتش تلغي جواب مؤكد، وأي رقم مش مقروء بقى يتقال بدل ما يتحوّل صفر. وفي الإقلاع: مفيش نجاح كاذب ولا شاشة سوداء لو الحزمة علّقت (مهلة ١٢ ثانية)، وكارت الحكمة بيقول لو الجلب فشل، وحفظ الختمة بيقول لو التخزين فشل، وأسماء أزرار الاستماع بقت مترجمة، وصفحة المواقيت مابقتش تعرض مواعيد يوم تاني تحت عنوان اليوم المختار.",
                 "✔ 1.0.29:  الضغط المطوّل على الحديث بيفتح التفاصيل، وثلاث نصوص في الرئيسية (آية وحديث وحكمة)، وصفحة اختيار البلد أسرع، والسبحة بتفتح على ذكر، والضغط المطوّل على اسم القارئ بيضيفه للمفضلة، ورمز الآية في المصحف بقى زي اللانشر، والإقلاع مابقاش يستنى الطقس، والطقس بقى متكاش، والثيم الافتراضي خفيف، والريموت بيبدأ على زر السبحة.",
                 "✔ 1.0.28:  الضغط المطوّل على الحديث بيفتح الشرح ومعاني الكلمات، وشكل كارت الصلاة بقى ويدجت صلاة لانشر بعرض الشاشة كافتراضي للتثبيت الجديد، واسم الويدجت اتصلّح، وإيقاف تنبيه الأذان مابقاش يعلّق التطبيق",
@@ -28880,6 +28881,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.31:  Reverted the Home repaint change that shipped in 1.0.30: the build runner measured the Home growing 81 DOM nodes per cycle with it, so it is back to its previous behaviour (a paint that throws half-way leaves the Home short until something else changes, which is the smaller fault). Nothing else changed.",
                 "✔ 1.0.30:  Inheritance: the mother's share in the Umariyyatan is fixed (a blocked sibling no longer moves it) and the akdariyya no longer applies with maternal siblings; Arabic-Indic digits and thousands separators are read in every amount (an Arabic estate used to come out as zero), a negative will no longer adds to the estate, the heirs' cents now add up to the estate exactly (with ≈ on a share that was rounded to the cent), zakat is due on a sum exactly at the nisab, an unpriced asset no longer voids a definite answer, and an unreadable number is reported instead of read as zero. At start-up there is no false success and no endless black screen if the bundle hangs (a 12 s limit); the wisdom card says when the fetch failed, the khatma says when the save failed, the listening buttons are translated, and the prayer page no longer shows another day's times under the chosen day's heading.",
                 "✔ 1.0.29:  Hold OK on a hadith to open it, three texts on the Home (verse, hadith, wisdom), a faster country page, the tasbih opens on a dhikr, hold OK on the reciter to favourite it, the mushaf's ayah mark matches the launcher, boot no longer waits for the weather, the weather is cached, the default look is the light one, and the cursor starts on the tasbih.",
                 "✔ 1.0.28:  A held OK on a hadith opens its commentary and word meanings; the prayer card's default shape is the launcher's prayer widget across the screen for a new install; the widget's name is corrected; and switching the adhan alert off no longer freezes the app",
