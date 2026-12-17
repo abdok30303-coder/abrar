@@ -17025,6 +17025,16 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        Indexed by tab and position, the same keys get() already uses. An empty string means the card
        has no translation to show (the three surahs card is an instruction, not a dhikr); a missing
        entry falls back to the English line. */
+    /* 14 Dec 2026 (owner): «سبحان الله والحمد لله والله أكبر…» (a hundred times) is the last card of both the
+       morning and the evening list, and the French map had no entry for it, so a French viewer read the English
+       line on the last card of each. This is a DRAFT: it follows the wording already used in this table, and it
+       waits for the owner's review before anyone calls it final. */
+    var FR_TASBIH100 = "« Gloire à Allah, louange à Allah, Allah est le Plus Grand. Il n’y a de divinité [digne d’adoration] qu’Allah, Seul, sans associé. À Lui appartient la royauté et à Lui revient la louange, et Il est Omnipotent sur toute chose. » (cent fois ou davantage)";
+    /* The two quick items js/adhkar-more.js appends to each list (a short praise said three times) are the last
+       cards of the morning and the evening list on the screen. DRAFTS as well: they follow the wording above and
+       wait for the owner's review. */
+    var FR_ATHNI_M = "« J’ai atteint le matin en Te louant de toute louange, et j’atteste qu’il n’y a de divinité qu’Allah. » (trois fois)";
+    var FR_ATHNI_E = "« J’ai atteint le soir en Te louant de toute louange, et j’atteste qu’il n’y a de divinité qu’Allah. » (trois fois)";
     var FR = {
         morning: {
             0: "« Allah ! Il n’y a de divinité [digne d’adoration] que Lui, le Vivant, Celui qui subsiste par Lui-même et qui fait subsister toute chose. Ni somnolence ni sommeil ne Le saisissent. À Lui appartient tout ce qui est dans les cieux et sur la Terre. Qui peut intercéder auprès de Lui sans Sa permission ? Il sait ce qui est devant eux et ce qui est derrière eux, tandis qu’ils n’embrassent de Sa science que ce qu’Il veut. Son Repose-pied s’étend sur les cieux et la Terre, dont la garde ne Lui coûte aucune peine. Et Il est le Très-Haut, le Très-Grand. »",
@@ -17047,7 +17057,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             17: "« Il n’y a aucune divinité [digne d'adoration] excepté Allah, Seul, sans associé. La Royauté Lui appartient et la louange Lui revient. Il donne la vie et donne la mort. Et Il est Omnipotent sur toute chose. »",
             18: "« Gloire et Pureté à Allah que je loue. »",
             19: "« J'implore le pardon d'Allah et je me repens à Lui »",
-            22: "« Ô Allah ! Prie sur Muhammad et sur la famille de Muhammad comme Tu as prié sur Abraham et sur la famille d'Abraham. Certes, Tu es digne de louange et de glorification. Ô Allah ! Bénis Muhammad et la famille de Muhammad comme Tu as béni Abraham et la famille d'Abraham. Certes, Tu es digne de louange et de glorification»"
+            20: FR_TASBIH100,
+            21: FR_ATHNI_M,
+            /* js/adhkar-more.js appends two items to the morning list, so the screen's last two cards are these.
+               The map already carried the salawat at 22 - it only looked orphaned against the 21-item data file. */
+            22: "« Ô Allah ! Prie sur Muhammad et sur la famille de Muhammad comme Tu as prié sur Abraham et sur la famille d’Abraham. Certes, Tu es digne de louange et de glorification. Ô Allah ! Bénis Muhammad et la famille de Muhammad comme Tu as béni Abraham et la famille d’Abraham. Certes, Tu es digne de louange et de glorification»"
         },
         evening: {
             0: "« Allah ! Il n’y a de divinité [digne d’adoration] que Lui, le Vivant, Celui qui subsiste par Lui-même et qui fait subsister toute chose. Ni somnolence ni sommeil ne Le saisissent. À Lui appartient tout ce qui est dans les cieux et sur la Terre. Qui peut intercéder auprès de Lui sans Sa permission ? Il sait ce qui est devant eux et ce qui est derrière eux, tandis qu’ils n’embrassent de Sa science que ce qu’Il veut. Son Repose-pied s’étend sur les cieux et la Terre, dont la garde ne Lui coûte aucune peine. Et Il est le Très-Haut, le Très-Grand. »",
@@ -17069,7 +17083,9 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             16: "« Il n’y a aucune divinité [digne d'adoration] excepté Allah, Seul, sans associé. La Royauté Lui appartient et la louange Lui revient. Il donne la vie et donne la mort. Et Il est Omnipotent sur toute chose. »",
             17: "« Gloire et Pureté à Allah que je loue. »",
             18: "« J'implore le pardon d'Allah et je me repens à Lui »",
-            21: "« Ô Allah ! Prie sur Muhammad et sur la famille de Muhammad comme Tu as prié sur Abraham et sur la famille d'Abraham. Certes, Tu es digne de louange et de glorification. Ô Allah ! Bénis Muhammad et la famille de Muhammad comme Tu as béni Abraham et la famille d'Abraham. Certes, Tu es digne de louange et de glorification»"
+            19: FR_TASBIH100,
+            20: FR_ATHNI_E,
+            21: "« Ô Allah ! Prie sur Muhammad et sur la famille de Muhammad comme Tu as prié sur Abraham et sur la famille d’Abraham. Certes, Tu es digne de louange et de glorification. Ô Allah ! Bénis Muhammad et la famille de Muhammad comme Tu as béni Abraham et la famille d’Abraham. Certes, Tu es digne de louange et de glorification»"
         }
     };
     function frOf(tab, idx) {
