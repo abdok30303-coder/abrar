@@ -6936,6 +6936,20 @@ html body .mq__paper.hl-on .mq__ayah.is-target.is-active-ayah {
 .ah-hero__elapsed { font-size: 28px; line-height: 1.2; font-weight: 500; color: var(--ab-text-3, #B7BECB); white-space: nowrap; }
 
 /* ============================================================================
+   17 Dec 2026 (owner: «اية الكرسي طالعه فوق في السبحة»): a long dhikr - Ayat al-Kursi is the first of them -
+   grew the text column until the counter was pushed out of the card. Measured on 1.0.28 at 1920x1080: the
+   text block was 376px tall, the column 665px with 724px of content, and the 170px counter started at y=651,
+   so the number the screen exists for was cut off at the bottom. The block is bounded now and fades on its
+   last line: the dhikr stays on the screen (it is the text being counted) and the counter stays visible.
+   ========================================================================== */
+.tb-dhikr-long {
+    max-height: 260px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent);
+    mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent);
+}
+
+/* ============================================================================
    16 Dec 2026 (owner): the second shape of the next-prayer card is the launcher's prayer widget.
    The markup is APL.prayer.widgetHtml({variant:"home"}) - the same function apl-plus-musalla's home
    calls - and .pw / .pw__* below are the launcher's own rules, so nothing inside the card is redrawn

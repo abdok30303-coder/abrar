@@ -454,6 +454,11 @@
                no source, and a religious text without its source is the worst thing on this screen. Only a
                surah:ayah reference is lifted out; narrator tails stay in the long-press virtue view. */
             var raw = src[i].text || "", ref = "", mm = raw.match(/\(([^()]*:\s*\d+(?:\s*[-–]\s*\d+)?)\)/);
+            /* 17 Dec 2026 (owner: «اية الكرسي طالعه فوق في السبحة»): a long text that is read ONCE is a reading
+               item, not something to count - Ayat al-Kursi is the first of them in the morning list. On the
+               counter screen it filled the card and pushed the counter out of it. The counter's list skips them;
+               they are untouched on the Adhkar screen, which is where they are read. */
+            if ((Number(src[i].count) || 1) <= 1 && raw.length > 120) continue;
             if (mm) ref = mm[1].replace(/\s*:\s*/, " ").replace(/[0-9]/g, function (ch) { return "٠١٢٣٤٥٦٧٨٩".charAt(+ch); });
             /* E7 (11 Dec): a reference is a citation, not the dhikr itself, so it speaks the interface's language:
                English reads «Al-Baqarah 255» and Arabic keeps «البقرة ٢٥٥». The English form is read out of the
