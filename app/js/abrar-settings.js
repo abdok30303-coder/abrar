@@ -269,7 +269,60 @@
             { label: L("حجم خط الواجهة", "Interface text size"), value: function () { return APL.pct ? APL.pct(fontPct()) : fontPct() + "%"; }, action: L("تغيير", "Change"), run: fontNext }
         ];
     }
+    /* 17 Dec 2026 (owner): «تجربة صوت التنبيه» - the spoken «حان الآن موعد صلاة …» clip the alert plays, not the
+       adhan. The default is the next prayer, so one press gives the sound the TV is about to make; the row says
+       what is playing and offers the stop in the same place, which is the visual confirmation (the app's toast is
+       hidden on every Abrar screen, so a toast here would have been invisible). */
+    function nextPrayerKey() {
+        try {
+            var P = APL.prayer;
+            if (P && P.list && APL.prayerState && APL.prayerState.of) {
+                var now = new global.Date(), cands = [], base = now.getTime();
+                for (var d = -1; d <= 1; d++) {
+                    var day = new global.Date(base + d * 86400000);
+                    var iso = day.getFullYear() + "-" + ("0" + (day.getMonth() + 1)).slice(-2) + "-" + ("0" + day.getDate()).slice(-2);
+                    (P.list(iso) || []).forEach(function (r) { if (r && r.at) cands.push(r); });
+                }
+                var st = APL.prayerState.of(cands, now);
+                if (st && st.next && st.next.key && /^(fajr|dhuhr|asr|maghrib|isha)$/.test(String(st.next.key))) return String(st.next.key);
+            }
+        } catch (e) {}
+        return "isha";
+    }
+    function trialState() {
+        try { return APL.prayerAlert && APL.prayerAlert.testSoundState ? APL.prayerAlert.testSoundState() : { playing: false, key: "" }; }
+        catch (e) { return { playing: false, key: "" }; }
+    }
+    function prayerName(k) {
+        var n = { fajr: L("الفجر", "Fajr"), dhuhr: L("الظهر", "Dhuhr"), asr: L("العصر", "Asr"), maghrib: L("المغرب", "Maghrib"), isha: L("العشاء", "Isha") };
+        return n[String(k || "")] || n.isha;
+    }
+    var trialTick = 0, trialShown = false;
+    function trialRun() {
+        var st = trialState();
+        var res = "";
+        try { res = APL.prayerAlert && APL.prayerAlert.testSound ? APL.prayerAlert.testSound(trialKey()) : ""; } catch (e) { res = ""; }
+        if (res === "busy") { say(L("فيه تنبيه صلاة شغال دلوقتي", "A prayer alert is playing right now")); return; }
+        /* the clip ends by itself: repaint the row when it does, once, and never leave a timer behind */
+        clearInterval(trialTick); trialTick = 0;
+        trialShown = trialState().playing;
+        if (trialShown) {
+            trialTick = setInterval(function () {
+                var now = trialState().playing;
+                if (now === trialShown) return;
+                trialShown = now;
+                clearInterval(trialTick); trialTick = 0;
+                try { render(null, focusIndex); } catch (e) {}
+            }, 300);
+        }
+    }
+    /* which prayer the trial speaks for: the next one, unless a trial is already running */
+    function trialKey() {
+        var st = trialState();
+        return st.playing && st.key ? st.key : nextPrayerKey();
+    }
     function rowsSound() {
+        var tr = trialState();
         return [
             {
                 label: L("تنبيه الأذان", "Adhan alert"),
@@ -281,6 +334,16 @@
                 label: L("أصوات التنقل", "Navigation sounds"),
                 value: function () { return pref("uiSounds") !== false ? L("مفعّل", "On") : L("مطفأ", "Off"); },
                 sw: { on: function () { return pref("uiSounds") !== false; }, set: function (v) { setPref("uiSounds", v); } }
+            },
+            {
+                label: L("تجربة صوت التنبيه", "Test the alert sound"),
+                value: function () {
+                    var st = trialState();
+                    if (st.playing) return L("بيشتغل الآن · أوقفه", "Playing now · stop it");
+                    return L("صلاة ", "Prayer: ") + prayerName(trialKey());
+                },
+                action: tr.playing ? L("إيقاف", "Stop") : L("تشغيل", "Play"),
+                run: trialRun
             },
             {
                 label: L("عدم الإزعاج", "Do not disturb"),

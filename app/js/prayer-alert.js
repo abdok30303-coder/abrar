@@ -76,6 +76,9 @@
     }
 
     function finish(force) {   /* v8.9.136: force = the alert never played (daemon failed), so the paused sources come back whatever the key is */
+        /* 17 Dec 2026: the trial clip in Settings > Sound and alerts ended. Nothing fired, so nothing resumes and
+           nothing is written to the alert line - it is not an alert, and the readiness check must not read it as one. */
+        if (testKey) { testKey = ""; clearTimeout(testT); testT = 0; return; }
         if (alarmRestore) { var putBack = alarmRestore; putBack(); }   /* 13 Dec 2026: the mute comes back when the adhan ends, not on a blind timer */
         var ended = playingKey;                 /* v8.9.136: what just ended decides the resume and the diagnostic line */
         clearTimeout(resumeTimer);
@@ -263,6 +266,43 @@
         clearTimeout(resumeTimer);
         resumeTimer = null;
         playingKey = "";
+    }
+
+    /* 17 Dec 2026 (owner): «ضيف خيار في الصوت والتنبيهات اسمه تجربة صوت التنبيه», and «الى هو حان الان موعد ...» -
+       the spoken «حان الآن موعد صلاة الفجر» clip the alert plays, not the adhan and not a chime. It goes through
+       the same file table and the same element at the same volume as the alert, so what the owner hears in the
+       test is what he will hear at the prayer - and it is deliberately NOT markAlert()'d: nothing fired, so the
+       catch-up must never think this prayer's alert is done. It never takes the speaker from a real alert, and it
+       never outlives its own file (a 15 s ceiling in case the clip's ended event is lost). */
+    var testKey = "", testT = 0;
+    function testSound(key) {
+        var k = (key === "maghrib_ramadan") ? "maghrib" : (FILES[key] && PRAYER_KEYS[key] ? key : "isha");
+        if (testKey) { stopTest(); return "stopped"; }
+        if (playingKey && isPrayerAlert(playingKey)) return "busy";     /* a real alert is on the speaker: leave it */
+        var a = audio();
+        testKey = k;
+        try {
+            a.pause();
+            a.src = asset(FILES[k]);
+            a.volume = volume();
+            try { a.currentTime = 0; } catch (e0) {}
+            var pr = a.play();
+            if (pr && pr.catch) pr.catch(function () { stopTest(); });
+        } catch (e) { stopTest(); return "failed"; }
+        clearTimeout(testT);
+        testT = setTimeout(stopTest, 15000);
+        return "started";
+    }
+    function stopTest() {
+        clearTimeout(testT); testT = 0;
+        if (!testKey) return;
+        testKey = "";
+        try { if (el) { el.pause(); try { el.currentTime = 0; } catch (e0) {} } } catch (e1) {}
+    }
+    function testSoundState() {
+        var dur = 0, at = 0;
+        try { dur = (el && isFinite(el.duration)) ? el.duration : 0; at = (el && isFinite(el.currentTime)) ? el.currentTime : 0; } catch (e) {}
+        return { playing: !!testKey, key: testKey, file: testKey ? asset(FILES[testKey]) : "", duration: dur, at: at };
     }
 
     function play(key) {
@@ -744,6 +784,8 @@
             return APL.bgAudio.playAlertIn(k, seconds || 8, volume(), sys.pref("radioDuringAlert") !== false);
         },
         isPlaying: function () { return !!playingKey; },
+        /* the trial row in Settings > Sound and alerts (17 Dec 2026) */
+        testSound: testSound, stopTest: stopTest, testSoundState: testSoundState,
         /* for the measurement only: which alert has the speaker, and which one lost its sound to it */
         _state: function () { return { playing: playingKey, held: heldAlert && heldAlert.key, waiting: afterQueue.length }; },
         _finish: finish,
