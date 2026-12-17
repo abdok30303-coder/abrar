@@ -105,6 +105,7 @@
                 var parsed = parse(x.response);
                 parsed.ok = true;
                 parsed.name = g;
+                parsed.at = Date.now();
                 done(null, parsed);
             } catch (e) { done(e); }
         };
@@ -118,6 +119,7 @@
         if (have) { cb(null, have); return; }
         var blk = c.blocks[index];
         if (!blk) { cb(new Error("no block " + index)); return; }
+        c.at = Date.now();                       /* a read keeps its container alive - see trim() below */
         var src = new Uint8Array(c.buf, blk.at, blk.comp);
         var t0 = Date.now(), out;
         try {
@@ -206,5 +208,42 @@
     }
 
     APL.packData = { riyad: riyad, unpack: unpack, bytes: bytes };
-    APL.dataPack = { has: has, get: get, getP: getP, stats: function () { return { blocks: stats.blocks, ms: stats.ms, files: stats.files }; } };
+    /* ---- trim: one place that gives the pack's memory back ------------------------------------------------
+       18 Dec 2026 (performance batch, item 6). Each group's pack is kept parsed in memory for the whole run, and
+       that is the biggest single thing the app holds: the raw ArrayBuffer of every group it has touched. Nothing
+       released it, so a viewer who read tafsir, hikam and the mushaf kept all three for the rest of the evening.
+       A container nobody has read for IDLE_MS is dropped here; the next read of that group re-fetches it from the
+       package on disk and re-parses it (loadContainer already handles that path - it is the cold-start path).
+       A read in flight is safe: its callback holds its own reference to the container, so dropping the map entry
+       cannot pull the buffer out from under it. The decoded blocks that belonged to a dropped container go with
+       it; blocks of the containers still in use are kept, because re-decoding them would cost a page open. */
+    var IDLE_MS = 240000;                     /* four minutes: long past a page that is still being read */
+    function trim(idleMs) {
+        var idle = (typeof idleMs === "number") ? idleMs : IDLE_MS;
+        var freed = 0, dropped = {}, g, k;
+        for (g in containers) {
+            var c = containers[g];
+            if (!c || !c.ok) continue;
+            if (Date.now() - (c.at || 0) < idle) continue;
+            if (c.buf) freed += c.buf.byteLength;
+            delete containers[g];
+            dropped[g] = 1;
+        }
+        if (Object.keys(dropped).length) {
+            for (k in blocks) { if (dropped[k.split(":")[0]]) delete blocks[k]; }
+            blockOrder = blockOrder.filter(function (x) { return blocks[x] !== undefined; });
+        }
+        return freed;
+    }
+    /* the lifecycle half: leaving the app gives the pack back at once, and a one-minute tick catches a viewer who
+       left the app open on a page they are no longer reading */
+    try {
+        if (global.document && global.document.addEventListener) {
+            global.document.addEventListener("visibilitychange", function () { if (global.document.hidden) trim(); });
+        }
+        global.setInterval(trim, 60000);
+    } catch (eTrim) {}
+
+    APL.dataPack = { has: has, get: get, getP: getP, trim: trim,
+        stats: function () { return { blocks: stats.blocks, ms: stats.ms, files: stats.files, groups: Object.keys(containers).length }; } };
 })(window);
