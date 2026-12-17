@@ -10003,9 +10003,24 @@ APL.countBlocks = function (ms, cls) {
                            offsetHeight, which leaves out the source line's margin and rounds down. scrollHeight of the
                            box is the whole content - text, source and the space between them - the same figure fitWisdom
                            uses, so the loop shrinks against what actually has to fit. */
-                        while (inn.firstElementChild && inn.scrollHeight > inn.clientHeight + 1 && fs > (two ? 18 : floor) && n++ < 40) {
-                            fs -= 1.5;
-                            for (var bi = 0; bi < blocks.length; bi++) { blocks[bi].style.fontSize = (bi === 0 ? Math.max(fs, floor) : fs) + "px"; blocks[bi].style.lineHeight = "1.4"; }
+                        /* 17 Dec 2026 (performance batch, item 2): the old loop stepped 1.5px at a time and each step wrote the
+                           styles of every block and then read scrollHeight, so a long text cost up to forty layout passes on
+                           the TV. A binary search over the same range finds the largest size that fits in six, and a text that
+                           already fits costs one read. Same floor, same result size to within half a pixel. */
+                        var apply = function (size) {
+                            for (var bi = 0; bi < blocks.length; bi++) { blocks[bi].style.fontSize = (bi === 0 ? Math.max(size, floor) : size) + "px"; blocks[bi].style.lineHeight = "1.4"; }
+                        };
+                        var fitsAt = function (size) { apply(size); return inn.scrollHeight <= inn.clientHeight + 1; };
+                        var low = two ? 18 : floor;
+                        if (inn.firstElementChild && !fitsAt(fs)) {
+                            if (fitsAt(low)) {
+                                var hi = fs, lo = low, best = low, it, mid;
+                                for (it = 0; it < 6 && hi - lo > 0.5; it++) {
+                                    mid = (lo + hi) / 2;
+                                    if (fitsAt(mid)) { best = mid; lo = mid; } else { hi = mid; }
+                                }
+                                apply(best);
+                            }   /* else: even the floor does not fit - leave it at the floor, the same as the old loop */
                         }   /* floor 22px: below that it is unreadable on the TV; long text clips rather than shrinks to nothing */
                         showDome();
                     } catch (eF) { showDome(); }
