@@ -518,6 +518,17 @@
     function fontFor(n) { return n <= 90 ? 68 : n <= 170 ? 56 : n <= 260 ? 47 : n <= 350 ? 41 : 36; }
 
     /* ---------------- keys ---------------- */
+    /* 17 Dec 2026: a set that reports the release of OK is driven by that release (a tap and a hold are told
+       apart by how long the key was down); a set that never reports one is driven by the hold window and the
+       repeats. Which one this TV is, is learned from the first release it sends and remembered, so the
+       decision is made once and not guessed at every press. */
+    var enterKeyup = false;
+    try { enterKeyup = global.localStorage.getItem("apl.enterKeyup") === "1"; } catch (eKU) {}
+    function markEnterKeyup() {
+        if (enterKeyup) return;
+        enterKeyup = true;
+        try { global.localStorage.setItem("apl.enterKeyup", "1"); } catch (eKU2) {}
+    }
     function onKey(e) {
         var c = e.keyCode, K = APL.KEY;
         if (c === 447 || c === 448 || c === 449) return;
@@ -535,9 +546,12 @@
            previous press is the same finger repeating: the tap's timer is cancelled at once, nothing navigates, and
            from 500ms of holding the panel opens. */
         var isEnter = (c === K.ENTER || c === 34);
-        if (isEnter && st.view === "read" && !st.mean && st.okDownAt && now - st.okLastAt < 220) {
+        if (isEnter && st.view === "read" && !st.mean && st.okDownAt) {
+            /* a press that arrives before the tap has fired cannot be a new tap - the first one is still
+               unanswered - so it is the same finger, whether the set repeats every 40ms or every 400ms */
             st.okLastAt = now;
             if (st.okHold) { clearTimeout(st.okHold); st.okHold = 0; }
+            if (st.okWait) { clearTimeout(st.okWait); st.okWait = 0; }
             if (now - st.okDownAt >= 500) showMean();
             return;
         }
@@ -610,10 +624,20 @@
                 st.okLastAt = now;
                 st.okHold = setTimeout(function () {
                     st.okHold = 0;
-                    if (!st || st.view !== "read" || st.mean) return;
-                    if (scrollText(1)) return;
-                    st.hi = st.hi >= last ? 0 : st.hi + 1;
-                    paintRead();
+                    if (!st || st.view !== "read" || st.mean || !st.okDownAt) return;
+                    /* a set that reports releases decides on the release, so the tap waits for it - and if the
+                       release never comes (a set that reports them sometimes, or a lost event) this window
+                       still moves on, so a press can never leave the reader stuck */
+                    if (st.okWait) clearTimeout(st.okWait);
+                    st.okWait = setTimeout(function () {
+                        st.okWait = 0;
+                        if (!st || st.view !== "read" || st.mean || !st.okDownAt) return;
+                        st.okDownAt = 0; st.okLastAt = 0;
+                        if (!scrollText(1)) {
+                            st.hi = st.hi >= last ? 0 : st.hi + 1;
+                            paintRead();
+                        }
+                    }, enterKeyup ? 700 : 0);
                 }, 550);   /* after the 500ms hold boundary: a hold never scrolls the text first */
                 return;
             }
@@ -638,15 +662,24 @@
            once instead of waiting out the 550ms hold window - measured 0-20ms after the release. A set that
            sends no keyup never reaches this point and keeps the timer, exactly as before. Nothing is
            configured for it: the release itself is what tells the two kinds of set apart. */
-        if (!st.mean && st.view === "read" && st.okDownAt && Date.now() - st.okDownAt < 500) {
+        /* 17 Dec 2026 (owner, on the published 1.0.28: «ضغطه طويله على حديث مش بتطلع شرحه»): a set that sends
+           ONE press and a release - no autorepeat at all - never reached the hold at all: the tap's timer fired
+           at 550ms and moved the hadith on, and this release was ignored. The release now carries the decision:
+           held past the 500ms boundary is a hold and opens the details, anything shorter is the tap. Measured on
+           the published package before this fix: a 800ms press with one release moved the hadith and opened
+           nothing. */
+        if (!st.mean && st.view === "read" && st.okDownAt) {
+            markEnterKeyup();
+            var heldMs = Date.now() - st.okDownAt;
             if (st.okHold) { clearTimeout(st.okHold); st.okHold = 0; }
             st.okDownAt = 0; st.okLastAt = 0;
+            st._enterPending = false; st._held = false;
+            if (heldMs >= 500) { showMean(); return; }
             if (!scrollText(1)) {
                 var lastI = st.items.length - 1;
                 st.hi = st.hi >= lastI ? 0 : st.hi + 1;
                 paintRead();
             }
-            st._enterPending = false; st._held = false;
             return;
         }
         /* 13 Dec 2026: the tap is handled on the press now - nothing is left to do on release except drop

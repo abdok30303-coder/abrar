@@ -116,7 +116,9 @@ window.addEventListener("load", function () {
         /* C: a plain tap still moves to the next hadith, with no panel */
         var before = sig();
         fire(ENTER, false);
-        await pause(900);
+        /* 1400ms: a set that has reported releases earlier in this same session waits one more window before
+           it gives up on a release that never comes, so the tap lands a little later - it must still land */
+        await pause(1400);
         out.C = { panel: !!panel(), moved: sig() !== before, rail: rail() };
         if (panel()) { document.title = "HOLD-FAIL C: a tap opened the panel"; return; }
         if (!out.C.moved) { document.title = "HOLD-FAIL C: a tap did not move to the next hadith " + JSON.stringify(out); return; }
@@ -135,6 +137,21 @@ window.addEventListener("load", function () {
         if (out.D.panel) { document.title = "HOLD-FAIL D: a released tap opened the panel " + JSON.stringify(out); return; }
         if (movedAt < 0) { document.title = "HOLD-FAIL D: a released tap did not move on " + JSON.stringify(out); return; }
         if (movedAt > 300) { document.title = "HOLD-FAIL D: the release path took " + movedAt + "ms, not the keyup path"; return; }
+
+        /* E: a set that sends ONE press and a release, with no autorepeat at all. This is the case the owner hit
+              on the published 1.0.28 («ضغطه طويله على حديث مش بتطلع شرحه»): the tap's timer moved the hadith on
+              at 550ms and the release was ignored. The release now carries the decision. */
+        await pause(600);
+        if (panel()) { fire(ENTER, false); await pause(300); }
+        var beforeE = sig();
+        fire(ENTER, false);
+        await pause(800);
+        var movedDuringE = sig() !== beforeE;
+        fireUp(ENTER);
+        await pause(400);
+        out.E = { open: !!panel(), moved: movedDuringE || sig() !== beforeE, commentary: commentary().length };
+        if (!out.E.open) { document.title = "HOLD-FAIL E: one press and a release opened nothing " + JSON.stringify(out); return; }
+        if (out.E.moved) { document.title = "HOLD-FAIL E: the hadith moved during a held press " + JSON.stringify(out); return; }
 
         document.title = "HOLD-OK " + JSON.stringify(out);
     }
