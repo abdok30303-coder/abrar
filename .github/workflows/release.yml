@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Version tag to publish from the current branch, e.g. v8.7.18 (created if missing)"
+        description: "Version tag to publish from the current branch, e.g. v1.0.30 (created if missing)"
         required: true
 
 permissions:
@@ -52,15 +52,18 @@ jobs:
             echo "::error::Missing $file for $TAG, and no release named $TAG exists. Commit the .wgt, or upload it by hand."
             exit 1
           fi
+          # v1.0.30: this file was a copy of the launcher's workflow, so a release it created itself would have
+          # been titled "Salah Launcher vX" with the launcher's package ids and install notes. The title and the
+          # notes below are Abrar's own, the .sha256 now goes up with the .wgt, and an existing release is still
+          # made the latest one.
+          assets="$file"
+          if [ -f "$file.sha256" ]; then assets="$file $file.sha256"; fi
+          notes_ar="تثبيت على التلفزيون في وضع المطوّر: sdb install releases/abrar-v${ver}.wgt (التفاصيل في README). معرّف الحزمة abrarsalah.Abrar. رخصة MIT، شوف LICENSE."
+          notes_en="Install on a TV in developer mode: sdb install releases/abrar-v${ver}.wgt (see README). Package id abrarsalah.Abrar. MIT licensed, see LICENSE."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$file" --clobber
+            gh release upload "$TAG" $assets --clobber
+            gh release edit "$TAG" --latest
           else
-            gh release create "$TAG" "$file" --target "$GITHUB_SHA" --title "Salah Launcher v${ver}" --latest \
-              --notes "Install the .wgt with Apps2Samsung (custom .wgt). Own package IDs (APLMusalla*): it installs next to APL Launcher and does not replace it. If you have 8.7.17 installed, uninstall it first. MIT licensed, see LICENSE. Tested by the maintainer on a real Samsung TV."
+            gh release create "$TAG" $assets --target "$GITHUB_SHA" --title "أبرار ${ver}" --latest \
+              --notes "${notes_ar}"$'\n\n'"${notes_en}"
           fi
-      - name: Retire superseded files (older builds used APL Launcher's ids or the old name)
-        run: |
-          for v in 8.7.17 8.7.18 8.7.19; do
-            gh release delete-asset "v$v" "$(gh release view "v$v" --json assets --jq '.assets[0].name')" --yes || true
-            gh release edit "v$v" --title "Salah Launcher v$v (superseded, use the latest release)" || true
-          done
