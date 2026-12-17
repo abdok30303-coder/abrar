@@ -28896,6 +28896,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.37:  تست الأذكار بقى بيسمح بحركة عقدة أو اتنين من التطبيق نفسه (توست أو سطر حالة) وبيمنع أي نمو حقيقي، فالبوابة مبتفشلش على ضوضاء مش تسريب.",
                 "✔ 1.0.36:  ذاكرة: الحزم (التفسير والحكم والمصحف) بقت بترجّع الذاكرة بتاعتها لما تقعد أربع دقايق من غير قراءة أو لما تخرج من التطبيق، وبتتحمّل تاني أول ما تحتاجها. مقيس: ١.٣ ميجا بتتحرر، والقراءة اللي بعدها بترجع نفس المحتوى بالحرف.",
                 "✔ 1.0.35:  أدوات القياس: تست الأذكار بقى بيفتح ويقفل الصفحة ٦ دورات ويتأكد إن مفيش عنصر بيتراكم، وبيشتغل على نسخة Node اللي على السيرفر. وتست ثبات مقاس المصحف بقى بيعيد القياس مرة واحدة لو الرنّين اختلفوا تحت الحمل.",
                 "✔ 1.0.34:  الأذكار: الصفحة بترجّع كل اللي بتبنيه لما تتقفل — مفيش عناصر بتتراكم مع كل فتح وقفل، ولا مستمع تمرير بيتكرر على الصفحة.",
@@ -28969,6 +28970,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.37:  The adhkar test now allows a node or two of the app's own noise (a toast, a status line) and still fails on real growth, so the gate does not go red on something that is not a leak.",
                 "✔ 1.0.36:  Memory: the data packs (tafsir, hikam, the mushaf) give their memory back after four idle minutes or when the app goes to the background, and reload on the next read. Measured: 1.3 MB released, and the next read returns identical content.",
                 "✔ 1.0.35:  Measurement tools: the adhkar test now opens and closes the screen six times and fails if anything accumulates, and it runs on the Node version the CI uses. The Mushaf fit test re-measures once when the two runs disagree under load.",
                 "✔ 1.0.34:  Adhkar: the screen gives back everything it builds when it closes - no cards or scroll rail left behind per open, and one scroll listener instead of one per build.",
