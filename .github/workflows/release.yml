@@ -58,8 +58,11 @@ jobs:
           # made the latest one.
           assets="$file"
           if [ -f "$file.sha256" ]; then assets="$file $file.sha256"; fi
-          notes_ar="تثبيت على التلفزيون في وضع المطوّر: sdb install releases/abrar-v${ver}.wgt (التفاصيل في README). معرّف الحزمة abrarsalah.Abrar. رخصة MIT، شوف LICENSE."
-          notes_en="Install on a TV in developer mode: sdb install releases/abrar-v${ver}.wgt (see README). Package id abrarsalah.Abrar. MIT licensed, see LICENSE."
+          # 18 Dec 2026 (owner): a .wgt on a USB stick does not install on a Samsung TV - Samsung says so itself.
+          # The description carries the verified route (developer mode + sdb) and says the USB way does not work.
+          # docs/install.md is the same text, step by step.
+          notes_ar="التثبيت على تلفزيون سامسونج: فلاشة USB مش بتثبّت ملف .wgt. الطريقة الصحيحة: فعّل Developer mode (Apps ثم اكتب 12345 على الريموت ثم إعادة تشغيل التلفزيون)، بعدها من الكمبيوتر sdb connect <TV-IP> ثم sdb install abrar-v${ver}.wgt. الخطوات كاملة في docs/install.md. معرّف الحزمة abrarsalah.Abrar. رخصة MIT، شوف LICENSE."
+          notes_en="Installing on a Samsung TV: a USB stick does not install a .wgt file. Turn on Developer mode (Apps, type 12345 on the remote, restart the TV), then from a PC run sdb connect <TV-IP> and sdb install abrar-v${ver}.wgt. Full steps in docs/install.md. Package id abrarsalah.Abrar. MIT licensed, see LICENSE."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" $assets --clobber
             gh release edit "$TAG" --latest
