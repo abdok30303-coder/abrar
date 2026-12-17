@@ -8127,6 +8127,7 @@ APL.countBlocks = function (ms, cls) {
         radioHandoff: true,         // v7.2.0: if the AVPlay radio is cut while another app/HDMI is in front, the background player carries it on
         radioBackground: true,      // v7.0.8: on by default: the AVPlay radio keeps going when another app or an HDMI input is in front (Settings > Accessibility)
         mushafNightColor: "white", // design round 18 (Muse 12): white | goldlight | golddeep | silver - the same four as the text colour
+        reduceMotion: true,         // 17 Dec 2026 (Claude, asked by the owner): a new install starts with the motion off; a saved value is kept
         uiTextColor: "white",    // design round 18 (Muse 12): white is the default; the themes are white, light gold, deep gold and warm silver, and Auto is gone
         uiFont: "default",          // v7.0.8: "default" | "tahoma" | "naskh" | "kufi" | "serif" | "apl" (css/custom.css, js/safe-mode.js)
         uiAccent: "green",          // v8.9.98 (his 52131433): "green" | "gold" | "blue" launcher accent (css/custom.css vars, js/safe-mode.js)
@@ -17033,8 +17034,8 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     /* The two quick items js/adhkar-more.js appends to each list (a short praise said three times) are the last
        cards of the morning and the evening list on the screen. DRAFTS as well: they follow the wording above and
        wait for the owner's review. */
-    var FR_ATHNI_M = "« J’ai atteint le matin en Te louant de toute louange, et j’atteste qu’il n’y a de divinité qu’Allah. » (trois fois)";
-    var FR_ATHNI_E = "« J’ai atteint le soir en Te louant de toute louange, et j’atteste qu’il n’y a de divinité qu’Allah. » (trois fois)";
+    var FR_ATHNI_M = "« Me voici au matin, T’adressant mes louanges, et j’atteste qu’il n’y a de divinité [digne d’adoration] qu’Allah. » (trois fois)";   /* Claude, 17 Dec 2026: «de toute louange» generalised what the Arabic does not say */
+    var FR_ATHNI_E = "« Me voici au soir, T’adressant mes louanges, et j’atteste qu’il n’y a de divinité [digne d’adoration] qu’Allah. » (trois fois)";   /* Claude, 17 Dec 2026 */
     var FR = {
         morning: {
             0: "« Allah ! Il n’y a de divinité [digne d’adoration] que Lui, le Vivant, Celui qui subsiste par Lui-même et qui fait subsister toute chose. Ni somnolence ni sommeil ne Le saisissent. À Lui appartient tout ce qui est dans les cieux et sur la Terre. Qui peut intercéder auprès de Lui sans Sa permission ? Il sait ce qui est devant eux et ce qui est derrière eux, tandis qu’ils n’embrassent de Sa science que ce qu’Il veut. Son Repose-pied s’étend sur les cieux et la Terre, dont la garde ne Lui coûte aucune peine. Et Il est le Très-Haut, le Très-Grand. »",
@@ -28829,6 +28830,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.32:  الافتراضيات الجديدة للتثبيت: الثيم «حبر الليل» (لون تمييز واحد على أرضية غامقة)، النص أبيض، وتقليل الحركة مفعّل — والاختيارات المحفوظة على تلفزيون مستعمل زي ما هي. والأذكار الفرنسية كمّلت: التسبيح ١٠٠ وبند الصبح وبند المسا بقوا بالفرنسي، بصياغة راجعها كلود. وسطر المتجر بقى «يتطلب Tizen 6.0 أو أحدث».",
                 "✔ 1.0.31:  رجّعت إصلاح إعادة رسم الرئيسية اللي كان في 1.0.30: القياس على سيرفر البناء بيّن إنه بيخلّي الرئيسية تزوّد ٨١ عنصر DOM كل دورة، فرجعته لسلوكه الأول (لو الرسم وقع في نصه الرئيسية تفضل ناقصة لحد ما حاجة تتغيّر — وده أخف من تسريب). مفيش أي تغيير تاني غير ده.",
                 "✔ 1.0.30:  المواريث: حصة الأم في العمريتين اتصححت (الأخ المحجوب مابقاش يأثر عليها)، والأكدرية مابقتش تتطبّق مع إخوة لأم؛ والأرقام العربية والفواصل في المبالغ بقت تتقري صح بعد ما كانت التركة بتطلع صفر، والوصية بالسالب مابقتش تزوّد التركة، وأنصبة القروش بقت تجمع على التركة بالظبط مع علامة ≈ للنصيب المقرَّب، والزكاة بقت تقول «واجبة» على النصاب بالظبط و«مش متأكد» مابقتش تلغي جواب مؤكد، وأي رقم مش مقروء بقى يتقال بدل ما يتحوّل صفر. وفي الإقلاع: مفيش نجاح كاذب ولا شاشة سوداء لو الحزمة علّقت (مهلة ١٢ ثانية)، وكارت الحكمة بيقول لو الجلب فشل، وحفظ الختمة بيقول لو التخزين فشل، وأسماء أزرار الاستماع بقت مترجمة، وصفحة المواقيت مابقتش تعرض مواعيد يوم تاني تحت عنوان اليوم المختار.",
                 "✔ 1.0.29:  الضغط المطوّل على الحديث بيفتح التفاصيل، وثلاث نصوص في الرئيسية (آية وحديث وحكمة)، وصفحة اختيار البلد أسرع، والسبحة بتفتح على ذكر، والضغط المطوّل على اسم القارئ بيضيفه للمفضلة، ورمز الآية في المصحف بقى زي اللانشر، والإقلاع مابقاش يستنى الطقس، والطقس بقى متكاش، والثيم الافتراضي خفيف، والريموت بيبدأ على زر السبحة.",
@@ -28897,6 +28899,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.32:  New-install defaults: the «Night Ink» look (one accent on a dark ground), white text and motion reduction on - a TV that is already set up keeps its own choices. The French adhkar are complete: the tasbih-100 card and the morning and evening quick cards are in French, with the wording Claude reviewed. The store line now reads «Requires Tizen 6.0 or later».",
                 "✔ 1.0.31:  Reverted the Home repaint change that shipped in 1.0.30: the build runner measured the Home growing 81 DOM nodes per cycle with it, so it is back to its previous behaviour (a paint that throws half-way leaves the Home short until something else changes, which is the smaller fault). Nothing else changed.",
                 "✔ 1.0.30:  Inheritance: the mother's share in the Umariyyatan is fixed (a blocked sibling no longer moves it) and the akdariyya no longer applies with maternal siblings; Arabic-Indic digits and thousands separators are read in every amount (an Arabic estate used to come out as zero), a negative will no longer adds to the estate, the heirs' cents now add up to the estate exactly (with ≈ on a share that was rounded to the cent), zakat is due on a sum exactly at the nisab, an unpriced asset no longer voids a definite answer, and an unreadable number is reported instead of read as zero. At start-up there is no false success and no endless black screen if the bundle hangs (a 12 s limit); the wisdom card says when the fetch failed, the khatma says when the save failed, the listening buttons are translated, and the prayer page no longer shows another day's times under the chosen day's heading.",
                 "✔ 1.0.29:  Hold OK on a hadith to open it, three texts on the Home (verse, hadith, wisdom), a faster country page, the tasbih opens on a dhikr, hold OK on the reciter to favourite it, the mushaf's ayah mark matches the launcher, boot no longer waits for the weather, the weather is cached, the default look is the light one, and the cursor starts on the tasbih.",
@@ -42689,13 +42692,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            keeps it (js/system.js pins the old default for a prefs file that never named a theme). */
         { key: "lite",       ar: "خفيف",       en: "Lite",          fr: "Léger",         swatch: "linear-gradient(90deg,#0A1020,#F5C842)" }
     ];
-    var cur = "lite";
+    var cur = "nightink";   /* 17 Dec 2026 (owner asked Claude, Claude decided): a new install starts on «حبر الليل» - one accent on a dark ground, ivory 16.51:1 and copper 7.93:1. A saved choice is never touched. */
     function known(k) { for (var i = 0; i < LIST.length; i++) if (LIST[i].key === k) return true; return false; }
     function store() { return APL.sys || global.sys || null; }   /* the pref store is APL.sys in this build */
-    function stored() { try { var s = store(); return String((s && s.pref(KEY)) || "lite"); } catch (e) { return "lite"; } }
+    function stored() { try { var s = store(); return String((s && s.pref(KEY)) || "nightink"); } catch (e) { return "lite"; } }
     function apply() {
         var k = stored();
-        if (!known(k)) k = "lite";           /* an older build's value lands on the default, never nowhere */
+        if (!known(k)) k = "nightink";           /* an older build's value lands on the default, never nowhere */
         cur = k;
         try { global.document.documentElement.setAttribute("data-theme", k); } catch (e) {}
     }

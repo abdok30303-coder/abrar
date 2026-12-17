@@ -151,6 +151,7 @@
         radioHandoff: true,         // v7.2.0: if the AVPlay radio is cut while another app/HDMI is in front, the background player carries it on
         radioBackground: true,      // v7.0.8: on by default: the AVPlay radio keeps going when another app or an HDMI input is in front (Settings > Accessibility)
         mushafNightColor: "white", // design round 18 (Muse 12): white | goldlight | golddeep | silver - the same four as the text colour
+        reduceMotion: true,         // 17 Dec 2026 (Claude, asked by the owner): a new install starts with the motion off; a saved value is kept
         uiTextColor: "white",    // design round 18 (Muse 12): white is the default; the themes are white, light gold, deep gold and warm silver, and Auto is gone
         uiFont: "default",          // v7.0.8: "default" | "tahoma" | "naskh" | "kufi" | "serif" | "apl" (css/custom.css, js/safe-mode.js)
         uiAccent: "green",          // v8.9.98 (his 52131433): "green" | "gold" | "blue" launcher accent (css/custom.css vars, js/safe-mode.js)
