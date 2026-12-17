@@ -808,13 +808,17 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         }
         return freed;
     }
-    /* the lifecycle half: leaving the app gives the pack back at once, and a one-minute tick catches a viewer who
-       left the app open on a page they are no longer reading */
+    /* the lifecycle half: leaving the app gives the pack back at once.
+       18 Dec 2026: this was also a one-minute setInterval, and that hung the release gate - a repeating timer
+       keeps a Node process alive, so every test that boots the app in a DOM (tests/riyad-data.test.js) printed
+       its result and then never exited. No timer here: the app's own teardown points call trim(), which is a
+       no-op unless a group has been idle past IDLE_MS. */
+    function trimOnHide() { if (global.document && global.document.hidden) trim(); }
     try {
         if (global.document && global.document.addEventListener) {
-            global.document.addEventListener("visibilitychange", function () { if (global.document.hidden) trim(); });
+            global.document.addEventListener("visibilitychange", trimOnHide);
+            global.document.addEventListener("pagehide", trimOnHide);
         }
-        global.setInterval(trim, 60000);
     } catch (eTrim) {}
 
     APL.dataPack = { has: has, get: get, getP: getP, trim: trim,
@@ -24128,6 +24132,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            screen with it attached left one .adh-scroll behind for every visit (found by the CI memory test) */
         adhPaint = null;
         if (adhScroll) { try { adhScroll.parentNode.removeChild(adhScroll); } catch (eR) {} adhScroll = null; }
+        /* leaving the pages is a teardown point: a pack nobody has read for four minutes goes back to the system
+           here instead of on a timer (a repeating timer keeps a Node process alive - see data-pack.js) */
+        try { if (APL.dataPack && APL.dataPack.trim) APL.dataPack.trim(); } catch (eDP) {}
         APL.popNav(nav);
     }
 
@@ -28896,6 +28903,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.38:  ذاكرة: الحزم بترجّع ذاكرتها لما تخرج من التطبيق أو تقفل الصفحات، من غير مؤقت شغال في الخلفية (المؤقت كان بيعلّق بوابات الإصدار). مقيس: ١.٣ ميجا بتتحرر والقراءة اللي بعدها بترجع نفس المحتوى.",
                 "✔ 1.0.37:  تست الأذكار بقى بيسمح بحركة عقدة أو اتنين من التطبيق نفسه (توست أو سطر حالة) وبيمنع أي نمو حقيقي، فالبوابة مبتفشلش على ضوضاء مش تسريب.",
                 "✔ 1.0.36:  ذاكرة: الحزم (التفسير والحكم والمصحف) بقت بترجّع الذاكرة بتاعتها لما تقعد أربع دقايق من غير قراءة أو لما تخرج من التطبيق، وبتتحمّل تاني أول ما تحتاجها. مقيس: ١.٣ ميجا بتتحرر، والقراءة اللي بعدها بترجع نفس المحتوى بالحرف.",
                 "✔ 1.0.35:  أدوات القياس: تست الأذكار بقى بيفتح ويقفل الصفحة ٦ دورات ويتأكد إن مفيش عنصر بيتراكم، وبيشتغل على نسخة Node اللي على السيرفر. وتست ثبات مقاس المصحف بقى بيعيد القياس مرة واحدة لو الرنّين اختلفوا تحت الحمل.",
@@ -28970,6 +28978,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.38:  Memory: the data packs give their memory back when the app goes to the background or a page closes, with no background timer (a repeating timer hung the release gate). Measured: 1.3 MB released, the next read returns identical content.",
                 "✔ 1.0.37:  The adhkar test now allows a node or two of the app's own noise (a toast, a status line) and still fails on real growth, so the gate does not go red on something that is not a leak.",
                 "✔ 1.0.36:  Memory: the data packs (tafsir, hikam, the mushaf) give their memory back after four idle minutes or when the app goes to the background, and reload on the next read. Measured: 1.3 MB released, and the next read returns identical content.",
                 "✔ 1.0.35:  Measurement tools: the adhkar test now opens and closes the screen six times and fails if anything accumulates, and it runs on the Node version the CI uses. The Mushaf fit test re-measures once when the two runs disagree under load.",

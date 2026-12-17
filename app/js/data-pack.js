@@ -235,13 +235,17 @@
         }
         return freed;
     }
-    /* the lifecycle half: leaving the app gives the pack back at once, and a one-minute tick catches a viewer who
-       left the app open on a page they are no longer reading */
+    /* the lifecycle half: leaving the app gives the pack back at once.
+       18 Dec 2026: this was also a one-minute setInterval, and that hung the release gate - a repeating timer
+       keeps a Node process alive, so every test that boots the app in a DOM (tests/riyad-data.test.js) printed
+       its result and then never exited. No timer here: the app's own teardown points call trim(), which is a
+       no-op unless a group has been idle past IDLE_MS. */
+    function trimOnHide() { if (global.document && global.document.hidden) trim(); }
     try {
         if (global.document && global.document.addEventListener) {
-            global.document.addEventListener("visibilitychange", function () { if (global.document.hidden) trim(); });
+            global.document.addEventListener("visibilitychange", trimOnHide);
+            global.document.addEventListener("pagehide", trimOnHide);
         }
-        global.setInterval(trim, 60000);
     } catch (eTrim) {}
 
     APL.dataPack = { has: has, get: get, getP: getP, trim: trim,
