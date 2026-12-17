@@ -67,9 +67,3 @@ jobs:
             gh release create "$TAG" $assets --target "$GITHUB_SHA" --title "أبرار ${ver}" --latest \
               --notes "${notes_ar}"$'\n\n'"${notes_en}"
           fi
-      - name: Retire superseded files (older builds used APL Launcher's ids or the old name)
-        run: |
-          for v in 8.7.17 8.7.18 8.7.19; do
-            gh release delete-asset "v$v" "$(gh release view "v$v" --json assets --jq '.assets[0].name')" --yes || true
-            gh release edit "v$v" --title "Salah Launcher v$v (superseded, use the latest release)" || true
-          done
