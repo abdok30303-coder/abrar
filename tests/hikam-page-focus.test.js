@@ -32,6 +32,14 @@ html = html.replace('<script src="js/build.js"></script>',
     '<script src="stub.js"></script>\n    <script src="js/build.js"></script>\n    <script src="hikamfocusprobe.js"></script>');
 fs.writeFileSync(index, html);
 
+/* the ring: this grid draws it as a thick gold border on the focused tile, and the headless run cannot read a
+   transitioned ring, so the rule itself is checked here */
+var css = fs.readFileSync(path.join(ROOT, "app", "css", "custom.css"), "utf8") +
+          fs.readFileSync(path.join(ROOT, "app", "css", "abrar-theme-layer.css"), "utf8");
+var rule = /\.adhh-grid--hk \.adhh-tile\.is-focused[^{]*\{([^}]*)\}/.exec(css) || /\.adhh-tile\.is-focused[^{]*\{([^}]*)\}/.exec(css);
+if (!rule) { console.log("FAIL hikam page focus: the focused tile has no rule at all"); process.exit(1); }
+if (!/(border[^;]*#f3d489)|(0 0 0 5px)/.test(rule[1])) { console.log("FAIL hikam page focus: the focused tile draws no visible ring: " + rule[1].trim().slice(0, 120)); process.exit(1); }
+
 var port = 9061;
 var server = cp.spawn("python3", ["-m", "http.server", String(port)], { cwd: dir, stdio: "ignore" });
 function finish(code, msg) {
