@@ -349,7 +349,9 @@
         var dome = occ || hk, isl = wide ? islListHtml() : "", pers = wide ? persListHtml() : "";
         var sig = (wide ? "W" : "N") + dome + "\u0004" + isl + "\u0004" + pers + "\u0004" + (document.querySelector(".rw.is-on") ? "R" : "") + "\u0003" + ids.map(function (id) { return id + "\u0001" + rows[id].html; }).join("\u0002");
         if (sig === lastSig) return;
-        lastSig = sig;
+        /* 17 Dec 2026 (review N8): lastSig used to be written here, before the rebuild. An exception in the
+           middle left a half-painted Home, and every later refresh with the same signature returned at the line
+           above without repairing it. It is written at the end of each successful path now (both of them). */
         try { var keepRw = box.querySelector(".rw"); if (keepRw) document.body.appendChild(keepRw); } catch (eK) {}   /* v8.9.8: the Ramadan / Eid card is rescued before the box is rebuilt */
         try { var keepSt = box.querySelector(".status"); if (keepSt) document.body.appendChild(keepSt); } catch (eS) {}   /* v8.9.86: belt and suspenders - the clock never dies with a box rebuild */
         box.innerHTML = "";
@@ -423,12 +425,14 @@
                cells were on screen and none of them was a tile - focusable = 0. The narrow branch below has
                always registered; the wide one does now too. */
             registerTiles();
+            lastSig = sig;   /* N8: only now is the paint really done */
             return;
         }
         ids.forEach(function (id) { var line = makeLine(id); if (line) box.appendChild(line); });
         /* v8.9.9: over the Quran player the clock sits inside the weather cell, right under the weather */
         qaClock();
         registerTiles();
+        lastSig = sig;   /* N8 */
     }
 
     /* the rows that do something become Home tiles, held by key so a repaint cannot lose the cursor */

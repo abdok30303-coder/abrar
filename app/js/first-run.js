@@ -36,13 +36,17 @@
     function shouldShow() {
         var s = ls();
         if (!s) return false;                                                    /* no storage: could not remember the answer, so never ask */
+        try { if (s.getItem(FLAG)) return false; } catch (e0) { return false; }   /* already answered or skipped */
+        /* N4: a torn or unreadable value used to end the whole check and the question was never asked again.
+           A key that cannot be parsed is treated as absent, and only the absence of storage itself stops us. */
         try {
-            if (s.getItem(FLAG)) return false;                                   /* already answered or skipped */
             var p = JSON.parse(s.getItem("apl.prefs") || "{}");
             if (p && typeof p === "object" && (Object.prototype.hasOwnProperty.call(p, "prayerCity") || Object.prototype.hasOwnProperty.call(p, "customPlace"))) return false;
+        } catch (e1) {}
+        try {
             var a = JSON.parse(s.getItem("apl.autoloc") || "null");
             if (a && typeof a === "object" && Object.keys(a).length) return false; /* the automatic mode already found a place */
-        } catch (e) { return false; }
+        } catch (e2) {}
         return !!(global.APL_CITIES && global.APL_CITIES.length && APL.prayer && APL.prayer.setCity);
     }
     function markDone() { try { ls().setItem(FLAG, "1"); } catch (e) {} }
@@ -204,8 +208,11 @@
         paint();
         focusRing();
     }
-    function close() {
-        markDone();
+    function close(mark) {
+        /* 17 Dec 2026 (review F3): close() always wrote the "answered" flag, and choose() called it after the two
+           second line whether setCity worked or not - so a failure retired the question anyway. Only a real
+           dismissal (Back, or a city that took) answers it now. */
+        if (mark !== false) markDone();
         if (handler) { global.removeEventListener("keydown", handler, true); handler = null; }
         try { if (APL.popNav) APL.popNav(frNav); } catch (ePO) {}
         frNav.tiles = [];
@@ -222,9 +229,11 @@
        answered flag is written first either way, so the question never comes back. */
     function choose(key) {
         if (box && box.__closing) return;
-        markDone();
         var ok = false;
         try { APL.prayer.setCity(key); ok = true; } catch (e0) { ok = false; }
+        /* N3: the "answered" flag used to be written before setCity ran, so a failure left the default city in
+           place with the question already retired. It is written only when the city really took. */
+        if (ok) markDone();
         var name = key;
         try { var c = global.APL_CITY ? global.APL_CITY(key) : null; if (c) name = ar() ? (c.ar || c.en) : (c.en || c.ar); } catch (e1) {}
         if (handler) { global.removeEventListener("keydown", handler, true); handler = null; }
@@ -244,7 +253,7 @@
             global.document.body.appendChild(done);
         }
         global.setTimeout(function () {
-            close();
+            close(ok);
             if (ok) { try { if (APL.toast) APL.toast(ar() ? "تم اختيار المدينة. تقدر تغيّرها من الإعدادات." : TX("City set. You can change it in Settings.")); } catch (e2) {} }
         }, 2000);
     }

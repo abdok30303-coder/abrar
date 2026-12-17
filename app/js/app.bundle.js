@@ -665,7 +665,10 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         function done(err, parsed) {
             var cbs = waiting[g] || [];
             delete waiting[g];
-            containers[g] = parsed ? parsed : { ok: false, err: err || new Error("no pack: " + g) };
+            /* 17 Dec 2026 (review N15): the failure itself was stored as the container, so one timeout (20 s)
+               or one dropped network poisoned the group - tafsir, hikam or the Quran - until the app was
+               restarted. Only a real pack is kept; a failure goes back to the caller and the next get() retries. */
+            if (parsed) containers[g] = parsed;
             for (var i = 0; i < cbs.length; i++) { try { cbs[i](err, parsed); } catch (e) {} }
         }
         x.onload = function () {
@@ -3414,6 +3417,10 @@ window.APL_LANG_FR = {
  "Radio resumed": "Radio reprise",
  "Recording resumed": "Enregistrement repris",
  "Quran Radio paused": "Radio du Coran en pause",
+ "Quran Radio, Cairo": "Radio du Coran, Le Caire",
+ "Repeat mode": "Mode répétition",
+ "Could not load the wisdom - check the connection": "Impossible de charger la sagesse - vérifiez la connexion",
+ "Could not save the khatma progress on this device": "Impossible d'enregistrer la progression de la khatma sur cet appareil",
  "Any button brings the picture back": "N'importe quel bouton ramène l'image",
  "Black Screen": "Écran noir",
  "Prayer Times": "Horaires de prière",
@@ -9960,7 +9967,9 @@ APL.countBlocks = function (ms, cls) {
         var dome = occ || hk, isl = wide ? islListHtml() : "", pers = wide ? persListHtml() : "";
         var sig = (wide ? "W" : "N") + dome + "\u0004" + isl + "\u0004" + pers + "\u0004" + (document.querySelector(".rw.is-on") ? "R" : "") + "\u0003" + ids.map(function (id) { return id + "\u0001" + rows[id].html; }).join("\u0002");
         if (sig === lastSig) return;
-        lastSig = sig;
+        /* 17 Dec 2026 (review N8): lastSig used to be written here, before the rebuild. An exception in the
+           middle left a half-painted Home, and every later refresh with the same signature returned at the line
+           above without repairing it. It is written at the end of each successful path now (both of them). */
         try { var keepRw = box.querySelector(".rw"); if (keepRw) document.body.appendChild(keepRw); } catch (eK) {}   /* v8.9.8: the Ramadan / Eid card is rescued before the box is rebuilt */
         try { var keepSt = box.querySelector(".status"); if (keepSt) document.body.appendChild(keepSt); } catch (eS) {}   /* v8.9.86: belt and suspenders - the clock never dies with a box rebuild */
         box.innerHTML = "";
@@ -10034,12 +10043,14 @@ APL.countBlocks = function (ms, cls) {
                cells were on screen and none of them was a tile - focusable = 0. The narrow branch below has
                always registered; the wide one does now too. */
             registerTiles();
+            lastSig = sig;   /* N8: only now is the paint really done */
             return;
         }
         ids.forEach(function (id) { var line = makeLine(id); if (line) box.appendChild(line); });
         /* v8.9.9: over the Quran player the clock sits inside the weather cell, right under the weather */
         qaClock();
         registerTiles();
+        lastSig = sig;   /* N8 */
     }
 
     /* the rows that do something become Home tiles, held by key so a repaint cannot lose the cursor */
@@ -12934,6 +12945,12 @@ APL.countBlocks = function (ms, cls) {
                 store[isoDay] = out;
                 days[isoDay] = out;
             });
+            /* 17 Dec 2026 (review N10): three good days used to be saved as the whole month, marked loaded and
+               stamped as synced, so the rest of the week stayed empty until the cache aged out. A month is only
+               stored when every day of it arrived; until then the days we did get stay in memory and the month is
+               asked for again on the next sync. */
+            var need = new Date(y, m + 1, 0).getDate(), got = Object.keys(store).length;
+            if (got < need) throw new Error("incomplete month: " + got + " of " + need + " days");
             try { global.localStorage.setItem(monthKey(y, m), JSON.stringify({ at: Date.now(), city: reqSig, days: store })); } catch (e) {}
             /* v1.22: the Settings footer says when the times were last brought down from the network, so the
                screen needs a real stamp rather than a guess. */
@@ -14113,11 +14130,16 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         return (v >= 0 && v <= 1) ? v : 0.92;
     }
 
+    /* 17 Dec 2026 (review N2): "ended" passed the event object straight into finish(), and finish treats any
+       truthy argument as "the alert never played" - so the radio, the surah or the recording came back after a
+       real adhan. A finished adhan is the normal end: force = false. One named handler so removeEventListener
+       below removes exactly what was added. */
+    function onAdhanEnded() { finish(false); }
     function audio() {
         if (el) return el;
         el = document.createElement("audio");
         el.preload = "auto";
-        el.addEventListener("ended", finish);
+        el.addEventListener("ended", onAdhanEnded);
         el.addEventListener("error", function () { beep(); finish(true); });   /* v8.9.136: the sound never played, so the paused sources come back */
         document.body.appendChild(el);
         return el;
@@ -14220,19 +14242,19 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 var onCannonEnd = function () {
                     a.removeEventListener("ended", onCannonEnd);
                     a.src = adhanSrc;
-                    a.addEventListener("ended", finish);
+                    a.addEventListener("ended", onAdhanEnded);
                     a.play().catch(function () { beep(); finish(true); });   /* v8.9.136: same: no adhan played, give the sources back */
                 };
-                a.removeEventListener("ended", finish);
+                a.removeEventListener("ended", onAdhanEnded);
                 a.addEventListener("ended", onCannonEnd);
                 a.play().catch(function () {
                     a.removeEventListener("ended", onCannonEnd);   /* v8.9.97: else the adhan starts a second time when it ends */
                     a.src = adhanSrc;
-                    a.addEventListener("ended", finish);
+                    a.addEventListener("ended", onAdhanEnded);
                     a.play().catch(function () { beep(); finish(true); });   /* v8.9.136: same: no adhan played, give the sources back */
                 });
                 clearTimeout(resumeTimer);
-                resumeTimer = setTimeout(finish, 26000);
+                resumeTimer = setTimeout(function () { finish(false); }, 26000);
             };
             pauseAudioPack().then(function (apPaused) {
                 if (APL.radio && APL.radio.pauseForAlert && APL.radio.isPlaying()) {
@@ -14257,7 +14279,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 if (p && p.catch) p.catch(function () { beep(); finish(true); });   /* v8.9.136: the alert never played */
             } catch (e) { beep(); finish(true); return; }   /* v8.9.136: the alert never played */
             clearTimeout(resumeTimer);
-            resumeTimer = setTimeout(finish, 20000);
+            resumeTimer = setTimeout(function () { finish(false); }, 20000);   /* N2: the adhan ran its length - not a failure */
         };
         pauseAudioPack().then(function (apPaused) {
             if (APL.radio && APL.radio.pauseForAlert && APL.radio.isPlaying()) {
@@ -16284,13 +16306,17 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     function shouldShow() {
         var s = ls();
         if (!s) return false;                                                    /* no storage: could not remember the answer, so never ask */
+        try { if (s.getItem(FLAG)) return false; } catch (e0) { return false; }   /* already answered or skipped */
+        /* N4: a torn or unreadable value used to end the whole check and the question was never asked again.
+           A key that cannot be parsed is treated as absent, and only the absence of storage itself stops us. */
         try {
-            if (s.getItem(FLAG)) return false;                                   /* already answered or skipped */
             var p = JSON.parse(s.getItem("apl.prefs") || "{}");
             if (p && typeof p === "object" && (Object.prototype.hasOwnProperty.call(p, "prayerCity") || Object.prototype.hasOwnProperty.call(p, "customPlace"))) return false;
+        } catch (e1) {}
+        try {
             var a = JSON.parse(s.getItem("apl.autoloc") || "null");
             if (a && typeof a === "object" && Object.keys(a).length) return false; /* the automatic mode already found a place */
-        } catch (e) { return false; }
+        } catch (e2) {}
         return !!(global.APL_CITIES && global.APL_CITIES.length && APL.prayer && APL.prayer.setCity);
     }
     function markDone() { try { ls().setItem(FLAG, "1"); } catch (e) {} }
@@ -16452,8 +16478,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         paint();
         focusRing();
     }
-    function close() {
-        markDone();
+    function close(mark) {
+        /* 17 Dec 2026 (review F3): close() always wrote the "answered" flag, and choose() called it after the two
+           second line whether setCity worked or not - so a failure retired the question anyway. Only a real
+           dismissal (Back, or a city that took) answers it now. */
+        if (mark !== false) markDone();
         if (handler) { global.removeEventListener("keydown", handler, true); handler = null; }
         try { if (APL.popNav) APL.popNav(frNav); } catch (ePO) {}
         frNav.tiles = [];
@@ -16470,9 +16499,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        answered flag is written first either way, so the question never comes back. */
     function choose(key) {
         if (box && box.__closing) return;
-        markDone();
         var ok = false;
         try { APL.prayer.setCity(key); ok = true; } catch (e0) { ok = false; }
+        /* N3: the "answered" flag used to be written before setCity ran, so a failure left the default city in
+           place with the question already retired. It is written only when the city really took. */
+        if (ok) markDone();
         var name = key;
         try { var c = global.APL_CITY ? global.APL_CITY(key) : null; if (c) name = ar() ? (c.ar || c.en) : (c.en || c.ar); } catch (e1) {}
         if (handler) { global.removeEventListener("keydown", handler, true); handler = null; }
@@ -16492,7 +16523,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             global.document.body.appendChild(done);
         }
         global.setTimeout(function () {
-            close();
+            close(ok);
             if (ok) { try { if (APL.toast) APL.toast(ar() ? "تم اختيار المدينة. تقدر تغيّرها من الإعدادات." : TX("City set. You can change it in Settings.")); } catch (e2) {} }
         }, 2000);
     }
@@ -20550,8 +20581,9 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     function adhkarKey() {
         /* v8.9.108 (review 1+2): the adhkar day is the city's day, the same one the prayer times and the tracker use */
         if (typeof APL !== "undefined" && APL.today) { var k = APL.today(); if (/^\d{4}-\d{2}-\d{2}$/.test(k)) return k; }
-        var d = new Date();
-        return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+        /* N14: the fallback date has to match APL.today()'s zero-padded shape, or the two keys disagree */
+        var d = new Date(), p2 = function (n) { return ("0" + n).slice(-2); };
+        return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
     }
 
     function getAdhkarRemaining(tab, idx, target) {
@@ -20586,6 +20618,9 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 
     function resetAdhkar(tab) {
         var k = adhkarKey();
+        /* N14: resetting one tab stamped today's date on the whole object, so the other tabs kept yesterday's
+           counters and they were read as today's. A new day clears them all; the tab being reset is cleared too. */
+        if (adhkarCounts.date !== k) adhkarCounts = { date: k };
         adhkarCounts.date = k;
         adhkarCounts[tab] = {};
         if (tsRec.pos) tsRec.pos[tab] = 0;
@@ -22534,7 +22569,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var dayIso = ppDayOff ? pp2Shift(d.day, ppDayOff) : d.day;
         table.day.textContent = pp2DayLine(dayIso);
         var rows = document.createDocumentFragment();
-        try { list = p().list(dayIso); } catch (e) { list = p().list(); }
+        /* 17 Dec 2026 (review 19.2/1): the fallback asked for list() with no day, so a failure showed TODAY's times
+           under the heading of the day the viewer had chosen. If the day cannot be read the page says so instead of
+           printing another day's numbers. */
+        try { list = p().list(dayIso); } catch (e) { list = []; }
         if (!list.length) {
             var empty = el("div", "pp2-est", L("لا توجد مواقيت لهذا اليوم — جرّب يومًا آخر أو تحقق من الاتصال", "No prayer times for this day. Try another day or check the connection."));
             empty.setAttribute("role", "status");
@@ -28775,6 +28813,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.30:  المواريث: حصة الأم في العمريتين اتصححت (الأخ المحجوب مابقاش يأثر عليها)، والأكدرية مابقتش تتطبّق مع إخوة لأم؛ والأرقام العربية والفواصل في المبالغ بقت تتقري صح بعد ما كانت التركة بتطلع صفر، والوصية بالسالب مابقتش تزوّد التركة، وأنصبة القروش بقت تجمع على التركة بالظبط مع علامة ≈ للنصيب المقرَّب، والزكاة بقت تقول «واجبة» على النصاب بالظبط و«مش متأكد» مابقتش تلغي جواب مؤكد، وأي رقم مش مقروء بقى يتقال بدل ما يتحوّل صفر. وفي الإقلاع: مفيش نجاح كاذب ولا شاشة سوداء لو الحزمة علّقت (مهلة ١٢ ثانية)، وكارت الحكمة بيقول لو الجلب فشل، وحفظ الختمة بيقول لو التخزين فشل، وأسماء أزرار الاستماع بقت مترجمة، وصفحة المواقيت مابقتش تعرض مواعيد يوم تاني تحت عنوان اليوم المختار.",
                 "✔ 1.0.29:  الضغط المطوّل على الحديث بيفتح التفاصيل، وثلاث نصوص في الرئيسية (آية وحديث وحكمة)، وصفحة اختيار البلد أسرع، والسبحة بتفتح على ذكر، والضغط المطوّل على اسم القارئ بيضيفه للمفضلة، ورمز الآية في المصحف بقى زي اللانشر، والإقلاع مابقاش يستنى الطقس، والطقس بقى متكاش، والثيم الافتراضي خفيف، والريموت بيبدأ على زر السبحة.",
                 "✔ 1.0.28:  الضغط المطوّل على الحديث بيفتح الشرح ومعاني الكلمات، وشكل كارت الصلاة بقى ويدجت صلاة لانشر بعرض الشاشة كافتراضي للتثبيت الجديد، واسم الويدجت اتصلّح، وإيقاف تنبيه الأذان مابقاش يعلّق التطبيق",
                 "✔ 1.0.27:  ثيم «حبر الليل» بقى خامس شكل اختياري، والسبحة: الترجمة سطر واحد بقصّ ظاهر والقراءة بحجمها الكامل في كل لغة، و«اقرأ الترجمة» بيفتح النص كله، وسطر البار ما بيجريش تحت زرار الرجوع، والحد الأدنى بقى Tizen 6.0",
@@ -28841,6 +28880,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.30:  Inheritance: the mother's share in the Umariyyatan is fixed (a blocked sibling no longer moves it) and the akdariyya no longer applies with maternal siblings; Arabic-Indic digits and thousands separators are read in every amount (an Arabic estate used to come out as zero), a negative will no longer adds to the estate, the heirs' cents now add up to the estate exactly (with ≈ on a share that was rounded to the cent), zakat is due on a sum exactly at the nisab, an unpriced asset no longer voids a definite answer, and an unreadable number is reported instead of read as zero. At start-up there is no false success and no endless black screen if the bundle hangs (a 12 s limit); the wisdom card says when the fetch failed, the khatma says when the save failed, the listening buttons are translated, and the prayer page no longer shows another day's times under the chosen day's heading.",
                 "✔ 1.0.29:  Hold OK on a hadith to open it, three texts on the Home (verse, hadith, wisdom), a faster country page, the tasbih opens on a dhikr, hold OK on the reciter to favourite it, the mushaf's ayah mark matches the launcher, boot no longer waits for the weather, the weather is cached, the default look is the light one, and the cursor starts on the tasbih.",
                 "✔ 1.0.28:  A held OK on a hadith opens its commentary and word meanings; the prayer card's default shape is the launcher's prayer widget across the screen for a new install; the widget's name is corrected; and switching the adhan alert off no longer freezes the app",
                 "✔ 1.0.27:  «Night Ink» is a fifth optional look, the tasbih's translation is one line with a visible ellipsis and its reading stays at full size in every language, «Read the translation» opens the whole text, the top bar's line never runs under the back button, and the floor is Tizen 6.0",
@@ -29900,6 +29940,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 (function (global) {
     "use strict";
     var APL = global.APL;
+    function T(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
+    var saveFailed = false;   /* 19.2/12: said once, not on every page turn */
     if (!APL || !APL.Nav) return;
     var KEY = "apl.khatma", PAGES = 604, KAHF_FROM = 293, KAHF_TO = 304;
     /* first page of each juz in the Madani Mushaf (604 pages) */
@@ -29955,7 +29997,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 while (ks.length > 400) { delete S.log[ks.shift()]; }
             }
             global.localStorage.setItem(KEY, JSON.stringify(S));
-        } catch (e) {}
+            saveFailed = false;
+        } catch (e) {
+            /* 17 Dec 2026 (review 19.2/12): a full or blocked storage lost the reading count with no sign at all. It is
+               said once, and the page keeps working with what is in memory. */
+            if (!saveFailed) {
+                saveFailed = true;
+                try { if (APL.toast) APL.toast(T("تعذّر حفظ تقدّم الختمة على الجهاز", "Could not save the khatma progress on this device"), true); } catch (e2) {}
+                try { if (APL.errorLog && APL.errorLog.add) APL.errorLog.add("khatma: save failed", e); } catch (e3) {}
+            }
+        }
     }
     function juzOf(p) { var j = 1; for (var i = 0; i < JUZ.length; i++) if (p >= JUZ[i]) j = i + 1; return j; }
     function today() { return S.log[dayKey()] || 0; }
@@ -34814,7 +34865,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         btnRadio = document.createElement("button");
         btnRadio.type = "button";
         btnRadio.className = "qa-pill qa-pill--radio";
-        btnRadio.title = "إذاعة القرآن الكريم من القاهرة";
+        btnRadio.title = T("إذاعة القرآن الكريم من القاهرة", "Quran Radio, Cairo");   /* 19.2/5: was Arabic in the code, so it stayed Arabic in English and French */
         btnRadio.innerHTML = '<svg class="qa-pill-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg><span class="qa-pill-txt">إذاعة القرآن</span><span class="qa-live-dot"></span>';
         btnRadio.addEventListener("click", function () {
             if (APL.radio) {
@@ -34875,7 +34926,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         btnMode = document.createElement("button");
         btnMode.type = "button";
         btnMode.className = "qa-btn qa-btn--mode";
-        btnMode.title = "وضع التكرار";
+        btnMode.title = T("وضع التكرار", "Repeat mode");   /* 19.2/5 */
         btnMode.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span class="qa-badge"></span>';
         btnMode.addEventListener("click", cycleRepeatMode);
 
@@ -38305,7 +38356,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var si = dayIndex(secs.length), sec = secs[si];
             var put = function (d) {
                 var items = (d && d.items) || [];
-                if (!items.length || !refs.stack) return;
+                /* 17 Dec 2026 (review 19.2/2): a failed or empty section left the card blank with no word. It says so
+                   now, in the same place the text would have been, so the Home never shows an empty frame. */
+                if (!items.length) { putText("hikma", L("تعذّر جلب الحكمة — تحقق من الاتصال", "Could not load the wisdom - check the connection"), ""); return; }
+                if (!refs.stack) return;
                 var it = items[dayIndex(items.length)];
                 stackData.hikma = { section: si, at: dayIndex(items.length) };
                 putText("hikma", it.text || "", it.ref || d.name || sec.name || "");

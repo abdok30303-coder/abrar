@@ -29,7 +29,12 @@
        was ignored and a negative sum read as nothing owed. It is an input error and says so. */
     function bad(x) { return !(x === null || x === undefined || x === "") && (!isFinite(norm(x)) || norm(x) < 0); }
     function num(x) { x = norm(x); return isFinite(x) && x > 0 ? x : 0; }
-    function r2(x) { return Math.round(x * 100) / 100; }
+    /* 20.4: 1.4 * 0.025 is 0.034999999999999996, so a half-qirsh was cut to 0.03 instead of 0.04 in 13107 of 500000
+       cases. The floating point is settled at 15 digits before the rounding, not after. */
+    function r2(x) { return Math.round(Number((x * 100).toPrecision(15))) / 100; }
+    /* 20.1: 85 * 1000.09 is 85007.65000000001, so a sum exactly on the nisab read as «below» it (12.8% of prices).
+       The comparison allows a millionth of a currency unit, which is far below a cent and far above the drift. */
+    var EPS = 1e-6;
     function r3(x) { return Math.round(x * 1000) / 1000; }
 
     /* cash, savings and trade goods, minus debts due now. goldPrice = price of 1 g of 24k gold (optional). */
@@ -39,21 +44,29 @@
            10.49376 was judged as 10.49 and a net of 10.492 came out «due» - zakat on a sum below the nisab.
            The comparison uses the exact nisab; the rounded one is what the screen shows. */
         var nisabExact = gp ? GOLD_NISAB_G * gp : null, nisab = nisabExact === null ? null : r2(nisabExact);
-        var due = nisabExact === null ? null : net >= nisabExact;
-        return { invalid: bad(cash) || bad(debts) || bad(goldPrice), net: r2(net), nisab: nisab, due: due, zakat: due === true ? r2(net * RATE) : (due === null ? null : 0), zakatIfDue: r2(net * RATE) };
+        var inv = bad(cash) || bad(debts) || bad(goldPrice);
+        var due = nisabExact === null ? null : net >= nisabExact - EPS;
+        /* 20.5: `invalid` was reported but `due` and `zakat` were still printed as final answers. A number the engine
+           could not read makes the result unknown, not zero. */
+        if (inv) due = null;
+        return { invalid: inv, net: r2(net), nisab: nisab, due: due, zakat: due === true ? r2(net * RATE) : (due === null ? null : 0), zakatIfDue: r2(net * RATE) };
     }
     /* weights in grams by karat {24,22,21,18}; price = price of 1 g of 24k gold (optional) */
     function gold(w, price, nisabG) {
         var pure = 0, k;
         w = w || {};
         for (k in { 24: 1, 22: 1, 21: 1, 18: 1 }) pure += num(w[k]) * (+k) / 24;
-        pure = r3(pure);   /* v8.9.108: the grams shown are the grams judged, so 84.9996 shown as 85 is due at a nisab of 85 */
-        var p = num(price), value = p ? pure * p : null, ng = num(nisabG) || GOLD_NISAB_G, due = pure >= ng;
-        return { pureGrams: r3(pure), nisabGrams: ng, due: due, zakatGrams: due ? r3(pure * RATE) : 0, zakatValue: (due && p) ? r2(pure * RATE * p) : null, value: value === null ? null : r2(value) };
+        /* 17 Dec 2026 (review 20.2 + 20.3): the weight was rounded to three decimals BEFORE the value and the nisab
+           were judged, so 18k 113.333 g (84.99975 g pure) came out «due» and the value was taken from the rounded
+           grams. The exact weight decides; the rounded one is only what the screen prints, and it prints downwards so
+           a weight under the nisab never reads as 85. */
+        var exact = pure, p = num(price), value = p ? exact * p : null, ng = num(nisabG) || GOLD_NISAB_G, due = exact >= ng - EPS;
+        return { pureGrams: Math.floor(exact * 1000) / 1000, nisabGrams: ng, due: due, zakatGrams: due ? r3(exact * RATE) : 0, zakatValue: (due && p) ? r2(exact * RATE * p) : null, value: value === null ? null : r2(value) };
     }
     function silver(grams, price) {
-        var g = r3(num(grams)), p = num(price), due = g >= SILVER_NISAB_G;   /* v8.9.108: judged on the grams as shown */
-        return { grams: r3(g), nisabGrams: SILVER_NISAB_G, due: due, zakatGrams: due ? r3(g * RATE) : 0, zakatValue: (due && p) ? r2(g * RATE * p) : null, value: p ? r2(g * p) : null };
+        /* 20.3: same as gold - 594.9996 g was rounded to 595 and judged due. The exact weight decides, the display rounds down. */
+        var g = num(grams), p = num(price), due = g >= SILVER_NISAB_G - EPS;
+        return { grams: Math.floor(g * 1000) / 1000, nisabGrams: SILVER_NISAB_G, due: due, zakatGrams: due ? r3(g * RATE) : 0, zakatValue: (due && p) ? r2(g * RATE * p) : null, value: p ? r2(g * p) : null };
     }
     /* trade shares: market value now (like trade goods, nisab = 85 g gold).
        investment shares (held for yearly profit): 2.5% of the net profit received in the year (the view most used for these). */
@@ -61,7 +74,7 @@
         var tv = num(tradeValue), gp = num(goldPrice);
         /* 14 Dec 2026 (infinall): same rounding-before-comparison as money() - judged on the exact nisab. */
         var nisabExact = gp ? GOLD_NISAB_G * gp : null, nisab = nisabExact === null ? null : r2(nisabExact);
-        var tradeDue = nisabExact === null ? null : tv >= nisabExact;
+        var tradeDue = nisabExact === null ? null : tv >= nisabExact - EPS;
         var profit = num(yearlyProfit);
         return { trade: { value: r2(tv), nisab: nisab, due: tradeDue, zakat: tradeDue === true ? r2(tv * RATE) : (tradeDue === null ? null : 0) }, invest: { profit: r2(profit), zakat: r2(profit * RATE) },
             total: tradeDue === null && tv > 0 ? null : r2((tradeDue === false ? 0 : tv * RATE) + profit * RATE), totalCertain: tradeDue !== null || tv === 0 };
@@ -86,17 +99,23 @@
         var nisabExact = gp ? GOLD_NISAB_G * gp : null;
         if (basis === "silver") nisabExact = sp ? SILVER_NISAB_G * sp : null;
         var nisab = nisabExact === null ? null : r2(nisabExact);
-        var due = nisabExact === null ? null : net >= nisabExact;
-        if (miss.length) due = null;   /* an unpriced asset could still lift the sum over the nisab: never a plain "no" */
+        var due = nisabExact === null ? null : net >= nisabExact - EPS;
+        /* 18.10/1: an unpriced asset voided a definite answer. If the priced assets already reach the nisab the answer
+           is yes whatever the missing price is; only a sum below it stays «cannot tell». */
+        if (miss.length && due !== true) due = null;
+        var invT = bad(a.cash) || bad(debts) || bad(goldPrice) || bad(silverPrice) || bad(a.shares) || bad(a.crypto) || bad(a.property) || bad(a.business) || bad(a.owed) || bad(a.pension);
+        if (invT) due = null;
         return { basis: basis === "silver" ? "silver" : "gold", assets: r2(assets), goldValue: r2(goldV), silverValue: r2(silverV), liabilities: r2(liab), net: r2(net), nisab: nisab, silverNisab: sp ? r2(SILVER_NISAB_G * sp) : null, goldNisab: gp ? r2(GOLD_NISAB_G * gp) : null,
-            due: due, zakat: due === true ? r2(net * RATE) : (due === null ? null : 0), zakatIfDue: r2(net * RATE), missing: miss };
+            due: due, zakat: due === true ? r2(net * RATE) : (due === null ? null : 0), zakatIfDue: r2(net * RATE), missing: miss, invalid: invT };
     }
     /* crops and fruit: nisab 5 awsuq, about 612 kg of good wheat per Egypt's Dar al-Ifta (other bodies say about 653 g).
        Rain-fed 10%, irrigated at cost 5%, mixed 7.5%. Due at harvest; no hawl. */
     var CROP_NISAB_KG = 612, CROP_RATES = { rain: 0.10, irr: 0.05, mixed: 0.075 };
     function crops(kg, price, kind) {
-        var g = num(kg), p = num(price), rate = CROP_RATES[kind] || CROP_RATES.rain, due = g >= CROP_NISAB_KG;
-        return { kg: r3(g), nisabKg: CROP_NISAB_KG, rate: rate, due: due, zakatKg: due ? r3(g * rate) : 0, zakatValue: (due && p) ? r2(g * rate * p) : null, value: p ? r2(g * p) : null };
+        /* 20.5: an unknown kind fell back to the rain-fed rate, so «irrigated» typed in English took 10% instead of 5%.
+           An unrecognised kind is an input error now. */
+        var g = num(kg), p = num(price), known = (kind === "rain" || kind === "irr" || kind === "mixed"), rate = known ? CROP_RATES[kind] : null, due = known ? (g >= CROP_NISAB_KG) : null;
+        return { kg: r3(g), nisabKg: CROP_NISAB_KG, rate: rate, due: due, invalid: !known, zakatKg: due ? r3(g * rate) : (known ? 0 : null), zakatValue: (due && p) ? r2(g * rate * p) : null, value: p ? r2(g * p) : null };
     }
     /* rikaz (pre-Islamic buried treasure): the khums, 20%, no nisab and no hawl, due when dug out. */
     var RIKAZ_RATE = 0.20;
@@ -153,7 +172,8 @@
     api.norm = norm; api.isBad = bad;
     api.setNisab = function (o) {
         o = (o && typeof o === "object") ? o : {};
-        function pick(v, lo, hi, cur) { v = +v; return (isFinite(v) && v >= lo && v <= hi) ? v : cur; }
+        /* 18.10/3 + 20.6: true was read as 1 gram, and a string was coerced the same way. Only a real number in range counts. */
+        function pick(v, lo, hi, cur) { return (typeof v === "number" && isFinite(v) && v >= lo && v <= hi) ? v : cur; }
         GOLD_NISAB_G = pick(o.goldGrams, 1, 500, GOLD_NISAB_G);
         SILVER_NISAB_G = pick(o.silverGrams, 1, 5000, SILVER_NISAB_G);
         CROP_NISAB_KG = pick(o.cropKg, 1, 5000, CROP_NISAB_KG);

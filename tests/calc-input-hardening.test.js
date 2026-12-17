@@ -1,4 +1,6 @@
-/* node tests/calc-input-hardening.test.js - zakat number reader, gold/silver judged on the grams shown, inheritance counts cut loudly. */
+/* node tests/calc-input-hardening.test.js - zakat number reader, gold/silver judged on the EXACT weight, inheritance counts cut loudly.
+   17 Dec 2026 (review 20.3): this file used to pin «judged on the grams shown», which was the bug - 84.9996 g pure rounded to 85 and
+   came out due. The exact weight decides now and the printed grams round down, so the two assertions below are the reverse of before. */
 "use strict";
 var assert = require("assert"), fs = require("fs"), path = require("path");
 var Z = require("../app/js/zakat-engine.js"), M = require("../app/js/mawareeth-engine.js");
@@ -13,11 +15,12 @@ assert.strictEqual(Z.money("abc", 0, 3000).invalid, true, "a non-number is flagg
 assert.strictEqual(Z.money(100, 0, 3000).invalid, false); assert.strictEqual(Z.money(100, undefined, undefined).invalid, false, "empty is not invalid");
 var zk = fs.readFileSync(path.join(__dirname, "..", "app", "js", "zakat.js"), "utf8");
 assert.ok(!/parseFloat\(st\.v/.test(zk) && /function pf\(/.test(zk), "zakat.js reads typed numbers through pf()");
-/* 2. judged on the grams shown */
-var g = Z.gold({ 24: 84.9996 }, 0); assert.strictEqual(g.pureGrams, 85); assert.strictEqual(g.due, true, "shown 85 at a nisab of 85 is due");
-assert.strictEqual(Z.gold({ 24: 84.9994 }, 0).due, false, "84.999 shown, not due");
-var sv = Z.silver(594.9996, 0); assert.strictEqual(sv.grams, 595); assert.strictEqual(sv.due, true);
-assert.strictEqual(Z.silver(594.9994, 0).due, false);
+/* 2. judged on the exact weight, printed downwards */
+var g = Z.gold({ 24: 84.9996 }, 0); assert.strictEqual(g.pureGrams, 84.999); assert.strictEqual(g.due, false, "84.9996 g pure is under 85 g, whatever it rounds to");
+assert.strictEqual(Z.gold({ 24: 85 }, 0).due, true, "exactly 85 g pure is due");
+assert.strictEqual(Z.gold({ 24: 84.9994 }, 0).due, false, "84.9994 g pure, not due");
+var sv = Z.silver(594.9996, 0); assert.strictEqual(sv.grams, 594.999); assert.strictEqual(sv.due, false);
+assert.strictEqual(Z.silver(595, 0).due, true, "exactly 595 g of silver is due");
 /* 3. inheritance counts */
 var r = M.calc({ son: 120, wife: 7, father: 1 }, true, "eg");
 assert.ok(r.clamped.some(function (x) { return x.key === "son" && x.asked === 120 && x.used === 99; }), "son 120 -> 99 reported");

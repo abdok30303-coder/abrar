@@ -685,7 +685,10 @@
             var si = dayIndex(secs.length), sec = secs[si];
             var put = function (d) {
                 var items = (d && d.items) || [];
-                if (!items.length || !refs.stack) return;
+                /* 17 Dec 2026 (review 19.2/2): a failed or empty section left the card blank with no word. It says so
+                   now, in the same place the text would have been, so the Home never shows an empty frame. */
+                if (!items.length) { putText("hikma", L("تعذّر جلب الحكمة — تحقق من الاتصال", "Could not load the wisdom - check the connection"), ""); return; }
+                if (!refs.stack) return;
                 var it = items[dayIndex(items.length)];
                 stackData.hikma = { section: si, at: dayIndex(items.length) };
                 putText("hikma", it.text || "", it.ref || d.name || sec.name || "");

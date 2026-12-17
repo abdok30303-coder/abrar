@@ -222,8 +222,9 @@
     function adhkarKey() {
         /* v8.9.108 (review 1+2): the adhkar day is the city's day, the same one the prayer times and the tracker use */
         if (typeof APL !== "undefined" && APL.today) { var k = APL.today(); if (/^\d{4}-\d{2}-\d{2}$/.test(k)) return k; }
-        var d = new Date();
-        return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+        /* N14: the fallback date has to match APL.today()'s zero-padded shape, or the two keys disagree */
+        var d = new Date(), p2 = function (n) { return ("0" + n).slice(-2); };
+        return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
     }
 
     function getAdhkarRemaining(tab, idx, target) {
@@ -258,6 +259,9 @@
 
     function resetAdhkar(tab) {
         var k = adhkarKey();
+        /* N14: resetting one tab stamped today's date on the whole object, so the other tabs kept yesterday's
+           counters and they were read as today's. A new day clears them all; the tab being reset is cleared too. */
+        if (adhkarCounts.date !== k) adhkarCounts = { date: k };
         adhkarCounts.date = k;
         adhkarCounts[tab] = {};
         if (tsRec.pos) tsRec.pos[tab] = 0;
@@ -2206,7 +2210,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var dayIso = ppDayOff ? pp2Shift(d.day, ppDayOff) : d.day;
         table.day.textContent = pp2DayLine(dayIso);
         var rows = document.createDocumentFragment();
-        try { list = p().list(dayIso); } catch (e) { list = p().list(); }
+        /* 17 Dec 2026 (review 19.2/1): the fallback asked for list() with no day, so a failure showed TODAY's times
+           under the heading of the day the viewer had chosen. If the day cannot be read the page says so instead of
+           printing another day's numbers. */
+        try { list = p().list(dayIso); } catch (e) { list = []; }
         if (!list.length) {
             var empty = el("div", "pp2-est", L("لا توجد مواقيت لهذا اليوم — جرّب يومًا آخر أو تحقق من الاتصال", "No prayer times for this day. Try another day or check the connection."));
             empty.setAttribute("role", "status");

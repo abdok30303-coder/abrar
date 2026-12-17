@@ -46,11 +46,16 @@
         return (v >= 0 && v <= 1) ? v : 0.92;
     }
 
+    /* 17 Dec 2026 (review N2): "ended" passed the event object straight into finish(), and finish treats any
+       truthy argument as "the alert never played" - so the radio, the surah or the recording came back after a
+       real adhan. A finished adhan is the normal end: force = false. One named handler so removeEventListener
+       below removes exactly what was added. */
+    function onAdhanEnded() { finish(false); }
     function audio() {
         if (el) return el;
         el = document.createElement("audio");
         el.preload = "auto";
-        el.addEventListener("ended", finish);
+        el.addEventListener("ended", onAdhanEnded);
         el.addEventListener("error", function () { beep(); finish(true); });   /* v8.9.136: the sound never played, so the paused sources come back */
         document.body.appendChild(el);
         return el;
@@ -153,19 +158,19 @@
                 var onCannonEnd = function () {
                     a.removeEventListener("ended", onCannonEnd);
                     a.src = adhanSrc;
-                    a.addEventListener("ended", finish);
+                    a.addEventListener("ended", onAdhanEnded);
                     a.play().catch(function () { beep(); finish(true); });   /* v8.9.136: same: no adhan played, give the sources back */
                 };
-                a.removeEventListener("ended", finish);
+                a.removeEventListener("ended", onAdhanEnded);
                 a.addEventListener("ended", onCannonEnd);
                 a.play().catch(function () {
                     a.removeEventListener("ended", onCannonEnd);   /* v8.9.97: else the adhan starts a second time when it ends */
                     a.src = adhanSrc;
-                    a.addEventListener("ended", finish);
+                    a.addEventListener("ended", onAdhanEnded);
                     a.play().catch(function () { beep(); finish(true); });   /* v8.9.136: same: no adhan played, give the sources back */
                 });
                 clearTimeout(resumeTimer);
-                resumeTimer = setTimeout(finish, 26000);
+                resumeTimer = setTimeout(function () { finish(false); }, 26000);
             };
             pauseAudioPack().then(function (apPaused) {
                 if (APL.radio && APL.radio.pauseForAlert && APL.radio.isPlaying()) {
@@ -190,7 +195,7 @@
                 if (p && p.catch) p.catch(function () { beep(); finish(true); });   /* v8.9.136: the alert never played */
             } catch (e) { beep(); finish(true); return; }   /* v8.9.136: the alert never played */
             clearTimeout(resumeTimer);
-            resumeTimer = setTimeout(finish, 20000);
+            resumeTimer = setTimeout(function () { finish(false); }, 20000);   /* N2: the adhan ran its length - not a failure */
         };
         pauseAudioPack().then(function (apPaused) {
             if (APL.radio && APL.radio.pauseForAlert && APL.radio.isPlaying()) {

@@ -1414,7 +1414,7 @@
         btnRadio = document.createElement("button");
         btnRadio.type = "button";
         btnRadio.className = "qa-pill qa-pill--radio";
-        btnRadio.title = "إذاعة القرآن الكريم من القاهرة";
+        btnRadio.title = T("إذاعة القرآن الكريم من القاهرة", "Quran Radio, Cairo");   /* 19.2/5: was Arabic in the code, so it stayed Arabic in English and French */
         btnRadio.innerHTML = '<svg class="qa-pill-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg><span class="qa-pill-txt">إذاعة القرآن</span><span class="qa-live-dot"></span>';
         btnRadio.addEventListener("click", function () {
             if (APL.radio) {
@@ -1475,7 +1475,7 @@
         btnMode = document.createElement("button");
         btnMode.type = "button";
         btnMode.className = "qa-btn qa-btn--mode";
-        btnMode.title = "وضع التكرار";
+        btnMode.title = T("وضع التكرار", "Repeat mode");   /* 19.2/5 */
         btnMode.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span class="qa-badge"></span>';
         btnMode.addEventListener("click", cycleRepeatMode);
 

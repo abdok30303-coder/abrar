@@ -18,6 +18,8 @@
 (function (global) {
     "use strict";
     var APL = global.APL;
+    function T(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
+    var saveFailed = false;   /* 19.2/12: said once, not on every page turn */
     if (!APL || !APL.Nav) return;
     var KEY = "apl.khatma", PAGES = 604, KAHF_FROM = 293, KAHF_TO = 304;
     /* first page of each juz in the Madani Mushaf (604 pages) */
@@ -73,7 +75,16 @@
                 while (ks.length > 400) { delete S.log[ks.shift()]; }
             }
             global.localStorage.setItem(KEY, JSON.stringify(S));
-        } catch (e) {}
+            saveFailed = false;
+        } catch (e) {
+            /* 17 Dec 2026 (review 19.2/12): a full or blocked storage lost the reading count with no sign at all. It is
+               said once, and the page keeps working with what is in memory. */
+            if (!saveFailed) {
+                saveFailed = true;
+                try { if (APL.toast) APL.toast(T("تعذّر حفظ تقدّم الختمة على الجهاز", "Could not save the khatma progress on this device"), true); } catch (e2) {}
+                try { if (APL.errorLog && APL.errorLog.add) APL.errorLog.add("khatma: save failed", e); } catch (e3) {}
+            }
+        }
     }
     function juzOf(p) { var j = 1; for (var i = 0; i < JUZ.length; i++) if (p >= JUZ[i]) j = i + 1; return j; }
     function today() { return S.log[dayKey()] || 0; }
