@@ -1060,7 +1060,11 @@
                         if (cx && entry.ab.byteLength < 600000) {
                             try {
                                 var copy = entry.ab.slice(0);
-                                var pr = cx.decodeAudioData(copy, function (buf) { if (preMap[url] === entry) entry.buf = buf; }, function () {});
+                                /* 17 Dec 2026 (performance batch, item 5): once the decoded buffer exists the raw ArrayBuffer was
+                                   still held on the entry, so every preloaded ayah kept both copies (the report put the decoded
+                                   set at ~45 MB). The raw copy is dropped as soon as the decode lands; if the decode fails it
+                                   stays, because that is the only copy the player can fall back to. */
+                                var pr = cx.decodeAudioData(copy, function (buf) { if (preMap[url] === entry) { entry.buf = buf; entry.ab = null; } }, function () {});
                                 if (pr && pr.catch) pr.catch(function () {});
                             } catch (e) {}
                         }

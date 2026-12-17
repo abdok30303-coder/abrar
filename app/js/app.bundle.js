@@ -10003,9 +10003,24 @@ APL.countBlocks = function (ms, cls) {
                            offsetHeight, which leaves out the source line's margin and rounds down. scrollHeight of the
                            box is the whole content - text, source and the space between them - the same figure fitWisdom
                            uses, so the loop shrinks against what actually has to fit. */
-                        while (inn.firstElementChild && inn.scrollHeight > inn.clientHeight + 1 && fs > (two ? 18 : floor) && n++ < 40) {
-                            fs -= 1.5;
-                            for (var bi = 0; bi < blocks.length; bi++) { blocks[bi].style.fontSize = (bi === 0 ? Math.max(fs, floor) : fs) + "px"; blocks[bi].style.lineHeight = "1.4"; }
+                        /* 17 Dec 2026 (performance batch, item 2): the old loop stepped 1.5px at a time and each step wrote the
+                           styles of every block and then read scrollHeight, so a long text cost up to forty layout passes on
+                           the TV. A binary search over the same range finds the largest size that fits in six, and a text that
+                           already fits costs one read. Same floor, same result size to within half a pixel. */
+                        var apply = function (size) {
+                            for (var bi = 0; bi < blocks.length; bi++) { blocks[bi].style.fontSize = (bi === 0 ? Math.max(size, floor) : size) + "px"; blocks[bi].style.lineHeight = "1.4"; }
+                        };
+                        var fitsAt = function (size) { apply(size); return inn.scrollHeight <= inn.clientHeight + 1; };
+                        var low = two ? 18 : floor;
+                        if (inn.firstElementChild && !fitsAt(fs)) {
+                            if (fitsAt(low)) {
+                                var hi = fs, lo = low, best = low, it, mid;
+                                for (it = 0; it < 6 && hi - lo > 0.5; it++) {
+                                    mid = (lo + hi) / 2;
+                                    if (fitsAt(mid)) { best = mid; lo = mid; } else { hi = mid; }
+                                }
+                                apply(best);
+                            }   /* else: even the floor does not fit - leave it at the floor, the same as the old loop */
                         }   /* floor 22px: below that it is unreadable on the TV; long text clips rather than shrinks to nothing */
                         showDome();
                     } catch (eF) { showDome(); }
@@ -28830,6 +28845,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.33:  أداء: توقيع «الحكمة في القوس» بقى بحث ثنائي — كان ينزل ١٫٥px في المرة ويقيس كل خطوة (لحد ٤٠ مرور layout على التلفزيون)، ودلوقتي بيوصل لأكبر حجم بفرق نص بكسل في ٦ مرورات كتير. وفي الاستماع: الصوت الخام للآية بيتحرر أول ما تتفك، فمابقاش يمسك النسختين. مفيش تغيير في الشكل.",
                 "✔ 1.0.32:  الافتراضيات الجديدة للتثبيت: الثيم «حبر الليل» (لون تمييز واحد على أرضية غامقة)، النص أبيض، وتقليل الحركة مفعّل — والاختيارات المحفوظة على تلفزيون مستعمل زي ما هي. والأذكار الفرنسية كمّلت: التسبيح ١٠٠ وبند الصبح وبند المسا بقوا بالفرنسي، بصياغة راجعها كلود. وسطر المتجر بقى «يتطلب Tizen 6.0 أو أحدث».",
                 "✔ 1.0.31:  رجّعت إصلاح إعادة رسم الرئيسية اللي كان في 1.0.30: القياس على سيرفر البناء بيّن إنه بيخلّي الرئيسية تزوّد ٨١ عنصر DOM كل دورة، فرجعته لسلوكه الأول (لو الرسم وقع في نصه الرئيسية تفضل ناقصة لحد ما حاجة تتغيّر — وده أخف من تسريب). مفيش أي تغيير تاني غير ده.",
                 "✔ 1.0.30:  المواريث: حصة الأم في العمريتين اتصححت (الأخ المحجوب مابقاش يأثر عليها)، والأكدرية مابقتش تتطبّق مع إخوة لأم؛ والأرقام العربية والفواصل في المبالغ بقت تتقري صح بعد ما كانت التركة بتطلع صفر، والوصية بالسالب مابقتش تزوّد التركة، وأنصبة القروش بقت تجمع على التركة بالظبط مع علامة ≈ للنصيب المقرَّب، والزكاة بقت تقول «واجبة» على النصاب بالظبط و«مش متأكد» مابقتش تلغي جواب مؤكد، وأي رقم مش مقروء بقى يتقال بدل ما يتحوّل صفر. وفي الإقلاع: مفيش نجاح كاذب ولا شاشة سوداء لو الحزمة علّقت (مهلة ١٢ ثانية)، وكارت الحكمة بيقول لو الجلب فشل، وحفظ الختمة بيقول لو التخزين فشل، وأسماء أزرار الاستماع بقت مترجمة، وصفحة المواقيت مابقتش تعرض مواعيد يوم تاني تحت عنوان اليوم المختار.",
@@ -28899,6 +28915,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.33:  Performance: the dome fit is a binary search now (it stepped 1.5px at a time and measured every step - up to forty layout passes on the TV - and lands within half a pixel in at most six). In listening, the raw audio of an ayah is released as soon as it is decoded, so it no longer holds both copies. No visual change.",
                 "✔ 1.0.32:  New-install defaults: the «Night Ink» look (one accent on a dark ground), white text and motion reduction on - a TV that is already set up keeps its own choices. The French adhkar are complete: the tasbih-100 card and the morning and evening quick cards are in French, with the wording Claude reviewed. The store line now reads «Requires Tizen 6.0 or later».",
                 "✔ 1.0.31:  Reverted the Home repaint change that shipped in 1.0.30: the build runner measured the Home growing 81 DOM nodes per cycle with it, so it is back to its previous behaviour (a paint that throws half-way leaves the Home short until something else changes, which is the smaller fault). Nothing else changed.",
                 "✔ 1.0.30:  Inheritance: the mother's share in the Umariyyatan is fixed (a blocked sibling no longer moves it) and the akdariyya no longer applies with maternal siblings; Arabic-Indic digits and thousands separators are read in every amount (an Arabic estate used to come out as zero), a negative will no longer adds to the estate, the heirs' cents now add up to the estate exactly (with ≈ on a share that was rounded to the cent), zakat is due on a sum exactly at the nisab, an unpriced asset no longer voids a definite answer, and an unreadable number is reported instead of read as zero. At start-up there is no false success and no endless black screen if the bundle hangs (a 12 s limit); the wisdom card says when the fetch failed, the khatma says when the save failed, the listening buttons are translated, and the prayer page no longer shows another day's times under the chosen day's heading.",
@@ -34532,7 +34549,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                         if (cx && entry.ab.byteLength < 600000) {
                             try {
                                 var copy = entry.ab.slice(0);
-                                var pr = cx.decodeAudioData(copy, function (buf) { if (preMap[url] === entry) entry.buf = buf; }, function () {});
+                                /* 17 Dec 2026 (performance batch, item 5): once the decoded buffer exists the raw ArrayBuffer was
+                                   still held on the entry, so every preloaded ayah kept both copies (the report put the decoded
+                                   set at ~45 MB). The raw copy is dropped as soon as the decode lands; if the decode fails it
+                                   stays, because that is the only copy the player can fall back to. */
+                                var pr = cx.decodeAudioData(copy, function (buf) { if (preMap[url] === entry) { entry.buf = buf; entry.ab = null; } }, function () {});
                                 if (pr && pr.catch) pr.catch(function () {});
                             } catch (e) {}
                         }
