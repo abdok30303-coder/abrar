@@ -8192,6 +8192,10 @@ APL.countBlocks = function (ms, cls) {
     if (!prefs.migPrayerCardDefault) {
         prefs.migPrayerCardDefault = 1;
         if (prefsWereThere && prefs.prayerCard === undefined) prefs.prayerCard = "current";
+        /* 17 Dec 2026 (owner): the default look is «خفيف» for a NEW install. A TV that was already set up keeps
+           the look it has been seeing: a prefs file that never named a theme is pinned to the old default
+           («glass»), the same one-time rule the prayer card got, so nothing changes under an existing viewer. */
+        if (prefsWereThere && prefs.uiTheme === undefined) prefs.uiTheme = "glass";
         try { save("apl.prefs", prefs); } catch (ePC1) {}
     }
     /* v8.9.89: one time, the Home Screen prayer widget goes to 175% on this device (prayerWidgetScale 75). The flag lives in the prefs themselves, so it is applied once; after that every size stays his to choose and nothing forces it again. */
@@ -42589,7 +42593,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
    The four looks live in css/abrar-themes.css, keyed on <html data-theme="...">. This file owns the
    choice: it reads the pref, writes the attribute on the document element, and re-applies it when
    the pref changes - no reload, and the same path at boot and from Settings.
-   Pref: uiTheme = glass | mashrabiya | night | sepia   (glass is the shipped default)
+   Pref: uiTheme = glass | mashrabiya | night | sepia | nightink | lite   (lite is the default for a new
+   install since 17 Dec 2026; an install that already had a theme keeps it)
    ============================================================================================ */
 (function (global) {
     var APL = global.APL = global.APL || {};
@@ -42601,15 +42606,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { key: "sepia",      ar: "ورق ومصحف",  en: "Parchment",     fr: "Parchemin",     swatch: "linear-gradient(90deg,#221A12,#D08A5A)" },
         /* 14 Dec 2026 (owner): «حبر الليل» - ink #0D0F0B, copper #C6A15B, ivory #F2EDE3. A fifth look, so the
            four that shipped keep their values and the owner's palette is one choice away. */
-        { key: "nightink",   ar: "حبر الليل",  en: "Night ink",     fr: "Encre de nuit", swatch: "linear-gradient(90deg,#0D0F0B,#C6A15B)" }
+        { key: "nightink",   ar: "حبر الليل",  en: "Night ink",     fr: "Encre de nuit", swatch: "linear-gradient(90deg,#0D0F0B,#C6A15B)" },
+        /* 17 Dec 2026 (owner): «خلي الثيم الافتراضي يكون ثيم خفيف مش زجاجي تقيل». The same Abrar identity with the
+           glass's cost taken out - no backdrop-filter, no blur filters, one shadow - and it is what a NEW install
+           opens on. Every other look stays in the list exactly as it was, and an install that already chose one
+           keeps it (js/system.js pins the old default for a prefs file that never named a theme). */
+        { key: "lite",       ar: "خفيف",       en: "Lite",          fr: "Léger",         swatch: "linear-gradient(90deg,#0A1020,#F5C842)" }
     ];
-    var cur = "glass";
+    var cur = "lite";
     function known(k) { for (var i = 0; i < LIST.length; i++) if (LIST[i].key === k) return true; return false; }
     function store() { return APL.sys || global.sys || null; }   /* the pref store is APL.sys in this build */
-    function stored() { try { var s = store(); return String((s && s.pref(KEY)) || "glass"); } catch (e) { return "glass"; } }
+    function stored() { try { var s = store(); return String((s && s.pref(KEY)) || "lite"); } catch (e) { return "lite"; } }
     function apply() {
         var k = stored();
-        if (!known(k)) k = "glass";          /* an older build's value lands on the default, never nowhere */
+        if (!known(k)) k = "lite";           /* an older build's value lands on the default, never nowhere */
         cur = k;
         try { global.document.documentElement.setAttribute("data-theme", k); } catch (e) {}
     }

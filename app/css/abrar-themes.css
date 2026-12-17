@@ -394,3 +394,55 @@ html[data-theme="sepia"] {
   --ab-scrim-g1:   rgba(208, 138, 90, .07);
   --ab-scrim-g2:   rgba(160, 110, 70, .04);
 }
+
+/* ---------- 6. lite · خفيف · Lite · Léger  (the default for a new install, 17 Dec 2026) ----------
+   Owner: «خلي الثيم الافتراضي يكون ثيم خفيف مش زجاجي تقيل وسيب باقي الثيمات اختيارية». Same identity as
+   «زجاج وذهب» - the same dark ground, the same gold, the same shape - with the expensive parts of the glass
+   taken out: no backdrop-filter anywhere, no blur filters, and one flat shadow instead of stacked ones. The
+   surfaces keep a solid near-opaque colour, so a card still reads as a card on a TV from three metres; it
+   simply does not ask the GPU to blur what is behind it on every frame. */
+html[data-theme="lite"] {
+  --ab-ico:        rgba(255, 255, 255, .05);
+  --ab-nav-on:     #FFFFFF;
+  --ab-nav-on-ink: #0A0F1A;
+  --ab-chip:      rgba(255, 255, 255, .06);
+  --ab-chip-on:   rgba(255, 255, 255, .18);
+  --ab-chip-next: rgba(255, 255, 255, .11);
+    --ab-hl-a: rgba(245, 200, 66, .28);
+    --ab-hl-b: rgba(245, 200, 66, .14);
+    --ab-bg-top: #0A1020;
+    --ab-bg: #070B12;
+    --ab-bg-deep: #05070C;
+    /* solid, not translucent-and-blurred: the same card colour with the transparency taken out */
+    --ab-card-glass-a: #1D222E;
+    --ab-card-glass-b: #131722;
+    --ab-gold: #F5C842;
+    --ab-gold-light: #F2D67C;
+    --ab-gold-dark: #9A7B24;
+    --ab-gold-btn: #F5C842;
+    --ab-on-gold: #1A1405;
+    --ab-gold-num: linear-gradient(180deg, #FBE9A6 0%, #F5C842 55%, #C9A227 100%);
+    --ab-text: #FFFFFF;
+    --ab-text-2: #C7CDD8;
+    --ab-text-3: #B7BECB;
+    --ab-focus: #F5C842;
+    --ab-focus-ring-in: #0A0F1A;
+    --ab-glass: #1A1F2A;
+    --ab-glass-2: #161B25;
+    --ab-edge: rgba(255, 255, 255, .16);
+    --ab-edge-2: rgba(255, 255, 255, .12);
+    --ab-shadow: 0 2px 6px rgba(0, 0, 0, .45);          /* one shadow, not a stack */
+    --ab-shadow-2: 0 1px 3px rgba(0, 0, 0, .40);
+    --ab-r: 32px;
+    --ab-r-2: 24px;
+}
+/* the whole point of the theme: nothing on screen asks for a backdrop blur or a blur filter. */
+html[data-theme="lite"] *,
+html[data-theme="lite"] *::before,
+html[data-theme="lite"] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-theme="lite"] * {
+  filter: none !important;   /* no blur filters; the theme draws no filtered layers at all */
+}

@@ -225,6 +225,10 @@
     if (!prefs.migPrayerCardDefault) {
         prefs.migPrayerCardDefault = 1;
         if (prefsWereThere && prefs.prayerCard === undefined) prefs.prayerCard = "current";
+        /* 17 Dec 2026 (owner): the default look is «خفيف» for a NEW install. A TV that was already set up keeps
+           the look it has been seeing: a prefs file that never named a theme is pinned to the old default
+           («glass»), the same one-time rule the prayer card got, so nothing changes under an existing viewer. */
+        if (prefsWereThere && prefs.uiTheme === undefined) prefs.uiTheme = "glass";
         try { save("apl.prefs", prefs); } catch (ePC1) {}
     }
     /* v8.9.89: one time, the Home Screen prayer widget goes to 175% on this device (prayerWidgetScale 75). The flag lives in the prefs themselves, so it is applied once; after that every size stays his to choose and nothing forces it again. */
