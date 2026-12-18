@@ -75,18 +75,30 @@
     }
     function clean(t) { return !BLOCK.test(String(t || "")); }
     function fetchBing() {
+        /* 18 Dec 2026 (report item 70): the eight markets went out one after another with a 20 s timeout each, so a bad
+           network could spend 160 s here before NASA's answer was even gathered. Three markets go out together, a
+           second wave follows only when the first gave little, and one 25 s guard ends it either way. */
         var mk = ["en-US", "en-GB", "en-IN", "de-DE", "fr-FR", "ja-JP", "pt-BR", "es-ES"], out = [];
-        return mk.reduce(function (p, m) {
-            return p.then(function () {
-                return get("https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=" + m).then(function (t) {
-                    var j = {}; try { j = JSON.parse(t); } catch (e) {}
-                    (j.images || []).forEach(function (im) {
-                        var title = String(im.title || "").replace(/\s*\(©.*$/, "") || String(im.copyright || "").replace(/\s*\(©.*$/, "");
-                        if (im.urlbase && clean(title + " " + im.copyright)) out.push({ url: "https://www.bing.com" + im.urlbase + "_1920x1080.jpg", t: title, k: "bing" });
-                    });
-                }, function () {});
-            });
-        }, Promise.resolve()).then(function () { return out; });
+        function one(m) {
+            return get("https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=" + m).then(function (t) {
+                var j = {}; try { j = JSON.parse(t); } catch (e) {}
+                (j.images || []).forEach(function (im) {
+                    var title = String(im.title || "").replace(/\s*\(©.*$/, "") || String(im.copyright || "").replace(/\s*\(©.*$/, "");
+                    if (im.urlbase && clean(title + " " + im.copyright)) out.push({ url: "https://www.bing.com" + im.urlbase + "_1920x1080.jpg", t: title, k: "bing" });
+                });
+            }, function () {});
+        }
+        function wave(list) { return Promise.all(list.map(one)); }
+        return new Promise(function (resolve) {
+            var fin = false;
+            function finish() { if (fin) return; fin = true; global.clearTimeout(guard); resolve(out); }
+            var guard = global.setTimeout(finish, 25000);
+            wave(mk.slice(0, 3)).then(function () {
+                if (fin) return;
+                if (out.length >= 4) return finish();
+                return wave(mk.slice(3, 6)).then(finish, finish);
+            }, finish);
+        });
     }
     function fetchNasa() {
         return get("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&count=16").then(function (t) {
