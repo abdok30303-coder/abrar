@@ -7079,3 +7079,9 @@ body.font-150 .quran-audio-screen .qa-modal-inner--surah .qa-ab-name { font-size
    the name follows the setting (calc(28px*1.15)), the rest of the row is already 28px there (5497-5500). */
 body.big-text .quran-audio-screen .qa-modal-inner--reciter .qa-rec-name,
 body.font-150 .quran-audio-screen .qa-modal-inner--reciter .qa-rec-name { font-size: calc(28px * 1.15) !important; }
+/* 19 Dec 2026 (French audit at 150%, Claude: fix the two clipping cases): a hekam category name that needs a
+   third line was cut mid-glyph by the tile's hidden overflow («Mises en garde contre…» lost 64px). It shows two
+   lines with an ellipsis now, the same treatment the adhkar card already uses, so the cut is signalled instead of
+   silent. No type size changes and no text changes. */
+body.big-text .adhh-name,
+body.font-150 .adhh-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
