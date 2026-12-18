@@ -3958,4 +3958,23 @@ window.APL_LANG_FR = {
     "Has a full Hijri year passed while your wealth stayed at or above the nisab?": "Une année hégirienne complète s'est-elle écoulée, avec vos biens restés au niveau du nisab ou au-dessus ?",
     "The year is complete, so zakat is due if your wealth has reached the nisab. This figure is an estimate; confirm the final amount with a specialist.": "L'année est complète, donc la zakat est due si vos biens atteignent le nisab. Ce montant est une estimation ; confirmez-le avec un spécialiste.",
     "The year is not complete yet, so zakat is not due now.": "L'année n'est pas encore complète, donc la zakat n'est pas due maintenant.",
+
+ /* 19 Dec 2026: the general interface strings that had no French key (Claude's rule: general UI is
+    translated, proper names and religious formulas are not). Added after the owner approved shipping
+    the rule; the full list is in the morning report. */
+ " · midnight ": " · minuit ",
+ "A prayer alert is playing right now": "Une alerte de prière est en cours",
+ "Abrar · version ": "Abrar · version ",
+ "Arrows move · OK to play or stop · hold OK for favourite ★ · Back to cancel": "Flèches : naviguer · OK : lire ou arrêter · maintenir OK : favori ★ · Retour : annuler",
+ "Favourites · On": "Favoris · Activé",
+ "Listening this month": "Écoute ce mois",
+ "Listening today": "Écoute aujourd'hui",
+ "Numbers": "Chiffres",
+ "Playing now · stop it": "Lecture en cours · arrêter",
+ "Prayer: ": "Prière : ",
+ "Remote buttons": "Boutons de la télécommande",
+ "Starting…": "Démarrage…",
+ "Starting… ": "Démarrage… ",
+ "Station": "Station",
+ "Test the alert sound": "Tester le son de l'alerte",
 };
