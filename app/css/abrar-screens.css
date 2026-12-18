@@ -210,6 +210,12 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 .ah-hero__count .ab-count__b { flex-direction: column; align-items: center; gap: 0; }
 .ah-hero__count .ab-count__u { font-size: 32px; line-height: 1.2; }
 .ah-hero__count .ab-count__sep { align-self: center; height: 92px; }
+/* 18 Dec 2026 (owner, at 150% on a 1280 screen): the prayer's own name «أذان الفجر ٣:١٥ ص» sat flush against the
+   countdown's first number. The two columns keep a wider gutter at 150% instead of touching. */
+body.font-150 .ah-hero__main { column-gap: 44px; }
+/* and the prayer's name keeps its own width: squeezed by the flex line it was 200px wide for 260px of text, so
+   the words ran left, over the countdown. It never shrinks and never wraps now. */
+body.font-150 .ah-hero__line .ah-hero__adhan { white-space: nowrap !important; flex: 0 0 auto !important; min-width: 0; }
 .ab-count { display: flex; align-items: baseline; gap: 40px; }
 /* 13 Dec 2026 (owner): the count block needed 165 where the card had room for 150. The cause was the digit's
    line box, not this row: line-height 1 made a 120px box for a 150px glyph box, and 1.375 below is what

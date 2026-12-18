@@ -290,11 +290,29 @@
         var cs = getComputedStyle(col);
         var h = col.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
         if (!h || h < 60) return 1;
-        var cfg = col._cfg, low = 0, i, y;
+        var cfg = col._cfg, low = 0, top = topBase(cfg), i, y;
         for (i = 0; i < cfg.slots; i++) { y = slotY(cfg, i) + cfg.pitch; if (y > low) low = y; }
         if (low <= 0) return 1;
-        var k = Math.min(1, (h - 4) / low);
-        col._inner.style.transform = k < 0.995 ? "scale(" + k.toFixed(3) + ")" : "";
+        /* 18 Dec 2026 (owner, second pass): scaling about the top still left the FIRST bead cut at the frame's top
+           edge - the strand is drawn from a negative topBase, i.e. above the column. The strand is measured from
+           its own top to its last bead, scaled into the row it has, and moved down by exactly that negative top
+           (translate then scale: the point at topBase lands on 0). Nothing is cut at either edge. */
+        /* the bead IMAGE is taller than its slot (the slot is the pitch, the picture is not), so the picture
+           overhangs the slot by half the difference at each end - measured from the image's own natural size,
+           because a getBoundingClientRect here would already be inside a transform. */
+        var ov = 0;
+        try {
+            var im = col.querySelector(".tb-bead img");
+            if (im && im.naturalWidth) ov = Math.max(0, (im.naturalHeight * ((cfg.beadW || 106) / im.naturalWidth) - cfg.pitch) / 2);
+        } catch (eOv) { ov = 0; }
+        var span = (low - top) + 2 * ov;
+        if (span <= 0) return 1;
+        /* a bead's top curve drawn flush on the frame line still READS as cut, so the strand keeps a clear inset
+           of its own at the top of the row (the owner's second pass measured exactly that). */
+        var inset = 18;
+        var k = Math.min(1, (h - 4 - inset) / span);
+        var dy = (-top + ov) * k + inset;
+        col._inner.style.transform = "translateY(" + dy.toFixed(1) + "px) scale(" + k.toFixed(3) + ")";
         col._k = k;
         return k;
     }
