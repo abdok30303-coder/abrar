@@ -1,8 +1,8 @@
-# Install Salah Launcher on your Samsung TV with Apps2Samsung
+# Install Abrar on your Samsung TV with Apps2Samsung
 
 **English** · [العربية](#التثبيت-على-شاشة-سامسونج-بواسطة-apps2samsung)
 
-Apps2Samsung is a free tool that installs apps on Samsung TVs from your computer or phone. You do **not** need to know anything about programming.
+Apps2Samsung is a free tool that installs apps on Samsung TVs from your computer or phone. You do **not** need to know anything about programming. It also re-signs the package with a developer certificate first, which the published `.wgt` needs: it ships unsigned, and Samsung will not install an unsigned package.
 
 ## What you need
 - A Samsung Smart TV from **2021 or newer** (Tizen 6.0+).
@@ -34,7 +34,7 @@ Apps2Samsung is a free tool that installs apps on Samsung TVs from your computer
 5. If the tool asks you to sign in with a free **Samsung developer account** (it can on Tizen 7 and newer TVs), follow its on-screen steps.
 
 ## Step 4 — Open the app
-On the TV open **Apps**: **Salah Launcher** is in the list. Open it and enjoy.
+On the TV open **Apps**: **أبرار** is in the list. Open it and enjoy.
 
 ## If something goes wrong
 | Problem | Try this |
@@ -51,7 +51,7 @@ Sideloading is done at your own risk, and enabling Developer Mode can affect sup
 
 # التثبيت على شاشة سامسونج بواسطة Apps2Samsung
 
-أداة **Apps2Samsung** مجانية، بتثبّت التطبيقات على شاشة سامسونج من الكمبيوتر أو الموبايل. مش محتاج أي خبرة برمجة.
+أداة **Apps2Samsung** مجانية، بتثبّت التطبيقات على شاشة سامسونج من الكمبيوتر أو الموبايل. مش محتاج أي خبرة برمجة. وهي كمان بتعيد توقيع الحزمة بشهادة مطوّر، والحزمة المنشورة محتاجة ده: بتتنشر من غير توقيع، وسامسونج مش بتثبّت حزمة من غير توقيع.
 
 ## المطلوب
 - شاشة سامسونج ذكية موديل **2021 أو أحدث** (Tizen 6.0 فما فوق).
@@ -83,7 +83,7 @@ Sideloading is done at your own risk, and enabling Developer Mode can affect sup
 5. لو طلبت منك الأداة تسجيل الدخول بحساب **مطوّر سامسونج** (مجاني)، وده ممكن يحصل على شاشات Tizen 7 وأحدث، كمّل بالخطوات اللي بتظهر.
 
 ## الخطوة 4: افتح التطبيق
-على الشاشة افتح **Apps** وهتلاقي **Salah Launcher** في القايمة. افتحه واستمتع.
+على الشاشة افتح **Apps** وهتلاقي **أبرار** في القايمة. افتحه واستمتع.
 
 ## لو حصلت مشكلة
 | المشكلة | الحل |

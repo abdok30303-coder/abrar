@@ -22,7 +22,12 @@ if (wf.indexOf("Apps2Samsung") < 0) fail("the release notes template does not na
 if (!/not signed|مش موقّعة/.test(wf)) fail("the release notes template does not say the package is unsigned");
 if (wf.indexOf("sdb install") < 0) fail("the release notes template dropped the sdb route entirely");
 
+var upper = read("docs/INSTALL.md");
+if (upper.indexOf("Apps2Samsung") < 0) fail("docs/INSTALL.md does not name Apps2Samsung");
+if (/Salah Launcher/.test(upper)) fail("docs/INSTALL.md still calls this app Salah Launcher");
+if (!/unsigned|من غير توقيع/.test(upper)) fail("docs/INSTALL.md does not say the package ships unsigned");
+
 var page = read("docs/index.html");
 if (/6\.5\+|2022 or newer|موديل 2022/.test(page)) fail("docs/index.html still says 6.5+ / 2022 or newer");
 if (!/Tizen 6\.0/.test(page)) fail("docs/index.html does not state the Tizen 6.0 floor");
-console.log("ok   install docs: Apps2Samsung first, the unsigned package and the signature named, sdb second, Tizen 6.0 floor on the page and in the notes");
+console.log("ok   install docs: both install guides name Apps2Samsung and the unsigned package, Apps2Samsung first, the unsigned package and the signature named, sdb second, Tizen 6.0 floor on the page and in the notes");
