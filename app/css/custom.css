@@ -7061,3 +7061,16 @@ body.big-text .quran-audio-screen .qa-surah-item .qa-item-meta,
 body.font-150 .quran-audio-screen .qa-surah-item .qa-item-meta { white-space: nowrap; flex: 0 0 auto; }
 body.big-text .quran-audio-screen .qa-surah-item .qa-item-name,
 body.font-150 .quran-audio-screen .qa-surah-item .qa-item-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* 19 Dec 2026 (Claude): the active-surah banner is read data, not a helper line - it takes the same rule as the
+   cell's meta line. The reciter modal already had this block (custom.css:5497-5500, 13 Dec); the surah modal
+   never did, which is why its banner sat at 11/12/18px. Scoped to --surah so the reciter modal is untouched. */
+body.big-text .quran-audio-screen .qa-modal-inner--surah .qa-modal-subhead,
+body.font-150 .quran-audio-screen .qa-modal-inner--surah .qa-modal-subhead,
+body.big-text .quran-audio-screen .qa-modal-inner--surah .qa-ab-tag,
+body.font-150 .quran-audio-screen .qa-modal-inner--surah .qa-ab-tag,
+body.big-text .quran-audio-screen .qa-modal-inner--surah .qa-ab-hint,
+body.font-150 .quran-audio-screen .qa-modal-inner--surah .qa-ab-hint,
+body.big-text .quran-audio-screen .qa-modal-inner--surah .qa-ab-meta,
+body.font-150 .quran-audio-screen .qa-modal-inner--surah .qa-ab-meta { font-size: 28px !important; }
+body.big-text .quran-audio-screen .qa-modal-inner--surah .qa-ab-name,
+body.font-150 .quran-audio-screen .qa-modal-inner--surah .qa-ab-name { font-size: calc(28px * 1.15) !important; }
