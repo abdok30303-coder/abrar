@@ -216,11 +216,11 @@
         ["fa", "الفارسية", "Persian"], ["es", "الإسبانية", "Spanish"], ["pt", "البرتغالية", "Portuguese"], ["de", "الألمانية", "German"],
         ["ru", "الروسية", "Russian"], ["sq", "الألبانية", "Albanian"], ["bs", "البوسنية", "Bosnian"], ["el", "اليونانية", "Greek"],
         ["hu", "المجرية", "Hungarian"], ["ku", "الكردية", "Kurdish"], ["zh", "الصينية", "Chinese"], ["ko", "الكورية", "Korean"],
-        ["ha", "الهوسا", "Hausa"], ["tz", "الأمازيغية", "Tamazight"], ["ky", "القرغيزية", "Kyrgyz"]
+        ["ha", "الهوسا", "Hausa"], ["tz", "الأمازيغية", "Tamazight"], ["ky", "القرغيزية", "Kyrgyz"], ["fil", "الفلبينية", "Filipino"]
     ];
     var LANG_OF = {
         kids_bedtime_en: "en", translation_quran_english_basit: "en", translation_quran_english_bsfr: "en", translation_quran_english_walk_basit: "en", "mokhtasr-english": "en",
-        translation_quran_french: "fr", "mokhtasr-french": "fr", "farsi-tadabor": "fa",
+        translation_quran_french: "fr", "mokhtasr-french": "fr", "farsi-tadabor": "fa", "mokhtasr-filipino": "fil",
         translation_quran_urdu_basit: "ur", translation_quran_urdu_sds_shur: "ur", translation_quran_urdu_minsh: "ur", "mokhtasr-urdo": "ur",
         translation_quran_turkish: "tr", translation_quran_farsi: "fa", translation_quran_spanish_afs: "es", translation_quran_portuguese: "pt",
         translation_quran_german: "de", translation_quran_Russia: "ru", translation_quran_albanian: "sq", translation_quran_bosnia: "bs",
