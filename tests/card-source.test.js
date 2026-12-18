@@ -10,7 +10,10 @@ ok(/registerScreen\("cardSource"/.test(src), "registers as a screen so Back clos
 ok(/APL\.qr\.canvas\(link, 260\)/.test(src), "the QR is built from the link, not from the raw entry url");
 ok(/if \(!e \|\| e\.type === "ayah"\) return null;/.test(src), "an ayah carries no external link");
 ok(/entry\.label_ar/.test(src) && /entry\.label_latin/.test(src), "the source label follows the interface language");
-ok(/entry\.reference/.test(src) && /entry\.source_name/.test(src), "the reference and the source name are shown");
+ok(/detailLine\(entry\)/.test(src), "one detail line under the title, not three lines saying the same thing");
+ok(/e\.type === "ayah"[\s\S]{0,220}الآية /.test(src), "an ayah's second line is its verse number");
+ok(/e\.type === "hadith"[\s\S]{0,220}\!\/\^حديث\//.test(src), "a hadith's second line is the book, without the number again");
+ok(/source_name/.test(src), "a wisdom falls back to its author");
 ok(/ab-cardsrc__url/.test(src), "the short link is shown as text too");
 var css = fs.readFileSync(path.join(__dirname, "..", "app", "css", "abrar-screens.css"), "utf8");
 ok(/\.ab-cardsrc__url[\s\S]{0,200}var\(--ab-card-link/.test(css), "the link uses the theme's card-link colour");

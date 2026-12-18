@@ -19050,6 +19050,29 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var u = String(e.url || "");
         return /^https?:\/\//.test(u) ? u : null;
     }
+    function arDigits(v) {
+        return String(v).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(+d); });
+    }
+    /* the one line under the title that is not a repeat of it */
+    function detailLine(e) {
+        if (!e) return "";
+        var ar = APL.lang === "ar", ref = String(e.reference || "");
+        if (e.type === "ayah") {
+            var num = (ref.match(/[0-9\u0660-\u0669]+/g) || []).pop();
+            if (!num) return ar ? "الآية" : "Verse";
+            return ar ? "الآية " + arDigits(num) : "Verse " + num;
+        }
+        if (e.type === "hadith") {
+            var parts = ref.split("،").map(function (x) { return x.trim(); }).filter(Boolean);
+            var book = parts.filter(function (x) { return !/^حديث/.test(x); });
+            return book.length ? book.join("، ") : "";
+        }
+        var name = String(e.source_name || "");
+        var dash = name.indexOf("—");
+        if (dash >= 0) { var who = name.slice(dash + 1).trim(); if (who && who !== e.label_ar) return who; }
+        var p2 = ref.split("،").map(function (x) { return x.trim(); }).filter(function (x) { return x && !/رقم/.test(x); });
+        return p2.length ? p2.join("، ") : (name && name !== e.label_ar ? name : "");
+    }
     function shortUrl(u) {
         return String(u || "").replace(/^https?:\/\//i, "").replace(/\/+$/, "");
     }
@@ -19066,9 +19089,12 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var inner = root.querySelector(".ab-cardsrc__inner");
         inner.textContent = "";
         var box = el("div", "ab-cardsrc__box");
+        /* 18 Dec 2026 (main, on the shots): three lines said the same thing. One title line and one line that
+           carries something new - the book for a hadith, the verse number for an ayah, the author for a
+           wisdom - then the QR. */
         box.appendChild(el("div", "ab-cardsrc__lab", APL.lang === "ar" ? entry.label_ar : entry.label_latin));
-        if (entry.reference) box.appendChild(el("div", "ab-cardsrc__ref", entry.reference));
-        if (entry.source_name) box.appendChild(el("div", "ab-cardsrc__name", entry.source_name));
+        var detail = detailLine(entry);
+        if (detail) box.appendChild(el("div", "ab-cardsrc__ref", detail));
         /* an ayah's url in the pack is the API endpoint, not a page a phone can read: the verse itself is in
            the app's own mushaf, so an ayah carries no link and no QR - only the reference and the OK path. */
         var link = linkFor(entry);

@@ -547,7 +547,7 @@ body.big-text .pp2-row { height: auto; min-height: 94px; flex: none; }
     font-size: 44px; line-height: 1.3; font-weight: 700; color: var(--ab-text, #fff);
 }
 .ab-cardsrc__ref {
-    margin-top: 10px; font-size: 30px; line-height: 1.4; color: var(--ab-text-2, #C7CDD8);
+    margin-top: 12px; font-size: 32px; line-height: 1.4; color: var(--ab-text-2, #C7CDD8);
 }
 .ab-cardsrc__name {
     margin-top: 6px; font-size: 28px; line-height: 1.4; color: var(--ab-text-3, #B7BECB);
