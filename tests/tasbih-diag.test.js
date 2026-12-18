@@ -26,7 +26,12 @@ assert.ok(/diag\.gaps\.push\(now - diag\.lastAt\); if \(diag\.gaps\.length > 6\)
     "the last six gaps between counted presses must be kept");
 
 /* 3. the hooks sit on the two real paths: an OK press arriving, and a press becoming a bead */
-assert.ok(/if \(e\.repeat\) return;[^\n]*\n\s*diagRaw\(\);/.test(src), "an arriving OK press must be counted as raw");
+/* 18 Dec 2026 (owner): a repeat is no longer a bare return - it opens the dhikr's virtue and gives that press
+   back - but it must still never reach diagRaw() or pressBead(), and a real press must still be counted raw. */
+assert.ok(/if \(e\.repeat\) \{[\s\S]{0,600}?return;\s*\}/.test(src), "a repeat must leave the count path");
+assert.ok(/if \(e\.repeat\) \{[\s\S]{0,600}?E\(\)\.untick[\s\S]{0,240}?show\("fadl"\)/.test(src),
+    "a held OK must give its press back and open the virtue");
+assert.ok(/st\.holdUsed = false;\s*\n\s*diagRaw\(\);/.test(src), "an arriving OK press must be counted as raw");
 /* 13 Dec 2026: the count moved from release to press (his remote never sends keyup), so the hook now sits
    on the keydown path: diagCounted() then pressBead(), behind the 100 ms autorepeat guard. */
 assert.ok(/st\._lastCountAt = _now;\s*diagCounted\(\);\s*pressBead\(\);/.test(src), "a press that becomes a bead must be counted on the press");

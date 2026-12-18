@@ -3698,6 +3698,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            screen with it attached left one .adh-scroll behind for every visit (found by the CI memory test) */
         adhPaint = null;
         if (adhScroll) { try { adhScroll.parentNode.removeChild(adhScroll); } catch (eR) {} adhScroll = null; }
+        /* 18 Dec 2026 (the CI memory test, second time on the adhkar cards): the adhkar home's 27 cards stayed in
+           the page after the screen closed. Bounded, but the probe samples the whole document, so a sample that
+           landed while the grid was up read as growth. Closing the screen gives the grid back; the next open
+           builds it again, which is what it already did on every open. */
+        if (mode === "adhkar-home") { try { bodyEl.innerHTML = ""; tiles = []; } catch (eAdh) {} }
         /* leaving the pages is a teardown point: a pack nobody has read for four minutes goes back to the system
            here instead of on a timer (a repeating timer keeps a Node process alive - see data-pack.js) */
         try { if (APL.dataPack && APL.dataPack.trim) APL.dataPack.trim(); } catch (eDP) {}
