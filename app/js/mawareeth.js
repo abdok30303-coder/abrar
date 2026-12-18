@@ -104,6 +104,7 @@
         pgMiss: ["تنبيه: الجمع بين الحمل والمفقود معاً غير محسوب هنا، فالأرقام جزئية ولا تعتمد عليها. اسأل مختصاً.", "Warning: pregnancy together with a missing heir is not calculated jointly here, so the figures are partial. Do not rely on them; ask a specialist."],
         badSchool: ["قانون أو مذهب غير معروف لهذه النسخة. اختر القانون أو المذهب من القائمة.", "A law or school this version does not know. Pick the law or school from the list."],
         bqUnsupported: ["حالة الوصية الواجبة هذه خارج هذه النسخة (مثلاً تكملة لمن يرث أقل من وصيته). اسأل مختصاً.", "This obligatory bequest case is outside this version (for example topping up grandchildren who inherit less than the bequest). Ask a specialist."],
+        amtWhatCounts: ["الأسهم بتتحسب بقيمتها يوم الوفاة. المعاش والتعويضات من التأمينات غالبًا بتتوزع بقانون التأمينات الاجتماعية، مش بنسب الميراث، فمش داخلة في الحساب هنا. اسأل مكتب التأمينات.", "Shares are valued at the date of death. Pension and insurance payouts are usually distributed under the social insurance law, not inheritance shares, so they are left out of this calculation. Ask your insurance office."],
         amountHint: ["اختياري - يمكنك التخطي. اكتب صافي التركة لعرض مبلغ كل وارث.", "Optional - you can skip. Enter the estate to see each heir's amount."],
         fld_amount: ["مبلغ التركة (اختياري)", "Estate amount (optional)"], fld_funeral: ["مصاريف التجهيز والدفن", "Funeral and burial costs"], fld_debts: ["الديون", "Debts"], fld_will: ["الوصية (مبلغ)", "Will (amount)"],
         approve: ["إجازة الورثة لما فوق الثلث", "Heirs approve above one third"], yes: ["نعم", "Yes"], no: ["لا", "No"],
@@ -430,6 +431,10 @@
         st.items.push(sk); st.items.push(ct);
         if (st.fld === "will") { var ap = el("div", "mw-btn", ""); ap.style.cssText = "margin-top:8px;padding:10px;font-size:30px"; ap.setAttribute("data-ap", "1"); st.apB = ap; st.items.push(ap); body.appendChild(ap); apRefresh(); }
         body.appendChild(el("div", "mw-ban", esc(T(st.fld === "amount" ? "amountHint" : "optHint"))));
+        /* 18 Dec 2026 (Claude's decision, chat dd5e84e8): shares count at their value on the date of death, and the
+           pension and social-insurance payouts are distributed under the insurance law, not by inheritance shares,
+           so they stay out of the estate the user types here. Said on the amount screen, where it matters. */
+        if (st.fld === "amount") body.appendChild(el("div", "mw-ban", esc(T("amtWhatCounts"))));
         st.f0 = 4; amtRefresh(); foot.textContent = T("amtKeys") + (ar() ? " · CH: تخطي" : TX(" · CH: Skip"));
     }
     function amtRefresh() { st.disp.textContent = amtText(); }
