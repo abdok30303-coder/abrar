@@ -3481,6 +3481,8 @@ window.APL_LANG_FR = {
  "Back to return": "Retour pour revenir",
  "Day {d} of Ramadan": "{d}e jour du Ramadan",
  "Day {d} of Dhul-Hijjah": "{d}e jour de Dhou al-Hijja",
+ "Day one of Ramadan": "1er jour du Ramadan",
+ "Day one of Dhul-Hijjah": "1er jour de Dhou al-Hijja",
  "Inheritance calculator": "Calcul de l'héritage",
  "Zakat calculator": "Calcul de la Zakât",
  "Qada and kaffara": "Qadâ' et kaffâra",
@@ -4105,7 +4107,7 @@ window.APL_LANG_FR = {
  "Asr Time": "Heure d'Asr",
  "Standard (Shafi, Maliki, Hanbali)": "Standard (chaféite, malékite, hanbalite)",
  "Hanafi (later Asr)": "Hanafite (Asr plus tardif)",
- "Hanafi Asr starts when the shadow is twice the object.": "L'Asr hanafite commence quand l'ombre vaut deux fois l'objet.",
+ "Hanafi Asr starts when the shadow is twice the object.": "L'Asr hanafite commence quand l'ombre atteint deux fois la hauteur de l'objet.",
  "High-Latitude Rule": "Règle des hautes latitudes",
  "Middle of the night": "Milieu de la nuit",
  "One-seventh of the night": "Un septième de la nuit",
@@ -21844,8 +21846,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function occasionNote(st) {
         if (st.kind === "now" && st.dayNo) {
-            if (st.ev.key === "ramadan" || st.ev.key === "last10") return APL.t("Day {d} of Ramadan", { d: dg(st.dayNo) });
-            if (st.ev.key === "first10") return APL.t("Day {d} of Dhul-Hijjah", { d: dg(st.dayNo) });
+            /* 18 Dec 2026 (review round 2): «{d}e jour» reads «1e jour» on the first day, which is wrong French. The
+               first day has its own key («1er jour»); every other day keeps the template. */
+            if (st.ev.key === "ramadan" || st.ev.key === "last10") return APL.t(st.dayNo === 1 ? "Day one of Ramadan" : "Day {d} of Ramadan", { d: dg(st.dayNo) });
+            if (st.ev.key === "first10") return APL.t(st.dayNo === 1 ? "Day one of Dhul-Hijjah" : "Day {d} of Dhul-Hijjah", { d: dg(st.dayNo) });
         }
         return (st.exact ? "" : "≈ ") + dg(st.dateText);
     }
@@ -28967,6 +28971,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.57:  الفرنسي: أول يوم من رمضان وأول يوم من ذي الحجة بقوا «1er jour» بدل «1e jour»، وقاعدة العصر الحنفي بقت بتقول ضعف ارتفاع الشيء مش ضعف الشيء.",
                 "✔ 1.0.56:  جولة المراجعة التانية: تصحيحات فرنسية (صياغة الإقامة، «argent» بين الفضة والنقود، d'Abrar، tasbih، Maghrib)، وقفل الصلاة بقى بيمشي على يوم التطبيق مش يوم الجهاز ومؤقته جوه مؤقتات التطبيق، والزكاة بقت بتقيّم الوزن الدقيق وبترفض الوزن السالب.",
                 "✔ 1.0.55:  الراديو: مواضع التركيز في القائمة بقت بتتحسب بعد ترتيب البلاطات النهائي بدل ما تتنقل من ترتيب تاني، فمفيش احتمال إن المؤشر يقع على عنصر غلط لما الحروف تصفّي.",
                 "✔ 1.0.54:  المصحف: لو انتقلت للسور أو البحث والصفحة لسه بتحمّل مش هيتسحبك للقراءة تاني، والصفحة القصيرة بعد صفحة طويلة بقت تكبر لحجمها الصح بدل ما تفضل صغيرة.",
@@ -29060,6 +29065,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.57:  French: the first day of Ramadan and of Dhul-Hijjah read «1er jour» instead of «1e jour», and the Hanafi Asr rule now says twice the height of the object, not twice the object.",
                 "✔ 1.0.56:  Second review round: French wording fixes (the iqama line, argent for money vs silver, d'Abrar, tasbih, Maghrib), the prayer lock follows the app's day instead of the device date and its timer lives in the app's registry, and zakat values the exact weight and rejects a negative one.",
                 "✔ 1.0.55:  Radio: the list's focus positions are worked out after the final tile order instead of being carried over from a different one, so the cursor cannot land on the wrong element when a letter filters.",
                 "✔ 1.0.54:  Mushaf: moving to the surah list or the search while a page is loading no longer pulls you back to the page, and a short page after a long one grows to its real size instead of staying small.",
