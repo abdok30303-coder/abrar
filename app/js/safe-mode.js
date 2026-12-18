@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.46:  الوصية الواجبة: الحفيد اللي بيرث بنفسه مبقاش يوقف الحساب، بقى بياخد ميراثه وبس والتطبيق بيقول السبب بكلام واضح (قرار كلود على المادة ٧٦).",
                 "✔ 1.0.45:  سطر مرجع القانون المصري في «مسائل خاصة» بقى مترجم للفرنسي كمان، وتوثيق في المحرك لسبب رفض حالة «معه نصيب فبيتكمّل» في الوصية الواجبة (المادة ٧٦) بدل التخمين.",
                 "✔ 1.0.44:  المواريث: سطر مرجع في «مسائل خاصة» بيقول إن الأكدرية والوصية الواجبة بيمشوا على القانون المصري (المادة ٢٢ من قانون ٧٧/١٩٤٣ والمواد ٧٦–٧٨ من قانون ٧١/١٩٤٦)، وتعليق في الكود يوثّق سبب تثبيت أنصبة الأكدرية (٩/٢٧، ٦/٢٧، ٨/٢٧، ٤/٢٧) بمصدرها.",
                 "✔ 1.0.43:  شريط الستارة بقى يحمل عدّاد المناسبة الجاية بدل اسم التطبيق: «رمضان بعد ٥١ يومًا و١٨ ساعة». القرار قرار كلود ونُفّذ حرفيًا (تقطيع لتحت، الوحدة الصفرية ماتظهرش، ثواني في آخر دقيقة بس، أرقام عربية-هندية في العربي، سطر واحد، مقاس vw). مقيس على 1920×1080 و1280×720 في العربي والإنجليزي والفرنسي: النص بيبان كامل ومفيش تجاوز. لو مفيش مناسبة في ١٢٠ يوم أو الحساب فشل بيرجع اسم «أبرار».",
@@ -195,6 +196,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.46:  Obligatory bequest: a grandchild who already inherits no longer stops the calculation; they keep their inheritance and the screen says why (Claude's ruling on art. 76).",
                 "✔ 1.0.45:  The Egyptian law reference line in «Special cases» now has its French text too, and the engine documents why the obligatory bequest's top-up case (art. 76) is refused rather than guessed.",
                 "✔ 1.0.44:  Inheritance: a reference line in «Special cases» saying the Akdariyya and the obligatory bequest follow Egyptian law (art. 22 of Law 77/1943 and arts. 76-78 of Law 71/1946), and a code comment documenting why the Akdariyya figures (9/27, 6/27, 8/27, 4/27) are kept, with their source.",
                 "✔ 1.0.43:  The top bar now carries the countdown to the next Islamic occasion instead of the app name: «Ramadan in 51 days and 18 hours». Claude's decision implemented as written (floor, zero units hidden, seconds only in the last minute, Arabic-Indic digits in Arabic, one line, vw sizing). Measured at 1920x1080 and 1280x720 in Arabic, English and French: the text shows in full with no overflow. With no occasion within 120 days, or if the date cannot be worked out, it falls back to «أبرار».",

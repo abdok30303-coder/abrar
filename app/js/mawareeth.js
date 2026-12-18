@@ -99,6 +99,7 @@
         clampNote: ["تنبيه: بعض الأعداد أكبر من الحد المسموح فحُسبت على الحد (٩٩ للأولاد وغيرهم، ٤ للزوجات، ١ للباقي).", "Note: some counts were above the limit and were calculated at the limit (99 for most heirs, 4 wives, 1 for a single heir)."],
         badNote: ["تنبيه: قيمة غير رقمية حُسبت صفراً.", "Note: a value that is not a number was counted as 0."],
         bqNote: ["الوصية الواجبة تُخرج أولاً بحد أقصى الثلث، ثم يقسم الباقي على الورثة. تتبع موقع المواريث ولم تُراجع بشكل مستقل.", "The obligatory bequest comes out first, at most one third; the heirs share the rest. Follows a specialist inheritance site, not independently verified."],
+        bqHeirNote: ["الحفيد هنا وارث بنفسه، فالقانون عادةً مش بيديله وصية واجبة فوق ميراثه. في المسألة دي خلاف في الفهم بين المختصين، والنتيجة ممكن تختلف. اسأل مفتي أو محامي مواريث قبل ما تعتمد على الأرقام.", "This grandchild already inherits in their own right, so the law usually gives no extra obligatory bequest. Specialists disagree on this point, and the result may differ. Please ask a mufti or an inheritance lawyer before relying on these numbers."],
         bqWithHeld: ["تنبيه: الوصية الواجبة مع الحمل أو المفقود لا تُحسب معاً هنا، فالأرقام جزئية ولا تعتمد عليها. اسأل مختصاً.", "Warning: the obligatory bequest together with a pregnancy or a missing heir is not calculated jointly here, so the figures are partial. Do not rely on them; ask a specialist."],
         pgMiss: ["تنبيه: الجمع بين الحمل والمفقود معاً غير محسوب هنا، فالأرقام جزئية ولا تعتمد عليها. اسأل مختصاً.", "Warning: pregnancy together with a missing heir is not calculated jointly here, so the figures are partial. Do not rely on them; ask a specialist."],
         badSchool: ["قانون أو مذهب غير معروف لهذه النسخة. اختر القانون أو المذهب من القائمة.", "A law or school this version does not know. Pick the law or school from the list."],
@@ -482,6 +483,9 @@
         if (bqr && !bqr.ok) {
             list.appendChild(el("div", "mw-ban mw-warn", esc(T("bqUnsupported"))));
         } else if (bqr) {
+            /* 18 Dec 2026: a line that inherits in the ordinary distribution gets no obligatory bequest (Claude's
+               ruling on art. 76, see calcBequest). The screen says so, in the words Claude wrote for it. */
+            if (bqr.refused && bqr.refused.length) list.appendChild(el("div", "mw-ban mw-warn", esc(T("bqHeirNote"))));
             list.appendChild(el("div", "mw-grp", esc(T("result"))));
             function bqRow(name, f, each, cnt) { var g = cnt > 1 ? f : (each || f); var d = el("div", "mw-row", "<div>" + name + (cnt > 1 && each ? perHtml(each, net) : "") + '</div>' + resCluster(net ? moneyC(E.centsOf(net.net, g)) : "", g)); st.items.push(d); list.appendChild(d); }
             bqr.bequests.forEach(function (b) {

@@ -455,7 +455,7 @@
        The bequest is taken first, split 2:1 male:female; the heirs share the rest by the normal rules. Checked on almwareeth.com (4 cases),
        follows almwareeth, not independently verified. lines: [{ kind: "son"|"daughter", boys, girls }]. */
     function calcBequest(input, deceasedMale, school, lines) {
-        var k, withG = {}, plain = {}, third = F(1, 3), dues = [], totalDue = ZERO_F(), i;
+        var k, withG = {}, plain = {}, third = F(1, 3), dues = [], totalDue = ZERO_F(), refused = [], i;
         for (k in input) if (input.hasOwnProperty(k)) { withG[k] = input[k]; plain[k] = input[k]; }
         /* 18.12/3: a line whose kind is neither son nor daughter was treated as a daughter's line and returned a third.
            The counts are read with the same reader as everything else, and a bad line stops the calculation. */
@@ -481,23 +481,19 @@
             if (!hr.ok) return { ok: false, error: hr.error, unsupported: hr.unsupported || "bequest_case" };
             hr.rows.forEach(function (x) { if (x.key === key && !x.blocked) sp = x.each; });
             if (l.kind === "son") base.rows.forEach(function (x) { if ((x.key === "sonson" || x.key === "sondau") && !x.blocked) X = add(X, x.share); });
-            var due = sub(cmp(sp, third) < 0 ? sp : third, X);
-            if (cmp(due, ZERO_F()) < 0) due = ZERO_F();
-            /* 18 Dec 2026 (art. 76 of Law 71/1946, read in full, fahmqanon.com/laws/71-1946/76): the bequest is
-               due «بشرط أن يكون غير وارث» - on condition that the grandchild is not an heir - and the article's own
-               top-up clause («وإن كان ما أعطاه أقل منه وجبت له وصية بقدر ما يملكه») is about a gift the deceased
-               already gave, not about a share they inherit. A line whose children inherit something in the base
-               case (X > 0) while more is still due is therefore the one case this engine does NOT decide: it stops
-               with unsupported:"bequest_topup" instead of choosing between "an heir takes nothing" and "top up the
-               difference". Deciding it needs a ruling, not a guess - it is recorded as open in the project's notes. */
-            /* 18 Dec 2026 (art. 76 of Law 71/1946 read in full, fahmqanon.com/laws/71-1946/76): the bequest is due
-               «بشرط أن يكون غير وارث» - on condition that the grandchild is not an heir - and the article's own
-               top-up clause («وإن كان ما أعطاه أقل منه وجبت له وصية بقدر ما يملكه») is about a GIFT the deceased
-               already gave, not about a share the grandchild inherits. So the case below (the line already inherits
-               something while more is still due) is the one case this engine does not decide: it stops here rather
-               than choosing between "an heir takes nothing" and "top up the difference". That choice is a ruling,
-               not an implementation detail - it is recorded as open. */
-            if (cmp(due, ZERO_F()) > 0 && cmp(X, ZERO_F()) > 0) return { ok: false, unsupported: "bequest_topup" };
+            /* 18 Dec 2026 - Claude's ruling on art. 76 of Law 71/1946, recorded verbatim in the project's notes
+               (/tmp/claude-decisions-18dec.md, chat dd5e84e8-1248-3a77-8218-b33df0955a7a):
+               «"غير وارث" بيتحكم عليه من توزيع التركة العادي من غير أي وصية... فرع الابن المتوفي قبل أبوه، لو
+               محجوب بابن حي أو بعصبة أقرب، يبقى غير وارث. هنا الوصية واجبة بقدر نصيب أبيه لو كان حي، بحد أقصى
+               الثلث... واللي بيرث فعلًا ترفض له الوصية حتى لو أخد أقل من نصيب أبوه.»
+               So the test is whether the line takes a share in the ordinary distribution: X > 0 (it inherits by
+               ta'sib, nothing blocks it) means it is an heir and gets no obligatory bequest; the article's own
+               top-up clause («وإن كان ما أعطاه أقل منه») compares against a GIFT the deceased gave, not against a
+               share inherited, so X is never subtracted from the due bequest. Each refused line is reported in
+               `refused` so the screen can say why (see bqHeirNote in mawareeth.js). */
+            var refusedLine = false;
+            if (cmp(X, ZERO_F()) > 0) { refusedLine = true; refused.push({ kind: l.kind, boys: l.boys, girls: l.girls }); }
+            var due = refusedLine ? ZERO_F() : (cmp(sp, third) < 0 ? sp : third);
             dues.push(due); totalDue = add(totalDue, due);
         }
         if (cmp(totalDue, third) > 0) { var sc = div(third, totalDue); dues = dues.map(function (d) { return mul(d, sc); }); totalDue = third; }
@@ -516,7 +512,7 @@
             var b = +lines[i].boys || 0, g = +lines[i].girls || 0, u = 2 * b + g;
             bq.push({ kind: lines[i].kind, boys: b, girls: g, share: dues[i], eachBoy: b ? mul(dues[i], F(2, u)) : null, eachGirl: g ? mul(dues[i], F(1, u)) : null });
         }
-        return { ok: true, rows: rows, bequests: bq, total: totalDue, base: base };
+        return { ok: true, rows: rows, bequests: bq, total: totalDue, base: base, refused: refused };
     }
     function ZERO_F() { return F(0, 1); }
     var api = { normNum: normNum, centsMap: centsMap, centsOf: centsOf, netEstate: netEstate, cents: cents, calc: calc, calcPregnancy: calcPregnancy, calcMissing: calcMissing, calcBequest: calcBequest, KEYS: KEYS, UNVERIFIED: UNVERIFIED, F: F, add: add, sub: sub, mul: mul, div: div, cmp: cmp, gcd: gcd, lcm: lcm };

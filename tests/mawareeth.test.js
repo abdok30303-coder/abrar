@@ -186,6 +186,18 @@ n++; if (bad) { console.log("FAIL property: " + bad + " bad of " + total); fails
     checks.forEach(function (c, i) { if (c[0] !== c[1]) { bad++; console.log("bequest check " + i + " got " + c[0] + " want " + c[1]); } });
     n++; if (bad) { console.log("FAIL obligatory bequest"); fails++; } else console.log("ok   obligatory bequest, Egypt (4 site cases)");
 })();
+(function () {
+    /* 18 Dec 2026 (Claude's ruling on art. 76 of Law 71/1946): "غير وارث" is judged on the ordinary distribution,
+       so a line that already inherits by ta'sib takes no obligatory bequest, and the screen is told why. */
+    var o = E.calcBequest({ wife: 1 }, true, "eg", [{ kind: "son", boys: 1, girls: 0 }]);
+    n++;
+    if (!o.ok || o.bequests.length !== 0 || !o.refused || o.refused.length !== 1) { console.log("FAIL bequest: an inheriting line takes no bequest"); fails++; }
+    else console.log("ok   bequest: a grandchild who already inherits takes no obligatory bequest, and it is reported");
+    var d = E.calcBequest({ wife: 1, daughter: 2 }, true, "eg", [{ kind: "daughter", boys: 1, girls: 0 }]);
+    n++;
+    if (!d.ok || !d.refused || d.refused.length !== 0 || d.bequests.length !== 1) { console.log("FAIL bequest: a daughter's line still gets the bequest"); fails++; }
+    else console.log("ok   bequest: a daughter's line never inherits, so its bequest stands");
+})();
 (function(){var o=E.calcMissing({son:2},true,"eg","son");var r=o.rows[0];n++;if(!o.ok||r.count!==1||r.each.n+"/"+r.each.d!=="1/2"||o.held.n+"/"+o.held.d!=="1/2"){console.log("FAIL missing one of two sons");fails++;}else console.log("ok   missing one of two sons: the other holds 1/2, 1/2 is held");})();
 (function(){var o=E.calcPregnancy({wife:1,son:1},true,"eg","ibn"),r=o.rows[1];n++;if(!o.ok||r.key!=="son"||r.paid.n+"/"+r.paid.d!=="7/16"||o.held.n+"/"+o.held.d!=="7/16"){console.log("FAIL pregnancy with an existing son");fails++;}else console.log("ok   pregnancy with an existing son: son 7/16, held 7/16");})();
 console.log(fails ? (fails + " FAILED of " + n) : ("ALL " + n + " PASSED"));
