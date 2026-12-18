@@ -12766,10 +12766,12 @@ APL.countBlocks = function (ms, cls) {
         for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i];
         return { id: id, en: "Method " + id, ar: "طريقة " + id, fajr: 18, isha: 17, ishaMin: 0, mag: 0 };
     }
-    /* What the saved month belongs to: the city, the method, the Asr rule and the high-latitude rule. */
+    /* What the saved month belongs to: the city, the method, the Asr rule, the high-latitude rule - and, since
+       18 Dec 2026 (worklist 25), the time zone: the times are shown in it, so a saved month from another zone is a
+       different month. */
     function locSig() {
         var c = city();
-        return c.key + (c.key === "custom" ? "@" + c.lat.toFixed(3) + "," + c.lon.toFixed(3) : "") + "|" + methodId() + "|" + schoolId() + "|" + hlNum() + "|" + calSource();
+        return c.key + (c.key === "custom" ? "@" + c.lat.toFixed(3) + "," + c.lon.toFixed(3) : "") + "|" + methodId() + "|" + schoolId() + "|" + hlNum() + "|" + calSource() + "|" + (function () { try { return tz() || ""; } catch (e) { return ""; } })();
     }
     /* v8.7.27: the Hijri calendar of this place: the one picked in Settings > Hijri Calendar Source, else the one of the city's country
        (js/cities.js APL_CAL_AUTO: Egypt = Dar al-Ifta's rule worked out in js/islamic.js, Turkey = Diyanet, the rest = Saudi announcements).
@@ -28971,6 +28973,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.59:  من فحص الـ٢٩ بند: شريط تقدم الرئيسية مبقاش يكتب العرض كل ثانية، وفحص الحلقة مبقاش بيقرأ الـlayout لكل بلاطة، ومستمع تغيير الحجم بقى مخنوق، وعلم وقفة نهاية السورة مبقاش ياكل أي وقفة تانية، والتوقيت الزمني دخل في توقيع الشهر المحفوظ.",
                 "✔ 1.0.58:  الزكاة: صياغة سؤال الحول ونتيجة الحالتين بقت بنص كلود (عربي/إنجليزي/فرنسي)، وتاريخ اكتمال الحول بيظهر بس لما المستخدم يدخل تاريخ بداية.",
                 "✔ 1.0.57:  الفرنسي: أول يوم من رمضان وأول يوم من ذي الحجة بقوا «1er jour» بدل «1e jour»، وقاعدة العصر الحنفي بقت بتقول ضعف ارتفاع الشيء مش ضعف الشيء.",
                 "✔ 1.0.56:  جولة المراجعة التانية: تصحيحات فرنسية (صياغة الإقامة، «argent» بين الفضة والنقود، d'Abrar، tasbih، Maghrib)، وقفل الصلاة بقى بيمشي على يوم التطبيق مش يوم الجهاز ومؤقته جوه مؤقتات التطبيق، والزكاة بقت بتقيّم الوزن الدقيق وبترفض الوزن السالب.",
@@ -29066,6 +29069,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.59:  From the 29-item audit: the Home's progress bar no longer writes its width every second, the ring check no longer reads layout for every tile, the resize listener is throttled, the surah-boundary pause flag no longer swallows another pause, and the time zone joined the saved month's signature.",
                 "✔ 1.0.58:  Zakat: the hawl question and both results are Claude's wording (Arabic/English/French), and the completion date only shows when the user gave a start date.",
                 "✔ 1.0.57:  French: the first day of Ramadan and of Dhul-Hijjah read «1er jour» instead of «1e jour», and the Hanafi Asr rule now says twice the height of the object, not twice the object.",
                 "✔ 1.0.56:  Second review round: French wording fixes (the iqama line, argent for money vs silver, d'Abrar, tasbih, Maghrib), the prayer lock follows the app's day instead of the device date and its timer lives in the app's registry, and zakat values the exact weight and rejects a negative one.",
@@ -34158,7 +34162,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function rifatFix(s) { if (rifatHas(s)) return s; var n = rifatNext(s); return n || RIFAT_SURAHS[0]; }
     var surahLoaded = 0;            /* the surah whose whole-surah file is on the element now */
     var surahBoundaryTimer = null;
-    var boundaryPause = false;   /* v8.9.90+: the next "pause" event comes from surahBoundary itself */
+    var boundaryPause = false, boundaryToken = 0;   /* v8.9.90+: the next "pause" event comes from surahBoundary itself */
     function clearSurahBoundary() { if (surahBoundaryTimer) { clearTimeout(surahBoundaryTimer); surahBoundaryTimer = null; } }
     function armSurahBoundary() {
         clearSurahBoundary();
@@ -34204,7 +34208,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* repeat / block wrap / surah change / stop: pause at the edge and let the shared mode logic decide the next move */
         /* v8.9.90+: this pause fires its "pause" event AFTER onAudioEnded has set the advance timer, and the
            pause listener used to clear that timer, so nothing ever started the next surah. The pause is flagged so the listener leaves the timer alone. */
-        boundaryPause = true; qaTimeout(function () { boundaryPause = false; }, 1500);
+        /* 18 Dec 2026 (worklist 24): the flag was cleared by a 1500 ms timer, so any other pause inside that window was
+           treated as the boundary pause and swallowed. The boundary's own pause event clears it (see the listener); the
+           timer stays only as a fallback, and it is tied to this boundary so a later one cannot clear it early. */
+        boundaryPause = true; boundaryToken++;
+        (function (tok) { qaTimeout(function () { if (boundaryToken === tok) boundaryPause = false; }, 1500); })(boundaryToken);
         try { audioEl.pause(); } catch (e) {}
         onAudioEnded();
     }
@@ -34366,7 +34374,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         a.addEventListener("pause", function () {
             if (a !== audioEl) return;
             if (chainQ.length) return;   /* the element stopped at its own end while the chain already plays the next ayah */
-            if (boundaryPause) { boundaryPause = false; return; }   /* v8.9.90+: the pause is ours, at a surah edge: the advance timer set right after it must survive */
+            if (boundaryPause) { boundaryPause = false; boundaryToken++; return; }   /* v8.9.90+: the pause is ours, at a surah edge: the advance timer set right after it must survive */
             if (endedAdvanceTimer) { clearTimeout(endedAdvanceTimer); endedAdvanceTimer = null; }
             if (chainTick) { clearInterval(chainTick); chainTick = null; }   /* no 50 ms watcher while paused; "playing" starts it again */
             /* 14 Dec 2026 (infinall): a pause during loading left the 12s stall watchdog armed and isLoading true,
@@ -38533,7 +38541,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         side.appendChild(refs.range);
         var track = el("div", "ah-hero__track");
         refs.heroFill = el("i", "");
-        refs.heroFill.style.width = Math.round(m.pct) + "%";
+        setW(refs.heroFill, Math.round(m.pct) + "%");
         track.appendChild(refs.heroFill);
         side.appendChild(track);
         /* owner 14 Dec 2026 (Muse): how long ago the last adhan was, under the window's own line. It is the
@@ -38958,7 +38966,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "<b>" + arN(st.doneToday) + "</b> " + L("من ", "of ") + arN(st.totalToday) + " " + L("مهام", "tasks")));
             var track = el("div", "ah-tasks__track");
             var fill = el("i", "");
-            fill.style.width = pct + "%";
+            setW(fill, pct + "%");
             track.appendChild(fill);
             card.appendChild(track);
         }
@@ -39116,14 +39124,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        arrow. The question is about THIS nav's tiles, and only about tiles that are really on screen.
        It also ran once: a screen that closed after that one check left the Home with no ring for good, so
        it now asks again twice, at 420 ms and 900 ms, and stops as soon as a visible tile carries it. */
+    /* 18 Dec 2026 (worklist 19): the progress bar wrote style.width every second whether or not the percentage had
+       moved, and a style write is a layout invalidation. It writes only when the value changes. */
+    function setW(el, v) { try { if (el && el.style.width !== v) el.style.width = v; } catch (e) {} }
     function homeRingVisible() {
-        var tl = (nav && nav.tiles) || [];
-        for (var i = 0; i < tl.length; i++) {
+        /* 18 Dec 2026 (worklist 21): offsetParent was read inside the loop, so every tile forced a layout flush. The
+           focused tile is found by class first, and layout is read once, for it. */
+        var tl = (nav && nav.tiles) || [], focused = null, i;
+        for (i = 0; i < tl.length; i++) {
             var t = tl[i];
-            if (!t || !t.classList || !t.classList.contains("is-focused")) continue;
-            if (t.isConnected && t.offsetParent !== null) return true;
+            if (t && t.classList && t.classList.contains("is-focused")) { focused = t; break; }
         }
-        return false;
+        return !!(focused && focused.isConnected && focused.offsetParent !== null);
     }
     function reassertRing() {
         try {
@@ -39209,7 +39221,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                while it is still empty, because an empty frame is the one thing this card may not show */
             if (!refs.pwFilled || !refs.pwAt || Date.now() - refs.pwAt > 15000) fillHeroWidget();
         }
-        if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
+        if (refs.heroFill && model) setW(refs.heroFill, Math.round(model.pct) + "%");
         goPosText();
         if (refs.count && model && model.next) {
             var left = model.next.at - new global.Date().getTime();
@@ -39244,7 +39256,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             onSelect: function (i) { var t = navTiles()[i]; if (t && t.run) t.run(); },
             onBack: function (code) { if (code === APL.KEY.RETURN && APL.exitApp) APL.exitApp(); }
         });
-        global.addEventListener("resize", fit);
+        /* 18 Dec 2026 (worklist 22): every resize event ran fit() and wrote a custom property on the screen root. A
+           TV fires them in bursts while the picture settles; one run per 150 ms is enough. */
+        var fitTimer = 0;
+        global.addEventListener("resize", function () {
+            if (fitTimer) return;
+            fitTimer = global.setTimeout(function () { fitTimer = 0; fit(); }, 150);
+        });
     }
 
     function open() {
