@@ -46,7 +46,11 @@
     var railFrom = -1, railTo = -1, railReturn = 0;
     /* 12 Dec 2026: the station rows are refilled in place when the letter changes on focus, so the strip
        keeps the focus and the 128 rows are not rebuilt with the whole screen */
-    var listBody = null, listRowStart = -1, listCountEl = null, langOnly = false;
+    var listBody = null, listRowStart = -1, listStart = -1, stripCount = 0, listCountEl = null, langOnly = false;
+    /* 18 Dec 2026 (report item 60): the chip and row positions were recorded as indexes into `tiles` while the list card
+       was being built, and build() then splices the list and the rail out and puts them back in another order - so every
+       one of those indexes pointed at the wrong tile by the time it was used. Positions are found from the element now. */
+    function tileIndex(el) { for (var i = 0; i < tiles.length; i++) if (tiles[i] && tiles[i].el === el) return i; return -1; }
     function reg(node, run, extra) {
         var t = { el: node, run: run }, k;
         if (extra) for (k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) t[k] = extra[k];
@@ -412,29 +416,32 @@
         /* 12 Dec 2026 (owner): the strip is one row across the screen, the launcher's own shape - a letter
            that has no station here is never drawn, and «كل» clears the filter. */
         var catAll = catItems(), letters = lettersFor(catAll);
+        var cardAt = tiles.length;   /* this card's first tile in the build order (the chips) */
         var strip = el("div", "ard__letters");
         var allChip = el("span", "ard__lt ard__lt--all" + (letter === "" ? " is-on" : ""), L("الجميع", "All"));
         /* 12 Dec 2026 (owner, items 2 and 4): one rule for every chip - OK filters when it is a different
            letter and drops into the list when it is the one already filtering. «الجميع» is the way back to
            everything, and pressing it when nothing is filtered does nothing at all (no jump to the list). */
+        /* the chip keeps the cursor when the list is rebuilt: its position in the focus order is the first row's
+           position plus its own place in the strip (18 Dec 2026, item 60 - the index is worked out when it is used) */
         var allRun = function () {
-            if (letter !== "" || langOnly) { letter = ""; langOnly = false; render(allIdx); }
+            if (letter !== "" || langOnly) { letter = ""; langOnly = false; render(listStart + 0); }
         };
         allChip.addEventListener("click", allRun);
         reg(allChip, allRun, { chip: true, letter: "" });
-        var allIdx = tiles.length - 1;
         strip.appendChild(allChip);
-        letters.forEach(function (ch) {
+        letters.forEach(function (ch, chAt) {
             var chip = el("span", "ard__lt" + (letter === ch ? " is-on" : ""), ch);
             var run = function () {
-                if (letter !== ch) { letter = ch; render(chipIdx); return; }   /* filter, keep the cursor on the chip */
+                /* filter, keep the cursor on this chip - found by element, because the chip's index changes when
+                   build() moves the list card and the rail into the focus order */
+                if (letter !== ch) { letter = ch; render(listStart + chAt + 1); return; }
                 /* the same letter again: keep the filter and move the cursor to its first station; when the
                    filter leaves no station the cursor stays on the chip and the empty line stays up */
                 if (nav && listRowStart >= 0 && tiles[listRowStart]) nav.focus(listRowStart);
             };
             chip.addEventListener("click", run);
             reg(chip, run, { chip: true, letter: ch });
-            var chipIdx = tiles.length - 1;
             strip.appendChild(chip);
         });
         c.appendChild(strip);
@@ -442,7 +449,9 @@
         var body = el("div", "ard__lbody");
         c.appendChild(body);
         listBody = body;
-        listRowStart = tiles.length;
+        stripCount = tiles.length - cardAt;   /* the strip's chips: they open the list card's block of tiles */
+        listStart = cardAt;   /* correct for render(), which appends the card straight into the focus order; build() sets it again after it moves the cards */
+        listRowStart = tiles.length;   /* provisional: build() sets both positions again once the list and the rail are in order */
         fillRows(body, items(), playingId());
         return c;
     }
@@ -456,7 +465,7 @@
     function build() {
         /* a rebuild starts from an empty tile list: the screen is dropped on close (see close()) and built
            again on the next open, so nothing from the last build may survive in these module references */
-        tiles = []; rendered = false; listBody = null; listRowStart = -1; listCountEl = null;
+        tiles = []; rendered = false; listBody = null; listRowStart = -1; listStart = -1; stripCount = 0; listCountEl = null;
         root = el("section", "ab-screen ard");
         root.setAttribute("role", "main");
         inner = el("div", "ab-screen__inner ard__inner");
@@ -478,6 +487,10 @@
         var listTiles = tiles.splice(listAt);
         railFrom = tiles.length;
         tiles = tiles.concat(listTiles, railTiles);
+        /* 18 Dec 2026 (item 60): the real positions, once the list and the rail are in their final order - listStart is
+           the card's first tile (the «الجميع» chip), and the rows begin after the strip's chips. */
+        listStart = tiles.length - railTiles.length - listTiles.length;
+        listRowStart = listStart + stripCount;
         railTo = tiles.length - 1;
         wrap.appendChild(right);
         wrap.appendChild(left);
