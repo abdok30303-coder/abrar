@@ -95,6 +95,9 @@
     }
     /* §16.6 + the owner's correction: a category longer than 30 gets a letter column, so a station at the
        end of «تلاوات القرآن الكريم» (128 rows) is a few presses away instead of 128. */
+    /* 18 Dec 2026 (report item 61): AR_ORDER was defined twice in this function, and the second one won - an escaped
+       copy that had no «ى», so a station starting with it was filed under an unknown letter at the end of the strip.
+       One definition now, and it carries every letter the strip can show. */
     var AR_ORDER = "ابتثجحخدذرزسشصضطظعغفقكلمنهوىي";
     function firstLetter(o) {
         var n = String(o ? (APL.lang === "ar" ? o.ar : (o.en || o.ar)) : "").replace(/^\s+/, "");
@@ -116,7 +119,6 @@
         var all = (S() && S().list) || [];
         return all.slice();
     }
-    var AR_ORDER = "\u0627\u0628\u062a\u062b\u062c\u062d\u062e\u062f\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063a\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064a";
     /* every letter that actually has a station here, in the alphabet's order: a strip with a dead letter
        on it is worse than no strip (owner's rule, 12 Dec 2026) */
     function lettersFor(list) {
