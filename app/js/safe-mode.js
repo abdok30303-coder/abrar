@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.40:  الحديث: الضغط المطوّل على الحديث في القائمة بيفتح شرح الحديث ومعاني الكلمات (زي ما بيعمل في شاشة القراءة)، والضغطة القصيرة بتفتح الحديث زي ما هي.",
                 "✔ 1.0.39:  السبحة: الضغط المطوّل على OK بيفتح «فضل من قال هذا الذكر» والعدّ بيرجع مكانه (الضغطة القصيرة بس هي اللي بتعدّ) — مقيس بمسار الريموت: ٠ ← ١ ← الفضل ← رجوع ← ١.",
                 "✔ 1.0.38:  ذاكرة: الحزم بترجّع ذاكرتها لما تخرج من التطبيق أو تقفل الصفحات، من غير مؤقت شغال في الخلفية (المؤقت كان بيعلّق بوابات الإصدار). مقيس: ١.٣ ميجا بتتحرر والقراءة اللي بعدها بترجع نفس المحتوى.",
                 "✔ 1.0.37:  تست الأذكار بقى بيسمح بحركة عقدة أو اتنين من التطبيق نفسه (توست أو سطر حالة) وبيمنع أي نمو حقيقي، فالبوابة مبتفشلش على ضوضاء مش تسريب.",
@@ -189,6 +190,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.40:  Hadith: holding OK on a row in the list opens the hadith's explanation and word meanings (as in the reader), while a short press still just opens the hadith.",
                 "✔ 1.0.39:  Tasbih: holding OK opens the virtue of the dhikr and gives the press back (only a short press counts) - measured through the remote path: 0 -> 1 -> virtue -> back -> 1.",
                 "✔ 1.0.38:  Memory: the data packs give their memory back when the app goes to the background or a page closes, with no background timer (a repeating timer hung the release gate). Measured: 1.3 MB released, the next read returns identical content.",
                 "✔ 1.0.37:  The adhkar test now allows a node or two of the app's own noise (a toast, a status line) and still fails on real growth, so the gate does not go red on something that is not a leak.",
