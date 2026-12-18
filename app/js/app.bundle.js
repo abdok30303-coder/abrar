@@ -29450,6 +29450,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.76:  شريط الاستماع بقى صف واحد بأربع كروت قصيرة، والقائمة رجعت ٥ صفوف ظاهرة على ١٩٢٠ (كانت ٢٫٥).",
                 "✔ 1.0.75:  العدّاد بقى بيعيد الحساب من الساعة كل نبضة، وبيتصحّح عند الرجوع للشاشة وعند أي ضغطة ريموت — مفيش تجمّد. والعربي: «مضى ساعتان» و«٢٣ ساعة».",
                 "✔ 1.0.74:  عدّاد المناسبة بقى ٢٨px على ١٢٨٠ بإعلان واحد بدل إعلانين — ده اللي كان بيوقف بوابة الإصدارات ١٫٧٠ لحد ١٫٧٣.",
                 "✔ 1.0.73:  وقت الأذان بقى بيتحسب من التاريخ نفسه في كل الحالات — مفيش رجوع لنص ساعة محفوظ، فالسطر والعدّاد وخلية الشريط مستحيل يختلفوا.",
@@ -29562,6 +29563,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.76:  The listening bar is one row of four short cards, and the station list has its five visible rows back at 1920 (it had 2.5).",
                 "✔ 1.0.75:  The countdown recomputes from the clock on every tick and corrects itself on returning to the screen or any remote press - it cannot freeze. Arabic: «مضى ساعتان» and «٢٣ ساعة».",
                 "✔ 1.0.74:  The occasion countdown is 28px at 720 through one declaration instead of two - the duplicate is what stopped the 1.0.70 to 1.0.73 release gates.",
                 "✔ 1.0.73:  A prayer's clock time is now always computed from its own date - there is no fallback to a saved time string, so the adhan line, the countdown and the strip cell can never disagree.",
