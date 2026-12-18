@@ -7331,6 +7331,7 @@ window.APL_LANG_FR = {
     "Biography of the Prophet Muhammad (PBUH)": "Biographie du Prophète Muhammad (PSL)",
     "The Book of Jurisprudential Choices in Issues of Worship and Transactions from the Fatwas of Sheikh Ibn Baz": "Le livre des choix jurisprudentiels dans le culte et les transactions, d'après les fatwas du cheikh Ibn Baz",
     "Tafseer": "Tafsir",
+    "The grandfather with siblings, the Umariyya, the Mushtaraka, the Akdariyya, the Mu'adda, pregnancy, a missing heir, and the obligatory bequest for the children of a son who died earlier. The schools' disagreement over the grandfather with siblings is what changes the shares most between choices. The Akdariyya and the obligatory bequest follow Egyptian law here: art. 22 of Inheritance Law 77/1943, and arts. 76-78 of Law 71/1946.": "Le grand-père avec les frères et sœurs, l'Umariyya, la Mushtaraka, l'Akdariyya, la Mu'adda, la grossesse, l'héritier disparu, et le legs obligatoire pour les enfants d'un fils prédécédé. Le désaccord des écoles sur le grand-père avec les frères et sœurs est ce qui change le plus les parts entre les choix. L'Akdariyya et le legs obligatoire suivent ici le droit égyptien : art. 22 de la loi sur les successions 77/1943, et art. 76 à 78 de la loi 71/1946.",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -28908,6 +28909,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.45:  سطر مرجع القانون المصري في «مسائل خاصة» بقى مترجم للفرنسي كمان، وتوثيق في المحرك لسبب رفض حالة «معه نصيب فبيتكمّل» في الوصية الواجبة (المادة ٧٦) بدل التخمين.",
                 "✔ 1.0.44:  المواريث: سطر مرجع في «مسائل خاصة» بيقول إن الأكدرية والوصية الواجبة بيمشوا على القانون المصري (المادة ٢٢ من قانون ٧٧/١٩٤٣ والمواد ٧٦–٧٨ من قانون ٧١/١٩٤٦)، وتعليق في الكود يوثّق سبب تثبيت أنصبة الأكدرية (٩/٢٧، ٦/٢٧، ٨/٢٧، ٤/٢٧) بمصدرها.",
                 "✔ 1.0.43:  شريط الستارة بقى يحمل عدّاد المناسبة الجاية بدل اسم التطبيق: «رمضان بعد ٥١ يومًا و١٨ ساعة». القرار قرار كلود ونُفّذ حرفيًا (تقطيع لتحت، الوحدة الصفرية ماتظهرش، ثواني في آخر دقيقة بس، أرقام عربية-هندية في العربي، سطر واحد، مقاس vw). مقيس على 1920×1080 و1280×720 في العربي والإنجليزي والفرنسي: النص بيبان كامل ومفيش تجاوز. لو مفيش مناسبة في ١٢٠ يوم أو الحساب فشل بيرجع اسم «أبرار».",
                 "✔ 1.0.42:  السبحة: نص الذكر الطويل بقى يبان كامل — كان في حد أقصى ثابت ٢٦٠px في الـCSS بيقطع آخر الدعاء، واتشال. مقيس: ١٦٢ حرف بقت ٣٦٣px كاملة على 1920×1080 و٢٥١px كاملة على 1280×720، من غير أي قطع ولا تغطية للعدّاد.",
@@ -28989,6 +28991,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.45:  The Egyptian law reference line in «Special cases» now has its French text too, and the engine documents why the obligatory bequest's top-up case (art. 76) is refused rather than guessed.",
                 "✔ 1.0.44:  Inheritance: a reference line in «Special cases» saying the Akdariyya and the obligatory bequest follow Egyptian law (art. 22 of Law 77/1943 and arts. 76-78 of Law 71/1946), and a code comment documenting why the Akdariyya figures (9/27, 6/27, 8/27, 4/27) are kept, with their source.",
                 "✔ 1.0.43:  The top bar now carries the countdown to the next Islamic occasion instead of the app name: «Ramadan in 51 days and 18 hours». Claude's decision implemented as written (floor, zero units hidden, seconds only in the last minute, Arabic-Indic digits in Arabic, one line, vw sizing). Measured at 1920x1080 and 1280x720 in Arabic, English and French: the text shows in full with no overflow. With no occasion within 120 days, or if the date cannot be worked out, it falls back to «أبرار».",
                 "✔ 1.0.42:  Tasbih: the long dhikr text now shows in full - a fixed 260px cap in the CSS was cutting the end of it, and it is gone. Measured: the 162-character dhikr is 363px complete at 1920x1080 and 251px complete at 1280x720, with nothing cut and nothing covering the counter.",
