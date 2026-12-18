@@ -227,7 +227,15 @@
             var sixth = F(1, 6);
             /* The akdariyya (الغرّاء): husband, mother, grandfather, one full sister. Zaid's answer, and the one the
                project follows for Egypt too (IslamWeb fatwa 204760: the mother takes a third, the case awls 6 -> 9,
-               then the grandfather and the sister share 4/9 as residuaries, the male twice the female: 9/27, 6/27, 8/27, 4/27). */
+               then the grandfather and the sister share 4/9 as residuaries, the male twice the female: 9/27, 6/27, 8/27, 4/27).
+               18 Dec 2026 (owner, via main): the case is decided by art. 22 of the Egyptian Inheritance Law 77/1943 -
+               the grandfather with siblings takes a brother's share or the remainder by ta'sib, never less than 1/6,
+               and «لا يعتبر في المقاسمة من كان محجوبًا من الإخوة أو الأخوات» (the blocked sibling is not counted in the
+               division). A worked application of this case - «يُفرض للأخت النصف وتَعول المسألة إلى ٩ ثم يقاسم الجد
+               وتصح من ٢٧» - is ar.assabile.com/inheritance/examples/akdariyya, and the figures above are that
+               application: husband 9/27, mother 6/27, grandfather 8/27, sister 4/27. Kept as the project's answer;
+               the report's literal-art-22 reading (3/9, 2/9, 3/9, 1/9) is not supported by any reference that applies
+               the case (main, 17 Dec 13:21). */
             /* 20.7b: the akdariyya was applied even with maternal siblings present, where the mother is on 1/6 and the
                whole case is a different one. It needs the mother on a third: no other sibling may be counted. */
             var akdZ = (zayd || school === "eg") && sibs === "f" && nb === 0 && sibCount < 2 && c.husband === 1 && c.mother === 1 && c.grandfather === 1 && c.sis_f === 1 && !anyDesc && !c.wife && Object.keys(fixed).length === 3 && fixed.sis_f;
