@@ -162,7 +162,7 @@
     };
     /* choice questions: [Arabic title, English title, options [value, Arabic, English], hint key] ; the default is the first option unless def() says otherwise */
     var CH = {
-        hawl: ["هل مرّت سنة هجرية كاملة على هذا المال (الحول)؟", "Has a full lunar year passed on this wealth (hawl)?", [["1", "نعم", "Yes"], ["0", "لا، لم تمر بعد", "No, not yet"]], "hawlHint"],
+        hawl: ["هل مرّ على مالك سنة هجرية كاملة وهو بالغ النصاب؟", "Has a full Hijri year passed while your wealth stayed at or above the nisab?", [["1", "نعم", "Yes"], ["0", "لا، لم تمر بعد", "No, not yet"]], "hawlHint"],
         jewel: ["هل الذهب والفضة حلي تلبسه للزينة؟", "Is the gold and silver jewellery you wear for adornment?", [["count", "لا، ادخار أو تجارة (يُحسب)", "No, savings or trade (count it)"], ["worn", "نعم، حلي للزينة (لا يُحسب)", "Yes, worn jewellery (do not count it)"]], "jewelHint"],
         shr: ["هل الأسهم للمتاجرة أم للاستثمار طويل الأجل؟", "Are the shares for trading or long-term investment?", [["trade", "للمتاجرة (القيمة السوقية)", "Trading (market value)"], ["long", "استثمار طويل الأجل (الأرباح)", "Long-term investment (the profits)"], ["proxy", "استثمار طويل الأجل (٣٠٪ من القيمة تقريباً)", "Long-term (about 30% of the value)"]], "shrHint"],
         ded: ["هل تخصم ديونك المستحقة خلال السنة؟", "Deduct the debts you must pay within the year?", [["1", "نعم، اخصمها", "Yes, deduct them"], ["0", "لا تخصم", "No, do not deduct"]], "dedHint"],
@@ -245,8 +245,8 @@
         nGold: ["النصاب (٨٥ جم ذهب صافي)", "Nisab (85 g of pure gold)"], nSilver: ["النصاب (٥٩٥ جم فضة)", "Nisab (595 g of silver)"],
         belowN: ["لم يبلغ النصاب، فلا زكاة عليك الآن.", "Below the nisab, so no zakat is due now."],
         aboveCrop: ["بلغ النصاب، فتجب الزكاة وتُخرج يوم الحصاد (لا يُشترط الحول).", "At or above the nisab: zakat is due and paid on harvest day (no hawl required)."],
-        aboveN: ["بلغ النصاب. تجب الزكاة إذا مرّت سنة هجرية كاملة على ملكه.", "At or above the nisab. Zakat is due once a full lunar year has passed on it."],
-        noHawl: ["لم يكتمل الحول، فلا تجب الزكاة الآن. تجب عند مرور سنة هجرية على بلوغ النصاب.", "The year (hawl) is not complete, so zakat is not due yet. It becomes due when a lunar year passes on the nisab."],
+        aboveN: ["اكتمل الحول، فالزكاة واجبة عليك إن كان مالك بالغًا النصاب. هذا الحساب تقديري، وتأكد من المبلغ الأخير مع مختص.", "The year is complete, so zakat is due if your wealth has reached the nisab. This figure is an estimate; confirm the final amount with a specialist."],
+        noHawl: ["لم يكتمل الحول بعد، فالزكاة لم تجب عليك الآن.", "The year is not complete yet, so zakat is not due now."],
         noPrice: ["لم يتوفر سعر للتحقق من النصاب (أو تعذّر تقييم أصل من الأصول). هذه الزكاة إن بلغ المال النصاب:", "No price is available to check the nisab (or an asset could not be valued). This is the zakat if the total reaches the nisab:"],
         fitrStale: ["هذه القيمة المضمّنة لسنة ١٤٤٧هـ / ٢٠٢٦م وقد تكون قديمة؛ تحقق من قيمة هذا العام من دار الإفتاء.", "This is the built-in value for 1447 / 2026 and may be outdated; check this year's value from Dar al-Ifta."],
         pure: ["ما يعادل الذهب الخالص (٢٤)", "Pure gold equivalent (24k)"], nisabG: ["النصاب بالجرام", "Nisab in grams"], zakatG: ["الزكاة بالجرام", "Zakat in grams"], zakatV: ["قيمة الزكاة", "Zakat value"], zakatKgL: ["الزكاة بالكيلو", "Zakat in kilograms"],

@@ -39,5 +39,14 @@ ok(Z.silver(-5, 0).invalid === true, "zakat: a negative silver weight is invalid
 ok(Z.total({ w: { 24: -5 } }, 0, 1000, 0, "gold").invalid === true, "zakat: the total carries the invalid weight up (item 11)");
 ok(Z.gold({ 24: 85 }, 0).invalid === false, "zakat: a normal weight is not flagged");
 
+/* hawl wording (Claude, 18 Dec 15:11): the question and both results are his text */
+var zk = fs.readFileSync(path.join(ROOT, "app", "js", "zakat.js"), "utf8");
+ok(zk.indexOf("هل مرّ على مالك سنة هجرية كاملة وهو بالغ النصاب؟") >= 0, "hawl: the question is Claude's wording");
+ok(zk.indexOf("اكتمل الحول، فالزكاة واجبة عليك إن كان مالك بالغًا النصاب") >= 0, "hawl: the complete result is Claude's wording");
+ok(zk.indexOf("لم يكتمل الحول بعد، فالزكاة لم تجب عليك الآن.") >= 0, "hawl: the incomplete result is Claude's wording, with the date left to the date note");
+ok(fr.indexOf("Une année hégirienne complète s'est-elle écoulée") >= 0, "hawl: French question");
+ok(fr.indexOf("L'année est complète, donc la zakat est due") >= 0, "hawl: French complete result");
+ok(fr.indexOf("L'année n'est pas encore complète, donc la zakat n'est pas due maintenant.") >= 0, "hawl: French incomplete result");
+
 console.log(fails ? (fails + " FAILED") : "ok   review round 2: French wording, prayer lock day and timer, exact weights and negative weights");
 process.exit(fails ? 1 : 0);
