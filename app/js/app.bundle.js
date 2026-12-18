@@ -5412,6 +5412,8 @@ window.APL_LANG_FR = {
  "Zakat due": "Zakât due",
  "Nisab (85 g of pure gold)": "Nisab (85 g d'or pur)",
  "Nisab (595 g of silver)": "Nisab (595 g d'argent)",
+ "Not sure about the hawl: enter above the date your wealth reached the nisab; the hawl completes one Hijri year after it (about 354 days). The hawl is a condition for zakat, so no figure is given until it is settled.": "Pas sûr du hawl : saisissez ci-dessus la date à laquelle votre richesse a atteint le nisab ; le hawl s'achève une année hégirienne plus tard (environ 354 jours). Le hawl est une condition de la zakât : aucun montant n'est donné avant qu'il soit établi.",
+ "Not sure": "Pas sûr",
  "Below the nisab, so no zakat is due now.": "En dessous du nisab, donc aucune zakât n'est due maintenant.",
  "At or above the nisab: zakat is due and paid on harvest day (no hawl required).": "Au niveau du nisab ou au-dessus : la zakât est due et payée le jour de la récolte (pas de hawl requis).",
  "No price is available to check the nisab (or an asset could not be valued). This is the zakat if the total reaches the nisab:": "Aucun prix n'est disponible pour vérifier le nisab (ou un actif n'a pas pu être évalué). Voici la zakât si le total atteint le nisab :",
@@ -28973,6 +28975,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.61:  اللغة وطريقة الحساب بقوا بيفتحوا قائمة اختيار، وسؤال الحول بقى فيه «مش متأكد»",
                 "✔ 1.0.60:  المحرك يسأل عن الحول بنفسه، والعملة بقت جوه الحساب، والتلاوة ما بتتقدّمش غلط بعد ما تخلص السورة",
                 "✔ 1.0.59:  من فحص الـ٢٩ بند: شريط تقدم الرئيسية مبقاش يكتب العرض كل ثانية، وفحص الحلقة مبقاش بيقرأ الـlayout لكل بلاطة، ومستمع تغيير الحجم بقى مخنوق، وعلم وقفة نهاية السورة مبقاش ياكل أي وقفة تانية، والتوقيت الزمني دخل في توقيع الشهر المحفوظ.",
                 "✔ 1.0.58:  الزكاة: صياغة سؤال الحول ونتيجة الحالتين بقت بنص كلود (عربي/إنجليزي/فرنسي)، وتاريخ اكتمال الحول بيظهر بس لما المستخدم يدخل تاريخ بداية.",
@@ -29070,6 +29073,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.61:  Language and calculation method open a chooser, and the hawl question has a «Not sure» answer",
                 "✔ 1.0.60:  The zakat engine asks about the hawl itself and keeps the currency with the figures; a finished recitation can no longer advance the next surah",
                 "✔ 1.0.59:  From the 29-item audit: the Home's progress bar no longer writes its width every second, the ring check no longer reads layout for every tile, the resize listener is throttled, the surah-boundary pause flag no longer swallows another pause, and the time zone joined the saved month's signature.",
                 "✔ 1.0.58:  Zakat: the hawl question and both results are Claude's wording (Arabic/English/French), and the completion date only shows when the user gave a start date.",
@@ -39596,14 +39600,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return L("غير مضبوط", "Not set");
     }
     var METHOD_CYCLE = ["auto", 4, 5, 3, 2, 1, 8, 13];
-    function methodNext() {
-        var v = pref("prayerMethod");
-        var cur = (v === undefined || v === null || v === "auto") ? "auto" : parseInt(v, 10);
-        var i = METHOD_CYCLE.indexOf(cur);
-        var next = METHOD_CYCLE[(i + 1 + METHOD_CYCLE.length) % METHOD_CYCLE.length];
-        setPref("prayerMethod", next === "auto" ? "auto" : String(next));
-        reloadTimes();
-    }
+    /* 18 Dec 2026 (worklist 14): the method row opens the picker too; the eight-step cycle is gone. */
     function reloadTimes() {
         try { if (p() && p().reload) p().reload(); } catch (e) {}
     }
@@ -39623,22 +39620,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            word between two French ones. It goes through the same translator as every other English string. */
         return APL.lang === "ar" ? "العربية (تلقائي)" : (APL.tx ? APL.tx("Automatic") : "Automatic");
     }
-    var LANG_CYCLE = ["ar", "en", "fr", "auto"];
-    function langNext() {
-        var v = pref("language") || "auto";
-        var i = LANG_CYCLE.indexOf(v);
-        var next = LANG_CYCLE[(i + 1 + LANG_CYCLE.length) % LANG_CYCLE.length];
-        setPref("language", next);
-        /* 14 Dec 2026 (owner): this reloaded the whole app. The language now changes in place: the tables are
-           already loaded, so the document takes the new language and the screen is rebuilt in it. A viewer who
-           was reading something keeps their place. The reload stays as the fallback for an old bundle. */
-        var want = APL.resolveLang ? APL.resolveLang(next) : next;
-        if (APL.setLang && APL.setLang(want)) {
-            try { render(); } catch (e2) { try { open(); } catch (e3) {} }
-            return;
-        }
-        global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
-    }
+    /* 18 Dec 2026 (worklist 13): the row opens the picker below. The cycling function that used to sit here was
+       unreachable and read like the live behaviour, so it is gone; a test pins the row to the picker. */
     var SIZES = ["100", "125", "150"];
     function fontPct() {
         var v = String(pref("fontScale") || (pref("bigText") ? "125" : "100"));

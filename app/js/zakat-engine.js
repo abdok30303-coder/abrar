@@ -49,6 +49,8 @@
         /* 18 Dec 2026 (worklist 1): the engine decided «due» on the nisab alone and left the hawl to the screen. The
            caller can say the year has not passed, and the answer is then a plain no rather than a guess. */
         if (hawlPassed === false && due === true) due = false;
+        /* 18 Dec 2026 (hawl «not sure»): an unanswered hawl is an unknown answer, not a yes and not a no. */
+        if (hawlPassed === null) due = null;
         /* 20.5: `invalid` was reported but `due` and `zakat` were still printed as final answers. A number the engine
            could not read makes the result unknown, not zero. */
         if (inv) due = null;
@@ -118,6 +120,8 @@
         /* 18 Dec 2026 (worklist 1): the engine decided «due» on the nisab alone and left the hawl to the screen. The
            caller can say the year has not passed, and the answer is then a plain no rather than a guess. */
         if (hawlPassed === false && due === true) due = false;
+        /* 18 Dec 2026 (hawl «not sure»): an unanswered hawl is an unknown answer, not a yes and not a no. */
+        if (hawlPassed === null) due = null;
         /* 18.10/1: an unpriced asset voided a definite answer. If the priced assets already reach the nisab the answer
            is yes whatever the missing price is; only a sum below it stays «cannot tell». */
         if (miss.length && due !== true) due = null;
@@ -127,7 +131,7 @@
             due: due, zakat: due === true ? r2(net * RATE) : (due === null ? null : 0), zakatIfDue: r2(net * RATE), missing: miss, invalid: invT,
             /* 18 Dec 2026 (worklist 26): the figures are in one currency and it travels with them, so a caller cannot
                add a price in one currency to assets in another without knowing. */
-            currency: (typeof currency === "string" && currency) ? currency : null, hawlBlocked: hawlPassed === false };
+            currency: (typeof currency === "string" && currency) ? currency : null, hawlBlocked: hawlPassed === false || hawlPassed === null };
     }
     /* crops and fruit: nisab 5 awsuq, about 612 kg of good wheat per Egypt's Dar al-Ifta (other bodies say about 653 g).
        Rain-fed 10%, irrigated at cost 5%, mixed 7.5%. Due at harvest; no hawl. */

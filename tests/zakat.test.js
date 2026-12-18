@@ -9,6 +9,11 @@ eq("money above nisab", [m.net, m.due, m.zakat], [300000, true, 7500]);
 m = Z.money(400000, 0, 0);
 eq("money no price", [m.nisab, m.due, m.zakatIfDue], [null, null, 10000]);
 eq("money debts exceed", Z.money(100, 500, 0).net, 0);
+/* 18 Dec 2026 (hawl «not sure»): an unanswered hawl is an unknown answer, not a yes and not a no */
+eq("hawl unknown: money", [Z.money(400000, 0, 3000, null).due, Z.money(400000, 0, 3000, null).zakat], [null, null]);
+eq("hawl unknown: total", [Z.total({ cash: 400000 }, 0, 3000, 40, "gold", null).due, Z.total({ cash: 400000 }, 0, 3000, 40, "gold", null).hawlBlocked], [null, true]);
+eq("hawl unknown: no figure", Z.total({ cash: 400000 }, 0, 3000, 40, "gold", null).zakat, null);
+
 var g = Z.gold({ 24: 50, 21: 40, 18: 10 }, 3000);   /* 50 + 35 + 7.5 = 92.5 pure */
 eq("gold pure + due", [g.pureGrams, g.due, g.zakatGrams, g.zakatValue], [92.5, true, 2.313, 6937.5]);
 g = Z.gold({ 21: 90 }, 3000);                         /* 78.75 pure: below 85 */

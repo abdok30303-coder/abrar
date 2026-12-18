@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.61:  اللغة وطريقة الحساب بقوا بيفتحوا قائمة اختيار، وسؤال الحول بقى فيه «مش متأكد»",
                 "✔ 1.0.60:  المحرك يسأل عن الحول بنفسه، والعملة بقت جوه الحساب، والتلاوة ما بتتقدّمش غلط بعد ما تخلص السورة",
                 "✔ 1.0.59:  من فحص الـ٢٩ بند: شريط تقدم الرئيسية مبقاش يكتب العرض كل ثانية، وفحص الحلقة مبقاش بيقرأ الـlayout لكل بلاطة، ومستمع تغيير الحجم بقى مخنوق، وعلم وقفة نهاية السورة مبقاش ياكل أي وقفة تانية، والتوقيت الزمني دخل في توقيع الشهر المحفوظ.",
                 "✔ 1.0.58:  الزكاة: صياغة سؤال الحول ونتيجة الحالتين بقت بنص كلود (عربي/إنجليزي/فرنسي)، وتاريخ اكتمال الحول بيظهر بس لما المستخدم يدخل تاريخ بداية.",
@@ -210,6 +211,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.61:  Language and calculation method open a chooser, and the hawl question has a «Not sure» answer",
                 "✔ 1.0.60:  The zakat engine asks about the hawl itself and keeps the currency with the figures; a finished recitation can no longer advance the next surah",
                 "✔ 1.0.59:  From the 29-item audit: the Home's progress bar no longer writes its width every second, the ring check no longer reads layout for every tile, the resize listener is throttled, the surah-boundary pause flag no longer swallows another pause, and the time zone joined the saved month's signature.",
                 "✔ 1.0.58:  Zakat: the hawl question and both results are Claude's wording (Arabic/English/French), and the completion date only shows when the user gave a start date.",

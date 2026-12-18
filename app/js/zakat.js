@@ -162,7 +162,9 @@
     };
     /* choice questions: [Arabic title, English title, options [value, Arabic, English], hint key] ; the default is the first option unless def() says otherwise */
     var CH = {
-        hawl: ["هل مرّ على مالك سنة هجرية كاملة وهو بالغ النصاب؟", "Has a full Hijri year passed while your wealth stayed at or above the nisab?", [["1", "نعم", "Yes"], ["0", "لا، لم تمر بعد", "No, not yet"]], "hawlHint"],
+        /* 18 Dec 2026 (owner, via the queue): a third answer. «Not sure» is a real answer - the app then asks for
+           the date the wealth reached the nisab instead of guessing a verdict. */
+        hawl: ["هل مرّ على مالك سنة هجرية كاملة وهو بالغ النصاب؟", "Has a full Hijri year passed while your wealth stayed at or above the nisab?", [["1", "نعم", "Yes"], ["0", "لا، لم تمر بعد", "No, not yet"], ["2", "مش متأكد", "Not sure"]], "hawlHint"],
         jewel: ["هل الذهب والفضة حلي تلبسه للزينة؟", "Is the gold and silver jewellery you wear for adornment?", [["count", "لا، ادخار أو تجارة (يُحسب)", "No, savings or trade (count it)"], ["worn", "نعم، حلي للزينة (لا يُحسب)", "Yes, worn jewellery (do not count it)"]], "jewelHint"],
         shr: ["هل الأسهم للمتاجرة أم للاستثمار طويل الأجل؟", "Are the shares for trading or long-term investment?", [["trade", "للمتاجرة (القيمة السوقية)", "Trading (market value)"], ["long", "استثمار طويل الأجل (الأرباح)", "Long-term investment (the profits)"], ["proxy", "استثمار طويل الأجل (٣٠٪ من القيمة تقريباً)", "Long-term (about 30% of the value)"]], "shrHint"],
         ded: ["هل تخصم ديونك المستحقة خلال السنة؟", "Deduct the debts you must pay within the year?", [["1", "نعم، اخصمها", "Yes, deduct them"], ["0", "لا تخصم", "No, do not deduct"]], "dedHint"],
@@ -194,7 +196,7 @@
     function ask(id) {
         var t = st.type, b = setting().basis;
         if (id === "dd") return CD("ded") === "1";
-        if (/^(hd|hm|hy)$/.test(id)) return CD("hawl") === "0";
+        if (/^(hd|hm|hy)$/.test(id)) return CD("hawl") === "0";   /* «not sure» still shows them: that is the date we ask for */
         if (id === "penv") return CD("pen") === "fund";
         if (id === "croptype" || id === "harv" || id === "cprice") return CD("w3") === "crops";
         if (/^(cam|cow|sho)$/.test(id)) return CD("w3") === "live";
@@ -247,6 +249,7 @@
         aboveCrop: ["بلغ النصاب، فتجب الزكاة وتُخرج يوم الحصاد (لا يُشترط الحول).", "At or above the nisab: zakat is due and paid on harvest day (no hawl required)."],
         aboveN: ["اكتمل الحول، فالزكاة واجبة عليك إن كان مالك بالغًا النصاب. هذا الحساب تقديري، وتأكد من المبلغ الأخير مع مختص.", "The year is complete, so zakat is due if your wealth has reached the nisab. This figure is an estimate; confirm the final amount with a specialist."],
         noHawl: ["لم يكتمل الحول بعد، فالزكاة لم تجب عليك الآن.", "The year is not complete yet, so zakat is not due now."],
+        hawlAsk: ["مش متأكد من الحول: اكتب فوق التاريخ اللي بلغ فيه مالك النصاب، والحول يكتمل بعد سنة هجرية منه (نحو ٣٥٤ يوماً). الحول شرط لوجوب الزكاة، فمش هنحسبها قبل ما نتأكد.", "Not sure about the hawl: enter above the date your wealth reached the nisab; the hawl completes one Hijri year after it (about 354 days). The hawl is a condition for zakat, so no figure is given until it is settled."],
         noPrice: ["لم يتوفر سعر للتحقق من النصاب (أو تعذّر تقييم أصل من الأصول). هذه الزكاة إن بلغ المال النصاب:", "No price is available to check the nisab (or an asset could not be valued). This is the zakat if the total reaches the nisab:"],
         fitrStale: ["هذه القيمة المضمّنة لسنة ١٤٤٧هـ / ٢٠٢٦م وقد تكون قديمة؛ تحقق من قيمة هذا العام من دار الإفتاء.", "This is the built-in value for 1447 / 2026 and may be outdated; check this year's value from Dar al-Ifta."],
         pure: ["ما يعادل الذهب الخالص (٢٤)", "Pure gold equivalent (24k)"], nisabG: ["النصاب بالجرام", "Nisab in grams"], zakatG: ["الزكاة بالجرام", "Zakat in grams"], zakatV: ["قيمة الزكاة", "Zakat value"], zakatKgL: ["الزكاة بالكيلو", "Zakat in kilograms"],
@@ -514,7 +517,7 @@
         else if (t === "stocks") a = { shares: shrVal(V("tv") + V("fund") + V("oth")), pension: penV };
         else a = { cash: V("cash"), w: wj ? {} : { 24: V("w24"), 22: V("w22"), 21: V("w21"), 18: V("w18") }, silverG: wj ? 0 : V("sg"), shares: shrVal(V("sh")), crypto: V("cr"), property: V("pr"), business: V("bu"), owed: V("ow"), pension: penV };
         /* 18 Dec 2026 (worklist 1 + 26): the hawl answer and the currency go into the engine with the numbers. */
-        var tt = Z.total(a, debts, V("gp"), V("sp"), t === "total" ? setting().basis : b, CD("hawl") !== "0", st.cur);
+        var tt = Z.total(a, debts, V("gp"), V("sp"), t === "total" ? setting().basis : b, CD("hawl") === "1" ? true : (CD("hawl") === "0" ? false : null), st.cur);
         line(T("tAssets"), mc(tt.assets)); if (ded) line(T("tLiab"), mc(tt.liabilities)); line(T("net"), mc(tt.net));
         if (tt.nisab !== null) { line(tt.basis === "silver" ? T("nSilver") : T("nGold"), mc(tt.nisab)); priceNote(tt.basis === "silver" ? "sp" : "gp"); }
         if (t === "total") { if (tt.basis !== "silver" && tt.silverNisab !== null) line(T("tNisabS"), mc(tt.silverNisab)); else if (tt.basis === "silver" && tt.goldNisab !== null) line(T("tNisabG"), mc(tt.goldNisab)); }
@@ -537,6 +540,8 @@
         body.appendChild(el("h2", "", esc(LT(ty, 1, 2))));
         st.list = el("div", "zk-list"); body.appendChild(st.list); st.sum = []; st.remDate = null;
         var hawl = CD("hawl") === "1";
+        /* 18 Dec 2026 (hawl «not sure»): no verdict of any kind until the date is known - the ask replaces it. */
+        if (CD("hawl") === "2") { note(T("hawlAsk"), true); return; }
         if (t === "total" || t === "money" || t === "stocks") resultTotal(t);
         else if (t === "gold") {
             var gj = CD("jewel") === "worn", g = Z.gold(gj ? {} : { 24: V("w24"), 22: V("w22"), 21: V("w21"), 18: V("w18") }, V("gp"));

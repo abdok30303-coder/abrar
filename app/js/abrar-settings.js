@@ -115,14 +115,7 @@
         return L("غير مضبوط", "Not set");
     }
     var METHOD_CYCLE = ["auto", 4, 5, 3, 2, 1, 8, 13];
-    function methodNext() {
-        var v = pref("prayerMethod");
-        var cur = (v === undefined || v === null || v === "auto") ? "auto" : parseInt(v, 10);
-        var i = METHOD_CYCLE.indexOf(cur);
-        var next = METHOD_CYCLE[(i + 1 + METHOD_CYCLE.length) % METHOD_CYCLE.length];
-        setPref("prayerMethod", next === "auto" ? "auto" : String(next));
-        reloadTimes();
-    }
+    /* 18 Dec 2026 (worklist 14): the method row opens the picker too; the eight-step cycle is gone. */
     function reloadTimes() {
         try { if (p() && p().reload) p().reload(); } catch (e) {}
     }
@@ -142,22 +135,8 @@
            word between two French ones. It goes through the same translator as every other English string. */
         return APL.lang === "ar" ? "العربية (تلقائي)" : (APL.tx ? APL.tx("Automatic") : "Automatic");
     }
-    var LANG_CYCLE = ["ar", "en", "fr", "auto"];
-    function langNext() {
-        var v = pref("language") || "auto";
-        var i = LANG_CYCLE.indexOf(v);
-        var next = LANG_CYCLE[(i + 1 + LANG_CYCLE.length) % LANG_CYCLE.length];
-        setPref("language", next);
-        /* 14 Dec 2026 (owner): this reloaded the whole app. The language now changes in place: the tables are
-           already loaded, so the document takes the new language and the screen is rebuilt in it. A viewer who
-           was reading something keeps their place. The reload stays as the fallback for an old bundle. */
-        var want = APL.resolveLang ? APL.resolveLang(next) : next;
-        if (APL.setLang && APL.setLang(want)) {
-            try { render(); } catch (e2) { try { open(); } catch (e3) {} }
-            return;
-        }
-        global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
-    }
+    /* 18 Dec 2026 (worklist 13): the row opens the picker below. The cycling function that used to sit here was
+       unreachable and read like the live behaviour, so it is gone; a test pins the row to the picker. */
     var SIZES = ["100", "125", "150"];
     function fontPct() {
         var v = String(pref("fontScale") || (pref("bigText") ? "125" : "100"));

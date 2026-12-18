@@ -64,5 +64,11 @@ ok(/if \(srcStamp !== srcStampAtLoad\) return;/.test(qa), "worklist 23: an end f
 ok(/Date\.now\(\) - srcSetAt\) < 800/.test(qa), "worklist 23: an end right after a source swap is ignored");
 ok((qa.match(/audioEl\.src = /g) || []).length === (qa.match(/markSrc\(\);/g) || []).length, "worklist 23: every source change is stamped");
 
+/* worklist 13 and 14: the language and method rows open a list, they do not cycle on one press */
+var set = fs.readFileSync("app/js/abrar-settings.js", "utf8");
+ok(/openPick\("lang", nav \? nav\.index : null\)/.test(set), "worklist 13: the language row opens the chooser");
+ok(/openPick\("method", nav \? nav\.index : null\)/.test(set), "worklist 14: the method row opens the chooser");
+ok(!/function langNext\(/.test(set) && !/function methodNext\(/.test(set), "worklist 13/14: the one-press cycles are gone from the file");
+
 console.log(fails ? (fails + " FAILED") : "ok   review round 2: French wording, prayer lock day and timer, exact weights and negative weights");
 process.exit(fails ? 1 : 0);
