@@ -40,6 +40,7 @@ html[data-theme="glass"] {
     --ab-card-glass-a: rgba(32, 38, 52, 0.88);
     --ab-card-glass-b: rgba(18, 22, 32, 0.94);
     --ab-gold: #F5C842;
+    --ab-card-link: #F5C842;   /* 18 Dec 2026 (Claude): the card's source link, one variable per theme, 4.5:1 on that theme's card surface */
     --ab-gold-light: #F2D67C;
     --ab-gold-dark: #9A7B24;
     --ab-gold-btn: #F5C842;
@@ -79,6 +80,7 @@ html[data-theme="mashrabiya"] {
         radial-gradient(circle 900px at 88% 6%, rgba(201, 162, 39, .10) 0%, rgba(201, 162, 39, 0) 65%),
         radial-gradient(circle 1100px at 8% 96%, rgba(46, 74, 64, .22) 0%, rgba(46, 74, 64, 0) 70%);
     --ab-gold: #C9A227;
+    --ab-card-link: #C9A227;   /* 18 Dec 2026 (Claude): the card's source link, one variable per theme, 4.5:1 on that theme's card surface */
     --ab-gold-light: #E3C46A;
     --ab-gold-dark: #8A6E14;
     --ab-gold-btn: #C9A227;
@@ -139,6 +141,7 @@ html[data-theme="nightink"] {
     /* the sage and copper halos were mine, not the owner's: the spec has no glow, it has a vignette */
     --ab-screen-glow: none;
     --ab-gold: #C6A15B;
+    --ab-card-link: #C6A15B;   /* 18 Dec 2026 (Claude): the card's source link, one variable per theme, 4.5:1 on that theme's card surface */
     --ab-gold-light: #E8C87E;
     --ab-gold-dark: #8A6A34;
     --ab-gold-btn: #C6A15B;
@@ -248,6 +251,7 @@ html[data-theme="night"] {
         radial-gradient(circle 900px at 82% 8%, rgba(220, 230, 245, .08) 0%, rgba(220, 230, 245, 0) 60%),
         radial-gradient(circle 1100px at 10% 94%, rgba(58, 86, 160, .22) 0%, rgba(58, 86, 160, 0) 70%);
     --ab-gold: #DCE6F5;
+    --ab-card-link: #DCE6F5;   /* 18 Dec 2026 (Claude): the card's source link, one variable per theme, 4.5:1 on that theme's card surface */
     --ab-gold-light: #F2F6FF;
     --ab-gold-dark: #8FA8D8;
     --ab-gold-btn: #DCE6F5;
@@ -295,6 +299,7 @@ html[data-theme="sepia"] {
         radial-gradient(circle 900px at 86% 6%, rgba(208, 138, 90, .10) 0%, rgba(208, 138, 90, 0) 65%),
         radial-gradient(circle 1100px at 8% 96%, rgba(90, 70, 48, .20) 0%, rgba(90, 70, 48, 0) 70%);
     --ab-gold: #D08A5A;
+    --ab-card-link: #6E5718;   /* 18 Dec 2026 (Claude): the card's source link, one variable per theme, 4.5:1 on that theme's card surface */
     --ab-gold-light: #E8B78C;
     --ab-gold-dark: #8A6A46;
     --ab-gold-btn: #D08A5A;
@@ -417,6 +422,7 @@ html[data-theme="lite"] {
     --ab-card-glass-a: #1D222E;
     --ab-card-glass-b: #131722;
     --ab-gold: #F5C842;
+    --ab-card-link: #6E5718;   /* 18 Dec 2026 (Claude): the card's source link, one variable per theme, 4.5:1 on that theme's card surface */
     --ab-gold-light: #F2D67C;
     --ab-gold-dark: #9A7B24;
     --ab-gold-btn: #F5C842;

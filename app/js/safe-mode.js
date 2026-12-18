@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.63:  الكارت بقى يوصل للتلفزيون: صلّحنا سيرفرات المصادر في الحزمة، ولون رابط المصدر بقى محسوب على كل ثيم",
                 "✔ 1.0.62:  كارت النص بقى من حزمة متحقق منها: آية أو حديث أو حكمة، نص واحد في اليوم، ونفس النص في الرئيسية والمحراب، ومن غير أي قصّ",
                 "✔ 1.0.61:  اللغة وطريقة الحساب بقوا بيفتحوا قائمة اختيار، وسؤال الحول بقى فيه «مش متأكد»",
                 "✔ 1.0.60:  المحرك يسأل عن الحول بنفسه، والعملة بقت جوه الحساب، والتلاوة ما بتتقدّمش غلط بعد ما تخلص السورة",
@@ -212,6 +213,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.63:  The card now reaches the TV: the pack's source servers are declared in the package, and the source link colour is measured per theme",
                 "✔ 1.0.62:  The text card comes from a verified pack: ayah, hadith or wisdom, one text a day, the same on Home and in the mihrab, and never cut",
                 "✔ 1.0.61:  Language and calculation method open a chooser, and the hawl question has a «Not sure» answer",
                 "✔ 1.0.60:  The zakat engine asks about the hawl itself and keeps the currency with the figures; a finished recitation can no longer advance the next surah",
