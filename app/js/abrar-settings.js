@@ -524,7 +524,7 @@
                 run: function () { openPick("textColor", nav ? nav.index : null); }
             },
             {
-                label: L("نص الرئيسية", "Home text"),
+                label: L("نص البطاقة", "Card text"),
                 value: function () { return homeTextName(); },
                 action: L("تغيير", "Change"),
                 run: function () { openPick("homeText", nav ? nav.index : null); }
@@ -695,7 +695,7 @@
     }
     function rowsHomeText() {
         return [{
-            label: L("نص الرئيسية", "Home text"),
+            label: L("نص البطاقة", "Card text"),
             value: function () { return homeTextName(); },
             action: L("تغيير", "Change"),
             run: function () { openPick("homeText", nav ? nav.index : null); }

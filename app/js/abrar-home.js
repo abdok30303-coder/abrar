@@ -870,9 +870,25 @@
        The text is kept per kind for the session, so the second render paints from memory at once - and the
        card does not read the 3MB hadith pack again on every render. */
     var hkCache = {};
+    /* 18 Dec 2026 (main): the verified card pack first. One text a day tied to the date, the same one the
+       mihrab shows, and only an entry measured to fit the column in three lines - a religious text is never
+       cut with an ellipsis. The older per-kind packs stay as the fallback when the pack has nothing. */
+    function packMarkup(kind, box) {
+        try {
+            if (!APL.cardToday) return "";
+            var w = (box && box.clientWidth) || 0;
+            var d = new Date();
+            var key = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+            var e = APL.cardToday(kind, w, key);
+            if (!e) return "";
+            return hkBox(e.arabic, APL.lang === "ar" ? e.label_ar : e.label_latin);
+        } catch (eP) { return ""; }
+    }
     function fillWisdom(box, card) {
         var kind = homeTextKind();
         if (kind === "none") { paintWisdom(box, card, ""); return; }
+        var pk = packMarkup(kind, box);
+        if (pk) { paintWisdom(box, card, pk); return; }
         if (kind !== "ayah") {
             if (hkCache[kind]) { paintWisdom(box, card, hkCache[kind]); return; }
             /* the box this fetch started for can be gone by the time it lands: the home re-renders while the
@@ -1352,6 +1368,10 @@
             var text = b ? b.textContent.trim() : "";
             cb(text ? { text: text, src: s2 ? s2.textContent.trim() : "", kind: kind } : null);
         };
+        /* 18 Dec 2026 (main): the verified pack is the one source for both screens, so the mihrab shows exactly
+           the card's text. The older per-kind packs stay as the fallback when the pack has nothing. */
+        var pkM = packMarkup(kind, null);
+        if (pkM) { done(pkM); return; }
         if (kind === "hadith") { hadithMarkup(done); return; }
         if (kind === "hikma") { hikmaMarkup(done); return; }
         var html = "";
