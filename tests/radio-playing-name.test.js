@@ -16,7 +16,9 @@ function grab(name) {
     }
     throw Error("unbalanced braces in " + name);
 }
-var code = "function curId() " + grab("curId") + "\nfunction playingId() " + grab("playingId");
+/* 18 Dec 2026 (report item 62): playingId keeps its URL map in two module-level variables now, so the extracted
+   function needs them declared beside it. They are module state, not part of the answer. */
+var code = "var uIdx = null, uIdxKey = \"\";\nfunction urlIndexOf() " + grab("urlIndexOf") + "\nfunction curId() " + grab("curId") + "\nfunction playingId() " + grab("playingId");
 
 function run(pref, state, stations) {
     var S = function () { return stations; };
