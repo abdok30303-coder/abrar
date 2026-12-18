@@ -10358,15 +10358,24 @@ APL.countBlocks = function (ms, cls) {
     var NEUTRAL = '<svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-0.12em" aria-hidden="true"><path d="M10 4a2 2 0 0 1 4 0v9.2a4 4 0 1 1-4 0z" fill="none" stroke="#cfd6e4" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="17" r="2" fill="#cfd6e4"/></svg>';
     function describe(code, night) {
         if (typeof code !== "number" || isNaN(code)) return { ar: "غير متاح", en: "Unavailable", icon: NEUTRAL };   /* no code: a neutral thermometer (SVG), never a sun */
-        var best = CODES[CODES.length - 1];
+        /* 18 Dec 2026 (report item 68): best started at the LAST code, so a negative or unknown code fell through the
+           loop and showed "severe thunderstorm". An unknown code is now a neutral state of its own. */
+        var best = null;
         for (var i = 0; i < CODES.length; i++) if (code >= CODES[i][0]) best = CODES[i];
+        if (!best) return { ar: "حالة غير معروفة", en: "Unknown", icon: NEUTRAL };
         return { ar: best[1], en: best[2], icon: (night && best[0] <= 1) ? MOON : best[3] };   /* clear / mostly clear at night: an SVG moon (emoji can be tofu on the TV) */
     }
 
     function place() {
         /* v8.7.28: ONE city for the prayer times and the weather: the weather always follows the prayer city (the separate weather place is gone). */
         var key = sys.pref("prayerCity") || CFG.city || CFG.place || "cairo";
-        return global.APL_CITY ? global.APL_CITY(key) : { key: "cairo", ar: "القاهرة", en: "Cairo", lat: 30.0444, lon: 31.2357 };
+        var p = global.APL_CITY ? global.APL_CITY(key) : null;
+        /* 18 Dec 2026 (report item 66): APL_CITY returns nothing for an old or unknown key, and fetchNow read p.lat
+           straight away - one bad saved city threw inside fetchNow and the weather never updated again. */
+        if (!p || typeof p.lat !== "number" || !isFinite(p.lat) || typeof p.lon !== "number" || !isFinite(p.lon)) {
+            p = { key: "cairo", ar: "القاهرة", en: "Cairo", lat: 30.0444, lon: 31.2357 };
+        }
+        return p;
     }
 
     function userChoseWeather() {
@@ -10667,18 +10676,30 @@ APL.countBlocks = function (ms, cls) {
     }
     function clean(t) { return !BLOCK.test(String(t || "")); }
     function fetchBing() {
+        /* 18 Dec 2026 (report item 70): the eight markets went out one after another with a 20 s timeout each, so a bad
+           network could spend 160 s here before NASA's answer was even gathered. Three markets go out together, a
+           second wave follows only when the first gave little, and one 25 s guard ends it either way. */
         var mk = ["en-US", "en-GB", "en-IN", "de-DE", "fr-FR", "ja-JP", "pt-BR", "es-ES"], out = [];
-        return mk.reduce(function (p, m) {
-            return p.then(function () {
-                return get("https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=" + m).then(function (t) {
-                    var j = {}; try { j = JSON.parse(t); } catch (e) {}
-                    (j.images || []).forEach(function (im) {
-                        var title = String(im.title || "").replace(/\s*\(©.*$/, "") || String(im.copyright || "").replace(/\s*\(©.*$/, "");
-                        if (im.urlbase && clean(title + " " + im.copyright)) out.push({ url: "https://www.bing.com" + im.urlbase + "_1920x1080.jpg", t: title, k: "bing" });
-                    });
-                }, function () {});
-            });
-        }, Promise.resolve()).then(function () { return out; });
+        function one(m) {
+            return get("https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=" + m).then(function (t) {
+                var j = {}; try { j = JSON.parse(t); } catch (e) {}
+                (j.images || []).forEach(function (im) {
+                    var title = String(im.title || "").replace(/\s*\(©.*$/, "") || String(im.copyright || "").replace(/\s*\(©.*$/, "");
+                    if (im.urlbase && clean(title + " " + im.copyright)) out.push({ url: "https://www.bing.com" + im.urlbase + "_1920x1080.jpg", t: title, k: "bing" });
+                });
+            }, function () {});
+        }
+        function wave(list) { return Promise.all(list.map(one)); }
+        return new Promise(function (resolve) {
+            var fin = false;
+            function finish() { if (fin) return; fin = true; global.clearTimeout(guard); resolve(out); }
+            var guard = global.setTimeout(finish, 25000);
+            wave(mk.slice(0, 3)).then(function () {
+                if (fin) return;
+                if (out.length >= 4) return finish();
+                return wave(mk.slice(3, 6)).then(finish, finish);
+            }, finish);
+        });
     }
     function fetchNasa() {
         return get("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&count=16").then(function (t) {
@@ -28911,6 +28932,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.49:  الطقس: كود حالة مش معروف بقى بيظهر «حالة غير معروفة» بدل «عاصفة رعدية شديدة»، ومدينة محفوظة مش معروفة بترجع للقاهرة بدل ما توقف التحديث. والخلفيات: بينج بقى بيجيب ٣ أسواق مع بعض بمهلة كلية ٢٥ ثانية بدل ٨ أسواق ورا بعض.",
                 "✔ 1.0.48:  تعويض مسافات Tizen 6.0: التطبيق بيقيس عند التشغيل هل الشاشة بتدعم مسافات الفليكس، ولو مش بتدعم بيلبس ملف CSS مولَّد بيحوّل كل مسافة لهامش. وزيادة: ?noflexgap=1 في الرابط بيوريك الحالة دي على أي تلفزيون.",
                 "✔ 1.0.47:  الجد مع الإخوة: التنبيه بقى بيقول إن الحساب بحسب القانون المصري وإن المذاهب اختلفت، بدل ما يقول إن النتيجة غير متحققة. ومعاه سطر يوضح إن المعاش والتعويضات مش من ضمن التركة اللي بتتحسب.",
                 "✔ 1.0.46:  الوصية الواجبة: الحفيد اللي بيرث بنفسه مبقاش يوقف الحساب، بقى بياخد ميراثه وبس والتطبيق بيقول السبب بكلام واضح (قرار كلود على المادة ٧٦).",
@@ -28996,6 +29018,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.49:  Weather: an unknown condition code now shows as unknown instead of a severe thunderstorm, and an unresolvable saved city falls back to Cairo instead of stopping the updates. Wallpapers: Bing fetches three markets together under one 25 s limit instead of eight in a row.",
                 "✔ 1.0.48:  Tizen 6.0 gap compensation: at boot the app measures whether the screen supports flex gap, and when it does not it loads a generated stylesheet that writes every gap as a margin. Plus ?noflexgap=1 in the URL shows that state on any TV.",
                 "✔ 1.0.47:  Grandfather with siblings: the note now says the calculation follows Egyptian law and that the schools differ, instead of calling the result unverified. Plus a line on the estate screen saying the pension and insurance payouts are not part of it.",
                 "✔ 1.0.46:  Obligatory bequest: a grandchild who already inherits no longer stops the calculation; they keep their inheritance and the screen says why (Claude's ruling on art. 76).",
