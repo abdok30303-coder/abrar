@@ -58,15 +58,24 @@
     var NEUTRAL = '<svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-0.12em" aria-hidden="true"><path d="M10 4a2 2 0 0 1 4 0v9.2a4 4 0 1 1-4 0z" fill="none" stroke="#cfd6e4" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="17" r="2" fill="#cfd6e4"/></svg>';
     function describe(code, night) {
         if (typeof code !== "number" || isNaN(code)) return { ar: "غير متاح", en: "Unavailable", icon: NEUTRAL };   /* no code: a neutral thermometer (SVG), never a sun */
-        var best = CODES[CODES.length - 1];
+        /* 18 Dec 2026 (report item 68): best started at the LAST code, so a negative or unknown code fell through the
+           loop and showed "severe thunderstorm". An unknown code is now a neutral state of its own. */
+        var best = null;
         for (var i = 0; i < CODES.length; i++) if (code >= CODES[i][0]) best = CODES[i];
+        if (!best) return { ar: "حالة غير معروفة", en: "Unknown", icon: NEUTRAL };
         return { ar: best[1], en: best[2], icon: (night && best[0] <= 1) ? MOON : best[3] };   /* clear / mostly clear at night: an SVG moon (emoji can be tofu on the TV) */
     }
 
     function place() {
         /* v8.7.28: ONE city for the prayer times and the weather: the weather always follows the prayer city (the separate weather place is gone). */
         var key = sys.pref("prayerCity") || CFG.city || CFG.place || "cairo";
-        return global.APL_CITY ? global.APL_CITY(key) : { key: "cairo", ar: "القاهرة", en: "Cairo", lat: 30.0444, lon: 31.2357 };
+        var p = global.APL_CITY ? global.APL_CITY(key) : null;
+        /* 18 Dec 2026 (report item 66): APL_CITY returns nothing for an old or unknown key, and fetchNow read p.lat
+           straight away - one bad saved city threw inside fetchNow and the weather never updated again. */
+        if (!p || typeof p.lat !== "number" || !isFinite(p.lat) || typeof p.lon !== "number" || !isFinite(p.lon)) {
+            p = { key: "cairo", ar: "القاهرة", en: "Cairo", lat: 30.0444, lon: 31.2357 };
+        }
+        return p;
     }
 
     function userChoseWeather() {
