@@ -252,6 +252,10 @@
                 if (c.husband && c.mother && !c.father && c.sis_f === 1 && sibs === "f" && sibCount < 2 && Object.keys(fixed).length === 4 && !anyDesc && !c.wife) { cases.push("akdariyya"); unverified.push("akdariyya"); }
             } else {
                 /* muqasama as a brother: units grandfather 2, brother 2, sister 1; female descendants take their fixed shares first */
+                /* 18 Dec 2026 (Claude's decision on the grandfather with siblings): the default already follows Egyptian
+                   law (Law 77/1943: muqasama, the best of muqasama or a third of the remainder), so what the screen owes
+                   the reader is the fiqh disagreement, not a "result is open" warning. The same notice covers brothers. */
+                if (!(unverified.indexOf("grandfather_sisters") >= 0)) unverified.push("grandfather_sisters");
                 if (zayd) { delete fixed[ks]; delete fixed[kb]; }
                 var remainder = sub(ONE, total());
                 var units = 2 + 2 * nb + ns, gfShare = mul(remainder, F(2, units));

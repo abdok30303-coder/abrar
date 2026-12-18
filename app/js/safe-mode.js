@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.47:  الجد مع الإخوة: التنبيه بقى بيقول إن الحساب بحسب القانون المصري وإن المذاهب اختلفت، بدل ما يقول إن النتيجة غير متحققة. ومعاه سطر يوضح إن المعاش والتعويضات مش من ضمن التركة اللي بتتحسب.",
                 "✔ 1.0.46:  الوصية الواجبة: الحفيد اللي بيرث بنفسه مبقاش يوقف الحساب، بقى بياخد ميراثه وبس والتطبيق بيقول السبب بكلام واضح (قرار كلود على المادة ٧٦).",
                 "✔ 1.0.45:  سطر مرجع القانون المصري في «مسائل خاصة» بقى مترجم للفرنسي كمان، وتوثيق في المحرك لسبب رفض حالة «معه نصيب فبيتكمّل» في الوصية الواجبة (المادة ٧٦) بدل التخمين.",
                 "✔ 1.0.44:  المواريث: سطر مرجع في «مسائل خاصة» بيقول إن الأكدرية والوصية الواجبة بيمشوا على القانون المصري (المادة ٢٢ من قانون ٧٧/١٩٤٣ والمواد ٧٦–٧٨ من قانون ٧١/١٩٤٦)، وتعليق في الكود يوثّق سبب تثبيت أنصبة الأكدرية (٩/٢٧، ٦/٢٧، ٨/٢٧، ٤/٢٧) بمصدرها.",
@@ -196,6 +197,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.47:  Grandfather with siblings: the note now says the calculation follows Egyptian law and that the schools differ, instead of calling the result unverified. Plus a line on the estate screen saying the pension and insurance payouts are not part of it.",
                 "✔ 1.0.46:  Obligatory bequest: a grandchild who already inherits no longer stops the calculation; they keep their inheritance and the screen says why (Claude's ruling on art. 76).",
                 "✔ 1.0.45:  The Egyptian law reference line in «Special cases» now has its French text too, and the engine documents why the obligatory bequest's top-up case (art. 76) is refused rather than guessed.",
                 "✔ 1.0.44:  Inheritance: a reference line in «Special cases» saying the Akdariyya and the obligatory bequest follow Egyptian law (art. 22 of Law 77/1943 and arts. 76-78 of Law 71/1946), and a code comment documenting why the Akdariyya figures (9/27, 6/27, 8/27, 4/27) are kept, with their source.",
