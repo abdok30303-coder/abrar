@@ -11904,10 +11904,13 @@ APL.countBlocks = function (ms, cls) {
         /* v8.9.104: kids episode progress for the stations picker: { i, n, pos } or null */
         episodeInfo: function (id) {
             if (!APL.radioStations || typeof APL.radioStations.episodic !== "function" || !APL.radioStations.episodic(id)) return null;
-            var n = APL.radioStations.urls(id).length;
             var i = parseInt(storeGet("radio_ep_" + id), 10) || 0;
             var pos = parseInt(storeGet("radio_eppos_" + id), 10) || 0;
+            /* 18 Dec 2026 (report item 62, measured): the URL list was built for every episodic station on every paint,
+               before this check said there was no saved progress at all - 905 calls for one open of the radio screen.
+               No progress means nothing to report, so the list is only asked for when there is. */
             if (!i && !pos) return null;
+            var n = APL.radioStations.urls(id).length;
             var nm = (typeof APL.radioStations.epName === "function") ? APL.radioStations.epName(id, i) : "";
             return { i: i, n: n, pos: pos, name: nm };
         },
@@ -28934,6 +28937,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.51:  الراديو: فتح شاشة الراديو بقى بيبني خريطة الروابط مرة واحدة بدل ما يلف على كل المحطات مع كل رسم (قِسنا: ٩٠٥ نداء بقوا ١٨١، وإعادة الرسم مبقتش بتنادي ولا مرة).",
                 "✔ 1.0.50:  الراديو: ترتيب الحروف بقى واحد وفيه «ى» فالمحطات اللي بتبدأ بيها مش هتقع في آخر الشريط. المهام: وقت محفوظ زي ٩٩:٩٩ بيتظبط لوقت حقيقي. الختمة: الحفظ بقى مرة واحدة بعد آخر تقليب بدل كل تقليب، وبيتحفظ فورًا لما الشاشة تتخفي أو التطبيق يتقفل.",
                 "✔ 1.0.49:  الطقس: كود حالة مش معروف بقى بيظهر «حالة غير معروفة» بدل «عاصفة رعدية شديدة»، ومدينة محفوظة مش معروفة بترجع للقاهرة بدل ما توقف التحديث. والخلفيات: بينج بقى بيجيب ٣ أسواق مع بعض بمهلة كلية ٢٥ ثانية بدل ٨ أسواق ورا بعض.",
                 "✔ 1.0.48:  تعويض مسافات Tizen 6.0: التطبيق بيقيس عند التشغيل هل الشاشة بتدعم مسافات الفليكس، ولو مش بتدعم بيلبس ملف CSS مولَّد بيحوّل كل مسافة لهامش. وزيادة: ?noflexgap=1 في الرابط بيوريك الحالة دي على أي تلفزيون.",
@@ -29021,6 +29025,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.51:  Radio: opening the radio screen builds the URL map once instead of walking every station on each paint (measured: 905 calls down to 181, and a repaint makes none).",
                 "✔ 1.0.50:  Radio: one letter order, with «ى», so stations starting with it no longer land at the end of the strip. Tasks: a stored time like 99:99 is clamped to a real clock time. Khatma: the progress is written once after the last page turn instead of on every turn, and flushed at once when the screen hides or the app closes.",
                 "✔ 1.0.49:  Weather: an unknown condition code now shows as unknown instead of a severe thunderstorm, and an unresolvable saved city falls back to Cairo instead of stopping the updates. Wallpapers: Bing fetches three markets together under one 25 s limit instead of eight in a row.",
                 "✔ 1.0.48:  Tizen 6.0 gap compensation: at boot the app measures whether the screen supports flex gap, and when it does not it loads a generated stylesheet that writes every gap as a margin. Plus ?noflexgap=1 in the URL shows that state on any TV.",
@@ -41270,17 +41275,26 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        resumed the stream - left the player card and the list marker on the last saved choice, so the name shown
        was not the one playing. What is really playing is in R().state().url, so the screen asks the URL first
        and keeps the preference as the fallback for the moments when nothing is playing. */
+    /* 18 Dec 2026 (report item 62): every paint walked the whole station table building each station's URL array just
+       to find the one that is playing - measured on 1920x1080, one open of the radio made 905 calls to urls(). The map
+       is built once per station table and reused; it is rebuilt only when the table's shape changes. */
+    var uIdx = null, uIdxKey = "";
+    function urlIndexOf() {
+        var list = (S() && S().list) || [], m = {}, i, j, arr;
+        for (i = 0; i < list.length; i++) {
+            try { arr = S().urls(list[i].id) || []; } catch (e) { arr = []; }
+            for (j = 0; j < arr.length; j++) if (arr[j]) m[String(arr[j])] = list[i].id;
+        }
+        return m;
+    }
     function playingId() {
-        var u = "", s = {}, list = (S() && S().list) || [], i, arr;
+        var u = "", s = {}, list = (S() && S().list) || [];
         try { s = rs() || {}; } catch (e0) { s = {}; }
         try { u = String(s.url || ""); } catch (e1) { u = ""; }
         if (u && S() && S().urls) {
-            for (i = 0; i < list.length; i++) {
-                try {
-                    arr = S().urls(list[i].id);
-                    if (arr && arr.length && arr.indexOf(u) >= 0) return list[i].id;
-                } catch (e2) {}
-            }
+            var key = list.length + "|" + ((list[0] && list[0].id) || "") + "|" + ((list[list.length - 1] && list[list.length - 1].id) || "");
+            if (!uIdx || uIdxKey !== key) { uIdx = urlIndexOf(); uIdxKey = key; }
+            if (uIdx[u]) return uIdx[u];
         }
         return curId();
     }
