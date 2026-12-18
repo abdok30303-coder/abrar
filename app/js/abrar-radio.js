@@ -334,6 +334,11 @@
         return num(d) + " " + (n === 1 ? one : many);
     }
     function hmCard(ms) {
+        /* 19 Dec 2026 (measured in French at 150%): the words form is an Arabic decision - «٠ ساعة ٠٠ دقيقة».
+           In French and English the same words («0 heures 00 minutes») are far wider than the value box and the
+           card truncated them by 69px and 128px. Those two languages keep the compact form the card had before,
+           which fits: «0 h 00 min» / «0 h 00 m». Arabic keeps the words. */
+        if (APL.lang !== "ar") return hmShort(ms);
         var m = Math.max(0, Math.round((Number(ms) || 0) / 60000)), h = Math.floor(m / 60), mm = m % 60;
         return cardWord(h, L("ساعة", "hour"), L("ساعتان", "two hours"), L("ساعات", "hours"), L("ساعة", "hours"), false) +
             " " + cardWord(mm, L("دقيقة", "minute"), L("دقيقتان", "two minutes"), L("دقائق", "minutes"), L("دقيقة", "minutes"), true);
