@@ -67,7 +67,12 @@
         o.start = /^\d{4}-\d{2}-\d{2}$/.test(String(o.start || "")) ? String(o.start) : dayKey();
         return o;
     }
-    function save() {
+    /* 18 Dec 2026 (report item 64): every page turn wrote the whole state to localStorage. A page turn is the
+       most frequent action on this screen (hold-to-turn fires many times a second), so the write is coalesced to
+       one 500 ms after the last turn, and flushed when the page is hidden or closed - a TV that is switched off
+       keeps the last page it showed. */
+    var saveTimer = null;
+    function saveNow() {
         try {
             /* keep only the last 400 days of the log */
             if (Object.keys(S.log).length > 400) {      /* claude-10a M8: sort only when the trim can apply (page turns call save() many times a second) */
@@ -86,6 +91,16 @@
             }
         }
     }
+    function flush() { if (saveTimer) { global.clearTimeout(saveTimer); saveTimer = null; } saveNow(); }
+    function save() {
+        if (saveTimer) return;
+        saveTimer = global.setTimeout(function () { saveTimer = null; saveNow(); }, 500);
+    }
+    try {
+        global.addEventListener("pagehide", flush);
+        global.addEventListener("beforeunload", flush);
+        global.addEventListener("visibilitychange", function () { try { if (global.document && global.document.hidden) flush(); } catch (e) {} });
+    } catch (eL) {}
     function juzOf(p) { var j = 1; for (var i = 0; i < JUZ.length; i++) if (p >= JUZ[i]) j = i + 1; return j; }
     function today() { return S.log[dayKey()] || 0; }
     /* the run of reading days that ends today (or yesterday, while today is still empty) */
@@ -355,6 +370,7 @@
         },
         duePages: duePages,
         planForDays: function (days) { return Math.ceil(PAGES / days); },
-        behind: behind, catchUpNeed: catchUpNeed, daysSinceStart: daysSinceStart, readSinceStart: readSinceStart
+        behind: behind, catchUpNeed: catchUpNeed, daysSinceStart: daysSinceStart, readSinceStart: readSinceStart,
+        flush: flush   /* 18 Dec 2026: write the coalesced save now (the reader calls it when it closes) */
     };
 })(window);

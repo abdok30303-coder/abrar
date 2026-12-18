@@ -49,6 +49,9 @@ var b = boot({ page: 211, plan: 21, log: log2, start: daysAgo(9), done: 0, kahf:
 ok(b.k.streak() === 10, "ten days in a row, today included (got " + b.k.streak() + ")");
 ok(b.k.bestStreak() === 10, "the record matches the ten-day run (got " + b.k.bestStreak() + ")");
 b.k.addRead(1);
+/* 18 Dec 2026 (report item 64): the write is coalesced to one 500 ms after the last page turn, and the fake window's
+   setTimeout never fires - so the test asks for the flush the reader does when it closes. */
+b.k.flush();
 var saved = JSON.parse(b.store["apl.khatma"]);
 ok(saved.best === 10, "the record is saved with the state (got " + saved.best + ")");
 
