@@ -637,10 +637,13 @@
         /* v8.9.104: kids episode progress for the stations picker: { i, n, pos } or null */
         episodeInfo: function (id) {
             if (!APL.radioStations || typeof APL.radioStations.episodic !== "function" || !APL.radioStations.episodic(id)) return null;
-            var n = APL.radioStations.urls(id).length;
             var i = parseInt(storeGet("radio_ep_" + id), 10) || 0;
             var pos = parseInt(storeGet("radio_eppos_" + id), 10) || 0;
+            /* 18 Dec 2026 (report item 62, measured): the URL list was built for every episodic station on every paint,
+               before this check said there was no saved progress at all - 905 calls for one open of the radio screen.
+               No progress means nothing to report, so the list is only asked for when there is. */
             if (!i && !pos) return null;
+            var n = APL.radioStations.urls(id).length;
             var nm = (typeof APL.radioStations.epName === "function") ? APL.radioStations.epName(id, i) : "";
             return { i: i, n: n, pos: pos, name: nm };
         },

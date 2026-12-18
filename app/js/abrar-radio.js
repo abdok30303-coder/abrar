@@ -69,17 +69,26 @@
        resumed the stream - left the player card and the list marker on the last saved choice, so the name shown
        was not the one playing. What is really playing is in R().state().url, so the screen asks the URL first
        and keeps the preference as the fallback for the moments when nothing is playing. */
+    /* 18 Dec 2026 (report item 62): every paint walked the whole station table building each station's URL array just
+       to find the one that is playing - measured on 1920x1080, one open of the radio made 905 calls to urls(). The map
+       is built once per station table and reused; it is rebuilt only when the table's shape changes. */
+    var uIdx = null, uIdxKey = "";
+    function urlIndexOf() {
+        var list = (S() && S().list) || [], m = {}, i, j, arr;
+        for (i = 0; i < list.length; i++) {
+            try { arr = S().urls(list[i].id) || []; } catch (e) { arr = []; }
+            for (j = 0; j < arr.length; j++) if (arr[j]) m[String(arr[j])] = list[i].id;
+        }
+        return m;
+    }
     function playingId() {
-        var u = "", s = {}, list = (S() && S().list) || [], i, arr;
+        var u = "", s = {}, list = (S() && S().list) || [];
         try { s = rs() || {}; } catch (e0) { s = {}; }
         try { u = String(s.url || ""); } catch (e1) { u = ""; }
         if (u && S() && S().urls) {
-            for (i = 0; i < list.length; i++) {
-                try {
-                    arr = S().urls(list[i].id);
-                    if (arr && arr.length && arr.indexOf(u) >= 0) return list[i].id;
-                } catch (e2) {}
-            }
+            var key = list.length + "|" + ((list[0] && list[0].id) || "") + "|" + ((list[list.length - 1] && list[list.length - 1].id) || "");
+            if (!uIdx || uIdxKey !== key) { uIdx = urlIndexOf(); uIdxKey = key; }
+            if (uIdx[u]) return uIdx[u];
         }
         return curId();
     }
