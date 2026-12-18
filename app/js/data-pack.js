@@ -191,7 +191,16 @@
                     use(x.response, false);
                 } catch (e) { settle(e); }
             };
-            x.onerror = x.ontimeout = x.onabort = function () { settle(new Error("offline:" + g)); };
+            x.onerror = x.ontimeout = x.onabort = function () {
+                /* 18 Dec 2026 (Claude's condition): a pack that has never been on this TV and cannot be fetched
+                   says so in the viewer's language, instead of an empty panel with no reason. */
+                try {
+                    if (APL.toast) APL.toast(g === "hekam"
+                        ? (APL.lang === "ar" ? "مكتبة الحكم محتاجة إنترنت أول مرة، وبعدها بتتخزن على التلفزيون" : "The wisdom library needs the internet once; after that it stays on the TV")
+                        : (APL.lang === "ar" ? "التفسير محتاج إنترنت أول مرة، وبعدها بيتخزن على التلفزيون" : "The tafsir needs the internet once; after that it stays on the TV"));
+                } catch (eT) {}
+                settle(new Error("offline:" + g));
+            };
             try { x.send(); } catch (e) { settle(e); }
         });
     }

@@ -764,7 +764,16 @@ typeof globalThis === "undefined" && (window.globalThis = window);
                     use(x.response, false);
                 } catch (e) { settle(e); }
             };
-            x.onerror = x.ontimeout = x.onabort = function () { settle(new Error("offline:" + g)); };
+            x.onerror = x.ontimeout = x.onabort = function () {
+                /* 18 Dec 2026 (Claude's condition): a pack that has never been on this TV and cannot be fetched
+                   says so in the viewer's language, instead of an empty panel with no reason. */
+                try {
+                    if (APL.toast) APL.toast(g === "hekam"
+                        ? (APL.lang === "ar" ? "مكتبة الحكم محتاجة إنترنت أول مرة، وبعدها بتتخزن على التلفزيون" : "The wisdom library needs the internet once; after that it stays on the TV")
+                        : (APL.lang === "ar" ? "التفسير محتاج إنترنت أول مرة، وبعدها بيتخزن على التلفزيون" : "The tafsir needs the internet once; after that it stays on the TV"));
+                } catch (eT) {}
+                settle(new Error("offline:" + g));
+            };
             try { x.send(); } catch (e) { settle(e); }
         });
     }
@@ -5499,6 +5508,8 @@ window.APL_LANG_FR = {
  "Not sure about the hawl: enter above the date your wealth reached the nisab; the hawl completes one Hijri year after it (about 354 days). The hawl is a condition for zakat, so no figure is given until it is settled.": "Pas sûr du hawl : saisissez ci-dessus la date à laquelle votre richesse a atteint le nisab ; le hawl s'achève une année hégirienne plus tard (environ 354 jours). Le hawl est une condition de la zakât : aucun montant n'est donné avant qu'il soit établi.",
  "Not sure": "Pas sûr",
  "Card text": "Texte de la carte",
+ "The wisdom library needs the internet once; after that it stays on the TV": "La bibliothèque de sagesses a besoin d'Internet une fois ; ensuite elle reste sur le téléviseur",
+ "The tafsir needs the internet once; after that it stays on the TV": "Le tafsir a besoin d'Internet une fois ; ensuite il reste sur le téléviseur",
  "Below the nisab, so no zakat is due now.": "En dessous du nisab, donc aucune zakât n'est due maintenant.",
  "At or above the nisab: zakat is due and paid on harvest day (no hawl required).": "Au niveau du nisab ou au-dessus : la zakât est due et payée le jour de la récolte (pas de hawl requis).",
  "No price is available to check the nisab (or an asset could not be valued). This is the zakat if the total reaches the nisab:": "Aucun prix n'est disponible pour vérifier le nisab (ou un actif n'a pas pu être évalué). Voici la zakât si le total atteint le nisab :",
