@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.54:  المصحف: لو انتقلت للسور أو البحث والصفحة لسه بتحمّل مش هيتسحبك للقراءة تاني، والصفحة القصيرة بعد صفحة طويلة بقت تكبر لحجمها الصح بدل ما تفضل صغيرة.",
                 "✔ 1.0.53:  الرئيسية: نص الحديث والحكمة بقى بيتجاب مرة واحدة ويتخزن لليوم، ومبيتبعتش طلبين لنفس الملف، ولما اليوم يتغير اللي معروض بيتغيّر معاه. والتنبيه: صوت واحد مشترك بدل AudioContext جديد مع كل تنبيه.",
                 "✔ 1.0.52:  شاشة الصلاة: عدّاد الإقامة بقى بيتحرك كل ثانية، ومواقيت بكرة مبقاش عليها علامة «فاتت»، وزر «العودة لليوم» بقى بيخرج من التنقل بأمان. والتنبيه: لو استئناف الصوت فشل بقى بيتسجل بدل ما يختفي.",
                 "✔ 1.0.51:  الراديو: فتح شاشة الراديو بقى بيبني خريطة الروابط مرة واحدة بدل ما يلف على كل المحطات مع كل رسم (قِسنا: ٩٠٥ نداء بقوا ١٨١، وإعادة الرسم مبقتش بتنادي ولا مرة).",
@@ -203,6 +204,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.54:  Mushaf: moving to the surah list or the search while a page is loading no longer pulls you back to the page, and a short page after a long one grows to its real size instead of staying small.",
                 "✔ 1.0.53:  Home: the hadith and wisdom texts are fetched once and cached for the day, the same file is never requested twice at once, and the day change clears what is on screen. Alerts: one shared audio context instead of a new one per beep.",
                 "✔ 1.0.52:  Prayer page: the iqama countdown moves every second, tomorrow's times are no longer marked as past, and the back-to-today button leaves the remote order safely. Alerts: a failed audio resume is now recorded instead of vanishing.",
                 "✔ 1.0.51:  Radio: opening the radio screen builds the URL map once instead of walking every station on each paint (measured: 905 calls down to 181, and a repaint makes none).",

@@ -28967,6 +28967,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.54:  المصحف: لو انتقلت للسور أو البحث والصفحة لسه بتحمّل مش هيتسحبك للقراءة تاني، والصفحة القصيرة بعد صفحة طويلة بقت تكبر لحجمها الصح بدل ما تفضل صغيرة.",
                 "✔ 1.0.53:  الرئيسية: نص الحديث والحكمة بقى بيتجاب مرة واحدة ويتخزن لليوم، ومبيتبعتش طلبين لنفس الملف، ولما اليوم يتغير اللي معروض بيتغيّر معاه. والتنبيه: صوت واحد مشترك بدل AudioContext جديد مع كل تنبيه.",
                 "✔ 1.0.52:  شاشة الصلاة: عدّاد الإقامة بقى بيتحرك كل ثانية، ومواقيت بكرة مبقاش عليها علامة «فاتت»، وزر «العودة لليوم» بقى بيخرج من التنقل بأمان. والتنبيه: لو استئناف الصوت فشل بقى بيتسجل بدل ما يختفي.",
                 "✔ 1.0.51:  الراديو: فتح شاشة الراديو بقى بيبني خريطة الروابط مرة واحدة بدل ما يلف على كل المحطات مع كل رسم (قِسنا: ٩٠٥ نداء بقوا ١٨١، وإعادة الرسم مبقتش بتنادي ولا مرة).",
@@ -29057,6 +29058,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.54:  Mushaf: moving to the surah list or the search while a page is loading no longer pulls you back to the page, and a short page after a long one grows to its real size instead of staying small.",
                 "✔ 1.0.53:  Home: the hadith and wisdom texts are fetched once and cached for the day, the same file is never requested twice at once, and the day change clears what is on screen. Alerts: one shared audio context instead of a new one per beep.",
                 "✔ 1.0.52:  Prayer page: the iqama countdown moves every second, tomorrow's times are no longer marked as past, and the back-to-today button leaves the remote order safely. Alerts: a failed audio resume is now recorded instead of vanishing.",
                 "✔ 1.0.51:  Radio: opening the radio screen builds the URL map once instead of walking every station on each paint (measured: 905 calls down to 181, and a repaint makes none).",
@@ -31891,7 +31893,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (name === "read") {
             var pg = APL.khatma.state().page;
             if (!rangeReady(data.pages[pg - 1], data.pages[pg])) {
-                whenLoaded(loadRange(data.pages[pg - 1], data.pages[pg]), function () { show(name, focus); });
+                /* 18 Dec 2026 (report item 46): the callback called show("read") unconditionally, so a reader who moved
+                   to the surah list or the search while the range was loading was pulled back to the page. It only
+                   re-shows when the reader is still asking for the same view. */
+                whenLoaded(loadRange(data.pages[pg - 1], data.pages[pg]), function () {
+                    if (!opened || view !== name) return;
+                    show(name, focus);
+                });
                 return;
             }
         }
@@ -32004,16 +32012,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* the narrow window first: two or three reads instead of seven */
         if (fitSize) {
             var wlo = Math.max(lo, fitSize - 2), whi = Math.min(hi, fitSize + 2);
-            if (fits(whi)) { finish(whi); return; }
-            if (fits(wlo)) {
+            /* 18 Dec 2026 (report item 47): a page that fits at the top of the narrow window was left at fitSize+2 and
+               never tried larger, so a short page after long ones stayed small. When the top of the window still fits
+               and there is room above it, the search continues upwards instead of stopping here. */
+            if (fits(whi)) {
+                if (whi >= hi) { finish(whi); return; }
+                best = whi;                    /* the window's top fits: that is the floor of the answer */
+                lo = whi + 1;                  /* and there is room above: search upwards */
+            } else if (fits(wlo)) {
                 best = wlo; lo = wlo + 1; hi = whi - 1;
                 while (lo <= hi) {
                     mid = (lo + hi) >> 1;
                     if (fits(mid)) { best = mid; lo = mid + 1; } else hi = mid - 1;
                 }
                 finish(best); return;
+            } else {
+                hi = wlo - 1;
             }
-            hi = wlo - 1;
         }
         while (lo <= hi) {
             mid = (lo + hi) >> 1;
