@@ -622,6 +622,7 @@
     }
     /* the pack the card is showing, kept so a press can open exactly that one */
     var stackData = { ayah: null, hadith: null, hikma: null };
+    var stackInflight = {};   /* 18 Dec 2026 (item 45): section files being fetched right now */
     function putText(kind, text, source) {
         var c = refs.stack && refs.stack[kind];
         if (!c) return;
@@ -658,17 +659,25 @@
     }
 
     function fillHadith() {
+        /* 18 Dec 2026 (report item 45): the day reset cleared stackCache.hadith but nothing ever read or wrote it, so every
+           rebuild of the Home asked APL.riyad for the same door and the same index again. */
         var landHadith = function () {
             try {
                 APL.riyad.load(function (ok) {
                     if (!ok || !APL.riyad.text) return;
                     var n = APL.riyad.count(1), i = dayIndex(n), t = APL.riyad.text(1, i);
                     if (!t) return;
+                    stackCache.hadith = { door: 1, at: i, text: t };
                     stackData.hadith = { door: 1, at: i };
                     putText("hadith", t, L("من رياض الصالحين", "From Riyad as-Salihin"));
                 });
             } catch (e1) {}
         };
+        if (stackCache.hadith && stackCache.hadith.text) {
+            stackData.hadith = { door: stackCache.hadith.door, at: stackCache.hadith.at };
+            putText("hadith", stackCache.hadith.text, L("من رياض الصالحين", "From Riyad as-Salihin"));
+            return;
+        }
         if (APL.riyad) landHadith();
         else if (APL.lazyLoad) APL.lazyLoad("js/riyad.js", landHadith);
     }
@@ -694,7 +703,12 @@
                 putText("hikma", it.text || "", it.ref || d.name || sec.name || "");
             };
             if (stackCache.items[sec.file]) { put(stackCache.items[sec.file]); return; }
+            /* 18 Dec 2026 (report item 45): two rebuilds in the same moment both asked for the same section file. One
+               request per file is in flight at a time; the answer is cached, so the next paint uses it. */
+            if (stackInflight[sec.file]) return;
+            stackInflight[sec.file] = true;
             get("data/hekam/" + sec.file, function (d) {
+                stackInflight[sec.file] = false;
                 if (d) stackCache.items[sec.file] = d;
                 put(d);
             });
@@ -709,7 +723,9 @@
     function fillStack() {
         /* the texts change with the day, so a new day drops what was held (and nothing else does) */
         var d = stackDay();
-        if (stackCache.day !== d) { stackCache.day = d; stackCache.items = {}; stackCache.hadith = null; }
+        /* 18 Dec 2026 (report item 45): the reset dropped the cache but left stackData, so yesterday's text could stay
+           on the card and its press opened yesterday's verse, hadith or wisdom. */
+        if (stackCache.day !== d) { stackCache.day = d; stackCache.items = {}; stackCache.hadith = null; stackInflight = {}; stackData = { ayah: null, hadith: null, hikma: null }; }
         fillAyah();
         fillHadith();
         fillHikma();
