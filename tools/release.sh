@@ -76,7 +76,9 @@ case "$mode" in
     echo "== gate green: tagging v$v"
     git tag -a "v$v" -m "$msg"
     TOKEN=$(git remote get-url origin | sed -E 's#https://x-access-token:([^@]+)@.*#\1#')
-    git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64)" push origin "v$v"
+    # 18 Dec 2026 (1.0.77): pushing "v$v" by name failed with "src refspec matches more than one" because the
+    # release is built on a BRANCH named v$v and the tag has the same name - push the tag ref explicitly.
+    git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64)" push origin "refs/tags/v$v"
     rm -f "$STAMP_DIR/$HEAD_SHA"-*.ok
     echo "== tagged and pushed v$v. Next: verify the run, then releases/latest and the downloaded size."
     ;;
