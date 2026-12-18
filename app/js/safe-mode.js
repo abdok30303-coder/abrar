@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.52:  شاشة الصلاة: عدّاد الإقامة بقى بيتحرك كل ثانية، ومواقيت بكرة مبقاش عليها علامة «فاتت»، وزر «العودة لليوم» بقى بيخرج من التنقل بأمان. والتنبيه: لو استئناف الصوت فشل بقى بيتسجل بدل ما يختفي.",
                 "✔ 1.0.51:  الراديو: فتح شاشة الراديو بقى بيبني خريطة الروابط مرة واحدة بدل ما يلف على كل المحطات مع كل رسم (قِسنا: ٩٠٥ نداء بقوا ١٨١، وإعادة الرسم مبقتش بتنادي ولا مرة).",
                 "✔ 1.0.50:  الراديو: ترتيب الحروف بقى واحد وفيه «ى» فالمحطات اللي بتبدأ بيها مش هتقع في آخر الشريط. المهام: وقت محفوظ زي ٩٩:٩٩ بيتظبط لوقت حقيقي. الختمة: الحفظ بقى مرة واحدة بعد آخر تقليب بدل كل تقليب، وبيتحفظ فورًا لما الشاشة تتخفي أو التطبيق يتقفل.",
                 "✔ 1.0.49:  الطقس: كود حالة مش معروف بقى بيظهر «حالة غير معروفة» بدل «عاصفة رعدية شديدة»، ومدينة محفوظة مش معروفة بترجع للقاهرة بدل ما توقف التحديث. والخلفيات: بينج بقى بيجيب ٣ أسواق مع بعض بمهلة كلية ٢٥ ثانية بدل ٨ أسواق ورا بعض.",
@@ -201,6 +202,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.52:  Prayer page: the iqama countdown moves every second, tomorrow's times are no longer marked as past, and the back-to-today button leaves the remote order safely. Alerts: a failed audio resume is now recorded instead of vanishing.",
                 "✔ 1.0.51:  Radio: opening the radio screen builds the URL map once instead of walking every station on each paint (measured: 905 calls down to 181, and a repaint makes none).",
                 "✔ 1.0.50:  Radio: one letter order, with «ى», so stations starting with it no longer land at the end of the strip. Tasks: a stored time like 99:99 is clamped to a real clock time. Khatma: the progress is written once after the last page turn instead of on every turn, and flushed at once when the screen hides or the app closes.",
                 "✔ 1.0.49:  Weather: an unknown condition code now shows as unknown instead of a severe thunderstorm, and an unresolvable saved city falls back to Cairo instead of stopping the updates. Wallpapers: Bing fetches three markets together under one 25 s limit instead of eight in a row.",

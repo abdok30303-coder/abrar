@@ -14265,20 +14265,20 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 resumed.push("radio");
                 APL.radio.resumeAfterAlert().then(function (r) {
                     if (r && APL.toast) APL.toast(APL.t("Radio resumed"), true);
-                });
+                }, function (e) { diag({ resumeFailed: { what: "radio", at: Date.now(), err: String(e && e.message || e) } }); });
             }
             /* v1.2.116: Surat Al-Kahf / the Eid takbeer (js/audio-pack.js) are paused and resumed like the radio */
             if (APL.audioPack && APL.audioPack.resumeAfterAlert) {
                 resumed.push("recording");
                 APL.audioPack.resumeAfterAlert().then(function (r) {
                     if (r && APL.toast) APL.toast(APL.t("Recording resumed"), true);
-                });
+                }, function (e) { diag({ resumeFailed: { what: "recording", at: Date.now(), err: String(e && e.message || e) } }); });
             }
             if (APL.quranAudio && APL.quranAudio.resumeAfterAlert) {
                 resumed.push("quran");
                 APL.quranAudio.resumeAfterAlert().then(function (r) {
                     if (r && APL.toast) APL.toast(APL.lang === "ar" ? "تم استئناف تلاوة القرآن" : TX("Quran audio resumed"), true);
-                });
+                }, function (e) { diag({ resumeFailed: { what: "quran", at: Date.now(), err: String(e && e.message || e) } }); });
             }
         }
         /* the line Settings > Alert Readiness Check shows: which alert, what it paused, what came back after it */
@@ -20485,7 +20485,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     if (!APL || !sys) return;
 
     var root, titleEl, subEl, bodyEl, hintEl, netEl, netL, netR, nightRow = null, nav, tiles = [];
-    var mode = "main", openFlag = false, blackout = null, blackoutArmed = false, blackoutHint = null, tickTimer = null;
+    var mode = "main", openFlag = false, blackout = null, blackoutArmed = false, blackoutHint = null, tickTimer = null, iqLine = null;
     var cityCC = null;   // v8.7.28: the country whose cities are listed (null = the list of countries)
     var focusIndex = 0, mainReturn = 0;      // v1.2.108: the tile to come back to from the City and Auto Off lists
     var wxDay = 0, wxReturn = 0;      // v1.2.99: the day opened in the hour-by-hour page, and the row to come back to
@@ -22709,7 +22709,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (t.key === "dhuhr" && new Date(dayIso + "T12:00:00").getDay() === 5) nameEl.appendChild(el("span", "pp2-row__jumu", L("جمعة", "Jumu'ah")));
             row.appendChild(nameEl);
             row.appendChild(el("div", "pp2-row__time ab-num", pp2Hhmm(t.time)));
-            var isPast = !!ppDayOff || (!!(t.at && t.at.getTime() < nowMs0) && !isNext);
+            /* 18 Dec 2026 (report item 43): any day offset marked every row as past, so tomorrow's times read as if they
+               had gone by. Only a day before today is past; today is judged row by row. */
+            var isPast = (ppDayOff < 0) || (!ppDayOff && !!(t.at && t.at.getTime() < nowMs0) && !isNext);
             var isNow = !ppDayOff && rowIdx === nowIdx && t.key !== "sunrise";
             if (isNow) row.classList.add("is-now");                       /* v8.9.122: the prayer that is on now gets its own surface + a white badge */
             var chip = null;
@@ -22794,7 +22796,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             tiles.push(table.back);
             table.foot.appendChild(back);
         } else if (!ppDayOff && table.back) {
-            tiles.splice(tiles.indexOf(table.back), 1);
+            /* 18 Dec 2026 (report item 44): indexOf returns -1 when the button is not in the list any more, and
+               splice(-1, 1) then removed the LAST tile - a control disappeared from the remote's order silently. */
+            var backAt = tiles.indexOf(table.back);
+            if (backAt >= 0) tiles.splice(backAt, 1);
             table.foot.removeChild(table.back.el);
             table.back = null;
         }
@@ -22916,7 +22921,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         bodyEl.appendChild(occasionsStrip());
         var iq = null;                                  // v1.2.117: iqama countdown (set in Adjust Prayer Times)
         try { iq = p().iqama ? p().iqama() : null; } catch (e) { iq = null; }
-        if (iq) bodyEl.appendChild(el("div", "pw-night is-on", APL.t("Iqama of {prayer} {left}", { prayer: iq.name, left: p().left(iq.ms) })));
+        /* 18 Dec 2026 (report item 42): the countdown was written once when the card was built and never again, so it
+           sat on one number (or on "ended") for as long as the card was open. It follows the clock now, in the app's
+           shared timer registry, and stops itself the moment the screen or the mode changes. */
+        iqLine = null;
+        try { if (APL.timers && APL.timers.cancel) APL.timers.cancel("iqama-line"); } catch (eC) {}
+        if (iq) {
+            iqLine = el("div", "pw-night is-on", APL.t("Iqama of {prayer} {left}", { prayer: iq.name, left: p().left(iq.ms) }));
+            bodyEl.appendChild(iqLine);
+            try {
+                APL.timers.every("iqama-line", 1000, function () {
+                    if (!openFlag || mode !== "tools" || !iqLine || !iqLine.parentNode) { APL.timers.cancel("iqama-line"); return; }
+                    var q = null; try { q = p().iqama ? p().iqama() : null; } catch (e2) { q = null; }
+                    if (!q) return;
+                    iqLine.textContent = APL.t("Iqama of {prayer} {left}", { prayer: q.name, left: p().left(q.ms) });
+                });
+            } catch (eT) {}
+        }
         var nightLine = nightText();                    // v1.2.117: last third of the night (plain text, not a tile: the remote's order is unchanged)
         nightRow = nightLine;       /* v8.7.71: shown in the bottom row, on the right, beside the internet line on the left */
 
@@ -24146,6 +24167,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         leaveBlackout();
         openFlag = false;
         clearInterval(tickTimer);
+        try { if (APL.timers && APL.timers.cancel) APL.timers.cancel("iqama-line"); } catch (eQ) {}   /* 18 Dec 2026 (item 42) */
+        iqLine = null;
         (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-aplpage");
         barsOn = false;
@@ -28937,6 +28960,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.52:  شاشة الصلاة: عدّاد الإقامة بقى بيتحرك كل ثانية، ومواقيت بكرة مبقاش عليها علامة «فاتت»، وزر «العودة لليوم» بقى بيخرج من التنقل بأمان. والتنبيه: لو استئناف الصوت فشل بقى بيتسجل بدل ما يختفي.",
                 "✔ 1.0.51:  الراديو: فتح شاشة الراديو بقى بيبني خريطة الروابط مرة واحدة بدل ما يلف على كل المحطات مع كل رسم (قِسنا: ٩٠٥ نداء بقوا ١٨١، وإعادة الرسم مبقتش بتنادي ولا مرة).",
                 "✔ 1.0.50:  الراديو: ترتيب الحروف بقى واحد وفيه «ى» فالمحطات اللي بتبدأ بيها مش هتقع في آخر الشريط. المهام: وقت محفوظ زي ٩٩:٩٩ بيتظبط لوقت حقيقي. الختمة: الحفظ بقى مرة واحدة بعد آخر تقليب بدل كل تقليب، وبيتحفظ فورًا لما الشاشة تتخفي أو التطبيق يتقفل.",
                 "✔ 1.0.49:  الطقس: كود حالة مش معروف بقى بيظهر «حالة غير معروفة» بدل «عاصفة رعدية شديدة»، ومدينة محفوظة مش معروفة بترجع للقاهرة بدل ما توقف التحديث. والخلفيات: بينج بقى بيجيب ٣ أسواق مع بعض بمهلة كلية ٢٥ ثانية بدل ٨ أسواق ورا بعض.",
@@ -29025,6 +29049,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.52:  Prayer page: the iqama countdown moves every second, tomorrow's times are no longer marked as past, and the back-to-today button leaves the remote order safely. Alerts: a failed audio resume is now recorded instead of vanishing.",
                 "✔ 1.0.51:  Radio: opening the radio screen builds the URL map once instead of walking every station on each paint (measured: 905 calls down to 181, and a repaint makes none).",
                 "✔ 1.0.50:  Radio: one letter order, with «ى», so stations starting with it no longer land at the end of the strip. Tasks: a stored time like 99:99 is clamped to a real clock time. Khatma: the progress is written once after the last page turn instead of on every turn, and flushed at once when the screen hides or the app closes.",
                 "✔ 1.0.49:  Weather: an unknown condition code now shows as unknown instead of a severe thunderstorm, and an unresolvable saved city falls back to Cairo instead of stopping the updates. Wallpapers: Bing fetches three markets together under one 25 s limit instead of eight in a row.",
