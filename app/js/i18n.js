@@ -465,7 +465,8 @@ APL.unitLabel = function (n, key, padded) {
            A two-digit counter keeps the singular noun after one and two («01 ساعة», «02 ساعة») because
            «02 ساعتان» is not written Arabic; three to ten still take the plural («05 ساعات»). */
         if (padded) {
-            if (v === 1 || v === 2) w = U.ar[0];
+            /* 18 Dec 2026 (owner): 11 to 99 take the singular accusative - «٢٣ ساعة», not «٢٣ ساعات». */
+            if (v === 1 || v === 2 || v >= 11) w = U.ar[0];
             return { digit: true, text: w };
         }
         return { digit: v !== 1 && v !== 2, text: w };

@@ -7904,7 +7904,8 @@ APL.unitLabel = function (n, key, padded) {
            A two-digit counter keeps the singular noun after one and two («01 ساعة», «02 ساعة») because
            «02 ساعتان» is not written Arabic; three to ten still take the plural («05 ساعات»). */
         if (padded) {
-            if (v === 1 || v === 2) w = U.ar[0];
+            /* 18 Dec 2026 (owner): 11 to 99 take the singular accusative - «٢٣ ساعة», not «٢٣ ساعات». */
+            if (v === 1 || v === 2 || v >= 11) w = U.ar[0];
             return { digit: true, text: w };
         }
         return { digit: v !== 1 && v !== 2, text: w };
@@ -39754,10 +39755,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             /* «مضت ساعة» for one hour, «مضى ٤ ساعات» above it: the verb and the noun agree with the number, and
                the digit is left out where the word already says it */
             if (h === 1) return "مضت ساعة" + (m ? " و" + (m === 1 ? "دقيقة واحدة" : n(m) + (m <= 10 ? " دقايق" : " دقيقة")) : "");
+            /* 18 Dec 2026 (owner, measured): «مضى ٢ ساعتان و١٦ دقيقة» is not written Arabic - the dual word
+               already says two, so it takes no digit; and 11 to 99 take the singular («٢٣ ساعة», not «٢٣ ساعات»). */
             var out = "مضى ";
-            if (h) out += n(h) + (h === 2 ? " ساعتان" : (h <= 10 ? " ساعات" : " ساعة"));
+            if (h === 2) out += "ساعتان";
+            else if (h) out += n(h) + (h <= 10 ? " ساعات" : " ساعة");
             if (h && m) out += " و";
-            if (m) out += (m === 1 ? "دقيقة واحدة" : n(m) + (m === 2 ? " دقيقتان" : (m <= 10 ? " دقايق" : " دقيقة")));
+            if (m) out += (m === 1 ? "دقيقة واحدة" : (m === 2 ? "دقيقتان" : n(m) + (m <= 10 ? " دقايق" : " دقيقة")));
             return out;
         }
         if (APL.lang === "fr") {

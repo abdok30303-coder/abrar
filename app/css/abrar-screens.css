@@ -191,6 +191,11 @@ body.big-text .ah-hero__lab, body.big-text .ah-hero__range { font-size: calc(28p
 body.font-150 .ah-hero__lab { font-size: 34px; }   /* 13 Dec 2026 (owner): 37.8 read the same as the 40px prayer line beside it, so the label stops at 34 and stays the smaller of the two */
 body.font-150 .ah-hero__range { font-size: 34px; }   /* the same cap as the label: the range line must never read larger than the title above it */
 body.big-text .ah-hero__name, body.big-text .ah-hero__adhan,
+/* 18 Dec 2026: Claude's option 3 (the name down to 32px at 720) was built and measured, and the measurement that
+   asked for it was mine and wrong - I compared a device-pixel rect against an unscaled scrollWidth on a screen
+   that draws a 1920 canvas scaled to 0.667, so a 240px box "looked" like 160. At the real numbers there was no
+   overflow to remove: the name is 240 CSS px inside a 632px column with the count 340px away, 44px of gutter.
+   The name keeps its 40px, and the gutter is what separates the two. */
 body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 .ah-hero__lab { font-size: 28px; font-weight: 600; line-height: 1.35; color: var(--ab-text-2); }   /* 1.2 reserved 33.6 for a 37px line box */
 /* review 1: the name at 40px above the counter, the counter at 120px in light gold */
@@ -210,7 +215,11 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 .ah-hero__count .ab-count__sep { align-self: center; height: 92px; }
 /* 18 Dec 2026 (owner, at 150% on a 1280 screen): the prayer's own name «أذان الفجر ٣:١٥ ص» sat flush against the
    countdown's first number. The two columns keep a wider gutter at 150% instead of touching. */
-body.font-150 .ah-hero__main { column-gap: 44px; }
+body.font-150 .ah-hero__main { column-gap: 60px; }
+/* 18 Dec 2026 (measured at 1280, 150%): the card is 1173 wide, the count's half took 416 and the window's half
+   413 - and 288px of empty card sat between them. The name needed 240 and had 160, so it spilled over the
+   countdown. The half that holds the number takes the free space instead: nothing else moves. */
+body.font-150 .ah-hero__main { flex: 1 1 auto; min-width: 0; }
 /* and the prayer's name keeps its own width: squeezed by the flex line it was 200px wide for 260px of text, so
    the words ran left, over the countdown. It never shrinks and never wraps now. */
 body.font-150 .ah-hero__line .ah-hero__adhan { white-space: nowrap !important; flex: 0 0 auto !important; }

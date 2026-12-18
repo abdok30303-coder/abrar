@@ -102,10 +102,14 @@ function finish(code, msg) {
 /* the fake clock and the seeded city, written before the bundle so the app reads them as its own */
 function caseHtml(cs) {
     var off = cs.utc - Date.now();
+    /* the clock is FROZEN at the case's instant, not shifted: Chrome runs this page on a virtual clock that
+       races forward, and a shifted clock let the app's "now" drift between the reads (two of six cases
+       disagreed on the server for exactly that reason). A frozen clock makes every case deterministic. */
+    var fixed = cs.utc;
     var prefs = { city: cs.city.name, country: cs.city.tz, prayerCity: cs.city.id, prayerAlerts: true, adhan: true, language: "ar", theme: "dark", fontScale: "100" };
-    var seed = "<script>(function(){var R=Date,O=" + off + ";function F(a,b,c,d,e,f,g){var n=arguments.length;" +
-        "if(n===0)return new R(R.now()+O);if(n===1)return new R(a);return new R(a,b,c,d,e,f,g);}" +
-        "F.prototype=R.prototype;F.now=function(){return R.now()+O};F.parse=R.parse;F.UTC=R.UTC;window.Date=F;" +
+    var seed = "<script>(function(){var R=Date,O=" + off + ",FIXED=" + fixed + ";function F(a,b,c,d,e,f,g){var n=arguments.length;" +
+        "if(n===0)return new R(FIXED);if(n===1)return new R(a);return new R(a,b,c,d,e,f,g);}" +
+        "F.prototype=R.prototype;F.now=function(){return FIXED};F.parse=R.parse;F.UTC=R.UTC;window.Date=F;" +
         "try{localStorage.setItem('apl.prefs'," + JSON.stringify(JSON.stringify(prefs)) + ");" +
         "localStorage.setItem('apl.city'," + JSON.stringify(JSON.stringify(cs.city)) + ");" +
         "localStorage.setItem('apl.newsSeen','9.9.9');localStorage.setItem('apl.newsSeenEver','1');" +
