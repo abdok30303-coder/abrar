@@ -24,7 +24,7 @@
     if (!APL || !sys) return;
 
     var root, titleEl, subEl, bodyEl, hintEl, netEl, netL, netR, nightRow = null, nav, tiles = [];
-    var mode = "main", openFlag = false, blackout = null, blackoutArmed = false, blackoutHint = null, tickTimer = null;
+    var mode = "main", openFlag = false, blackout = null, blackoutArmed = false, blackoutHint = null, tickTimer = null, iqLine = null;
     var cityCC = null;   // v8.7.28: the country whose cities are listed (null = the list of countries)
     var focusIndex = 0, mainReturn = 0;      // v1.2.108: the tile to come back to from the City and Auto Off lists
     var wxDay = 0, wxReturn = 0;      // v1.2.99: the day opened in the hour-by-hour page, and the row to come back to
@@ -2248,7 +2248,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (t.key === "dhuhr" && new Date(dayIso + "T12:00:00").getDay() === 5) nameEl.appendChild(el("span", "pp2-row__jumu", L("جمعة", "Jumu'ah")));
             row.appendChild(nameEl);
             row.appendChild(el("div", "pp2-row__time ab-num", pp2Hhmm(t.time)));
-            var isPast = !!ppDayOff || (!!(t.at && t.at.getTime() < nowMs0) && !isNext);
+            /* 18 Dec 2026 (report item 43): any day offset marked every row as past, so tomorrow's times read as if they
+               had gone by. Only a day before today is past; today is judged row by row. */
+            var isPast = (ppDayOff < 0) || (!ppDayOff && !!(t.at && t.at.getTime() < nowMs0) && !isNext);
             var isNow = !ppDayOff && rowIdx === nowIdx && t.key !== "sunrise";
             if (isNow) row.classList.add("is-now");                       /* v8.9.122: the prayer that is on now gets its own surface + a white badge */
             var chip = null;
@@ -2333,7 +2335,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             tiles.push(table.back);
             table.foot.appendChild(back);
         } else if (!ppDayOff && table.back) {
-            tiles.splice(tiles.indexOf(table.back), 1);
+            /* 18 Dec 2026 (report item 44): indexOf returns -1 when the button is not in the list any more, and
+               splice(-1, 1) then removed the LAST tile - a control disappeared from the remote's order silently. */
+            var backAt = tiles.indexOf(table.back);
+            if (backAt >= 0) tiles.splice(backAt, 1);
             table.foot.removeChild(table.back.el);
             table.back = null;
         }
@@ -2455,7 +2460,23 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         bodyEl.appendChild(occasionsStrip());
         var iq = null;                                  // v1.2.117: iqama countdown (set in Adjust Prayer Times)
         try { iq = p().iqama ? p().iqama() : null; } catch (e) { iq = null; }
-        if (iq) bodyEl.appendChild(el("div", "pw-night is-on", APL.t("Iqama of {prayer} {left}", { prayer: iq.name, left: p().left(iq.ms) })));
+        /* 18 Dec 2026 (report item 42): the countdown was written once when the card was built and never again, so it
+           sat on one number (or on "ended") for as long as the card was open. It follows the clock now, in the app's
+           shared timer registry, and stops itself the moment the screen or the mode changes. */
+        iqLine = null;
+        try { if (APL.timers && APL.timers.cancel) APL.timers.cancel("iqama-line"); } catch (eC) {}
+        if (iq) {
+            iqLine = el("div", "pw-night is-on", APL.t("Iqama of {prayer} {left}", { prayer: iq.name, left: p().left(iq.ms) }));
+            bodyEl.appendChild(iqLine);
+            try {
+                APL.timers.every("iqama-line", 1000, function () {
+                    if (!openFlag || mode !== "tools" || !iqLine || !iqLine.parentNode) { APL.timers.cancel("iqama-line"); return; }
+                    var q = null; try { q = p().iqama ? p().iqama() : null; } catch (e2) { q = null; }
+                    if (!q) return;
+                    iqLine.textContent = APL.t("Iqama of {prayer} {left}", { prayer: q.name, left: p().left(q.ms) });
+                });
+            } catch (eT) {}
+        }
         var nightLine = nightText();                    // v1.2.117: last third of the night (plain text, not a tile: the remote's order is unchanged)
         nightRow = nightLine;       /* v8.7.71: shown in the bottom row, on the right, beside the internet line on the left */
 
@@ -3685,6 +3706,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         leaveBlackout();
         openFlag = false;
         clearInterval(tickTimer);
+        try { if (APL.timers && APL.timers.cancel) APL.timers.cancel("iqama-line"); } catch (eQ) {}   /* 18 Dec 2026 (item 42) */
+        iqLine = null;
         (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-aplpage");
         barsOn = false;
