@@ -467,7 +467,7 @@
            span and the period follows it, the same way the top bar's clock is built. */
         refs.adhan = el("span", "ah-hero__adhan", L("أذان ", "Adhan ") + (m.next && m.next.name ? m.next.name : ""));
         if (m.next && m.next.time) {
-            var hm = hhmm(clockFromAt(m.next.at) || m.next.time).split(/\s+/), num = hm.shift(), per = hm.join(" ");
+            var hm = hhmm(m.next.at ? clockFromAt(m.next.at) : m.next.time).split(/\s+/), num = hm.shift(), per = hm.join(" ");
             var nspan = el("span", "ah-hero__time", num); nspan.setAttribute("dir", "ltr");
             refs.adhan.appendChild(document.createTextNode(" "));
             refs.adhan.appendChild(nspan);
@@ -554,13 +554,22 @@
        clock is; the saved string is only a fallback for a row that carries no Date. */
     function clockFromAt(at) {
         if (!at) return "";
+        var d = new Date(at);
         try {
             var c = cc();
             if (c && c.hhmm) {
-                var s = c.hhmm(zone(), new Date(at));
+                var s = c.hhmm(zone(), d);
                 if (s && /^\d{1,2}:\d{2}/.test(String(s))) return hhmm(s);
             }
         } catch (e) {}
+        /* 18 Dec 2026 (measured): on a first paint the city-clock module may not be there yet, and the label then
+           fell back to the row's saved string - which is how «٣:١٥ ص» survived beside a countdown computed from
+           the row's Date. The fallback is now the Date itself, formatted in the city's zone: never the string. */
+        try {
+            var f = new Intl.DateTimeFormat("en-GB", { timeZone: zone(), hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+            if (/^\d{2}:\d{2}/.test(f)) return hhmm(f);
+        } catch (e2) {}
+        try { return hhmm(("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2)); } catch (e3) {}
         return "";
     }
     function timeParts(t) {
@@ -585,7 +594,7 @@
                like a clock time, and the coming prayer is marked by its gold frame and lighter fill only. */
             chip.appendChild(head);
             var tv = el("span", "ah-t__v");
-            var tp = timeParts(clockFromAt(r.at) || r.time);
+            var tp = timeParts(r.at ? clockFromAt(r.at) : r.time);
             tv.appendChild(el("span", "ah-t__d", tp.h));
             if (tp.s) tv.appendChild(el("span", "ah-t__s", tp.s));
             chip.appendChild(tv);

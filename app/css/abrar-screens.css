@@ -215,7 +215,12 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 body.font-150 .ah-hero__main { column-gap: 44px; }
 /* and the prayer's name keeps its own width: squeezed by the flex line it was 200px wide for 260px of text, so
    the words ran left, over the countdown. It never shrinks and never wraps now. */
-body.font-150 .ah-hero__line .ah-hero__adhan { white-space: nowrap !important; flex: 0 0 auto !important; min-width: 0; }
+body.font-150 .ah-hero__line .ah-hero__adhan { white-space: nowrap !important; flex: 0 0 auto !important; }
+/* 18 Dec 2026: Claude's option A (the name on its own row above the countdown) was built and MEASURED, and it
+   does not fit: stacked, the count's bottom lands 16px past the card at 1280x720 and 24px past it at 1920x1080,
+   because the card is a fixed 173 / 260 tall. It is reverted until the card can grow or another option is
+   chosen - his own condition for accepting A was that the extra line still fits. */
+
 .ab-count { display: flex; align-items: baseline; gap: 40px; }
 /* 13 Dec 2026 (owner): the count block needed 165 where the card had room for 150. The cause was the digit's
    line box, not this row: line-height 1 made a 120px box for a 150px glyph box, and 1.375 below is what

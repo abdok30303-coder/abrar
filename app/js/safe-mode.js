@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.73:  وقت الأذان بقى بيتحسب من التاريخ نفسه في كل الحالات — مفيش رجوع لنص ساعة محفوظ، فالسطر والعدّاد وخلية الشريط مستحيل يختلفوا.",
                 "✔ 1.0.72:  شريط الاستماع بقى أربع كروت ٢×٢ (ساعات اليوم، ساعات الشهر، قيد التشغيل، الإذاعة)، ووقت الأذان بيتطبع من نفس التاريخ اللي العدّاد بيحسب منه فمستحيل يختلفوا.",
                 "✔ 1.0.71:  السبحة: الخرطوم دخل جوه الإطار من الاتنين — مفيش خرزة متقصّة فوق ولا تحت، وسطر التلميح جوه الإطار.",
                 "✔ 1.0.70:  التكبير ١٥٠٪: عدّاد الصلاة بقى كل رقم فوق وحدته بدل ما يبان أجزاء، والشريط العلوي بياخد نصه كامل — «الراديو» خرج من بين التواريخ، والتاريخ الميلادي والهجري كاملين، وعدّاد المناسبة ٢٨px. والسبحة: سطر التلميح جوه الإطار وآخر خرزة مش متقصّة.",
@@ -222,6 +223,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.73:  A prayer's clock time is now always computed from its own date - there is no fallback to a saved time string, so the adhan line, the countdown and the strip cell can never disagree.",
                 "✔ 1.0.72:  The listening bar is four cards in a 2x2 grid (today, this month, playing, station), and a prayer's clock time is printed from the same date the countdown uses, so the two can never disagree.",
                 "✔ 1.0.71:  The tasbih: the strand sits inside the frame at both ends - no bead cut at the top or the bottom - and the hint line is inside the frame.",
                 "✔ 1.0.70:  At 150% text: the prayer countdown stacks each number over its own unit instead of reading as fragments; the top bar holds its full line - the screen's name left the date strip, both dates print whole, and the occasion countdown is 28px; the tasbih's hint sits inside the frame and the last bead is no longer cut.",

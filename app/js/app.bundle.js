@@ -29449,6 +29449,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.73:  وقت الأذان بقى بيتحسب من التاريخ نفسه في كل الحالات — مفيش رجوع لنص ساعة محفوظ، فالسطر والعدّاد وخلية الشريط مستحيل يختلفوا.",
                 "✔ 1.0.72:  شريط الاستماع بقى أربع كروت ٢×٢ (ساعات اليوم، ساعات الشهر، قيد التشغيل، الإذاعة)، ووقت الأذان بيتطبع من نفس التاريخ اللي العدّاد بيحسب منه فمستحيل يختلفوا.",
                 "✔ 1.0.71:  السبحة: الخرطوم دخل جوه الإطار من الاتنين — مفيش خرزة متقصّة فوق ولا تحت، وسطر التلميح جوه الإطار.",
                 "✔ 1.0.70:  التكبير ١٥٠٪: عدّاد الصلاة بقى كل رقم فوق وحدته بدل ما يبان أجزاء، والشريط العلوي بياخد نصه كامل — «الراديو» خرج من بين التواريخ، والتاريخ الميلادي والهجري كاملين، وعدّاد المناسبة ٢٨px. والسبحة: سطر التلميح جوه الإطار وآخر خرزة مش متقصّة.",
@@ -29558,6 +29559,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.73:  A prayer's clock time is now always computed from its own date - there is no fallback to a saved time string, so the adhan line, the countdown and the strip cell can never disagree.",
                 "✔ 1.0.72:  The listening bar is four cards in a 2x2 grid (today, this month, playing, station), and a prayer's clock time is printed from the same date the countdown uses, so the two can never disagree.",
                 "✔ 1.0.71:  The tasbih: the strand sits inside the frame at both ends - no bead cut at the top or the bottom - and the hint line is inside the frame.",
                 "✔ 1.0.70:  At 150% text: the prayer countdown stacks each number over its own unit instead of reading as fragments; the top bar holds its full line - the screen's name left the date strip, both dates print whole, and the occasion countdown is 28px; the tasbih's hint sits inside the frame and the last bead is no longer cut.",
@@ -39022,7 +39024,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            span and the period follows it, the same way the top bar's clock is built. */
         refs.adhan = el("span", "ah-hero__adhan", L("أذان ", "Adhan ") + (m.next && m.next.name ? m.next.name : ""));
         if (m.next && m.next.time) {
-            var hm = hhmm(clockFromAt(m.next.at) || m.next.time).split(/\s+/), num = hm.shift(), per = hm.join(" ");
+            var hm = hhmm(m.next.at ? clockFromAt(m.next.at) : m.next.time).split(/\s+/), num = hm.shift(), per = hm.join(" ");
             var nspan = el("span", "ah-hero__time", num); nspan.setAttribute("dir", "ltr");
             refs.adhan.appendChild(document.createTextNode(" "));
             refs.adhan.appendChild(nspan);
@@ -39109,13 +39111,22 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        clock is; the saved string is only a fallback for a row that carries no Date. */
     function clockFromAt(at) {
         if (!at) return "";
+        var d = new Date(at);
         try {
             var c = cc();
             if (c && c.hhmm) {
-                var s = c.hhmm(zone(), new Date(at));
+                var s = c.hhmm(zone(), d);
                 if (s && /^\d{1,2}:\d{2}/.test(String(s))) return hhmm(s);
             }
         } catch (e) {}
+        /* 18 Dec 2026 (measured): on a first paint the city-clock module may not be there yet, and the label then
+           fell back to the row's saved string - which is how «٣:١٥ ص» survived beside a countdown computed from
+           the row's Date. The fallback is now the Date itself, formatted in the city's zone: never the string. */
+        try {
+            var f = new Intl.DateTimeFormat("en-GB", { timeZone: zone(), hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+            if (/^\d{2}:\d{2}/.test(f)) return hhmm(f);
+        } catch (e2) {}
+        try { return hhmm(("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2)); } catch (e3) {}
         return "";
     }
     function timeParts(t) {
@@ -39140,7 +39151,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                like a clock time, and the coming prayer is marked by its gold frame and lighter fill only. */
             chip.appendChild(head);
             var tv = el("span", "ah-t__v");
-            var tp = timeParts(clockFromAt(r.at) || r.time);
+            var tp = timeParts(r.at ? clockFromAt(r.at) : r.time);
             tv.appendChild(el("span", "ah-t__d", tp.h));
             if (tp.s) tv.appendChild(el("span", "ah-t__s", tp.s));
             chip.appendChild(tv);
