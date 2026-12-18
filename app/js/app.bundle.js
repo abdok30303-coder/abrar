@@ -19027,6 +19027,95 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 })(typeof window !== "undefined" ? window : this);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/qr.js"]=1;
+/* === js/card-source.js === */
+/* card-source.js - the card's source screen.
+   18 Dec 2026 (Claude, on the shape): the card's press opens one screen that carries the source name, its
+   reference, a QR of the published link and the short link itself. On the card a QR or a link would eat the
+   three lines the text is allowed, and a TV remote has no pointer, so OK on the card is the shortest way in.
+   The text stays Arabic only and the translation stays a link out (rights); the QR is for a phone on the sofa. */
+(function (global) {
+    "use strict";
+    var APL = global.APL = global.APL || {};
+    var root = null, open = false, entry = null, onVerse = null;
+
+    function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text !== undefined && text !== null) n.textContent = String(text);
+        return n;
+    }
+    /* the published page a viewer can open on a phone: sunnah.com for a hadith, ihyaussunnah for a wisdom */
+    function linkFor(e) {
+        if (!e || e.type === "ayah") return null;
+        var u = String(e.url || "");
+        return /^https?:\/\//.test(u) ? u : null;
+    }
+    function shortUrl(u) {
+        return String(u || "").replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+    }
+    function build() {
+        root = el("section", "ab-screen ab-cardsrc");
+        root.setAttribute("role", "dialog");
+        root.setAttribute("aria-label", APL.lang === "ar" ? "مصدر النص" : "Text source");
+        var inner = el("div", "ab-screen__inner ab-cardsrc__inner");
+        root.appendChild(inner);
+        document.body.appendChild(root);
+    }
+    function render() {
+        if (!root || !entry) return;
+        var inner = root.querySelector(".ab-cardsrc__inner");
+        inner.textContent = "";
+        var box = el("div", "ab-cardsrc__box");
+        box.appendChild(el("div", "ab-cardsrc__lab", APL.lang === "ar" ? entry.label_ar : entry.label_latin));
+        if (entry.reference) box.appendChild(el("div", "ab-cardsrc__ref", entry.reference));
+        if (entry.source_name) box.appendChild(el("div", "ab-cardsrc__name", entry.source_name));
+        /* an ayah's url in the pack is the API endpoint, not a page a phone can read: the verse itself is in
+           the app's own mushaf, so an ayah carries no link and no QR - only the reference and the OK path. */
+        var link = linkFor(entry);
+        if (link && APL.qr && APL.qr.canvas) {
+            try {
+                var q = APL.qr.canvas(link, 260);
+                q.className = "ab-cardsrc__qr";
+                box.appendChild(q);
+            } catch (eQ) {}
+        }
+        if (link) box.appendChild(el("div", "ab-cardsrc__url", shortUrl(link)));
+        box.appendChild(el("div", "ab-cardsrc__hint",
+            onVerse ? (APL.lang === "ar" ? "OK يفتح الآية في المصحف · رجوع يقفل" : "OK opens the verse in the mushaf · Back closes")
+                    : (APL.lang === "ar" ? "امسح الكود بموبايلك · رجوع يقفل" : "Scan the code with your phone · Back closes")));
+        inner.appendChild(box);
+    }
+    function show(e, verseRun) {
+        if (!e) return;
+        entry = e; onVerse = verseRun || null;
+        if (!root) build();
+        open = true;
+        render();
+        if (APL.showScreen) APL.showScreen(root, true); else root.classList.add("is-open");
+        if (APL.focusScreen) { try { APL.focusScreen(root); } catch (eF) {} }
+    }
+    function close() {
+        if (!root) return;
+        open = false;
+        root.classList.remove("is-open");
+        try { if (root.parentNode) root.parentNode.removeChild(root); } catch (e) {}
+        root = null;
+        if (APL.showScreen && APL.homeScreen) { try { APL.homeScreen.open(); } catch (eH) {} }
+    }
+    function onKey(e) {
+        if (!open) return false;
+        var code = e.keyCode || e.which;
+        var K = APL.KEY || {};
+        if (code === K.RETURN || code === 10009 || code === K.ESC || code === K.BACKSPACE) { close(); return true; }
+        if (code === K.ENTER) { if (onVerse) { var f = onVerse; onVerse = null; close(); try { f(); } catch (eR) {} return true; } }
+        return true;   /* the screen holds the keys while it is open */
+    }
+    global.addEventListener("keydown", function (e) { if (open && onKey(e)) { try { e.preventDefault(); } catch (x) {} } }, true);
+    APL.cardSource = { open: show, close: close, isOpen: function () { return open; } };
+    if (APL.registerScreen) APL.registerScreen("cardSource", APL.cardSource);
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/card-source.js"]=1;
 /* === js/apps.js === */
 /* ============================================================
    apps.js (Abrar) — Abrar is an app, not a launcher: it does not read
@@ -29080,6 +29169,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.64:  الضغط على كارت النص بيفتح شاشة مصدرها: الإحالة وكود QR للرابط المنشور، والآية بتروح للمصحف",
                 "✔ 1.0.63:  الكارت بقى يوصل للتلفزيون: صلّحنا سيرفرات المصادر في الحزمة، ولون رابط المصدر بقى محسوب على كل ثيم",
                 "✔ 1.0.62:  كارت النص بقى من حزمة متحقق منها: آية أو حديث أو حكمة، نص واحد في اليوم، ونفس النص في الرئيسية والمحراب، ومن غير أي قصّ",
                 "✔ 1.0.61:  اللغة وطريقة الحساب بقوا بيفتحوا قائمة اختيار، وسؤال الحول بقى فيه «مش متأكد»",
@@ -29180,6 +29270,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.64:  Pressing the text card opens its source screen: the citation and a QR of the published link, and an ayah still opens in the mushaf",
                 "✔ 1.0.63:  The card now reaches the TV: the pack's source servers are declared in the package, and the source link colour is measured per theme",
                 "✔ 1.0.62:  The text card comes from a verified pack: ayah, hadith or wisdom, one text a day, the same on Home and in the mihrab, and never cut",
                 "✔ 1.0.61:  Language and calculation method open a chooser, and the hawl question has a «Not sure» answer",
@@ -38933,13 +39024,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         card.appendChild(box);
         /* v0.2.1 (design round 6, Muse): the card shows one verse with its reference, so its press opens
            that verse in the mushaf - not the wisdom library, which is a different screen entirely. */
-        var run = function () {
+        var jump = function () {
             try {
                 var v = APL.dailyAyah ? APL.dailyAyah.today() : null;
                 if (v && APL.quran && APL.quran.atVerse) { APL.quran.atVerse(v.s, v.a); return; }
                 if (APL.quran) { APL.quran.open(); return; }
             } catch (e) {}
             if (APL.prayerPage && APL.prayerPage.openHekam) APL.prayerPage.openHekam();
+        };
+        /* 18 Dec 2026 (Claude): OK on the card opens its source screen - the citation, a QR of the published
+           link and the short link, since the card itself has no room for either. An ayah entry keeps its old
+           jump to the verse: OK again inside the source screen. */
+        var run = function () {
+            var kind = homeTextKind(), e = kind === "none" ? null : packEntry(kind, box);
+            if (e && APL.cardSource && APL.cardSource.open) {
+                APL.cardSource.open(e, (e.type === "ayah" || kind === "ayah") ? jump : null);
+                return;
+            }
+            jump();
         };
         card.addEventListener("click", run);
         reg(card, run);
@@ -39036,16 +39138,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* 18 Dec 2026 (main): the verified card pack first. One text a day tied to the date, the same one the
        mihrab shows, and only an entry measured to fit the column in three lines - a religious text is never
        cut with an ellipsis. The older per-kind packs stay as the fallback when the pack has nothing. */
-    function packMarkup(kind, box) {
+    function packEntry(kind, box) {
         try {
-            if (!APL.cardToday) return "";
+            if (!APL.cardToday) return null;
             var w = (box && box.clientWidth) || 0;
             var d = new Date();
-            var key = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
-            var e = APL.cardToday(kind, w, key);
-            if (!e) return "";
-            return hkBox(e.arabic, APL.lang === "ar" ? e.label_ar : e.label_latin);
-        } catch (eP) { return ""; }
+            return APL.cardToday(kind, w, d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate());
+        } catch (eP) { return null; }
+    }
+    function packMarkup(kind, box) {
+        var e = packEntry(kind, box);
+        if (!e) return "";
+        return hkBox(e.arabic, APL.lang === "ar" ? e.label_ar : e.label_latin);
     }
     function fillWisdom(box, card) {
         var kind = homeTextKind();
