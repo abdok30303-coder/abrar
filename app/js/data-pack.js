@@ -78,12 +78,58 @@
         return c;
     }
 
+    /* 18 Dec 2026 (main): the hikam library and the tafsir are no longer in the package - they are fetched the
+       first time a screen needs them and kept on the TV afterwards. The package is 5.17 MB smaller and nothing is
+       cut: the same hikam and the same tafsir, once the network has been there. */
+    var REMOTE = { hekam: 1, tafsir: 1, "tafsir-muyassar": 1 };
+    var REMOTE_BASE = "https://raw.githubusercontent.com/abdok30303-coder/abrar/data-v1/";
+    var IDB_DB = "apl-packs", IDB_STORE = "packs", idbP = null;
+
+    function idb() {
+        if (idbP) return idbP;
+        idbP = new Promise(function (resolve) {
+            try {
+                var f = global.indexedDB;
+                if (!f) { resolve(null); return; }
+                var rq = f.open(IDB_DB, 1);
+                rq.onupgradeneeded = function () { try { rq.result.createObjectStore(IDB_STORE); } catch (e) {} };
+                rq.onsuccess = function () { resolve(rq.result); };
+                rq.onerror = function () { resolve(null); };
+            } catch (e) { resolve(null); }
+        });
+        return idbP;
+    }
+    function cacheGet(key, cb) {
+        idb().then(function (db) {
+            if (!db) { cb(null); return; }
+            try {
+                var rq = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(key);
+                rq.onsuccess = function () { cb(rq.result || null); };
+                rq.onerror = function () { cb(null); };
+            } catch (e) { cb(null); }
+        }, function () { cb(null); });
+    }
+    function cachePut(key, buf) {
+        idb().then(function (db) {
+            if (!db) return;
+            try { db.transaction(IDB_STORE, "readwrite").objectStore(IDB_STORE).put(buf, key); } catch (e) {}
+        }, function () {});
+    }
+
+    /* 18 Dec 2026: forget a parsed container so the next get() has to come from the cache (or the network).
+       Used by the pack-cache check, and by anything that wants to prove the cache really answers. */
+    function drop(group) {
+        if (group) { delete containers[group]; return; }
+        containers = {};
+    }
+
     function loadContainer(g, cb) {
         var c = containers[g];
         if (c && c.ok) { cb(null, c); return; }
         if (c && c.err) { cb(c.err); return; }
         if (waiting[g]) { waiting[g].push(cb); return; }
         waiting[g] = [cb];
+        if (REMOTE[g] === 1) { loadRemote(g); return; }
         var url = asset(DIR + g + ".pk");
         var x = new global.XMLHttpRequest();
         x.open("GET", url, true);
@@ -111,6 +157,52 @@
         };
         x.onerror = x.ontimeout = x.onabort = function () { done(new Error("pack unavailable: " + g)); };
         try { x.send(); } catch (e) { done(e); }
+    }
+
+    /* the cache first, then the published pack; a pack that arrived is kept for the next launch */
+    function loadRemote(g) {
+        function settle(err, parsed) {
+            var cbs = waiting[g] || [];
+            delete waiting[g];
+            if (parsed) containers[g] = parsed;
+            for (var i = 0; i < cbs.length; i++) { try { cbs[i](err, parsed); } catch (e) {} }
+        }
+        function use(buf, fromCache) {
+            try {
+                if (!buf || !buf.byteLength) throw new Error("empty pack: " + g);
+                var parsed = parse(buf);
+                parsed.ok = true;
+                parsed.name = g;
+                parsed.at = Date.now();
+                parsed.cached = !!fromCache;
+                if (!fromCache) cachePut("pack:" + g, buf);
+                settle(null, parsed);
+            } catch (e) { settle(e); }
+        }
+        cacheGet("pack:" + g, function (hit) {
+            if (hit) { use(hit, true); return; }
+            var x = new global.XMLHttpRequest();
+            x.open("GET", REMOTE_BASE + DIR + g + ".pk", true);
+            x.responseType = "arraybuffer";
+            x.timeout = 30000;
+            x.onload = function () {
+                try {
+                    if (x.status !== 0 && (x.status < 200 || x.status >= 300)) throw new Error("HTTP " + x.status);
+                    use(x.response, false);
+                } catch (e) { settle(e); }
+            };
+            x.onerror = x.ontimeout = x.onabort = function () {
+                /* 18 Dec 2026 (Claude's condition): a pack that has never been on this TV and cannot be fetched
+                   says so in the viewer's language, instead of an empty panel with no reason. */
+                try {
+                    if (APL.toast) APL.toast(g === "hekam"
+                        ? (APL.lang === "ar" ? "مكتبة الحكم محتاجة إنترنت أول مرة، وبعدها بتتخزن على التلفزيون" : "The wisdom library needs the internet once; after that it stays on the TV")
+                        : (APL.lang === "ar" ? "التفسير محتاج إنترنت أول مرة، وبعدها بيتخزن على التلفزيون" : "The tafsir needs the internet once; after that it stays on the TV"));
+                } catch (eT) {}
+                settle(new Error("offline:" + g));
+            };
+            try { x.send(); } catch (e) { settle(e); }
+        });
     }
 
     function decodedBlock(c, index, cb) {
@@ -248,6 +340,7 @@
         }
     } catch (eTrim) {}
 
-    APL.dataPack = { has: has, get: get, getP: getP, trim: trim,
+    APL.dataPack = {
+        drop: drop, has: has, get: get, getP: getP, trim: trim,
         stats: function () { return { blocks: stats.blocks, ms: stats.ms, files: stats.files, groups: Object.keys(containers).length }; } };
 })(window);
