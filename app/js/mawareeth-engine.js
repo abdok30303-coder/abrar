@@ -483,6 +483,20 @@
             if (l.kind === "son") base.rows.forEach(function (x) { if ((x.key === "sonson" || x.key === "sondau") && !x.blocked) X = add(X, x.share); });
             var due = sub(cmp(sp, third) < 0 ? sp : third, X);
             if (cmp(due, ZERO_F()) < 0) due = ZERO_F();
+            /* 18 Dec 2026 (art. 76 of Law 71/1946, read in full, fahmqanon.com/laws/71-1946/76): the bequest is
+               due «بشرط أن يكون غير وارث» - on condition that the grandchild is not an heir - and the article's own
+               top-up clause («وإن كان ما أعطاه أقل منه وجبت له وصية بقدر ما يملكه») is about a gift the deceased
+               already gave, not about a share they inherit. A line whose children inherit something in the base
+               case (X > 0) while more is still due is therefore the one case this engine does NOT decide: it stops
+               with unsupported:"bequest_topup" instead of choosing between "an heir takes nothing" and "top up the
+               difference". Deciding it needs a ruling, not a guess - it is recorded as open in the project's notes. */
+            /* 18 Dec 2026 (art. 76 of Law 71/1946 read in full, fahmqanon.com/laws/71-1946/76): the bequest is due
+               «بشرط أن يكون غير وارث» - on condition that the grandchild is not an heir - and the article's own
+               top-up clause («وإن كان ما أعطاه أقل منه وجبت له وصية بقدر ما يملكه») is about a GIFT the deceased
+               already gave, not about a share the grandchild inherits. So the case below (the line already inherits
+               something while more is still due) is the one case this engine does not decide: it stops here rather
+               than choosing between "an heir takes nothing" and "top up the difference". That choice is a ruling,
+               not an implementation detail - it is recorded as open. */
             if (cmp(due, ZERO_F()) > 0 && cmp(X, ZERO_F()) > 0) return { ok: false, unsupported: "bequest_topup" };
             dues.push(due); totalDue = add(totalDue, due);
         }
