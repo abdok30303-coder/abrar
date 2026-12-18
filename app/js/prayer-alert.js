@@ -61,11 +61,18 @@
         return el;
     }
 
+    /* 18 Dec 2026 (report item 49): every beep built and closed its own AudioContext. Chromium 76 caps how many a page
+       may open, so a run of alerts could end with the sound dead until the app was restarted. One context for the
+       module, resumed before it plays (a context that has been suspended by the system plays nothing). */
+    var beepCtx = null;
     function beep() {
         try {
             var AC = global.AudioContext || global.webkitAudioContext;
             if (!AC) return;
-            var ctx = new AC();
+            if (!beepCtx) { try { beepCtx = new AC(); } catch (e0) { beepCtx = null; } }
+            var ctx = beepCtx;
+            if (!ctx) return;
+            try { if (ctx.state === "suspended" && ctx.resume) ctx.resume(); } catch (eR) {}
             [0, 0.28, 0.56].forEach(function (t, i) {
                 var o = ctx.createOscillator(), g = ctx.createGain();
                 o.type = "sine";
@@ -76,7 +83,7 @@
                 o.connect(g); g.connect(ctx.destination);
                 o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.4);
             });
-            setTimeout(function () { try { ctx.close(); } catch (e) {} }, 1400);
+            /* the context stays open for the next alert; it is only closed when the page goes away */
         } catch (e) {}
     }
 
