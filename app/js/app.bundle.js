@@ -24132,6 +24132,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            screen with it attached left one .adh-scroll behind for every visit (found by the CI memory test) */
         adhPaint = null;
         if (adhScroll) { try { adhScroll.parentNode.removeChild(adhScroll); } catch (eR) {} adhScroll = null; }
+        /* 18 Dec 2026 (the CI memory test, second time on the adhkar cards): the adhkar home's 27 cards stayed in
+           the page after the screen closed. Bounded, but the probe samples the whole document, so a sample that
+           landed while the grid was up read as growth. Closing the screen gives the grid back; the next open
+           builds it again, which is what it already did on every open. */
+        if (mode === "adhkar-home") { try { bodyEl.innerHTML = ""; tiles = []; } catch (eAdh) {} }
         /* leaving the pages is a teardown point: a pack nobody has read for four minutes goes back to the system
            here instead of on a timer (a repeating timer keeps a Node process alive - see data-pack.js) */
         try { if (APL.dataPack && APL.dataPack.trim) APL.dataPack.trim(); } catch (eDP) {}
@@ -28903,6 +28908,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.41:  الأذكار: الصفحة بترجّع كروتها لما تتقفل (كانت بتفضل في الذاكرة بعد القفل). مقيس: ٢٧ كارت قبل القفل ← ٠ بعده، وعدد العناصر ثابت ٤١٥ على ٤ دورات فتح وقفل.",
                 "✔ 1.0.40:  الحديث: الضغط المطوّل على الحديث في القائمة بيفتح شرح الحديث ومعاني الكلمات (زي ما بيعمل في شاشة القراءة)، والضغطة القصيرة بتفتح الحديث زي ما هي.",
                 "✔ 1.0.39:  السبحة: الضغط المطوّل على OK بيفتح «فضل من قال هذا الذكر» والعدّ بيرجع مكانه (الضغطة القصيرة بس هي اللي بتعدّ) — مقيس بمسار الريموت: ٠ ← ١ ← الفضل ← رجوع ← ١.",
                 "✔ 1.0.38:  ذاكرة: الحزم بترجّع ذاكرتها لما تخرج من التطبيق أو تقفل الصفحات، من غير مؤقت شغال في الخلفية (المؤقت كان بيعلّق بوابات الإصدار). مقيس: ١.٣ ميجا بتتحرر والقراءة اللي بعدها بترجع نفس المحتوى.",
@@ -28980,6 +28986,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.41:  Adhkar: the screen gives its cards back when it closes (they stayed in the document before). Measured: 27 cards before the close -> 0 after, node count flat at 415 over four open/close rounds.",
                 "✔ 1.0.40:  Hadith: holding OK on a row in the list opens the hadith's explanation and word meanings (as in the reader), while a short press still just opens the hadith.",
                 "✔ 1.0.39:  Tasbih: holding OK opens the virtue of the dhikr and gives the press back (only a short press counts) - measured through the remote path: 0 -> 1 -> virtue -> back -> 1.",
                 "✔ 1.0.38:  Memory: the data packs give their memory back when the app goes to the background or a page closes, with no background timer (a repeating timer hung the release gate). Measured: 1.3 MB released, the next read returns identical content.",
