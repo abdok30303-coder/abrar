@@ -240,6 +240,9 @@
     var favReciters = sys.pref("quran_audio_fav_reciters") || ["Minshawy_Murattal_128kbps", "Husary_64kbps", "Abdul_Basit_Murattal_64kbps", "Alafasy_64kbps"];
 
     var isPlaying = false;
+    /* 18 Dec 2026 (worklist 23): the stamp that tells an end from the previous file apart from this one's. */
+    var srcStamp = 0, srcStampAtLoad = 0, srcSetAt = 0;
+    function markSrc() { srcStamp++; srcSetAt = Date.now(); }
     var isLoading = false;
     var activeModal = null; // null | "surah" | "reciter" | "search" | "more"
     var verseCache = {};
@@ -516,7 +519,7 @@
         clearSurahBoundary();
         if (surahLoaded !== curSurah || !audioEl.src || audioEl.src.indexOf(rec.surahBase) === -1) {
             surahLoaded = 0;
-            audioEl.src = rec.surahBase + pad3(curSurah) + ".mp3";
+            audioEl.src = rec.surahBase + pad3(curSurah) + ".mp3"; markSrc();
             try { audioEl.load(); } catch (e) {}
             /* v8.9.97: one pending seek at a time, bound to the surah it was made for (a fast surah switch must not seek the new file to the old ayah) */
             if (audioEl._qaMeta) { audioEl.removeEventListener("loadedmetadata", audioEl._qaMeta); audioEl._qaMeta = null; }
@@ -633,7 +636,7 @@
             }
             if (target && target !== cur) {
                 console.warn("[QuranAudio] Fallback triggered (" + reason + ") -> " + target);
-                audioEl.src = target;
+                audioEl.src = target; markSrc();
                 try { audioEl.load(); } catch (e) {}
                 var p = audioEl.play();
                 /* 14 Dec 2026 (infinall): a fallback that failed too was swallowed, so the player sat on its
@@ -676,6 +679,7 @@
         });
         a.addEventListener("loadstart", function () {
             if (a !== audioEl) return;
+            srcStampAtLoad = srcStamp;
             isLoading = true;
             updateControlsUI();
             if (stallWatchdog) clearTimeout(stallWatchdog);
@@ -708,6 +712,11 @@
         });
         a.addEventListener("ended", function () {
             if (a !== audioEl || chainQ.length) return;
+            /* 18 Dec 2026 (worklist 23): the element is shared, so a late «ended» queued by the previous file arrived
+               after the next one had already started and advanced the new surah. A source change bumps the stamp and
+               stamps the clock; an end from before that change, or one landing right after a swap, is not ours. */
+            if (srcStamp !== srcStampAtLoad) return;
+            if (srcSetAt && (Date.now() - srcSetAt) < 800) return;
             var srEnd = surahRec();
             if (srEnd && !srEnd.rifat) {
                 /* timed whole-surah reciter: the boundary watcher normally advances a little early (gapless).
@@ -732,7 +741,7 @@
             if (playBlobFor && audioEl.src.indexOf("blob:") === 0) {
                 /* the downloaded copy would not play: use the real address instead */
                 var realUrl = playBlobFor; playBlobFor = "";
-                audioEl.src = realUrl; try { audioEl.load(); } catch (e0) {}
+                audioEl.src = realUrl; markSrc(); try { audioEl.load(); } catch (e0) {}
                 var pr = audioEl.play(); if (pr && pr.catch) pr.catch(function () {});
                 return;
             }
@@ -1239,7 +1248,7 @@
         haltChain(); chainResume = false; curWanted = false; wakeCtx();
         /* the element always plays the real address (a downloaded copy played from a blob: URL may be cut short on some TV players); the downloaded copy is only decoded for the chain */
         playBlobFor = "";
-        audioEl.src = useSrc;
+        audioEl.src = useSrc; markSrc();
         try { audioEl.load(); } catch (e) {}
         isLoading = true;
         updateControlsUI();

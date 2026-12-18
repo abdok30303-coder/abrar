@@ -513,7 +513,8 @@
         if (t === "money") a = { cash: V("ch") + V("bank") + V("sav") + V("oc"), owed: V("ow") };
         else if (t === "stocks") a = { shares: shrVal(V("tv") + V("fund") + V("oth")), pension: penV };
         else a = { cash: V("cash"), w: wj ? {} : { 24: V("w24"), 22: V("w22"), 21: V("w21"), 18: V("w18") }, silverG: wj ? 0 : V("sg"), shares: shrVal(V("sh")), crypto: V("cr"), property: V("pr"), business: V("bu"), owed: V("ow"), pension: penV };
-        var tt = Z.total(a, debts, V("gp"), V("sp"), t === "total" ? setting().basis : b);
+        /* 18 Dec 2026 (worklist 1 + 26): the hawl answer and the currency go into the engine with the numbers. */
+        var tt = Z.total(a, debts, V("gp"), V("sp"), t === "total" ? setting().basis : b, CD("hawl") !== "0", st.cur);
         line(T("tAssets"), mc(tt.assets)); if (ded) line(T("tLiab"), mc(tt.liabilities)); line(T("net"), mc(tt.net));
         if (tt.nisab !== null) { line(tt.basis === "silver" ? T("nSilver") : T("nGold"), mc(tt.nisab)); priceNote(tt.basis === "silver" ? "sp" : "gp"); }
         if (t === "total") { if (tt.basis !== "silver" && tt.silverNisab !== null) line(T("tNisabS"), mc(tt.silverNisab)); else if (tt.basis === "silver" && tt.goldNisab !== null) line(T("tNisabG"), mc(tt.goldNisab)); }
