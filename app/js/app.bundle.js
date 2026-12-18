@@ -15462,6 +15462,129 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/adhan-screen.js"]=1;
+/* === js/hijri-uaq.js === */
+/* hijri-uaq.js - the Umm al-Qura month starts, bundled (18 Dec 2026).
+   The TV carries its own Umm al-Qura table inside Intl, and that is still the first source. This is the
+   fallback for a device whose Intl has no islamic-umalqura calendar (older Tizen), where the astronomy
+   estimate could land a day off the announced date. Day 1 of each Hijri month, from api.aladhan.com
+   (calendarMethod HJCoSA), Hijri 1446-1454. 108 months, 0 bytes.
+   A month outside this range falls back to the estimate exactly as before. */
+(function (global) {
+    "use strict";
+    global.APL_HIJRI_UAQ = { from: 1446, to: 1454, starts: {
+
+        "1446-1": "2024-07-07",
+        "1446-2": "2024-08-05",
+        "1446-3": "2024-09-04",
+        "1446-4": "2024-10-04",
+        "1446-5": "2024-11-03",
+        "1446-6": "2024-12-02",
+        "1446-7": "2025-01-01",
+        "1446-8": "2025-01-31",
+        "1446-9": "2025-03-01",
+        "1446-10": "2025-03-30",
+        "1446-11": "2025-04-29",
+        "1446-12": "2025-05-28",
+        "1447-1": "2025-06-26",
+        "1447-2": "2025-07-26",
+        "1447-3": "2025-08-24",
+        "1447-4": "2025-09-23",
+        "1447-5": "2025-10-23",
+        "1447-6": "2025-11-22",
+        "1447-7": "2025-12-21",
+        "1447-8": "2026-01-20",
+        "1447-9": "2026-02-18",
+        "1447-10": "2026-03-20",
+        "1447-11": "2026-04-18",
+        "1447-12": "2026-05-18",
+        "1448-1": "2026-06-16",
+        "1448-2": "2026-07-15",
+        "1448-3": "2026-08-14",
+        "1448-4": "2026-09-12",
+        "1448-5": "2026-10-12",
+        "1448-6": "2026-11-11",
+        "1448-7": "2026-12-10",
+        "1448-8": "2027-01-09",
+        "1448-9": "2027-02-08",
+        "1448-10": "2027-03-09",
+        "1448-11": "2027-04-08",
+        "1448-12": "2027-05-07",
+        "1449-1": "2027-06-06",
+        "1449-2": "2027-07-05",
+        "1449-3": "2027-08-03",
+        "1449-4": "2027-09-02",
+        "1449-5": "2027-10-01",
+        "1449-6": "2027-10-31",
+        "1449-7": "2027-11-29",
+        "1449-8": "2027-12-29",
+        "1449-9": "2028-01-28",
+        "1449-10": "2028-02-26",
+        "1449-11": "2028-03-27",
+        "1449-12": "2028-04-26",
+        "1450-1": "2028-05-25",
+        "1450-2": "2028-06-24",
+        "1450-3": "2028-07-23",
+        "1450-4": "2028-08-22",
+        "1450-5": "2028-09-20",
+        "1450-6": "2028-10-19",
+        "1450-7": "2028-11-18",
+        "1450-8": "2028-12-17",
+        "1450-9": "2029-01-16",
+        "1450-10": "2029-02-14",
+        "1450-11": "2029-03-16",
+        "1450-12": "2029-04-15",
+        "1451-1": "2029-05-14",
+        "1451-2": "2029-06-13",
+        "1451-3": "2029-07-13",
+        "1451-4": "2029-08-11",
+        "1451-5": "2029-09-10",
+        "1451-6": "2029-10-09",
+        "1451-7": "2029-11-07",
+        "1451-8": "2029-12-07",
+        "1451-9": "2030-01-05",
+        "1451-10": "2030-02-04",
+        "1451-11": "2030-03-05",
+        "1451-12": "2030-04-04",
+        "1452-1": "2030-05-03",
+        "1452-2": "2030-06-02",
+        "1452-3": "2030-07-02",
+        "1452-4": "2030-08-01",
+        "1452-5": "2030-08-30",
+        "1452-6": "2030-09-29",
+        "1452-7": "2030-10-28",
+        "1452-8": "2030-11-26",
+        "1452-9": "2030-12-26",
+        "1452-10": "2031-01-24",
+        "1452-11": "2031-02-23",
+        "1452-12": "2031-03-24",
+        "1453-1": "2031-04-23",
+        "1453-2": "2031-05-22",
+        "1453-3": "2031-06-21",
+        "1453-4": "2031-07-21",
+        "1453-5": "2031-08-20",
+        "1453-6": "2031-09-18",
+        "1453-7": "2031-10-17",
+        "1453-8": "2031-11-16",
+        "1453-9": "2031-12-15",
+        "1453-10": "2032-01-14",
+        "1453-11": "2032-02-12",
+        "1453-12": "2032-03-13",
+        "1454-1": "2032-04-11",
+        "1454-2": "2032-05-10",
+        "1454-3": "2032-06-09",
+        "1454-4": "2032-07-09",
+        "1454-5": "2032-08-08",
+        "1454-6": "2032-09-06",
+        "1454-7": "2032-10-06",
+        "1454-8": "2032-11-04",
+        "1454-9": "2032-12-04",
+        "1454-10": "2033-01-02",
+        "1454-11": "2033-02-01",
+        "1454-12": "2033-03-02"
+    } };
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/hijri-uaq.js"]=1;
 /* === js/islamic.js === */
 /* ============================================================
    islamic.js — the Hijri date and the Islamic occasions (v1.2.51).
@@ -15894,6 +16017,31 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (!y || !m || !d) return null;
         return { y: y, m: m, d: d, exact: true };
     }
+    /* 18 Dec 2026 (Claude, offline calendar): a device whose Intl has no islamic-umalqura calendar fell back to the
+       astronomy estimate, which can land a day off the announced date. The bundled table (js/hijri-uaq.js, day 1 of
+       every Hijri month 1446-1454 from Umm al-Qura) answers instead, and a month outside its range still falls back
+       to the estimate. Intl, when it has the calendar, stays the first source. */
+    var UQ = global.APL_HIJRI_UAQ || null;
+    var UQ_KEYS = null;
+    function uqTable(j) {
+        if (!UQ || !UQ.starts) return null;
+        if (!UQ_KEYS) {
+            UQ_KEYS = Object.keys(UQ.starts).map(function (k) {
+                var p = k.split("-"), iso = UQ.starts[k].split("-");
+                return { key: k, y: +p[0], m: +p[1], start: jdn(+iso[0], +iso[1], +iso[2]) };
+            }).sort(function (a, b) { return a.start - b.start; });
+        }
+        var lo = 0, hi = UQ_KEYS.length - 1, at = -1;
+        while (lo <= hi) {
+            var mid = (lo + hi) >> 1;
+            if (UQ_KEYS[mid].start <= j) { at = mid; lo = mid + 1; } else hi = mid - 1;
+        }
+        if (at < 0 || at >= UQ_KEYS.length - 1) return null;
+        var cur = UQ_KEYS[at], nxt = UQ_KEYS[at + 1];
+        if (j - cur.start > 30) return null;
+        return { y: cur.y, m: cur.m, d: j - cur.start + 1, exact: true, source: "table" };
+    }
+
     function hasFixes() {
         var f = fixes();
         for (var k in f) { if (Object.prototype.hasOwnProperty.call(f, k)) return true; }
@@ -15909,6 +16057,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (!hasFixes() && umalquraOk()) {
             var uq = hijriUmalqura(j);
             if (uq) return uq;
+        }
+        if (!hasFixes()) {
+            var tb = uqTable(j);
+            if (tb) return tb;
         }
         var mo = monthsFrom(j, 1)[0], out = { y: mo.y, m: mo.m, d: j - mo.start + 1, exact: mo.exact };
         /* v8.9.108 (review 1): the month list is computed up to a horizon that moves with the day being asked, and
@@ -29297,6 +29449,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.68:  الخلفيات رجعت لجودتها الأصلية، والتاريخ الهجري أوفلاين بقى مطابق لأم القرى من جدول مضمّن",
                 "✔ 1.0.67:  شاشة مصدر الكارت ما بقتش تنادي حاجات مش موجودة، والبوت رجع نظيف",
                 "✔ 1.0.66:  مكتبة الحكم والتفسير بقوا بيتحملوا أول مرة وبعدها بيتخزّنوا — الحزمة بقت أصغر ٥ ميجا من غير ما ينقص أي محتوى",
                 "✔ 1.0.65:  خلفيات المحراب والبيت بقت أخف بـ١ ميجا بنفس الشكل (قصّ 16:9 زي ما الشاشة بتعرضها بالظبط)",
@@ -29401,6 +29554,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.68:  The wallpapers are back to their original quality, and the offline Hijri date matches Umm al-Qura from a bundled table",
                 "✔ 1.0.67:  The card source screen no longer calls APIs that do not exist, and the boot is clean again",
                 "✔ 1.0.66:  The hikam library and the tafsir download on first open and stay on the TV - the package is 5 MB smaller with nothing removed",
                 "✔ 1.0.65:  The wallpapers are a megabyte lighter with the same picture (cropped to 16:9, exactly what the screen already showed)",

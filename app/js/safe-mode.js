@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.68:  الخلفيات رجعت لجودتها الأصلية، والتاريخ الهجري أوفلاين بقى مطابق لأم القرى من جدول مضمّن",
                 "✔ 1.0.67:  شاشة مصدر الكارت ما بقتش تنادي حاجات مش موجودة، والبوت رجع نظيف",
                 "✔ 1.0.66:  مكتبة الحكم والتفسير بقوا بيتحملوا أول مرة وبعدها بيتخزّنوا — الحزمة بقت أصغر ٥ ميجا من غير ما ينقص أي محتوى",
                 "✔ 1.0.65:  خلفيات المحراب والبيت بقت أخف بـ١ ميجا بنفس الشكل (قصّ 16:9 زي ما الشاشة بتعرضها بالظبط)",
@@ -217,6 +218,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.68:  The wallpapers are back to their original quality, and the offline Hijri date matches Umm al-Qura from a bundled table",
                 "✔ 1.0.67:  The card source screen no longer calls APIs that do not exist, and the boot is clean again",
                 "✔ 1.0.66:  The hikam library and the tafsir download on first open and stay on the TV - the package is 5 MB smaller with nothing removed",
                 "✔ 1.0.65:  The wallpapers are a megabyte lighter with the same picture (cropped to 16:9, exactly what the screen already showed)",

@@ -1,8 +1,8 @@
-/* Build manifest for Abrar v1.0.67 (t5-build-260: Tizen 5.0 compat) */
+/* Build manifest for Abrar v1.0.68 (t5-build-260: Tizen 5.0 compat) */
 window.APL_BUILD = {
-  "commit": "7932a4f",
-  "builtAt": "2026-12-18T17:13:36",
-  "version": "1.0.67",
+  "commit": "893d4fa",
+  "builtAt": "2026-12-18T17:32:01",
+  "version": "1.0.68",
   "custom": true,
   "scripts": [
     "js/errlog.js",
@@ -40,6 +40,7 @@ window.APL_BUILD = {
     "js/daily-ayah.js",
     "js/prayer-alert.js",
     "js/adhan-screen.js",
+    "js/hijri-uaq.js",
     "js/islamic.js",
     "js/auto-location.js",
     "js/first-run.js",

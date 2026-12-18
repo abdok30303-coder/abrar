@@ -429,6 +429,31 @@
         if (!y || !m || !d) return null;
         return { y: y, m: m, d: d, exact: true };
     }
+    /* 18 Dec 2026 (Claude, offline calendar): a device whose Intl has no islamic-umalqura calendar fell back to the
+       astronomy estimate, which can land a day off the announced date. The bundled table (js/hijri-uaq.js, day 1 of
+       every Hijri month 1446-1454 from Umm al-Qura) answers instead, and a month outside its range still falls back
+       to the estimate. Intl, when it has the calendar, stays the first source. */
+    var UQ = global.APL_HIJRI_UAQ || null;
+    var UQ_KEYS = null;
+    function uqTable(j) {
+        if (!UQ || !UQ.starts) return null;
+        if (!UQ_KEYS) {
+            UQ_KEYS = Object.keys(UQ.starts).map(function (k) {
+                var p = k.split("-"), iso = UQ.starts[k].split("-");
+                return { key: k, y: +p[0], m: +p[1], start: jdn(+iso[0], +iso[1], +iso[2]) };
+            }).sort(function (a, b) { return a.start - b.start; });
+        }
+        var lo = 0, hi = UQ_KEYS.length - 1, at = -1;
+        while (lo <= hi) {
+            var mid = (lo + hi) >> 1;
+            if (UQ_KEYS[mid].start <= j) { at = mid; lo = mid + 1; } else hi = mid - 1;
+        }
+        if (at < 0 || at >= UQ_KEYS.length - 1) return null;
+        var cur = UQ_KEYS[at], nxt = UQ_KEYS[at + 1];
+        if (j - cur.start > 30) return null;
+        return { y: cur.y, m: cur.m, d: j - cur.start + 1, exact: true, source: "table" };
+    }
+
     function hasFixes() {
         var f = fixes();
         for (var k in f) { if (Object.prototype.hasOwnProperty.call(f, k)) return true; }
@@ -444,6 +469,10 @@
         if (!hasFixes() && umalquraOk()) {
             var uq = hijriUmalqura(j);
             if (uq) return uq;
+        }
+        if (!hasFixes()) {
+            var tb = uqTable(j);
+            if (tb) return tb;
         }
         var mo = monthsFrom(j, 1)[0], out = { y: mo.y, m: mo.m, d: j - mo.start + 1, exact: mo.exact };
         /* v8.9.108 (review 1): the month list is computed up to a horizon that moves with the day being asked, and
