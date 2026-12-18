@@ -29450,6 +29450,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.78:  منتقي السور والمقرئين بقى يتبع إعداد حجم النص: أسماء السور ٣٢px والأرقام والسطور ٢٨px عند ١٥٠٪، ومفيش نص أصغر من ٢٨ في المودالين",
                 "✔ 1.0.77:  شريط الحروف: خانة «أرقام» واحدة بدل خانتين أرقام، وكروت الاستماع بتقول الوقت بالكلمات (٠ ساعة ٠٠ دقيقة)",
                 "✔ 1.0.76:  شريط الاستماع بقى صف واحد بأربع كروت قصيرة، والقائمة رجعت ٥ صفوف ظاهرة على ١٩٢٠ (كانت ٢٫٥).",
                 "✔ 1.0.75:  العدّاد بقى بيعيد الحساب من الساعة كل نبضة، وبيتصحّح عند الرجوع للشاشة وعند أي ضغطة ريموت — مفيش تجمّد. والعربي: «مضى ساعتان» و«٢٣ ساعة».",
@@ -29564,6 +29565,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.78:  The surah and reciter pickers follow the text-size setting: surah names 32px and numbers and meta lines 28px at 150%, and nothing in either modal is under 28px.",
                 "✔ 1.0.77:  The letter strip has one Numbers chip instead of two digit chips, and the listening cards say the time in words (0 hours 00 minutes).",
                 "✔ 1.0.76:  The listening bar is one row of four short cards, and the station list has its five visible rows back at 1920 (it had 2.5).",
                 "✔ 1.0.75:  The countdown recomputes from the clock on every tick and corrects itself on returning to the screen or any remote press - it cannot freeze. Arabic: «مضى ساعتان» and «٢٣ ساعة».",
