@@ -7074,3 +7074,8 @@ body.big-text .quran-audio-screen .qa-modal-inner--surah .qa-ab-meta,
 body.font-150 .quran-audio-screen .qa-modal-inner--surah .qa-ab-meta { font-size: 28px !important; }
 body.big-text .quran-audio-screen .qa-modal-inner--surah .qa-ab-name,
 body.font-150 .quran-audio-screen .qa-modal-inner--surah .qa-ab-name { font-size: calc(28px * 1.15) !important; }
+/* 19 Dec 2026: the reciter picker's own name was pinned at 15px with !important (custom.css:4730) - the primary
+   label of that modal, smaller than everything around it at the text-size setting. Same rule as the surah picker:
+   the name follows the setting (calc(28px*1.15)), the rest of the row is already 28px there (5497-5500). */
+body.big-text .quran-audio-screen .qa-modal-inner--reciter .qa-rec-name,
+body.font-150 .quran-audio-screen .qa-modal-inner--reciter .qa-rec-name { font-size: calc(28px * 1.15) !important; }
