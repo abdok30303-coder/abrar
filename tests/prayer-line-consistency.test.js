@@ -1,17 +1,25 @@
-/* node tests/prayer-line-consistency.test.js - one prayer time, one number on screen.
+/* node tests/prayer-line-consistency.test.js - one prayer time, one number on screen, and it moves.
 
-   The Home Screen prints the next prayer three ways at once: the hero's «أذان الفجر …» line, the
-   countdown beside it, and the same prayer's cell in the times strip. In one state on screen the line
-   read «٣:١٥ ص» while the countdown only worked for «٥:٣١ ص» - two sources for one number. This test
-   boots the shipped bundle in a real browser, with a fixed clock, and checks on the rendered DOM that:
+   The Home Screen prints the next prayer three ways at once: the hero's «أذان الفجر …» line, the countdown
+   beside it, the elapsed line under it, and the same prayer's cell in the times strip. Two faults were seen
+   on the owner's TV: a line that read «٣:١٥ ص» beside a countdown computed for «٥:٣١ ص», and - worse - a
+   countdown that FROZE at 8h30 while the clock beside it moved on.
 
-     - the adhan line's clock time is the time the countdown counts to (within a minute, because the
-       countdown rounds its minutes up), and
-     - the strip's cell for that same prayer prints the same clock time.
+   So this test does not compare two strings. It freezes the clock at a known instant, then steps it one
+   minute at a time for thirty minutes and checks, at every single step, on the rendered DOM:
 
-   Six cases: before Fajr, after Isha, on two different days, and in a city other than Makkah (Cairo).
-   The clock is faked by replacing Date before the bundle loads, so the app's own "now" is the instant
-   the case names; the city is the one the app is seeded with, as on a real TV. */
+     now (the bar's clock) + the countdown  ==  the adhan line's clock time   (within a minute: the
+                                                countdown rounds its minutes up)
+     the countdown never goes UP
+     the strip's cell for that prayer prints the same clock time
+
+   A frozen ticker fails at the first step it should have moved. Three instants (before Fajr, before Dhuhr,
+   after Isha) at both 1920x1080 and 1280x720.
+
+   The clock is frozen rather than shifted: Chrome runs this page on a virtual clock that races forward, and a
+   shifted clock let the app's "now" drift between reads - two of six cases disagreed on the server for exactly
+   that reason. Steps are driven both ways: by a remote key press (the app recomputes on any key) and, three
+   times, by waiting for the app's own tick with no key at all. */
 "use strict";
 var fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process");
 
@@ -22,15 +30,16 @@ if (!CHROME) { console.log("skip prayer-line-consistency: no Chrome on this mach
 var MAKKAH = { id: "makkah", name: "Makkah", lat: 21.4225, lon: 39.8262, tz: "Asia/Riyadh" };
 var CAIRO = { id: "cairo", name: "Cairo", lat: 30.0444, lon: 31.2357, tz: "Africa/Cairo" };
 
-/* each case: the instant the app must think it is, and the city it is in */
-var CASES = [
-    { name: "Makkah before Fajr", utc: Date.UTC(2026, 11, 17, 23, 0), city: MAKKAH },
-    { name: "Makkah after Isha", utc: Date.UTC(2026, 11, 18, 20, 30), city: MAKKAH },
-    { name: "Makkah before Fajr, June", utc: Date.UTC(2026, 5, 9, 23, 0), city: MAKKAH },
-    { name: "Makkah after Isha, June", utc: Date.UTC(2026, 5, 10, 19, 0), city: MAKKAH },
-    { name: "Cairo before Fajr", utc: Date.UTC(2026, 11, 18, 0, 0), city: CAIRO },
+/* three instants a day, each at both sizes */
+var INSTANTS = [
+    { name: "before Fajr", utc: Date.UTC(2026, 11, 17, 23, 0), city: MAKKAH },
+    { name: "before Dhuhr", utc: Date.UTC(2026, 11, 18, 7, 0), city: MAKKAH },
+    { name: "after Isha", utc: Date.UTC(2026, 11, 18, 20, 30), city: MAKKAH },
     { name: "Cairo after Isha", utc: Date.UTC(2026, 11, 18, 21, 0), city: CAIRO }
 ];
+var SIZES = [{ w: 1920, h: 1080 }, { w: 1280, h: 720 }];
+var CASES = [];
+INSTANTS.forEach(function (cs) { SIZES.forEach(function (s) { CASES.push({ name: cs.name + " @" + s.w, utc: cs.utc, city: cs.city, w: s.w, h: s.h }); }); });
 
 var dir = fs.mkdtempSync(path.join(os.tmpdir(), "abrar-plc-"));
 function copyTree(from, to) {
@@ -47,49 +56,74 @@ function copyTree(from, to) {
 });
 fs.copyFileSync(path.join(ROOT, "tools", "preview", "stub.js"), path.join(dir, "stub.js"));
 
-/* the probe: read the three numbers off the rendered page and say, in the title, whether they agree */
 fs.writeFileSync(path.join(dir, "plprobe.js"), [
     "window.addEventListener('load', function () {",
+    "  var DIG = { '\\u0660': '0', '\\u0661': '1', '\\u0662': '2', '\\u0663': '3', '\\u0664': '4', '\\u0665': '5', '\\u0666': '6', '\\u0667': '7', '\\u0668': '8', '\\u0669': '9' };",
+    "  function digits(s) { return String(s || '').replace(/[\\u0660-\\u0669]/g, function (c) { return DIG[c]; }); }",
+    "  function txt(sel) { var n = document.querySelector(sel); return n ? digits((n.textContent || '').replace(/\\s+/g, ' ').trim()) : null; }",
+    "  function hm(s) { var m = /(\\d{1,2}):(\\d{2})/.exec(s || ''); return m ? (+m[1] % 24) * 60 + (+m[2]) : null; }",
+    /* 12-hour text to minutes, with the two cases that catch everyone: 12 ص is 00:00 and 12 م is 12:00 */
+    "  function hm12(s) {",
+    "    var m = /(\\d{1,2}):(\\d{2})/.exec(s || ''); if (!m) return null;",
+    "    var h = +m[1], mi = +m[2], pm = /\\u0645|PM|pm/.test(s || ''), am = /\\u0635|AM|am/.test(s || '');",
+    "    if (pm && h < 12) h += 12;",
+    "    if (am && h === 12) h = 0;",
+    "    return (h % 24) * 60 + mi;",
+    "  }",
+    "  function key() { var e = new KeyboardEvent('keydown', { bubbles: true, cancelable: true }); Object.defineProperty(e, 'keyCode', { get: function () { return 40; } }); document.dispatchEvent(e); }",
+    "  function read() {",
+    "    var clock = hm12(txt('.ah-top__clock'));",
+    "    var adhan = txt('.ah-hero__adhan'), count = txt('.ah-hero__count');",
+    "    if (clock === null || !adhan || !count) return null;",
+    "    var nums = count.match(/\\d+/g) || [];",
+    "    if (nums.length < 2) return null;",
+    "    var names = [].slice.call(document.querySelectorAll('.ah-t__n')).map(function (n) { return (n.textContent || '').trim(); });",
+    "    var cells = [].slice.call(document.querySelectorAll('.ah-t__v')).map(function (n) { return hm12(digits(n.textContent || '')); });",
+    "    var pname = (adhan.match(/أذان\\s+(\\S+)/) || [])[1] || '';",
+    "    var idx = names.indexOf(pname);",
+    "    var line = hm12(adhan);",
+    "    return { clock: clock, line: line, left: (+nums[0]) * 60 + (+nums[1]), cell: idx >= 0 ? cells[idx] : null, name: pname };",
+    "  }",
     "  setTimeout(function () {",
-    "    function digits(s) { var m = { '\\u0660': '0', '\\u0661': '1', '\\u0662': '2', '\\u0663': '3', '\\u0664': '4', '\\u0665': '5', '\\u0666': '6', '\\u0667': '7', '\\u0668': '8', '\\u0669': '9' };",
-    "      return String(s || '').replace(/[\\u0660-\\u0669]/g, function (c) { return m[c]; }); }",
-    "    function txt(sel) { var n = document.querySelector(sel); return n ? digits((n.textContent || '').replace(/\\s+/g, ' ').trim()) : null; }",
     "    try { if (APL.alert) APL.alert.close(); } catch (e) {}",
     "    try { if (APL.firstRun) APL.firstRun.close(); } catch (e) {}",
     "    try { if (APL.abrarHome && !APL.abrarHome.isOpen()) APL.abrarHome.open(); } catch (e) {}",
-    "    var adhan = txt('.ah-hero__adhan');",
-    "    var count = txt('.ah-hero__count');",
-    "    var names = [].slice.call(document.querySelectorAll('.ah-t__n')).map(function (n) { return (n.textContent || '').trim(); });",
-    "    var cells = [].slice.call(document.querySelectorAll('.ah-t__v')).map(function (n) { var v = digits((n.textContent || '')); var mm = /(\\d{1,2}):(\\d{2})/.exec(v); return mm ? (mm[1] + ':' + mm[2]) : null; });",
-    "    if (!adhan || !count || !names.length) { document.title = 'PL-FAIL nothing on screen: adhan=' + adhan + ' count=' + count + ' cells=' + names.length; return; }",
-    "    var hm = /(\\d{1,2}):(\\d{2})/.exec(adhan);",
-    "    if (!hm) { document.title = 'PL-FAIL no clock in the adhan line: ' + adhan; return; }",
-    "    var lineMin = (+hm[1] % 24) * 60 + (+hm[2]);",
-    "    var nums = count.match(/\\d+/g) || [];",
-    "    if (nums.length < 2) { document.title = 'PL-FAIL no numbers in the countdown: ' + count; return; }",
-    "    var left = (+nums[0]) * 60 + (+nums[1]);",
-    /* the app's «now» is the CITY's clock, not this machine's: read it from the bar, the way a person reads it */
-    "    var clock = txt('.ah-top__clock');",
-    "    var ck = /(\\d{1,2}):(\\d{2})/.exec(clock || '');",
-    "    if (!ck) { document.title = 'PL-FAIL no clock in the top bar: ' + clock; return; }",
-    "    var nowMin = (+ck[1] % 12) * 60 + (+ck[2]);",
-    "    if (!/\\u0635|AM/.test(clock || '')) nowMin += 720;",
-    "    var target = (nowMin + left) % 1440;",
-    "    var diff = Math.abs(target - lineMin); if (diff > 720) diff = 1440 - diff;",
-    "    var pname = (adhan.match(/أذان\\s+(\\S+)/) || [])[1] || '';",
-    "    var idx = names.indexOf(pname);",
-    "    var cell = idx >= 0 ? cells[idx] : null;",
-    "    var why = [];",
-    "    if (diff > 1) why.push('countdown-target=' + Math.floor(target / 60) + ':' + ('0' + (target % 60)).slice(-2) + ' line=' + hm[1] + ':' + hm[2]);",
-    "    if (!cell) why.push('no strip cell for ' + pname + ' in [' + names.join(',') + ']');",
-    "    else if (+cell.split(':')[0] % 24 !== +hm[1] % 24 || +cell.split(':')[1] !== +hm[2]) why.push('cell=' + cell + ' line=' + hm[1] + ':' + hm[2]);",
-    "    document.title = why.length ? ('PL-FAIL ' + why.join(' | ')) : ('PL-OK ' + pname + ' ' + hm[1] + ':' + hm[2] + ' left=' + left);",
-    "  }, 3600);",
+    "    setTimeout(function () {",
+    "      var base = window.__CLOCK0, bad = [], prev = null, i, r;",
+    "      function check(tag) {",
+    "        var v = read();",
+    "        if (!v) { bad.push(tag + ': nothing on screen'); return; }",
+    "        var diff = Math.abs(((v.clock + v.left) % 1440) - v.line); if (diff > 720) diff = 1440 - diff;",
+    "        if (diff > 1) bad.push(tag + ': clock ' + Math.floor(v.clock / 60) + ':' + ('0' + v.clock % 60).slice(-2) + ' + left ' + v.left + ' != line ' + Math.floor(v.line / 60) + ':' + ('0' + v.line % 60).slice(-2));",
+    "        if (v.cell === null) bad.push(tag + ': no strip cell for ' + v.name);",
+    "        else if (Math.abs(v.cell - v.line) > 1) bad.push(tag + ': cell ' + v.cell + ' != line ' + v.line);",
+    "        if (prev !== null && v.left > prev) bad.push(tag + ': the countdown went UP (' + prev + ' -> ' + v.left + ')');",
+    "        prev = v.left;",
+    "      }",
+    "      var step = 0;",
+    "      function nextStep() {",
+    "        if (step >= 30) { return slowSteps(); }",
+    "        step++;",
+    "        window.__setClock(base + step * 60000);",
+    "        key();",
+    "        setTimeout(function () { check('step ' + step); nextStep(); }, 60);",
+    "      }",
+    "      var slow = 0;",
+    "      function slowSteps() {",
+    "        if (slow >= 3) { document.title = bad.length ? ('PL-FAIL ' + bad.slice(0, 3).join(' | ')) : ('PL-OK 30 steps + 3 ticker steps'); return; }",
+    "        slow++;",
+    "        step++;",
+    "        window.__setClock(base + step * 60000);",
+    "        setTimeout(function () { check('tick step ' + step); slowSteps(); }, 1400);",
+    "      }",
+    "      nextStep();",
+    "    }, 2600);",
+    "  }, 0);",
     "});"
 ].join("\n"));
 
 var index = fs.readFileSync(path.join(dir, "index.html"), "utf8");
-var port = 8933 + (process.pid % 40);
+var port = 8990 + (process.pid % 9);
 var server = cp.spawn("python3", ["-m", "http.server", String(port)], { cwd: dir, stdio: "ignore" });
 
 function finish(code, msg) {
@@ -99,17 +133,13 @@ function finish(code, msg) {
     process.exit(code);
 }
 
-/* the fake clock and the seeded city, written before the bundle so the app reads them as its own */
 function caseHtml(cs) {
-    var off = cs.utc - Date.now();
-    /* the clock is FROZEN at the case's instant, not shifted: Chrome runs this page on a virtual clock that
-       races forward, and a shifted clock let the app's "now" drift between the reads (two of six cases
-       disagreed on the server for exactly that reason). A frozen clock makes every case deterministic. */
     var fixed = cs.utc;
     var prefs = { city: cs.city.name, country: cs.city.tz, prayerCity: cs.city.id, prayerAlerts: true, adhan: true, language: "ar", theme: "dark", fontScale: "100" };
-    var seed = "<script>(function(){var R=Date,O=" + off + ",FIXED=" + fixed + ";function F(a,b,c,d,e,f,g){var n=arguments.length;" +
+    var seed = "<script>(function(){var R=Date,FIXED=" + fixed + ";function F(a,b,c,d,e,f,g){var n=arguments.length;" +
         "if(n===0)return new R(FIXED);if(n===1)return new R(a);return new R(a,b,c,d,e,f,g);}" +
         "F.prototype=R.prototype;F.now=function(){return FIXED};F.parse=R.parse;F.UTC=R.UTC;window.Date=F;" +
+        "window.__CLOCK0=" + fixed + ";window.__setClock=function(ms){FIXED=ms;};" +
         "try{localStorage.setItem('apl.prefs'," + JSON.stringify(JSON.stringify(prefs)) + ");" +
         "localStorage.setItem('apl.city'," + JSON.stringify(JSON.stringify(cs.city)) + ");" +
         "localStorage.setItem('apl.newsSeen','9.9.9');localStorage.setItem('apl.newsSeenEver','1');" +
@@ -119,15 +149,16 @@ function caseHtml(cs) {
 }
 
 function runCase(cs, cb) {
-    var file = path.join(dir, "case-" + cs.name.replace(/[^a-z0-9]+/gi, "-") + ".html");
+    var safe = cs.name.replace(/[^a-z0-9]+/gi, "-");
+    var file = path.join(dir, "case-" + safe + ".html");
     fs.writeFileSync(file, caseHtml(cs));
     var dom = "";
     try {
         dom = cp.execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
-            "--window-size=1920,1080", "--virtual-time-budget=30000",
-            "--user-data-dir=" + path.join(dir, "prof-" + cs.name.replace(/[^a-z0-9]+/gi, "-")),
+            "--window-size=" + cs.w + "," + cs.h, "--virtual-time-budget=120000",
+            "--user-data-dir=" + path.join(dir, "prof-" + safe),
             "--dump-dom", "http://127.0.0.1:" + port + "/" + path.basename(file)],
-            { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 60000 });
+            { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 110000 });
     } catch (e) { return cb("the browser did not return a page: " + (e && e.message)); }
     var m = /<title>([^<]*)<\/title>/.exec(dom);
     var title = m ? m[1] : "";
@@ -137,17 +168,13 @@ function runCase(cs, cb) {
 }
 
 setTimeout(function () {
-    var bad = [], done = 0, i = 0;
+    var bad = [], i = 0;
     (function next() {
         if (i >= CASES.length) {
             if (bad.length) finish(1, "FAIL prayer-line-consistency: " + bad.length + " of " + CASES.length + " cases disagree:\n  " + bad.join("\n  "));
-            return finish(0, "ok   prayer-line-consistency: " + CASES.length + " cases - the adhan line, the countdown's target and the strip's cell are the same clock time");
+            return finish(0, "ok   prayer-line-consistency: " + CASES.length + " cases - 30 one-minute steps each (plus 3 ticker-only steps): now + countdown = the adhan time, the countdown never goes up, the strip's cell matches");
         }
         var cs = CASES[i++];
-        runCase(cs, function (err, ok) {
-            if (err) bad.push(cs.name + ": " + err);
-            done++;
-            next();
-        });
+        runCase(cs, function (err) { if (err) bad.push(cs.name + ": " + err); next(); });
     })();
 }, 900);

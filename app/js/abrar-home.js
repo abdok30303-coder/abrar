@@ -1256,6 +1256,16 @@
         }
     }
 
+    /* the countdown, recomputed from the clock - the one function every path back to a correct number uses */
+    function refreshCount() {
+        try {
+            if (!openFlag || !model || !model.next || !refs.count || !refs.count._set) return;
+            var left = model.next.at - new global.Date().getTime();
+            refs.count._set(left > 0 ? left : 0);
+            if (left <= 0) render();
+        } catch (e) {}
+    }
+
     function fit() {
         if (!root) return;
         var w = global.innerWidth || 1920;
@@ -1368,7 +1378,12 @@
         }
         if (ticker) clearInterval(ticker);
         ticker = setInterval(function () {
-            if (!openFlag || document.hidden) return;
+            /* 18 Dec 2026 (main, measured on the TV): the countdown froze while the bar's clock kept going.
+               This tick returned early whenever document.hidden was true, and on Tizen that flag can stay
+               true while the app is on screen - so the number stopped at whatever it read last. The flag no
+               longer gates the tick; the covered-screen check still does, because a full-screen page has
+               its own bar. */
+            if (!openFlag) return;
             /* round 22: a full-screen page covers the Home Screen - its own bar carries the clock, so the
                Home behind it has nothing to update. One query a second replaces four DOM writes a second. */
             if (APL.homeCovered && APL.homeCovered()) return;
@@ -1379,7 +1394,15 @@
             if (APL.abrarChrome && APL.abrarChrome.updateCountdown) APL.abrarChrome.updateCountdown();
         }, 1000);
         /* the times can change under the screen (a new day, a new city) */
-        if (!open.timer) open.timer = setInterval(function () { if (openFlag && !document.hidden) render(); }, 60000);
+        if (!open.timer) open.timer = setInterval(function () { if (openFlag) render(); }, 60000);
+        /* 18 Dec 2026 (main): the count is recomputed from Date.now() - never decremented - on a minute tick
+           that ignores document.hidden, and on every return to the screen or remote key press. Three
+           independent ways back to a correct number, so a throttled or killed interval cannot freeze it. */
+        if (!open.minute) open.minute = setInterval(refreshCount, 60000);
+        if (!open.onVis) { open.onVis = function () { refreshCount(); }; document.addEventListener("visibilitychange", open.onVis); }
+        /* a remote press refreshes the whole card, clock included - the cheapest way back to a correct screen
+           if the platform throttled the interval while nobody was pressing anything */
+        if (!open.onKey) { open.onKey = function () { try { update(); } catch (e) {} refreshCount(); }; document.addEventListener("keydown", open.onKey, true); }
     }
 
     function close() {
@@ -1387,6 +1410,9 @@
         openFlag = false;
         if (ticker) { clearInterval(ticker); ticker = null; }
         if (open.timer) { clearInterval(open.timer); open.timer = null; }
+        if (open.minute) { clearInterval(open.minute); open.minute = null; }
+        if (open.onVis) { document.removeEventListener("visibilitychange", open.onVis); open.onVis = null; }
+        if (open.onKey) { document.removeEventListener("keydown", open.onKey, true); open.onKey = null; }
         (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
         document.body.classList.remove("has-abrar-home");
         APL.popNav(nav);
