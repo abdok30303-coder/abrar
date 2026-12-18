@@ -97,7 +97,6 @@
         render();
         fitScale();
         if (APL.showScreen) APL.showScreen(root, true); else root.classList.add("is-open");
-        if (APL.focusScreen) { try { APL.focusScreen(root); } catch (eF) {} }
     }
     function close() {
         if (!root) return;
@@ -105,7 +104,6 @@
         root.classList.remove("is-open");
         try { if (root.parentNode) root.parentNode.removeChild(root); } catch (e) {}
         root = null;
-        if (APL.showScreen && APL.homeScreen) { try { APL.homeScreen.open(); } catch (eH) {} }
     }
     function onKey(e) {
         if (!open) return false;
