@@ -1376,8 +1376,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function occasionNote(st) {
         if (st.kind === "now" && st.dayNo) {
-            if (st.ev.key === "ramadan" || st.ev.key === "last10") return APL.t("Day {d} of Ramadan", { d: dg(st.dayNo) });
-            if (st.ev.key === "first10") return APL.t("Day {d} of Dhul-Hijjah", { d: dg(st.dayNo) });
+            /* 18 Dec 2026 (review round 2): «{d}e jour» reads «1e jour» on the first day, which is wrong French. The
+               first day has its own key («1er jour»); every other day keeps the template. */
+            if (st.ev.key === "ramadan" || st.ev.key === "last10") return APL.t(st.dayNo === 1 ? "Day one of Ramadan" : "Day {d} of Ramadan", { d: dg(st.dayNo) });
+            if (st.ev.key === "first10") return APL.t(st.dayNo === 1 ? "Day one of Dhul-Hijjah" : "Day {d} of Dhul-Hijjah", { d: dg(st.dayNo) });
         }
         return (st.exact ? "" : "≈ ") + dg(st.dateText);
     }

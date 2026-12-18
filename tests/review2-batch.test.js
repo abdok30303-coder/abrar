@@ -17,6 +17,14 @@ ok(fr.indexOf("Maghreb") < 0, "French: Maghrib is spelled one way (item 6)");
 ok(fr.indexOf("Iqâma de {prayer}") < 0, "French: no « Iqâma de Asr » (item 2)");
 ok(fr.indexOf('"Zakât sur l\'argent"') < 0, "French: money and silver are not both « argent » (item 3)");
 
+/* the first day of Ramadan / Dhul-Hijjah: « {d}e jour » read « 1e jour » on day one (items 1 and 7 of the round) */
+ok(fr.indexOf('"Day one of Ramadan": "1er jour du Ramadan"') >= 0, "French: the first day of Ramadan reads « 1er jour » (item 1)");
+ok(fr.indexOf('"Day one of Dhul-Hijjah": "1er jour de Dhou al-Hijja"') >= 0, "French: the first day of Dhul-Hijjah reads « 1er jour » (item 7)");
+ok(fr.indexOf('"L\'Asr hanafite commence quand l\'ombre atteint deux fois la hauteur de l\'objet."') >= 0, "French: the Hanafi Asr rule says twice the HEIGHT of the object (item 7)");
+var pp = fs.readFileSync(path.join(ROOT, "app", "js", "prayer-page.js"), "utf8");
+ok(/st\.dayNo === 1 \? "Day one of Ramadan"/.test(pp), "the page asks for the first-day key on day one (item 1)");
+ok(/st\.dayNo === 1 \? "Day one of Dhul-Hijjah"/.test(pp), "the page asks for the first-day key on day one (item 7)");
+
 var pf = fs.readFileSync(path.join(ROOT, "app", "js", "prayer-flow.js"), "utf8");
 ok(/APL\.today && APL\.today\(\)/.test(pf), "prayer lock: the skip key follows the app's day, not the device date (item 8)");
 ok(/APL\.timers\.every\("prayer-flow"/.test(pf), "prayer lock: the 15 s poll runs in the shared timer registry (item 9)");
