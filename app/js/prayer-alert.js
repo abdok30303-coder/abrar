@@ -95,20 +95,20 @@
                 resumed.push("radio");
                 APL.radio.resumeAfterAlert().then(function (r) {
                     if (r && APL.toast) APL.toast(APL.t("Radio resumed"), true);
-                });
+                }, function (e) { diag({ resumeFailed: { what: "radio", at: Date.now(), err: String(e && e.message || e) } }); });
             }
             /* v1.2.116: Surat Al-Kahf / the Eid takbeer (js/audio-pack.js) are paused and resumed like the radio */
             if (APL.audioPack && APL.audioPack.resumeAfterAlert) {
                 resumed.push("recording");
                 APL.audioPack.resumeAfterAlert().then(function (r) {
                     if (r && APL.toast) APL.toast(APL.t("Recording resumed"), true);
-                });
+                }, function (e) { diag({ resumeFailed: { what: "recording", at: Date.now(), err: String(e && e.message || e) } }); });
             }
             if (APL.quranAudio && APL.quranAudio.resumeAfterAlert) {
                 resumed.push("quran");
                 APL.quranAudio.resumeAfterAlert().then(function (r) {
                     if (r && APL.toast) APL.toast(APL.lang === "ar" ? "تم استئناف تلاوة القرآن" : TX("Quran audio resumed"), true);
-                });
+                }, function (e) { diag({ resumeFailed: { what: "quran", at: Date.now(), err: String(e && e.message || e) } }); });
             }
         }
         /* the line Settings > Alert Readiness Check shows: which alert, what it paused, what came back after it */
