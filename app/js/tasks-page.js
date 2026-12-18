@@ -95,8 +95,10 @@
             draft = {
                 editId: existing.id,
                 rel: existing.rel || "",
-                hour0: m ? parseInt(m[1], 10) : 18,
-                minute0: m ? parseInt(m[2], 10) : 0,
+                /* 18 Dec 2026 (report item 65): a stored time like 99:99 was parsed as it was, and the screen then showed
+                   and saved 99:99 (the Date built from it rolls over to another day). The draft keeps a real clock time. */
+                hour0: m ? Math.min(23, Math.max(0, parseInt(m[1], 10) || 0)) : 18,
+                minute0: m ? Math.min(59, Math.max(0, parseInt(m[2], 10) || 0)) : 0,
                 title: existing.title || "",
                 presetIdx: -1,
                 dayMode: dm,
