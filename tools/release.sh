@@ -54,8 +54,8 @@ case "$mode" in
     echo "== gate part $part/4: green at $HEAD_SHA"
     ;;
 --tag)
-    v="$3"
-    msg="$4"
+    v="$2"
+    msg="$3"
     [ -n "$v" ] || { echo "usage: sh tools/release.sh --tag <version> \"<tag message>\""; exit 2; }
     [ -n "$msg" ] || msg="release $v"
     echo "== the gate at $HEAD_SHA"

@@ -146,11 +146,19 @@
         });
         return out;
     }
+    /* 18 Dec 2026 (Claude, the two squares in the strip): two stations are named «1 محمد أيوب» and
+       «2 محمد أيوب», so their first character is a number and the strip drew a «١» chip and a «٢» chip that
+       read as two more letters on a TV. The strip draws ONE «أرقام» chip for every number-initial station:
+       letter === "#" is that group, and it is not a letter anywhere else in this file. */
+    function isDigitLetter(ch) { return !!ch && /[0-9\u0660-\u0669]/.test(ch); }
     function items() {
-        var base = catItems(), out = [], i;
+        var base = catItems(), out = [], i, ch;
         for (i = 0; i < base.length; i++) {
             if (langOnly && base[i].cat !== "translation") continue;
-            if (letter && firstLetter(base[i]) !== letter) continue;
+            if (letter) {
+                ch = firstLetter(base[i]);
+                if (letter === "#" ? !isDigitLetter(ch) : ch !== letter) continue;
+            }
             out.push(base[i]);
         }
         return out;
@@ -310,6 +318,26 @@
         var txt = h + " " + L("س", "h") + " " + (mm < 10 ? "0" : "") + mm + " " + L("د", "m");
         return APL.digits ? APL.digits(txt) : txt;
     }
+    /* 18 Dec 2026 (Claude): «٠ س ٠٠ د» was rejected as too short to read as a duration and «٠٠:٠٠» as a wall
+       clock, so the card says the time in words - «٠ ساعة ٠٠ دقيقة» - with no dot between the two parts, and it
+       is never truncated (the card is a column, so the value has the card's full width). The Arabic number rules
+       are the ones this screen already follows: 1 and 2 carry no digit (ساعة، ساعتان), 3-10 take the plural,
+       11 and up the singular, and 0 takes the singular with its digit («٠ ساعة»). */
+    function cardWord(n, one, two, few, many, pad) {
+        var d = ((pad && n < 10) ? "0" : "") + n;
+        if (APL.lang === "ar") {
+            if (n === 1) return one;
+            if (n === 2) return two;
+            if (n === 0) return num(d) + " " + one;
+            return num(d) + " " + (n <= 10 ? few : many);
+        }
+        return num(d) + " " + (n === 1 ? one : many);
+    }
+    function hmCard(ms) {
+        var m = Math.max(0, Math.round((Number(ms) || 0) / 60000)), h = Math.floor(m / 60), mm = m % 60;
+        return cardWord(h, L("ساعة", "hour"), L("ساعتان", "two hours"), L("ساعات", "hours"), L("ساعة", "hours"), false) +
+            " " + cardWord(mm, L("دقيقة", "minute"), L("دقيقتان", "two minutes"), L("دقائق", "minutes"), L("دقيقة", "minutes"), true);
+    }
     function hmWords(ms) {
         var m = Math.max(0, Math.round((Number(ms) || 0) / 60000)), h = Math.floor(m / 60), mm = m % 60;
         /* plural() returns the bare word for 0 and for 11 and up — that is how the line came out
@@ -430,18 +458,26 @@
         allChip.addEventListener("click", allRun);
         reg(allChip, allRun, { chip: true, letter: "" });
         strip.appendChild(allChip);
-        letters.forEach(function (ch, chAt) {
-            var chip = el("span", "ard__lt" + (letter === ch ? " is-on" : ""), ch);
+        /* 18 Dec 2026 (Claude): every number-initial station shares one «أرقام» chip instead of a chip per digit -
+           the label is a word, so it grows like «الجميع» (ard__lt--wide) */
+        var specs = [], hasDigits = false;
+        letters.forEach(function (ch) {
+            if (isDigitLetter(ch)) { hasDigits = true; return; }
+            specs.push({ ch: ch, label: ch });
+        });
+        if (hasDigits) specs.push({ ch: "#", label: L("أرقام", "Numbers") });
+        specs.forEach(function (sp, chAt) {
+            var chip = el("span", "ard__lt" + (sp.ch === "#" ? " ard__lt--wide" : "") + (letter === sp.ch ? " is-on" : ""), sp.label);
             var run = function () {
                 /* filter, keep the cursor on this chip - found by element, because the chip's index changes when
                    build() moves the list card and the rail into the focus order */
-                if (letter !== ch) { letter = ch; render(listStart + chAt + 1); return; }
+                if (letter !== sp.ch) { letter = sp.ch; render(listStart + chAt + 1); return; }
                 /* the same letter again: keep the filter and move the cursor to its first station; when the
                    filter leaves no station the cursor stays on the chip and the empty line stays up */
                 if (nav && listRowStart >= 0 && tiles[listRowStart]) nav.focus(listRowStart);
             };
             chip.addEventListener("click", run);
-            reg(chip, run, { chip: true, letter: ch });
+            reg(chip, run, { chip: true, letter: sp.ch });
             strip.appendChild(chip);
         });
         c.appendChild(strip);
@@ -570,16 +606,20 @@
            long lines that had to be read as a sentence. Padding sits inside each card (780x140 + 20 gap), the
            only arithmetic in the spec that closes: 140x2 + 20 = 300 and 780x2 + 20 = 1580 of 1600. */
         var grid = el("div", "ard__grid");
-        var mkCard = function (lab, val, cls) {
-            var c = el("div", "ard__card");
+        var mkCard = function (lab, val, cls, col) {
+            var c = el("div", "ard__card" + (col ? " ard__card--col" : ""));
             c.appendChild(el("div", "ard__lab", lab));
             c.appendChild(el("div", "ard__val " + (cls || ""), val));
             grid.appendChild(c);
             return c;
         };
         if (t) {
-            mkCard(L("ساعات الاستماع اليوم", "Listening today"), hmShort(t.day), "ard__listen");
-            mkCard(L("ساعات الاستماع هذا الشهر", "Listening this month"), hmShort(t.month), "ard__month");
+            /* 18 Dec 2026 (Claude, his option 2): the labels drop to «الاستماع اليوم» and «الاستماع هذا الشهر» so the
+               value «٠ ساعة ٠٠ دقيقة» fits on ONE line beside them - the two-line card cost the list a row (the body
+               went 404.7 -> 368.3px, 5 -> 4 rows at fontScale 150), and the value carries its own units, so the
+               shorter label does not take a fact away. Claude's wording, verbatim. */
+            mkCard(L("الاستماع اليوم", "Listening today"), hmCard(t.day), "ard__listen");
+            mkCard(L("الاستماع هذا الشهر", "Listening this month"), hmCard(t.month), "ard__month");
         }
         /* 13 Dec 2026 (owner, on his TV: «بس مبتعرضش اسم المحطة اللي شغالة»): this layout had no line that named
            the station at all - the only sign was a marker on a row that may not even be in the open category.

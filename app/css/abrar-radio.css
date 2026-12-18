@@ -149,6 +149,9 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 /* 13 Dec 2026 (measured): the «الجميع» chip needs 67px of text at 28px and its width:auto lost to the
    60px rule that comes after it in the file, so the word was clipped. Two classes, no !important. */
 .ard .ard__lt--all { width: auto; min-width: 60px; padding: 0 26px; }
+/* 18 Dec 2026 (Claude): the digit group is one chip whose label is a word («أرقام»), so it grows with its text
+   the way «الجميع» does instead of clipping inside the 60px letter chip. */
+.ard .ard__lt--wide { width: auto; min-width: 60px; padding: 0 22px; }
 .ard__lt {
     /* 13 Dec 2026 (measured sweep): the letter chips were the one row that needed layout, not only type -
        28px inside 57px would clip, so the chip grows with the text (72px). */
@@ -331,9 +334,13 @@ body.big-text .ard__top .ard__listen, body.font-150 .ard__top .ard__listen { mar
 .ard__grid { display: flex; flex-wrap: nowrap; width: 100%; margin: -8px; box-sizing: border-box; }
 .ard__card {
     flex: 1 1 0; margin: 8px; box-sizing: border-box; min-width: 0;
-    padding: 14px 18px; border-radius: 16px; background: rgba(255, 255, 255, .055);
+    /* 18 Dec 2026 (measured, Claude's PASS condition): the longest value a card can hold is «١٠ ساعات ٥٩ دقيقة»
+       (10h59m) at 192.2px, and the month card's value box had 188.2px - 4px of ellipsis on the one screen state
+       that is not rare for a heavy listener. Padding 18->16 and the label gap 10->6 give the value 196.2px, so the
+       widest case fits with 4px to spare and the card keeps its height (82.6px, the list keeps its 5 rows). */
+    padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, .055);
     border: 1.5px solid rgba(255, 255, 255, .10); display: flex; flex-direction: row; align-items: baseline;
 }
-.ard__lab { font-size: 28px; line-height: 1.3; color: var(--ab-text-2); white-space: nowrap; flex: 0 0 auto; margin-left: 10px; }
+.ard__lab { font-size: 28px; line-height: 1.3; color: var(--ab-text-2); white-space: nowrap; flex: 0 0 auto; margin-left: 6px; }
 .ard__val { font-size: 28px; line-height: 1.3; font-weight: 600; color: var(--ab-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
 .ard__val.ard__now.is-on::before { content: "\25B6"; font-size: 22px; margin-left: 10px; color: #3DDC84; }
