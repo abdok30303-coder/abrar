@@ -84,7 +84,7 @@
         ".tb-of{font-family:'TbCormorant','TbAmiri',serif;font-feature-settings:'lnum' 1}" +  /* lining figures like the reference "OF 33" (audit r4) */
         ".tb-of{font-size:26px;letter-spacing:4px;opacity:.8;margin-top:0}" +
         ".tb-src{font-size:28px;font-weight:600;font-family:'Plex Arabic',sans-serif;color:#C7CDD8;margin-top:4px}" +
-        ".tb-dhikr-long{font-size:44px;font-family:'TbAmiri',serif;color:var(--tb-tint,#f5ead6);line-height:1.65;text-align:center}" +
+        ".tb-dhikr-long{flex:0 0 auto;font-size:44px;font-family:'TbAmiri',serif;color:var(--tb-tint,#f5ead6);line-height:1.65;text-align:center}" +
         /* a card that scrolls says so: its bottom edge fades out instead of stopping on a hard line */
         ".tb-dhikr-long--scroll{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%)}" +
         /* 13 Dec 2026 (owner): the translation under the Arabic, on screen from the first frame, two lines at most */
@@ -954,7 +954,19 @@
                 return;
             }
             if (c === K.ENTER) {
-                if (e.repeat) return;   /* the remote's own autorepeat is never a press */
+                if (e.repeat) {
+                    /* 18 Dec 2026 (owner, from his TV): a held OK opens «فضل من قال هذا الذكر» and a short OK
+                       counts. The count is taken on the press (his remote sends no keyup), so the press that
+                       became a hold is given back before the virtue opens - a long press leaves no count. */
+                    if (!st.holdUsed && st._lastCountAt && (_now - st._lastCountAt) < 900 && E().untick) {
+                        st.holdUsed = true;
+                        E().untick(st.data, st.data.dhikr, today());
+                        persist();
+                        show("fadl");
+                    }
+                    return;
+                }
+                st.holdUsed = false;
                 diagRaw();              /* the measuring box only: one press arrived from the remote */
                 /* 13 Dec 2026 (owner's decision): the count moved from RELEASE to PRESS. His remote never
                    sends keyup, so every press armed a 450 ms timer, the virtue view opened, and the number

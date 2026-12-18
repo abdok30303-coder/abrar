@@ -107,6 +107,19 @@
         return { display: disp, target: d.target, complete: complete(disp, d.target), diamonds: diamonds(disp, d.target), today: st.per[d.id] };
     }
 
+    /* 18 Dec 2026 (owner, from his TV): OK held opens the dhikr's virtue, and the count is taken on the PRESS
+       because his remote sends no keyup - so the press that turned into a hold has to be given back here, or a
+       long press silently adds one. It never goes below zero. */
+    function untick(st, id, ymd) {
+        st = rollover(st, ymd);
+        var d = dhikr(id);
+        st.dhikr = d.id;
+        st.per[d.id] = Math.max(0, todayOf(st, d.id) - 1);
+        st.days[st.day] = copyPer(st.per);
+        var disp = displayCount(st.per[d.id], d.target);
+        return { display: disp, target: d.target, complete: complete(disp, d.target), diamonds: diamonds(disp, d.target), today: st.per[d.id] };
+    }
+
     /* Reset today's count for one dhikr (yellow key / menu row). */
     function reset(st, id, ymd) {
         st = rollover(st, ymd);
@@ -149,7 +162,7 @@
         setList: setList, list: list,
         dhikr: dhikr, nextDhikr: nextDhikr, style: style, blank: blank, rollover: rollover,
         todayOf: todayOf, displayCount: displayCount, diamonds: diamonds, complete: complete,
-        tick: tick, reset: reset, grandTotal: grandTotal, load: load, save: save,
+        tick: tick, untick: untick, reset: reset, grandTotal: grandTotal, load: load, save: save,
         lastDays: lastDays, DAYS_KEEP: DAYS_KEEP, perTotal: perTotal
     };
     if (typeof module !== "undefined" && module.exports) module.exports = api;
