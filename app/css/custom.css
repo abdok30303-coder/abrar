@@ -7036,3 +7036,28 @@ body.hero-pw .ah-times { display: none; }
 .ah-scard__s { font-size: 20px; line-height: 1.3; font-weight: 600; color: var(--ab-text-3, #B7BECB); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ah-scard.is-empty .ah-scard__t { opacity: .55; }
 .ah-pw__none { font-size: 28px; line-height: 1.5; color: var(--ab-text-2, #C9BFA9); text-align: center; padding: 40px 0; }
+
+/* ---------- 19 Dec 2026 (Claude, the surah picker) ----------
+   The listening page's surah picker was the one place the text-size setting never reached: at fontScale 150 the
+   surah name sat at 20px, the number at 16px and the meta line at 15px, while the same screen's reciter rows and
+   the rest of the app were at 28px+. The owner's «منتقي السور صغير» (14 Dec) had been answered by growing the
+   layout, not the type. Claude's decision: no exception - the picker follows the setting like everything else.
+   The cell has no fixed height, so it grows with its content instead of clipping it. */
+body.big-text .quran-audio-screen .qa-surah-item .qa-item-name,
+body.font-150 .quran-audio-screen .qa-surah-item .qa-item-name { font-size: calc(28px * 1.15); }
+body.big-text .quran-audio-screen .qa-surah-item .qa-item-num,
+body.font-150 .quran-audio-screen .qa-surah-item .qa-item-num { font-size: 28px; }
+body.big-text .quran-audio-screen .qa-surah-item .qa-item-meta,
+body.font-150 .quran-audio-screen .qa-surah-item .qa-item-meta { font-size: 28px; }
+/* the focused/active surah name was pinned at 17px with !important (custom.css:4847) - focusing a surah made its
+   name SMALLER than the others. At the text-size setting it keeps the same size as every other name. */
+body.big-text .quran-audio-screen .qa-surah-item.is-focused .qa-item-name,
+body.font-150 .quran-audio-screen .qa-surah-item.is-focused .qa-item-name,
+body.big-text .quran-audio-screen .qa-surah-item.is-active .qa-item-name,
+body.font-150 .quran-audio-screen .qa-surah-item.is-active .qa-item-name { font-size: calc(28px * 1.15) !important; }
+/* one line per cell: the meta line was wrapping into two lines at 28px and pushing the cell to 88px, which cost a
+   visible row for nothing. The name yields (min-width 0 + ellipsis as the safety net) and the meta never wraps. */
+body.big-text .quran-audio-screen .qa-surah-item .qa-item-meta,
+body.font-150 .quran-audio-screen .qa-surah-item .qa-item-meta { white-space: nowrap; flex: 0 0 auto; }
+body.big-text .quran-audio-screen .qa-surah-item .qa-item-name,
+body.font-150 .quran-audio-screen .qa-surah-item .qa-item-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
