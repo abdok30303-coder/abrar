@@ -285,11 +285,80 @@
 
     var BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>';
 
+    /* ---- the countdown to the next Islamic occasion, in the bar (owner, 18 Dec; Claude's decision, 18 Dec 05:16) ----
+       The bar used to carry the app's name. It now carries «رمضان بعد ٣٤ يومًا و٥ ساعات» while an occasion is
+       within 120 days, and falls back to the name when there is none, when the date cannot be worked out, or
+       when the clock is outside the app's table - a failure shows the name, never a wrong countdown.
+       Claude's rules, implemented as decided: floor the remainder; a unit whose value is zero is not shown; the
+       target is local midnight of the occasion's day; no clock format (never 05:30); one line; Arabic-Indic digits
+       in Arabic only, by a hand table (never Intl, which Tizen may not carry); Arabic counts 1 by word, 2 dual,
+       3-10 plural, 11+ singular accusative; French singular for 0 and 1; seconds only in the last minute. */
+    var CD_MAX = 120 * 86400;
+    var CD_AR_D = ["\u0660", "\u0661", "\u0662", "\u0663", "\u0664", "\u0665", "\u0666", "\u0667", "\u0668", "\u0669"];
+    function cdNum(n, lang) {
+        var t = String(n);
+        return lang === "ar" ? t.replace(/[0-9]/g, function (d) { return CD_AR_D[+d]; }) : t;
+    }
+    var CD_AR = {
+        day: { one: "يوم واحد", two: "يومين", few: "أيام", many: "يومًا" },
+        hour: { one: "ساعة واحدة", two: "ساعتين", few: "ساعات", many: "ساعة" },
+        minute: { one: "دقيقة واحدة", two: "دقيقتين", few: "دقائق", many: "دقيقة" },
+        second: { one: "ثانية واحدة", two: "ثانيتين", few: "ثوانٍ", many: "ثانية" }
+    };
+    var CD_W = { day: ["day", "days"], hour: ["hour", "hours"], minute: ["minute", "minutes"], second: ["second", "seconds"] };
+    var CD_W_FR = { day: ["jour", "jours"], hour: ["heure", "heures"], minute: ["minute", "minutes"], second: ["seconde", "secondes"] };
+    function cdPart(lang, unit, n) {
+        if (lang === "ar") {
+            var a = CD_AR[unit];
+            if (n === 1) return a.one;
+            if (n === 2) return a.two;
+            return cdNum(n, "ar") + " " + (n <= 10 ? a.few : a.many);
+        }
+        var w = (lang === "fr" ? CD_W_FR : CD_W)[unit];
+        return n + " " + (n <= 1 ? w[0] : w[1]);
+    }
+    function cdJoin(lang, a, b) {
+        if (!b) return a;
+        return a + (lang === "ar" ? " و" : (lang === "fr" ? " et " : " and ")) + b;
+    }
+    function cdSpan(days, now, lang, short) {
+        var rem = days * 86400 - (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds());
+        if (rem <= 0) return "";
+        var d = Math.floor(rem / 86400), h = Math.floor(rem % 86400 / 3600), m = Math.floor(rem % 3600 / 60), sec = rem % 60;
+        if (d >= 1) return short ? cdPart(lang, "day", d) : cdJoin(lang, cdPart(lang, "day", d), h ? cdPart(lang, "hour", h) : "");
+        if (h >= 1) return short ? cdPart(lang, "hour", h) : cdJoin(lang, cdPart(lang, "hour", h), m ? cdPart(lang, "minute", m) : "");
+        if (m >= 1) return cdPart(lang, "minute", m);
+        return cdPart(lang, "second", sec || 1);
+    }
+    function cdLang() { return APL.lang === "ar" ? "ar" : (APL.lang === "fr" ? "fr" : "en"); }
+    function cdLabel(short) {
+        try {
+            var I = APL.islamic;
+            if (!I || !I.occasions) return "";
+            var o = I.occasions(), now = new Date(), lang = cdLang(), i, st, list;
+            var groups = [o.core || [], o.all || []];
+            for (var g = 0; g < groups.length; g++) {
+                list = groups[g];
+                for (i = 0; i < list.length; i++) {
+                    st = list[i];
+                    if (!st || typeof st.days !== "number" || st.days > 120) continue;
+                    var nm = (st.ev && st.ev.names) ? st.ev.names[lang === "ar" ? 0 : (lang === "fr" ? 2 : 1)] : st.name;
+                    if (!nm) continue;
+                    if (st.days <= 0) return nm + (lang === "ar" ? " اليوم" : (lang === "fr" ? " aujourd'hui" : " today"));
+                    var sp = cdSpan(st.days, now, lang, short);
+                    if (sp) return nm + (lang === "ar" ? " بعد " : (lang === "fr" ? " dans " : " in ")) + sp;
+                }
+            }
+            return "";
+        } catch (e) { return ""; }
+    }
+
     /* opts.back: a sub-screen hands the bar the way out, and the bar puts «رجوع» first on the left */
     function topBar(opts) {
         var bar = el("div", "ah-top");
         var right = el("div", "ah-top__side");
-        var brand = el("div", "ah-brand", "<span>" + L("أبرار", "Abrar") + "</span>");
+        var cdText = cdLabel();
+        var brand = el("div", "ah-brand" + (cdText ? " ah-brand--cd" : ""), "<span>" + (cdText || L("أبرار", "Abrar")) + "</span>");
         right.appendChild(brand);
         /* the screen's own name rides in the top bar: the radio and the tasbih fill the screen, so a title
            in the flow would eat the cards' height */
@@ -452,9 +521,40 @@
         } catch (e) {}
         return list;
     }
+    /* the bar is built at boot, when js/islamic.js may not have loaded yet - so the countdown is filled in by the
+       app's own ticks (the Home Screen's one-second ticker and this file's 30 s wxTick). No timer of its own: a
+       repeating timer in app code keeps a Node process alive and hung two release gates (see data-pack.js). */
+    function updateCountdown() {
+        var bar = document.querySelector(".ah-top .ah-brand");
+        if (!bar) return;
+        var sp = bar.querySelector("span");
+        if (!sp) return;
+        var t = cdLabel();
+        if (!t) return;
+        if (!bar.classList.contains("ah-brand--cd")) bar.classList.add("ah-brand--cd");
+        if (sp.textContent === t) return;
+        sp.textContent = t;
+        /* Claude's rule for a name too long for the bar: drop the smaller unit («٣٤ يومًا» without the hours),
+           and if it still does not fit show the app's name - never an ellipsis, which can cut a number. */
+        if (!cdFits(sp, bar)) {
+            var s2 = cdLabel(true);
+            sp.textContent = s2 || L("أبرار", "Abrar");
+            if (!s2) bar.classList.remove("ah-brand--cd");
+        }
+    }
+    function cdFits(sp, brand) {
+        try {
+            var barEl = brand.parentNode;                      /* .ah-top, not the brand box: the brand is a small flex item */
+            while (barEl && barEl.className.indexOf("ah-top") < 0 && barEl !== document.body) barEl = barEl.parentNode;
+            if (!barEl || barEl === document.body) return true;
+            var dateEl = barEl.querySelector(".ah-top__center");
+            var room = barEl.clientWidth - (dateEl ? dateEl.getBoundingClientRect().width : 0) - 24;
+            return sp.getBoundingClientRect().width <= room;
+        } catch (e) { return true; }
+    }
     APL.abrarChrome = {
         wxTick: wxTick, topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine,
-                        withBarTiles: withBarTiles };
+        updateCountdown: updateCountdown, withBarTiles: withBarTiles };
 })(window);
 
 /* ============================================================

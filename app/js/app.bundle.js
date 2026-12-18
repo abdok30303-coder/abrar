@@ -28908,6 +28908,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.43:  شريط الستارة بقى يحمل عدّاد المناسبة الجاية بدل اسم التطبيق: «رمضان بعد ٥١ يومًا و١٨ ساعة». القرار قرار كلود ونُفّذ حرفيًا (تقطيع لتحت، الوحدة الصفرية ماتظهرش، ثواني في آخر دقيقة بس، أرقام عربية-هندية في العربي، سطر واحد، مقاس vw). مقيس على 1920×1080 و1280×720 في العربي والإنجليزي والفرنسي: النص بيبان كامل ومفيش تجاوز. لو مفيش مناسبة في ١٢٠ يوم أو الحساب فشل بيرجع اسم «أبرار».",
                 "✔ 1.0.42:  السبحة: نص الذكر الطويل بقى يبان كامل — كان في حد أقصى ثابت ٢٦٠px في الـCSS بيقطع آخر الدعاء، واتشال. مقيس: ١٦٢ حرف بقت ٣٦٣px كاملة على 1920×1080 و٢٥١px كاملة على 1280×720، من غير أي قطع ولا تغطية للعدّاد.",
                 "✔ 1.0.41:  الأذكار: الصفحة بترجّع كروتها لما تتقفل (كانت بتفضل في الذاكرة بعد القفل). مقيس: ٢٧ كارت قبل القفل ← ٠ بعده، وعدد العناصر ثابت ٤١٥ على ٤ دورات فتح وقفل.",
                 "✔ 1.0.40:  الحديث: الضغط المطوّل على الحديث في القائمة بيفتح شرح الحديث ومعاني الكلمات (زي ما بيعمل في شاشة القراءة)، والضغطة القصيرة بتفتح الحديث زي ما هي.",
@@ -28987,6 +28988,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.43:  The top bar now carries the countdown to the next Islamic occasion instead of the app name: «Ramadan in 51 days and 18 hours». Claude's decision implemented as written (floor, zero units hidden, seconds only in the last minute, Arabic-Indic digits in Arabic, one line, vw sizing). Measured at 1920x1080 and 1280x720 in Arabic, English and French: the text shows in full with no overflow. With no occasion within 120 days, or if the date cannot be worked out, it falls back to «أبرار».",
                 "✔ 1.0.42:  Tasbih: the long dhikr text now shows in full - a fixed 260px cap in the CSS was cutting the end of it, and it is gone. Measured: the 162-character dhikr is 363px complete at 1920x1080 and 251px complete at 1280x720, with nothing cut and nothing covering the counter.",
                 "✔ 1.0.41:  Adhkar: the screen gives its cards back when it closes (they stayed in the document before). Measured: 27 cards before the close -> 0 after, node count flat at 415 over four open/close rounds.",
                 "✔ 1.0.40:  Hadith: holding OK on a row in the list opens the hadith's explanation and word meanings (as in the reader), while a short press still just opens the hadith.",
@@ -37181,11 +37183,80 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     var BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>';
 
+    /* ---- the countdown to the next Islamic occasion, in the bar (owner, 18 Dec; Claude's decision, 18 Dec 05:16) ----
+       The bar used to carry the app's name. It now carries «رمضان بعد ٣٤ يومًا و٥ ساعات» while an occasion is
+       within 120 days, and falls back to the name when there is none, when the date cannot be worked out, or
+       when the clock is outside the app's table - a failure shows the name, never a wrong countdown.
+       Claude's rules, implemented as decided: floor the remainder; a unit whose value is zero is not shown; the
+       target is local midnight of the occasion's day; no clock format (never 05:30); one line; Arabic-Indic digits
+       in Arabic only, by a hand table (never Intl, which Tizen may not carry); Arabic counts 1 by word, 2 dual,
+       3-10 plural, 11+ singular accusative; French singular for 0 and 1; seconds only in the last minute. */
+    var CD_MAX = 120 * 86400;
+    var CD_AR_D = ["\u0660", "\u0661", "\u0662", "\u0663", "\u0664", "\u0665", "\u0666", "\u0667", "\u0668", "\u0669"];
+    function cdNum(n, lang) {
+        var t = String(n);
+        return lang === "ar" ? t.replace(/[0-9]/g, function (d) { return CD_AR_D[+d]; }) : t;
+    }
+    var CD_AR = {
+        day: { one: "يوم واحد", two: "يومين", few: "أيام", many: "يومًا" },
+        hour: { one: "ساعة واحدة", two: "ساعتين", few: "ساعات", many: "ساعة" },
+        minute: { one: "دقيقة واحدة", two: "دقيقتين", few: "دقائق", many: "دقيقة" },
+        second: { one: "ثانية واحدة", two: "ثانيتين", few: "ثوانٍ", many: "ثانية" }
+    };
+    var CD_W = { day: ["day", "days"], hour: ["hour", "hours"], minute: ["minute", "minutes"], second: ["second", "seconds"] };
+    var CD_W_FR = { day: ["jour", "jours"], hour: ["heure", "heures"], minute: ["minute", "minutes"], second: ["seconde", "secondes"] };
+    function cdPart(lang, unit, n) {
+        if (lang === "ar") {
+            var a = CD_AR[unit];
+            if (n === 1) return a.one;
+            if (n === 2) return a.two;
+            return cdNum(n, "ar") + " " + (n <= 10 ? a.few : a.many);
+        }
+        var w = (lang === "fr" ? CD_W_FR : CD_W)[unit];
+        return n + " " + (n <= 1 ? w[0] : w[1]);
+    }
+    function cdJoin(lang, a, b) {
+        if (!b) return a;
+        return a + (lang === "ar" ? " و" : (lang === "fr" ? " et " : " and ")) + b;
+    }
+    function cdSpan(days, now, lang, short) {
+        var rem = days * 86400 - (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds());
+        if (rem <= 0) return "";
+        var d = Math.floor(rem / 86400), h = Math.floor(rem % 86400 / 3600), m = Math.floor(rem % 3600 / 60), sec = rem % 60;
+        if (d >= 1) return short ? cdPart(lang, "day", d) : cdJoin(lang, cdPart(lang, "day", d), h ? cdPart(lang, "hour", h) : "");
+        if (h >= 1) return short ? cdPart(lang, "hour", h) : cdJoin(lang, cdPart(lang, "hour", h), m ? cdPart(lang, "minute", m) : "");
+        if (m >= 1) return cdPart(lang, "minute", m);
+        return cdPart(lang, "second", sec || 1);
+    }
+    function cdLang() { return APL.lang === "ar" ? "ar" : (APL.lang === "fr" ? "fr" : "en"); }
+    function cdLabel(short) {
+        try {
+            var I = APL.islamic;
+            if (!I || !I.occasions) return "";
+            var o = I.occasions(), now = new Date(), lang = cdLang(), i, st, list;
+            var groups = [o.core || [], o.all || []];
+            for (var g = 0; g < groups.length; g++) {
+                list = groups[g];
+                for (i = 0; i < list.length; i++) {
+                    st = list[i];
+                    if (!st || typeof st.days !== "number" || st.days > 120) continue;
+                    var nm = (st.ev && st.ev.names) ? st.ev.names[lang === "ar" ? 0 : (lang === "fr" ? 2 : 1)] : st.name;
+                    if (!nm) continue;
+                    if (st.days <= 0) return nm + (lang === "ar" ? " اليوم" : (lang === "fr" ? " aujourd'hui" : " today"));
+                    var sp = cdSpan(st.days, now, lang, short);
+                    if (sp) return nm + (lang === "ar" ? " بعد " : (lang === "fr" ? " dans " : " in ")) + sp;
+                }
+            }
+            return "";
+        } catch (e) { return ""; }
+    }
+
     /* opts.back: a sub-screen hands the bar the way out, and the bar puts «رجوع» first on the left */
     function topBar(opts) {
         var bar = el("div", "ah-top");
         var right = el("div", "ah-top__side");
-        var brand = el("div", "ah-brand", "<span>" + L("أبرار", "Abrar") + "</span>");
+        var cdText = cdLabel();
+        var brand = el("div", "ah-brand" + (cdText ? " ah-brand--cd" : ""), "<span>" + (cdText || L("أبرار", "Abrar")) + "</span>");
         right.appendChild(brand);
         /* the screen's own name rides in the top bar: the radio and the tasbih fill the screen, so a title
            in the flow would eat the cards' height */
@@ -37348,9 +37419,40 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         } catch (e) {}
         return list;
     }
+    /* the bar is built at boot, when js/islamic.js may not have loaded yet - so the countdown is filled in by the
+       app's own ticks (the Home Screen's one-second ticker and this file's 30 s wxTick). No timer of its own: a
+       repeating timer in app code keeps a Node process alive and hung two release gates (see data-pack.js). */
+    function updateCountdown() {
+        var bar = document.querySelector(".ah-top .ah-brand");
+        if (!bar) return;
+        var sp = bar.querySelector("span");
+        if (!sp) return;
+        var t = cdLabel();
+        if (!t) return;
+        if (!bar.classList.contains("ah-brand--cd")) bar.classList.add("ah-brand--cd");
+        if (sp.textContent === t) return;
+        sp.textContent = t;
+        /* Claude's rule for a name too long for the bar: drop the smaller unit («٣٤ يومًا» without the hours),
+           and if it still does not fit show the app's name - never an ellipsis, which can cut a number. */
+        if (!cdFits(sp, bar)) {
+            var s2 = cdLabel(true);
+            sp.textContent = s2 || L("أبرار", "Abrar");
+            if (!s2) bar.classList.remove("ah-brand--cd");
+        }
+    }
+    function cdFits(sp, brand) {
+        try {
+            var barEl = brand.parentNode;                      /* .ah-top, not the brand box: the brand is a small flex item */
+            while (barEl && barEl.className.indexOf("ah-top") < 0 && barEl !== document.body) barEl = barEl.parentNode;
+            if (!barEl || barEl === document.body) return true;
+            var dateEl = barEl.querySelector(".ah-top__center");
+            var room = barEl.clientWidth - (dateEl ? dateEl.getBoundingClientRect().width : 0) - 24;
+            return sp.getBoundingClientRect().width <= room;
+        } catch (e) { return true; }
+    }
     APL.abrarChrome = {
         wxTick: wxTick, topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine,
-                        withBarTiles: withBarTiles };
+        updateCountdown: updateCountdown, withBarTiles: withBarTiles };
 })(window);
 
 /* ============================================================
@@ -39084,6 +39186,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (APL.homeCovered && APL.homeCovered()) return;
             syncRadioPill();
             update();
+            /* 18 Dec 2026 (owner): the bar's countdown to the next occasion is refreshed on this tick - the same
+               second the clock uses, with no timer of its own */
+            if (APL.abrarChrome && APL.abrarChrome.updateCountdown) APL.abrarChrome.updateCountdown();
         }, 1000);
         /* the times can change under the screen (a new day, a new city) */
         if (!open.timer) open.timer = setInterval(function () { if (openFlag && !document.hidden) render(); }, 60000);
