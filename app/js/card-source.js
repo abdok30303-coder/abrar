@@ -81,12 +81,21 @@
                     : (APL.lang === "ar" ? "امسح الكود بموبايلك · رجوع يقفل" : "Scan the code with your phone · Back closes")));
         inner.appendChild(box);
     }
+    /* the screen is authored on the 1920x1080 canvas like every other one: the scale is written on its own root
+       from innerWidth/1920, or at 1280 the left half of the card sits off the screen. */
+    function fitScale() {
+        try {
+            var w = global.innerWidth || 1920;
+            if (root) root.style.setProperty("--ab-s", w / 1920);
+        } catch (e) {}
+    }
     function show(e, verseRun) {
         if (!e) return;
         entry = e; onVerse = verseRun || null;
         if (!root) build();
         open = true;
         render();
+        fitScale();
         if (APL.showScreen) APL.showScreen(root, true); else root.classList.add("is-open");
         if (APL.focusScreen) { try { APL.focusScreen(root); } catch (eF) {} }
     }
