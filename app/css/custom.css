@@ -6972,11 +6972,15 @@ html body .mq__paper.hl-on .mq__ayah.is-target.is-active-ayah {
 .qa-fav-chip__h { font-size: 24px; line-height: 1; color: #e8546a; }
 .qa-fav-chip:not(.is-added) .qa-fav-chip__h { color: rgba(255, 255, 255, .55); }
 
+/* 18 Dec 2026 (owner's TV photo: «الكارت بيقطع آخر الدعاء»): this rule capped the reading at a fixed 260px
+   with overflow hidden and a fade, and the JS in js/tasbih.js (fitReading) could not override it - it measures
+   the space the column really has, and against a 260px cap its own "does it overflow?" test came out negative,
+   so the fade-and-scroll it is written to apply never ran and the text was simply CUT. The cap is gone: the
+   reading takes the height it needs, and when it really does not fit, fitReading pins it to the measured limit
+   and adds the fade and the scroll. Measured at 1920x1080 on the long morning dhikr (162 characters): the box
+   was 260px against 363px of text; after this it fits or scrolls, and nothing is cut without the fade. */
 .tb-dhikr-long {
-    max-height: 260px;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent);
-    mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent);
+    overflow: visible;
 }
 
 /* ============================================================================
