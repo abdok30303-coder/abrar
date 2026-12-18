@@ -5334,7 +5334,6 @@ window.APL_LANG_FR = {
  "Zakat al-Fitr amount per person": "Montant de la zakât al-Fitr par personne",
  "Quantity per person (kg)": "Quantité par personne (kg)",
  "Price per kg of this food": "Prix au kg de cet aliment",
- "Has a full lunar year passed on this wealth (hawl)?": "Une année lunaire complète (hawl) est-elle passée sur ces biens ?",
  "No, not yet": "Non, pas encore",
  "Is the gold and silver jewellery you wear for adornment?": "Les bijoux en or et en argent sont-ils portés comme parure ?",
  "No, savings or trade (count it)": "Non, épargne ou commerce (à compter)",
@@ -5415,8 +5414,6 @@ window.APL_LANG_FR = {
  "Nisab (595 g of silver)": "Nisab (595 g d'argent)",
  "Below the nisab, so no zakat is due now.": "En dessous du nisab, donc aucune zakât n'est due maintenant.",
  "At or above the nisab: zakat is due and paid on harvest day (no hawl required).": "Au niveau du nisab ou au-dessus : la zakât est due et payée le jour de la récolte (pas de hawl requis).",
- "At or above the nisab. Zakat is due once a full lunar year has passed on it.": "Au niveau du nisab ou au-dessus. La zakât est due une fois qu'une année lunaire complète s'est écoulée.",
- "The year (hawl) is not complete, so zakat is not due yet. It becomes due when a lunar year passes on the nisab.": "L'année (hawl) n'est pas complète, donc la zakât n'est pas encore due. Elle devient due quand une année lunaire passe sur le nisab.",
  "No price is available to check the nisab (or an asset could not be valued). This is the zakat if the total reaches the nisab:": "Aucun prix n'est disponible pour vérifier le nisab (ou un actif n'a pas pu être évalué). Voici la zakât si le total atteint le nisab :",
  "This is the built-in value for 1447 / 2026 and may be outdated; check this year's value from Dar al-Ifta.": "Valeur intégrée pour 1447 / 2026, peut-être périmée ; vérifiez la valeur de cette année auprès de Dar al-Iftâ'.",
  "Pure gold equivalent (24k)": "Équivalent en or pur (24 carats)",
@@ -7336,6 +7333,9 @@ window.APL_LANG_FR = {
     "This grandchild already inherits in their own right, so the law usually gives no extra obligatory bequest. Specialists disagree on this point, and the result may differ. Please ask a mufti or an inheritance lawyer before relying on these numbers.": "Cet petit-enfant hérite déjà en son propre nom, la loi ne lui accorde donc normalement pas de legs obligatoire en plus de sa part. Les spécialistes divergent sur ce point et le résultat peut différer. Demandez l'avis d'un mufti ou d'un juriste en héritage avant de vous fier à ces chiffres.",
     "Shares are valued at the date of death. Pension and insurance payouts are usually distributed under the social insurance law, not inheritance shares, so they are left out of this calculation. Ask your insurance office.": "Les actions sont évaluées à leur valeur au jour du décès. La pension et les indemnités d'assurance sont en général réparties selon la loi sur l'assurance sociale, et non selon les parts d'héritage, donc elles ne sont pas comptées ici. Renseignez-vous auprès de votre caisse d'assurance.",
     "Calculated under Egyptian law, where the grandfather shares with siblings. Schools of thought differ on this point, so ask a specialist if it matters.": "Calculé selon le droit égyptien, où le grand-père partage avec les frères et sœurs. Les écoles juridiques divergent sur ce point, demandez conseil à un spécialiste si cela compte.",
+    "Has a full Hijri year passed while your wealth stayed at or above the nisab?": "Une année hégirienne complète s'est-elle écoulée, avec vos biens restés au niveau du nisab ou au-dessus ?",
+    "The year is complete, so zakat is due if your wealth has reached the nisab. This figure is an estimate; confirm the final amount with a specialist.": "L'année est complète, donc la zakat est due si vos biens atteignent le nisab. Ce montant est une estimation ; confirmez-le avec un spécialiste.",
+    "The year is not complete yet, so zakat is not due now.": "L'année n'est pas encore complète, donc la zakat n'est pas due maintenant.",
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -28971,6 +28971,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.58:  الزكاة: صياغة سؤال الحول ونتيجة الحالتين بقت بنص كلود (عربي/إنجليزي/فرنسي)، وتاريخ اكتمال الحول بيظهر بس لما المستخدم يدخل تاريخ بداية.",
                 "✔ 1.0.57:  الفرنسي: أول يوم من رمضان وأول يوم من ذي الحجة بقوا «1er jour» بدل «1e jour»، وقاعدة العصر الحنفي بقت بتقول ضعف ارتفاع الشيء مش ضعف الشيء.",
                 "✔ 1.0.56:  جولة المراجعة التانية: تصحيحات فرنسية (صياغة الإقامة، «argent» بين الفضة والنقود، d'Abrar، tasbih، Maghrib)، وقفل الصلاة بقى بيمشي على يوم التطبيق مش يوم الجهاز ومؤقته جوه مؤقتات التطبيق، والزكاة بقت بتقيّم الوزن الدقيق وبترفض الوزن السالب.",
                 "✔ 1.0.55:  الراديو: مواضع التركيز في القائمة بقت بتتحسب بعد ترتيب البلاطات النهائي بدل ما تتنقل من ترتيب تاني، فمفيش احتمال إن المؤشر يقع على عنصر غلط لما الحروف تصفّي.",
@@ -29065,6 +29066,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.58:  Zakat: the hawl question and both results are Claude's wording (Arabic/English/French), and the completion date only shows when the user gave a start date.",
                 "✔ 1.0.57:  French: the first day of Ramadan and of Dhul-Hijjah read «1er jour» instead of «1e jour», and the Hanafi Asr rule now says twice the height of the object, not twice the object.",
                 "✔ 1.0.56:  Second review round: French wording fixes (the iqama line, argent for money vs silver, d'Abrar, tasbih, Maghrib), the prayer lock follows the app's day instead of the device date and its timer lives in the app's registry, and zakat values the exact weight and rejects a negative one.",
                 "✔ 1.0.55:  Radio: the list's focus positions are worked out after the final tile order instead of being carried over from a different one, so the cursor cannot land on the wrong element when a letter filters.",
