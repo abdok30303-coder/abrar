@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.48:  تعويض مسافات Tizen 6.0: التطبيق بيقيس عند التشغيل هل الشاشة بتدعم مسافات الفليكس، ولو مش بتدعم بيلبس ملف CSS مولَّد بيحوّل كل مسافة لهامش. وزيادة: ?noflexgap=1 في الرابط بيوريك الحالة دي على أي تلفزيون.",
                 "✔ 1.0.47:  الجد مع الإخوة: التنبيه بقى بيقول إن الحساب بحسب القانون المصري وإن المذاهب اختلفت، بدل ما يقول إن النتيجة غير متحققة. ومعاه سطر يوضح إن المعاش والتعويضات مش من ضمن التركة اللي بتتحسب.",
                 "✔ 1.0.46:  الوصية الواجبة: الحفيد اللي بيرث بنفسه مبقاش يوقف الحساب، بقى بياخد ميراثه وبس والتطبيق بيقول السبب بكلام واضح (قرار كلود على المادة ٧٦).",
                 "✔ 1.0.45:  سطر مرجع القانون المصري في «مسائل خاصة» بقى مترجم للفرنسي كمان، وتوثيق في المحرك لسبب رفض حالة «معه نصيب فبيتكمّل» في الوصية الواجبة (المادة ٧٦) بدل التخمين.",
@@ -197,6 +198,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.48:  Tizen 6.0 gap compensation: at boot the app measures whether the screen supports flex gap, and when it does not it loads a generated stylesheet that writes every gap as a margin. Plus ?noflexgap=1 in the URL shows that state on any TV.",
                 "✔ 1.0.47:  Grandfather with siblings: the note now says the calculation follows Egyptian law and that the schools differ, instead of calling the result unverified. Plus a line on the estate screen saying the pension and insurance payouts are not part of it.",
                 "✔ 1.0.46:  Obligatory bequest: a grandchild who already inherits no longer stops the calculation; they keep their inheritance and the screen says why (Claude's ruling on art. 76).",
                 "✔ 1.0.45:  The Egyptian law reference line in «Special cases» now has its French text too, and the engine documents why the obligatory bequest's top-up case (art. 76) is refused rather than guessed.",
