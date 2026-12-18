@@ -651,12 +651,51 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         return c;
     }
 
+    /* 18 Dec 2026 (main): the hikam library and the tafsir are no longer in the package - they are fetched the
+       first time a screen needs them and kept on the TV afterwards. The package is 5.17 MB smaller and nothing is
+       cut: the same hikam and the same tafsir, once the network has been there. */
+    var REMOTE = { hekam: 1, tafsir: 1, "tafsir-muyassar": 1 };
+    var REMOTE_BASE = "https://raw.githubusercontent.com/abdok30303-coder/abrar/data-v1/";
+    var IDB_DB = "apl-packs", IDB_STORE = "packs", idbP = null;
+
+    function idb() {
+        if (idbP) return idbP;
+        idbP = new Promise(function (resolve) {
+            try {
+                var f = global.indexedDB;
+                if (!f) { resolve(null); return; }
+                var rq = f.open(IDB_DB, 1);
+                rq.onupgradeneeded = function () { try { rq.result.createObjectStore(IDB_STORE); } catch (e) {} };
+                rq.onsuccess = function () { resolve(rq.result); };
+                rq.onerror = function () { resolve(null); };
+            } catch (e) { resolve(null); }
+        });
+        return idbP;
+    }
+    function cacheGet(key, cb) {
+        idb().then(function (db) {
+            if (!db) { cb(null); return; }
+            try {
+                var rq = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(key);
+                rq.onsuccess = function () { cb(rq.result || null); };
+                rq.onerror = function () { cb(null); };
+            } catch (e) { cb(null); }
+        }, function () { cb(null); });
+    }
+    function cachePut(key, buf) {
+        idb().then(function (db) {
+            if (!db) return;
+            try { db.transaction(IDB_STORE, "readwrite").objectStore(IDB_STORE).put(buf, key); } catch (e) {}
+        }, function () {});
+    }
+
     function loadContainer(g, cb) {
         var c = containers[g];
         if (c && c.ok) { cb(null, c); return; }
         if (c && c.err) { cb(c.err); return; }
         if (waiting[g]) { waiting[g].push(cb); return; }
         waiting[g] = [cb];
+        if (REMOTE[g] === 1) { loadRemote(g); return; }
         var url = asset(DIR + g + ".pk");
         var x = new global.XMLHttpRequest();
         x.open("GET", url, true);
@@ -684,6 +723,43 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         };
         x.onerror = x.ontimeout = x.onabort = function () { done(new Error("pack unavailable: " + g)); };
         try { x.send(); } catch (e) { done(e); }
+    }
+
+    /* the cache first, then the published pack; a pack that arrived is kept for the next launch */
+    function loadRemote(g) {
+        function settle(err, parsed) {
+            var cbs = waiting[g] || [];
+            delete waiting[g];
+            if (parsed) containers[g] = parsed;
+            for (var i = 0; i < cbs.length; i++) { try { cbs[i](err, parsed); } catch (e) {} }
+        }
+        function use(buf, fromCache) {
+            try {
+                if (!buf || !buf.byteLength) throw new Error("empty pack: " + g);
+                var parsed = parse(buf);
+                parsed.ok = true;
+                parsed.name = g;
+                parsed.at = Date.now();
+                parsed.cached = !!fromCache;
+                if (!fromCache) cachePut("pack:" + g, buf);
+                settle(null, parsed);
+            } catch (e) { settle(e); }
+        }
+        cacheGet("pack:" + g, function (hit) {
+            if (hit) { use(hit, true); return; }
+            var x = new global.XMLHttpRequest();
+            x.open("GET", REMOTE_BASE + DIR + g + ".pk", true);
+            x.responseType = "arraybuffer";
+            x.timeout = 30000;
+            x.onload = function () {
+                try {
+                    if (x.status !== 0 && (x.status < 200 || x.status >= 300)) throw new Error("HTTP " + x.status);
+                    use(x.response, false);
+                } catch (e) { settle(e); }
+            };
+            x.onerror = x.ontimeout = x.onabort = function () { settle(new Error("offline:" + g)); };
+            try { x.send(); } catch (e) { settle(e); }
+        });
     }
 
     function decodedBlock(c, index, cb) {
@@ -29195,6 +29271,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.66:  مكتبة الحكم والتفسير بقوا بيتحملوا أول مرة وبعدها بيتخزّنوا — الحزمة بقت أصغر ٥ ميجا من غير ما ينقص أي محتوى",
                 "✔ 1.0.65:  خلفيات المحراب والبيت بقت أخف بـ١ ميجا بنفس الشكل (قصّ 16:9 زي ما الشاشة بتعرضها بالظبط)",
                 "✔ 1.0.64:  الضغط على كارت النص بيفتح شاشة مصدرها: الإحالة وكود QR للرابط المنشور، والآية بتروح للمصحف",
                 "✔ 1.0.63:  الكارت بقى يوصل للتلفزيون: صلّحنا سيرفرات المصادر في الحزمة، ولون رابط المصدر بقى محسوب على كل ثيم",
@@ -29297,6 +29374,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.66:  The hikam library and the tafsir download on first open and stay on the TV - the package is 5 MB smaller with nothing removed",
                 "✔ 1.0.65:  The wallpapers are a megabyte lighter with the same picture (cropped to 16:9, exactly what the screen already showed)",
                 "✔ 1.0.64:  Pressing the text card opens its source screen: the citation and a QR of the published link, and an ayah still opens in the mushaf",
                 "✔ 1.0.63:  The card now reaches the TV: the pack's source servers are declared in the package, and the source link colour is measured per theme",
