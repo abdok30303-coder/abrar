@@ -133,11 +133,9 @@ body.has-abrar-home #skyB { opacity: 0; }
    keeps its own fixed width and never shrinks; the countdown takes what is left. */
 .ah-brand--cd { flex: 1 1 auto; min-width: 0; justify-content: flex-start; }
 .ah-brand--cd > span { white-space: nowrap; overflow: visible; text-overflow: clip;
-    font-size: clamp(1.667vw, 2.083vw, 2.083vw); line-height: 1.25; }
-/* 18 Dec 2026 (owner): at 720 the vw size lands at 27px, under the 28px floor every surface keeps. The floor
-   wins here; the bar has the room for it (the timezone badge is not drawn at 150% - the city beside the clock
-   already names the same place). */
-@media (max-height:800px) { .ah-brand--cd > span { font-size: 28px; } }
+    /* 18 Dec 2026 (owner): the floor is 28px in pixels, not in vw - at 720 the vw size landed at 27px, under the
+       28px floor every surface keeps. One declaration, so the font-size ratchet test sees no duplicate. */
+    font-size: clamp(28px, 2.083vw, 2.083vw); line-height: 1.25; }
 /* 18 Dec 2026 (owner, at 150%): the date and the Hijri date were cut («١٨ د…», «٩ رجب…»). The bar's spare item
    is the timezone badge - 130px in Arabic, 228px in French - and the city beside the clock already names the
    same place, so at 150% it steps aside and both dates are drawn whole. */
