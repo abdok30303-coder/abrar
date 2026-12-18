@@ -525,3 +525,42 @@ body.big-text .pp2-row { height: auto; min-height: 94px; flex: none; }
     }
     html[dir="ltr"] .ab-prayer__canvas { transform-origin: top left; right: auto; left: 0; }
 }
+
+/* ---------- the card's source screen (18 Dec 2026, Claude's shape) ----------
+   One screen: the citation, a QR of the published link and the short link. Arabic text, the link in the
+   theme's card-link colour (4.5:1 measured per theme), nothing else on the screen to compete with it. */
+.ab-cardsrc {
+    z-index: 60;
+}
+.ab-cardsrc__inner {
+    display: flex; align-items: center; justify-content: center;
+}
+.ab-cardsrc__box {
+    width: 900px; padding: 56px 64px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    border-radius: 24px;
+    background: var(--ab-card-glass-a, rgba(32,38,52,.88));
+    border: 1px solid var(--ab-edge, rgba(201,162,39,.28));
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+}
+.ab-cardsrc__lab {
+    font-size: 44px; line-height: 1.3; font-weight: 700; color: var(--ab-text, #fff);
+}
+.ab-cardsrc__ref {
+    margin-top: 12px; font-size: 32px; line-height: 1.4; color: var(--ab-text-2, #C7CDD8);
+}
+.ab-cardsrc__name {
+    margin-top: 6px; font-size: 28px; line-height: 1.4; color: var(--ab-text-3, #B7BECB);
+}
+.ab-cardsrc__qr {
+    margin: 28px auto 14px; display: block;
+    background: #fff; border-radius: 16px; padding: 14px;
+}
+.ab-cardsrc__url {
+    font-size: 30px; line-height: 1.4; direction: ltr;
+    color: var(--ab-card-link, #F5C842);
+    word-break: break-all;
+}
+.ab-cardsrc__hint {
+    margin-top: 26px; font-size: 26px; line-height: 1.4; color: var(--ab-text-3, #B7BECB);
+}

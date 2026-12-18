@@ -770,13 +770,24 @@
         card.appendChild(box);
         /* v0.2.1 (design round 6, Muse): the card shows one verse with its reference, so its press opens
            that verse in the mushaf - not the wisdom library, which is a different screen entirely. */
-        var run = function () {
+        var jump = function () {
             try {
                 var v = APL.dailyAyah ? APL.dailyAyah.today() : null;
                 if (v && APL.quran && APL.quran.atVerse) { APL.quran.atVerse(v.s, v.a); return; }
                 if (APL.quran) { APL.quran.open(); return; }
             } catch (e) {}
             if (APL.prayerPage && APL.prayerPage.openHekam) APL.prayerPage.openHekam();
+        };
+        /* 18 Dec 2026 (Claude): OK on the card opens its source screen - the citation, a QR of the published
+           link and the short link, since the card itself has no room for either. An ayah entry keeps its old
+           jump to the verse: OK again inside the source screen. */
+        var run = function () {
+            var kind = homeTextKind(), e = kind === "none" ? null : packEntry(kind, box);
+            if (e && APL.cardSource && APL.cardSource.open) {
+                APL.cardSource.open(e, (e.type === "ayah" || kind === "ayah") ? jump : null);
+                return;
+            }
+            jump();
         };
         card.addEventListener("click", run);
         reg(card, run);
@@ -873,16 +884,18 @@
     /* 18 Dec 2026 (main): the verified card pack first. One text a day tied to the date, the same one the
        mihrab shows, and only an entry measured to fit the column in three lines - a religious text is never
        cut with an ellipsis. The older per-kind packs stay as the fallback when the pack has nothing. */
-    function packMarkup(kind, box) {
+    function packEntry(kind, box) {
         try {
-            if (!APL.cardToday) return "";
+            if (!APL.cardToday) return null;
             var w = (box && box.clientWidth) || 0;
             var d = new Date();
-            var key = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
-            var e = APL.cardToday(kind, w, key);
-            if (!e) return "";
-            return hkBox(e.arabic, APL.lang === "ar" ? e.label_ar : e.label_latin);
-        } catch (eP) { return ""; }
+            return APL.cardToday(kind, w, d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate());
+        } catch (eP) { return null; }
+    }
+    function packMarkup(kind, box) {
+        var e = packEntry(kind, box);
+        if (!e) return "";
+        return hkBox(e.arabic, APL.lang === "ar" ? e.label_ar : e.label_latin);
     }
     function fillWisdom(box, card) {
         var kind = homeTextKind();
