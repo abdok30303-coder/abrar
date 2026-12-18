@@ -580,7 +580,13 @@
         if (name === "read") {
             var pg = APL.khatma.state().page;
             if (!rangeReady(data.pages[pg - 1], data.pages[pg])) {
-                whenLoaded(loadRange(data.pages[pg - 1], data.pages[pg]), function () { show(name, focus); });
+                /* 18 Dec 2026 (report item 46): the callback called show("read") unconditionally, so a reader who moved
+                   to the surah list or the search while the range was loading was pulled back to the page. It only
+                   re-shows when the reader is still asking for the same view. */
+                whenLoaded(loadRange(data.pages[pg - 1], data.pages[pg]), function () {
+                    if (!opened || view !== name) return;
+                    show(name, focus);
+                });
                 return;
             }
         }
@@ -693,16 +699,23 @@
         /* the narrow window first: two or three reads instead of seven */
         if (fitSize) {
             var wlo = Math.max(lo, fitSize - 2), whi = Math.min(hi, fitSize + 2);
-            if (fits(whi)) { finish(whi); return; }
-            if (fits(wlo)) {
+            /* 18 Dec 2026 (report item 47): a page that fits at the top of the narrow window was left at fitSize+2 and
+               never tried larger, so a short page after long ones stayed small. When the top of the window still fits
+               and there is room above it, the search continues upwards instead of stopping here. */
+            if (fits(whi)) {
+                if (whi >= hi) { finish(whi); return; }
+                best = whi;                    /* the window's top fits: that is the floor of the answer */
+                lo = whi + 1;                  /* and there is room above: search upwards */
+            } else if (fits(wlo)) {
                 best = wlo; lo = wlo + 1; hi = whi - 1;
                 while (lo <= hi) {
                     mid = (lo + hi) >> 1;
                     if (fits(mid)) { best = mid; lo = mid + 1; } else hi = mid - 1;
                 }
                 finish(best); return;
+            } else {
+                hi = wlo - 1;
             }
-            hi = wlo - 1;
         }
         while (lo <= hi) {
             mid = (lo + hi) >> 1;
