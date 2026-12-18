@@ -51,9 +51,19 @@ var PROBE = [
     '    try { ready = !!(window.APL && APL.abrarHome && APL.abrarHome.isOpen && APL.abrarHome.isOpen()); } catch (e) {}',
     '    if (!ready && tries++ < 600) { setTimeout(waitHome, 25); return; }',
     '    var p = paints();',
+    '    function navMs(endKey, startKey) {',
+    '      try {',
+    '        var n = performance.getEntriesByType("navigation")[0];',
+    '        if (n && typeof n[endKey] === "number" && n[endKey] > 0) return Math.round(n[endKey]);',
+    '      } catch (e) {}',
+    '      return 0;',
+    '    }',
     '    var out = {',
-    '      dcl: Math.round(performance.timing.domContentLoadedEventEnd - performance.timing.navigationStart),',
-    '      load: Math.round(performance.timing.loadEventEnd - performance.timing.navigationStart),',
+    /* 18 Dec 2026: performance.timing is zeroed in current Chrome, so loadEventEnd - navigationStart came back as
+       -1.8e12 (navigationStart alone, because loadEventEnd was 0). The navigation entry carries the real values, and
+       the load event's own timestamp is the fallback. */
+    '      dcl: navMs("domContentLoadedEventEnd", "domContentLoadedEventStart"),',
+    '      load: (loadAt || navMs("loadEventEnd", "loadEventStart")),',
     '      loadSeen: loadAt,',
     '      bundleEnd: Math.round(window.APL_BOOT_MS || 0),',
     '      homeReady: now(),',
