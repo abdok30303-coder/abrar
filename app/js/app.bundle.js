@@ -11363,7 +11363,20 @@ APL.countBlocks = function (ms, cls) {
         ["others", "riyad", "رياض الصالحين", "Riyad Al-Salihin"],
         ["others", "eid", "تكبيرات العيد", "EID's TAKBEER"],
         ["others", "alaikhtiarat_alfiqhayh_bin_baz", "كتاب الاختيارات الفقهية في مسائل العبادات والمعاملات من فتاوى الشيخ الإمام ابن باز -رحمه لله", "The Book of Jurisprudential Choices in Issues of Worship and Transactions from the Fatwas of Sheikh Ibn Baz"],
-        ["others", "ramadan", "شهر رمضان المبارك", "Ramadan"]
+        ["others", "ramadan", "شهر رمضان المبارك", "Ramadan"],
+        /* 19 Dec 2026: the stations the provider added since this list was built - each verified live (HTTP 200
+           on qurango.net/radio/<id>) before adding, with the source's own name. Nothing renamed, no English invented. */
+        ["biography_of_the_prophet", "shmaeel", "الشمائل المحمدية", ""],
+        ["translation", "mokhtasr-french", "المختصر في تفسير القرآن الكريم باللغة الفرنسية", ""],
+        ["translation", "mokhtasr-filipino", "المختصر في تفسير القرآن الكريم باللغة الفلبينية", ""],
+        ["translation", "farsi-tadabor", "تدبر معاني القرآن باللغة الفارسية - أهل القرآن", ""],
+        ["others", "SixDaysOfShawwal", "ستة أيام من شوال", ""],
+        ["others", "ten_dhul_hijjah", "عشر ذي الحجة", ""],
+        ["quran", "ali_alhuthaifi_qalon", "علي الحذيفي (برواية قالون)", ""],
+        ["quran", "M_Alfaqih", "محمد الفقيه", ""],
+        ["quran", "muftah_alsaltany", "مفتاح السلطني", ""],
+        ["quran", "nourin_siddig", "نورين محمد صديق", ""],
+        ["others", "TheDayofAshoora", "يوم عاشوراء", ""],
     ];
     /* v8.7.69: the language of each non-Arabic station, taken from what MP3Quran itself says in the station's name
        ("... in the Urdu language", "... in Hausa", ...). Nothing is guessed: a station whose name states no language is not listed. */
@@ -11376,7 +11389,7 @@ APL.countBlocks = function (ms, cls) {
     ];
     var LANG_OF = {
         kids_bedtime_en: "en", translation_quran_english_basit: "en", translation_quran_english_bsfr: "en", translation_quran_english_walk_basit: "en", "mokhtasr-english": "en",
-        translation_quran_french: "fr",
+        translation_quran_french: "fr", "mokhtasr-french": "fr", "farsi-tadabor": "fa",
         translation_quran_urdu_basit: "ur", translation_quran_urdu_sds_shur: "ur", translation_quran_urdu_minsh: "ur", "mokhtasr-urdo": "ur",
         translation_quran_turkish: "tr", translation_quran_farsi: "fa", translation_quran_spanish_afs: "es", translation_quran_portuguese: "pt",
         translation_quran_german: "de", translation_quran_Russia: "ru", translation_quran_albanian: "sq", translation_quran_bosnia: "bs",
