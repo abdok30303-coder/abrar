@@ -24430,8 +24430,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             draft = {
                 editId: existing.id,
                 rel: existing.rel || "",
-                hour0: m ? parseInt(m[1], 10) : 18,
-                minute0: m ? parseInt(m[2], 10) : 0,
+                /* 18 Dec 2026 (report item 65): a stored time like 99:99 was parsed as it was, and the screen then showed
+                   and saved 99:99 (the Date built from it rolls over to another day). The draft keeps a real clock time. */
+                hour0: m ? Math.min(23, Math.max(0, parseInt(m[1], 10) || 0)) : 18,
+                minute0: m ? Math.min(59, Math.max(0, parseInt(m[2], 10) || 0)) : 0,
                 title: existing.title || "",
                 presetIdx: -1,
                 dayMode: dm,
@@ -28932,6 +28934,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.50:  الراديو: ترتيب الحروف بقى واحد وفيه «ى» فالمحطات اللي بتبدأ بيها مش هتقع في آخر الشريط. المهام: وقت محفوظ زي ٩٩:٩٩ بيتظبط لوقت حقيقي. الختمة: الحفظ بقى مرة واحدة بعد آخر تقليب بدل كل تقليب، وبيتحفظ فورًا لما الشاشة تتخفي أو التطبيق يتقفل.",
                 "✔ 1.0.49:  الطقس: كود حالة مش معروف بقى بيظهر «حالة غير معروفة» بدل «عاصفة رعدية شديدة»، ومدينة محفوظة مش معروفة بترجع للقاهرة بدل ما توقف التحديث. والخلفيات: بينج بقى بيجيب ٣ أسواق مع بعض بمهلة كلية ٢٥ ثانية بدل ٨ أسواق ورا بعض.",
                 "✔ 1.0.48:  تعويض مسافات Tizen 6.0: التطبيق بيقيس عند التشغيل هل الشاشة بتدعم مسافات الفليكس، ولو مش بتدعم بيلبس ملف CSS مولَّد بيحوّل كل مسافة لهامش. وزيادة: ?noflexgap=1 في الرابط بيوريك الحالة دي على أي تلفزيون.",
                 "✔ 1.0.47:  الجد مع الإخوة: التنبيه بقى بيقول إن الحساب بحسب القانون المصري وإن المذاهب اختلفت، بدل ما يقول إن النتيجة غير متحققة. ومعاه سطر يوضح إن المعاش والتعويضات مش من ضمن التركة اللي بتتحسب.",
@@ -29018,6 +29021,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.50:  Radio: one letter order, with «ى», so stations starting with it no longer land at the end of the strip. Tasks: a stored time like 99:99 is clamped to a real clock time. Khatma: the progress is written once after the last page turn instead of on every turn, and flushed at once when the screen hides or the app closes.",
                 "✔ 1.0.49:  Weather: an unknown condition code now shows as unknown instead of a severe thunderstorm, and an unresolvable saved city falls back to Cairo instead of stopping the updates. Wallpapers: Bing fetches three markets together under one 25 s limit instead of eight in a row.",
                 "✔ 1.0.48:  Tizen 6.0 gap compensation: at boot the app measures whether the screen supports flex gap, and when it does not it loads a generated stylesheet that writes every gap as a margin. Plus ?noflexgap=1 in the URL shows that state on any TV.",
                 "✔ 1.0.47:  Grandfather with siblings: the note now says the calculation follows Egyptian law and that the schools differ, instead of calling the result unverified. Plus a line on the estate screen saying the pension and insurance payouts are not part of it.",
@@ -30146,7 +30150,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         o.start = /^\d{4}-\d{2}-\d{2}$/.test(String(o.start || "")) ? String(o.start) : dayKey();
         return o;
     }
-    function save() {
+    /* 18 Dec 2026 (report item 64): every page turn wrote the whole state to localStorage. A page turn is the
+       most frequent action on this screen (hold-to-turn fires many times a second), so the write is coalesced to
+       one 500 ms after the last turn, and flushed when the page is hidden or closed - a TV that is switched off
+       keeps the last page it showed. */
+    var saveTimer = null;
+    function saveNow() {
         try {
             /* keep only the last 400 days of the log */
             if (Object.keys(S.log).length > 400) {      /* claude-10a M8: sort only when the trim can apply (page turns call save() many times a second) */
@@ -30165,6 +30174,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             }
         }
     }
+    function flush() { if (saveTimer) { global.clearTimeout(saveTimer); saveTimer = null; } saveNow(); }
+    function save() {
+        if (saveTimer) return;
+        saveTimer = global.setTimeout(function () { saveTimer = null; saveNow(); }, 500);
+    }
+    try {
+        global.addEventListener("pagehide", flush);
+        global.addEventListener("beforeunload", flush);
+        global.addEventListener("visibilitychange", function () { try { if (global.document && global.document.hidden) flush(); } catch (e) {} });
+    } catch (eL) {}
     function juzOf(p) { var j = 1; for (var i = 0; i < JUZ.length; i++) if (p >= JUZ[i]) j = i + 1; return j; }
     function today() { return S.log[dayKey()] || 0; }
     /* the run of reading days that ends today (or yesterday, while today is still empty) */
@@ -30434,7 +30453,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         },
         duePages: duePages,
         planForDays: function (days) { return Math.ceil(PAGES / days); },
-        behind: behind, catchUpNeed: catchUpNeed, daysSinceStart: daysSinceStart, readSinceStart: readSinceStart
+        behind: behind, catchUpNeed: catchUpNeed, daysSinceStart: daysSinceStart, readSinceStart: readSinceStart,
+        flush: flush   /* 18 Dec 2026: write the coalesced save now (the reader calls it when it closes) */
     };
 })(window);
 
@@ -41276,6 +41296,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     /* §16.6 + the owner's correction: a category longer than 30 gets a letter column, so a station at the
        end of «تلاوات القرآن الكريم» (128 rows) is a few presses away instead of 128. */
+    /* 18 Dec 2026 (report item 61): AR_ORDER was defined twice in this function, and the second one won - an escaped
+       copy that had no «ى», so a station starting with it was filed under an unknown letter at the end of the strip.
+       One definition now, and it carries every letter the strip can show. */
     var AR_ORDER = "ابتثجحخدذرزسشصضطظعغفقكلمنهوىي";
     function firstLetter(o) {
         var n = String(o ? (APL.lang === "ar" ? o.ar : (o.en || o.ar)) : "").replace(/^\s+/, "");
@@ -41297,7 +41320,6 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var all = (S() && S().list) || [];
         return all.slice();
     }
-    var AR_ORDER = "\u0627\u0628\u062a\u062b\u062c\u062d\u062e\u062f\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063a\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064a";
     /* every letter that actually has a station here, in the alphabet's order: a strip with a dead letter
        on it is worse than no strip (owner's rule, 12 Dec 2026) */
     function lettersFor(list) {
