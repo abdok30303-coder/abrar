@@ -134,6 +134,14 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-brand--cd { flex: 1 1 auto; min-width: 0; justify-content: flex-start; }
 .ah-brand--cd > span { white-space: nowrap; overflow: visible; text-overflow: clip;
     font-size: clamp(1.667vw, 2.083vw, 2.083vw); line-height: 1.25; }
+/* 18 Dec 2026 (owner): at 720 the vw size lands at 27px, under the 28px floor every surface keeps. The floor
+   wins here; the bar has the room for it (the timezone badge is not drawn at 150% - the city beside the clock
+   already names the same place). */
+@media (max-height:800px) { .ah-brand--cd > span { font-size: 28px; } }
+/* 18 Dec 2026 (owner, at 150%): the date and the Hijri date were cut («١٨ د…», «٩ رجب…»). The bar's spare item
+   is the timezone badge - 130px in Arabic, 228px in French - and the city beside the clock already names the
+   same place, so at 150% it steps aside and both dates are drawn whole. */
+body.font-150 .ah-top__tz { display: none; }
 .ah-brand__star { width: 34px; height: 34px; color: #F5C842; }
 /* the «radio is playing» pill on the Home Screen: the three colours are tokens so a theme can own them */
 .ah-radio-on { background: var(--ab-pill-bg, rgba(245, 200, 66, .12)); border: 1px solid var(--ab-pill-edge, rgba(245, 200, 66, .45)); color: var(--ab-pill-ink, #F5C842); }
@@ -196,6 +204,12 @@ body.font-150 .ah-hero__name, body.font-150 .ah-hero__adhan { font-size: 40px; }
 /* v1.40 §16.49: the countdown is digit + unit blocks, a dot between them, white (gold has four functions
    and a countdown is not one of them). One component: Home at 120px, the prayer card at 96px. */
 .ah-hero__count { gap: 40px; }
+/* 18 Dec 2026 (owner, at 150%): the digit and its unit sat on one baseline, so the countdown read as one huge
+   number, a speck of a label and two diamonds with a rule between them. Each block is a column now - the number
+   over its own label - and the rule stands between the two blocks as a divider. */
+.ah-hero__count .ab-count__b { flex-direction: column; align-items: center; gap: 0; }
+.ah-hero__count .ab-count__u { font-size: 32px; line-height: 1.2; }
+.ah-hero__count .ab-count__sep { align-self: center; height: 92px; }
 .ab-count { display: flex; align-items: baseline; gap: 40px; }
 /* 13 Dec 2026 (owner): the count block needed 165 where the card had room for 150. The cause was the digit's
    line box, not this row: line-height 1 made a 120px box for a 150px glyph box, and 1.375 below is what

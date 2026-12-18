@@ -33,6 +33,12 @@
         ".tb-row{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;margin:6px 0;border-radius:16px;background:rgba(255,255,255,.06);border:3px solid transparent;box-sizing:border-box}" +
         ".tb-dense .tb-row{font-size:24px;padding:5px 18px;margin:2px 0;border-radius:12px}.tb-dense .tb-row small{font-size:18px}.tb-dense .tb-ban{font-size:18px;padding:2px 18px;margin:0}" +
         ".tb-row small{display:block;font-size:22px;opacity:.7}.tb-ban{margin:6px 0;padding:10px 20px;font-size:24px}.tb-warn{color:#ffd9a8}.tb-list{height:100%;overflow:hidden}.tb-txt{overflow:hidden;font-size:30px;line-height:1.7;height:66%}" +
+        /* 18 Dec 2026 (owner, at 150%): the hint line sat OUTSIDE the gold frame and the last bead was cut at the
+           frame's bottom edge. In the count scene the head is hidden, so the frame takes the whole window: the
+           countwrap covers the box, the footer keeps its own row inside it, and the strand is scaled into the
+           row it has left (fitStrand, below). */
+        ".tb-scene-black .tb-body{position:static}.tb-scene-black .tb-countwrap{z-index:0}.tb-scene-black .tb-foot{position:relative;z-index:3;background:#000}.tb-beadinner{position:absolute;left:0;right:0;top:0;bottom:0;transform-origin:top center}" +
+        ".tb-scene-black .tb-beadcol{padding-bottom:104px}" +
         ".tb-countwrap{display:flex;align-items:stretch;direction:ltr;background:#000;position:absolute;left:0;top:0;right:0;bottom:0;padding:0 40px}.tb-scene-black .tb-head{display:none}.tb-scene-black .tb-foot{background:#000}.tb-beadshadow{position:absolute;left:50%;bottom:-6px;width:56px;height:10px;margin-left:-28px;border-radius:50%;background:rgba(0,0,0,.5)}" +
         ".tb-beadcol{flex:0 0 340px;margin-right:342px;display:flex;justify-content:center;overflow:hidden;position:relative;isolation:isolate}" +   /* v8.9.114: the clip gets its own layer so the moving beads never repaint the cord */  /* strand center at 65% of the screen, measured from the frames (audit r6) */
         ".tb-cord{position:absolute;left:50%;width:12px;margin-left:-6px;top:-2px;bottom:-2px;background-repeat:repeat-y;background-position:center top;background-size:12px auto} /* v8.9.112: no layout animation on the cord: it repainted the tiled rope image every frame and tore on TV */" +  /* center-core tile at 1:1 keeps the video's rope twist readable (audit r2) */
@@ -55,7 +61,7 @@
            app's 22px floor and under the 32px the theme gives it - and kept it on one nowrap line, so 1381px of
            French were cut to 1036 with an ellipsis (345px gone). The size is the theme's now, and the line wraps. */
         ".tb-foot{flex:0 0 auto;padding:6px 24px 10px;line-height:1.3;white-space:normal;overflow:visible;text-align:center}" +
-        ".tb-dhikr{font-size:44px !important;line-height:1.35}.tb-num{font-size:88px !important;margin-top:0;line-height:1.3}.tb-of{font-size:18px !important;letter-spacing:2px;margin-top:0;line-height:1.5}" +
+        ".tb-dhikr{font-size:44px !important;line-height:1.35}.tb-num{font-size:88px !important;margin-top:0;line-height:1.3}.tb-of{font-size:28px !important;letter-spacing:2px;margin-top:0;line-height:1.5}" +
         ".tb-src{font-size:17px !important;margin-top:4px;white-space:nowrap}.tb-translit{font-size:16px !important;letter-spacing:2px;white-space:nowrap}.tb-of{white-space:nowrap}.tb-dhikr{white-space:nowrap}" +
         /* 13 Dec 2026 (owner, measured at 1280x720 in French): the bead column took 300 of the 1040 card
            (150 for the strip + a 150 margin), so the dhikr had 416px and Ayat al-Kursi ran past the bottom of
@@ -63,6 +69,7 @@
            beads at 110px and the margin drops to 30: the text column gains 160px. The strip also ends 34px
            above the card edge so the last bead and the string are not cut. */
         ".tb-beadcol{flex:0 0 110px;margin-right:30px;padding-bottom:34px;box-sizing:border-box;overflow:visible}.tb-bead img{width:54px}.tb-tasselimg{height:120px}" +
+        ".tb-scene-black .tb-beadcol{padding-bottom:74px}" +
         ".tb-textcol{padding:0 12px;min-width:0}.tb-countwrap{padding:0 20px}" +
         /* the long dhikr at 44px needed nine lines in the 416px column; at 30px in the wider one the whole
            Ayat al-Kursi fits and the fade only appears when it really still scrolls */
@@ -274,13 +281,42 @@
         if (p < TOP_GROUP) return topBase(cfg) + p * cfg.pitch;
         return topBase(cfg) + TOP_GROUP * cfg.pitch + cfg.gap + (p - TOP_GROUP) * cfg.pitch;
     }
+    /* 18 Dec 2026 (owner, at 150%): the strand is drawn in fixed pixels, so on a short window its last bead ran
+       past the frame and was cut. It is scaled as one piece into the height the column really has above the
+       footer row: the proportions, the spacing and the cord stay exactly as drawn, only smaller. */
+    function fitStrand() {
+        var col = document.querySelector(".tb-beadcol");
+        if (!col || !col._inner || !col._cfg) return 1;
+        var cs = getComputedStyle(col);
+        var h = col.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+        if (!h || h < 60) return 1;
+        var cfg = col._cfg, low = 0, i, y;
+        for (i = 0; i < cfg.slots; i++) { y = slotY(cfg, i) + cfg.pitch; if (y > low) low = y; }
+        if (low <= 0) return 1;
+        var k = Math.min(1, (h - 4) / low);
+        col._inner.style.transform = k < 0.995 ? "scale(" + k.toFixed(3) + ")" : "";
+        col._k = k;
+        return k;
+    }
+    var fitT = null;
+    function fitSoon() {
+        clearTimeout(fitT);
+        fitT = setTimeout(function () { try { fitStrand(); } catch (e) {} }, 120);
+    }
+    try { global.addEventListener("resize", fitSoon); } catch (eFR) {}
+
     function beadCol(style) {
         var cfg = STYLE_CFG[style] || STYLE_CFG.wood;
         var col = el("div", "tb-beadcol");
+        /* the cord, the beads, the marker and the end piece are one strand: they go in an inner box so the
+           whole strand can be scaled to the row it has without touching a single bead's own position */
+        var inner = el("div", "tb-beadinner");
+        col.appendChild(inner);
+        col._inner = inner; col._cfg = cfg;
         var cord = el("div", "tb-cord");
         cord.style.backgroundImage = "url(" + IMG + cfg.cord + ")";
-        col.appendChild(cord);
-        col.appendChild(el("div", "tb-beadshadow"));   /* v8.9.114: the static soft shadow under the strand, instead of the box-reflect that re-rendered on every bead move */
+        inner.appendChild(cord);
+        inner.appendChild(el("div", "tb-beadshadow"));   /* v8.9.114: the static soft shadow under the strand, instead of the box-reflect that re-rendered on every bead move */
         var marker = null;
         if (cfg.marker) {
             marker = el("img", "tb-marker");
@@ -289,7 +325,7 @@
             marker.style.marginLeft = (-Math.round(cfg.markerW / 2)) + "px";
             marker.style.transform = "translateY(" + markerRestY(cfg) + "px)";
             marker.style.opacity = "0"; /* placeRing shows it in its video window */
-            col.appendChild(marker);
+            inner.appendChild(marker);
         }
         var slots = [];
         for (var i = 0; i < cfg.slots; i++) {
@@ -298,14 +334,14 @@
             var im = el("img"); im.src = IMG + cfg.beads[i % cfg.beads.length]; im.alt = "";
             im.style.width = (cfg.beadW || 106) + "px";
             b.appendChild(im);
-            col.appendChild(b);
+            inner.appendChild(b);
             slots.push({ el: b, img: im, p: i, v: i % cfg.beads.length });
         }
         var tas = null;
         if (cfg.tassel) {
             tas = el("img", "tb-tasselimg");
             tas.src = IMG + "tassel-amber.webp"; tas.alt = "";
-            col.appendChild(tas);
+            inner.appendChild(tas);
         }
         return { col: col, cfg: cfg, slots: slots, marker: marker, end: tas, cord: cord };
     }
@@ -590,6 +626,7 @@
         if (refs.cfg.tassel) updateEnd(refs, d.target - n);
         laySlots(refs, false);
         placeRing(refs, n, d.target, true);
+        fitSoon();
         /* 14 Dec 2026 (owner, measured at 1280x720 in French): the beads are placed by fixed pitch numbers written
            for the 1080 card, so at 720 the strand was 765px tall inside a 488px column and the bottom third -
            two beads and the cord - was cut off by the column's own overflow. The whole strand is scaled to the

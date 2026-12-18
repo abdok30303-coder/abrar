@@ -357,12 +357,16 @@
     function topBar(opts) {
         var bar = el("div", "ah-top");
         var right = el("div", "ah-top__side");
-        var cdText = cdLabel();
+        /* 18 Dec 2026 (owner, at 150%): a sub-screen's bar also carries the screen's name and «رجوع», and with
+           the full countdown («رمضان بعد ٥١ يومًا و٤ ساعات») the two dates were cut to «الجمعة ١٨ ديسمبر ٢٠…».
+           A bar with a way back and a title takes the countdown's short form - the occasion and its days, no
+           hours - so the bar holds every word it prints. */
+        var cdText = cdLabel(!!(opts && (opts.back || opts.title)));
         var brand = el("div", "ah-brand" + (cdText ? " ah-brand--cd" : ""), "<span>" + (cdText || L("أبرار", "Abrar")) + "</span>");
         right.appendChild(brand);
-        /* the screen's own name rides in the top bar: the radio and the tasbih fill the screen, so a title
-           in the flow would eat the cards' height */
-        if (opts && opts.title) right.appendChild(el("span", "ah-top__page", opts.title));
+        /* 18 Dec 2026 (owner, measured at 150%): the screen's own name was appended to the brand side, so on
+           the radio screen «الراديو» printed INSIDE the date strip, between the city and the Gregorian date.
+           It rides with the buttons at the far left now, outside the date block, where a title belongs. */
         bar.appendChild(right);
 
         var mid = el("div", "ah-top__center");
@@ -417,6 +421,7 @@
         bar.appendChild(mid);
 
         var left = el("div", "ah-top__side");
+        if (opts && opts.title) left.appendChild(el("span", "ah-top__page", opts.title));
         if (opts && typeof opts.back === "function") {
             var bk = el("div", "ah-ico", BACK + '<span class="ah-ico__t">' + L("رجوع", "Back") + "</span>");
             bk.setAttribute("role", "button");

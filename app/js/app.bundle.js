@@ -29449,6 +29449,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.70:  التكبير ١٥٠٪: عدّاد الصلاة بقى كل رقم فوق وحدته بدل ما يبان أجزاء، والشريط العلوي بياخد نصه كامل — «الراديو» خرج من بين التواريخ، والتاريخ الميلادي والهجري كاملين، وعدّاد المناسبة ٢٨px. والسبحة: سطر التلميح جوه الإطار وآخر خرزة مش متقصّة.",
+                "✔ 1.0.69:  التكبير ١٥٠٪: نجمة المفضلة في الراديو وسطر «من ٣٣» في السبحة صاروا ٢٨px، فمفيش نص أصغر من ٢٨px على شاشة الراديو وشاشة السبحة.",
                 "✔ 1.0.68:  الخلفيات رجعت لجودتها الأصلية، والتاريخ الهجري أوفلاين بقى مطابق لأم القرى من جدول مضمّن",
                 "✔ 1.0.67:  شاشة مصدر الكارت ما بقتش تنادي حاجات مش موجودة، والبوت رجع نظيف",
                 "✔ 1.0.66:  مكتبة الحكم والتفسير بقوا بيتحملوا أول مرة وبعدها بيتخزّنوا — الحزمة بقت أصغر ٥ ميجا من غير ما ينقص أي محتوى",
@@ -29554,6 +29556,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.70:  At 150% text: the prayer countdown stacks each number over its own unit instead of reading as fragments; the top bar holds its full line - the screen's name left the date strip, both dates print whole, and the occasion countdown is 28px; the tasbih's hint sits inside the frame and the last bead is no longer cut.",
+                "✔ 1.0.69:  At 150% text: the radio's favourite star and the tasbih's «of 33» line are 28px, so no text on the radio screen or the tasbih falls below 28px.",
                 "✔ 1.0.68:  The wallpapers are back to their original quality, and the offline Hijri date matches Umm al-Qura from a bundled table",
                 "✔ 1.0.67:  The card source screen no longer calls APIs that do not exist, and the boot is clean again",
                 "✔ 1.0.66:  The hikam library and the tafsir download on first open and stay on the TV - the package is 5 MB smaller with nothing removed",
@@ -37901,12 +37905,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function topBar(opts) {
         var bar = el("div", "ah-top");
         var right = el("div", "ah-top__side");
-        var cdText = cdLabel();
+        /* 18 Dec 2026 (owner, at 150%): a sub-screen's bar also carries the screen's name and «رجوع», and with
+           the full countdown («رمضان بعد ٥١ يومًا و٤ ساعات») the two dates were cut to «الجمعة ١٨ ديسمبر ٢٠…».
+           A bar with a way back and a title takes the countdown's short form - the occasion and its days, no
+           hours - so the bar holds every word it prints. */
+        var cdText = cdLabel(!!(opts && (opts.back || opts.title)));
         var brand = el("div", "ah-brand" + (cdText ? " ah-brand--cd" : ""), "<span>" + (cdText || L("أبرار", "Abrar")) + "</span>");
         right.appendChild(brand);
-        /* the screen's own name rides in the top bar: the radio and the tasbih fill the screen, so a title
-           in the flow would eat the cards' height */
-        if (opts && opts.title) right.appendChild(el("span", "ah-top__page", opts.title));
+        /* 18 Dec 2026 (owner, measured at 150%): the screen's own name was appended to the brand side, so on
+           the radio screen «الراديو» printed INSIDE the date strip, between the city and the Gregorian date.
+           It rides with the buttons at the far left now, outside the date block, where a title belongs. */
         bar.appendChild(right);
 
         var mid = el("div", "ah-top__center");
@@ -37961,6 +37969,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         bar.appendChild(mid);
 
         var left = el("div", "ah-top__side");
+        if (opts && opts.title) left.appendChild(el("span", "ah-top__page", opts.title));
         if (opts && typeof opts.back === "function") {
             var bk = el("div", "ah-ico", BACK + '<span class="ah-ico__t">' + L("رجوع", "Back") + "</span>");
             bk.setAttribute("role", "button");
