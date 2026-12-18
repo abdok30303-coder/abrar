@@ -502,7 +502,7 @@
         side.appendChild(refs.range);
         var track = el("div", "ah-hero__track");
         refs.heroFill = el("i", "");
-        refs.heroFill.style.width = Math.round(m.pct) + "%";
+        setW(refs.heroFill, Math.round(m.pct) + "%");
         track.appendChild(refs.heroFill);
         side.appendChild(track);
         /* owner 14 Dec 2026 (Muse): how long ago the last adhan was, under the window's own line. It is the
@@ -927,7 +927,7 @@
                 "<b>" + arN(st.doneToday) + "</b> " + L("من ", "of ") + arN(st.totalToday) + " " + L("مهام", "tasks")));
             var track = el("div", "ah-tasks__track");
             var fill = el("i", "");
-            fill.style.width = pct + "%";
+            setW(fill, pct + "%");
             track.appendChild(fill);
             card.appendChild(track);
         }
@@ -1085,14 +1085,18 @@
        arrow. The question is about THIS nav's tiles, and only about tiles that are really on screen.
        It also ran once: a screen that closed after that one check left the Home with no ring for good, so
        it now asks again twice, at 420 ms and 900 ms, and stops as soon as a visible tile carries it. */
+    /* 18 Dec 2026 (worklist 19): the progress bar wrote style.width every second whether or not the percentage had
+       moved, and a style write is a layout invalidation. It writes only when the value changes. */
+    function setW(el, v) { try { if (el && el.style.width !== v) el.style.width = v; } catch (e) {} }
     function homeRingVisible() {
-        var tl = (nav && nav.tiles) || [];
-        for (var i = 0; i < tl.length; i++) {
+        /* 18 Dec 2026 (worklist 21): offsetParent was read inside the loop, so every tile forced a layout flush. The
+           focused tile is found by class first, and layout is read once, for it. */
+        var tl = (nav && nav.tiles) || [], focused = null, i;
+        for (i = 0; i < tl.length; i++) {
             var t = tl[i];
-            if (!t || !t.classList || !t.classList.contains("is-focused")) continue;
-            if (t.isConnected && t.offsetParent !== null) return true;
+            if (t && t.classList && t.classList.contains("is-focused")) { focused = t; break; }
         }
-        return false;
+        return !!(focused && focused.isConnected && focused.offsetParent !== null);
     }
     function reassertRing() {
         try {
@@ -1178,7 +1182,7 @@
                while it is still empty, because an empty frame is the one thing this card may not show */
             if (!refs.pwFilled || !refs.pwAt || Date.now() - refs.pwAt > 15000) fillHeroWidget();
         }
-        if (refs.heroFill && model) refs.heroFill.style.width = Math.round(model.pct) + "%";
+        if (refs.heroFill && model) setW(refs.heroFill, Math.round(model.pct) + "%");
         goPosText();
         if (refs.count && model && model.next) {
             var left = model.next.at - new global.Date().getTime();
@@ -1213,7 +1217,13 @@
             onSelect: function (i) { var t = navTiles()[i]; if (t && t.run) t.run(); },
             onBack: function (code) { if (code === APL.KEY.RETURN && APL.exitApp) APL.exitApp(); }
         });
-        global.addEventListener("resize", fit);
+        /* 18 Dec 2026 (worklist 22): every resize event ran fit() and wrote a custom property on the screen root. A
+           TV fires them in bursts while the picture settles; one run per 150 ms is enough. */
+        var fitTimer = 0;
+        global.addEventListener("resize", function () {
+            if (fitTimer) return;
+            fitTimer = global.setTimeout(function () { fitTimer = 0; fit(); }, 150);
+        });
     }
 
     function open() {

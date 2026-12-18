@@ -451,7 +451,7 @@
     function rifatFix(s) { if (rifatHas(s)) return s; var n = rifatNext(s); return n || RIFAT_SURAHS[0]; }
     var surahLoaded = 0;            /* the surah whose whole-surah file is on the element now */
     var surahBoundaryTimer = null;
-    var boundaryPause = false;   /* v8.9.90+: the next "pause" event comes from surahBoundary itself */
+    var boundaryPause = false, boundaryToken = 0;   /* v8.9.90+: the next "pause" event comes from surahBoundary itself */
     function clearSurahBoundary() { if (surahBoundaryTimer) { clearTimeout(surahBoundaryTimer); surahBoundaryTimer = null; } }
     function armSurahBoundary() {
         clearSurahBoundary();
@@ -497,7 +497,11 @@
         /* repeat / block wrap / surah change / stop: pause at the edge and let the shared mode logic decide the next move */
         /* v8.9.90+: this pause fires its "pause" event AFTER onAudioEnded has set the advance timer, and the
            pause listener used to clear that timer, so nothing ever started the next surah. The pause is flagged so the listener leaves the timer alone. */
-        boundaryPause = true; qaTimeout(function () { boundaryPause = false; }, 1500);
+        /* 18 Dec 2026 (worklist 24): the flag was cleared by a 1500 ms timer, so any other pause inside that window was
+           treated as the boundary pause and swallowed. The boundary's own pause event clears it (see the listener); the
+           timer stays only as a fallback, and it is tied to this boundary so a later one cannot clear it early. */
+        boundaryPause = true; boundaryToken++;
+        (function (tok) { qaTimeout(function () { if (boundaryToken === tok) boundaryPause = false; }, 1500); })(boundaryToken);
         try { audioEl.pause(); } catch (e) {}
         onAudioEnded();
     }
@@ -659,7 +663,7 @@
         a.addEventListener("pause", function () {
             if (a !== audioEl) return;
             if (chainQ.length) return;   /* the element stopped at its own end while the chain already plays the next ayah */
-            if (boundaryPause) { boundaryPause = false; return; }   /* v8.9.90+: the pause is ours, at a surah edge: the advance timer set right after it must survive */
+            if (boundaryPause) { boundaryPause = false; boundaryToken++; return; }   /* v8.9.90+: the pause is ours, at a surah edge: the advance timer set right after it must survive */
             if (endedAdvanceTimer) { clearTimeout(endedAdvanceTimer); endedAdvanceTimer = null; }
             if (chainTick) { clearInterval(chainTick); chainTick = null; }   /* no 50 ms watcher while paused; "playing" starts it again */
             /* 14 Dec 2026 (infinall): a pause during loading left the 12s stall watchdog armed and isLoading true,

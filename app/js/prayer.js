@@ -54,10 +54,12 @@
         for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i];
         return { id: id, en: "Method " + id, ar: "طريقة " + id, fajr: 18, isha: 17, ishaMin: 0, mag: 0 };
     }
-    /* What the saved month belongs to: the city, the method, the Asr rule and the high-latitude rule. */
+    /* What the saved month belongs to: the city, the method, the Asr rule, the high-latitude rule - and, since
+       18 Dec 2026 (worklist 25), the time zone: the times are shown in it, so a saved month from another zone is a
+       different month. */
     function locSig() {
         var c = city();
-        return c.key + (c.key === "custom" ? "@" + c.lat.toFixed(3) + "," + c.lon.toFixed(3) : "") + "|" + methodId() + "|" + schoolId() + "|" + hlNum() + "|" + calSource();
+        return c.key + (c.key === "custom" ? "@" + c.lat.toFixed(3) + "," + c.lon.toFixed(3) : "") + "|" + methodId() + "|" + schoolId() + "|" + hlNum() + "|" + calSource() + "|" + (function () { try { return tz() || ""; } catch (e) { return ""; } })();
     }
     /* v8.7.27: the Hijri calendar of this place: the one picked in Settings > Hijri Calendar Source, else the one of the city's country
        (js/cities.js APL_CAL_AUTO: Egypt = Dar al-Ifta's rule worked out in js/islamic.js, Turkey = Diyanet, the rest = Saudi announcements).
