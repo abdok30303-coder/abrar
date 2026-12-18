@@ -320,3 +320,16 @@ body.font-150 .ard__statet, body.font-150 .ard__tblab { font-size: calc(28px * 1
    listening-hours line sat flush against the title. Rows keep their height, and that line gets room above it. */
 body.big-text .ard__row, body.font-150 .ard__row { flex: none; min-height: 56px; }
 body.big-text .ard__top .ard__listen, body.font-150 .ard__top .ard__listen { margin-top: 12px; }
+
+/* ---------- the listening bar as four cards (Claude's option A, 18 Dec 2026) ----------
+   Flex + margins, not grid + gap: the M63 parser drops `gap`, and a grid without it puts the cards against
+   each other. Two per row, each one fact, the label over its value, nothing truncated inside a card. */
+.ard__grid { display: flex; flex-wrap: wrap; width: 100%; margin: -10px; box-sizing: border-box; }
+.ard__card {
+    flex: 0 0 calc(50% - 20px); margin: 10px; box-sizing: border-box; min-width: 0;
+    padding: 20px 24px; border-radius: 18px; background: rgba(255, 255, 255, .055);
+    border: 1.5px solid rgba(255, 255, 255, .10); display: flex; flex-direction: column; justify-content: center;
+}
+.ard__lab { font-size: 28px; line-height: 1.3; color: var(--ab-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ard__val { font-size: 28px; line-height: 1.3; font-weight: 600; color: var(--ab-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
+.ard__val.ard__now.is-on::before { content: "\25B6"; font-size: 22px; margin-left: 10px; color: #3DDC84; }

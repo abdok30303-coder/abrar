@@ -467,7 +467,7 @@
            span and the period follows it, the same way the top bar's clock is built. */
         refs.adhan = el("span", "ah-hero__adhan", L("أذان ", "Adhan ") + (m.next && m.next.name ? m.next.name : ""));
         if (m.next && m.next.time) {
-            var hm = hhmm(m.next.time).split(/\s+/), num = hm.shift(), per = hm.join(" ");
+            var hm = hhmm(clockFromAt(m.next.at) || m.next.time).split(/\s+/), num = hm.shift(), per = hm.join(" ");
             var nspan = el("span", "ah-hero__time", num); nspan.setAttribute("dir", "ltr");
             refs.adhan.appendChild(document.createTextNode(" "));
             refs.adhan.appendChild(nspan);
@@ -547,6 +547,22 @@
         now: function () { return L("الآن", "Now"); },
         upcoming: function () { return L("قادمة", "Upcoming"); }
     };
+    /* 18 Dec 2026 (owner): the hero's «أذان الفجر …» line and the times strip printed the row's saved
+       «HH:MM» string, while the countdown was computed from the row's own Date. In one state on screen the
+       two disagreed («٣:١٥ ص» beside a countdown that only works for «٥:٣١ ص») - two sources for one number.
+       A row's clock time is now READ FROM ITS DATE, in the city's own zone, the same way the top bar's
+       clock is; the saved string is only a fallback for a row that carries no Date. */
+    function clockFromAt(at) {
+        if (!at) return "";
+        try {
+            var c = cc();
+            if (c && c.hhmm) {
+                var s = c.hhmm(zone(), new Date(at));
+                if (s && /^\d{1,2}:\d{2}/.test(String(s))) return hhmm(s);
+            }
+        } catch (e) {}
+        return "";
+    }
     function timeParts(t) {
         var full = hhmm(t);
         var mm = /^(.*?)\s+(\S+)$/.exec(full);
@@ -569,7 +585,7 @@
                like a clock time, and the coming prayer is marked by its gold frame and lighter fill only. */
             chip.appendChild(head);
             var tv = el("span", "ah-t__v");
-            var tp = timeParts(r.time);
+            var tp = timeParts(clockFromAt(r.at) || r.time);
             tv.appendChild(el("span", "ah-t__d", tp.h));
             if (tp.s) tv.appendChild(el("span", "ah-t__s", tp.s));
             chip.appendChild(tv);

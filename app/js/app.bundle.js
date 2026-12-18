@@ -29449,6 +29449,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.72:  شريط الاستماع بقى أربع كروت ٢×٢ (ساعات اليوم، ساعات الشهر، قيد التشغيل، الإذاعة)، ووقت الأذان بيتطبع من نفس التاريخ اللي العدّاد بيحسب منه فمستحيل يختلفوا.",
                 "✔ 1.0.71:  السبحة: الخرطوم دخل جوه الإطار من الاتنين — مفيش خرزة متقصّة فوق ولا تحت، وسطر التلميح جوه الإطار.",
                 "✔ 1.0.70:  التكبير ١٥٠٪: عدّاد الصلاة بقى كل رقم فوق وحدته بدل ما يبان أجزاء، والشريط العلوي بياخد نصه كامل — «الراديو» خرج من بين التواريخ، والتاريخ الميلادي والهجري كاملين، وعدّاد المناسبة ٢٨px. والسبحة: سطر التلميح جوه الإطار وآخر خرزة مش متقصّة.",
                 "✔ 1.0.69:  التكبير ١٥٠٪: نجمة المفضلة في الراديو وسطر «من ٣٣» في السبحة صاروا ٢٨px، فمفيش نص أصغر من ٢٨px على شاشة الراديو وشاشة السبحة.",
@@ -29557,6 +29558,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.72:  The listening bar is four cards in a 2x2 grid (today, this month, playing, station), and a prayer's clock time is printed from the same date the countdown uses, so the two can never disagree.",
                 "✔ 1.0.71:  The tasbih: the strand sits inside the frame at both ends - no bead cut at the top or the bottom - and the hint line is inside the frame.",
                 "✔ 1.0.70:  At 150% text: the prayer countdown stacks each number over its own unit instead of reading as fragments; the top bar holds its full line - the screen's name left the date strip, both dates print whole, and the occasion countdown is 28px; the tasbih's hint sits inside the frame and the last bead is no longer cut.",
                 "✔ 1.0.69:  At 150% text: the radio's favourite star and the tasbih's «of 33» line are 28px, so no text on the radio screen or the tasbih falls below 28px.",
@@ -39020,7 +39022,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            span and the period follows it, the same way the top bar's clock is built. */
         refs.adhan = el("span", "ah-hero__adhan", L("أذان ", "Adhan ") + (m.next && m.next.name ? m.next.name : ""));
         if (m.next && m.next.time) {
-            var hm = hhmm(m.next.time).split(/\s+/), num = hm.shift(), per = hm.join(" ");
+            var hm = hhmm(clockFromAt(m.next.at) || m.next.time).split(/\s+/), num = hm.shift(), per = hm.join(" ");
             var nspan = el("span", "ah-hero__time", num); nspan.setAttribute("dir", "ltr");
             refs.adhan.appendChild(document.createTextNode(" "));
             refs.adhan.appendChild(nspan);
@@ -39100,6 +39102,22 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         now: function () { return L("الآن", "Now"); },
         upcoming: function () { return L("قادمة", "Upcoming"); }
     };
+    /* 18 Dec 2026 (owner): the hero's «أذان الفجر …» line and the times strip printed the row's saved
+       «HH:MM» string, while the countdown was computed from the row's own Date. In one state on screen the
+       two disagreed («٣:١٥ ص» beside a countdown that only works for «٥:٣١ ص») - two sources for one number.
+       A row's clock time is now READ FROM ITS DATE, in the city's own zone, the same way the top bar's
+       clock is; the saved string is only a fallback for a row that carries no Date. */
+    function clockFromAt(at) {
+        if (!at) return "";
+        try {
+            var c = cc();
+            if (c && c.hhmm) {
+                var s = c.hhmm(zone(), new Date(at));
+                if (s && /^\d{1,2}:\d{2}/.test(String(s))) return hhmm(s);
+            }
+        } catch (e) {}
+        return "";
+    }
     function timeParts(t) {
         var full = hhmm(t);
         var mm = /^(.*?)\s+(\S+)$/.exec(full);
@@ -39122,7 +39140,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                like a clock time, and the coming prayer is marked by its gold frame and lighter fill only. */
             chip.appendChild(head);
             var tv = el("span", "ah-t__v");
-            var tp = timeParts(r.time);
+            var tp = timeParts(clockFromAt(r.at) || r.time);
             tv.appendChild(el("span", "ah-t__d", tp.h));
             if (tp.s) tv.appendChild(el("span", "ah-t__s", tp.s));
             chip.appendChild(tv);
@@ -42415,14 +42433,31 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            the app's own listening clock (APL.listenTime) - not a fixed string, and not hidden at zero */
         var t = null;
         try { if (APL.listenTime && APL.listenTime.totals) t = APL.listenTime.totals(); } catch (e) {}
-        if (t) top.appendChild(el("div", "ard__listen", L("ساعات سماع القرآن اليوم ", "Quran listening today ") + hmShort(t.day) + " \u00b7 " + L("وهذا الشهر ", "this month ") + hmShort(t.month)));
+        /* 18 Dec 2026 (Claude's decision, option A): the bar is four cards in a 2x2 grid, one fact each - the
+           two listening totals, what is playing and the station - label over value at 28px, instead of two
+           long lines that had to be read as a sentence. Padding sits inside each card (780x140 + 20 gap), the
+           only arithmetic in the spec that closes: 140x2 + 20 = 300 and 780x2 + 20 = 1580 of 1600. */
+        var grid = el("div", "ard__grid");
+        var mkCard = function (lab, val, cls) {
+            var c = el("div", "ard__card");
+            c.appendChild(el("div", "ard__lab", lab));
+            c.appendChild(el("div", "ard__val " + (cls || ""), val));
+            grid.appendChild(c);
+            return c;
+        };
+        if (t) {
+            mkCard(L("ساعات الاستماع اليوم", "Listening today"), hmShort(t.day), "ard__listen");
+            mkCard(L("ساعات الاستماع هذا الشهر", "Listening this month"), hmShort(t.month), "ard__month");
+        }
         /* 13 Dec 2026 (owner, on his TV: «بس مبتعرضش اسم المحطة اللي شغالة»): this layout had no line that named
            the station at all - the only sign was a marker on a row that may not even be in the open category.
            The name sits next to the listening hours, so the screen says what is playing as soon as it opens. */
         var nowId = playingId(), nowO = nowId ? S().get(nowId) : null;
-        top.appendChild(el("div", "ard__now" + (isPlaying() ? " is-on" : ""),
-            L("\u0642\u064a\u062f \u0627\u0644\u062a\u0634\u063a\u064a\u0644: ", "Playing: ") +
-            (nowO ? splitName(nowO).name : L("\u0627\u0644\u0625\u0630\u0627\u0639\u0629 \u0627\u0644\u0623\u0635\u0644\u064a\u0629 \u00b7 \u0627\u0644\u0642\u0627\u0647\u0631\u0629", "Original radio \u00b7 Cairo"))));
+        mkCard(L("\u0642\u064a\u062f \u0627\u0644\u062a\u0634\u063a\u064a\u0644", "Playing"),
+            nowO ? splitName(nowO).name : "\u2014", "ard__now" + (isPlaying() ? " is-on" : ""));
+        mkCard(L("\u0627\u0644\u0625\u0630\u0627\u0639\u0629", "Station"),
+            (nowO && splitName(nowO).sub) ? splitName(nowO).sub : "\u2014", "ard__station");
+        top.appendChild(grid);
         var btns = el("div", "ard__btns");
         var origBtn = el("div", "ard__btn ard__btn--orig" + (playingId() ? "" : " is-on"), L("الإذاعة الأصلية · القاهرة", "Original radio · Cairo"));
         var origRun = function () { pick(""); };

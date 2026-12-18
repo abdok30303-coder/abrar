@@ -565,14 +565,31 @@
            the app's own listening clock (APL.listenTime) - not a fixed string, and not hidden at zero */
         var t = null;
         try { if (APL.listenTime && APL.listenTime.totals) t = APL.listenTime.totals(); } catch (e) {}
-        if (t) top.appendChild(el("div", "ard__listen", L("ساعات سماع القرآن اليوم ", "Quran listening today ") + hmShort(t.day) + " \u00b7 " + L("وهذا الشهر ", "this month ") + hmShort(t.month)));
+        /* 18 Dec 2026 (Claude's decision, option A): the bar is four cards in a 2x2 grid, one fact each - the
+           two listening totals, what is playing and the station - label over value at 28px, instead of two
+           long lines that had to be read as a sentence. Padding sits inside each card (780x140 + 20 gap), the
+           only arithmetic in the spec that closes: 140x2 + 20 = 300 and 780x2 + 20 = 1580 of 1600. */
+        var grid = el("div", "ard__grid");
+        var mkCard = function (lab, val, cls) {
+            var c = el("div", "ard__card");
+            c.appendChild(el("div", "ard__lab", lab));
+            c.appendChild(el("div", "ard__val " + (cls || ""), val));
+            grid.appendChild(c);
+            return c;
+        };
+        if (t) {
+            mkCard(L("ساعات الاستماع اليوم", "Listening today"), hmShort(t.day), "ard__listen");
+            mkCard(L("ساعات الاستماع هذا الشهر", "Listening this month"), hmShort(t.month), "ard__month");
+        }
         /* 13 Dec 2026 (owner, on his TV: «بس مبتعرضش اسم المحطة اللي شغالة»): this layout had no line that named
            the station at all - the only sign was a marker on a row that may not even be in the open category.
            The name sits next to the listening hours, so the screen says what is playing as soon as it opens. */
         var nowId = playingId(), nowO = nowId ? S().get(nowId) : null;
-        top.appendChild(el("div", "ard__now" + (isPlaying() ? " is-on" : ""),
-            L("\u0642\u064a\u062f \u0627\u0644\u062a\u0634\u063a\u064a\u0644: ", "Playing: ") +
-            (nowO ? splitName(nowO).name : L("\u0627\u0644\u0625\u0630\u0627\u0639\u0629 \u0627\u0644\u0623\u0635\u0644\u064a\u0629 \u00b7 \u0627\u0644\u0642\u0627\u0647\u0631\u0629", "Original radio \u00b7 Cairo"))));
+        mkCard(L("\u0642\u064a\u062f \u0627\u0644\u062a\u0634\u063a\u064a\u0644", "Playing"),
+            nowO ? splitName(nowO).name : "\u2014", "ard__now" + (isPlaying() ? " is-on" : ""));
+        mkCard(L("\u0627\u0644\u0625\u0630\u0627\u0639\u0629", "Station"),
+            (nowO && splitName(nowO).sub) ? splitName(nowO).sub : "\u2014", "ard__station");
+        top.appendChild(grid);
         var btns = el("div", "ard__btns");
         var origBtn = el("div", "ard__btn ard__btn--orig" + (playingId() ? "" : " is-on"), L("الإذاعة الأصلية · القاهرة", "Original radio · Cairo"));
         var origRun = function () { pick(""); };
