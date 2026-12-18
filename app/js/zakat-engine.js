@@ -38,7 +38,7 @@
     function r3(x) { return Math.round(x * 1000) / 1000; }
 
     /* cash, savings and trade goods, minus debts due now. goldPrice = price of 1 g of 24k gold (optional). */
-    function money(cash, debts, goldPrice) {
+    function money(cash, debts, goldPrice, hawlPassed) {
         var net = Math.max(0, num(cash) - num(debts)), gp = num(goldPrice);
         /* 14 Dec 2026 (infinall): the nisab was rounded to two decimals BEFORE the comparison, so a nisab of
            10.49376 was judged as 10.49 and a net of 10.492 came out «due» - zakat on a sum below the nisab.
@@ -46,6 +46,9 @@
         var nisabExact = gp ? GOLD_NISAB_G * gp : null, nisab = nisabExact === null ? null : r2(nisabExact);
         var inv = bad(cash) || bad(debts) || bad(goldPrice);
         var due = nisabExact === null ? null : net >= nisabExact - EPS;
+        /* 18 Dec 2026 (worklist 1): the engine decided «due» on the nisab alone and left the hawl to the screen. The
+           caller can say the year has not passed, and the answer is then a plain no rather than a guess. */
+        if (hawlPassed === false && due === true) due = false;
         /* 20.5: `invalid` was reported but `due` and `zakat` were still printed as final answers. A number the engine
            could not read makes the result unknown, not zero. */
         if (inv) due = null;
@@ -96,7 +99,7 @@
     }
     /* everything together: a = {cash, w:{24,22,21,18}, silverG, shares, crypto, property, business, owed, pension}, debts due within the year.
        Gold decides the nisab (85 g of 24k at the typed/online price). Gold and silver need their price to be valued; without one they are left out and reported. */
-    function total(a, debts, goldPrice, silverPrice, basis) {
+    function total(a, debts, goldPrice, silverPrice, basis, hawlPassed, currency) {
         a = a || {};
         var gp = num(goldPrice), sp = num(silverPrice), gl = gold(a.w, gp), sv = silver(a.silverG, sp), miss = [];
         /* 18 Dec 2026 (item 10): the estate was valued from pureGrams/grams - the DISPLAY figures, floored to three
@@ -112,13 +115,19 @@
         if (basis === "silver") nisabExact = sp ? SILVER_NISAB_G * sp : null;
         var nisab = nisabExact === null ? null : r2(nisabExact);
         var due = nisabExact === null ? null : net >= nisabExact - EPS;
+        /* 18 Dec 2026 (worklist 1): the engine decided «due» on the nisab alone and left the hawl to the screen. The
+           caller can say the year has not passed, and the answer is then a plain no rather than a guess. */
+        if (hawlPassed === false && due === true) due = false;
         /* 18.10/1: an unpriced asset voided a definite answer. If the priced assets already reach the nisab the answer
            is yes whatever the missing price is; only a sum below it stays «cannot tell». */
         if (miss.length && due !== true) due = null;
         var invT = bad(a.cash) || bad(debts) || bad(goldPrice) || bad(silverPrice) || !!gl.invalid || !!sv.invalid || bad(a.shares) || bad(a.crypto) || bad(a.property) || bad(a.business) || bad(a.owed) || bad(a.pension);
         if (invT) due = null;
         return { basis: basis === "silver" ? "silver" : "gold", assets: r2(assets), goldValue: r2(goldV), silverValue: r2(silverV), liabilities: r2(liab), net: r2(net), nisab: nisab, silverNisab: sp ? r2(SILVER_NISAB_G * sp) : null, goldNisab: gp ? r2(GOLD_NISAB_G * gp) : null,
-            due: due, zakat: due === true ? r2(net * RATE) : (due === null ? null : 0), zakatIfDue: r2(net * RATE), missing: miss, invalid: invT };
+            due: due, zakat: due === true ? r2(net * RATE) : (due === null ? null : 0), zakatIfDue: r2(net * RATE), missing: miss, invalid: invT,
+            /* 18 Dec 2026 (worklist 26): the figures are in one currency and it travels with them, so a caller cannot
+               add a price in one currency to assets in another without knowing. */
+            currency: (typeof currency === "string" && currency) ? currency : null, hawlBlocked: hawlPassed === false };
     }
     /* crops and fruit: nisab 5 awsuq, about 612 kg of good wheat per Egypt's Dar al-Ifta (other bodies say about 653 g).
        Rain-fed 10%, irrigated at cost 5%, mixed 7.5%. Due at harvest; no hawl. */

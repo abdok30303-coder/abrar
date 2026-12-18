@@ -38,6 +38,7 @@
     if (!APL || !APL.Nav) return;
 
     var root = null, inner = null, nav = null, openFlag = false, ticker = null, primaryIdx = 0, openIdx = -1;
+    var renderQueued = false;   /* worklist 20: one pending rebuild per frame */
     /* 14 Dec 2026 (owner): the two tiles the screen cares about by identity - the counter (bar's Home button)
        and the «آية اليوم» card (where the screen opens). Held as elements because the nav's list leaves out
        hidden tiles, so an index into `tiles` is not an index into the nav. */
@@ -1358,6 +1359,13 @@
         done(html);
     };
     APL.navIcons = SVG;          /* v8.9.122: every screen's bar reads the icons from here */
+    /* 18 Dec 2026 (worklist 20): mark the screen dirty and let one frame do the single build. */
+    function scheduleRender() {
+        if (!openFlag || renderQueued) return;
+        renderQueued = true;
+        var run = function () { renderQueued = false; if (openFlag) { try { render(); } catch (eR) {} } };
+        if (global.requestAnimationFrame) global.requestAnimationFrame(run); else global.setTimeout(run, 16);
+    }
     APL.abrarHome = {
         /* js/home-status.js registers its rows and cards here: they become Home tiles and the cursor
            survives their repaint by key */
@@ -1367,7 +1375,9 @@
         close: close,
         toggle: function () { if (openFlag) close(); else open(); },
         isOpen: function () { return openFlag; },
-        refresh: function () { if (openFlag) render(); },
+        /* 18 Dec 2026 (worklist 20): refresh() built the Home once per caller, and a preference change calls it for
+           several prefs in one turn. The screen is marked dirty and one animation frame does the single build. */
+        refresh: function () { scheduleRender(); },
         /* round 22: the Home screen is itself an .ab-screen, so "is a page covering Home" has to be able to
            tell the two apart. This is the Home's own root, and nothing else counts as covering it. */
         root: function () { return root; },

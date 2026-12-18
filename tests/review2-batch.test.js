@@ -48,5 +48,21 @@ ok(fr.indexOf("Une année hégirienne complète s'est-elle écoulée") >= 0, "ha
 ok(fr.indexOf("L'année est complète, donc la zakat est due") >= 0, "hawl: French complete result");
 ok(fr.indexOf("L'année n'est pas encore complète, donc la zakat n'est pas due maintenant.") >= 0, "hawl: French incomplete result");
 
+/* worklist 1 and 26: the engine knows the hawl and carries the currency */
+var noHawl = Z.total({ cash: 100000 }, 0, 1000, 0, "gold", false, "EGP");
+ok(noHawl.due === false && noHawl.zakat === 0 && noHawl.hawlBlocked === true, "worklist 1: an incomplete hawl is a plain «not due» in the engine");
+ok(Z.total({ cash: 100000 }, 0, 1000, 0, "gold", true, "EGP").due === true, "worklist 1: a complete hawl leaves the answer alone");
+ok(Z.money(100000, 0, 1000, false).due === false, "worklist 1: money() honours it too");
+ok(Z.total({ cash: 100000 }, 0, 1000, 0, "gold", true, "EGP").currency === "EGP", "worklist 26: the figures carry their currency");
+
+/* worklist 20 and 23: the Home builds once per frame; a late audio end cannot advance the next surah */
+var home = fs.readFileSync("app/js/abrar-home.js", "utf8");
+ok(/refresh: function \(\) \{ scheduleRender\(\); \}/.test(home), "worklist 20: refresh marks the Home dirty instead of building it");
+ok(/if \(!openFlag \|\| renderQueued\) return;/.test(home), "worklist 20: a second refresh in the same frame is dropped");
+var qa = fs.readFileSync("app/js/quran-audio.js", "utf8");
+ok(/if \(srcStamp !== srcStampAtLoad\) return;/.test(qa), "worklist 23: an end from the previous file is ignored");
+ok(/Date\.now\(\) - srcSetAt\) < 800/.test(qa), "worklist 23: an end right after a source swap is ignored");
+ok((qa.match(/audioEl\.src = /g) || []).length === (qa.match(/markSrc\(\);/g) || []).length, "worklist 23: every source change is stamped");
+
 console.log(fails ? (fails + " FAILED") : "ok   review round 2: French wording, prayer lock day and timer, exact weights and negative weights");
 process.exit(fails ? 1 : 0);

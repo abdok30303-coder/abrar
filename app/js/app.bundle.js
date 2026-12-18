@@ -28973,6 +28973,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.60:  المحرك يسأل عن الحول بنفسه، والعملة بقت جوه الحساب، والتلاوة ما بتتقدّمش غلط بعد ما تخلص السورة",
                 "✔ 1.0.59:  من فحص الـ٢٩ بند: شريط تقدم الرئيسية مبقاش يكتب العرض كل ثانية، وفحص الحلقة مبقاش بيقرأ الـlayout لكل بلاطة، ومستمع تغيير الحجم بقى مخنوق، وعلم وقفة نهاية السورة مبقاش ياكل أي وقفة تانية، والتوقيت الزمني دخل في توقيع الشهر المحفوظ.",
                 "✔ 1.0.58:  الزكاة: صياغة سؤال الحول ونتيجة الحالتين بقت بنص كلود (عربي/إنجليزي/فرنسي)، وتاريخ اكتمال الحول بيظهر بس لما المستخدم يدخل تاريخ بداية.",
                 "✔ 1.0.57:  الفرنسي: أول يوم من رمضان وأول يوم من ذي الحجة بقوا «1er jour» بدل «1e jour»، وقاعدة العصر الحنفي بقت بتقول ضعف ارتفاع الشيء مش ضعف الشيء.",
@@ -29069,6 +29070,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.60:  The zakat engine asks about the hawl itself and keeps the currency with the figures; a finished recitation can no longer advance the next surah",
                 "✔ 1.0.59:  From the 29-item audit: the Home's progress bar no longer writes its width every second, the ring check no longer reads layout for every tile, the resize listener is throttled, the surah-boundary pause flag no longer swallows another pause, and the time zone joined the saved month's signature.",
                 "✔ 1.0.58:  Zakat: the hawl question and both results are Claude's wording (Arabic/English/French), and the completion date only shows when the user gave a start date.",
                 "✔ 1.0.57:  French: the first day of Ramadan and of Dhul-Hijjah read «1er jour» instead of «1e jour», and the Hanafi Asr rule now says twice the height of the object, not twice the object.",
@@ -33951,6 +33953,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     var favReciters = sys.pref("quran_audio_fav_reciters") || ["Minshawy_Murattal_128kbps", "Husary_64kbps", "Abdul_Basit_Murattal_64kbps", "Alafasy_64kbps"];
 
     var isPlaying = false;
+    /* 18 Dec 2026 (worklist 23): the stamp that tells an end from the previous file apart from this one's. */
+    var srcStamp = 0, srcStampAtLoad = 0, srcSetAt = 0;
+    function markSrc() { srcStamp++; srcSetAt = Date.now(); }
     var isLoading = false;
     var activeModal = null; // null | "surah" | "reciter" | "search" | "more"
     var verseCache = {};
@@ -34227,7 +34232,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         clearSurahBoundary();
         if (surahLoaded !== curSurah || !audioEl.src || audioEl.src.indexOf(rec.surahBase) === -1) {
             surahLoaded = 0;
-            audioEl.src = rec.surahBase + pad3(curSurah) + ".mp3";
+            audioEl.src = rec.surahBase + pad3(curSurah) + ".mp3"; markSrc();
             try { audioEl.load(); } catch (e) {}
             /* v8.9.97: one pending seek at a time, bound to the surah it was made for (a fast surah switch must not seek the new file to the old ayah) */
             if (audioEl._qaMeta) { audioEl.removeEventListener("loadedmetadata", audioEl._qaMeta); audioEl._qaMeta = null; }
@@ -34344,7 +34349,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             }
             if (target && target !== cur) {
                 console.warn("[QuranAudio] Fallback triggered (" + reason + ") -> " + target);
-                audioEl.src = target;
+                audioEl.src = target; markSrc();
                 try { audioEl.load(); } catch (e) {}
                 var p = audioEl.play();
                 /* 14 Dec 2026 (infinall): a fallback that failed too was swallowed, so the player sat on its
@@ -34387,6 +34392,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
         a.addEventListener("loadstart", function () {
             if (a !== audioEl) return;
+            srcStampAtLoad = srcStamp;
             isLoading = true;
             updateControlsUI();
             if (stallWatchdog) clearTimeout(stallWatchdog);
@@ -34419,6 +34425,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
         a.addEventListener("ended", function () {
             if (a !== audioEl || chainQ.length) return;
+            /* 18 Dec 2026 (worklist 23): the element is shared, so a late «ended» queued by the previous file arrived
+               after the next one had already started and advanced the new surah. A source change bumps the stamp and
+               stamps the clock; an end from before that change, or one landing right after a swap, is not ours. */
+            if (srcStamp !== srcStampAtLoad) return;
+            if (srcSetAt && (Date.now() - srcSetAt) < 800) return;
             var srEnd = surahRec();
             if (srEnd && !srEnd.rifat) {
                 /* timed whole-surah reciter: the boundary watcher normally advances a little early (gapless).
@@ -34443,7 +34454,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (playBlobFor && audioEl.src.indexOf("blob:") === 0) {
                 /* the downloaded copy would not play: use the real address instead */
                 var realUrl = playBlobFor; playBlobFor = "";
-                audioEl.src = realUrl; try { audioEl.load(); } catch (e0) {}
+                audioEl.src = realUrl; markSrc(); try { audioEl.load(); } catch (e0) {}
                 var pr = audioEl.play(); if (pr && pr.catch) pr.catch(function () {});
                 return;
             }
@@ -34950,7 +34961,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         haltChain(); chainResume = false; curWanted = false; wakeCtx();
         /* the element always plays the real address (a downloaded copy played from a blob: URL may be cut short on some TV players); the downloaded copy is only decoded for the chain */
         playBlobFor = "";
-        audioEl.src = useSrc;
+        audioEl.src = useSrc; markSrc();
         try { audioEl.load(); } catch (e) {}
         isLoading = true;
         updateControlsUI();
@@ -38077,6 +38088,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     if (!APL || !APL.Nav) return;
 
     var root = null, inner = null, nav = null, openFlag = false, ticker = null, primaryIdx = 0, openIdx = -1;
+    var renderQueued = false;   /* worklist 20: one pending rebuild per frame */
     /* 14 Dec 2026 (owner): the two tiles the screen cares about by identity - the counter (bar's Home button)
        and the «آية اليوم» card (where the screen opens). Held as elements because the nav's list leaves out
        hidden tiles, so an index into `tiles` is not an index into the nav. */
@@ -39397,6 +39409,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         done(html);
     };
     APL.navIcons = SVG;          /* v8.9.122: every screen's bar reads the icons from here */
+    /* 18 Dec 2026 (worklist 20): mark the screen dirty and let one frame do the single build. */
+    function scheduleRender() {
+        if (!openFlag || renderQueued) return;
+        renderQueued = true;
+        var run = function () { renderQueued = false; if (openFlag) { try { render(); } catch (eR) {} } };
+        if (global.requestAnimationFrame) global.requestAnimationFrame(run); else global.setTimeout(run, 16);
+    }
     APL.abrarHome = {
         /* js/home-status.js registers its rows and cards here: they become Home tiles and the cursor
            survives their repaint by key */
@@ -39406,7 +39425,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         close: close,
         toggle: function () { if (openFlag) close(); else open(); },
         isOpen: function () { return openFlag; },
-        refresh: function () { if (openFlag) render(); },
+        /* 18 Dec 2026 (worklist 20): refresh() built the Home once per caller, and a preference change calls it for
+           several prefs in one turn. The screen is marked dirty and one animation frame does the single build. */
+        refresh: function () { scheduleRender(); },
         /* round 22: the Home screen is itself an .ab-screen, so "is a page covering Home" has to be able to
            tell the two apart. This is the Home's own root, and nothing else counts as covering it. */
         root: function () { return root; },
