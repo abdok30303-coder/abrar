@@ -53,20 +53,30 @@
     }
     /* weights in grams by karat {24,22,21,18}; price = price of 1 g of 24k gold (optional) */
     function gold(w, price, nisabG) {
-        var pure = 0, k;
+        var pure = 0, k, neg = false;
         w = w || {};
-        for (k in { 24: 1, 22: 1, 21: 1, 18: 1 }) pure += num(w[k]) * (+k) / 24;
+        /* 18 Dec 2026 (review round 2, item 11): num() turns a negative weight into 0, so a bad input was counted as no
+           gold at all with nothing said. A weight that is negative or not a number is reported as invalid. */
+        for (k in { 24: 1, 22: 1, 21: 1, 18: 1 }) {
+            if (w[k] !== undefined && w[k] !== "" && w[k] !== null) {
+                var vk = norm(w[k]);
+                if (!isFinite(vk) || vk < 0) neg = true;
+            }
+            pure += num(w[k]) * (+k) / 24;
+        }
         /* 17 Dec 2026 (review 20.2 + 20.3): the weight was rounded to three decimals BEFORE the value and the nisab
            were judged, so 18k 113.333 g (84.99975 g pure) came out «due» and the value was taken from the rounded
            grams. The exact weight decides; the rounded one is only what the screen prints, and it prints downwards so
            a weight under the nisab never reads as 85. */
         var exact = pure, p = num(price), value = p ? exact * p : null, ng = num(nisabG) || GOLD_NISAB_G, due = exact >= ng - EPS;
-        return { pureGrams: Math.floor(exact * 1000) / 1000, nisabGrams: ng, due: due, zakatGrams: due ? r3(exact * RATE) : 0, zakatValue: (due && p) ? r2(exact * RATE * p) : null, value: value === null ? null : r2(value) };
+        return { pureGrams: Math.floor(exact * 1000) / 1000, pureExact: exact, invalid: neg, nisabGrams: ng, due: due, zakatGrams: due ? r3(exact * RATE) : 0, zakatValue: (due && p) ? r2(exact * RATE * p) : null, value: value === null ? null : r2(value) };
     }
     function silver(grams, price) {
         /* 20.3: same as gold - 594.9996 g was rounded to 595 and judged due. The exact weight decides, the display rounds down. */
+        var neg = false;
+        if (grams !== undefined && grams !== "" && grams !== null) { var vg = norm(grams); if (!isFinite(vg) || vg < 0) neg = true; }
         var g = num(grams), p = num(price), due = g >= SILVER_NISAB_G - EPS;
-        return { grams: Math.floor(g * 1000) / 1000, nisabGrams: SILVER_NISAB_G, due: due, zakatGrams: due ? r3(g * RATE) : 0, zakatValue: (due && p) ? r2(g * RATE * p) : null, value: p ? r2(g * p) : null };
+        return { grams: Math.floor(g * 1000) / 1000, gramsExact: g, invalid: neg, nisabGrams: SILVER_NISAB_G, due: due, zakatGrams: due ? r3(g * RATE) : 0, zakatValue: (due && p) ? r2(g * RATE * p) : null, value: p ? r2(g * p) : null };
     }
     /* trade shares: market value now (like trade goods, nisab = 85 g gold).
        investment shares (held for yearly profit): 2.5% of the net profit received in the year (the view most used for these). */
@@ -89,7 +99,9 @@
     function total(a, debts, goldPrice, silverPrice, basis) {
         a = a || {};
         var gp = num(goldPrice), sp = num(silverPrice), gl = gold(a.w, gp), sv = silver(a.silverG, sp), miss = [];
-        var goldV = gp ? gl.pureGrams * gp : 0, silverV = sp ? sv.grams * sp : 0;
+        /* 18 Dec 2026 (item 10): the estate was valued from pureGrams/grams - the DISPLAY figures, floored to three
+           decimals - so a weight was worth slightly less than it is. The exact weights value it. */
+        var goldV = gp ? (gl.pureExact !== undefined ? gl.pureExact : gl.pureGrams) * gp : 0, silverV = sp ? (sv.gramsExact !== undefined ? sv.gramsExact : sv.grams) * sp : 0;
         if (!gp && gl.pureGrams > 0) miss.push("gold");
         if (!sp && sv.grams > 0) miss.push("silver");
         var assets = num(a.cash) + goldV + silverV + num(a.shares) + num(a.crypto) + num(a.property) + num(a.business) + num(a.owed) + num(a.pension);
@@ -103,7 +115,7 @@
         /* 18.10/1: an unpriced asset voided a definite answer. If the priced assets already reach the nisab the answer
            is yes whatever the missing price is; only a sum below it stays «cannot tell». */
         if (miss.length && due !== true) due = null;
-        var invT = bad(a.cash) || bad(debts) || bad(goldPrice) || bad(silverPrice) || bad(a.shares) || bad(a.crypto) || bad(a.property) || bad(a.business) || bad(a.owed) || bad(a.pension);
+        var invT = bad(a.cash) || bad(debts) || bad(goldPrice) || bad(silverPrice) || !!gl.invalid || !!sv.invalid || bad(a.shares) || bad(a.crypto) || bad(a.property) || bad(a.business) || bad(a.owed) || bad(a.pension);
         if (invT) due = null;
         return { basis: basis === "silver" ? "silver" : "gold", assets: r2(assets), goldValue: r2(goldV), silverValue: r2(silverV), liabilities: r2(liab), net: r2(net), nisab: nisab, silverNisab: sp ? r2(SILVER_NISAB_G * sp) : null, goldNisab: gp ? r2(GOLD_NISAB_G * gp) : null,
             due: due, zakat: due === true ? r2(net * RATE) : (due === null ? null : 0), zakatIfDue: r2(net * RATE), missing: miss, invalid: invT };
