@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.56:  جولة المراجعة التانية: تصحيحات فرنسية (صياغة الإقامة، «argent» بين الفضة والنقود، d'Abrar، tasbih، Maghrib)، وقفل الصلاة بقى بيمشي على يوم التطبيق مش يوم الجهاز ومؤقته جوه مؤقتات التطبيق، والزكاة بقت بتقيّم الوزن الدقيق وبترفض الوزن السالب.",
                 "✔ 1.0.55:  الراديو: مواضع التركيز في القائمة بقت بتتحسب بعد ترتيب البلاطات النهائي بدل ما تتنقل من ترتيب تاني، فمفيش احتمال إن المؤشر يقع على عنصر غلط لما الحروف تصفّي.",
                 "✔ 1.0.54:  المصحف: لو انتقلت للسور أو البحث والصفحة لسه بتحمّل مش هيتسحبك للقراءة تاني، والصفحة القصيرة بعد صفحة طويلة بقت تكبر لحجمها الصح بدل ما تفضل صغيرة.",
                 "✔ 1.0.53:  الرئيسية: نص الحديث والحكمة بقى بيتجاب مرة واحدة ويتخزن لليوم، ومبيتبعتش طلبين لنفس الملف، ولما اليوم يتغير اللي معروض بيتغيّر معاه. والتنبيه: صوت واحد مشترك بدل AudioContext جديد مع كل تنبيه.",
@@ -205,6 +206,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.56:  Second review round: French wording fixes (the iqama line, argent for money vs silver, d'Abrar, tasbih, Maghrib), the prayer lock follows the app's day instead of the device date and its timer lives in the app's registry, and zakat values the exact weight and rejects a negative one.",
                 "✔ 1.0.55:  Radio: the list's focus positions are worked out after the final tile order instead of being carried over from a different one, so the cursor cannot land on the wrong element when a letter filters.",
                 "✔ 1.0.54:  Mushaf: moving to the surah list or the search while a page is loading no longer pulls you back to the page, and a short page after a long one grows to its real size instead of staying small.",
                 "✔ 1.0.53:  Home: the hadith and wisdom texts are fetched once and cached for the day, the same file is never requested twice at once, and the day change clears what is on screen. Alerts: one shared audio context instead of a new one per beep.",

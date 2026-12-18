@@ -3555,7 +3555,7 @@ window.APL_LANG_FR = {
  "Eid Takbeer": "Takbîr de l'Aïd",
  "Refresh": "Actualiser",
  "Updated {time}": "Mis à jour {time}",
- "Iqama of {prayer} {left}": "Iqâma de {prayer} {left}",
+ "Iqama of {prayer} {left}": "Iqâma : {prayer} {left}",
  "Control Center": "Centre de contrôle",
  "OK on an occasion: all occasions": "OK sur une occasion : toutes les occasions",
  "estimated until the moon sighting": "estimé jusqu'à l'observation de la lune",
@@ -4084,7 +4084,7 @@ window.APL_LANG_FR = {
  "Lock duration: ": "Durée du verrouillage : ",
  "An iqama countdown after the adhan, then the Living Mihrab fills the Home Screen for the lock time and everything returns by itself.\nSet the iqama minutes first (Settings > Screen Saver > Iqama Time).\nAny button brings the screen back at once.": "Un compte à rebours de l'iqama après l'adhan, puis le Mihrab vivant occupe l'écran d'accueil pendant la durée du verrouillage, et tout revient seul.\nRégler d'abord les minutes de l'iqama (Réglages > Économiseur d'écran > Heure de l'iqama).\nN'importe quel bouton rétablit l'écran aussitôt.",
  "Sunnah Fast Reminder": "Rappel du jeûne surérogatoire",
- "After Maghrib, the Home Screen shows tomorrow's sunnah fast when there is one: Monday, Thursday, the White Days, Ashura and Arafah.": "Après le Maghreb, l'écran d'accueil indique le jeûne surérogatoire de demain s'il y en a un : lundi, jeudi, les Jours blancs, Achoura et Arafat.",
+ "After Maghrib, the Home Screen shows tomorrow's sunnah fast when there is one: Monday, Thursday, the White Days, Ashura and Arafah.": "Après le Maghrib, l'écran d'accueil indique le jeûne surérogatoire de demain s'il y en a un : lundi, jeudi, les Jours blancs, Achoura et Arafat.",
  "Browse Islamic occasions, Ramadan countdown, and Eid dates.": "Parcourez les occasions islamiques, le compte à rebours du Ramadan et les dates des Aïd.",
  "Nasheeds": "Anachid",
  "Streams the song from the internet.": "Diffuse le chant depuis Internet.",
@@ -4147,7 +4147,7 @@ window.APL_LANG_FR = {
  "Do this once: in the Voice menu, choose Amazon Alexa and sign in to your Amazon account. Then hold the microphone button on the remote and talk to Alexa.": "À faire une fois : dans le menu Voix, choisissez Amazon Alexa et connectez-vous à votre compte Amazon. Ensuite, maintenez le bouton microphone de la télécommande et parlez à Alexa.",
  "Say “Alexa, discover my devices” once. Then: “Alexa, turn on TizenTube”, “Alexa, turn off the screen”, “Alexa, turn on the AirPods”, “Alexa, turn on game mode”.": "Dites une fois « Alexa, découvre mes appareils ». Ensuite : « Alexa, allume TizenTube », « Alexa, éteins l'écran », « Alexa, allume les AirPods », « Alexa, active le mode jeu ».",
  "Channel Up / Down": "Chaîne + / −",
- "Opens Abrar Settings with Channel Up or Channel Down. Samsung may keep these buttons for itself. Inside the Mushaf they bookmark the selected ayah, in the Hijri calendar they flip the month, and in the question windows they skip the step.": "Ouvre les réglages de Abrar avec Chaîne + ou Chaîne −. Samsung peut garder ces boutons pour lui. Dans le Mushaf, ils placent un signet sur le verset sélectionné, dans le calendrier hégirien ils changent de mois, et dans les fenêtres de questions ils passent l'étape.",
+ "Opens Abrar Settings with Channel Up or Channel Down. Samsung may keep these buttons for itself. Inside the Mushaf they bookmark the selected ayah, in the Hijri calendar they flip the month, and in the question windows they skip the step.": "Ouvre les réglages d'Abrar avec Chaîne + ou Chaîne −. Samsung peut garder ces boutons pour lui. Dans le Mushaf, ils placent un signet sur le verset sélectionné, dans le calendrier hégirien ils changent de mois, et dans les fenêtres de questions ils passent l'étape.",
  "Connect or pair AirPods, headphones or a speaker.": "Connecter ou associer des AirPods, un casque ou une enceinte.",
  "The remote's buttons, Alexa, Bluetooth.": "Les boutons de la télécommande, Alexa, Bluetooth.",
  "Users and Accounts": "Utilisateurs et comptes",
@@ -4489,7 +4489,7 @@ window.APL_LANG_FR = {
  "Completely restarts your television using Vetro root privileges.": "Redémarre complètement votre téléviseur avec les privilèges root de Vetro.",
  "Reboot": "Redémarrer",
  "Full reboot of the screen via root.": "Redémarrage complet de l'écran via root.",
- "What Vetro is, what it adds to this launcher, how to make Abrar the default screen, how to install it, and what to be careful about.": "Ce qu'est Vetro, ce qu'il apporte à ce lanceur, comment faire de Abrar l'écran par défaut, comment l'installer et à quoi faire attention.",
+ "What Vetro is, what it adds to this launcher, how to make Abrar the default screen, how to install it, and what to be careful about.": "Ce qu'est Vetro, ce qu'il apporte à ce lanceur, comment faire d'Abrar l'écran par défaut, comment l'installer et à quoi faire attention.",
  "Vetro root agent, TV reboot, system cache, memory optimization, background daemon, remote button mapping.": "Agent root Vetro, redémarrage du téléviseur, cache système, optimisation de la mémoire, démon d'arrière-plan, assignation des boutons de la télécommande.",
  "Language": "Langue",
  "Automatic follows the screen's language. The launcher restarts to apply it.": "Automatique suit la langue de l'écran. Le lanceur redémarre pour l'appliquer.",
@@ -4643,7 +4643,7 @@ window.APL_LANG_FR = {
  "This needs Vetro, which isn't on this screen.": "Cela nécessite Vetro, qui n'est pas sur cet écran.",
  "Picture Mode: {mode}": "Mode d'image : {mode}",
  "Could not load settings, try again": "Impossible de charger les réglages, réessayez",
- "Could not open the tasbih": "Impossible d'ouvrir le chapelet",
+ "Could not open the tasbih": "Impossible d'ouvrir le tasbih",
  "Auto Light Effects: heavy effects are off until the next restart": "Effets légers automatiques : les effets lourds sont désactivés jusqu'au prochain redémarrage",
  "Live TV": "TV en direct",
  "Component": "Composante",
@@ -5278,7 +5278,7 @@ window.APL_LANG_FR = {
  "gold prices": "prix de l'or",
  "Total zakat": "Zakât totale",
  "All your assets together, one nisab": "Tous vos biens ensemble, un seul nisab",
- "Zakat on money": "Zakât sur l'argent",
+ "Zakat on money": "Zakât sur les liquidités",
  "Cash at home, bank, savings, debts owed to you": "Espèces à la maison, banque, épargne, dettes qu'on vous doit",
  "Zakat on gold": "Zakât sur l'or",
  "By karat (24, 22, 21, 18)": "Par carat (24, 22, 21, 18)",
@@ -5300,7 +5300,7 @@ window.APL_LANG_FR = {
  "Cash at home or in your wallet": "Espèces à la maison ou dans votre portefeuille",
  "Bank account balance": "Solde du compte bancaire",
  "Savings account or certificates": "Compte d'épargne ou certificats",
- "Money owed to you that you can recover (leave out doubtful debts and anything under business assets)": "Argent qu'on vous doit et que vous pouvez récupérer (excluez les dettes douteuses et tout ce qui est dans les actifs d'entreprise)",
+ "Money owed to you that you can recover (leave out doubtful debts and anything under business assets)": "Sommes qu'on vous doit et que vous pouvez récupérer (excluez les dettes douteuses et tout ce qui est dans les actifs d'entreprise)",
  "Other cash assets": "Autres liquidités",
  "Dividends and profit you received this year": "Dividendes et bénéfices reçus cette année",
  "Debts and overdue bills you will pay within the next lunar year": "Dettes et factures en retard que vous paierez dans la prochaine année lunaire",
@@ -28967,6 +28967,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.56:  جولة المراجعة التانية: تصحيحات فرنسية (صياغة الإقامة، «argent» بين الفضة والنقود، d'Abrar، tasbih، Maghrib)، وقفل الصلاة بقى بيمشي على يوم التطبيق مش يوم الجهاز ومؤقته جوه مؤقتات التطبيق، والزكاة بقت بتقيّم الوزن الدقيق وبترفض الوزن السالب.",
                 "✔ 1.0.55:  الراديو: مواضع التركيز في القائمة بقت بتتحسب بعد ترتيب البلاطات النهائي بدل ما تتنقل من ترتيب تاني، فمفيش احتمال إن المؤشر يقع على عنصر غلط لما الحروف تصفّي.",
                 "✔ 1.0.54:  المصحف: لو انتقلت للسور أو البحث والصفحة لسه بتحمّل مش هيتسحبك للقراءة تاني، والصفحة القصيرة بعد صفحة طويلة بقت تكبر لحجمها الصح بدل ما تفضل صغيرة.",
                 "✔ 1.0.53:  الرئيسية: نص الحديث والحكمة بقى بيتجاب مرة واحدة ويتخزن لليوم، ومبيتبعتش طلبين لنفس الملف، ولما اليوم يتغير اللي معروض بيتغيّر معاه. والتنبيه: صوت واحد مشترك بدل AudioContext جديد مع كل تنبيه.",
@@ -29059,6 +29060,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.56:  Second review round: French wording fixes (the iqama line, argent for money vs silver, d'Abrar, tasbih, Maghrib), the prayer lock follows the app's day instead of the device date and its timer lives in the app's registry, and zakat values the exact weight and rejects a negative one.",
                 "✔ 1.0.55:  Radio: the list's focus positions are worked out after the final tile order instead of being carried over from a different one, so the cursor cannot land on the wrong element when a letter filters.",
                 "✔ 1.0.54:  Mushaf: moving to the surah list or the search while a page is loading no longer pulls you back to the page, and a short page after a long one grows to its real size instead of staying small.",
                 "✔ 1.0.53:  Home: the hadith and wisdom texts are fetched once and cached for the day, the same file is never requested twice at once, and the day change clears what is on screen. Alerts: one shared audio context instead of a new one per beep.",
@@ -31230,7 +31232,14 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function save() { try { global.localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
     function dg(x) { try { return APL.digits ? APL.digits(String(x)) : String(x); } catch (e) { return String(x); } }
-    function sk(k) { return k + ":" + new Date().toDateString(); }
+    /* 18 Dec 2026 (review round 2, item 8): the skip key carried the DEVICE's date, so a lock skipped before midnight
+       could be skipped again after it (or the same prayer's skip lost) when the TV's clock and the prayer city's day
+       disagree. It carries the app's own day now - APL.today() is the prayer city's date. */
+    function sk(k) {
+        var day = "";
+        try { day = (APL.today && APL.today()) || ""; } catch (e) { day = ""; }
+        return k + ":" + (day || new Date().toDateString());
+    }
     function p2(n) { return (n < 10 ? "0" : "") + n; }
     function mmss(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return dg(Math.floor(s / 60) + ":" + p2(s % 60)); }
 
@@ -31293,7 +31302,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         hide();
     }, true);
     global.document.addEventListener("visibilitychange", check);
-    poll = global.setInterval(function () { if (S.on) check(); }, 15000);
+    /* 18 Dec 2026 (review round 2, item 9): a private 15 s interval kept the webview alive for ever. The shared
+       registry owns the cadence now, and it is one timer for the whole app rather than one per module. */
+    function pollTick() { if (S.on) check(); }
+    try {
+        if (APL.timers && APL.timers.every) APL.timers.every("prayer-flow", 15000, pollTick);
+        else poll = global.setInterval(pollTick, 15000);
+    } catch (eP) { poll = global.setInterval(pollTick, 15000); }
 
     function TX(s) { return APL.tx ? APL.tx(s) : s; }   /* French: the English text is the key into lang-fr.js; missing = English */
     function X(a, e) { return APL.lang === "ar" ? a : TX(e); }
