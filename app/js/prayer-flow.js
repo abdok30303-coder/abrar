@@ -24,7 +24,14 @@
     }
     function save() { try { global.localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
     function dg(x) { try { return APL.digits ? APL.digits(String(x)) : String(x); } catch (e) { return String(x); } }
-    function sk(k) { return k + ":" + new Date().toDateString(); }
+    /* 18 Dec 2026 (review round 2, item 8): the skip key carried the DEVICE's date, so a lock skipped before midnight
+       could be skipped again after it (or the same prayer's skip lost) when the TV's clock and the prayer city's day
+       disagree. It carries the app's own day now - APL.today() is the prayer city's date. */
+    function sk(k) {
+        var day = "";
+        try { day = (APL.today && APL.today()) || ""; } catch (e) { day = ""; }
+        return k + ":" + (day || new Date().toDateString());
+    }
     function p2(n) { return (n < 10 ? "0" : "") + n; }
     function mmss(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return dg(Math.floor(s / 60) + ":" + p2(s % 60)); }
 
@@ -87,7 +94,13 @@
         hide();
     }, true);
     global.document.addEventListener("visibilitychange", check);
-    poll = global.setInterval(function () { if (S.on) check(); }, 15000);
+    /* 18 Dec 2026 (review round 2, item 9): a private 15 s interval kept the webview alive for ever. The shared
+       registry owns the cadence now, and it is one timer for the whole app rather than one per module. */
+    function pollTick() { if (S.on) check(); }
+    try {
+        if (APL.timers && APL.timers.every) APL.timers.every("prayer-flow", 15000, pollTick);
+        else poll = global.setInterval(pollTick, 15000);
+    } catch (eP) { poll = global.setInterval(pollTick, 15000); }
 
     function TX(s) { return APL.tx ? APL.tx(s) : s; }   /* French: the English text is the key into lang-fr.js; missing = English */
     function X(a, e) { return APL.lang === "ar" ? a : TX(e); }
