@@ -14231,11 +14231,18 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         return el;
     }
 
+    /* 18 Dec 2026 (report item 49): every beep built and closed its own AudioContext. Chromium 76 caps how many a page
+       may open, so a run of alerts could end with the sound dead until the app was restarted. One context for the
+       module, resumed before it plays (a context that has been suspended by the system plays nothing). */
+    var beepCtx = null;
     function beep() {
         try {
             var AC = global.AudioContext || global.webkitAudioContext;
             if (!AC) return;
-            var ctx = new AC();
+            if (!beepCtx) { try { beepCtx = new AC(); } catch (e0) { beepCtx = null; } }
+            var ctx = beepCtx;
+            if (!ctx) return;
+            try { if (ctx.state === "suspended" && ctx.resume) ctx.resume(); } catch (eR) {}
             [0, 0.28, 0.56].forEach(function (t, i) {
                 var o = ctx.createOscillator(), g = ctx.createGain();
                 o.type = "sine";
@@ -14246,7 +14253,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 o.connect(g); g.connect(ctx.destination);
                 o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.4);
             });
-            setTimeout(function () { try { ctx.close(); } catch (e) {} }, 1400);
+            /* the context stays open for the next alert; it is only closed when the page goes away */
         } catch (e) {}
     }
 
@@ -28960,6 +28967,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.53:  الرئيسية: نص الحديث والحكمة بقى بيتجاب مرة واحدة ويتخزن لليوم، ومبيتبعتش طلبين لنفس الملف، ولما اليوم يتغير اللي معروض بيتغيّر معاه. والتنبيه: صوت واحد مشترك بدل AudioContext جديد مع كل تنبيه.",
                 "✔ 1.0.52:  شاشة الصلاة: عدّاد الإقامة بقى بيتحرك كل ثانية، ومواقيت بكرة مبقاش عليها علامة «فاتت»، وزر «العودة لليوم» بقى بيخرج من التنقل بأمان. والتنبيه: لو استئناف الصوت فشل بقى بيتسجل بدل ما يختفي.",
                 "✔ 1.0.51:  الراديو: فتح شاشة الراديو بقى بيبني خريطة الروابط مرة واحدة بدل ما يلف على كل المحطات مع كل رسم (قِسنا: ٩٠٥ نداء بقوا ١٨١، وإعادة الرسم مبقتش بتنادي ولا مرة).",
                 "✔ 1.0.50:  الراديو: ترتيب الحروف بقى واحد وفيه «ى» فالمحطات اللي بتبدأ بيها مش هتقع في آخر الشريط. المهام: وقت محفوظ زي ٩٩:٩٩ بيتظبط لوقت حقيقي. الختمة: الحفظ بقى مرة واحدة بعد آخر تقليب بدل كل تقليب، وبيتحفظ فورًا لما الشاشة تتخفي أو التطبيق يتقفل.",
@@ -29049,6 +29057,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.53:  Home: the hadith and wisdom texts are fetched once and cached for the day, the same file is never requested twice at once, and the day change clears what is on screen. Alerts: one shared audio context instead of a new one per beep.",
                 "✔ 1.0.52:  Prayer page: the iqama countdown moves every second, tomorrow's times are no longer marked as past, and the back-to-today button leaves the remote order safely. Alerts: a failed audio resume is now recorded instead of vanishing.",
                 "✔ 1.0.51:  Radio: opening the radio screen builds the URL map once instead of walking every station on each paint (measured: 905 calls down to 181, and a repaint makes none).",
                 "✔ 1.0.50:  Radio: one letter order, with «ى», so stations starting with it no longer land at the end of the strip. Tasks: a stored time like 99:99 is clamped to a real clock time. Khatma: the progress is written once after the last page turn instead of on every turn, and flushed at once when the screen hides or the app closes.",
@@ -38604,6 +38613,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     /* the pack the card is showing, kept so a press can open exactly that one */
     var stackData = { ayah: null, hadith: null, hikma: null };
+    var stackInflight = {};   /* 18 Dec 2026 (item 45): section files being fetched right now */
     function putText(kind, text, source) {
         var c = refs.stack && refs.stack[kind];
         if (!c) return;
@@ -38640,17 +38650,25 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function fillHadith() {
+        /* 18 Dec 2026 (report item 45): the day reset cleared stackCache.hadith but nothing ever read or wrote it, so every
+           rebuild of the Home asked APL.riyad for the same door and the same index again. */
         var landHadith = function () {
             try {
                 APL.riyad.load(function (ok) {
                     if (!ok || !APL.riyad.text) return;
                     var n = APL.riyad.count(1), i = dayIndex(n), t = APL.riyad.text(1, i);
                     if (!t) return;
+                    stackCache.hadith = { door: 1, at: i, text: t };
                     stackData.hadith = { door: 1, at: i };
                     putText("hadith", t, L("من رياض الصالحين", "From Riyad as-Salihin"));
                 });
             } catch (e1) {}
         };
+        if (stackCache.hadith && stackCache.hadith.text) {
+            stackData.hadith = { door: stackCache.hadith.door, at: stackCache.hadith.at };
+            putText("hadith", stackCache.hadith.text, L("من رياض الصالحين", "From Riyad as-Salihin"));
+            return;
+        }
         if (APL.riyad) landHadith();
         else if (APL.lazyLoad) APL.lazyLoad("js/riyad.js", landHadith);
     }
@@ -38676,7 +38694,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 putText("hikma", it.text || "", it.ref || d.name || sec.name || "");
             };
             if (stackCache.items[sec.file]) { put(stackCache.items[sec.file]); return; }
+            /* 18 Dec 2026 (report item 45): two rebuilds in the same moment both asked for the same section file. One
+               request per file is in flight at a time; the answer is cached, so the next paint uses it. */
+            if (stackInflight[sec.file]) return;
+            stackInflight[sec.file] = true;
             get("data/hekam/" + sec.file, function (d) {
+                stackInflight[sec.file] = false;
                 if (d) stackCache.items[sec.file] = d;
                 put(d);
             });
@@ -38691,7 +38714,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function fillStack() {
         /* the texts change with the day, so a new day drops what was held (and nothing else does) */
         var d = stackDay();
-        if (stackCache.day !== d) { stackCache.day = d; stackCache.items = {}; stackCache.hadith = null; }
+        /* 18 Dec 2026 (report item 45): the reset dropped the cache but left stackData, so yesterday's text could stay
+           on the card and its press opened yesterday's verse, hadith or wisdom. */
+        if (stackCache.day !== d) { stackCache.day = d; stackCache.items = {}; stackCache.hadith = null; stackInflight = {}; stackData = { ayah: null, hadith: null, hikma: null }; }
         fillAyah();
         fillHadith();
         fillHikma();
