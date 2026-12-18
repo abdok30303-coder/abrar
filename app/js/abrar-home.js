@@ -1290,6 +1290,9 @@
             if (APL.homeCovered && APL.homeCovered()) return;
             syncRadioPill();
             update();
+            /* 18 Dec 2026 (owner): the bar's countdown to the next occasion is refreshed on this tick - the same
+               second the clock uses, with no timer of its own */
+            if (APL.abrarChrome && APL.abrarChrome.updateCountdown) APL.abrarChrome.updateCountdown();
         }, 1000);
         /* the times can change under the screen (a new day, a new city) */
         if (!open.timer) open.timer = setInterval(function () { if (openFlag && !document.hidden) render(); }, 60000);

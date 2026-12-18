@@ -127,6 +127,13 @@ body.has-abrar-home #skyB { opacity: 0; }
    hidden and a thin upright rule is drawn in its place: same gap, nothing round. */
 .ah-top__dot { font-size: 0; line-height: 0; width: 2px; height: 22px; border-radius: 1px; background: rgba(199, 205, 216, .38); display: inline-block; vertical-align: middle; flex: none; }
 .ah-brand { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 700; color: var(--ab-text); }
+/* 18 Dec 2026 (owner): the bar carries the countdown to the next Islamic occasion. Claude's format decision:
+   one line, no ellipsis (an ellipsis can cut a number), the size in vw so 1920x1080 and 1280x720 keep the same
+   proportion - base 2.083vw (40px at 1080p, 26.7px at 720p), floor 1.667vw (32px / 21.3px). The bar's date line
+   keeps its own fixed width and never shrinks; the countdown takes what is left. */
+.ah-brand--cd { flex: 1 1 auto; min-width: 0; justify-content: flex-start; }
+.ah-brand--cd > span { white-space: nowrap; overflow: visible; text-overflow: clip;
+    font-size: clamp(1.667vw, 2.083vw, 2.083vw); line-height: 1.25; }
 .ah-brand__star { width: 34px; height: 34px; color: #F5C842; }
 /* the «radio is playing» pill on the Home Screen: the three colours are tokens so a theme can own them */
 .ah-radio-on { background: var(--ab-pill-bg, rgba(245, 200, 66, .12)); border: 1px solid var(--ab-pill-edge, rgba(245, 200, 66, .45)); color: var(--ab-pill-ink, #F5C842); }
