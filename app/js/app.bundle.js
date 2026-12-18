@@ -689,6 +689,13 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         }, function () {});
     }
 
+    /* 18 Dec 2026: forget a parsed container so the next get() has to come from the cache (or the network).
+       Used by the pack-cache check, and by anything that wants to prove the cache really answers. */
+    function drop(group) {
+        if (group) { delete containers[group]; return; }
+        containers = {};
+    }
+
     function loadContainer(g, cb) {
         var c = containers[g];
         if (c && c.ok) { cb(null, c); return; }
@@ -897,7 +904,8 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         }
     } catch (eTrim) {}
 
-    APL.dataPack = { has: has, get: get, getP: getP, trim: trim,
+    APL.dataPack = {
+        drop: drop, has: has, get: get, getP: getP, trim: trim,
         stats: function () { return { blocks: stats.blocks, ms: stats.ms, files: stats.files, groups: Object.keys(containers).length }; } };
 })(window);
 

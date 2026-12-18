@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.66:  مكتبة الحكم والتفسير بقوا بيتحملوا أول مرة وبعدها بيتخزّنوا — الحزمة بقت أصغر ٥ ميجا من غير ما ينقص أي محتوى",
                 "✔ 1.0.65:  خلفيات المحراب والبيت بقت أخف بـ١ ميجا بنفس الشكل (قصّ 16:9 زي ما الشاشة بتعرضها بالظبط)",
                 "✔ 1.0.64:  الضغط على كارت النص بيفتح شاشة مصدرها: الإحالة وكود QR للرابط المنشور، والآية بتروح للمصحف",
                 "✔ 1.0.63:  الكارت بقى يوصل للتلفزيون: صلّحنا سيرفرات المصادر في الحزمة، ولون رابط المصدر بقى محسوب على كل ثيم",
@@ -215,6 +216,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.66:  The hikam library and the tafsir download on first open and stay on the TV - the package is 5 MB smaller with nothing removed",
                 "✔ 1.0.65:  The wallpapers are a megabyte lighter with the same picture (cropped to 16:9, exactly what the screen already showed)",
                 "✔ 1.0.64:  Pressing the text card opens its source screen: the citation and a QR of the published link, and an ayah still opens in the mushaf",
                 "✔ 1.0.63:  The card now reaches the TV: the pack's source servers are declared in the package, and the source link colour is measured per theme",

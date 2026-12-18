@@ -59,7 +59,10 @@ EXCLUDE_NAMES = {"TV-TEST.md", "CHANGELOG.md", "apl-diag.sh",
                  # track-poster.js were removed from the tree on 13 Dec 2026 with the rest of the dead weight)
                  "track-viewer.js"}
 EXCLUDE_EXT = {".cs", ".csproj"}
-EXCLUDE_PATHS = set()          # nothing under a subdirectory is excluded today
+# 18 Dec 2026 (main): the hikam library and the tafsir are fetched on the first open and cached on the TV, so the
+# package carries neither. Everything they hold stays published in the repo (branch data-v1) and the app reads it
+# through data-pack.js; nothing is lost, but the first open needs a network once.
+EXCLUDE_PATHS = {"data/pack/hekam.pk", "data/pack/tafsir.pk", "data/pack/tafsir-muyassar.pk"}
 EXCLUDE_PREFIX = ("js/_p_",)   # local scratch files, never tracked
 
 
