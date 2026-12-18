@@ -575,7 +575,16 @@
             var m = st.focusEls.length;
             if (c === K.DOWN || c === K.RIGHT) { if (m) { st.fi = Math.min(m - 1, st.fi + 1); showFocus(st.focusEls, st.fi); } }
             else if (c === K.UP || c === K.LEFT) { if (m) { st.fi = Math.max(0, st.fi - 1); showFocus(st.focusEls, st.fi); } }
-            else if (c === K.ENTER || c === 34) { if (m) { st.hi = st.fi; paintRead(); } }
+            else if (c === K.ENTER || c === 34) {
+                if (m) {
+                    /* 18 Dec 2026 (owner, from his TV): a HELD OK on a hadith row opens its explanation and word
+                       meanings, the same gesture as in the reader. The row's press opens the reader; a repeat of
+                       the same press is proof the key is still down (his set repeats every ~120ms), so the panel
+                       opens on it. A short press still just opens the hadith. */
+                    st.hi = st.fi; paintRead();
+                    if (e.repeat) showMean();
+                }
+            }
         } else if (st.view === "read") {
             var last = st.items.length - 1;
             /* the meaning panel: up/down scroll the word glosses when they run past the panel, any other key closes it */
