@@ -29483,6 +29483,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.81:  كروت الاستماع في الفرنساوي بقت «0 h 00 min» بدل «0 h 00 m» — الحرف «m» لوحده ممكن يتقري «أمتار» — وأطول قيمة ممكنة في اليوم أو الشهر بتدخل من غير أي قص",
                 "✔ 1.0.80:  «ما الجديد» بقى يعرض آخر ١٠ إصدارات بس بدل ١١٤ سطر — والباقي في المستودع",
                 "✔ 1.0.79:  إذاعات جديدة من المصدر (١١ محطة متحققة) والفلتر اللغوي بيشمل الفلبيني، وكروت الاستماع ما بتتقصّش في الفرنساوي، وأسماء أقسام الحِكم ما بتتقصّش، و١٥ نص فرنساوي كان ناقص",
                 "✔ 1.0.78:  منتقي السور والمقرئين بقى يتبع إعداد حجم النص: أسماء السور ٣٢px والأرقام والسطور ٢٨px عند ١٥٠٪، ومفيش نص أصغر من ٢٨ في المودالين",
@@ -29600,6 +29601,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.81:  the listening cards in French read «0 h 00 min» instead of «0 h 00 m» - a bare «m» can be read as «mètres» - and the longest value a day or a month can hold still fits with nothing cut",
                 "✔ 1.0.80:  «What's New» shows the last ten releases instead of 114 lines - the rest stays in the repository",
                 "✔ 1.0.79:  Eleven stations the provider added (each verified live) and Filipino in the language filter; the listening cards no longer truncate in French, hekam category names are no longer cut, and fifteen French strings that were missing.",
                 "✔ 1.0.78:  The surah and reciter pickers follow the text-size setting: surah names 32px and numbers and meta lines 28px at 150%, and nothing in either modal is under 28px.",
@@ -29719,6 +29721,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* 13 Dec 2026: French had no list of its own and read the English one. The three newest entries are
        written in French and the older ones stay English rather than half-translated. */
     var NEWS_FR = [
+                "✔ 1.0.81 :  les cartes d'écoute en français affichent «0 h 00 min» au lieu de «0 h 00 m» - un «m» seul peut se lire «mètres» - et la plus longue valeur d'un jour ou d'un mois tient sans être coupée",
                 "✔ 1.0.80 :  « Quoi de neuf » n'affiche plus que les dix dernières versions au lieu de 114 lignes - le reste est dans le dépôt",
                 "\u2714 1.0.25 :  La carte de pri\u00e8re a deux formes - celle d'origine, ou un widget flottant : sans carte ext\u00e9rieure, le compteur toujours \u00e0 120px, sur la surface du th\u00e8me",
                 "\u2714 1.0.24 :  La carte au-dessus de l'horloge devient un choix - la sourate du jour, un hadith, une sagesse ou rien ; sans elle, la carte de la pri\u00e8re suivante et les horaires reprennent sa place ; quatre th\u00e8mes (verre, moucharabieh, nuit, s\u00e9pia), la sourate en cours de lecture marqu\u00e9e d'un surligneur dans l'or du Mushaf, la temp\u00e9rature \u00e0 c\u00f4t\u00e9 de l'horloge et une date qui suit le jour h\u00e9girien, une ligne qui dit depuis quand le dernier adhan est pass\u00e9, et un paquet qui reste \u00e0 14,8 Mo malgr\u00e9 les quatre th\u00e8mes et les nouvelles donn\u00e9es",
@@ -42281,7 +42284,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        while the words formatter below stays for the player card's line */
     function hmShort(ms) {
         var m = Math.max(0, Math.round((Number(ms) || 0) / 60000)), h = Math.floor(m / 60), mm = m % 60;
-        var txt = h + " " + L("س", "h") + " " + (mm < 10 ? "0" : "") + mm + " " + L("د", "m");
+        /* 19 Dec 2026 (Claude, final review): a bare «m» can be read as «mètres» in French, so French says
+           «min» - «0 h 00 min» - and English keeps «0 h 00 m». Arabic keeps the words (hmCard).
+           MEASURED at fontScale 150, French: the today card holds «23 h 59 min» with 0 px cut (the most a
+           day can hold) and the month card holds «744 h 59 min» with 0 px cut (31 days of 24 h, the most a
+           month can hold). Only an impossible 123 h in ONE day clips, by 11 px. */
+        var hu = L("س", "h"), mu = APL.lang === "fr" ? "min" : L("د", "m");
+        var txt = h + " " + hu + " " + (mm < 10 ? "0" : "") + mm + " " + mu;
         return APL.digits ? APL.digits(txt) : txt;
     }
     /* 18 Dec 2026 (Claude): «٠ س ٠٠ د» was rejected as too short to read as a duration and «٠٠:٠٠» as a wall

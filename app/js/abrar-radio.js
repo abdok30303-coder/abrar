@@ -315,7 +315,13 @@
        while the words formatter below stays for the player card's line */
     function hmShort(ms) {
         var m = Math.max(0, Math.round((Number(ms) || 0) / 60000)), h = Math.floor(m / 60), mm = m % 60;
-        var txt = h + " " + L("س", "h") + " " + (mm < 10 ? "0" : "") + mm + " " + L("د", "m");
+        /* 19 Dec 2026 (Claude, final review): a bare «m» can be read as «mètres» in French, so French says
+           «min» - «0 h 00 min» - and English keeps «0 h 00 m». Arabic keeps the words (hmCard).
+           MEASURED at fontScale 150, French: the today card holds «23 h 59 min» with 0 px cut (the most a
+           day can hold) and the month card holds «744 h 59 min» with 0 px cut (31 days of 24 h, the most a
+           month can hold). Only an impossible 123 h in ONE day clips, by 11 px. */
+        var hu = L("س", "h"), mu = APL.lang === "fr" ? "min" : L("د", "m");
+        var txt = h + " " + hu + " " + (mm < 10 ? "0" : "") + mm + " " + mu;
         return APL.digits ? APL.digits(txt) : txt;
     }
     /* 18 Dec 2026 (Claude): «٠ س ٠٠ د» was rejected as too short to read as a duration and «٠٠:٠٠» as a wall

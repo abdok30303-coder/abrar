@@ -1,8 +1,8 @@
 {
- "version": "1.0.80",
+ "version": "1.0.81",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v1.0.80: «What's New» shows the last ten releases instead of all 114 lines, with one line saying the older ones are in the repository. Nothing else in the package changed.",
+ "notes": "v1.0.81: in French the listening cards read «0 h 00 min» instead of «0 h 00 m» - a bare «m» can be read as «mètres» - and the longest values a day or a month can hold still fit with nothing cut. English keeps «0 h 00 m» and Arabic keeps the words. Nothing else in the package changed.",
  "custom": true,
  "scripts": [
   "js/errlog.js",
