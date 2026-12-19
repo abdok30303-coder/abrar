@@ -27,8 +27,23 @@ jobs:
           node-version: "20"
       - name: Checks before anything is published (a failure stops the release)
         run: |
-          set -e
-          sh tools/run-tests.sh
+          set -e -o pipefail
+          # 19 Dec 2026 (main): a red run on the server used to say only "exit code 1" - the failing
+          # file and its output went to a log nobody could read without admin. Every failure now lands
+          # in the run summary: the first FAIL block, the tail, and the count.
+          if ! sh tools/run-tests.sh 2>&1 | tee /tmp/apl-tests.log; then
+            {
+              echo "### The test suite failed"
+              echo ""
+              echo '```'
+              grep -A20 -m3 "^FAIL " /tmp/apl-tests.log || tail -40 /tmp/apl-tests.log
+              echo '```'
+              echo ""
+              grep -E "^[0-9]+/[0-9]+ tests passed|^SKIP " /tmp/apl-tests.log | tail -8
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::the test suite failed - see the run summary for the failing file"
+            exit 1
+          fi
           python3 tools/check-old-engines.py
           python3 tools/make-bundle.py --check
           ver="${TAG#v}"
