@@ -95,7 +95,9 @@ check("the station table resolves a story", ST.get("sahaba_7") && ST.get("sahaba
 check("the station table hands the engine the story's one address", ST.urls("sahaba_7").join() === S.urls("sahaba_7").join(), JSON.stringify(ST.urls("sahaba_7")));
 check("a story is a finite list with a saved position", ST.episodic("sahaba_7") === true, String(ST.episodic("sahaba_7")));
 check("no story was added to the radio screen's own station list",
-    ST.list.every(function (o) { return o.id.indexOf("sahaba_") !== 0; }) && ST.list.length === 181,
+    /* the count is the station table's own size, not a rule: 181 until 1.0.79, when eleven stations the
+       provider had added were verified live and appended (each HTTP 200, no duplicate names) */
+    ST.list.every(function (o) { return o.id.indexOf("sahaba_") !== 0; }) && ST.list.length === 192,
     ST.list.length + " stations, " + ST.list.filter(function (o) { return o.id.indexOf("sahaba_") === 0; }).length + " of them stories");
 check("a station still resolves to its stream, not to a story",
     ST.get("ahmad_alhawashi") && ST.urls("ahmad_alhawashi")[0] === "https://qurango.net/radio/ahmad_alhawashi",
