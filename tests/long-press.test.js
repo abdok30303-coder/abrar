@@ -78,9 +78,17 @@ var PROBE = [
     '        var name = (row.querySelector(".ard__rname") || {}).textContent || "";',
     '        var beforeFavs = favs().slice(), beforeCur = cur();',
     '        key("keydown", 13);                       // OK down',
-    '        setTimeout(function () {',
-    '          out.afterHoldCur = cur();',
+    '        /* 19 Dec 2026 (main, after run 50431397703 failed here and a plain re-run passed): this read',
+    '           the favourite ONCE at 800 ms. On a loaded CI runner the hold handler had not written it yet,',
+    '           so the gate went red on timing and not on behaviour. Poll for up to 3 s instead, and keep',
+    '           how long it took in the report - the rule is unchanged, only the race is gone. */',
+    '        var heldFor = 0;',
+    '        (function waitHold() {',
+    '          heldFor += 100;',
     '          out.favsGrewDuringHold = favs().length > beforeFavs.length;',
+    '          if (!out.favsGrewDuringHold && heldFor < 3000) { setTimeout(waitHold, 100); return; }',
+    '          out.holdMs = heldFor;',
+    '          out.afterHoldCur = cur();',
     '          key("keyup", 13);                       // release after the hold',
     '          setTimeout(function () {',
     '            out.name = name;',
@@ -95,7 +103,7 @@ var PROBE = [
     '              setTimeout(function () { out.afterTapCur = cur(); finish(); }, 400);',
     '            }, 60);',
     '          }, 300);',
-    '        }, 800);',
+    '        })();',
     '      }',
     '      function finish() { out.radioOpen = !!(APL.abrarRadio && APL.abrarRadio.isOpen && APL.abrarRadio.isOpen()); document.title = "LP" + JSON.stringify(out); }',
     '    }, 1600);',
@@ -144,7 +152,7 @@ setTimeout(function () {
     if (r.error) fails.push(r.error);
     if (!r.favsGrewDuringHold) fails.push("the held OK did not add the station to favourites");
     if (r.afterReleaseCur !== r.beforeCur) fails.push("the tap action also ran on release (" + r.afterReleaseCur + ")");
-    console.log("  held OK on " + (r.name || "?") + ": favourite added, station still " + (r.afterReleaseCur || "(none)"));
+    console.log("  held OK on " + (r.name || "?") + ": favourite added after " + (r.holdMs || 0) + "ms, station still " + (r.afterReleaseCur || "(none)"));
     if (fails.length) { fails.forEach(function (f) { console.log("FAIL " + f); }); process.exit(1); }
     console.log("ok: a held OK does the menu action and nothing else");
 }, 1500);
