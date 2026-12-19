@@ -7010,6 +7010,7 @@ window.APL_LANG_FR = {
  "Try opening the screen again.": "Essayez d’ouvrir à nouveau cet écran.",
  "Close error message": "Fermer le message d’erreur",
  "One step back · on the Home Screen it closes the app": "Revient en arrière · ferme l’application depuis l’accueil",
+ "Older releases are in the repository": "Les versions plus anciennes sont dans le dépôt",
  "Non-Arabic stations · On": "Stations non arabes · Activé",
  "There are no adhkar in this section": "Cette section ne contient aucune invocation",
  "No hadith chapters to show": "Aucun chapitre de hadiths à afficher",
@@ -29482,6 +29483,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.80:  «ما الجديد» بقى يعرض آخر ١٠ إصدارات بس بدل ١١٤ سطر — والباقي في المستودع",
                 "✔ 1.0.79:  إذاعات جديدة من المصدر (١١ محطة متحققة) والفلتر اللغوي بيشمل الفلبيني، وكروت الاستماع ما بتتقصّش في الفرنساوي، وأسماء أقسام الحِكم ما بتتقصّش، و١٥ نص فرنساوي كان ناقص",
                 "✔ 1.0.78:  منتقي السور والمقرئين بقى يتبع إعداد حجم النص: أسماء السور ٣٢px والأرقام والسطور ٢٨px عند ١٥٠٪، ومفيش نص أصغر من ٢٨ في المودالين",
                 "✔ 1.0.77:  شريط الحروف: خانة «أرقام» واحدة بدل خانتين أرقام، وكروت الاستماع بتقول الوقت بالكلمات (٠ ساعة ٠٠ دقيقة)",
@@ -29598,6 +29600,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.80:  «What's New» shows the last ten releases instead of 114 lines - the rest stays in the repository",
                 "✔ 1.0.79:  Eleven stations the provider added (each verified live) and Filipino in the language filter; the listening cards no longer truncate in French, hekam category names are no longer cut, and fifteen French strings that were missing.",
                 "✔ 1.0.78:  The surah and reciter pickers follow the text-size setting: surah names 32px and numbers and meta lines 28px at 150%, and nothing in either modal is under 28px.",
                 "✔ 1.0.77:  The letter strip has one Numbers chip instead of two digit chips, and the listening cards say the time in words (0 hours 00 minutes).",
@@ -29716,6 +29719,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* 13 Dec 2026: French had no list of its own and read the English one. The three newest entries are
        written in French and the older ones stay English rather than half-translated. */
     var NEWS_FR = [
+                "✔ 1.0.80 :  « Quoi de neuf » n'affiche plus que les dix dernières versions au lieu de 114 lignes - le reste est dans le dépôt",
                 "\u2714 1.0.25 :  La carte de pri\u00e8re a deux formes - celle d'origine, ou un widget flottant : sans carte ext\u00e9rieure, le compteur toujours \u00e0 120px, sur la surface du th\u00e8me",
                 "\u2714 1.0.24 :  La carte au-dessus de l'horloge devient un choix - la sourate du jour, un hadith, une sagesse ou rien ; sans elle, la carte de la pri\u00e8re suivante et les horaires reprennent sa place ; quatre th\u00e8mes (verre, moucharabieh, nuit, s\u00e9pia), la sourate en cours de lecture marqu\u00e9e d'un surligneur dans l'or du Mushaf, la temp\u00e9rature \u00e0 c\u00f4t\u00e9 de l'horloge et une date qui suit le jour h\u00e9girien, une ligne qui dit depuis quand le dernier adhan est pass\u00e9, et un paquet qui reste \u00e0 14,8 Mo malgr\u00e9 les quatre th\u00e8mes et les nouvelles donn\u00e9es",
                 "\u2714 1.0.19:  Une invocation longue d\u00e9file \u00e0 une allure de lecture, et son bord s'estompe quand il reste du texte",
@@ -29728,10 +29732,19 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "\u2714 1.0.12:  Retrait d'anciens \u00e9crans du lanceur que personne ne pouvait atteindre, et un texte plus clair pour la radio et le convertisseur de dates",
                 "\u2714 1.0.11:  Les panneaux de r\u00e9glages prennent la taille de leur contenu, un texte plus clair sur l'origine des horaires, et trois impasses ferm\u00e9es"
     ];
+    /* 19 Dec 2026 (owner): the panel shows the last ten releases and one line says the rest is in the
+       repository. Every release was 114 lines - 15770px of text in a 715px box at 150%, which is an
+       archive, not a changelog. The full history stays in the repository. */
+    var NEWS_MORE_AR = "\u2026 \u0627\u0644\u0625\u0635\u062f\u0627\u0631\u0627\u062a \u0627\u0644\u0623\u0642\u062f\u0645 \u0641\u064a \u0627\u0644\u0645\u0633\u062a\u0648\u062f\u0639";
+    var NEWS_MORE_EN = "Older releases are in the repository";
     function newsList() {
-        if (APL.lang === "ar") return NEWS_AR;
-        if (APL.lang === "fr") return NEWS_FR.concat(NEWS_EN.slice(5));
-        return NEWS_EN;
+        var all;
+        if (APL.lang === "ar") all = NEWS_AR;
+        else if (APL.lang === "fr") all = NEWS_FR.concat(NEWS_EN.slice(5));
+        else all = NEWS_EN;
+        var out = all.slice(0, 10);
+        out.push(APL.lang === "ar" ? NEWS_MORE_AR : (APL.tx ? APL.tx(NEWS_MORE_EN) : NEWS_MORE_EN));
+        return out;
     }
     function showNews() {
         APL.alert({ title: APL.t("What's New"), message: newsList().join("\n"), buttons: [{ label: APL.t("OK") }] });

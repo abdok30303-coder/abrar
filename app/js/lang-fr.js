@@ -3535,6 +3535,7 @@ window.APL_LANG_FR = {
  "Try opening the screen again.": "Essayez d’ouvrir à nouveau cet écran.",
  "Close error message": "Fermer le message d’erreur",
  "One step back · on the Home Screen it closes the app": "Revient en arrière · ferme l’application depuis l’accueil",
+ "Older releases are in the repository": "Les versions plus anciennes sont dans le dépôt",
  "Non-Arabic stations · On": "Stations non arabes · Activé",
  "There are no adhkar in this section": "Cette section ne contient aucune invocation",
  "No hadith chapters to show": "Aucun chapitre de hadiths à afficher",
