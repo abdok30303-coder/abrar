@@ -55,6 +55,23 @@
             x.send();
         } catch (e) { fin(false); }
     }
+    /* an absolute address (the hosted catalogs), same bounds as the API's */
+    function getUrl(url, cb) {
+        var x = new XMLHttpRequest(), done = false;
+        function fin(ok, data) { if (done) return; done = true; cb(!!ok, data || null); }
+        try {
+            x.open("GET", url, true);
+            x.timeout = 15000;
+            x.onload = function () {
+                if (x.status >= 200 && x.status < 300) { try { fin(true, JSON.parse(x.responseText)); } catch (e) { fin(false); } }
+                else fin(false);
+            };
+            x.onerror = function () { fin(false); };
+            x.ontimeout = function () { fin(false); };
+            x.send();
+        } catch (e) { fin(false); }
+    }
+
     /* a list, from the cache when it is fresh, from the network when it is not, and from the cache
        even when it is old if the network fails: a TV with no internet shows last week's reciters
        instead of an empty page. */
@@ -263,6 +280,115 @@
         return (h ? h + ":" + p2(m) : m) + ":" + p2(s);
     }
 
+    /* ---------- مجلس القرّاء: hosted, one reciter at a time ----------
+       The launcher carries the whole source in its package (3.39 MB). Abrar's ceiling is 10 MB and it has
+       ~0.36 MB of room, so the source is hosted beside the package instead: the index (44 names, 130
+       sections, their counts - 11 KB) ships in the package so the reciter list is complete the moment it
+       opens, and a reciter's recordings (median 39 KB, largest 394 KB) are fetched the first time he is
+       opened and kept on the TV. Nothing is lost: every section and every recording of the source is
+       reachable, and the second open is instant. */
+    var MAJ_URL = "https://raw.githubusercontent.com/abdok30303-coder/abrar/main/data/majlis/";
+    var MAJ_CACHE = CK + "maj.", MAJ_BUDGET = 2500000;   /* bytes of hosted tracks kept on the TV */
+    var MAJ_INDEX = null;
+
+    function localJson(path, cb) {
+        var x = new XMLHttpRequest(), done = false;
+        function fin(ok, d) { if (done) return; done = true; cb(!!ok, d || null); }
+        try {
+            x.open("GET", path, true);
+            x.timeout = 12000;
+            x.onload = function () {
+                if (x.status === 200 || x.status === 0) { try { fin(true, JSON.parse(x.responseText)); } catch (e) { fin(false); } }
+                else fin(false);
+            };
+            x.onerror = function () { fin(false); };
+            x.ontimeout = function () { fin(false); };
+            x.send();
+        } catch (e) { fin(false); }
+    }
+    function majlisIndex(cb) {
+        if (MAJ_INDEX) { cb(MAJ_INDEX); return; }
+        localJson("data/majlis/index.json", function (ok, d) {
+            if (!ok || !d || !d.reciters) { cb([]); return; }
+            MAJ_INDEX = d;
+            cb(d);
+        });
+    }
+    /* keep the hosted files under a budget: the oldest goes when a new one does not fit */
+    function majBudgetUse(except) {
+        var total = 0, keys = [], i, k;
+        try {
+            for (i = 0; i < global.localStorage.length; i++) {
+                k = global.localStorage.key(i);
+                if (!k || k.indexOf(MAJ_CACHE) !== 0 || k === except) continue;
+                total += (global.localStorage.getItem(k) || "").length;
+                keys.push(k);
+            }
+        } catch (e) { return 0; }
+        return total;
+    }
+    function majEvict(need) {
+        var list = [], i, k, o;
+        try {
+            for (i = 0; i < global.localStorage.length; i++) {
+                k = global.localStorage.key(i);
+                if (!k || k.indexOf(MAJ_CACHE) !== 0) continue;
+                o = jget(k, null);
+                list.push({ k: k, t: (o && o.t) || 0, n: (global.localStorage.getItem(k) || "").length });
+            }
+        } catch (e) { return; }
+        list.sort(function (a, b) { return a.t - b.t; });
+        var total = 0, j;
+        for (j = 0; j < list.length; j++) total += list[j].n;
+        for (j = 0; j < list.length && total + need > MAJ_BUDGET; j++) { try { global.localStorage.removeItem(list[j].k); } catch (e2) {} total -= list[j].n; }
+    }
+    /* one reciter's recordings: from the TV when they are there, from the hosted file when they are not */
+    function majlisReciter(slug, cb) {
+        var key = MAJ_CACHE + slug, c = jget(key, null);
+        if (c && c.d && c.d.tracks) { cb(true, c.d); return; }
+        getUrl(MAJ_URL + encodeURIComponent(slug) + ".json", function (ok, d) {
+            if (ok && d && d.tracks) {
+                majEvict((JSON.stringify(d) || "").length + 64);
+                jset(key, { t: Date.now(), d: d });
+                cb(true, d);
+                return;
+            }
+            if (c && c.d && c.d.tracks) { cb(true, c.d); return; }   /* an old copy beats an empty screen */
+            cb(false, null);
+        });
+    }
+    /* the Majlis entry for a Tilawah reciter, matched on the words of the name, never on the exact text:
+       «الشحات انور» and «الشحات محمد أنور» are one man, and «صديق المنشاوي» is «محمد صديق المنشاوي». */
+    var TITLES = ["الشيخ", "القارئ", "الدكتور", "المهندس", "الأستاذ"];
+    function nameTokens(s) {
+        var t = sortName(s).replace(/[^\u0621-\u064A\s]/g, " ").replace(/\s+/g, " ").trim();
+        return t.split(" ").filter(function (w) { return w.length > 1 && TITLES.indexOf(w) < 0; });
+    }
+    function nameScore(a, b) {
+        var A = nameTokens(a), B = nameTokens(b), i, hit = 0;
+        if (!A.length || !B.length) return 0;
+        for (i = 0; i < A.length; i++) if (B.indexOf(A[i]) >= 0) hit++;
+        return hit / Math.min(A.length, B.length);
+    }
+    function majlisFor(name, index) {
+        var list = (index && index.reciters) || [], best = null, bestScore = 0, i, sc;
+        for (i = 0; i < list.length; i++) {
+            sc = nameScore(name, list[i].name);
+            if (sc > bestScore) { bestScore = sc; best = list[i]; }
+        }
+        return (best && bestScore >= 0.8 && nameTokens(best.name).length >= 2) ? best : null;
+    }
+
+    /* ---------- ابتهالات وتواشح: the munshids of the Egyptian radio, from archive.org ---------- */
+    var IBT = null;
+    function munshids(cb) {
+        if (IBT) { cb(IBT); return; }
+        localJson("data/ibtihalat.json", function (ok, d) {
+            IBT = (ok && d && d.reciters) ? d.reciters : [];
+            cb(IBT);
+        });
+    }
+
     /* ---------- playback: a recording on Abrar's own radio engine ---------- */
     /* A recording is registered as a one-file episode list, exactly as a story of «قصص الصحابة» is:
        the engine finds its address, remembers its position, stops cleanly when it ends, and keeps
@@ -339,6 +465,17 @@
         return true;
     }
     function stop() { try { if (APL.radio && APL.radio.stop) APL.radio.stop(); } catch (e) {} }
+    /* the reels' sound, handed back to the engine from where it had reached */
+    function handover(a, who, sec) {
+        var st = register({ id: a && a.id, slug: a && a.slug, url: urlOf(a), title: a && a.title, who: who || "" });
+        if (!st || !st.url) return false;
+        try { global.localStorage.setItem("radio_eppos_" + st.id, String(Math.max(0, Math.round(sec || 0)))); } catch (e) {}
+        sys.setPref("radioStation", st.id);
+        try { if (APL.radio && APL.radio.stop) APL.radio.stop(); } catch (e0) {}
+        global.setTimeout(function () { try { var p = APL.radio && APL.radio.play(); if (p && p.catch) p.catch(function () {}); } catch (e1) {} }, 350);
+        return true;
+    }
+
     /* a live station or a live channel: one address, no position, no end */
     function playLive(url, name) {
         if (!url) return false;
@@ -398,10 +535,18 @@
         play: play,
         playLive: playLive,
         stop: stop,
+        handover: handover,
         current: current,
         station: station,
         urls: urls,
         isOurs: isOurs,
+        /* the hosted Majlis al-Qurra source and the munshids */
+        majlisIndex: majlisIndex,
+        majlisReciter: majlisReciter,
+        majlisFor: majlisFor,
+        nameTokens: nameTokens,
+        nameScore: nameScore,
+        munshids: munshids,
         /* lists kept on the TV */
         favs: favs,
         favHas: favHas,

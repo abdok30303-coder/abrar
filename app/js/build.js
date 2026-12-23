@@ -1,8 +1,8 @@
-/* Build manifest for Abrar v1.0.83 (Tizen 6.0+) */
+/* Build manifest for Abrar v1.0.84 (Tizen 6.0+) */
 window.APL_BUILD = {
-  "commit": "353d482",
-  "builtAt": "2026-12-23T08:49:23",
-  "version": "1.0.83",
+  "commit": "2c6760b",
+  "builtAt": "2026-12-23T12:44:42",
+  "version": "1.0.84",
   "custom": true,
   "scripts": [
     "js/errlog.js",

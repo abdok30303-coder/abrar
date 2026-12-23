@@ -192,6 +192,8 @@
         open = true;
         (APL.showScreen ? APL.showScreen(root) : root.classList.add("is-open"));
         document.body.classList.add("has-abrar-home");
+        /* 23 Dec 2026: the Mihrab never opens onto a recitation screen (the launcher's 8.9.256 rule) */
+        try { if (APL.abrarTalawat && APL.abrarTalawat.closeReels) APL.abrarTalawat.closeReels(); } catch (eMR) {}
         APL.pushNav(nav);
         refresh(0);
     }

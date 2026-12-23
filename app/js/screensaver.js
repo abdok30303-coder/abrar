@@ -226,6 +226,9 @@
         if (!root) buildDom();
         if (APL.lazyLoad) APL.lazyLoad("js/hadith-saver.js");
         active = true;
+        /* 23 Dec 2026 (owner, ported from the launcher 8.9.256): a recitation screen never stands over the
+           saver or the mihrab - it goes the moment the saver starts, and the saver stands over every page. */
+        try { if (APL.abrarTalawat && APL.abrarTalawat.closeReels) APL.abrarTalawat.closeReels(); } catch (eCR) {}
         document.body.classList.add("screensaver-active");
         var style = (opts && opts.style) || sys.pref("screensaverStyle");
         // An "aerial" preference stored by an older version: local wallpapers, never a video.

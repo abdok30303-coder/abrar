@@ -2,7 +2,7 @@
 
    The page is booted in a DOM with Tilawah's own answers stubbed (the real reciter snapshot, a feed,
    a reciter's pages, the surahs, the stations, the rewayat), and the rules the owner asked for are
-   held to it: the eight tabs in his order, the reciter list whole (346, no duplicates), the letter
+   held to it: the nine tabs in his order, the reciter list whole (346, no duplicates), the letter
    key and the sort taken from the FIRST letter of the displayed name, the letter strip filtering,
    the long press adding and removing a favourite (the name above the letter row), a recording played
    on Abrar's own engine with its address registered, and Back leaving a view before the page. */
@@ -36,6 +36,16 @@ XHR.prototype.send = function () {
     var u = this._u || "", body = null, m;
     HITS.push(u);
     if (/talawat-authors\.json/.test(u)) body = SNAP;
+    else if (/majlis\/index\.json/.test(u)) body = JSON.stringify({ v: 1, reciters: [
+        { slug: "mhmod-khlyl-alhsry", name: "محمود خليل الحصري", n: 2,
+          sections: [{ id: "mujawad", name: "المصحف المجوّد", n: 2 }] },
+        { slug: "syd-alnqshbndy", name: "سيد النقشبندي", n: 1,
+          sections: [{ id: "ibtihal", name: "الابتهالات", n: 1 }] }] });
+    else if (/ibtihalat\.json/.test(u)) body = JSON.stringify({ v: 1, reciters: [{ name: "سيد النقشبندي",
+        tracks: [{ s: "ibtihal", n: 1, t: "ابتهال", u: "https://a/1.mp3", d: "3:00" }] }] });
+    else if (/data\/majlis\/[^\/]+\.json/.test(u)) body = JSON.stringify({ tracks: [
+        { s: "mujawad", n: 1, t: "المصحف المجوّد ١", u: "https://a/m1.mp3", d: "10:00" },
+        { s: "mujawad", n: 2, t: "المصحف المجوّد ٢", u: "https://a/m2.mp3", d: "12:00" }] });
     else if (/\/home$/.test(u)) body = JSON.stringify(HOME);
     else if (/\/surahs$/.test(u)) body = JSON.stringify({ data: [{ id: 1, name: "سورة الفاتحة", ayah: 7, revelation: "مكية", audios_count: 233 }] });
     else if (/\/stations$/.test(u)) body = JSON.stringify({ data: [{ id: 1, name: "إذاعة القرآن الكريم من القاهرة", link: "https://s/1" }] });
@@ -92,8 +102,8 @@ load("js/abrar-talawat.js");
 
 var P = win.APL.abrarTalawat, TD = win.APL.talawatData;
 assert.ok(P && TD, "the page and its data module exist");
-assert.deepStrictEqual(NA(P.__tabs()), ["home", "reciters", "surahs", "mushafs", "stations", "live", "fav", "about"],
-    "the owner's eight tabs, in his order");
+assert.deepStrictEqual(NA(P.__tabs()), ["home", "reciters", "munshids", "surahs", "mushafs", "stations", "live", "fav", "about"],
+    "the owner's tabs, with the munshids where the launcher keeps them");
 assert.ok(screens.talawat, "the page is registered with the app (one screen at a time, Back)");
 
 /* an array built inside the page belongs to the page's realm: compare it as a plain list */
@@ -108,9 +118,9 @@ function navOf() { return P.__nav ? P.__nav() : null; }
     P.open();
     assert.ok(P.isOpen(), "the page is open");
     await tick(30);
-    assert.strictEqual(tabs().length, 8, "eight tabs are drawn");
+    assert.strictEqual(tabs().length, 9, "nine tabs are drawn");
     assert.deepStrictEqual(NA(tabs().map(function (t) { return t.textContent; })),
-        ["مختارة", "القراء", "السور", "المصاحف", "الإذاعات", "البث", "مفضلتي", "عن الصفحة"],
+        ["مختارة", "القراء", "ابتهالات وتواشح", "السور", "المصاحف", "الإذاعات", "البث", "مفضلتي", "عن الصفحة"],
         "the tabs carry the owner's names");
     assert.ok(rows().length >= 4, "the feed's recordings are rows, got " + rows().length);
 
@@ -177,18 +187,53 @@ function navOf() { return P.__nav ? P.__nav() : null; }
     nav.focus(nav.tiles.indexOf(playRow));
     nav.press();
     await tick(20);
-    assert.ok(/^tlw_/.test(prefs.radioStation || ""), "the recording is chosen on the radio engine, got " + prefs.radioStation);
-    var reg = TD.station(prefs.radioStation);
-    assert.ok(reg && /^https?:\/\//.test(reg.url), "and it resolves to the site's own address");
+    assert.ok(P.isReelsOpen(), "a recitation opens on the whole screen");
+    assert.ok(doc.querySelector(".tlw-reel"), "the reel is on the document");
+    P.closeReels();
+    await tick(20);
+    assert.strictEqual(P.isReelsOpen(), false, "and closing it leaves the page");
+
+    /* ---------- a reciter who has sections in the Majlis gets the sections screen ---------- */
+    tabs()[1].click();
+    await tick(60);
+    var secRow = rows().filter(function (r) {
+        return r.querySelector(".ard__rname") && r.querySelector(".ard__rname").textContent === "محمود خليل الحصري";
+    })[0];
+    if (secRow) {
+        nav.focus(nav.tiles.indexOf(secRow));
+        nav.press();
+        await tick(120);
+        assert.ok(doc.querySelector(".tlw-secs"), "his sections are cards on his page");
+        var cards = doc.querySelectorAll(".tlw-sec-card");
+        assert.ok(cards.length >= 1, "at least one section card, got " + cards.length);
+        assert.ok(/كل تسجيلاته/.test(doc.querySelector(".tlw").textContent), "and all his recordings sit below them");
+        cards[0].click();
+        await tick(80);
+        assert.ok(rows().length >= 2, "a section opens on its own recordings, got " + rows().length);
+        nav.focus(nav.tiles.indexOf(rows()[0]));
+        nav.press();
+        await tick(40);
+        assert.ok(P.isReelsOpen(), "and one of them plays on the reel screen");
+        P.closeReels();
+        await tick(20);
+        P.__nav().opts.onBack();
+        await tick(20);
+    }
+
+    /* ---------- the munshids tab ---------- */
+    tabs()[2].click();
+    await tick(80);
+    assert.ok(rows().length >= 1, "the munshids tab lists the munshids, got " + rows().length);
+    assert.ok(/النقشبندي/.test(rows()[0].textContent), "the munshid comes from the packaged file");
 
     /* ---------- the surahs, the stations and the live channels ---------- */
-    tabs()[2].click();
+    tabs()[3].click();
     await tick(60);
     assert.ok(rows().length === 1 && rows()[0].querySelector(".ard__rname").textContent === "سورة الفاتحة", "the surahs tab lists the surahs");
-    tabs()[4].click();
+    tabs()[5].click();
     await tick(60);
     assert.ok(/إذاعة/.test(rows()[0].textContent), "the stations tab lists the site's stations");
-    tabs()[5].click();
+    tabs()[6].click();
     await tick(60);
     assert.ok(/قناة تلاوة/.test(rows()[0].textContent), "the live tab lists the live channels");
 
@@ -215,6 +260,6 @@ function navOf() { return P.__nav ? P.__nav() : null; }
     assert.strictEqual(P.isOpen(), false, "and the next Back closes it");
     assert.strictEqual(doc.querySelectorAll(".tlw").length, 0, "the page's node is gone from the document");
 
-    console.log("ok   talawat: 8 tabs, 346 reciters, letter key, favourites, playback, search, Back");
+    console.log("ok   talawat: 9 tabs, 346 reciters, letter key, favourites, reels, search, Back");
     process.exit(0);
 })().catch(function (e) { console.error("FAIL " + (e && e.message)); console.error(e && e.stack); process.exit(1); });

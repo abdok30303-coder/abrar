@@ -87,6 +87,10 @@ html.no-flex-gap .tlw-kb > * + * { margin-block-start: 8px; }
 html.no-flex-gap .tlw-kb__row > * + * { margin-inline-start: 8px; }
 html.no-flex-gap .tlw-now > * + * { margin-inline-start: 12px; }
 html.no-flex-gap .tlw-qr__c > * + * { margin-block-start: 12px; }
+html.no-flex-gap .tlw-reel__discwrap > * + * { margin-block-start: 26px; }
+html.no-flex-gap .tlw-reel__player > * + * { margin-block-start: 16px; }
+html.no-flex-gap .tlw-reel__prow > * + * { margin-inline-start: 34px; }
+html.no-flex-gap .tlw-sec-card > * + * { margin-block-start: 6px; }
 html.no-flex-gap .tlw-tabs > * + * { margin-inline-start: 14px; }
 html.no-flex-gap .tsk > * + * { margin-inline-start: 24px; }
 html.no-flex-gap .tsk-act > * + * { margin-inline-start: 10px; }
