@@ -690,9 +690,12 @@
         var landHadith = function () {
             try {
                 APL.riyad.load(function (ok) {
-                    if (!ok || !APL.riyad.text) return;
+                    /* 23 Dec 2026 (the server gate of 1.0.82 caught this): when the pack could not be read, the
+                       card was left blank - no text and no source line, an empty frame on the Home with nothing
+                       saying why. The wisdom card already says it in words (17 Dec), and the hadith does now. */
+                    if (!ok || !APL.riyad.text) { putText("hadith", L("تعذّر جلب حديث اليوم — تحقق من الاتصال", "Could not load the hadith - check the connection"), L("من رياض الصالحين", "From Riyad as-Salihin")); return; }
                     var n = APL.riyad.count(1), i = dayIndex(n), t = APL.riyad.text(1, i);
-                    if (!t) return;
+                    if (!t) { putText("hadith", L("تعذّر جلب حديث اليوم — تحقق من الاتصال", "Could not load the hadith - check the connection"), L("من رياض الصالحين", "From Riyad as-Salihin")); return; }
                     stackCache.hadith = { door: 1, at: i, text: t };
                     stackData.hadith = { door: 1, at: i };
                     putText("hadith", t, L("من رياض الصالحين", "From Riyad as-Salihin"));
@@ -717,12 +720,20 @@
         };
         var paintSection = function (secs) {
             if (!secs || !secs.length || !refs.stack) return;
-            var si = dayIndex(secs.length), sec = secs[si];
+            /* 23 Dec 2026 (the server gate of 1.0.82 caught this, and it was a real Home fault): the day's
+               section is picked from the whole library, and one of its sections carries no item at all
+               (sec_207, count 0). The card then said «تعذّر جلب الحكمة — تحقق من الاتصال» with an empty
+               source line - a connection message for a section that is simply empty, and a blank source
+               under it. The day is picked from the sections that have something to show; an empty one is
+               never the day's wisdom. */
+            var use = secs.filter(function (x) { return !x || x.count === undefined || x.count > 0; });
+            if (!use.length) use = secs;
+            var si = dayIndex(use.length), sec = use[si];
             var put = function (d) {
                 var items = (d && d.items) || [];
                 /* 17 Dec 2026 (review 19.2/2): a failed or empty section left the card blank with no word. It says so
                    now, in the same place the text would have been, so the Home never shows an empty frame. */
-                if (!items.length) { putText("hikma", L("تعذّر جلب الحكمة — تحقق من الاتصال", "Could not load the wisdom - check the connection"), ""); return; }
+                if (!items.length) { putText("hikma", L("تعذّر جلب الحكمة — تحقق من الاتصال", "Could not load the wisdom - check the connection"), (d && d.name) || sec.name || L("من الحِكم", "From the wisdom library")); return; }
                 if (!refs.stack) return;
                 var it = items[dayIndex(items.length)];
                 stackData.hikma = { section: si, at: dayIndex(items.length) };

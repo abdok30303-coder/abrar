@@ -29980,6 +29980,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.83:  ✔ 1.0.83:  صفحة «تلاوات مختارة» جوّه الراديو: ٣٤٦ قارئ و٤٢٨٢٦ تسجيل من شبكة تلاوة، السور والمصاحف والإذاعات والبث المباشر، بحث بالكتابة وشريط حروف، ومفضلة بالدوسة الطويلة، والصوت بيكمل شغّال وانت خارج الصفحة — وكارت الحكمة بقى يختار قسم فيه حكمة فعلًا بدل ما يقول «تعذّر الجلب» على قسم فاضي",
                 "✔ 1.0.82:  ✔ 1.0.82:  صفحة «تلاوات مختارة» جوّه الراديو: ٣٤٦ قارئ و٤٢٨٢٦ تسجيل من شبكة تلاوة، السور والمصاحف والإذاعات والبث المباشر، بحث بالكتابة وشريط حروف، ومفضلة بالدوسة الطويلة، والصوت بيكمل شغّال وانت خارج الصفحة",
                 "✔ 1.0.81:  كروت الاستماع في الفرنساوي بقت «0 h 00 min» بدل «0 h 00 m» — الحرف «m» لوحده ممكن يتقري «أمتار» — وأطول قيمة ممكنة في اليوم أو الشهر بتدخل من غير أي قص",
                 "✔ 1.0.80:  «ما الجديد» بقى يعرض آخر ١٠ إصدارات بس بدل ١١٤ سطر — والباقي في المستودع",
@@ -30099,6 +30100,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.83:  ✔ 1.0.83:  «Selected recitations» inside the radio: Tilawah's 346 reciters and 42,826 recordings, the surahs, complete mushafs, stations and live channels, typed search with a letter strip, favourites by a long press, and the sound keeps playing after you leave - and the wisdom card now picks a section that really holds a wisdom instead of saying it could not load on an empty one",
                 "✔ 1.0.82:  ✔ 1.0.82:  «Selected recitations» inside the radio: Tilawah's 346 reciters and 42,826 recordings, the surahs, complete mushafs, stations and live channels, typed search with a letter strip, favourites by a long press, and the sound keeps playing after you leave the page",
                 "✔ 1.0.81:  the listening cards in French read «0 h 00 min» instead of «0 h 00 m» - a bare «m» can be read as «mètres» - and the longest value a day or a month can hold still fits with nothing cut",
                 "✔ 1.0.80:  «What's New» shows the last ten releases instead of 114 lines - the rest stays in the repository",
@@ -39807,9 +39809,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var landHadith = function () {
             try {
                 APL.riyad.load(function (ok) {
-                    if (!ok || !APL.riyad.text) return;
+                    /* 23 Dec 2026 (the server gate of 1.0.82 caught this): when the pack could not be read, the
+                       card was left blank - no text and no source line, an empty frame on the Home with nothing
+                       saying why. The wisdom card already says it in words (17 Dec), and the hadith does now. */
+                    if (!ok || !APL.riyad.text) { putText("hadith", L("تعذّر جلب حديث اليوم — تحقق من الاتصال", "Could not load the hadith - check the connection"), L("من رياض الصالحين", "From Riyad as-Salihin")); return; }
                     var n = APL.riyad.count(1), i = dayIndex(n), t = APL.riyad.text(1, i);
-                    if (!t) return;
+                    if (!t) { putText("hadith", L("تعذّر جلب حديث اليوم — تحقق من الاتصال", "Could not load the hadith - check the connection"), L("من رياض الصالحين", "From Riyad as-Salihin")); return; }
                     stackCache.hadith = { door: 1, at: i, text: t };
                     stackData.hadith = { door: 1, at: i };
                     putText("hadith", t, L("من رياض الصالحين", "From Riyad as-Salihin"));
@@ -39834,12 +39839,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         };
         var paintSection = function (secs) {
             if (!secs || !secs.length || !refs.stack) return;
-            var si = dayIndex(secs.length), sec = secs[si];
+            /* 23 Dec 2026 (the server gate of 1.0.82 caught this, and it was a real Home fault): the day's
+               section is picked from the whole library, and one of its sections carries no item at all
+               (sec_207, count 0). The card then said «تعذّر جلب الحكمة — تحقق من الاتصال» with an empty
+               source line - a connection message for a section that is simply empty, and a blank source
+               under it. The day is picked from the sections that have something to show; an empty one is
+               never the day's wisdom. */
+            var use = secs.filter(function (x) { return !x || x.count === undefined || x.count > 0; });
+            if (!use.length) use = secs;
+            var si = dayIndex(use.length), sec = use[si];
             var put = function (d) {
                 var items = (d && d.items) || [];
                 /* 17 Dec 2026 (review 19.2/2): a failed or empty section left the card blank with no word. It says so
                    now, in the same place the text would have been, so the Home never shows an empty frame. */
-                if (!items.length) { putText("hikma", L("تعذّر جلب الحكمة — تحقق من الاتصال", "Could not load the wisdom - check the connection"), ""); return; }
+                if (!items.length) { putText("hikma", L("تعذّر جلب الحكمة — تحقق من الاتصال", "Could not load the wisdom - check the connection"), (d && d.name) || sec.name || L("من الحِكم", "From the wisdom library")); return; }
                 if (!refs.stack) return;
                 var it = items[dayIndex(items.length)];
                 stackData.hikma = { section: si, at: dayIndex(items.length) };
