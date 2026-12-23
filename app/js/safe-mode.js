@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.87:  مجلس القرّاء بقى زي اللانشر بالحرف: فهرس ١٤ كيلو في الحزمة، وملف لكل قارئ بيتحمّل أول ما تفتحه — بدل ما التطبيق يفك ٣ ميجا كل مرة، وأسماء الملفات والبيانات هي نفسها اللي في اللانشر",
                 "✔ 1.0.86:  شاشة التلاوة: الاتجاه بقى زي اللانشر بالحرف — يمين = +١٠ ثواني وشمال = −١٠ في العربي والإنجليزي، والأزرار التلاتة متصفّة من الشمال لليمين",
                 "✔ 1.0.85:  شاشة التلاوة: زرار الشمال بيقدّم عشرة ثواني واليمين بيرجّع (زي اللانشر)، والتقديم مابيعدّيش نهاية التسجيل ولا بيقفل الشاشة على آخر آية",
                 "✔ 1.0.84:  ابتهالات وتواشح: ٢٨ منشد و٢١٠ تسجيل في تاب تاسع · التلاوة بتفتح على شاشة كاملة بالشكل السينمائي · أبواب المصحف المجوّد لكل قارئ في مجلس القرّاء · والمصادر في «عن أبرار»",
@@ -236,6 +237,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.87:  The Majlis data now matches the launcher exactly: a 14 KB index inside the package and one file per reciter, fetched the first time he is opened, instead of the app unpacking 3 MB every time - same file names and same records as the launcher",
                 "✔ 1.0.86:  On the recitation screen the arrows now mean what they mean in the launcher - right is +10 seconds and left is -10, in Arabic and English alike - and the three buttons read left to right",
                 "✔ 1.0.85:  On the recitation screen the LEFT arrow goes forward ten seconds and RIGHT goes back, the way the launcher does it - and forward never runs past the end of a recording or closes the screen on the last ayah",
                 "✔ 1.0.84:  «Chants and praises»: 28 munshids and 210 recordings in a ninth tab - a recitation opens on a full screen in the launcher's cinematic shape - each reciter's Majlis sections on his own page - and the sources listed in «About Abrar»",
