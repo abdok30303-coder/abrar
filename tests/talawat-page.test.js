@@ -192,24 +192,35 @@ function navOf() { return P.__nav ? P.__nav() : null; }
 
     /* ---------- ten seconds either way, the right direction in Arabic, and never past the ends ---------- */
     var rr = P.__reel(), ra = rr.audio, key = P.__nav().opts.onKey;
-    Object.defineProperty(ra, "duration", { value: 100, configurable: true });
-    ra.currentTime = 30;
-    key(37);                       /* the timeline reads right to left, so LEFT is forward */
-    assert.ok(Math.abs(ra.currentTime - 40) < 0.01, "left is forward ten seconds, got " + ra.currentTime);
+    Object.defineProperty(ra, "duration", { value: 300, configurable: true });
+    ra.currentTime = 100;
+    key(39);                       /* right is forward, in both languages */
+    assert.ok(Math.abs(ra.currentTime - 110) < 0.01, "right is forward ten seconds, got " + ra.currentTime);
+    key(37);
+    assert.ok(Math.abs(ra.currentTime - 100) < 0.01, "left is back ten seconds, got " + ra.currentTime);
+    ra.currentTime = 4;
+    key(37);
+    assert.strictEqual(ra.currentTime, 0, "back at the start stops at zero, it does not go under");
+    ra.currentTime = 299;
     key(39);
-    assert.ok(Math.abs(ra.currentTime - 30) < 0.01, "right is back ten seconds, got " + ra.currentTime);
-    ra.currentTime = 5;
-    key(39); key(39);
-    assert.strictEqual(ra.currentTime, 0, "back never runs past the start");
-    ra.currentTime = 95;
-    key(37);
-    assert.ok(ra.currentTime > 99 && ra.currentTime <= 99.71, "forward stops short of the end, got " + ra.currentTime);
+    assert.ok(Math.abs(ra.currentTime - 299.7) < 0.01, "forward at the end stops just before it, got " + ra.currentTime);
     /* the synced way (one file per ayah): the last ayah stays on the screen instead of closing it */
-    rr.mode = "exact"; rr.count = 3; rr.ayah = 3; ra.currentTime = 95;
-    key(37);
+    rr.mode = "exact"; rr.count = 3; rr.ayah = 3; ra.currentTime = 299;
+    key(39);
     assert.ok(P.isReelsOpen(), "at the last ayah, forward does not close the recitation");
     rr.mode = "vinyl"; rr.ayah = 0;
     P.closeReels();
+
+    /* the rules themselves, read from the source: the launcher's own wording, so the two cannot drift apart */
+    var srcReel = fs.readFileSync(path.join(APP, "js", "abrar-talawat.js"), "utf8");
+    assert.ok(/if \(code === K\.LEFT \|\| code === 37\) \{ reelNudge\(-10\); return true; \}/.test(srcReel),
+        "left is back ten seconds, with no RTL flip");
+    assert.ok(/if \(code === K\.RIGHT \|\| code === 39\) \{ reelNudge\(10\); return true; \}/.test(srcReel),
+        "right is forward ten seconds");
+    assert.ok(!/reelNudge\(\(right !==/.test(srcReel), "the flipped step is gone from the reel path");
+    var cssReel = fs.readFileSync(path.join(APP, "css", "abrar-talawat.css"), "utf8");
+    assert.ok(/\.tlw-reel__prow \{[^}]*direction: ltr/.test(cssReel),
+        "the three buttons read left to right in both languages: back on the left, forward on the right");
     await tick(20);
     assert.strictEqual(P.isReelsOpen(), false, "and closing it leaves the page");
 

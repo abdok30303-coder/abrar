@@ -216,7 +216,8 @@
 .tlw-reel__player { position: absolute; left: 120px; right: 120px; bottom: 96px; z-index: 5; display: flex; flex-direction: column; gap: 16px; transition: opacity .35s ease; }
 .tlw-reel__pbar { height: 8px; border-radius: 5px; background: rgba(255,255,255,.20); overflow: hidden; }
 .tlw-reel__pfill { height: 100%; width: 0; background: linear-gradient(90deg, var(--ab-gold-dark), var(--ab-gold)); }
-.tlw-reel__prow { display: flex; justify-content: center; gap: 34px; align-items: center; }
+/* back on the left, forward on the right, in both languages */
+.tlw-reel__prow { display: flex; justify-content: center; gap: 34px; align-items: center; direction: ltr; }
 /* the owner's shape (8.9.259): thin gold circles over the picture, never a bar of buttons */
 .tlw-reel__pbtn {
     width: 96px; height: 96px; border-radius: 50%; display: flex; align-items: center; justify-content: center;

@@ -30149,6 +30149,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.86:  شاشة التلاوة: الاتجاه بقى زي اللانشر بالحرف — يمين = +١٠ ثواني وشمال = −١٠ في العربي والإنجليزي، والأزرار التلاتة متصفّة من الشمال لليمين",
                 "✔ 1.0.85:  شاشة التلاوة: زرار الشمال بيقدّم عشرة ثواني واليمين بيرجّع (زي اللانشر)، والتقديم مابيعدّيش نهاية التسجيل ولا بيقفل الشاشة على آخر آية",
                 "✔ 1.0.84:  ابتهالات وتواشح: ٢٨ منشد و٢١٠ تسجيل في تاب تاسع · التلاوة بتفتح على شاشة كاملة بالشكل السينمائي · أبواب المصحف المجوّد لكل قارئ في مجلس القرّاء · والمصادر في «عن أبرار»",
                 "✔ 1.0.83:  ✔ 1.0.83:  صفحة «تلاوات مختارة» جوّه الراديو: ٣٤٦ قارئ و٤٢٨٢٦ تسجيل من شبكة تلاوة، السور والمصاحف والإذاعات والبث المباشر، بحث بالكتابة وشريط حروف، ومفضلة بالدوسة الطويلة، والصوت بيكمل شغّال وانت خارج الصفحة — وكارت الحكمة بقى يختار قسم فيه حكمة فعلًا بدل ما يقول «تعذّر الجلب» على قسم فاضي",
@@ -30271,6 +30272,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.86:  On the recitation screen the arrows now mean what they mean in the launcher - right is +10 seconds and left is -10, in Arabic and English alike - and the three buttons read left to right",
                 "✔ 1.0.85:  On the recitation screen the LEFT arrow goes forward ten seconds and RIGHT goes back, the way the launcher does it - and forward never runs past the end of a recording or closes the screen on the last ayah",
                 "✔ 1.0.84:  «Chants and praises»: 28 munshids and 210 recordings in a ninth tab - a recitation opens on a full screen in the launcher's cinematic shape - each reciter's Majlis sections on his own page - and the sources listed in «About Abrar»",
                 "✔ 1.0.83:  ✔ 1.0.83:  «Selected recitations» inside the radio: Tilawah's 346 reciters and 42,826 recordings, the surahs, complete mushafs, stations and live channels, typed search with a letter strip, favourites by a long press, and the sound keeps playing after you leave - and the wisdom card now picks a section that really holds a wisdom instead of saying it could not load on an empty one",
@@ -43831,13 +43833,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 var back = code === (K.RETURN || 10009) || code === (K.ESC || 27) || code === (K.BACKSPACE || 8);
                 if (back) { closeReel(); render({ focus: "keep" }); return true; }
                 if (code === (K.ENTER || 13) || code === 10252 || code === 415) { reelToggle(); return true; }
-                /* ten seconds either way: in Arabic the timeline reads right to left, so the LEFT arrow is
-                   forward and the RIGHT arrow is back - the same rule the launcher's screen uses */
-                if (code === K.LEFT || code === 37 || code === K.RIGHT || code === 39) {
-                    var right = (code === K.RIGHT || code === 39);
-                    reelNudge((right !== (APL.lang === "ar") ? 1 : -1) * 10);
-                    return true;
-                }
+                /* ten seconds either way, and the arrows keep their own meaning in both languages:
+                   left is back, right is forward - the same rule the launcher's screen uses */
+                if (code === K.LEFT || code === 37) { reelNudge(-10); return true; }
+                if (code === K.RIGHT || code === 39) { reelNudge(10); return true; }
                 reelCtlShow();
                 return true;
             },

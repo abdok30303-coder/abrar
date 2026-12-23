@@ -1,8 +1,8 @@
 {
- "version": "1.0.85",
+ "version": "1.0.86",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v1.0.85: in French the listening cards read «0 h 00 min» instead of «0 h 00 m» - a bare «m» can be read as «mètres» - and the longest values a day or a month can hold still fit with nothing cut. English keeps «0 h 00 m» and Arabic keeps the words. Nothing else in the package changed.",
+ "notes": "v1.0.86: in French the listening cards read «0 h 00 min» instead of «0 h 00 m» - a bare «m» can be read as «mètres» - and the longest values a day or a month can hold still fit with nothing cut. English keeps «0 h 00 m» and Arabic keeps the words. Nothing else in the package changed.",
  "custom": true,
  "scripts": [
   "js/errlog.js",

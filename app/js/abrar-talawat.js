@@ -89,13 +89,10 @@
                 var back = code === (K.RETURN || 10009) || code === (K.ESC || 27) || code === (K.BACKSPACE || 8);
                 if (back) { closeReel(); render({ focus: "keep" }); return true; }
                 if (code === (K.ENTER || 13) || code === 10252 || code === 415) { reelToggle(); return true; }
-                /* ten seconds either way: in Arabic the timeline reads right to left, so the LEFT arrow is
-                   forward and the RIGHT arrow is back - the same rule the launcher's screen uses */
-                if (code === K.LEFT || code === 37 || code === K.RIGHT || code === 39) {
-                    var right = (code === K.RIGHT || code === 39);
-                    reelNudge((right !== (APL.lang === "ar") ? 1 : -1) * 10);
-                    return true;
-                }
+                /* ten seconds either way, and the arrows keep their own meaning in both languages:
+                   left is back, right is forward - the same rule the launcher's screen uses */
+                if (code === K.LEFT || code === 37) { reelNudge(-10); return true; }
+                if (code === K.RIGHT || code === 39) { reelNudge(10); return true; }
                 reelCtlShow();
                 return true;
             },
