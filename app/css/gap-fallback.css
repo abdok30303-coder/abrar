@@ -82,6 +82,12 @@ html.no-flex-gap .pp2__links > * + * { margin-inline-start: 20px; }
 html.no-flex-gap .pp2__right > * + * { margin-block-start: 20px; }
 html.no-flex-gap .qa-fav-chip > * + * { margin-inline-start: 10px; }
 html.no-flex-gap .supportcard__rule > * + * { margin-inline-start: 16px; }
+html.no-flex-gap .tlw-headrow > * + * { margin-inline-start: 16px; }
+html.no-flex-gap .tlw-kb > * + * { margin-block-start: 8px; }
+html.no-flex-gap .tlw-kb__row > * + * { margin-inline-start: 8px; }
+html.no-flex-gap .tlw-now > * + * { margin-inline-start: 12px; }
+html.no-flex-gap .tlw-qr__c > * + * { margin-block-start: 12px; }
+html.no-flex-gap .tlw-tabs > * + * { margin-inline-start: 14px; }
 html.no-flex-gap .tsk > * + * { margin-inline-start: 24px; }
 html.no-flex-gap .tsk-act > * + * { margin-inline-start: 10px; }
 html.no-flex-gap .tsk-acts > * + * { margin-block-start: 10px; }

@@ -86,7 +86,9 @@ function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
        made the tool look broken. The Home Screen's own cards are the right count now. */
     out.home_tiles = win.document.querySelectorAll(".ah-card, .ah-go, .ah-hero").length;
     var pages = [["prayerPage", "open"], ["quran", "open"], ["quranAudio", "open"], ["tasksPage", "open"],
-                 ["abrarSettings", "open"], ["backup", "open"], ["khatma", "panel"], ["radio", "toggle"]];
+                 ["abrarSettings", "open"], ["backup", "open"], ["khatma", "panel"], ["radio", "toggle"],
+                 /* 23 Dec 2026: «تلاوات مختارة» is a page of the radio; it boots with its own data module */
+                 ["abrarTalawat", "open"]];
     for (var i = 0; i < pages.length; i++) {
         var mod = pages[i][0], fn = pages[i][1], m = A[mod], f = m && (m[fn] || m.open);
         if (!f) { out[mod] = "missing"; continue; }

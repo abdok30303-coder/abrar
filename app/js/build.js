@@ -1,8 +1,8 @@
-/* Build manifest for Abrar v1.0.81 (Tizen 6.0+) */
+/* Build manifest for Abrar v1.0.82 (Tizen 6.0+) */
 window.APL_BUILD = {
-  "commit": "a77fa89",
-  "builtAt": "2026-12-19T06:58:34",
-  "version": "1.0.81",
+  "commit": "ac75776",
+  "builtAt": "2026-12-23T08:19:22",
+  "version": "1.0.82",
   "custom": true,
   "scripts": [
     "js/errlog.js",
@@ -31,6 +31,7 @@ window.APL_BUILD = {
     "js/radio.js",
     "js/sahaba-data.js",
     "js/sahaba-stories.js",
+    "js/talawat-data.js",
     "js/audio-pack.js",
     "js/listen-time.js",
     "js/dst-rules.js",
@@ -97,6 +98,7 @@ window.APL_BUILD = {
     "js/abrar-calc.js",
     "js/abrar-radio.js",
     "js/abrar-sahaba.js",
+    "js/abrar-talawat.js",
     "js/abrar-diag-screen.js",
     "js/perf-hud.js",
     "js/abrar-ui-theme.js"
