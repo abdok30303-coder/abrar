@@ -2212,7 +2212,6 @@ window.APL_LANG_AR = {
    ============================================================ */
 window.APL_LANG_AR_EXTRA = {
     "Missed: {title}": "فات وقته: {title}",
-    "Recording for 3 minutes. Now: 1) open HDMI from the launcher and wait 10 seconds; 2) come back; 3) open the same HDMI from Samsung's own home and wait 10 seconds; 4) come back and press HDMI Picture Recording: SHOW.": "التسجيل شغال 3 دقايق. دلوقتي: 1) افتح HDMI من اللانشر واستنى 10 ثواني، 2) ارجع، 3) افتح نفس الـ HDMI من شاشة سامسونج الرئيسية واستنى 10 ثواني، 4) ارجع واضغط «HDMI Picture Recording: SHOW».",
     "Records the picture settings every 6 seconds and the system's source requests, for 3 minutes. It changes nothing on the screen.": "بيسجّل إعدادات الصورة كل 6 ثواني وطلبات تغيير المصدر من النظام لمدة 3 دقايق. مابيغيّرش حاجة في الشاشة.",
     "Reading the recording…": "بقرأ التسجيل…",
     "No picture snapshots. Press START first.": "مفيش لقطات للصورة. اضغط START الأول.",
@@ -3410,10 +3409,7 @@ window.APL_LANG_AR_EXTRA = {
     "Apple TV-style depth, fluid spring motion and real frosted glass blur. Off by default for maximum speed; recommended for fast processors.": "عمق بصري بأسلوب Apple TV، وانتقالات حركية ناعمة، وتمويه زجاجي فائق. مغلق افتراضياً لضمان أعلى سرعة، ومناسب للمعالجات القوية.",
     "About Vetro": "عن فيترو (Vetro)",
     "What Vetro is, what it adds to this launcher, how to make Abrar the default screen, how to install it, and what to be careful about.": "يعني إيه فيترو، وإيه اللي بيضيفه للانشر، وإزاي تخلي أبرار هو الشاشة الافتراضية، وإزاي تثبّته، وإيه اللي لازم تاخد بالك منه.",
-    "HDMI Picture Recording: START": "تسجيل صورة HDMI: ابدأ",
-    "HDMI Picture Recording: SHOW": "تسجيل صورة HDMI: عرض",
     "Starting the HDMI picture recording…": "جارٍ بدء تسجيل صورة HDMI…",
-    "HDMI Picture Recording": "تسجيل صورة HDMI",
     "Read-only. Take a photo of this screen.": "للقراءة فقط. التقط صورة لهذه الشاشة.",
     "Could not start the recording": "تعذّر بدء التسجيل",
     "Could not read the recording": "تعذّرت قراءة التسجيل",
@@ -4696,13 +4692,9 @@ window.APL_LANG_FR = {
  "Resolution": "Résolution",
  "Storage": "Stockage",
  "How the launcher talks to Vetro. Through the bridge it reads the screen's settings; without it, orders still go out but the settings show Unavailable.": "Comment le lanceur parle à Vetro. Via le pont, il lit les réglages de l'écran ; sans lui, les ordres partent quand même mais les réglages affichent Indisponible.",
- "HDMI Picture Recording: START": "Enregistrement de l'image HDMI : DÉMARRER",
  "Starting the HDMI picture recording…": "Démarrage de l'enregistrement de l'image HDMI…",
- "HDMI Picture Recording": "Enregistrement de l'image HDMI",
- "Recording for 3 minutes. Now: 1) open HDMI from the launcher and wait 10 seconds; 2) come back; 3) open the same HDMI from Samsung's own home and wait 10 seconds; 4) come back and press HDMI Picture Recording: SHOW.": "Enregistrement pendant 3 minutes. Maintenant : 1) ouvrez HDMI depuis le lanceur et attendez 10 secondes ; 2) revenez ; 3) ouvrez le même HDMI depuis l'accueil de Samsung et attendez 10 secondes ; 4) revenez et appuyez sur Enregistrement de l'image HDMI : AFFICHER.",
  "Could not start the recording": "Impossible de démarrer l'enregistrement",
  "Records the picture settings every 6 seconds and the system's source requests, for 3 minutes. It changes nothing on the screen.": "Enregistre les réglages d'image toutes les 6 secondes, ainsi que les demandes de source du système, pendant 3 minutes. Ne change rien sur l'écran.",
- "HDMI Picture Recording: SHOW": "Enregistrement de l'image HDMI : AFFICHER",
  "Reading the recording…": "Lecture de l'enregistrement…",
  "No picture snapshots. Press START first.": "Aucun instantané d'image. Appuyez d'abord sur DÉMARRER.",
  "No snapshots saved: the recording has not run yet, or its file is gone. Start it with the button below, then open this screen again after three minutes.": "Aucun instantané enregistré : l'enregistrement n'a pas encore tourné, ou son fichier a disparu. Lancez-le avec le bouton ci-dessous, puis rouvrez cet écran après trois minutes.",
@@ -7543,6 +7535,7 @@ window.APL_LANG_FR = {
  "· The munshids' supplications: recordings uploaded to the Internet Archive - archive.org": "· Les invocations des munshids : des enregistrements déposés sur Internet Archive - archive.org",
  "Could not load the hadith - check the connection": "Impossible de charger le hadith - vérifiez la connexion",
  "From the wisdom library": "De la bibliothèque de sagesses",
+ "Source: sunnah.com - the text and the English translation": "Source : sunnah.com — le texte et la traduction anglaise"
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -18680,7 +18673,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         return dateToIso(d);
     }
 
-    function at(dayIso, hhmm) {
+    function at(dayIso, hhmm, plain) {
         var m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "").trim());
         var dp = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayIso || "").trim());
         if (!m || !dp) return null;
@@ -18688,7 +18681,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
            city's zone too; building it with the device clock fired the reminder at the wrong minute on a TV whose
            time zone is not the chosen city's. */
         try {
-            if (APL.prayer && APL.prayer.atTime) {
+            if (!plain && APL.prayer && APL.prayer.atTime) {
                 var w = APL.prayer.atTime(dayIso, m[1] + ":" + m[2]);
                 if (w && !isNaN(w.getTime())) return w;
             }
@@ -18884,14 +18877,23 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         var targetAt = null;
         var targetDay = t.date || tk;
 
-        if (occ) {
+        if (isDone) {
+            /* v8.9.266: a finished task never wears "فات". A one-off that was ticked is done; a daily or weekly
+               one moves on to its next occurrence, which is what the row then counts down to. */
+            if (recurs(t) && occ && occ.at.getTime() > now.getTime()) {
+                status = "upcoming";
+                targetAt = occ.at;
+                targetDay = occ.dayIso;
+                ms = occ.at.getTime() - now.getTime();
+            } else {
+                status = "done";
+                targetAt = at(t.date || tk, t.time, true);
+            }
+        } else if (occ) {
             status = occ.at.getTime() > now.getTime() ? "upcoming" : "overdue";   /* v8.9.108: a missed occurrence is not "upcoming" */
             targetAt = occ.at;
             targetDay = occ.dayIso;
             ms = occ.at.getTime() - now.getTime();
-        } else if (isDone) {
-            status = "done";
-            targetAt = at(t.date || tk, t.time);
         } else {
             status = "overdue";
             targetAt = at(t.date || tk, t.time);
@@ -18923,13 +18925,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 
     function list() {
         var decorated = tasks.map(decorateTask);
-        var rank = { upcoming: 0, overdue: 1, done: 2 };
+        /* v8.9.266: the owner's order - what was missed first (it needs a decision), then the nearest ahead,
+           then what is finished. Times are compared as instants, never as text. */
+        var rank = { overdue: 0, upcoming: 1, done: 2 };
         decorated.sort(function (a, b) {
             if (rank[a.status] !== rank[b.status]) return rank[a.status] - rank[b.status];
             var ta = a.at ? a.at.getTime() : 0;
             var tb = b.at ? b.at.getTime() : 0;
-            if (a.status === "upcoming") return ta - tb;
-            return tb - ta;
+            return ta - tb;                      /* earliest first inside each group */
         });
         return decorated;
     }
@@ -25697,9 +25700,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function draftHourLabel() {
-        if (sys.pref("clockFormat") === "24") return pad(draft.hour) + ":00";
+        /* the minutes are part of the time: "9:30 م", never "9 م" */
+        if (sys.pref("clockFormat") === "24") return pad(draft.hour) + ":" + pad(draft.minute);
         var ampm = draft.hour < 12 ? (APL.lang === "ar" ? "ص" : "AM") : (APL.lang === "ar" ? "م" : "PM");
-        return ((draft.hour % 12) || 12) + " " + ampm;
+        return ((draft.hour % 12) || 12) + ":" + pad(draft.minute) + " " + ampm;
     }
 
     function card(label, value, note, onClick, badge) {
@@ -30149,6 +30153,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.88:  المهام: الساعة بقت بالدقايق (٩:٣٠ م بدل ٩ م)، والمهمة اللي خلّصتها مابقتش تلبس «فات»، والترتيب بقى المتأخر الأول ثم الأقرب ثم المكتمل · ورياض الصالحين بقى فيه سطر المصدر: sunnah.com",
                 "✔ 1.0.87:  مجلس القرّاء بقى زي اللانشر بالحرف: فهرس ١٤ كيلو في الحزمة، وملف لكل قارئ بيتحمّل أول ما تفتحه — بدل ما التطبيق يفك ٣ ميجا كل مرة، وأسماء الملفات والبيانات هي نفسها اللي في اللانشر",
                 "✔ 1.0.86:  شاشة التلاوة: الاتجاه بقى زي اللانشر بالحرف — يمين = +١٠ ثواني وشمال = −١٠ في العربي والإنجليزي، والأزرار التلاتة متصفّة من الشمال لليمين",
                 "✔ 1.0.85:  شاشة التلاوة: زرار الشمال بيقدّم عشرة ثواني واليمين بيرجّع (زي اللانشر)، والتقديم مابيعدّيش نهاية التسجيل ولا بيقفل الشاشة على آخر آية",
@@ -30273,6 +30278,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.88:  Tasks: the time now carries its minutes (9:30 pm, not 9 pm), a task you finished no longer wears «missed», and the list puts what was missed first, then the nearest, then what is done - and Riyad as-Salihin now names its source: sunnah.com",
                 "✔ 1.0.87:  The Majlis data now matches the launcher exactly: a 14 KB index inside the package and one file per reciter, fetched the first time he is opened, instead of the app unpacking 3 MB every time - same file names and same records as the launcher",
                 "✔ 1.0.86:  On the recitation screen the arrows now mean what they mean in the launcher - right is +10 seconds and left is -10, in Arabic and English alike - and the three buttons read left to right",
                 "✔ 1.0.85:  On the recitation screen the LEFT arrow goes forward ten seconds and RIGHT goes back, the way the launcher does it - and forward never runs past the end of a recording or closes the screen on the last ayah",

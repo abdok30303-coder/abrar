@@ -1221,13 +1221,9 @@ window.APL_LANG_FR = {
  "Resolution": "Résolution",
  "Storage": "Stockage",
  "How the launcher talks to Vetro. Through the bridge it reads the screen's settings; without it, orders still go out but the settings show Unavailable.": "Comment le lanceur parle à Vetro. Via le pont, il lit les réglages de l'écran ; sans lui, les ordres partent quand même mais les réglages affichent Indisponible.",
- "HDMI Picture Recording: START": "Enregistrement de l'image HDMI : DÉMARRER",
  "Starting the HDMI picture recording…": "Démarrage de l'enregistrement de l'image HDMI…",
- "HDMI Picture Recording": "Enregistrement de l'image HDMI",
- "Recording for 3 minutes. Now: 1) open HDMI from the launcher and wait 10 seconds; 2) come back; 3) open the same HDMI from Samsung's own home and wait 10 seconds; 4) come back and press HDMI Picture Recording: SHOW.": "Enregistrement pendant 3 minutes. Maintenant : 1) ouvrez HDMI depuis le lanceur et attendez 10 secondes ; 2) revenez ; 3) ouvrez le même HDMI depuis l'accueil de Samsung et attendez 10 secondes ; 4) revenez et appuyez sur Enregistrement de l'image HDMI : AFFICHER.",
  "Could not start the recording": "Impossible de démarrer l'enregistrement",
  "Records the picture settings every 6 seconds and the system's source requests, for 3 minutes. It changes nothing on the screen.": "Enregistre les réglages d'image toutes les 6 secondes, ainsi que les demandes de source du système, pendant 3 minutes. Ne change rien sur l'écran.",
- "HDMI Picture Recording: SHOW": "Enregistrement de l'image HDMI : AFFICHER",
  "Reading the recording…": "Lecture de l'enregistrement…",
  "No picture snapshots. Press START first.": "Aucun instantané d'image. Appuyez d'abord sur DÉMARRER.",
  "No snapshots saved: the recording has not run yet, or its file is gone. Start it with the button below, then open this screen again after three minutes.": "Aucun instantané enregistré : l'enregistrement n'a pas encore tourné, ou son fichier a disparu. Lancez-le avec le bouton ci-dessous, puis rouvrez cet écran après trois minutes.",
@@ -4068,4 +4064,5 @@ window.APL_LANG_FR = {
  "· The munshids' supplications: recordings uploaded to the Internet Archive - archive.org": "· Les invocations des munshids : des enregistrements déposés sur Internet Archive - archive.org",
  "Could not load the hadith - check the connection": "Impossible de charger le hadith - vérifiez la connexion",
  "From the wisdom library": "De la bibliothèque de sagesses",
+ "Source: sunnah.com - the text and the English translation": "Source : sunnah.com — le texte et la traduction anglaise"
 };

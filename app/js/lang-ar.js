@@ -466,7 +466,6 @@ window.APL_LANG_AR = {
    ============================================================ */
 window.APL_LANG_AR_EXTRA = {
     "Missed: {title}": "فات وقته: {title}",
-    "Recording for 3 minutes. Now: 1) open HDMI from the launcher and wait 10 seconds; 2) come back; 3) open the same HDMI from Samsung's own home and wait 10 seconds; 4) come back and press HDMI Picture Recording: SHOW.": "التسجيل شغال 3 دقايق. دلوقتي: 1) افتح HDMI من اللانشر واستنى 10 ثواني، 2) ارجع، 3) افتح نفس الـ HDMI من شاشة سامسونج الرئيسية واستنى 10 ثواني، 4) ارجع واضغط «HDMI Picture Recording: SHOW».",
     "Records the picture settings every 6 seconds and the system's source requests, for 3 minutes. It changes nothing on the screen.": "بيسجّل إعدادات الصورة كل 6 ثواني وطلبات تغيير المصدر من النظام لمدة 3 دقايق. مابيغيّرش حاجة في الشاشة.",
     "Reading the recording…": "بقرأ التسجيل…",
     "No picture snapshots. Press START first.": "مفيش لقطات للصورة. اضغط START الأول.",
@@ -1664,10 +1663,7 @@ window.APL_LANG_AR_EXTRA = {
     "Apple TV-style depth, fluid spring motion and real frosted glass blur. Off by default for maximum speed; recommended for fast processors.": "عمق بصري بأسلوب Apple TV، وانتقالات حركية ناعمة، وتمويه زجاجي فائق. مغلق افتراضياً لضمان أعلى سرعة، ومناسب للمعالجات القوية.",
     "About Vetro": "عن فيترو (Vetro)",
     "What Vetro is, what it adds to this launcher, how to make Abrar the default screen, how to install it, and what to be careful about.": "يعني إيه فيترو، وإيه اللي بيضيفه للانشر، وإزاي تخلي أبرار هو الشاشة الافتراضية، وإزاي تثبّته، وإيه اللي لازم تاخد بالك منه.",
-    "HDMI Picture Recording: START": "تسجيل صورة HDMI: ابدأ",
-    "HDMI Picture Recording: SHOW": "تسجيل صورة HDMI: عرض",
     "Starting the HDMI picture recording…": "جارٍ بدء تسجيل صورة HDMI…",
-    "HDMI Picture Recording": "تسجيل صورة HDMI",
     "Read-only. Take a photo of this screen.": "للقراءة فقط. التقط صورة لهذه الشاشة.",
     "Could not start the recording": "تعذّر بدء التسجيل",
     "Could not read the recording": "تعذّرت قراءة التسجيل",
