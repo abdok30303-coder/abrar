@@ -1,0 +1,133 @@
+/* ============================================================
+   abrar-talawat.css — «تلاوات مختارة» (js/abrar-talawat.js).
+
+   The radio's page shape, one wide column (.ard__wrap--one): a tab strip, then the reciter strip
+   and its letter row, then the list, then the hint. Every colour is a token the themes already
+   declare (abrar.css :root, re-declared by abrar-themes.css per theme), so glass, mashrabiya,
+   night and sepia paint this page without a rule here. The one gold is the cursor; a chosen tab
+   or a filtered letter is a lighter surface, exactly as the radio's category rail does it.
+   ============================================================ */
+
+.tlw .tlw-wrap { top: 156px; height: 752px; }
+
+/* ---------- the tab strip, the now line and the search chip on one row ---------- */
+.tlw-tabs {
+    display: flex; flex-direction: row; align-items: center; gap: 14px;
+    padding: 0 0 12px; flex: none;
+}
+.tlw-tabrow { display: flex; flex-wrap: nowrap; gap: 8px; flex: none; }
+.tlw-tab {
+    height: 60px; box-sizing: border-box; padding: 0 20px; border-radius: 18px;
+    display: flex; align-items: center; white-space: nowrap;
+    font-size: 28px; font-weight: 600; color: var(--ab-text);
+    background: rgba(255, 255, 255, .05);
+    border: 1.5px solid rgba(255, 255, 255, .10);
+}
+.tlw-tab.is-on { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .22); }
+.tlw-tab.is-focused, .tlw-tab:focus {
+    color: #1A1405; background: var(--ab-gold); border-color: transparent;
+}
+.tlw-search {
+    flex: none; height: 60px; box-sizing: border-box; padding: 0 24px; border-radius: 18px;
+    display: flex; align-items: center;
+    font-size: 28px; font-weight: 600; color: var(--ab-text);
+    background: rgba(255, 255, 255, .05);
+    border: 1.5px solid rgba(255, 255, 255, .10);
+}
+.tlw-search.is-focused, .tlw-search:focus { color: #1A1405; background: var(--ab-gold); border-color: transparent; }
+
+/* what is playing: the title only, in the row the tabs already use - the sound belongs to the
+   engine, and this line is the page's only report of it */
+.tlw-now {
+    flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 12px;
+    font-size: 26px; line-height: 1.3; color: var(--ab-text-2);
+}
+.tlw-now__dot { width: 12px; height: 12px; border-radius: 50%; background: #FFFFFF; flex: none; }
+.tlw-now__t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tlw-now__stop {
+    flex: none; height: 52px; box-sizing: border-box; padding: 0 20px; border-radius: 16px;
+    display: flex; align-items: center;
+    font-size: 26px; font-weight: 600; color: var(--ab-text);
+    background: rgba(255, 255, 255, .06);
+    border: 1.5px solid rgba(255, 255, 255, .12);
+}
+.tlw-now__stop.is-focused, .tlw-now__stop:focus { color: #1A1405; background: var(--ab-gold); border-color: transparent; }
+
+/* ---------- the favourites strip and the letter row ---------- */
+.tlw-favs { display: flex; flex-wrap: nowrap; gap: 8px; overflow: hidden; padding: 0 0 10px; flex: none; }
+.tlw-favp {
+    height: 52px; box-sizing: border-box; padding: 0 20px; border-radius: 16px;
+    display: flex; align-items: center; white-space: nowrap;
+    font-size: 26px; font-weight: 600; color: var(--ab-gold);
+    background: rgba(255, 255, 255, .06);
+    border: 1.5px solid rgba(255, 255, 255, .14);
+}
+.tlw-favp.is-focused, .tlw-favp:focus { color: #1A1405; background: var(--ab-gold); border-color: transparent; }
+.tlw .tlw-letters { padding: 0 0 10px; gap: 6px; }
+/* the strip is the letters the 346 names really sort under plus «الجميع»: 28 chips of 52 + gaps fit
+   the 1760 column, so nothing is cut and no letter is missing */
+.tlw .ard__lt { width: 52px; height: 60px; font-size: 28px; }
+
+/* ---------- the rows (the radio's own .ard__row, one line) ---------- */
+.tlw .ard__rmain { flex-direction: row; align-items: baseline; gap: 14px; }
+.tlw .ard__rname { flex: 1 1 auto; }
+.tlw .ard__rsub { flex: none; max-width: 46%; }
+.tlw-mono {
+    flex: none; width: 46px; height: 46px; border-radius: 23px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 700; color: var(--ab-gold);
+    background: rgba(255, 255, 255, .08);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+.tlw-mono--lg { width: 56px; height: 56px; border-radius: 28px; font-size: 28px; }
+.tlw-side { flex: none; min-width: 54px; text-align: center; font-size: 26px; color: var(--ab-text-2); }
+.tlw-badge {
+    flex: none; padding: 3px 14px; border-radius: 12px;
+    font-size: 22px; font-weight: 700; color: var(--ab-gold);
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .14);
+}
+.tlw-sec { font-size: 26px; font-weight: 600; color: var(--ab-gold); padding: 12px 8px 6px; }
+.tlw-more .ard__rname { color: var(--ab-text-2); }
+.tlw-headrow { display: flex; align-items: center; gap: 16px; padding: 6px 8px 14px; }
+.tlw-headrow .ard__rname { font-size: 32px; }
+
+/* ---------- the keyboard: three rows of letters, the remote walks them ---------- */
+.tlw-kb { display: flex; flex-direction: column; gap: 8px; align-items: center; padding: 4px 0 14px; }
+.tlw-kb__row { display: flex; gap: 8px; justify-content: center; }
+.tlw-kb__k {
+    min-width: 62px; height: 56px; box-sizing: border-box; padding: 0 8px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 600; color: var(--ab-text);
+    background: rgba(255, 255, 255, .06);
+    border: 1.5px solid rgba(255, 255, 255, .12);
+}
+.tlw-kb__k--w { min-width: 140px; font-size: 26px; padding: 0 18px; }
+.tlw-kb__k.is-focused, .tlw-kb__k:focus { color: #1A1405; background: var(--ab-gold); border-color: transparent; }
+
+/* ---------- about and the codes ---------- */
+.tlw-about { padding: 6px 10px 10px; }
+.tlw-about p { font-size: 28px; line-height: 1.55; color: var(--ab-text); margin: 8px 0; }
+.tlw-about__stat { font-weight: 700; color: var(--ab-gold); }
+.tlw-about__src { color: var(--ab-text-2) !important; font-size: 26px !important; }
+.tlw-about__gap { color: var(--ab-text-2) !important; font-size: 26px !important; opacity: .9; }
+.tlw-qr__c { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 0; }
+.tlw-qr__c canvas { background: #FFFFFF; border-radius: 18px; padding: 12px; }
+.tlw-qr__c span { font-size: 26px; color: var(--ab-text-2); }
+.tlw-qr__url { direction: ltr; text-align: left; word-break: break-all; font-size: 24px !important; color: var(--ab-text-2) !important; }
+
+/* ---------- one focus ring, the owner's recipe (the rows get it from abrar-radio.css) ---------- */
+.tlw .tlw-tab.is-focused, .tlw .tlw-search.is-focused, .tlw .tlw-favp.is-focused,
+.tlw .tlw-kb__k.is-focused, .tlw .tlw-now__stop.is-focused, .tlw .tlw-headrow.is-focused {
+    outline: none !important;
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important;
+}
+.tlw .tlw-tab.is-focused, .tlw .tlw-search.is-focused, .tlw .tlw-favp.is-focused,
+.tlw .tlw-kb__k.is-focused, .tlw .tlw-now__stop.is-focused { background: var(--ab-gold); color: #1A1405; border-color: transparent; }
+
+/* the radio's own pill for this page, beside «قصص الصحابة» */
+.ard__btn--talawat { width: auto; min-width: 253px; padding: 0 24px; }
+
+/* the bar's own title, on one line: a wrapped title pushed the date block into the clock (measured on
+   the shot of 23 Dec 2026), and the date is the item the bar is allowed to shorten, not the name */
+.tlw .ah-top__page { white-space: nowrap; }

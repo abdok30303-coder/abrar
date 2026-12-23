@@ -666,6 +666,15 @@
             reg(sahBtn, sahRun);
             btns.appendChild(sahBtn);
         }
+        /* 23 Dec 2026 (owner: «أبرار هندرِج ميزة تلاوات مختارة برضه فيه»): the recitations page of
+           شبكة تلاوة, opened from here the way the Companions' stories are - the same pill, the same row. */
+        if (APL.abrarTalawat) {
+            var tlwBtn = el("div", "ard__btn ard__btn--talawat", L("تلاوات مختارة", "Selected recitations"));
+            var tlwRun = function () { try { APL.abrarTalawat.open(); } catch (eT) {} };
+            tlwBtn.addEventListener("click", tlwRun);
+            reg(tlwBtn, tlwRun);
+            btns.appendChild(tlwBtn);
+        }
         top.appendChild(btns);
         wrap.appendChild(top);
         wrap.appendChild(listCard());

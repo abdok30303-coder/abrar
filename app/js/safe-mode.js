@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.82:  ✔ 1.0.82:  صفحة «تلاوات مختارة» جوّه الراديو: ٣٤٦ قارئ و٤٢٨٢٦ تسجيل من شبكة تلاوة، السور والمصاحف والإذاعات والبث المباشر، بحث بالكتابة وشريط حروف، ومفضلة بالدوسة الطويلة، والصوت بيكمل شغّال وانت خارج الصفحة",
                 "✔ 1.0.81:  كروت الاستماع في الفرنساوي بقت «0 h 00 min» بدل «0 h 00 m» — الحرف «m» لوحده ممكن يتقري «أمتار» — وأطول قيمة ممكنة في اليوم أو الشهر بتدخل من غير أي قص",
                 "✔ 1.0.80:  «ما الجديد» بقى يعرض آخر ١٠ إصدارات بس بدل ١١٤ سطر — والباقي في المستودع",
                 "✔ 1.0.79:  إذاعات جديدة من المصدر (١١ محطة متحققة) والفلتر اللغوي بيشمل الفلبيني، وكروت الاستماع ما بتتقصّش في الفرنساوي، وأسماء أقسام الحِكم ما بتتقصّش، و١٥ نص فرنساوي كان ناقص",
@@ -231,6 +232,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.82:  ✔ 1.0.82:  «Selected recitations» inside the radio: Tilawah's 346 reciters and 42,826 recordings, the surahs, complete mushafs, stations and live channels, typed search with a letter strip, favourites by a long press, and the sound keeps playing after you leave the page",
                 "✔ 1.0.81:  the listening cards in French read «0 h 00 min» instead of «0 h 00 m» - a bare «m» can be read as «mètres» - and the longest value a day or a month can hold still fits with nothing cut",
                 "✔ 1.0.80:  «What's New» shows the last ten releases instead of 114 lines - the rest stays in the repository",
                 "✔ 1.0.79:  Eleven stations the provider added (each verified live) and Filipino in the language filter; the listening cards no longer truncate in French, hekam category names are no longer cut, and fifteen French strings that were missing.",

@@ -1,8 +1,8 @@
 {
- "version": "1.0.81",
+ "version": "1.0.82",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "v1.0.81: in French the listening cards read «0 h 00 min» instead of «0 h 00 m» - a bare «m» can be read as «mètres» - and the longest values a day or a month can hold still fit with nothing cut. English keeps «0 h 00 m» and Arabic keeps the words. Nothing else in the package changed.",
+ "notes": "v1.0.82: in French the listening cards read «0 h 00 min» instead of «0 h 00 m» - a bare «m» can be read as «mètres» - and the longest values a day or a month can hold still fit with nothing cut. English keeps «0 h 00 m» and Arabic keeps the words. Nothing else in the package changed.",
  "custom": true,
  "scripts": [
   "js/errlog.js",
@@ -31,6 +31,7 @@
   "js/radio.js",
   "js/sahaba-data.js",
   "js/sahaba-stories.js",
+  "js/talawat-data.js",
   "js/audio-pack.js",
   "js/listen-time.js",
   "js/dst-rules.js",
@@ -97,6 +98,7 @@
   "js/abrar-calc.js",
   "js/abrar-radio.js",
   "js/abrar-sahaba.js",
+  "js/abrar-talawat.js",
   "js/abrar-diag-screen.js",
   "js/perf-hud.js",
   "js/abrar-ui-theme.js"
