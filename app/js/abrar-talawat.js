@@ -89,8 +89,13 @@
                 var back = code === (K.RETURN || 10009) || code === (K.ESC || 27) || code === (K.BACKSPACE || 8);
                 if (back) { closeReel(); render({ focus: "keep" }); return true; }
                 if (code === (K.ENTER || 13) || code === 10252 || code === 415) { reelToggle(); return true; }
-                if (code === (K.LEFT || 37)) { reelNudge(-1); return true; }
-                if (code === (K.RIGHT || 39)) { reelNudge(1); return true; }
+                /* ten seconds either way: in Arabic the timeline reads right to left, so the LEFT arrow is
+                   forward and the RIGHT arrow is back - the same rule the launcher's screen uses */
+                if (code === K.LEFT || code === 37 || code === K.RIGHT || code === 39) {
+                    var right = (code === K.RIGHT || code === 39);
+                    reelNudge((right !== (APL.lang === "ar") ? 1 : -1) * 10);
+                    return true;
+                }
                 reelCtlShow();
                 return true;
             },
@@ -1146,8 +1151,8 @@
         try { document.body.classList.add("reels-active"); } catch (e) {}
         REEL.box = b; REEL.bgEl = bg; REEL.whoEl = whoEl; REEL.nEl = nEl; REEL.bodyEl = body;
         REEL.pfill = pfill; REEL.pstate = state; REEL.playerEl = player; REEL.footEl = foot;
-        back.addEventListener("click", function () { reelNudge(-1); });
-        fwd.addEventListener("click", function () { reelNudge(1); });
+        back.addEventListener("click", function () { reelNudge(-10); });
+        fwd.addEventListener("click", function () { reelNudge(10); });
         state.addEventListener("click", function () { reelToggle(); });
         b.addEventListener("mousemove", function () { reelCtlShow(); });
         REEL.whoEl.textContent = (REEL.who ? REEL.who + " · " : "") + (REEL.a.title || "");
@@ -1227,12 +1232,24 @@
         try { if (r.audio.paused) r.audio.play(); else r.audio.pause(); } catch (e) {}
         paintReelState(); reelCtlShow();
     }
-    function reelNudge(dir) {
+    /* ten seconds either way, in both modes. The clock is the audio's own currentTime, never a counter of
+       ours, and it is never allowed past either end of the file: at the end it stops 0.3s short, and in the
+       synced (one file per ayah) way it steps to the next or the previous ayah instead of running off. */
+    function reelNudge(sec) {
         var r = REEL;
         if (!r || !r.audio) return;
         reelCtlShow();
-        if (r.mode === "exact") { reelExact(r.ayah + dir); return; }
-        try { r.audio.currentTime = Math.max(0, (r.audio.currentTime || 0) + dir * 10); } catch (e) {}
+        var a = r.audio, d = a.duration || 0, t = (a.currentTime || 0) + sec;
+        if (t < 0) {
+            if (r.mode === "exact" && r.ayah > 1) { reelExact(r.ayah - 1); return; }
+            t = 0;
+        }
+        if (d && isFinite(d) && t > d - 0.3) {
+            if (r.mode === "exact" && r.ayah < r.count) { reelExact(r.ayah + 1); return; }
+            t = Math.max(0, d - 0.3);
+        }
+        try { a.currentTime = t; } catch (e) {}
+        paintReelState();
     }
     function reelTime() {
         var r = REEL;
@@ -1356,7 +1373,8 @@
         /* the tests read the rules, not the pixels: the order of the tabs, the letter key and the sort */
         __tabs: function () { return TABS.map(function (t) { return t.id; }); },
         /* the nav, so a test can press what a remote presses without a document-wide key handler */
-        __nav: function () { return nav; }
+        __nav: function () { return nav; },
+        __reel: function () { return REEL; }
     };
     if (APL.registerScreen) APL.registerScreen("talawat", APL.abrarTalawat);
 })(window);

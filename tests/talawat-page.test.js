@@ -189,6 +189,26 @@ function navOf() { return P.__nav ? P.__nav() : null; }
     await tick(20);
     assert.ok(P.isReelsOpen(), "a recitation opens on the whole screen");
     assert.ok(doc.querySelector(".tlw-reel"), "the reel is on the document");
+
+    /* ---------- ten seconds either way, the right direction in Arabic, and never past the ends ---------- */
+    var rr = P.__reel(), ra = rr.audio, key = P.__nav().opts.onKey;
+    Object.defineProperty(ra, "duration", { value: 100, configurable: true });
+    ra.currentTime = 30;
+    key(37);                       /* the timeline reads right to left, so LEFT is forward */
+    assert.ok(Math.abs(ra.currentTime - 40) < 0.01, "left is forward ten seconds, got " + ra.currentTime);
+    key(39);
+    assert.ok(Math.abs(ra.currentTime - 30) < 0.01, "right is back ten seconds, got " + ra.currentTime);
+    ra.currentTime = 5;
+    key(39); key(39);
+    assert.strictEqual(ra.currentTime, 0, "back never runs past the start");
+    ra.currentTime = 95;
+    key(37);
+    assert.ok(ra.currentTime > 99 && ra.currentTime <= 99.71, "forward stops short of the end, got " + ra.currentTime);
+    /* the synced way (one file per ayah): the last ayah stays on the screen instead of closing it */
+    rr.mode = "exact"; rr.count = 3; rr.ayah = 3; ra.currentTime = 95;
+    key(37);
+    assert.ok(P.isReelsOpen(), "at the last ayah, forward does not close the recitation");
+    rr.mode = "vinyl"; rr.ayah = 0;
     P.closeReels();
     await tick(20);
     assert.strictEqual(P.isReelsOpen(), false, "and closing it leaves the page");

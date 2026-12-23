@@ -30149,6 +30149,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.85:  شاشة التلاوة: زرار الشمال بيقدّم عشرة ثواني واليمين بيرجّع (زي اللانشر)، والتقديم مابيعدّيش نهاية التسجيل ولا بيقفل الشاشة على آخر آية",
                 "✔ 1.0.84:  ابتهالات وتواشح: ٢٨ منشد و٢١٠ تسجيل في تاب تاسع · التلاوة بتفتح على شاشة كاملة بالشكل السينمائي · أبواب المصحف المجوّد لكل قارئ في مجلس القرّاء · والمصادر في «عن أبرار»",
                 "✔ 1.0.83:  ✔ 1.0.83:  صفحة «تلاوات مختارة» جوّه الراديو: ٣٤٦ قارئ و٤٢٨٢٦ تسجيل من شبكة تلاوة، السور والمصاحف والإذاعات والبث المباشر، بحث بالكتابة وشريط حروف، ومفضلة بالدوسة الطويلة، والصوت بيكمل شغّال وانت خارج الصفحة — وكارت الحكمة بقى يختار قسم فيه حكمة فعلًا بدل ما يقول «تعذّر الجلب» على قسم فاضي",
                 "✔ 1.0.82:  ✔ 1.0.82:  صفحة «تلاوات مختارة» جوّه الراديو: ٣٤٦ قارئ و٤٢٨٢٦ تسجيل من شبكة تلاوة، السور والمصاحف والإذاعات والبث المباشر، بحث بالكتابة وشريط حروف، ومفضلة بالدوسة الطويلة، والصوت بيكمل شغّال وانت خارج الصفحة",
@@ -30270,6 +30271,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.85:  On the recitation screen the LEFT arrow goes forward ten seconds and RIGHT goes back, the way the launcher does it - and forward never runs past the end of a recording or closes the screen on the last ayah",
                 "✔ 1.0.84:  «Chants and praises»: 28 munshids and 210 recordings in a ninth tab - a recitation opens on a full screen in the launcher's cinematic shape - each reciter's Majlis sections on his own page - and the sources listed in «About Abrar»",
                 "✔ 1.0.83:  ✔ 1.0.83:  «Selected recitations» inside the radio: Tilawah's 346 reciters and 42,826 recordings, the surahs, complete mushafs, stations and live channels, typed search with a letter strip, favourites by a long press, and the sound keeps playing after you leave - and the wisdom card now picks a section that really holds a wisdom instead of saying it could not load on an empty one",
                 "✔ 1.0.82:  ✔ 1.0.82:  «Selected recitations» inside the radio: Tilawah's 346 reciters and 42,826 recordings, the surahs, complete mushafs, stations and live channels, typed search with a letter strip, favourites by a long press, and the sound keeps playing after you leave the page",
@@ -43829,8 +43831,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 var back = code === (K.RETURN || 10009) || code === (K.ESC || 27) || code === (K.BACKSPACE || 8);
                 if (back) { closeReel(); render({ focus: "keep" }); return true; }
                 if (code === (K.ENTER || 13) || code === 10252 || code === 415) { reelToggle(); return true; }
-                if (code === (K.LEFT || 37)) { reelNudge(-1); return true; }
-                if (code === (K.RIGHT || 39)) { reelNudge(1); return true; }
+                /* ten seconds either way: in Arabic the timeline reads right to left, so the LEFT arrow is
+                   forward and the RIGHT arrow is back - the same rule the launcher's screen uses */
+                if (code === K.LEFT || code === 37 || code === K.RIGHT || code === 39) {
+                    var right = (code === K.RIGHT || code === 39);
+                    reelNudge((right !== (APL.lang === "ar") ? 1 : -1) * 10);
+                    return true;
+                }
                 reelCtlShow();
                 return true;
             },
@@ -44886,8 +44893,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { document.body.classList.add("reels-active"); } catch (e) {}
         REEL.box = b; REEL.bgEl = bg; REEL.whoEl = whoEl; REEL.nEl = nEl; REEL.bodyEl = body;
         REEL.pfill = pfill; REEL.pstate = state; REEL.playerEl = player; REEL.footEl = foot;
-        back.addEventListener("click", function () { reelNudge(-1); });
-        fwd.addEventListener("click", function () { reelNudge(1); });
+        back.addEventListener("click", function () { reelNudge(-10); });
+        fwd.addEventListener("click", function () { reelNudge(10); });
         state.addEventListener("click", function () { reelToggle(); });
         b.addEventListener("mousemove", function () { reelCtlShow(); });
         REEL.whoEl.textContent = (REEL.who ? REEL.who + " · " : "") + (REEL.a.title || "");
@@ -44967,12 +44974,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         try { if (r.audio.paused) r.audio.play(); else r.audio.pause(); } catch (e) {}
         paintReelState(); reelCtlShow();
     }
-    function reelNudge(dir) {
+    /* ten seconds either way, in both modes. The clock is the audio's own currentTime, never a counter of
+       ours, and it is never allowed past either end of the file: at the end it stops 0.3s short, and in the
+       synced (one file per ayah) way it steps to the next or the previous ayah instead of running off. */
+    function reelNudge(sec) {
         var r = REEL;
         if (!r || !r.audio) return;
         reelCtlShow();
-        if (r.mode === "exact") { reelExact(r.ayah + dir); return; }
-        try { r.audio.currentTime = Math.max(0, (r.audio.currentTime || 0) + dir * 10); } catch (e) {}
+        var a = r.audio, d = a.duration || 0, t = (a.currentTime || 0) + sec;
+        if (t < 0) {
+            if (r.mode === "exact" && r.ayah > 1) { reelExact(r.ayah - 1); return; }
+            t = 0;
+        }
+        if (d && isFinite(d) && t > d - 0.3) {
+            if (r.mode === "exact" && r.ayah < r.count) { reelExact(r.ayah + 1); return; }
+            t = Math.max(0, d - 0.3);
+        }
+        try { a.currentTime = t; } catch (e) {}
+        paintReelState();
     }
     function reelTime() {
         var r = REEL;
@@ -45096,7 +45115,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* the tests read the rules, not the pixels: the order of the tabs, the letter key and the sort */
         __tabs: function () { return TABS.map(function (t) { return t.id; }); },
         /* the nav, so a test can press what a remote presses without a document-wide key handler */
-        __nav: function () { return nav; }
+        __nav: function () { return nav; },
+        __reel: function () { return REEL; }
     };
     if (APL.registerScreen) APL.registerScreen("talawat", APL.abrarTalawat);
 })(window);
