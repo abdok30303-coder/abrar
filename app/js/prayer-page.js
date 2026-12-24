@@ -2980,6 +2980,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                         nx = wt;
                     }
                 }
+                /* v8.9.281 (launcher): at the row's end the arrow wraps to the far end of the SAME row (it used to
+                   stop dead there, so the last column of every row was a wall). Still one row: it never jumps to
+                   another row, and the far column's tile nearest in height wins, exactly like the step above. */
+                if (!nx && mode !== "adhkar-home" && rows[cur] && rows[cur].t && rows[cur].t.length > 1) {
+                    var farX = null, fx, ft;
+                    for (fx = 0; fx < rows[cur].t.length; fx++) {
+                        ft = rows[cur].t[fx];
+                        if (ft.i === nav.index) continue;
+                        if (farX === null || (dir < 0 ? ft.x > farX : ft.x < farX)) farX = ft.x;
+                    }
+                    if (farX !== null) {
+                        for (fx = 0; fx < rows[cur].t.length; fx++) {
+                            ft = rows[cur].t[fx];
+                            if (ft.i === nav.index || Math.abs(ft.x - farX) > 6) continue;
+                            if (!nx || Math.abs(ft.yy - me2.yy) < Math.abs(nx.yy - me2.yy)) nx = ft;
+                        }
+                    }
+                }
                 if (nx) { nav.focus(nx.i); if (APL.sound) APL.sound.tick(); }
                 else {
                     /* 13 Dec 2026 (measured at 1920x1080 Arabic: the prayer page reached 4 of its 34
@@ -3683,6 +3701,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (APL.closeScreens) APL.closeScreens("prayer");
         if (!root) buildDom();
         mode = "main";
+        /* v8.9.281 (launcher): opening the page always starts on the FIRST tile of the FIRST row. focusIndex is a
+           module variable that outlives a close, so before this the page reopened on whatever tile was focused last.
+           A caller that wants another place (weather, hekam, riyad) sets its mode right after this call. */
+        focusIndex = 0;
         openFlag = true;
         if (bodyEl) bodyEl.scrollTop = 0;
         render();

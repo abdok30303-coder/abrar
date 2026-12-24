@@ -10213,19 +10213,13 @@ APL.countBlocks = function (ms, cls) {
         hekamLastPick = Date.now();
         return hekamCur;
     }
-    /* Review 5 (design system v1.7): the Home screen shows a wisdom only together with its
-       source, so this picks one that carries a citation. The library has entries with an empty
-       ref; they are skipped here and never reach the screen. */
+    /* v8.9.276 (launcher, owner): the wisdom card carries no source line any more - the text alone. So a wisdom
+       no longer has to carry a citation to reach the screen, and the pick is not repeated to find one that does. */
     function hekamSourcedHtml() {
-        var i, cur = null;
-        for (i = 0; i < 12; i++) {
-            var got = null;
-            try { got = hekamPick(); } catch (e) { got = null; }
-            if (got && got.ref && String(got.ref).replace(/\s+/g, "")) { cur = got; break; }
-            if (!got && !hkIndex && !hekamCache) break;   /* nothing loaded yet: try again on the next refresh */
-        }
+        var cur = null;
+        try { cur = hekamPick(); } catch (e) { cur = null; }
         if (!cur) return "";
-        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + esc(cur.text) + '</div><div class="sx-ayah__s">' + esc(cur.ref) + '</div></div>';
+        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + esc(cur.text) + '</div></div>';
     }
     function hekamActive() {
         return !!(document.body && (document.body.classList.contains("screensaver-active") || document.body.classList.contains("mihrab-active")));
@@ -10290,9 +10284,8 @@ APL.countBlocks = function (ms, cls) {
         if (!hekamCache && !hkIndex) { loadHekam(); return ""; }   /* v8.9.8: the real app reads the wisdom from the sectioned index (hkIndex), not only the single list */
         var cur = hekamCur || hekamPick();
         if (!cur) return "";
-        /* v8.9.9: no category caption under the wisdom — only the source citation, and only where there is one */
-        var cite = cur.ref ? '<div class="sx-ayah__s">' + esc(cur.ref) + '</div>' : "";
-        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + esc(cur.text) + '</div>' + cite + '</div>';
+        /* v8.9.276 (launcher, owner): no caption and no source line under the wisdom - the text alone */
+        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + esc(cur.text) + '</div></div>';
     }
     /* v8.6.4: the launcher is back on the Home Screen (from an app, HDMI or a page): a new random wisdom. Calls that arrive in a burst
        (visibilitychange + focus + the 400 ms / 1.5 s looks) pick only once (4 s), and nothing is picked while a page covers the Home Screen. */
@@ -24628,6 +24621,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                         nx = wt;
                     }
                 }
+                /* v8.9.281 (launcher): at the row's end the arrow wraps to the far end of the SAME row (it used to
+                   stop dead there, so the last column of every row was a wall). Still one row: it never jumps to
+                   another row, and the far column's tile nearest in height wins, exactly like the step above. */
+                if (!nx && mode !== "adhkar-home" && rows[cur] && rows[cur].t && rows[cur].t.length > 1) {
+                    var farX = null, fx, ft;
+                    for (fx = 0; fx < rows[cur].t.length; fx++) {
+                        ft = rows[cur].t[fx];
+                        if (ft.i === nav.index) continue;
+                        if (farX === null || (dir < 0 ? ft.x > farX : ft.x < farX)) farX = ft.x;
+                    }
+                    if (farX !== null) {
+                        for (fx = 0; fx < rows[cur].t.length; fx++) {
+                            ft = rows[cur].t[fx];
+                            if (ft.i === nav.index || Math.abs(ft.x - farX) > 6) continue;
+                            if (!nx || Math.abs(ft.yy - me2.yy) < Math.abs(nx.yy - me2.yy)) nx = ft;
+                        }
+                    }
+                }
                 if (nx) { nav.focus(nx.i); if (APL.sound) APL.sound.tick(); }
                 else {
                     /* 13 Dec 2026 (measured at 1920x1080 Arabic: the prayer page reached 4 of its 34
@@ -25331,6 +25342,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (APL.closeScreens) APL.closeScreens("prayer");
         if (!root) buildDom();
         mode = "main";
+        /* v8.9.281 (launcher): opening the page always starts on the FIRST tile of the FIRST row. focusIndex is a
+           module variable that outlives a close, so before this the page reopened on whatever tile was focused last.
+           A caller that wants another place (weather, hekam, riyad) sets its mode right after this call. */
+        focusIndex = 0;
         openFlag = true;
         if (bodyEl) bodyEl.scrollTop = 0;
         render();
@@ -30153,6 +30168,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.89:  الحكمة على الشاشة الرئيسية بقت النص لوحده من غير سطر مصدر · صفحة الصلاة بقت تفتح على أول مربع في أول صف، والشمال واليمين بيلفّوا جوه نفس الصف بدل ما يقفوا عند آخره · واختبار جديد بيمنع أي CSS selector مكسور",
                 "✔ 1.0.88:  المهام: الساعة بقت بالدقايق (٩:٣٠ م بدل ٩ م)، والمهمة اللي خلّصتها مابقتش تلبس «فات»، والترتيب بقى المتأخر الأول ثم الأقرب ثم المكتمل · ورياض الصالحين بقى فيه سطر المصدر: sunnah.com",
                 "✔ 1.0.87:  مجلس القرّاء بقى زي اللانشر بالحرف: فهرس ١٤ كيلو في الحزمة، وملف لكل قارئ بيتحمّل أول ما تفتحه — بدل ما التطبيق يفك ٣ ميجا كل مرة، وأسماء الملفات والبيانات هي نفسها اللي في اللانشر",
                 "✔ 1.0.86:  شاشة التلاوة: الاتجاه بقى زي اللانشر بالحرف — يمين = +١٠ ثواني وشمال = −١٠ في العربي والإنجليزي، والأزرار التلاتة متصفّة من الشمال لليمين",
@@ -30278,6 +30294,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.89:  The wisdom card on Home is the text alone, with no source line under it - the Prayer page opens on the first tile of the first row and the arrows wrap inside the row instead of stopping at its end - and a new test refuses any broken CSS selector",
                 "✔ 1.0.88:  Tasks: the time now carries its minutes (9:30 pm, not 9 pm), a task you finished no longer wears «missed», and the list puts what was missed first, then the nearest, then what is done - and Riyad as-Salihin now names its source: sunnah.com",
                 "✔ 1.0.87:  The Majlis data now matches the launcher exactly: a 14 KB index inside the package and one file per reciter, fetched the first time he is opened, instead of the app unpacking 3 MB every time - same file names and same records as the launcher",
                 "✔ 1.0.86:  On the recitation screen the arrows now mean what they mean in the launcher - right is +10 seconds and left is -10, in Arabic and English alike - and the three buttons read left to right",

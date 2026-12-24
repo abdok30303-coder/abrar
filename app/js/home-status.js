@@ -240,19 +240,13 @@
         hekamLastPick = Date.now();
         return hekamCur;
     }
-    /* Review 5 (design system v1.7): the Home screen shows a wisdom only together with its
-       source, so this picks one that carries a citation. The library has entries with an empty
-       ref; they are skipped here and never reach the screen. */
+    /* v8.9.276 (launcher, owner): the wisdom card carries no source line any more - the text alone. So a wisdom
+       no longer has to carry a citation to reach the screen, and the pick is not repeated to find one that does. */
     function hekamSourcedHtml() {
-        var i, cur = null;
-        for (i = 0; i < 12; i++) {
-            var got = null;
-            try { got = hekamPick(); } catch (e) { got = null; }
-            if (got && got.ref && String(got.ref).replace(/\s+/g, "")) { cur = got; break; }
-            if (!got && !hkIndex && !hekamCache) break;   /* nothing loaded yet: try again on the next refresh */
-        }
+        var cur = null;
+        try { cur = hekamPick(); } catch (e) { cur = null; }
         if (!cur) return "";
-        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + esc(cur.text) + '</div><div class="sx-ayah__s">' + esc(cur.ref) + '</div></div>';
+        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + esc(cur.text) + '</div></div>';
     }
     function hekamActive() {
         return !!(document.body && (document.body.classList.contains("screensaver-active") || document.body.classList.contains("mihrab-active")));
@@ -317,9 +311,8 @@
         if (!hekamCache && !hkIndex) { loadHekam(); return ""; }   /* v8.9.8: the real app reads the wisdom from the sectioned index (hkIndex), not only the single list */
         var cur = hekamCur || hekamPick();
         if (!cur) return "";
-        /* v8.9.9: no category caption under the wisdom — only the source citation, and only where there is one */
-        var cite = cur.ref ? '<div class="sx-ayah__s">' + esc(cur.ref) + '</div>' : "";
-        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + esc(cur.text) + '</div>' + cite + '</div>';
+        /* v8.9.276 (launcher, owner): no caption and no source line under the wisdom - the text alone */
+        return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + esc(cur.text) + '</div></div>';
     }
     /* v8.6.4: the launcher is back on the Home Screen (from an app, HDMI or a page): a new random wisdom. Calls that arrive in a burst
        (visibilitychange + focus + the 400 ms / 1.5 s looks) pick only once (4 s), and nothing is picked while a page covers the Home Screen. */
