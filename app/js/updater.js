@@ -8,8 +8,9 @@
    What it deliberately does NOT do:
      - no polling: one request per app open, and a second call reuses the answer
      - no message on failure: a TV with no internet is silent, not scolded
-     - no install: a Tizen app cannot replace its own package without root, so the row tells the
-       viewer there is a new version and opens the page; the install is theirs (USB / Apps2Samsung)
+     - no install of its own: a Tizen app cannot replace its own package (no root, no partner certificate), so the
+       row's action hands the update to TV-Store on the TV, on Abrar's own page there, and one OK press installs it
+       with the same certificate. That is the only door a sideloaded app has on a TV without root.
 
    The version and the row are the whole feature. Nothing here runs on the Home screen or delays it:
    the request is fired from the Settings panel and the answer only marks that panel stale.
@@ -24,6 +25,35 @@
     try { running = String((global.APL_BUILD && global.APL_BUILD.version) || ""); } catch (e) {}
 
     var st = { checked: false, status: "idle", available: false, version: "", url: "", notes: "" }, waiting = null;
+
+    /* 28 Dec 2026: the update that runs on the TV itself.
+       A sideloaded app cannot install a package: the TV's only door for one is its developer connection (sdbd),
+       and driving that needs the signing key and the install token, which only Apps2Samsung's TV-Store holds on
+       the TV, in its own private folder. TV-Store does accept being opened on one app's page, so the update
+       happens on the screen: it downloads, signs with the same certificate (the settings are kept) and installs.
+       One OK press there - no computer, no USB drive, and no browser page, which a TV cannot download from anyway. */
+    var TVSTORE_APP = "A2STVStore.Store", TVSTORE_PKG = "abrarsalah";
+    /* cb(ok): ok=false means TV-Store is not on this TV. */
+    function openStore(cb) {
+        cb = cb || function () {};
+        var t;
+        try { t = global.tizen; } catch (e) { t = null; }
+        try {
+            if (t && t.application && t.application.launchAppControl && t.ApplicationControl && t.ApplicationControlData) {
+                var ctl = new t.ApplicationControl("http://tizen.org/appcontrol/operation/default", null, null, null,
+                                                   [new t.ApplicationControlData("app", [TVSTORE_PKG])]);
+                t.application.launchAppControl(ctl, TVSTORE_APP,
+                    function () { cb(true); }, function () { cb(false); }, function () {});
+                return true;
+            }
+            if (t && t.application && t.application.launch) {
+                t.application.launch(TVSTORE_APP, function () { cb(true); }, function () { cb(false); });
+                return true;
+            }
+        } catch (e2) {}
+        cb(false);
+        return false;
+    }
 
     function cmp(a, b) {
         var x = String(a || "0").split("."), y = String(b || "0").split("."), i, d;
@@ -72,7 +102,9 @@
         state: function () {
             return { checked: st.checked, status: st.status, available: st.available, version: st.version, url: st.url, notes: st.notes, running: running };
         },
-        /* phase 2 (a root install, prepared and off by default) is not built yet: this stays a no-op */
-        install: function () { return Promise.resolve(false); }
+        /* 28 Dec 2026: a Tizen app still cannot replace its own package (no root, no partner certificate), so the
+           install happens on the TV through TV-Store, on Abrar's own page there. */
+        install: function (cb) { return Promise.resolve(openStore(cb)); },
+        openStore: openStore
     };
 })(window);

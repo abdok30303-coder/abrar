@@ -3821,7 +3821,6 @@ window.APL_LANG_FR = {
     "Point your phone camera at the code": "Visez le code avec l'appareil photo de votre t\u00e9l\u00e9phone",
     "Open": "Ouvrir",
     "A new version is available": "Une nouvelle version est disponible",
-    "The link needs an internet connection": "Le lien n\u00e9cessite une connexion Internet",
     "Opening the adhkar…": "Ouverture des adhkâr…",
     "OK: open a door · Back": "OK : ouvrir une porte · Retour",
     "OK: radio options · Hold OK: play the radio · Hold OK again: stop it": "OK : options de la radio · Maintenir OK : lancer la radio · Maintenir OK encore : l’arrêter",
@@ -3861,7 +3860,6 @@ window.APL_LANG_FR = {
     /* 14 Dec 2026: the strings the French interface was still showing in English, found by
        translating every L()/TX() string through APL.t in a French build and keeping the ones that
        came back unchanged. */
-    " · Download and install manually": " · Télécharger et installer manuellement",
     "Abrar update": "Mise à jour d'Abrar",
     "Add to favourites": "Ajouter aux favoris",
     "Back to close": "Retour pour fermer",

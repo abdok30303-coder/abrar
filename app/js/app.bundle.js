@@ -7292,7 +7292,6 @@ window.APL_LANG_FR = {
     "Point your phone camera at the code": "Visez le code avec l'appareil photo de votre t\u00e9l\u00e9phone",
     "Open": "Ouvrir",
     "A new version is available": "Une nouvelle version est disponible",
-    "The link needs an internet connection": "Le lien n\u00e9cessite une connexion Internet",
     "Opening the adhkar…": "Ouverture des adhkâr…",
     "OK: open a door · Back": "OK : ouvrir une porte · Retour",
     "OK: radio options · Hold OK: play the radio · Hold OK again: stop it": "OK : options de la radio · Maintenir OK : lancer la radio · Maintenir OK encore : l’arrêter",
@@ -7332,7 +7331,6 @@ window.APL_LANG_FR = {
     /* 14 Dec 2026: the strings the French interface was still showing in English, found by
        translating every L()/TX() string through APL.t in a French build and keeping the ones that
        came back unchanged. */
-    " · Download and install manually": " · Télécharger et installer manuellement",
     "Abrar update": "Mise à jour d'Abrar",
     "Add to favourites": "Ajouter aux favoris",
     "Back to close": "Retour pour fermer",
@@ -27903,8 +27901,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
    What it deliberately does NOT do:
      - no polling: one request per app open, and a second call reuses the answer
      - no message on failure: a TV with no internet is silent, not scolded
-     - no install: a Tizen app cannot replace its own package without root, so the row tells the
-       viewer there is a new version and opens the page; the install is theirs (USB / Apps2Samsung)
+     - no install of its own: a Tizen app cannot replace its own package (no root, no partner certificate), so the
+       row's action hands the update to TV-Store on the TV, on Abrar's own page there, and one OK press installs it
+       with the same certificate. That is the only door a sideloaded app has on a TV without root.
 
    The version and the row are the whole feature. Nothing here runs on the Home screen or delays it:
    the request is fired from the Settings panel and the answer only marks that panel stale.
@@ -27919,6 +27918,35 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     try { running = String((global.APL_BUILD && global.APL_BUILD.version) || ""); } catch (e) {}
 
     var st = { checked: false, status: "idle", available: false, version: "", url: "", notes: "" }, waiting = null;
+
+    /* 28 Dec 2026: the update that runs on the TV itself.
+       A sideloaded app cannot install a package: the TV's only door for one is its developer connection (sdbd),
+       and driving that needs the signing key and the install token, which only Apps2Samsung's TV-Store holds on
+       the TV, in its own private folder. TV-Store does accept being opened on one app's page, so the update
+       happens on the screen: it downloads, signs with the same certificate (the settings are kept) and installs.
+       One OK press there - no computer, no USB drive, and no browser page, which a TV cannot download from anyway. */
+    var TVSTORE_APP = "A2STVStore.Store", TVSTORE_PKG = "abrarsalah";
+    /* cb(ok): ok=false means TV-Store is not on this TV. */
+    function openStore(cb) {
+        cb = cb || function () {};
+        var t;
+        try { t = global.tizen; } catch (e) { t = null; }
+        try {
+            if (t && t.application && t.application.launchAppControl && t.ApplicationControl && t.ApplicationControlData) {
+                var ctl = new t.ApplicationControl("http://tizen.org/appcontrol/operation/default", null, null, null,
+                                                   [new t.ApplicationControlData("app", [TVSTORE_PKG])]);
+                t.application.launchAppControl(ctl, TVSTORE_APP,
+                    function () { cb(true); }, function () { cb(false); }, function () {});
+                return true;
+            }
+            if (t && t.application && t.application.launch) {
+                t.application.launch(TVSTORE_APP, function () { cb(true); }, function () { cb(false); });
+                return true;
+            }
+        } catch (e2) {}
+        cb(false);
+        return false;
+    }
 
     function cmp(a, b) {
         var x = String(a || "0").split("."), y = String(b || "0").split("."), i, d;
@@ -27967,8 +27995,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         state: function () {
             return { checked: st.checked, status: st.status, available: st.available, version: st.version, url: st.url, notes: st.notes, running: running };
         },
-        /* phase 2 (a root install, prepared and off by default) is not built yet: this stays a no-op */
-        install: function () { return Promise.resolve(false); }
+        /* 28 Dec 2026: a Tizen app still cannot replace its own package (no root, no partner certificate), so the
+           install happens on the TV through TV-Store, on Abrar's own page there. */
+        install: function (cb) { return Promise.resolve(openStore(cb)); },
+        openStore: openStore
     };
 })(window);
 
@@ -41229,10 +41259,21 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                Digits setting asks for (١.٠.٩ or 1.0.9), and English/French keep the «v» prefix. */
             value: function () {
                 var v = APL.lang === "ar" && APL.digits ? APL.digits(u.version) : "v" + u.version;
-                return v + L(" · تنزيل وتثبيت يدوي", " · Download and install manually");
+                return v + L(" · حدّث من TV-Store على التلفزيون", " · Update from TV-Store on the TV");
             },
-            action: L("\u0641\u062a\u062d", "Open"),
-            run: function () { openExternal(u.url, L("\u0627\u0644\u0644\u064a\u0646\u0643 \u0645\u062d\u062a\u0627\u062c \u0627\u062a\u0635\u0627\u0644\u064b\u0627 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a", "The link needs an internet connection")); }
+            action: L("حدّث", "Update"),
+            /* 28 Dec 2026: the install runs on the TV, in TV-Store, on Abrar's own page - one OK press, no computer,
+               no USB drive, and no browser page (a TV cannot download a file from one at all). */
+            run: function () {
+                if (APL.updater && APL.updater.openStore) {
+                    APL.updater.openStore(function (ok) {
+                        if (ok) { say(L("اضغط OK في TV-Store لتثبيت النسخة", "Press OK in TV-Store to install the update")); return; }
+                        say(L("TV-Store مش متسطب على التلفزيون — ثبته مرة واحدة من Apps2Samsung", "TV-Store is not on the TV - install it once from Apps2Samsung"));
+                    });
+                    return;
+                }
+                say(L("التحديث من الشاشة محتاج TV-Store متسطب على التلفزيون", "Updating from the screen needs TV-Store on the TV"));
+            }
         };
     }
     function openPrivacy() {

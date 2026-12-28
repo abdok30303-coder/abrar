@@ -379,10 +379,21 @@
                Digits setting asks for (١.٠.٩ or 1.0.9), and English/French keep the «v» prefix. */
             value: function () {
                 var v = APL.lang === "ar" && APL.digits ? APL.digits(u.version) : "v" + u.version;
-                return v + L(" · تنزيل وتثبيت يدوي", " · Download and install manually");
+                return v + L(" · حدّث من TV-Store على التلفزيون", " · Update from TV-Store on the TV");
             },
-            action: L("\u0641\u062a\u062d", "Open"),
-            run: function () { openExternal(u.url, L("\u0627\u0644\u0644\u064a\u0646\u0643 \u0645\u062d\u062a\u0627\u062c \u0627\u062a\u0635\u0627\u0644\u064b\u0627 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a", "The link needs an internet connection")); }
+            action: L("حدّث", "Update"),
+            /* 28 Dec 2026: the install runs on the TV, in TV-Store, on Abrar's own page - one OK press, no computer,
+               no USB drive, and no browser page (a TV cannot download a file from one at all). */
+            run: function () {
+                if (APL.updater && APL.updater.openStore) {
+                    APL.updater.openStore(function (ok) {
+                        if (ok) { say(L("اضغط OK في TV-Store لتثبيت النسخة", "Press OK in TV-Store to install the update")); return; }
+                        say(L("TV-Store مش متسطب على التلفزيون — ثبته مرة واحدة من Apps2Samsung", "TV-Store is not on the TV - install it once from Apps2Samsung"));
+                    });
+                    return;
+                }
+                say(L("التحديث من الشاشة محتاج TV-Store متسطب على التلفزيون", "Updating from the screen needs TV-Store on the TV"));
+            }
         };
     }
     function openPrivacy() {

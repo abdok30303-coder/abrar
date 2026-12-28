@@ -67,7 +67,10 @@ function load(version, answer) {
     /* the three rows the viewer reads in About */
     ok(/أنت على أحدث إصدار/.test(SET), "About has the up-to-date row");
     ok(/تعذّر الفحص/.test(SET), "About has the failed-check row");
-    ok(/تنزيل وتثبيت يدوي/.test(SET), "the newer-version row says the install is manual");
+    /* 28 Dec 2026: the row no longer sends anyone to a browser page - a TV cannot download a file from one.
+       It hands the install to TV-Store on the TV, on Abrar's own page. */
+    ok(/حدّث من TV-Store/.test(SET), "the newer-version row offers the update from TV-Store on the TV");
+    ok(/APL\.updater\.openStore/.test(SET), "the row hands the install to TV-Store instead of a page");
     ok(!/تثبيت تلقائي|installs itself/i.test(SET), "nothing promises an automatic install");
     /* and the row appears without the viewer leaving the screen */
     ok(/APL\.updater\.check\(\)\.then\(function \(\)[\s\S]{0,320}render\(null, focusIndex\)/.test(SET),
