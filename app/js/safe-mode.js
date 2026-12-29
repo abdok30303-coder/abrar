@@ -113,6 +113,7 @@
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.90:  التحديث بقى من TV-Store على التلفزيون — صف النسخة الجديدة في «حول» مبقاش يفتح متصفح ولا يقول «تنزيل وتثبيت يدوي»؛ بيفتح صفحة أبرار في TV-Store على الشاشة، ولو TV-Store مش موجود بيقول كده ومابيفتحش حاجة. وسجل منبهات الصلاة مبقاش يضيّع منبه: أي حذف بيفشل بيسيب الرقم في السجل، و«موجود بالفعل» بيتقرا من النظام مش من السجل، وقراءة تأكيد بتفشل معناها «مش عارف» مش «اتشال»؛ وقايمة منبهات من غير أرقام بقت «مش معروفة» مش «فاضية».",
                 "✔ 1.0.89:  الحكمة على الشاشة الرئيسية بقت النص لوحده من غير سطر مصدر · صفحة الصلاة بقت تفتح على أول مربع في أول صف، والشمال واليمين بيلفّوا جوه نفس الصف بدل ما يقفوا عند آخره · واختبار جديد بيمنع أي CSS selector مكسور",
                 "✔ 1.0.88:  المهام: الساعة بقت بالدقايق (٩:٣٠ م بدل ٩ م)، والمهمة اللي خلّصتها مابقتش تلبس «فات»، والترتيب بقى المتأخر الأول ثم الأقرب ثم المكتمل · ورياض الصالحين بقى فيه سطر المصدر: sunnah.com",
                 "✔ 1.0.87:  مجلس القرّاء بقى زي اللانشر بالحرف: فهرس ١٤ كيلو في الحزمة، وملف لكل قارئ بيتحمّل أول ما تفتحه — بدل ما التطبيق يفك ٣ ميجا كل مرة، وأسماء الملفات والبيانات هي نفسها اللي في اللانشر",
@@ -239,6 +240,7 @@
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.90:  Updates come from TV-Store on the TV now - the new-version row in About no longer opens a browser or says \"download and install manually\"; it opens Abrar's page in TV-Store on the screen itself, and when TV-Store is not on the TV it says so and opens nothing. The prayer alarm record no longer loses an alarm: a remove that fails keeps its id for the next sync, \"already registered\" is read from the system (getAll) rather than the local record, a confirmation read that fails means \"I do not know\" rather than \"it is gone\"; and a system list with no ids reads as unknown, not empty.",
                 "✔ 1.0.89:  The wisdom card on Home is the text alone, with no source line under it - the Prayer page opens on the first tile of the first row and the arrows wrap inside the row instead of stopping at its end - and a new test refuses any broken CSS selector",
                 "✔ 1.0.88:  Tasks: the time now carries its minutes (9:30 pm, not 9 pm), a task you finished no longer wears «missed», and the list puts what was missed first, then the nearest, then what is done - and Riyad as-Salihin now names its source: sunnah.com",
                 "✔ 1.0.87:  The Majlis data now matches the launcher exactly: a 14 KB index inside the package and one file per reciter, fetched the first time he is opened, instead of the app unpacking 3 MB every time - same file names and same records as the launcher",
