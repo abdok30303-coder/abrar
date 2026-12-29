@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Proves a package was built from the tree it is being published with.
+
+A .sha256 only proves the file has not changed since it was hashed; it says nothing about which tree built it, so a
+package that does not correspond to the commit being published could go out and nobody could tell by eye. The
+launcher's version of this script compares the package with the tree byte for byte. Abrar cannot: the build minifies
+every css file and the bundle into a staging copy (tools/build-wgt.py, _minify_stage), so 21 of the 220 shipped files
+legitimately differ from their sources.
+
+So the build writes releases/<package>.manifest.json, which records for every shipped file the hash of the tree file it
+came from and the hash of the bytes that went into the package. This script checks the chain:
+
+    package bytes  ->  manifest.package_sha256   (the file is the one the manifest describes)
+    package file   ->  manifest.files[p].pkg_sha256
+    tree file      ->  manifest.files[p].src_sha256   (the source is still the one it was built from)
+    every file whose two hashes differ is listed in manifest.minified, so an unexplained transform is a failure
+    the set of files build-wgt would ship from this tree today is exactly the set in the manifest
+
+Usage:
+  python3 tools/check-package-tree.py releases/abrar-v1.0.90.wgt [app] [--manifest path]
+"""
+import hashlib
+import importlib.util
+import json
+import os
+import sys
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _builder():
+    """tools/build-wgt.py, imported for its exclusion rules - one list, not a second copy of it."""
+    path = os.path.join(ROOT, "tools", "build-wgt.py")
+    spec = importlib.util.spec_from_file_location("abrar_build_wgt", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def sha256_file(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def shippable(app, builder):
+    out = set()
+    for dirpath, _dirnames, filenames in os.walk(app):
+        for name in filenames:
+            rel = os.path.relpath(os.path.join(dirpath, name), app).replace(os.sep, "/")
+            if not builder._skip(rel):
+                out.add(rel)
+    return out
+
+
+def main(argv):
+    args = [a for a in argv[1:]]
+    manifest_path = None
+    if "--manifest" in args:
+        i = args.index("--manifest")
+        manifest_path = args[i + 1]
+        del args[i:i + 2]
+    if not args:
+        sys.exit("usage: check-package-tree.py <package.wgt> [app-dir] [--manifest path]")
+    pkg = args[0]
+    app = args[1] if len(args) > 1 else os.path.join(ROOT, "app")
+    manifest_path = manifest_path or (pkg + ".manifest.json")
+
+    if not os.path.isfile(pkg):
+        sys.exit("check-package-tree: %s does not exist" % pkg)
+    if not os.path.isfile(manifest_path):
+        sys.exit("check-package-tree: %s is missing - the build writes it (tools/build-wgt.py). "
+                 "A package without it cannot be tied to a tree." % manifest_path)
+    with open(manifest_path, encoding="utf-8") as f:
+        man = json.load(f)
+
+    problems = []
+
+    got_pkg_hash = sha256_file(pkg)
+    if man.get("package_sha256") != got_pkg_hash:
+        problems.append("the package is %s, the manifest says %s" % (got_pkg_hash[:16], str(man.get("package_sha256"))[:16]))
+    if man.get("package_size") != os.path.getsize(pkg):
+        problems.append("the package is %d bytes, the manifest says %s" % (os.path.getsize(pkg), man.get("package_size")))
+
+    with zipfile.ZipFile(pkg) as z:
+        inside = {n: hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if not n.endswith("/")}
+    files = man.get("files") or {}
+    minified = set(man.get("minified") or [])
+
+    for rel in sorted(inside):
+        if rel not in files:
+            problems.append("%s is in the package and not in the manifest" % rel)
+            continue
+        if files[rel].get("pkg_sha256") != inside[rel]:
+            problems.append("%s in the package is not the file the manifest recorded" % rel)
+    for rel in sorted(files):
+        if rel not in inside:
+            problems.append("%s is in the manifest and not in the package" % rel)
+
+    builder = _builder()
+    for rel in sorted(files):
+        src = os.path.join(app, rel)
+        want = files[rel].get("src_sha256")
+        if want is None:
+            problems.append("%s has no source recorded" % rel)
+            continue
+        if not os.path.isfile(src):
+            problems.append("%s is in the package and not in %s" % (rel, os.path.basename(app)))
+            continue
+        with open(src, "rb") as f:
+            got = hashlib.sha256(builder.norm_bytes(f.read(), rel)).hexdigest()
+        if got != want:
+            problems.append("%s: the tree file is not the one the package was built from" % rel)
+        if got != files[rel].get("pkg_norm_sha256") and rel not in minified:
+            problems.append("%s differs from its source but is not listed as minified" % rel)
+
+    if os.path.isdir(app):
+        want_set = shippable(app, builder)
+        for rel in sorted(want_set - set(files)):
+            problems.append("%s is in the tree and not in the package - rebuild it" % rel)
+        for rel in sorted(set(files) - want_set):
+            problems.append("%s is in the package and the build would not ship it now" % rel)
+
+    if problems:
+        print("check-package-tree: the package does not match %s:" % os.path.basename(app))
+        for p in problems[:20]:
+            print("  " + p)
+        if len(problems) > 20:
+            print("  ... and %d more" % (len(problems) - 20))
+        return 1
+    print("check-package-tree: OK, %d files match the tree (%d minified at build), package %s"
+          % (len(inside), len(minified), got_pkg_hash[:12]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

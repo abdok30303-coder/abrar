@@ -73,6 +73,8 @@ case "$mode" in
     [ -f "$f.sha256" ] || { echo "FAIL missing $f.sha256"; exit 1; }
     want=$(cut -d' ' -f1 "$f.sha256"); got=$(sha256sum "$f" | cut -d' ' -f1)
     [ "$want" = "$got" ] || { echo "FAIL $f does not match its .sha256"; exit 1; }
+    echo "== the package was built from this tree"
+    python3 tools/check-package-tree.py "$f" app
     echo "== gate green: tagging v$v"
     git tag -a "v$v" -m "$msg"
     TOKEN=$(git remote get-url origin | sed -E 's#https://x-access-token:([^@]+)@.*#\1#')

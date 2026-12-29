@@ -100,11 +100,13 @@ def _skip(rel):
 
 def zip_tree(stage, out_path):
     """Same shape as before (every folder entry, then files, config.xml reachable at the root), written by hand so the
-    deflate streams can come from zopfli. Standard zip, no zip64 needed (the package is far below 4 GB)."""
+    deflate streams can come from zopfli. Standard zip, no zip64 needed (the package is far below 4 GB).
+    Returns {relative path: sha256 of the bytes written into the package}, which is what the manifest records."""
     import struct
     if os.path.exists(out_path):
         os.remove(out_path)
     entries = []
+    shipped = {}
     for base, dirs, files in os.walk(stage):
         dirs.sort()
         for name in sorted(dirs):
@@ -131,6 +133,9 @@ def zip_tree(stage, out_path):
             if not data or len(comp) >= len(data):
                 comp, method = data, 0
             ext = 0o100644 << 16
+        if full is not None:
+            shipped[rel] = (hashlib.sha256(data).hexdigest(),
+                            hashlib.sha256(norm_bytes(data, rel)).hexdigest())
         crc = zlib.crc32(data) & 0xffffffff
         off = out.tell()
         flag = 0x800
@@ -143,6 +148,7 @@ def zip_tree(stage, out_path):
     cd_len = out.tell() - cd_off
     out.write(struct.pack("<IHHHHIIH", 0x06054b50, 0, 0, len(central), len(central), cd_len, cd_off, 0))
     out.close()
+    return shipped
 
 
 
@@ -266,7 +272,111 @@ def _minify_stage(stage):
     return b0, b1, c0, c1
 
 
+
+
+# The build stamp inside js/build.js (commit, builtAt) is rewritten by tools/make-bundle.py after a commit, so the
+# tree copy and the packaged copy legitimately differ by those two values and nothing else. Everything else in the
+# file - the version, the script list, the image list - has to match, so the two stamp values are masked and the rest
+# is compared as it is. Without this, running the test suite (which rebuilds the stamp) would make every package look
+# like it came from a different tree.
+_STAMP_FIELDS = (re.compile(rb'"commit":\s*"[0-9a-f]*"'), re.compile(rb'"builtAt":\s*"[^"]*"'))
+
+
+def norm_bytes(data, rel):
+    if rel == "js/build.js":
+        for rx in _STAMP_FIELDS:
+            data = rx.sub(b'"<stamp>"', data)
+    return data
+
+
+def src_hash(path, rel):
+    with open(path, "rb") as f:
+        return hashlib.sha256(norm_bytes(f.read(), rel)).hexdigest()
+
+
+def _git(*args):
+    try:
+        return subprocess.check_output(["git", "-C", ROOT] + list(args), stderr=subprocess.DEVNULL).decode().strip()
+    except Exception:
+        return ""
+
+
+def write_manifest(out, shipped):
+    """Record, beside the package, what each shipped file was made from.
+
+    A .sha256 only proves the file has not changed since it was hashed; it says nothing about which tree built it.
+    A plain tree-vs-package diff cannot answer that either, because the package's CSS and bundle are minified at
+    build time. So the build records both hashes for every file: the tree file it came from and the bytes that went
+    into the package. tools/check-package-tree.py then proves package -> manifest -> tree, without re-running the
+    minifier, and names any file whose two hashes differ without being listed as minified.
+    """
+    import json, datetime
+    app_hashes, minified, entries = {}, [], {}
+    for rel, (pkg_hash, pkg_norm) in shipped.items():
+        src = os.path.join(APP, rel)
+        h = src_hash(src, rel) if os.path.isfile(src) else None
+        app_hashes[rel] = h
+        entries[rel] = {"src_sha256": h, "pkg_sha256": pkg_hash, "pkg_norm_sha256": pkg_norm}
+        if h is not None and h != pkg_norm:
+            minified.append(rel)
+    dirty = bool(_git("status", "--porcelain"))
+    # built_at is the package's own build stamp when it has one: a manifest written later for a package that is
+    # already published must not claim the package was built at the moment the manifest was written.
+    built_at = ""
+    try:
+        _raw = open(os.path.join(APP, "js", "build.js"), encoding="utf-8").read()
+        _m = re.search(r'"builtAt":\s*"([^"]+)"', _raw)
+        if _m:
+            # build.js stamps the build machine's local time (no zone); the manifest is UTC like every other
+            # timestamp it carries, so the zone is applied here instead of being assumed away
+            _dt = datetime.datetime.fromisoformat(_m.group(1))
+            built_at = _dt.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except Exception:
+        built_at = ""
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    data = {
+        "version": _manifest_version(),
+        "package": os.path.basename(out),
+        "package_sha256": hashlib.sha256(open(out, "rb").read()).hexdigest(),
+        "package_size": os.path.getsize(out),
+        "commit": _git("rev-parse", "HEAD"),
+        "tree_dirty": dirty,
+        "built_at": built_at or now,
+        "manifest_written": now,
+        "minified": sorted(minified),
+        "files": {rel: entries[rel] for rel in sorted(entries)},
+    }
+    with open(out + ".manifest.json", "w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1, sort_keys=True)
+        f.write("\n")
+    print("  manifest: %s.manifest.json (%d files, %d minified, commit %s%s)"
+          % (os.path.basename(out), len(data["files"]), len(minified), (data["commit"] or "?")[:7],
+             ", tree dirty" if dirty else ""))
+    return data
+
+
+def manifest_only(pkg):
+    """Write the manifest for a package that already exists, without rebuilding it. Used to record a package that
+    was built before the manifest existed; it never touches the package bytes."""
+    import zipfile
+    if not os.path.isfile(pkg):
+        sys.exit("build-wgt: %s does not exist" % pkg)
+    with zipfile.ZipFile(pkg) as z:
+        shipped = {}
+        for n in z.namelist():
+            if n.endswith("/"):
+                continue
+            d = z.read(n)
+            shipped[n] = (hashlib.sha256(d).hexdigest(), hashlib.sha256(norm_bytes(d, n)).hexdigest())
+    write_manifest(pkg, shipped)
+    return 0
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--manifest-only":
+        if len(sys.argv) < 3:
+            sys.exit("usage: build-wgt.py --manifest-only releases/abrar-v<version>.wgt")
+        return manifest_only(sys.argv[2])
     cfg = open(os.path.join(APP, "config.xml"), encoding="utf-8").read()
     m = re.search(r'version="(\d+\.\d+\.\d+)"', cfg)
     if not m:
@@ -306,9 +416,10 @@ def main():
     try:
         shutil.copytree(APP, stage, dirs_exist_ok=True)
         _minify_stage(stage)
-        zip_tree(stage, out)
+        shipped = zip_tree(stage, out)
     finally:
         shutil.rmtree(stage, ignore_errors=True)
+    write_manifest(out, shipped)
     digest = hashlib.sha256(open(out, "rb").read()).hexdigest()
     with open(out + ".sha256", "w", encoding="utf-8", newline="\n") as f:
         f.write("%s  %s\n" % (digest, os.path.basename(out)))

@@ -46,6 +46,9 @@ jobs:
           fi
           python3 tools/check-old-engines.py
           python3 tools/make-bundle.py --check
+          # 29 Dec 2026 (owner): a .sha256 only proves the file has not changed since it was hashed. This proves the
+          # package was built from the tree being published, through the manifest the build writes beside it.
+          python3 tools/check-package-tree.py "releases/abrar-v${TAG#v}.wgt" app
           ver="${TAG#v}"
           for f in releases/abrar-v${ver}.wgt; do
             if [ -f "$f" ] && [ -f "$f.sha256" ]; then
