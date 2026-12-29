@@ -15488,16 +15488,25 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
            one after another inside the switch's own handler kept the screen frozen for seconds - the switch never
            repainted and the app read as hung. They are removed in slices now: each tick removes what fits in
            CLEAR_SLICE_MS and hands the rest to the next tick, so the screen keeps painting while they go. */
-        var i = 0;
+        var i = 0, stuck = [];
         function slice() {
             var t0 = Date.now();
             while (i < ids.length) {
-                try { A.remove(ids[i]); n++; } catch (e) {}
+                /* 29 Dec 2026 (owner, from the launcher's alert work): a remove that throws must not take the id
+                   out of the record - the alarm may still be registered, and the record is the only thing that
+                   will ever ask for it again. A swallowed failure here was an alarm the app forgot it owned. */
+                try { A.remove(ids[i]); n++; } catch (e) { stuck.push(ids[i]); }
                 i++;
                 if (Date.now() - t0 >= CLEAR_SLICE_MS) break;
             }
             if (i < ids.length) { setTimeout(slice, 0); return; }
-            try { global.localStorage.removeItem(ALARM_KEY); } catch (e2) {}
+            try {
+                if (stuck.length) {
+                    global.localStorage.setItem(ALARM_KEY, JSON.stringify(stuck.map(function (id) {
+                        return { id: id, at: 0, key: "", verified: false };
+                    })));
+                } else { global.localStorage.removeItem(ALARM_KEY); }
+            } catch (e2) {}
         }
         slice();
         return n;   /* what this tick removed; the rest follow on the next ones */
@@ -15545,6 +15554,23 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             else if (APL.prayer && typeof APL.prayer.list === "function") L = APL.prayer.list() || [];
         } catch (e) { L = []; }
         var old = alarmList();
+        /* 29 Dec 2026 (owner, from the launcher's alert work): the record is a memory of what we asked for, not a
+           statement about the system. getAll() is asked once per sync, and an id the system does not return is not
+           "already right" - trusting the record there skipped the add and left a prayer with no alert. When the read
+           itself throws the answer is "I do not know", never "it is gone": nothing is dropped and the ids are kept
+           as unverified, so the next sync asks again. */
+        var sysIds = null;
+        try {
+            if (typeof A.getAll === "function") {
+                var allNow = A.getAll() || [];
+                sysIds = {};
+                for (var si = 0; si < allNow.length; si++) {
+                    var sid = allNow[si] && allNow[si].id;
+                    if (sid) sysIds[String(sid)] = 1;
+                }
+            }
+        } catch (eSys) { sysIds = null; }
+        var sysKnown = !!sysIds;
         /* the times are not ready yet (a cold start before the schedule loads): keep what is already registered */
         if (!L.length) {
             diag({ route: "alarm", synced: Date.now(), count: old.length, skipped: "no times", days: ALARM_DAYS, listLen: 0 });
@@ -15555,7 +15581,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             for (var i = 0; i < old.length; i++) {
                 var e = old[i];
                 if (used[e.id] || !e.at) continue;
-                if (e.key === key && Math.abs(e.at - at) <= 60000) return e;
+                if (e.key === key && Math.abs(e.at - at) <= 60000) {
+                    if (sysKnown && !sysIds[e.id]) return null;   /* the system does not have it: add it again */
+                    return e;
+                }
             }
             return null;
         }
@@ -15564,7 +15593,8 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             var at = t.at.getTime ? t.at.getTime() : Number(t.at);
             if (!at || at < now + 30000) return;
             var same = alreadyThere(t.key, at);
-            if (same) { used[same.id] = 1; kept++; next.push(same); return; }   /* already right: leave it alone */
+            /* already right: leave it alone (unverified when the system could not be read) */
+            if (same) { used[same.id] = 1; kept++; next.push({ id: same.id, at: same.at, key: same.key, verified: sysKnown }); return; }
             try {
                 var data = [new global.tizen.ApplicationControlData(ALERT_PARAM, [t.key])];
                 var ac = new global.tizen.ApplicationControl("http://tizen.org/appcontrol/operation/default", null, null, null, data);
@@ -15584,7 +15614,15 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
         if (failed) {
             old.forEach(function (e) { if (!used[e.id]) next.push(e); });
         } else {
-            old.forEach(function (e) { if (!used[e.id]) { try { A.remove(e.id); } catch (e3) {} } });
+            old.forEach(function (e) {
+                if (used[e.id]) return;
+                try { A.remove(e.id); }
+                catch (e3) {
+                    /* it may still be registered: keep it, unverified, so the next sync (or clearAlarms' getAll
+                       sweep) asks for it again instead of forgetting an alarm that is still set */
+                    next.push({ id: e.id, at: e.at || 0, key: e.key || "", verified: false });
+                }
+            });
         }
         try { global.localStorage.setItem(ALARM_KEY, JSON.stringify(next)); } catch (e4) {}
         diag({ route: "alarm", synced: Date.now(), count: next.length, added: made.length, kept: kept, failed: failed,
@@ -15614,6 +15652,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        pulled to the front. No root, or a schedule the daemon never received: the v8.9.121 system alarm starts the
        launcher at the prayer time and the launcher plays the adhan. The route is decided the same way everywhere, and
        written to apl.alarmDiag so Settings > Alert Readiness Check can say which one is in use. */
+    /* NOTE (29 Dec 2026): this freshness test is unreachable in Abrar. It only ever decides the daemon route, and
+       js/background-engine.js hardcodes APL.bgAudio.available() to Promise.resolve(false) because a store app has no
+       daemon - so daemonRoute() is always false and the system alarm is always the route. Left as it is, unchanged,
+       because the launcher (which does have a daemon) reads the same idea; do not spend time on it here. */
     var SCHED_KEY = "apl.daemonScheduleAt", SCHED_FRESH_MS = 36 * 3600000, ROUTE_MS = 60000;
     var routeCache = { at: 0, root: false };
     function daemonScheduleFresh() {
