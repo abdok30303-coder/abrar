@@ -417,15 +417,21 @@
            whose list was lost, stayed registered forever and kept opening the app at the prayer time with the
            alerts switched off. getAll() returns every alarm THIS app registered, so anything the list does not
            know about is ours to remove too. */
+        var unnamed = 0;
         try {
             if (typeof A.getAll === "function") {
                 var all = A.getAll() || [];
                 for (var gi = 0; gi < all.length; gi++) {
                     var gid = all[gi] && all[gi].id;
                     if (gid && !known[gid]) { known[gid] = 1; ids.push(gid); }
+                    else if (!gid) unnamed++;   /* an entry with no id: it exists, we cannot name it */
                 }
             }
         } catch (eG) {}
+        /* 29 Dec 2026 (owner, from the launcher's 8.9.375): a system list whose entries carry no id is NOT an empty
+           system. Nothing is assumed about it here - it is counted and written to the diagnostic line, so a TV that
+           returns alarms this way is visible instead of looking like a TV with no alarms. */
+        if (unnamed) { try { diag({ unnamed: unnamed, unnamedAt: Date.now() }); } catch (eU) {} }
         /* 16 Dec 2026 (owner: «لما اضغط عدم تفعيل التنبيهات في ابرار بيقوم معلق»): a month of alarms is about 150
            of them (ALARM_DAYS x five prayers), and every remove() is a call out of the web process. Removing them
            one after another inside the switch's own handler kept the screen frozen for seconds - the switch never
@@ -481,12 +487,12 @@
         var A = TZ("alarm"), made = [], kept = 0, failed = 0;
         if (!A || typeof A.add !== "function" || !global.tizen.AlarmAbsolute ||
             !global.tizen.ApplicationControl || !global.tizen.ApplicationControlData) {
-            diag({ route: "alarm", skipped: "no alarm api", count: alarmList().length });
+            diag({ route: "alarm", skipped: "no alarm api", count: alarmList().length, unnamed: 0 });
             return Promise.resolve(0);
         }
         var id = appId();
         if (!id) {
-            diag({ route: "alarm", skipped: "no app id", count: alarmList().length });
+            diag({ route: "alarm", skipped: "no app id", count: alarmList().length, unnamed: 0 });
             return Promise.resolve(0);
         }
         var now = Date.now(), L = [];
@@ -502,21 +508,25 @@
            "already right" - trusting the record there skipped the add and left a prayer with no alert. When the read
            itself throws the answer is "I do not know", never "it is gone": nothing is dropped and the ids are kept
            as unverified, so the next sync asks again. */
-        var sysIds = null;
+        var sysIds = null, sysUnnamed = 0;
         try {
             if (typeof A.getAll === "function") {
                 var allNow = A.getAll() || [];
                 sysIds = {};
                 for (var si = 0; si < allNow.length; si++) {
                     var sid = allNow[si] && allNow[si].id;
-                    if (sid) sysIds[String(sid)] = 1;
+                    if (sid) sysIds[String(sid)] = 1; else sysUnnamed++;
                 }
+                /* 29 Dec 2026 (owner, from the launcher's 8.9.375): a list with entries but not one usable id says
+                   nothing about what is registered. Read as an empty system it made every record id look gone - a
+                   duplicate alarm for every prayer and the real ids removed. It is unknown, so nothing moves. */
+                if (sysUnnamed && !Object.keys(sysIds).length) sysIds = null;
             }
         } catch (eSys) { sysIds = null; }
         var sysKnown = !!sysIds;
         /* the times are not ready yet (a cold start before the schedule loads): keep what is already registered */
         if (!L.length) {
-            diag({ route: "alarm", synced: Date.now(), count: old.length, skipped: "no times", days: ALARM_DAYS, listLen: 0 });
+            diag({ route: "alarm", synced: Date.now(), count: old.length, skipped: "no times", days: ALARM_DAYS, listLen: 0, unnamed: sysUnnamed });
             return Promise.resolve(0);
         }
         var used = {}, next = [];
@@ -549,7 +559,7 @@
         });
         /* nothing in place at all: the old alarms stay exactly as they are */
         if (!next.length) {
-            diag({ route: "alarm", synced: Date.now(), count: old.length, added: 0, kept: 0, failed: failed, error: lastAlarmError || "" });
+            diag({ route: "alarm", synced: Date.now(), count: old.length, added: 0, kept: 0, failed: failed, error: lastAlarmError || "", unnamed: sysUnnamed });
             return Promise.resolve(0);
         }
         /* only now drop what is no longer part of the plan, and only when the whole sync went through: after a partial
@@ -569,7 +579,7 @@
         }
         try { global.localStorage.setItem(ALARM_KEY, JSON.stringify(next)); } catch (e4) {}
         diag({ route: "alarm", synced: Date.now(), count: next.length, added: made.length, kept: kept, failed: failed,
-               days: ALARM_DAYS, listLen: L.length, error: lastAlarmError || "" });
+               days: ALARM_DAYS, listLen: L.length, error: lastAlarmError || "", unnamed: sysUnnamed });
         return Promise.resolve(next.length);
     }
     var lastAlarmError = "", lastAlarmAt = 0;
@@ -638,6 +648,7 @@
         return { api: !!A, absolute: !!(global.tizen && global.tizen.AlarmAbsolute), control: !!(global.tizen && global.tizen.ApplicationControl),
                  app: appId() || "", scheduled: alarmList().length, lastError: lastAlarmError, at: lastAlarmAt,
                  off: alertsOff(), route: routeName(), routeAt: routeCache.at, scheduleAt: Number(global.localStorage.getItem(SCHED_KEY) || 0),
+                 unnamed: Number(d.unnamed) || 0,   /* 29 Dec 2026: system alarms the app could not name */
                  last: (d && d.lastAlert) || null };   /* v8.9.136: the last alert, what was playing, what resumed */
     }
     /* A real system alarm a minute from now: the only way to prove on a TV that the path fires without waiting for a prayer. */
@@ -694,6 +705,8 @@
     function catchUpNow(minutes) {
         if (alertsOff()) return "";
         var win = (Number(minutes) || 8) * 60000, now = Date.now(), L = [];
+        /* offline, from the saved month: a throw here means the schedule has not loaded yet, and the next return to
+           the app asks again. Left as it is - not a route decision, so nothing to distinguish. */
         try { L = (APL.prayer && APL.prayer.list) ? (APL.prayer.list() || []) : []; } catch (e) { return ""; }
         var best = null;
         L.forEach(function (t) {
@@ -725,7 +738,13 @@
         }, function () { return fire(""); });
     }
     /* Which prayer the launcher was started for (an alarm), or "" for a normal start. */
+    /* 29 Dec 2026 (owner, from the launcher's 8.9.375): "there is no alert parameter" and "the read threw" used to
+       be the same empty string, and alarmPlay() reads that as "no alert" - so an alarm launch whose app-control read
+       failed opened the app at the prayer time and played nothing, with no line anywhere. Three answers now:
+       a prayer key, "none" (nothing asked for), "error" (we could not tell). The last one is written to the
+       diagnostic line so the next start says what happened. */
     function alertFromLaunch() {
+        var failed = false;
         try {
             var app = global.tizen && global.tizen.application ? global.tizen.application.getCurrentApplication() : null;
             var ctl = app && app.getRequestedAppControl ? app.getRequestedAppControl() : null;
@@ -736,9 +755,10 @@
                     return String((v && v[0]) || "");
                 }
             }
-        } catch (e) {}
-        try { var m = /[?&]apl_alert=([a-z_]+)/.exec(String(global.location && global.location.search || "")); if (m) return m[1]; } catch (e2) {}
-        return "";
+        } catch (e) { failed = true; }
+        try { var m = /[?&]apl_alert=([a-z_]+)/.exec(String(global.location && global.location.search || "")); if (m) return m[1]; } catch (e2) { failed = true; }
+        if (failed) { try { diag({ launchRead: "failed", launchReadAt: Date.now() }); } catch (eD) {} return "error"; }
+        return "none";
     }
     /* The screen must be on and the TV must not be muted, or the azan plays to nobody. The mute is put back after. */
     var alarmRestore = null;   /* the mute to put back when the adhan ends, if we are the ones who unmuted */
@@ -746,7 +766,8 @@
         try { var P = TZ("power"); if (P && P.request) P.request("SCREEN_NORMAL"); } catch (e) {}
         var AC = TZ("tvaudiocontrol"), was = false;
         if (!AC || !AC.getMute || !AC.setMute) return function () {};
-        try { was = !!AC.getMute(); } catch (e2) { return function () {}; }
+        try { was = !!AC.getMute(); }
+        catch (e2) { try { diag({ mute: "failed", muteAt: Date.now() }); } catch (eM) {} return function () {}; }
         if (!was) return function () {};
         /* 13 Dec 2026 (panel): the mute went back on a blind 20-second timer, so a viewer who unmuted the TV to
            keep listening was muted again under their hand. A mute change the app did not make is the viewer's, and
@@ -756,13 +777,17 @@
             if (AC.registerVolumeChangeListener) AC.registerVolumeChangeListener(function () { if (Date.now() - ours > 400) userMute = true; });
         } catch (e5) {}
         ours = Date.now();
-        try { AC.setMute(false); } catch (e3) { return function () {}; }
+        /* 29 Dec 2026: a mute that will not lift is not a silent detail - the adhan plays to nobody, so it is
+           written to the diagnostic line instead of disappearing */
+        try { AC.setMute(false); }
+        catch (e3) { try { diag({ mute: "failed", muteAt: Date.now() }); } catch (eM2) {} return function () {}; }
         return function () { alarmRestore = null; if (userMute) return; try { AC.setMute(true); } catch (e4) {} };
     }
     function alarmPlay() {
         if (alertsOff()) return "";
         var key = alertFromLaunch();
-        if (!key) return "";
+        if (!key || key === "none") return "";      /* nothing asked for: not an alert, not a failure */
+        if (key === "error") return "";             /* the launch reason could not be read: recorded, nothing to play */
         diag({ launch: key, launchAt: Date.now() });
         /* 13 Dec 2026 (panel): an alarm launch plays the adhan without going through catchUpNow, so it was not
            recorded either - the same prayer could play again on the next return to the app. */
