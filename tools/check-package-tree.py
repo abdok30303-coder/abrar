@@ -66,6 +66,10 @@ def version_key(v):
     for part in str(v).split("."):
         digits = "".join(ch for ch in part if ch.isdigit())
         out.append(int(digits) if digits else 0)
+    # round 83 (Claude): 1.0.90.0 and 1.0.90 are the same version, but a tuple compare said the first was newer, so a
+    # tree whose version has a trailing zero looked "unreleased" while its package sat right there
+    while len(out) > 1 and out[-1] == 0:
+        out.pop()
     return tuple(out)
 
 
@@ -135,6 +139,9 @@ def main(argv):
             man = json.load(f)
         except ValueError as e:
             sys.exit("check-package-tree: %s is not valid JSON: %s" % (manifest_path, e))
+    if not isinstance(man, dict):
+        sys.exit("check-package-tree: %s is not a manifest (a JSON object was expected, %s found)"
+                 % (manifest_path, type(man).__name__))
 
     problems = []
 
@@ -154,6 +161,8 @@ def main(argv):
             dupes = sorted({n for n in names if names.count(n) > 1})
             sys.exit("check-package-tree: the package holds the same file twice (%s) - one of them would be hidden"
                      % ", ".join(dupes[:5]))
+        if not names:
+            sys.exit("check-package-tree: %s holds no files - nothing was verified" % pkg)
         inside = {n: hashlib.sha256(z.read(n)).hexdigest() for n in names}
         inside_bytes = {n: z.read(n) for n in names}
     files = man.get("files") or {}
@@ -180,7 +189,11 @@ def main(argv):
             continue
         want = files[rel].get("pkg_norm_sha256")
         got = hashlib.sha256(builder.norm_bytes(inside_bytes.get(rel, b""), rel)).hexdigest()
-        if want and want != got:
+        if not want:
+            # round 83 (Claude): a manifest that simply left the field out skipped this check AND the "identical to its
+            # source" one for a minified file - two checks bypassed by an omission
+            problems.append("%s has no normalised package hash recorded" % rel)
+        elif want != got:
             problems.append("%s: the manifest's normalised package hash is not the package's" % rel)
 
     for rel in sorted(files):
