@@ -190,21 +190,43 @@ function harness(prefs) {
     assert.strictEqual(h.du.today().bytes, 300, "two sends are two counts, not three: the first listener was taken off");
 })();
 
-/* 5d. a full localStorage: the history shrinks instead of the counter going quiet */
+/* 5d. a full localStorage: the history shrinks instead of the counter going quiet, one day at a time, and a store that
+   never accepts a write keeps everything it had on disk (round 81, Claude: the old code trimmed the LIVE store before it
+   could write, so a long full spell left one day in memory and the next successful write put that over the 62 on disk) */
 (function () {
-    var h = harness({});
-    var days = {}, now = new Date();
-    for (var i = 1; i <= 62; i++) {
-        var d = new Date(now.getTime() - i * 86400000);
-        days[d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate()] = { data: 1024 };
+    function withDays(n) {
+        var h = harness({}), days = {}, now = new Date();
+        for (var i = 1; i <= n; i++) {
+            var d = new Date(now.getTime() - i * 86400000);
+            days[d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate()] = { data: 1024 };
+        }
+        h.store["abrar.dataUsage.v1"] = JSON.stringify({ since: "2026-11-01", days: days });
+        return h;
     }
-    h.store["abrar.dataUsage.v1"] = JSON.stringify({ since: "2026-11-01", days: days });
-    h.du.add("data", 4096);
-    h.setFull(1);
-    h.flush();
-    var saved = JSON.parse(h.store["abrar.dataUsage.v1"]);
-    assert.ok(Object.keys(saved.days).length <= 15, "a full store keeps about two weeks, not nothing: " + Object.keys(saved.days).length);
-    assert.ok(saved.days[new Date().toISOString().slice(0, 10)] || Object.keys(saved.days).length > 1, "and today's bytes are in it");
+    /* one failed write: the history stays as long as it can, and the write lands */
+    var a = withDays(62);
+    a.du.add("data", 4096);
+    a.setFull(1);
+    a.flush();
+    var savedA = JSON.parse(a.store["abrar.dataUsage.v1"]);
+    assert.ok(Object.keys(savedA.days).length >= 60, "one full write costs one day, not forty-eight: " + Object.keys(savedA.days).length);
+    assert.strictEqual(a.du.full(), false, "and the write landed");
+    /* many failed writes: it keeps dropping days until it fits, and still says nothing scary */
+    var b = withDays(62);
+    b.du.add("data", 4096);
+    b.setFull(40);
+    b.flush();
+    var savedB = JSON.parse(b.store["abrar.dataUsage.v1"]);
+    assert.ok(Object.keys(savedB.days).length <= 24 && Object.keys(savedB.days).length >= 20, "it stops as soon as it fits: " + Object.keys(savedB.days).length);
+    assert.strictEqual(b.du.full(), false, "and it does not claim to be full once a write got through");
+    /* a store that never accepts anything: what is on disk is not destroyed */
+    var c = withDays(62);
+    var before = c.store["abrar.dataUsage.v1"];
+    c.du.add("data", 4096);
+    c.setFull(999);
+    c.flush();
+    assert.strictEqual(c.store["abrar.dataUsage.v1"], before, "nothing on disk was touched");
+    assert.strictEqual(c.du.full(), true, "and the module says the figures are not being saved");
 })();
 
 /* 5e. a store that will not take even one day: the module says so instead of recording into memory for ever
@@ -219,6 +241,19 @@ function harness(prefs) {
     h.du.add("data", 1024);
     h.flush();
     assert.strictEqual(h.du.full(), false, "and it clears the flag once a write gets through again");
+})();
+
+/* 5f. round 81 (Claude, run in a harness): a local file is not internet data, and a json/blob/arraybuffer answer must
+   not throw when its size is read */
+(function () {
+    var h = harness({});
+    var x = new h.FakeXHR();
+    x.open("GET", "data/quran/meta.json"); x.send();
+    x.__h["content-length"] = "5000"; x.__l.load();
+    assert.strictEqual(h.du.today().bytes, 0, "a packaged data file read over XHR is not counted as internet data");
+    x.open("GET", "https://example.test/a"); x.send();
+    x.__h["content-length"] = "5000"; x.__l.load();
+    assert.strictEqual(h.du.today().bytes, 5000, "an http answer still is");
 })();
 
 /* 6. the counter can be switched off, and nothing is recorded while it is */
