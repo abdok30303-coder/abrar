@@ -353,13 +353,13 @@
         refs.date = el("span", "ah-top__date", String(dateText(bp)).replace(/[\s\u00A0]+/g, "\u00A0"));
         refs.hijri = el("span", "ah-top__date", hijriText(bp));
         center.appendChild(refs.city);
-        center.appendChild(el("span", "ah-top__dot", "\u2022"));
+        center.appendChild(el("span", "ah-top__dot"));
         center.appendChild(refs.date);
-        center.appendChild(el("span", "ah-top__dot", "\u2022"));
+        center.appendChild(el("span", "ah-top__dot"));
         center.appendChild(refs.clock);
         refs.tz = el("span", "ah-top__tz", cks.badge);
         if (cks.badge) center.appendChild(refs.tz);
-        center.appendChild(el("span", "ah-top__dot", "\u2022"));
+        center.appendChild(el("span", "ah-top__dot"));
         /* 14 Dec 2026 (owner): «درجة الحرارة مش ظاهرة في البار العلوي». The shared bar has carried a
            temperature node (js/abrar-chrome.js .ah-top__wx, painted by its own 30 s tick) since 13 Dec, but
            the Home screen builds its OWN top bar and never added the node - so the one bar the viewer sees
@@ -368,7 +368,7 @@
         /* 14 Dec 2026 (measured): the separator after the temperature was a sibling of a node that hides itself
            when there is no reading, so with no reading the bar printed «••» - two dots in a row, in all three
            languages. The separator rides inside the temperature's own box and hides with it. */
-        refs.wx.appendChild(el("span", "ah-top__dot", "\u2022"));
+        refs.wx.appendChild(el("span", "ah-top__dot"));
         center.appendChild(refs.wx);
         center.appendChild(refs.hijri);
         try { if (APL.paintWeather) APL.paintWeather(); } catch (eWx) {}

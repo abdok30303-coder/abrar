@@ -128,7 +128,12 @@ body.has-abrar-home #skyB { opacity: 0; }
 .ah-top__dot { font-size: 0; line-height: 0; width: 14px; height: 22px; background: none; display: inline-block; vertical-align: middle; flex: none; }
 /* 2 Jan 2027 (main, read from 3 m): the 2px vertical bar between the city, the date, the clock and the Hijri sat
    right against digits and read as a 1 or a 0. The rule: no symbolic separator next to a number in a date or
-   time line. The element stays (layout and tests unchanged) and becomes a plain gap. */
+   time line. The element stays (layout and tests unchanged) and becomes a plain gap.
+   2 Jan 2027 (main, third item from the group): the «•» CHARACTER is gone from the DOM too - all seven call
+   sites built the span with the glyph and relied on font-size:0 to hide it, so a zero-size text node sat in
+   every bar and every contrast/text audit counted it as a drawn run (4 on Home, 3 on a sub-screen bar). The
+   span now carries no text at all; its 14px width IS the separator, and no theme, CSS edit or audit can put a
+   round glyph between two numbers again. */
 .ah-brand { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 700; color: var(--ab-text); }
 /* 18 Dec 2026 (owner): the bar carries the countdown to the next Islamic occasion. Claude's format decision:
    one line, no ellipsis (an ellipsis can cut a number), the size in vw so 1920x1080 and 1280x720 keep the same

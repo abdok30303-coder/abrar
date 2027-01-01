@@ -431,7 +431,7 @@
         /* v0.2.1: the shared bar prints the same line as the Home Screen, from barParts() */
         var p = barParts();
         if (p.city) mid.appendChild(el("span", "ah-top__city", p.city));
-        if (p.city && p.date) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
+        if (p.city && p.date) mid.appendChild(el("span", "ah-top__dot"));
         /* v1.41: the date is three spans, not one string. With Arabic-Indic digits the space between «11»
            and «ديسمبر» collapsed in the bar and the date read as one word; separate boxes with a real gap
            cannot collapse, and the order stays right-to-left inside the flex row. */
@@ -440,7 +440,7 @@
            space in one text node fixes the same thing without three elements that shift differently
            from the hijri line beside them. */
         if (p.date) mid.appendChild(el("span", "ah-top__date", nbsp(String(p.date))));
-        if (p.date) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
+        if (p.date) mid.appendChild(el("span", "ah-top__dot"));
         /* The clock is number then period, and in RTL that pair flips on its own: the weak number is laid
            LTR and the Arabic «م» jumps to its right, so the bar read «م 12:14». Two spans in an RTL flex box
            put the digits on the right and the period on their left, the way it reads, on every TV. */
@@ -482,7 +482,7 @@
             if (segs.length > 1) badgeTxt = segs.slice(1).join(" \u00B7 ").trim();
         } catch (eB) {}
         if (badgeTxt) mid.appendChild(el("span", "ah-top__tz", badgeTxt));
-        if (p.clock && p.hijri) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
+        if (p.clock && p.hijri) mid.appendChild(el("span", "ah-top__dot"));
         if (p.hijri) mid.appendChild(el("span", "ah-top__date", p.hijri));
         /* 12 Dec 2026 (owner): a help screen is not a prayer time. «بدون اتصال · الأوقات تقديرية»
            has nothing to qualify on a screen that only explains keys, so the caller can leave it out. */

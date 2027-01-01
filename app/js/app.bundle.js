@@ -39868,7 +39868,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* v0.2.1: the shared bar prints the same line as the Home Screen, from barParts() */
         var p = barParts();
         if (p.city) mid.appendChild(el("span", "ah-top__city", p.city));
-        if (p.city && p.date) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
+        if (p.city && p.date) mid.appendChild(el("span", "ah-top__dot"));
         /* v1.41: the date is three spans, not one string. With Arabic-Indic digits the space between «11»
            and «ديسمبر» collapsed in the bar and the date read as one word; separate boxes with a real gap
            cannot collapse, and the order stays right-to-left inside the flex row. */
@@ -39877,7 +39877,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            space in one text node fixes the same thing without three elements that shift differently
            from the hijri line beside them. */
         if (p.date) mid.appendChild(el("span", "ah-top__date", nbsp(String(p.date))));
-        if (p.date) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
+        if (p.date) mid.appendChild(el("span", "ah-top__dot"));
         /* The clock is number then period, and in RTL that pair flips on its own: the weak number is laid
            LTR and the Arabic «م» jumps to its right, so the bar read «م 12:14». Two spans in an RTL flex box
            put the digits on the right and the period on their left, the way it reads, on every TV. */
@@ -39919,7 +39919,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             if (segs.length > 1) badgeTxt = segs.slice(1).join(" \u00B7 ").trim();
         } catch (eB) {}
         if (badgeTxt) mid.appendChild(el("span", "ah-top__tz", badgeTxt));
-        if (p.clock && p.hijri) mid.appendChild(el("span", "ah-top__dot", "\u2022"));
+        if (p.clock && p.hijri) mid.appendChild(el("span", "ah-top__dot"));
         if (p.hijri) mid.appendChild(el("span", "ah-top__date", p.hijri));
         /* 12 Dec 2026 (owner): a help screen is not a prayer time. «بدون اتصال · الأوقات تقديرية»
            has nothing to qualify on a screen that only explains keys, so the caller can leave it out. */
@@ -40903,13 +40903,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         refs.date = el("span", "ah-top__date", String(dateText(bp)).replace(/[\s\u00A0]+/g, "\u00A0"));
         refs.hijri = el("span", "ah-top__date", hijriText(bp));
         center.appendChild(refs.city);
-        center.appendChild(el("span", "ah-top__dot", "\u2022"));
+        center.appendChild(el("span", "ah-top__dot"));
         center.appendChild(refs.date);
-        center.appendChild(el("span", "ah-top__dot", "\u2022"));
+        center.appendChild(el("span", "ah-top__dot"));
         center.appendChild(refs.clock);
         refs.tz = el("span", "ah-top__tz", cks.badge);
         if (cks.badge) center.appendChild(refs.tz);
-        center.appendChild(el("span", "ah-top__dot", "\u2022"));
+        center.appendChild(el("span", "ah-top__dot"));
         /* 14 Dec 2026 (owner): «درجة الحرارة مش ظاهرة في البار العلوي». The shared bar has carried a
            temperature node (js/abrar-chrome.js .ah-top__wx, painted by its own 30 s tick) since 13 Dec, but
            the Home screen builds its OWN top bar and never added the node - so the one bar the viewer sees
@@ -40918,7 +40918,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* 14 Dec 2026 (measured): the separator after the temperature was a sibling of a node that hides itself
            when there is no reading, so with no reading the bar printed «••» - two dots in a row, in all three
            languages. The separator rides inside the temperature's own box and hides with it. */
-        refs.wx.appendChild(el("span", "ah-top__dot", "\u2022"));
+        refs.wx.appendChild(el("span", "ah-top__dot"));
         center.appendChild(refs.wx);
         center.appendChild(refs.hijri);
         try { if (APL.paintWeather) APL.paintWeather(); } catch (eWx) {}
