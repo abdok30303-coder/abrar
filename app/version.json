@@ -28,6 +28,7 @@
     "js/home-wallpapers.js",
     "js/usb-wallpaper.js",
     "js/visual-fx.js",
+    "js/data-usage.js",
     "js/background-engine.js",
     "js/radio-stations.js",
     "js/radio.js",

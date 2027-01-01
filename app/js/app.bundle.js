@@ -7558,7 +7558,27 @@ window.APL_LANG_FR = {
  "One press": "Une pression",
  "Sleep": "Éteindre",
  "The screen did not respond": "L'écran n'a pas répondu",
- " · motion": " · mouvement"
+ " · motion": " · mouvement",
+ "Data usage": "Consommation de données",
+ "Today": "Aujourd'hui",
+ "This month": "Ce mois-ci",
+ "Biggest source": "Source principale",
+ "Reset the counter": "Remettre le compteur à zéro",
+ "Data usage counter": "Compteur de consommation",
+ "Not available": "Non disponible",
+ " · part estimated": " · en partie estimé",
+ " · estimated": " · estimé",
+ "Nothing counted yet": "Rien de compté pour l'instant",
+ "Clear": "Effacer",
+ "Reset": "Remettre à zéro",
+ "The counter was reset": "Le compteur a été remis à zéro",
+ "Other data (prayer times, weather, updates)": "Autres données (horaires, météo, mises à jour)",
+ "Quran and recitations": "Coran et récitations",
+ "Other audio": "Autre audio",
+ "B": "o",
+ "KB": "Ko",
+ "MB": "Mo",
+ "GB": "Go"
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -11487,6 +11507,202 @@ APL.countBlocks = function (ms, cls) {
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/visual-fx.js"]=1;
+/* === js/data-usage.js === */
+/* ============================================================
+   data-usage.js - how much internet data Abrar itself used, on this TV, for the person using it.
+
+   Owner's decision, 1 Jan 2027: a LOCAL counter, and nothing leaves the TV. No server, no analytics, no upload -
+   the numbers are kept in localStorage for 62 days and shown back to the person who made them.
+
+   What is measured, and what is estimated (both are shown, and the estimate says so on the screen):
+     - MEASURED: every request the app makes itself, through XMLHttpRequest and fetch. The size is the
+       Content-Length the server sent, or the body that actually arrived when the server hides it. Headers and TLS
+       are not counted - a few percent.
+     - ESTIMATED: the radio and the Quran, which play through an <audio> element that reports no byte counter. The
+       playing time is measured exactly (timeupdate); the rate is the bitrate in the address when the address
+       carries one, and otherwise the two defaults below. Owner's order: 96 kbps for the radio, 64 kbps for the
+       Quran - the launcher assumes 128 for both, and these are the same kind of guess, written down.
+     - NOT KNOWN to a web app on Tizen: anything outside Abrar (YouTube and the other apps), and the whole TV's
+       traffic. The launcher read /proc/net/dev through root for that part; Abrar has no root and that path is
+       gone on purpose.
+   ============================================================ */
+(function (global) {
+    "use strict";
+    var APL = global.APL = global.APL || {};
+
+    var KEY = "abrar.dataUsage.v1";
+    var KEEP_DAYS = 62;
+    var RADIO_KBPS = 96;   /* owner's order, 1 Jan 2027: the radio when the address does not say (launcher: 128) */
+    var QURAN_KBPS = 64;   /* owner's order, 1 Jan 2027: the Quran when the address does not say (launcher: 128) */
+
+    var NAMES = {
+        data: ["بيانات أخرى (مواقيت، طقس، تحديثات)", "Other data (prayer times, weather, updates)"],
+        radio: ["الراديو", "Radio"],
+        quran: ["الاستماع للقرآن والتلاوات", "Quran and recitations"],
+        media: ["صوت آخر", "Other audio"]
+    };
+    var ESTIMATED = { radio: true, quran: true, media: true };
+
+    function L(ar, en) { return APL.lang === "ar" ? ar : (APL.tx ? APL.tx(en) : en); }
+    function num(n) { return APL.digits ? APL.digits(String(n)) : String(n); }
+    function dayKey(d) {
+        d = d || new Date();
+        return d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate();
+    }
+
+    var store = null, saveT = 0;
+    function load() {
+        if (store) return store;
+        try { store = JSON.parse(global.localStorage.getItem(KEY) || "null"); } catch (e) { store = null; }
+        if (!store || typeof store !== "object" || !store.days) store = { since: dayKey(), days: {} };
+        return store;
+    }
+    function save() {
+        if (saveT) return;
+        saveT = global.setTimeout(function () {
+            saveT = 0;
+            try { global.localStorage.setItem(KEY, JSON.stringify(load())); } catch (e) {}
+        }, 4000);
+    }
+    function prune() {
+        var s = load(), keys = Object.keys(s.days).sort(), i;
+        for (i = 0; i < keys.length - KEEP_DAYS; i++) delete s.days[keys[i]];
+    }
+    function on() { try { return APL.sys && APL.sys.pref ? APL.sys.pref("dataUsage") !== false : true; } catch (e) { return true; } }
+    function add(src, bytes) {
+        if (!on()) return;                 /* the counter can be switched off: a local record nobody asked for is still a record */
+        bytes = Math.round(Number(bytes) || 0);
+        if (bytes <= 0 || bytes > 4 * 1024 * 1024 * 1024) return;   /* a bad Content-Length must not poison the day */
+        var s = load(), k = dayKey(), day = s.days[k] || (s.days[k] = {});
+        day[src] = (day[src] || 0) + bytes;
+        prune();
+        save();
+    }
+
+    /* ---------- measured: XMLHttpRequest, every call site at once ---------- */
+    if (global.XMLHttpRequest && global.XMLHttpRequest.prototype && !global.XMLHttpRequest.prototype.__abUsage) {
+        var xp = global.XMLHttpRequest.prototype, xOpen = xp.open, xSend = xp.send;
+        xp.open = function (m, u) { try { this.__abUrl = String(u || ""); } catch (e) {} return xOpen.apply(this, arguments); };
+        xp.send = function () {
+            var self = this;
+            try {
+                self.addEventListener("load", function () {
+                    var len = 0;
+                    try { var h = self.getResponseHeader("Content-Length"); if (h) len = parseInt(h, 10) || 0; } catch (e) {}
+                    if (!len) {
+                        var r = self.response;
+                        if (typeof r === "string") len = r.length;
+                        else if (r && r.byteLength) len = r.byteLength;
+                        else if (typeof self.responseText === "string") len = self.responseText.length;
+                    }
+                    add("data", len);
+                });
+            } catch (e) {}
+            return xSend.apply(this, arguments);
+        };
+        xp.__abUsage = true;
+    }
+
+    /* ---------- measured: fetch, when the engine has it ---------- */
+    if (global.fetch && !global.fetch.__abUsage) {
+        var origFetch = global.fetch;
+        var wrapped = function () {
+            var p = origFetch.apply(global, arguments);
+            try {
+                p.then(function (res) {
+                    var len = 0;
+                    try { var h = res.headers && res.headers.get ? res.headers.get("content-length") : null; if (h) len = parseInt(h, 10) || 0; } catch (e) {}
+                    if (len) { add("data", len); return; }
+                    if (res.clone) res.clone().text().then(function (t) { add("data", (t || "").length); }, function () {});
+                }, function () {});
+            } catch (e) {}
+            return p;
+        };
+        wrapped.__abUsage = true;
+        global.fetch = wrapped;
+    }
+
+    /* ---------- estimated: the radio and the Quran, from the playing time ---------- */
+    function classify(url) {
+        var u = String(url || "").toLowerCase();
+        if (/radio|listen|icecast|stream|\.m3u8/.test(u)) return "radio";
+        if (/quran|surah|ayah|verse|talawat|mp3quran|everyayah/.test(u)) return "quran";
+        return "media";
+    }
+    function bitrate(url) {
+        var m = /(\d{2,3})\s*kbps/i.exec(String(url || "")) || /[_-](\d{2,3})k\b/.exec(String(url || ""));
+        var n = m ? parseInt(m[1], 10) : 0;
+        return (n >= 16 && n <= 512) ? n : 0;
+    }
+    function watch(el) {
+        if (!el || el.__abWatched) return;
+        el.__abWatched = true;
+        var last = 0;
+        el.addEventListener("timeupdate", function () {
+            var t = Number(el.currentTime) || 0, d = t - last;
+            last = t;
+            /* a seek jumps by more than a few seconds, and a stall moves not at all: neither is playback */
+            if (d <= 0 || d > 5) return;
+            var src = el.currentSrc || el.src || "";
+            var cls = classify(src);
+            var kbps = bitrate(src) || (cls === "quran" ? QURAN_KBPS : RADIO_KBPS);
+            add(cls, Math.round(d * kbps * 1000 / 8));
+        });
+        el.addEventListener("ended", function () { last = 0; });
+    }
+    if (global.HTMLMediaElement && global.HTMLMediaElement.prototype && !global.HTMLMediaElement.prototype.__abUsage) {
+        var mp = global.HTMLMediaElement.prototype, mPlay = mp.play;
+        mp.play = function () { try { watch(this); } catch (e) {} return mPlay.apply(this, arguments); };
+        mp.__abUsage = true;
+    }
+
+    /* ---------- what the screen reads ---------- */
+    function totalOf(day) { var n = 0; for (var k in day) if (Object.prototype.hasOwnProperty.call(day, k)) n += Number(day[k]) || 0; return n; }
+    function today() { var d = load().days[dayKey()] || {}; return { bytes: totalOf(d), bySource: d }; }
+    function month() {
+        var s = load(), prefix = dayKey().slice(0, 7), n = 0, est = 0, by = {};
+        Object.keys(s.days).forEach(function (k) {
+            if (k.slice(0, 7) !== prefix) return;
+            var d = s.days[k];
+            for (var src in d) {
+                if (!Object.prototype.hasOwnProperty.call(d, src)) continue;
+                var v = Number(d[src]) || 0;
+                n += v; by[src] = (by[src] || 0) + v;
+                if (ESTIMATED[src]) est += v;
+            }
+        });
+        return { bytes: n, estimated: est, bySource: by };
+    }
+    function top() {
+        var by = month().bySource, best = "", v = 0;
+        for (var k in by) if (Object.prototype.hasOwnProperty.call(by, k) && by[k] > v) { v = by[k]; best = k; }
+        return best ? { source: best, name: L(NAMES[best][0], NAMES[best][1]), bytes: v, estimated: !!ESTIMATED[best] } : null;
+    }
+    function fmt(bytes) {
+        var n = Number(bytes) || 0;
+        if (n < 1024) return num(n) + " " + L("بايت", "B");
+        if (n < 1024 * 1024) return num(Math.round(n / 1024)) + " " + L("ك.ب", "KB");
+        if (n < 1024 * 1024 * 1024) return num(Math.round(n / (1024 * 1024) * 10) / 10) + " " + L("م.ب", "MB");
+        return num(Math.round(n / (1024 * 1024 * 1024) * 100) / 100) + " " + L("ج.ب", "GB");
+    }
+    function reset() {
+        store = { since: dayKey(), days: {} };
+        try { global.localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+    }
+
+    APL.dataUsage = {
+        today: today,
+        month: month,
+        top: top,
+        fmt: fmt,
+        reset: reset,
+        add: add,               /* the test and any future module call this; nothing else should need to */
+        estimatedSources: ESTIMATED,
+        rates: { radio: RADIO_KBPS, quran: QURAN_KBPS }
+    };
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/data-usage.js"]=1;
 /* === js/background-engine.js === */
 /* ============================================================
    background-engine.js (Abrar) — REMOVED. This was the link to the root
@@ -41856,6 +42072,40 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
     }
 
+    /* 1 Jan 2027 (owner, 23 Dec + 1 Jan): how much data Abrar itself used, on this TV and nowhere else. The
+       measured part is what the app requested (js/data-usage.js hooks XMLHttpRequest and fetch once, so no module
+       had to change); the radio and the Quran are estimated from the playing time and say so here. «أكبر مصدر»
+       reads the month, because one day is a poor sample. */
+    function rowsData() {
+        var DU = APL.dataUsage;
+        function sum(part) {
+            if (!DU) return L("غير متاح", "Not available");
+            var t = DU.today(), m = DU.month(), bytes = part === "month" ? m.bytes : t.bytes;
+            var est = part === "month" ? m.estimated : 0;
+            if (part === "today") {
+                est = 0;
+                for (var k in t.bySource) if (Object.prototype.hasOwnProperty.call(t.bySource, k) && DU.estimatedSources[k]) est += t.bySource[k];
+            }
+            return DU.fmt(bytes) + (est > 0 ? L(" · منه تقديري", " · part estimated") : "");
+        }
+        function topName() {
+            if (!DU) return L("غير متاح", "Not available");
+            var t = DU.top();
+            return t ? t.name + " · " + DU.fmt(t.bytes) + (t.estimated ? L(" · تقديري", " · estimated") : "") : L("مفيش بيانات لسه", "Nothing counted yet");
+        }
+        return [
+            { label: L("إجمالي اليوم", "Today"), value: function () { return sum("today"); } },
+            { label: L("إجمالي الشهر", "This month"), value: function () { return sum("month"); } },
+            { label: L("أكبر مصدر", "Biggest source"), value: topName },
+            { label: L("تصفير العدّاد", "Reset the counter"), value: function () { return L("مسح", "Clear"); },
+              action: L("تصفير", "Reset"), run: function () { if (DU) { DU.reset(); say(L("العدّاد اتصفّر", "The counter was reset")); } } },
+            /* the last row of a section is the one the probe presses OK on, so it is the switch, not the reset */
+            { label: L("عدّاد استهلاك البيانات", "Data usage counter"),
+              value: function () { return pref("dataUsage") !== false ? L("مفعّل", "On") : L("مطفأ", "Off"); },
+              sw: { on: function () { return pref("dataUsage") !== false; }, set: function (v) { setPref("dataUsage", v); } } }
+        ];
+    }
+
     var SECTIONS = [
         { ar: "المدينة والموقع", en: "City and location", rows: rowsCity },
         { ar: "طريقة حساب المواقيت", en: "Prayer time method", rows: rowsMethod },
@@ -41864,6 +42114,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { ar: "الصوت والتنبيهات", en: "Sound and alerts", rows: rowsSound },
         { ar: "المظهر", en: "Appearance", rows: rowsLook },
         { ar: "المؤثرات البصرية", en: "Visual effects", rows: rowsFx },
+        { ar: "استهلاك البيانات", en: "Data usage", rows: rowsData },
         { ar: "عن أبرار", en: "About Abrar", rows: rowsAbout }
     ];
     /* 14 Dec 2026 (measured): SEC_COUNT was the literal 8 and stayed 8 when the «الثيم» section was added, so

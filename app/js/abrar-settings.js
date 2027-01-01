@@ -618,6 +618,40 @@
         });
     }
 
+    /* 1 Jan 2027 (owner, 23 Dec + 1 Jan): how much data Abrar itself used, on this TV and nowhere else. The
+       measured part is what the app requested (js/data-usage.js hooks XMLHttpRequest and fetch once, so no module
+       had to change); the radio and the Quran are estimated from the playing time and say so here. «أكبر مصدر»
+       reads the month, because one day is a poor sample. */
+    function rowsData() {
+        var DU = APL.dataUsage;
+        function sum(part) {
+            if (!DU) return L("غير متاح", "Not available");
+            var t = DU.today(), m = DU.month(), bytes = part === "month" ? m.bytes : t.bytes;
+            var est = part === "month" ? m.estimated : 0;
+            if (part === "today") {
+                est = 0;
+                for (var k in t.bySource) if (Object.prototype.hasOwnProperty.call(t.bySource, k) && DU.estimatedSources[k]) est += t.bySource[k];
+            }
+            return DU.fmt(bytes) + (est > 0 ? L(" · منه تقديري", " · part estimated") : "");
+        }
+        function topName() {
+            if (!DU) return L("غير متاح", "Not available");
+            var t = DU.top();
+            return t ? t.name + " · " + DU.fmt(t.bytes) + (t.estimated ? L(" · تقديري", " · estimated") : "") : L("مفيش بيانات لسه", "Nothing counted yet");
+        }
+        return [
+            { label: L("إجمالي اليوم", "Today"), value: function () { return sum("today"); } },
+            { label: L("إجمالي الشهر", "This month"), value: function () { return sum("month"); } },
+            { label: L("أكبر مصدر", "Biggest source"), value: topName },
+            { label: L("تصفير العدّاد", "Reset the counter"), value: function () { return L("مسح", "Clear"); },
+              action: L("تصفير", "Reset"), run: function () { if (DU) { DU.reset(); say(L("العدّاد اتصفّر", "The counter was reset")); } } },
+            /* the last row of a section is the one the probe presses OK on, so it is the switch, not the reset */
+            { label: L("عدّاد استهلاك البيانات", "Data usage counter"),
+              value: function () { return pref("dataUsage") !== false ? L("مفعّل", "On") : L("مطفأ", "Off"); },
+              sw: { on: function () { return pref("dataUsage") !== false; }, set: function (v) { setPref("dataUsage", v); } } }
+        ];
+    }
+
     var SECTIONS = [
         { ar: "المدينة والموقع", en: "City and location", rows: rowsCity },
         { ar: "طريقة حساب المواقيت", en: "Prayer time method", rows: rowsMethod },
@@ -626,6 +660,7 @@
         { ar: "الصوت والتنبيهات", en: "Sound and alerts", rows: rowsSound },
         { ar: "المظهر", en: "Appearance", rows: rowsLook },
         { ar: "المؤثرات البصرية", en: "Visual effects", rows: rowsFx },
+        { ar: "استهلاك البيانات", en: "Data usage", rows: rowsData },
         { ar: "عن أبرار", en: "About Abrar", rows: rowsAbout }
     ];
     /* 14 Dec 2026 (measured): SEC_COUNT was the literal 8 and stayed 8 when the «الثيم» section was added, so
