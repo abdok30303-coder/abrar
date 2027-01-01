@@ -47114,6 +47114,25 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         cur = k;
         try { global.document.documentElement.setAttribute("data-theme", k); } catch (e) {}
     }
+    /* 2 Jan 2027 (main, measured by Raad's group): a theme name that is not one of the six («calm», from an older
+       build's pref or written straight onto <html>) was ACCEPTED - the attribute went up as written, every variable
+       fell back to its default, and the screen sat on a look nobody chose. The attribute is now checked against
+       LIST wherever it comes from: an unknown name is replaced by the saved theme (or the default) and the bad
+       pref is cleared, so it cannot come back on the next start. */
+    function sanitize() {
+        try {
+            var doc = global.document, dom = doc.documentElement.getAttribute("data-theme");
+            if (dom && known(dom)) { cur = dom; return; }
+            var k = stored();
+            if (!known(k)) {
+                k = "nightink";
+                try { var s = store(); if (s && s.setPref) s.setPref(KEY, k); } catch (e2) {}
+            }
+            cur = k;
+            if (dom !== k) doc.documentElement.setAttribute("data-theme", k);
+        } catch (e) {}
+    }
+    APL.uiThemeSanitize = sanitize;
     APL.uiTheme = function () { return cur; };
     APL.uiThemes = function () { return LIST; };
     APL.setUiTheme = function (k) {
@@ -47124,6 +47143,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     apply();
     try { var s = store(); if (s && s.onPref) s.onPref(KEY, apply); } catch (e) {}
     try { global.document.addEventListener("DOMContentLoaded", apply); } catch (e) {}
+    /* a value written onto <html> after boot (an old build, a stray script, a hand) is caught here - one observer,
+       it only fires when the attribute changes */
+    try {
+        if (global.MutationObserver && global.document.documentElement) {
+            new global.MutationObserver(sanitize).observe(global.document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+        }
+    } catch (eMO) {}
     try { global.addEventListener("load", apply); } catch (e) {}
 })(window);
 
