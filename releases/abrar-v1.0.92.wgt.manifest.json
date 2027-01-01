@@ -1,6 +1,6 @@
 {
- "built_at": "2027-01-01T20:09:17Z",
- "commit": "b565adccacf0b754dcfec4371864da8a6094911b",
+ "built_at": "2027-01-01T20:13:37Z",
+ "commit": "a302fdb45c49bb01782dda2a62d3f33d9746267b",
  "files": {
   "LICENSES.md": {
    "pkg_norm_sha256": "562fbfa65a61bbac03c982167b0392ebe8dbbc5ce61c3f371381c67f56e8cf0c",
@@ -904,7 +904,7 @@
   },
   "js/build.js": {
    "pkg_norm_sha256": "969a35648e7dc0d964303329f4fe64780c406345dc2c3af779cd309b34d465ea",
-   "pkg_sha256": "6cbe80ea17c11b8272b75914341ccddb7ccd9aff1e3d0f16592fd7c0ad6d9e2c",
+   "pkg_sha256": "f9b61b73b9f21cc10c4564d08e9d7c0ed6a22620bdb64cc240eb477304e489df",
    "src_sha256": "969a35648e7dc0d964303329f4fe64780c406345dc2c3af779cd309b34d465ea"
   },
   "js/card-pack.js": {
@@ -1133,7 +1133,7 @@
    "src_sha256": "9b2df3c5b850848a7d57e7c08ef96db5374d01625df76c3ebb8f3ba949871c05"
   }
  },
- "manifest_written": "2027-01-01T20:09:18Z",
+ "manifest_written": "2027-01-01T20:13:38Z",
  "minified": [
   "css/abrar-blackout.css",
   "css/abrar-calc.css",
@@ -1159,8 +1159,8 @@
   "js/app.bundle.js"
  ],
  "package": "abrar-v1.0.92.wgt",
- "package_sha256": "132acfcaf1cfcb036e0c28d490e1517b9a663708c775c46c7b907f054ca1b32f",
- "package_size": 9762794,
+ "package_sha256": "c2b6057b1fdd01eda195f4ef70066f5f14595af534096bf2cb559835aa172ae9",
+ "package_size": 9762795,
  "tree_dirty": true,
  "version": "1.0.92"
 }

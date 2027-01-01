@@ -1170,10 +1170,14 @@ typeof globalThis === "undefined" && (window.globalThis = window);
 
     function arm() {
         if (timer) { global.clearTimeout(timer); timer = 0; }
-        var best = Infinity, h = hidden(), i, j, ks = names();
+        var best = Infinity, h = hidden(), i, j, ks = names(), now = Date.now();
         for (i = 0; i < ks.length; i++) {
             j = jobs[ks[i]];
             if (h && !j.hidden) continue;
+            /* review round 84 (Claude, harness): j.next is an absolute time, so a clock correction backwards left every
+               job waiting out the correction - a 1 s job ran 0 times in the next 10 minutes after a 1 h jump back. A job
+               is never more than one period plus the window away: anything further is pulled to one period from now. */
+            if (j.next - now > j.ms + WINDOW) j.next = now + j.ms;
             if (j.next < best) best = j.next;
         }
         if (best === Infinity) return;
@@ -1227,10 +1231,14 @@ typeof globalThis === "undefined" && (window.globalThis = window);
             }
             pr.addEventListener = function (type, fn, opts) {
                 try {
+                    /* review round 84 (Claude): a bare addEventListener(...) has this === undefined in strict mode, and
+                       WeakMap.set threw, so that listener was added but never counted. It is counted against the global
+                       now, the same target the browser gives it. */
+                    var t = this == null ? global : this;
                     var self_ = !!opts && typeof opts === "object" && opts.once;
                     if (!self_) {
-                        var m = live.get(this);
-                        if (!m) { m = {}; live.set(this, m); }
+                        var m = live.get(t);
+                        if (!m) { m = {}; live.set(t, m); }
                         var k = lk(type, fn, opts);
                         if (!m[k]) { m[k] = 1; lNow++; }
                     }
@@ -1239,7 +1247,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
             };
             pr.removeEventListener = function (type, fn, opts) {
                 try {
-                    var m2 = live.get(this), k2 = lk(type, fn, opts);
+                    var m2 = live.get(this == null ? global : this), k2 = lk(type, fn, opts);
                     if (m2 && m2[k2]) { delete m2[k2]; lNow--; }
                 } catch (e4) {}
                 return rem.apply(this, arguments);
@@ -1337,13 +1345,22 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         if (jobs[name]) { delete jobs[name]; arm(); }
     }
 
-    /* coming back to the front: the jobs that were skipped wait a full period again (the code that needs an
-       immediate refresh on return does it itself, with its own visibilitychange line) */
+    /* coming back to the front: a job that fell due while the launcher was away is moved on to its next slot with its
+       phase kept - NOT a full period from the moment of return. Review round 84 (Claude, harness): the old line reset
+       every job on every return, so a 30-minute job with the launcher hidden briefly every 20 minutes ran 0 times in
+       4 hours (now 8). The code that needs an immediate refresh on return does it itself, with its own line. */
     try {
         global.document.addEventListener("visibilitychange", function () {
+            var ks = names(), now = Date.now(), i, j;
             if (!hidden()) {
-                var ks = names(), now = Date.now();
-                for (var i = 0; i < ks.length; i++) if (!jobs[ks[i]].hidden) jobs[ks[i]].next = now + jobs[ks[i]].ms;
+                for (i = 0; i < ks.length; i++) {
+                    j = jobs[ks[i]];
+                    if (j.hidden || j.next > now) continue;
+                    j.next += Math.ceil((now - j.next + 1) / j.ms) * j.ms;
+                }
+            } else {
+                rafLast = 0;   /* review round 84: frames stop while hidden, and the first one on return was logged as a
+                                  whole-absence "frame gap" - it spoilt max and the tear diagnosis */
             }
             arm();
         });
@@ -1412,7 +1429,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
        (a fast answer never flashes it), says the newest request still pending, and hides itself after 20 s whatever
        happens, so a stuck request can never leave a line on the screen for ever. It is text on the page only:
        it never blocks a key, a timer or a repaint. */
-    var busyN = 0, busyEl = null, busyTimer = null, busyShow = null, busyStack = [], busyUp = false;
+    var busyN = 0, busyEl = null, busyTimer = null, busyShow = null, busyStack = [], busyUp = false, busyMuted = false;
     /* v8.9.108 (review 1): one label for one request meant that when the prayer times finished while the weather
        was still loading, the line kept naming the prayer times. The labels are kept in a stack now and the line
        names the most recent request that is still pending. Requests that finish out of order can name each other
@@ -1441,7 +1458,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         busyUp = busyN > 0;
     }
     function busy(on, word) {
-        if (on) { busyN++; if (word) busyStack.push(String(word)); }
+        if (on) { busyN++; busyMuted = false; if (word) busyStack.push(String(word)); }
         else {
             busyN = Math.max(0, busyN - 1);
             if (busyN === 0) busyStack.length = 0;
@@ -1451,11 +1468,21 @@ typeof globalThis === "undefined" && (window.globalThis = window);
             /* v8.9.108 (review 1): the line was only painted when the 400 ms timer fired, so a request that ended
                while another was still running left the finished request's name on screen. If the line is already
                up, repaint it with the request that is pending now. */
+            if (busyTimer) global.clearTimeout(busyTimer);
+            /* review round 84 (Claude): this used to zero the counter, so when a request outlived 20 s and a newer one
+               started, the old request's busy(false) took the new one's count down and hid its line. The line is hidden
+               after 20 s instead and the count is left alone, so every request takes off exactly what it added. */
+            busyTimer = global.setTimeout(function () {
+                busyTimer = null;
+                busyMuted = true;
+                if (busyEl) busyEl.style.display = "none";
+                busyUp = false;
+            }, 20000);   /* the line can never stick */
+            if (busyMuted) return busyN;   /* already hidden for this round: a late finish must not put it back up */
             if (busyUp) busyPaint();   /* the line is already up: name the request that is pending now */
             else if (!busyShow) busyShow = global.setTimeout(function () { busyShow = null; if (busyN > 0) busyPaint(); }, 400);
-            if (busyTimer) global.clearTimeout(busyTimer);
-            busyTimer = global.setTimeout(function () { busyN = 0; busyStack.length = 0; busyPaint(); }, 20000);   /* the line can never stick */
         } else {
+            busyMuted = false;
             if (busyShow) { global.clearTimeout(busyShow); busyShow = null; }
             if (busyTimer) { global.clearTimeout(busyTimer); busyTimer = null; }
             busyPaint();
