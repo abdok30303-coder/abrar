@@ -40,7 +40,7 @@
         return d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate();
     }
 
-    var store = null, saveT = 0;
+    var store = null, saveT = 0, full = false;   /* full: the store would not take even one day (see save()) */
     function load() {
         if (store) return store;
         try { store = JSON.parse(global.localStorage.getItem(KEY) || "null"); } catch (e) { store = null; }
@@ -49,7 +49,7 @@
     }
     function write() {
         var s = load();
-        try { global.localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; }
+        try { global.localStorage.setItem(KEY, JSON.stringify(s)); full = false; return true; } catch (e) { return false; }
     }
     function save() {
         if (saveT) return;
@@ -67,6 +67,9 @@
                 delete s.days[Object.keys(s.days).sort()[0]];
                 if (write()) return;
             }
+            /* one day left and still no room (review round 14, ChatGPT, 1 Jan 2027): the figures were kept in memory
+               and never written, and nothing said so. The screen that shows them says it now, from this flag. */
+            full = true;
         }, 4000);
     }
     function prune() {
@@ -254,6 +257,7 @@
         fmt: fmt,
         reset: reset,
         add: add,               /* the test and any future module call this; nothing else should need to */
+        full: function () { return !!full; },   /* true when even one day would not fit: the figures are in memory only */
         estimatedSources: ESTIMATED,
         rates: { radio: RADIO_KBPS, quran: QURAN_KBPS }
     };

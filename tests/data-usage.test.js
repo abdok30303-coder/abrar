@@ -207,6 +207,20 @@ function harness(prefs) {
     assert.ok(saved.days[new Date().toISOString().slice(0, 10)] || Object.keys(saved.days).length > 1, "and today's bytes are in it");
 })();
 
+/* 5e. a store that will not take even one day: the module says so instead of recording into memory for ever
+   (round 14, ChatGPT: the last resort could fail with one day left and nothing said anything) */
+(function () {
+    var h = harness({});
+    h.du.add("data", 4096);
+    h.setFull(999);                 /* every write fails, whatever the history is trimmed to */
+    h.flush();
+    assert.strictEqual(h.du.full(), true, "the module reports that today's figures are not being saved");
+    h.setFull(0);
+    h.du.add("data", 1024);
+    h.flush();
+    assert.strictEqual(h.du.full(), false, "and it clears the flag once a write gets through again");
+})();
+
 /* 6. the counter can be switched off, and nothing is recorded while it is */
 (function () {
     var h = harness({ dataUsage: false });

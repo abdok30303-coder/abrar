@@ -640,7 +640,11 @@
                 est = 0;
                 for (var k in t.bySource) if (Object.prototype.hasOwnProperty.call(t.bySource, k) && DU.estimatedSources && DU.estimatedSources[k]) est += t.bySource[k];
             }
-            return DU.fmt(bytes) + (est > 0 ? L(" · منه تقديري", " · part estimated") : "");
+            /* a store that will not take even one day keeps the figures in memory only: the row says so rather than
+               showing a number that will be gone after a restart (review round 14, ChatGPT, 1 Jan 2027) */
+            var note = est > 0 ? L(" · منه تقديري", " · part estimated") : "";
+            if (part === "today" && DU.full && DU.full()) note += L(" · مش بيتسجل", " · not being saved");
+            return DU.fmt(bytes) + note;
         }
         function topName() {
             if (!DU) return L("غير متاح", "Not available");
