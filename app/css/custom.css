@@ -3420,14 +3420,10 @@ body.auto-perf.rich-fx .aplpage--glass .aplx-row{
    Phase 2: Visual & Motion Refinements for 55"–65" 4K TVs
    ============================================================ */
 
-/* 1. Consistent Focus System (No harsh square outline, rounded box-shadow) */
-*:focus,
-*:focus-visible,
-button:focus,
-div:focus,
-a:focus {
-    outline: none !important;
-}
+/* 1. Consistent Focus System (rounded box-shadow instead of a square outline)
+   1 Jan 2027 (round G4, the group's scan): this block killed the outline on EVERY element in the app, so focus hung on
+   a single box-shadow - any element that lost its shadow had no indicator at all. The outline stays available as the
+   fallback: the ring is drawn by the rules below, and a screen that wants no outline scopes it to its own elements. */
 
 .pw-btn.is-focused,
 .pw-ic.is-focused,

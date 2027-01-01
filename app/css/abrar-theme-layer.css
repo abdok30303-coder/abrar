@@ -346,7 +346,9 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 .mq__paper, .mq__paper.is-paper { border: 2px solid #5C6572 !important; }
 
 /* the launcher paints the focused mushaf card with the system accent; in Abrar the ring is the only focus mark */
-.mq *:focus, .mq *:focus-visible, .mq .is-focused { border-color: rgba(255, 255, 255, .16) !important; }
+/* 1 Jan 2027 (round G4): this hit border-color on EVERY focused element inside the reader, so a more specific border
+   rule could never win. Scoped to the two controls it was written for. */
+.mq .mq__button.is-focused, .mq .mq__menu.is-focused { border-color: rgba(255, 255, 255, .16) !important; }
 
 /* the other focus tiles of the reader (menu rows, tool buttons) keep the gold ring: only the paper, which
    holds the focus the whole time the reader is open, is marked by its own edge instead. */
