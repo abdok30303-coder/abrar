@@ -11742,7 +11742,7 @@ APL.countBlocks = function (ms, cls) {
         return d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate();
     }
 
-    var store = null, saveT = 0;
+    var store = null, saveT = 0, full = false;   /* full: the store would not take even one day (see save()) */
     function load() {
         if (store) return store;
         try { store = JSON.parse(global.localStorage.getItem(KEY) || "null"); } catch (e) { store = null; }
@@ -11751,7 +11751,7 @@ APL.countBlocks = function (ms, cls) {
     }
     function write() {
         var s = load();
-        try { global.localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; }
+        try { global.localStorage.setItem(KEY, JSON.stringify(s)); full = false; return true; } catch (e) { return false; }
     }
     function save() {
         if (saveT) return;
@@ -11769,6 +11769,9 @@ APL.countBlocks = function (ms, cls) {
                 delete s.days[Object.keys(s.days).sort()[0]];
                 if (write()) return;
             }
+            /* one day left and still no room (review round 14, ChatGPT, 1 Jan 2027): the figures were kept in memory
+               and never written, and nothing said so. The screen that shows them says it now, from this flag. */
+            full = true;
         }, 4000);
     }
     function prune() {
@@ -11956,6 +11959,7 @@ APL.countBlocks = function (ms, cls) {
         fmt: fmt,
         reset: reset,
         add: add,               /* the test and any future module call this; nothing else should need to */
+        full: function () { return !!full; },   /* true when even one day would not fit: the figures are in memory only */
         estimatedSources: ESTIMATED,
         rates: { radio: RADIO_KBPS, quran: QURAN_KBPS }
     };
@@ -42365,7 +42369,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 est = 0;
                 for (var k in t.bySource) if (Object.prototype.hasOwnProperty.call(t.bySource, k) && DU.estimatedSources && DU.estimatedSources[k]) est += t.bySource[k];
             }
-            return DU.fmt(bytes) + (est > 0 ? L(" · منه تقديري", " · part estimated") : "");
+            /* a store that will not take even one day keeps the figures in memory only: the row says so rather than
+               showing a number that will be gone after a restart (review round 14, ChatGPT, 1 Jan 2027) */
+            var note = est > 0 ? L(" · منه تقديري", " · part estimated") : "";
+            if (part === "today" && DU.full && DU.full()) note += L(" · مش بيتسجل", " · not being saved");
+            return DU.fmt(bytes) + note;
         }
         function topName() {
             if (!DU) return L("غير متاح", "Not available");
