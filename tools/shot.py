@@ -48,8 +48,11 @@ def build_site(probe_js, seed, prefs_js=""):
     idx = os.path.join(site, "index.html")
     s = open(idx, encoding="utf-8").read()
     if seed:
+        # 1 Jan 2027 (improvement round 1): --seed skipped the what's-new panel but not the first-run country grid, so
+        # every "seeded" shot was a picture of the first-run screen. apl.firstrun.city is the flag shouldShow() reads.
         s = s.replace("<script src=\"js/build.js\">",
-                      "<script>try{localStorage.setItem(\"apl.newsSeen\"," + build_version() + ");localStorage.setItem('apl.newsSeenEver','1');}catch(e){}</script>"
+                      "<script>try{localStorage.setItem(\"apl.newsSeen\"," + build_version() + ");localStorage.setItem('apl.newsSeenEver','1');"
+                      "localStorage.setItem('apl.firstrun.city','1');}catch(e){}</script>"
                       "<script src=\"js/build.js\">", 1)
     if prefs_js:
         s = s.replace('<script src="js/build.js">', prefs_js + '<script src="js/build.js">', 1)
