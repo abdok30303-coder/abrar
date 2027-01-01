@@ -206,3 +206,10 @@ html body .tb-box .tb-countwrap.is-focused {
     box-shadow: inset 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), inset 0 0 0 6px var(--ab-focus) !important;
     transition: none !important;
 }
+
+/* 1 Jan 2027 (round G2, measured on the running page): the drawer row's ring was drawn outside the row and the panel
+   clips it - the focused row measured 1.25:1 against the row beside it. The general ".is-focused" rules above are
+   !important and this sheet loads after abrar-screens.css, so the inset has to live here to win. */
+.ah-drawer__row.is-focused {
+    box-shadow: inset 0 0 0 3px var(--ab-focus, #F5C842) !important;
+}
