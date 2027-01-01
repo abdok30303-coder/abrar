@@ -23427,6 +23427,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     try { cb(null, JSON.parse(r.responseText)); } catch (err) { cb(err); }
                 };
                 r.onerror = function () { cb(new Error("XHR failed")); };
+                r.timeout = 15000;         /* round 19: this fallback could hang for ever and the page waited on it */
+                r.ontimeout = r.onerror;
                 r.send();
             });
         } else {
@@ -23436,6 +23438,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 try { cb(null, JSON.parse(r.responseText)); } catch (err) { cb(err); }
             };
             r.onerror = function () { cb(new Error("XHR failed")); };
+            r.timeout = 15000;                 /* round 19: this fallback could hang for ever and the page waited on it */
+            r.ontimeout = r.onerror;
             r.send();
         }
     }
@@ -36791,6 +36795,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 cb(vt || "", "");
             });
         };
+        /* a local read that stalls must end in the same place as one that fails, not wait for ever (round 19) */
+        xhrT.timeout = 15000;
+        xhrT.ontimeout = xhrT.onerror;
         xhrT.send();
     }
 
@@ -36808,6 +36815,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         xhrM.responseType = "json";
         xhrM.onload = function () { metaDone(xhrM.status === 200 ? xhrM.response : null); };
         xhrM.onerror = function () { cb(""); };
+        xhrM.timeout = 15000;
+        xhrM.ontimeout = xhrM.onerror;
         xhrM.send();
     }
 
@@ -36845,6 +36854,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             xhrJ.responseType = "json";
             xhrJ.onload = function () { juzDone(xhrJ.status === 200 ? xhrJ.response : null); };
             xhrJ.onerror = function () { cb(""); };
+            xhrJ.timeout = 15000;
+            xhrJ.ontimeout = xhrJ.onerror;
             xhrJ.send();
         } catch (e) { cb(""); }
     }
@@ -37811,6 +37822,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     xhrS.responseType = "json";
                     xhrS.onload = function () { searchDone(xhrS.status === 200 ? xhrS.response : null); };
                     xhrS.onerror = checkDone;
+                    xhrS.timeout = 15000;
+                    xhrS.ontimeout = checkDone;
                     xhrS.send();
                 }
             } else {
@@ -37829,6 +37842,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     xhrM.responseType = "json";
                     xhrM.onload = function () { metaDone2(xhrM.status === 200 ? xhrM.response : null); };
                     xhrM.onerror = checkDone;
+                    xhrM.timeout = 15000;
+                    xhrM.ontimeout = checkDone;
                     xhrM.send();
                 }
             } else {
