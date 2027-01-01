@@ -160,6 +160,25 @@ function harness(prefs) {
     assert.strictEqual(h.du.today().bySource.radio, Math.round(10 * 96 * 1000 / 8), "and a stopped radio adds nothing");
 })();
 
+/* 5b2. the real APL.radio hands its address over as a function (radio.js: url: url). Read as a string it was the
+   source of that function, so bitrate() never saw the stream and every station was counted at the fallback rate. */
+(function () {
+    var h = harness({});
+    var pos = 0;
+    /* the address is held in a variable, the way radio.js holds it: a literal inside the function would have leaked
+       its own bitrate into String(fn) and the test would pass on the broken code too (measured) */
+    var station = "https://stream.example.test/live-320k.mp3";
+    h.ctx.APL.radio = {
+        isPlaying: function () { return true; },
+        clock: function () { return pos; },
+        url: function () { return station; }
+    };
+    var tick = h.ticks[0];
+    tick();
+    pos = 10000; tick();
+    assert.strictEqual(h.du.today().bySource.radio, Math.round(10 * 320 * 1000 / 8), "10 s at the station's own 320 kbps, not the 96 fallback");
+})();
+
 /* 5c. one count per request, even on a reused XMLHttpRequest object */
 (function () {
     var h = harness({});

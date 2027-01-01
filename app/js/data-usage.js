@@ -192,7 +192,12 @@
             var d = radioLast >= 0 ? now - radioLast : 0;
             radioLast = now;
             if (d <= 0 || d > 20000) return;                 /* a seek or a stall, not playback */
-            var url = String(r.url || "");
+            /* APL.radio.url is a FUNCTION (radio.js: url: url), so String(r.url) was the source of that function and
+               the address never reached bitrate(): every station was counted at the fallback rate, whatever its own
+               stream said (review round 10, 1 Jan 2027). Read it the way the module offers it, and take a string
+               too, because a test or an older build may hand one over. */
+            var url = "";
+            try { url = String(typeof r.url === "function" ? (r.url() || "") : (r.url || "")); } catch (eU) { url = ""; }
             var kbps = bitrate(url) || RADIO_KBPS;
             add("radio", Math.round(d / 1000 * kbps * 1000 / 8));
         } catch (e) {}
