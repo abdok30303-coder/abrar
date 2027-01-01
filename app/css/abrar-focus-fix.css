@@ -213,3 +213,15 @@ html body .tb-box .tb-countwrap.is-focused {
 .ah-drawer__row.is-focused {
     box-shadow: inset 0 0 0 3px var(--ab-focus, #F5C842) !important;
 }
+
+/* 1 Jan 2027 (round G5, the group's finding): these four groups showed focus by background, border or scale only, and
+   the base rule used to paper over that with its !important. With the base rule scoped, each one gets the app's own
+   ring pair explicitly - 2px dark belt + 4px gold - so every focused element differs from its normal state by a ring,
+   not only by a tint. Scoped selectors, so !important here cannot reach anything else. */
+.mq .mq__button.is-focused,
+.mq .mq__menu.is-focused,
+.mw-box.is-focused, .zk-box.is-focused, .qd-box.is-focused, .rt-box.is-focused, .dr-box.is-focused, .fh-box.is-focused,
+.rd-row.is-focused,
+html[data-theme="glass"] .adhkar__chip.is-focused {
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus, #F5C842) !important;
+}
