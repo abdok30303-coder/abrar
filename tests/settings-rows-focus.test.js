@@ -42,7 +42,8 @@ fs.writeFileSync(index, html);
 var setCss = fs.readFileSync(path.join(ROOT, "app", "css", "abrar-settings.css"), "utf8");
 var rowRule = /\.abset__row\.is-focused[^{]*\{([^}]*)\}/.exec(setCss);
 if (!rowRule) finish(1, "FAIL settings rows: .abset__row.is-focused has no rule");
-if (!/box-shadow:\s*0 0 0 2px[^;]*0 0 0 5px/.test(rowRule[1])) finish(1, "FAIL settings rows: the focused row draws no ring: " + rowRule[1].trim().slice(0, 120));
+/* round G1: the outer stop is 6px now - the owner's rule is a 4px gold band and the 2px dark belt sits inside it. */
+if (!/box-shadow:\s*0 0 0 2px[^;]*0 0 0 6px/.test(rowRule[1])) finish(1, "FAIL settings rows: the focused row draws no ring: " + rowRule[1].trim().slice(0, 120));
 if (!/outline:\s*none/.test(rowRule[1])) finish(1, "FAIL settings rows: the focused row still draws an outline (design round 6 asks for none)");
 var themeCss = fs.readFileSync(path.join(ROOT, "app", "css", "abrar-themes.css"), "utf8") + fs.readFileSync(path.join(ROOT, "app", "css", "abrar.css"), "utf8");
 if (!/--ab-focus:\s*#[0-9A-Fa-f]{6}/.test(themeCss)) finish(1, "FAIL settings rows: --ab-focus is not defined, so the ring's colour resolves to nothing");
