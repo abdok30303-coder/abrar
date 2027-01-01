@@ -106,6 +106,8 @@ def main(argv):
     manifest_path = None
     if "--manifest" in args:
         i = args.index("--manifest")
+        if i + 1 >= len(args):
+            sys.exit("check-package-tree: --manifest needs a path after it")
         manifest_path = args[i + 1]
         del args[i:i + 2]
     if "--current" in args:
@@ -126,8 +128,13 @@ def main(argv):
     if not os.path.isfile(manifest_path):
         sys.exit("check-package-tree: %s is missing - the build writes it (tools/build-wgt.py). "
                  "A package without it cannot be tied to a tree." % manifest_path)
+    if not os.path.isdir(app):
+        sys.exit("check-package-tree: %s is not a directory - there is no tree to compare the package with" % app)
     with open(manifest_path, encoding="utf-8") as f:
-        man = json.load(f)
+        try:
+            man = json.load(f)
+        except ValueError as e:
+            sys.exit("check-package-tree: %s is not valid JSON: %s" % (manifest_path, e))
 
     problems = []
 
@@ -137,14 +144,27 @@ def main(argv):
     if man.get("package_size") != os.path.getsize(pkg):
         problems.append("the package is %d bytes, the manifest says %s" % (os.path.getsize(pkg), man.get("package_size")))
 
-    with zipfile.ZipFile(pkg) as z:
-        inside = {n: hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if not n.endswith("/")}
+    try:
+        z = zipfile.ZipFile(pkg)
+    except zipfile.BadZipFile as e:
+        sys.exit("check-package-tree: %s is not a readable package: %s" % (pkg, e))
+    with z:
+        names = [n for n in z.namelist() if not n.endswith("/")]
+        if len(names) != len(set(names)):
+            dupes = sorted({n for n in names if names.count(n) > 1})
+            sys.exit("check-package-tree: the package holds the same file twice (%s) - one of them would be hidden"
+                     % ", ".join(dupes[:5]))
+        inside = {n: hashlib.sha256(z.read(n)).hexdigest() for n in names}
+        inside_bytes = {n: z.read(n) for n in names}
     files = man.get("files") or {}
     minified = set(man.get("minified") or [])
 
     for rel in sorted(inside):
         if rel not in files:
             problems.append("%s is in the package and not in the manifest" % rel)
+            continue
+        if not isinstance(files[rel], dict):
+            problems.append("%s has no usable record in the manifest" % rel)
             continue
         if files[rel].get("pkg_sha256") != inside[rel]:
             problems.append("%s in the package is not the file the manifest recorded" % rel)
@@ -153,6 +173,16 @@ def main(argv):
             problems.append("%s is in the manifest and not in the package" % rel)
 
     builder = _builder()
+    # 1 Jan 2027 (review round 6, ChatGPT): the normalised package hash was read from the manifest and never checked
+    # against the package itself, so a manifest could carry any value there. It is recomputed here.
+    for rel in sorted(files):
+        if not isinstance(files[rel], dict):
+            continue
+        want = files[rel].get("pkg_norm_sha256")
+        got = hashlib.sha256(builder.norm_bytes(inside_bytes.get(rel, b""), rel)).hexdigest()
+        if want and want != got:
+            problems.append("%s: the manifest's normalised package hash is not the package's" % rel)
+
     for rel in sorted(files):
         src = os.path.join(app, rel)
         want = files[rel].get("src_sha256")
@@ -175,6 +205,13 @@ def main(argv):
             problems.append("%s is in the tree and not in the package - rebuild it" % rel)
         for rel in sorted(set(files) - want_set):
             problems.append("%s is in the package and the build would not ship it now" % rel)
+
+    # 1 Jan 2027: a file listed as minified must be one that really differs, and must exist in the package
+    for rel in sorted(minified):
+        if rel not in files:
+            problems.append("%s is listed as minified and is not in the package" % rel)
+        elif isinstance(files[rel], dict) and files[rel].get("src_sha256") == files[rel].get("pkg_norm_sha256"):
+            problems.append("%s is listed as minified and is identical to its source" % rel)
 
     if problems:
         print("check-package-tree: the package does not match %s:" % os.path.basename(app))
