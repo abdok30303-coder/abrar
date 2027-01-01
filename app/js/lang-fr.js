@@ -2034,7 +2034,7 @@ window.APL_LANG_FR = {
  "Below the nisab, so no zakat is due now.": "En dessous du nisab, donc aucune zakât n'est due maintenant.",
  "At or above the nisab: zakat is due and paid on harvest day (no hawl required).": "Au niveau du nisab ou au-dessus : la zakât est due et payée le jour de la récolte (pas de hawl requis).",
  "No price is available to check the nisab (or an asset could not be valued). This is the zakat if the total reaches the nisab:": "Aucun prix n'est disponible pour vérifier le nisab (ou un actif n'a pas pu être évalué). Voici la zakât si le total atteint le nisab :",
- "This is the built-in value for 1447 / 2026 and may be outdated; check this year's value from Dar al-Ifta.": "Valeur intégrée pour 1447 / 2026, peut-être périmée ; vérifiez la valeur de cette année auprès de Dar al-Iftâ'.",
+ "This is the value for {y} and may be outdated; check this year's value from Dar al-Ifta.": "Valeur pour {y}, peut-être périmée ; vérifiez la valeur de cette année auprès de Dar al-Iftâ'.",
  "Pure gold equivalent (24k)": "Équivalent en or pur (24 carats)",
  "Nisab in grams": "Nisab en grammes",
  "Zakat in grams": "Zakât en grammes",
