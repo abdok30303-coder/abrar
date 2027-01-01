@@ -27,6 +27,7 @@
     "js/weather.js",
     "js/home-wallpapers.js",
     "js/usb-wallpaper.js",
+    "js/visual-fx.js",
     "js/background-engine.js",
     "js/radio-stations.js",
     "js/radio.js",

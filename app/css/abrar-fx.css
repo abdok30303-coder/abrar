@@ -1,0 +1,159 @@
+/* ============================================================
+   abrar-fx.css - the launcher's ten visual effects, ported to Abrar (1 Jan 2027).
+
+   Owner's order of 23 Dec: «زود فيهم كل المميزات دي بلا استثناء». The source is the launcher's css/custom.css,
+   the block «10 Aesthetic Visual Enhancements» (custom.css:2467-2611 in 8.9.378) plus the two later additions
+   (edge vignette and focus shine, custom.css:4875-4895). The rules are the launcher's own; only the selectors
+   that differ between the two apps changed:
+
+     .aplx-card (the launcher's card)  ->  .tile (Abrar's tile)
+
+   Everything else - .pw-card, .pw-btn, .pw-ic, .qa-pill, .qa-btn, .qa-ayah-sign, .amb, .amb__pr, .bgblur,
+   .statusx__ico, .wx-icon, .hc__time, .pw-card__time, .amb__pt - exists in Abrar under the same names, which is
+   why the port is a rename and not a rewrite.
+
+   Every effect is OFF by default: each rule hangs off a body class that js/visual-fx.js only adds when the
+   matching pref is exactly true. Nothing here changes the app until the user turns it on.
+   ============================================================ */
+
+/* 1. Aurora Glow - a gold halo on the focused card or button */
+@keyframes auroraPulse { 0% { opacity: .35; } 100% { opacity: .95; } }
+.fx-aurora-glow .tile.is-focused,
+.fx-aurora-glow .pw-btn.is-focused,
+.fx-aurora-glow .pw-ic.is-focused,
+.fx-aurora-glow .qa-pill.is-focused,
+.fx-aurora-glow .qa-btn.is-focused {
+    position: relative;
+    outline: none !important;
+    box-shadow: 0 0 0 2px rgba(255, 215, 0, .85), 0 0 24px rgba(212, 175, 55, .65), 0 12px 28px rgba(0, 0, 0, .55) !important;
+}
+
+/* 2. Dynamic Sky - the prayer card's gradient follows the time of day */
+body.fx-dynamic-sky[data-sky-phase="fajr"] .pw-card--active,
+body.fx-dynamic-sky[data-sky-phase="fajr"] .amb__pr.is-next {
+    background: linear-gradient(135deg, rgba(28, 22, 58, .75) 0%, rgba(68, 42, 85, .70) 50%, rgba(185, 95, 75, .55) 100%) !important;
+}
+body.fx-dynamic-sky[data-sky-phase="morning"] .pw-card--active,
+body.fx-dynamic-sky[data-sky-phase="morning"] .amb__pr.is-next {
+    background: linear-gradient(135deg, rgba(14, 52, 98, .75) 0%, rgba(32, 95, 150, .70) 55%, rgba(220, 180, 85, .55) 100%) !important;
+}
+body.fx-dynamic-sky[data-sky-phase="dhuhr"] .pw-card--active,
+body.fx-dynamic-sky[data-sky-phase="dhuhr"] .amb__pr.is-next {
+    background: linear-gradient(135deg, rgba(12, 60, 115, .80) 0%, rgba(28, 110, 175, .75) 60%, rgba(245, 205, 95, .60) 100%) !important;
+}
+body.fx-dynamic-sky[data-sky-phase="asr"] .pw-card--active,
+body.fx-dynamic-sky[data-sky-phase="asr"] .amb__pr.is-next {
+    background: linear-gradient(135deg, rgba(28, 40, 80, .80) 0%, rgba(115, 65, 55, .72) 60%, rgba(210, 135, 55, .58) 100%) !important;
+}
+body.fx-dynamic-sky[data-sky-phase="maghrib"] .pw-card--active,
+body.fx-dynamic-sky[data-sky-phase="maghrib"] .amb__pr.is-next {
+    background: linear-gradient(135deg, rgba(22, 14, 45, .85) 0%, rgba(105, 32, 60, .75) 50%, rgba(205, 80, 40, .60) 100%) !important;
+}
+body.fx-dynamic-sky[data-sky-phase="isha"] .pw-card--active,
+body.fx-dynamic-sky[data-sky-phase="isha"] .amb__pr.is-next {
+    background: linear-gradient(135deg, rgba(8, 12, 28, .90) 0%, rgba(18, 22, 50, .82) 60%, rgba(36, 32, 68, .70) 100%) !important;
+}
+body.fx-dynamic-sky[data-sky-phase="night"] .pw-card--active,
+body.fx-dynamic-sky[data-sky-phase="night"] .amb__pr.is-next {
+    background: linear-gradient(135deg, rgba(6, 9, 22, .92) 0%, rgba(14, 18, 42, .85) 60%, rgba(28, 26, 58, .72) 100%) !important;
+}
+
+/* 3. Chamfered Diamond Glass - a cut, frosted edge on the cards */
+body:not(.reduce-motion).fx-chamfer-glass .tile,
+body:not(.reduce-motion).fx-chamfer-glass .pw-card {
+    border: 1px solid rgba(255, 255, 255, .22);
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .32), inset -1px -1px 0 rgba(0, 0, 0, .28), 0 14px 40px rgba(0, 0, 0, .45);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+}
+body.fx-chamfer-glass .pw-btn {
+    border: 1px solid rgba(255, 255, 255, .22);
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .32), inset -1px -1px 0 rgba(0, 0, 0, .28);
+}
+
+/* 4. Royal Gilding - a gold frame on the next prayer and the active card */
+.fx-royal-gilding .amb__pr.is-next,
+.fx-royal-gilding .pw-card--active {
+    border: 2px solid #d4af37 !important;
+    outline: 1px solid rgba(212, 175, 55, .45) !important;
+    outline-offset: 3px !important;
+}
+.fx-royal-gilding .qa-ayah-sign {
+    color: #ffd700 !important;
+    text-shadow: 0 0 14px rgba(255, 215, 0, .7) !important;
+}
+
+/* 5. Living Mesh - a slow aurora over the blurred background (GPU only, no filter) */
+@keyframes livingMeshFade { 0% { opacity: 0; } 100% { opacity: .38; } }
+body:not(.reduce-motion).fx-living-mesh .bgblur { transform: translateZ(0); }
+body:not(.reduce-motion).fx-living-mesh .bgblur::after {
+    content: "";
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+    background: radial-gradient(circle at 65% 35%, rgba(65, 45, 120, .45) 0%, rgba(20, 55, 80, .35) 50%, transparent 80%);
+    pointer-events: none;
+    animation: livingMeshFade 18s ease-in-out infinite alternate !important;
+    transform: translateZ(0);
+}
+
+/* 6. Eastern Numerals - the proportional feature on the clock and the times */
+.fx-eastern-numerals .hc__time,
+.fx-eastern-numerals .pw-card__time,
+.fx-eastern-numerals .amb__pt { font-feature-settings: "numr" 1, "cv01" 1; }
+
+/* 7. Cinematic Mihrab - depth and a lit centre on the screen saver */
+.fx-cinematic-mihrab .amb {
+    background-image: radial-gradient(ellipse 90% 70% at 50% 15%, rgba(240, 215, 140, .14) 0%, rgba(10, 14, 25, .88) 75%, #05070d 100%) !important;
+}
+.fx-cinematic-mihrab .amb::after {
+    content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
+    box-shadow: inset 0 0 120px rgba(0, 0, 0, .8);
+}
+
+/* 9. Animated Weather - the weather glyph breathes */
+@keyframes sunRayPulse {
+    0% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.10) rotate(3deg); }
+    100% { transform: scale(1) rotate(0deg); }
+}
+.fx-animated-weather .statusx__row--weather .statusx__ico,
+.fx-animated-weather .wx-icon svg {
+    display: inline-block;
+    animation: sunRayPulse 4s ease-in-out infinite !important;
+}
+
+/* 10. Spring Physics - the remote's cursor lands with a spring */
+.fx-spring-physics .tile,
+.fx-spring-physics .pw-btn,
+.fx-spring-physics .qa-pill,
+.fx-spring-physics .qa-btn {
+    transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), box-shadow .28s cubic-bezier(.34, 1.56, .64, 1), border-color .2s ease !important;
+}
+.fx-spring-physics .qa-pill.is-focused,
+.fx-spring-physics .qa-btn.is-focused { transform: translateY(-2px) !important; }
+
+/* 11. Edge Vignette - a still darkening at the screen's edge */
+.fx-edge-vignette::after {
+    content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 6; pointer-events: none;
+    background: radial-gradient(ellipse 75% 75% at 50% 50%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, .72) 100%);
+}
+
+/* 12. Focus Shine - a still sheen across the focused tile */
+.fx-focus-shine .tile.is-focused { position: relative; overflow: hidden; }
+.fx-focus-shine .tile.is-focused::after {
+    content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; z-index: 3;
+    background: linear-gradient(115deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, .3) 48%, rgba(255, 255, 255, 0) 60%);
+}
+
+/* 13. Blurred Background - the Home Screen picture is drawn blurred */
+body.fx-blur-bg #bgA img, body.fx-blur-bg #bgB img {
+    -webkit-filter: blur(16px); filter: blur(16px);
+    -webkit-transform: scale(1.08); transform: scale(1.08);
+}
+
+/* the launcher's stability overrides: with reduce-motion on, nothing of this animates */
+.reduce-motion .fx-living-mesh .bgblur,
+.reduce-motion .fx-aurora-glow .tile,
+.reduce-motion .fx-animated-weather svg {
+    animation: none !important;
+    transform: none !important;
+}
