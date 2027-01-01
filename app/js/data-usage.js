@@ -55,6 +55,7 @@
         if (saveT) return;
         saveT = global.setTimeout(function () {
             saveT = 0;
+            prune();
             if (write()) return;
             /* the store is full: keep the last two weeks instead of sixty-two, and if even that does not fit,
                drop the oldest days one by one. A counter that stops recording without saying so is worse than
@@ -73,14 +74,22 @@
         for (i = 0; i < keys.length - KEEP_DAYS; i++) delete s.days[keys[i]];
     }
     function on() { try { return APL.sys && APL.sys.pref ? APL.sys.pref("dataUsage") !== false : true; } catch (e) { return true; } }
+    /* the size of a body we have as text: UTF-8 bytes, not UTF-16 units. An Arabic response is two bytes per
+       character, and counting characters under-reported it by half (review round 2, Gemini, 1 Jan 2027). */
+    function bytesOf(s) {
+        s = String(s == null ? "" : s);
+        try { if (global.TextEncoder) return new global.TextEncoder().encode(s).length; } catch (e) {}
+        try { if (global.Blob) return new global.Blob([s]).size; } catch (e2) {}
+        return s.length;
+    }
+
     function add(src, bytes) {
         if (!on()) return;                 /* the counter can be switched off: a local record nobody asked for is still a record */
         bytes = Math.round(Number(bytes) || 0);
         if (bytes <= 0 || bytes > 4 * 1024 * 1024 * 1024) return;   /* a bad Content-Length must not poison the day */
         var s = load(), k = dayKey(), day = s.days[k] || (s.days[k] = {});
         day[src] = (day[src] || 0) + bytes;
-        prune();
-        save();
+        save();                      /* the pruning happens in the write, not on every byte counted */
     }
 
     /* ---------- measured: XMLHttpRequest, every call site at once ---------- */
@@ -98,9 +107,9 @@
                     try { var h = self.getResponseHeader("Content-Length"); if (h) len = parseInt(h, 10) || 0; } catch (e) {}
                     if (!len) {
                         var r = self.response;
-                        if (typeof r === "string") len = r.length;
+                        if (typeof r === "string") len = bytesOf(r);
                         else if (r && r.byteLength) len = r.byteLength;
-                        else if (typeof self.responseText === "string") len = self.responseText.length;
+                        else if (typeof self.responseText === "string") len = bytesOf(self.responseText);
                     }
                     add("data", len);
                 };
@@ -121,7 +130,10 @@
                     var len = 0;
                     try { var h = res.headers && res.headers.get ? res.headers.get("content-length") : null; if (h) len = parseInt(h, 10) || 0; } catch (e) {}
                     if (len) { add("data", len); return; }
-                    if (res.clone) res.clone().text().then(function (t) { add("data", (t || "").length); }, function () {});
+                    /* a body we cannot read (opaque, or already consumed) is not guessed at: counting it as zero is
+                       honest, and cloning a big stream just to measure it costs RAM this TV does not have */
+                    if (res.type === "opaque" || !res.clone) return;
+                    res.clone().text().then(function (t) { add("data", bytesOf(t)); }, function () {});
                 }, function () {});
             } catch (e) {}
             return p;

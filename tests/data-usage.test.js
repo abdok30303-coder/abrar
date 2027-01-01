@@ -37,6 +37,7 @@ function harness(prefs) {
 
     var ctx = {
         console: console,
+        TextEncoder: TextEncoder,          /* Chromium 76 has it; the VM needs it handed over */
         setTimeout: function (fn) { timers.push(fn); return timers.length; }, clearTimeout: function () {},
         setInterval: function (fn) { ticks.push(fn); return ticks.length; },
         localStorage: {
@@ -84,6 +85,17 @@ function harness(prefs) {
     x.responseText = new Array(1201).join("x");
     x.__l.load();
     assert.strictEqual(h.du.today().bytes, 1200, "the received body is the fallback");
+})();
+
+/* 2b. a body is counted in bytes, not characters: an Arabic response is two bytes per letter */
+(function () {
+    var h = harness({});
+    var x = new h.FakeXHR();
+    x.open("GET", "https://example.test/ar.json");
+    x.send();
+    x.responseText = "مواقيت";              /* 6 characters, 12 bytes in UTF-8 */
+    x.__l.load();
+    assert.strictEqual(h.du.today().bytes, 12, "an Arabic body counts its bytes, not its characters");
 })();
 
 /* 3. the radio, from the playing clock, at the owner's default rate */
