@@ -1439,7 +1439,9 @@ html[dir="rtl"] .aplpage--glass .occ { padding: 12px 14px 12px 24px; }
 }
 /* v8.7.28: the white ring around the focused icon is drawn only when Settings > Focus Highlight is on (off by default) */
 body.rich-fx:not(.no-focus-fx) .tile.is-focused .tile__card {
-    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(255, 255, 255, 0.85);
+    /* round G2: the ring is the base one now (see .tile.is-focused .tile__card below) and this rule only adds the
+       glow under it - before, this was the ONLY ring, so switching the effects off left the tile with none. */
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus, #F5C842), 0 24px 48px rgba(0, 0, 0, 0.5) !important;
 }
 .rich-fx .aplx-card.is-focused,
 .rich-fx .aplpage--glass .aplx-row.is-focused {
@@ -3990,8 +3992,14 @@ body.quran-audio-active .qa-widget-slot .statusx--qa {
 
 /* v8.7.28: the general ".is-focused" rule (scale 1.055 + a white 2 px ring, both !important) drew a bordered rectangle around the whole app tile
    behind its card, and made the Mushaf side panel buttons jump (scale with a spring, inside a scrolling panel). Tiles and Mushaf controls
-   keep their own focus looks; the ring on tiles is drawn by Settings > Focus Highlight only (on the card, see above). */
+   keep their own focus looks. */
 .tile.is-focused { box-shadow: none !important; }
+/* 1 Jan 2027 (round G2, the owner's order): a focused tile ALWAYS shows a ring. The ring used to exist only under
+   body.rich-fx:not(.no-focus-fx), so with the effects off - the default - a tile had no focus indicator at all: blind
+   navigation. This is the base ring; the effect layer draws its own glow on top of it, never instead of it. */
+.tile.is-focused .tile__card {
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus, #F5C842) !important;
+}
 .mq .is-focused,
 .mq .mq__button.is-focused,
 .mq .mq__menu.is-focused { transform: none !important; transition: background-color 90ms linear, color 90ms linear, border-color 90ms linear !important; box-shadow: none !important; }

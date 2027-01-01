@@ -94,6 +94,37 @@ for _g in ("hekam", "tafsir", "tafsir-muyassar", "tafsir-en", "quran", "riyad", 
                     PACKED.add(os.path.relpath(os.path.join(_dp, _f), APP).replace(os.sep, "/"))
 
 
+PUBLISHED_LOCK = os.path.join(ROOT, "tools", "published-packages.txt")
+
+
+def _check_published(name, data):
+    """1 Jan 2027 (round R1, the owner's order): a version that has shipped never changes bytes.
+
+    The updater compares the version number: a TV on 1.0.92 looking at a package called 1.0.92 decides there is
+    nothing to install, so rebuilding an old name in place ships nothing and breaks the hash everybody already has.
+    The lock file records the sha256 each shipped name was published with; a different byte count here is a hard stop.
+    """
+    want = None
+    try:
+        for line in open(PUBLISHED_LOCK, encoding="utf-8"):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split()
+            if len(parts) >= 2 and parts[0] == name:
+                want = parts[1]
+    except IOError:
+        return
+    if not want:
+        return
+    import hashlib
+    got = hashlib.sha256(data).hexdigest()
+    if got != want:
+        sys.exit("build-wgt: %s is already published with sha256 %s, and this build would give it %s.\n"
+                 "A shipped version never changes bytes - raise the version (tools/set-version.py) and build a new "
+                 "package name. If this really is the same bytes, the lock file is stale." % (name, want, got))
+
+
 def _skip(rel):
     base = os.path.basename(rel)
     return (rel in EXCLUDE_NAMES or base in EXCLUDE_NAMES or rel in EXCLUDE_PATHS or rel in BUNDLE_ONLY
@@ -424,7 +455,9 @@ def main():
     finally:
         shutil.rmtree(stage, ignore_errors=True)
     write_manifest(out, shipped)
-    digest = hashlib.sha256(open(out, "rb").read()).hexdigest()
+    _bytes = open(out, "rb").read()
+    _check_published(os.path.basename(out), _bytes)   # round R1: a shipped name never changes bytes
+    digest = hashlib.sha256(_bytes).hexdigest()
     with open(out + ".sha256", "w", encoding="utf-8", newline="\n") as f:
         f.write("%s  %s\n" % (digest, os.path.basename(out)))
     print("wgt: %s" % out)

@@ -95,6 +95,20 @@ def current_package(app):
                 known.add(m.group(1))
     pkg = os.path.join(rel, "abrar-v%s.wgt" % version)
     if os.path.isfile(pkg):
+        # round R1 (the owner's order): the file NAME and the version INSIDE the package are two different claims.
+        # A package called 1.0.93 that carries config.xml 1.0.92 installs as 1.0.92 and the TV then refuses it as a
+        # downgrade, so the name alone proves nothing.
+        try:
+            with zipfile.ZipFile(pkg) as z:
+                cfg = z.read("config.xml").decode("utf-8", "ignore")
+        except (zipfile.BadZipFile, KeyError) as e:
+            sys.exit("check-package-tree: %s cannot be read as a package (%s)" % (pkg, e))
+        m = re.search(r'<widget[^>]*\bversion="([^"]+)"', cfg)
+        if not m:
+            sys.exit("check-package-tree: %s carries no widget version in config.xml" % pkg)
+        if m.group(1) != version:
+            sys.exit("check-package-tree: %s is named for %s but its config.xml says %s - the TV installs what the "
+                     "manifest says, not what the file is called" % (pkg, version, m.group(1)))
         return pkg
     newest = max(known, key=version_key) if known else ""
     if not known or version_key(version) > version_key(newest):

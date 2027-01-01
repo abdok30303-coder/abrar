@@ -1,0 +1,6 @@
+# Every package name that has shipped, and the sha256 it shipped with. tools/build-wgt.py refuses to write a
+# different byte stream under a name that is already here: the TV updater compares version numbers, so rebuilding
+# an old name in place ships nothing, breaks the hash people already downloaded, and looks like a release.
+#
+# Add a line only when a version is actually published. Never edit an existing one.
+abrar-v1.0.92.wgt cc634ffb007bab8dcc94ae55aaf284d5e80409d8d3dfc6bf8811bf851f20344f
