@@ -15,10 +15,11 @@ window.addEventListener("load", function () {
         if (!f) return false;
         var cs = getComputedStyle(f);
         var sh = String(cs.boxShadow || "");
-        /* the ring is the two-stop shadow the app draws: a 2px inner stop and a 5px gold stop. The colour is
-           read from the theme token, so the shape is what is asserted here, not one hex value. */
+        /* the ring is the two-stop shadow the app draws: a 2px inner stop and the gold band outside it. Round G1 made
+           that band the 4px the owner's rule asks for, so the outer stop is 6px (it was 5px for a 3px band). The
+           colour is read from the theme token, so the shape is what is asserted here, not one hex value. */
         window.__ringShadow = sh;
-        return sh !== "none" && /0px 0px 0px 5px/.test(sh);
+        return sh !== "none" && /0px 0px 0px 6px/.test(sh);
     }
     async function run() {
         var out = {};

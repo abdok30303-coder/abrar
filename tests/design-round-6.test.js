@@ -100,7 +100,10 @@ var ring = block(css, ":focus, .focused, [data-focused=\"true\"] {", "}");
    theme can change it. The guard is the same: 2px dark belt, and it must still resolve to a dark colour. */
 assert.ok(/0 0 0 2px (#0A0F1A|var\(--ab-focus-ring-in, #0A0F1A\))/.test(ring), "the dark belt under the ring is missing");
 assert.ok(/--ab-focus-ring-in:\s*#0A0F1A/.test(css), "and the token it reads still defaults to the same dark");
-assert.ok(/0 0 0 5px (#F5C842|var\(--ab-focus\))/.test(ring), "the gold ring width changed");
+/* 1 Jan 2027 (round G1): the owner's rule is a 4px gold band, and the ring is a shadow pair - a 2px dark belt then
+   the gold - so the outer stop is 6px. This test used to pin 5px (a 3px band), which was one pixel thinner than the
+   rule it was guarding. */
+assert.ok(/0 0 0 6px (#F5C842|var\(--ab-focus\))/.test(ring), "the gold ring is the 4px band the rule asks for (outer stop 6px)");
 assert.ok(/outline: none/.test(ring), "the outline is still drawn beside the ring");
 assert.ok(!/0 0 28px/.test(ring), "the halo is back on the ring");
 assert.ok(!/scale\(/.test(ring), "a focused element is scaled");

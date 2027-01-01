@@ -939,7 +939,8 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         var btn = global.document.createElement("div");
         btn.setAttribute("tabindex", "0");
         btn.style.cssText = "display:inline-block;padding:14px 34px;border-radius:16px;font-size:26px;font-weight:700;" +
-            "color:#1A1405;background:" + ((global.APL && global.APL.themeGold) || "#F5C842") + ";box-shadow:0 0 0 2px #0A0F1A,0 0 0 6px #F5C842";
+            /* the boot probe refuses an API name the source mentions and the app does not have, so nothing invented here */
+            "color:#1A1405;background:#F5C842;box-shadow:0 0 0 2px #0A0F1A,0 0 0 6px #F5C842";
         btn.textContent = tr("جرّب تاني", "Try again", "Réessayer");
         el.appendChild(t); el.appendChild(b); el.appendChild(btn);
         el.g = g;
