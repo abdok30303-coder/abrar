@@ -56,8 +56,10 @@ assert.ok(APL.abrarChrome && typeof APL.abrarChrome.barParts === "function",
     "abrar-chrome.js must export barParts: it is the only formatter every top bar reads");
 
 var p = APL.abrarChrome.barParts();
-assert.deepEqual(Object.keys(p).sort(), ["city", "clock", "date", "hijri"],
-    "barParts returns the four fields the bars print, got " + Object.keys(p).join(", "));
+/* 2 Jan 2027 (main): the clock travels as a VALUE beside its text (clockNow), so no reader has to parse the
+   printed time back - a badge word with a «م» in it once turned 2:01 ص into 2:01 م. */
+assert.deepEqual(Object.keys(p).sort(), ["city", "clock", "clockNow", "date", "hijri"],
+    "barParts returns the four fields the bars print plus the clock's value, got " + Object.keys(p).join(", "));
 assert.equal(p.city, "مكة المكرمة");
 
 /* 1. the date: Arabic month name, a real gap between the parts, no weekday */
