@@ -261,8 +261,11 @@
         } catch (e) { d = null; }
         if (!d || isNaN(d.getTime())) return "";
         var wd = d.getDay(), day = d.getDate(), mon = d.getMonth() + 1, year = d.getFullYear();
-        if (APL.lang === "ar") return DAY_AR[wd] + " \u2022 " + barNum(day + "\u00A0" + MON_AR[mon - 1] + "\u00A0" + year);
-        return (APL.lang === "fr" ? DAY_FR : DAY_EN)[wd] + " \u2022 " + day + " " +
+        /* 2 Jan 2027 (main, measured at 3 m on the TV): «السبت ٢ • يناير ٢٠٢٧» - the bullet between the weekday and
+           the day reorders under bidi and lands between the day number and the month, where it reads as a zero.
+           A date is not the place for decoration: a plain space, in every date format. */
+        if (APL.lang === "ar") return DAY_AR[wd] + " " + barNum(day + "\u00A0" + MON_AR[mon - 1] + "\u00A0" + year);
+        return (APL.lang === "fr" ? DAY_FR : DAY_EN)[wd] + " " + day + " " +
             (APL.lang === "fr" ? MON_FR : MON_EN)[mon - 1] + " " + year;
     }
 
