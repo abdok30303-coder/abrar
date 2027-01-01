@@ -1406,23 +1406,40 @@
                still wait. */
             try { p().refresh().then(function () { if (openFlag) render(); }, function () {}); } catch (e) {}
         }
-        if (ticker) clearInterval(ticker);
-        ticker = setInterval(function () {
-            /* 18 Dec 2026 (main, measured on the TV): the countdown froze while the bar's clock kept going.
-               This tick returned early whenever document.hidden was true, and on Tizen that flag can stay
-               true while the app is on screen - so the number stopped at whatever it read last. The flag no
-               longer gates the tick; the covered-screen check still does, because a full-screen page has
-               its own bar. */
+        if (ticker) { clearInterval(ticker); ticker = null; }
+        /* 2 Jan 2027 (main): the bar's clock prints MINUTES, but this ran every second - 59 of 60 updates per minute
+           redrew the same digits, and every one of them repainted the bar. The one-second cadence now lives only in
+           the last minute before the adhan, where the design shows seconds; the rest of the time one tick lands on
+           the minute boundary. The tick body is unchanged. */
+        function tickBody() {
             if (!openFlag) return;
             /* round 22: a full-screen page covers the Home Screen - its own bar carries the clock, so the
-               Home behind it has nothing to update. One query a second replaces four DOM writes a second. */
+               Home behind it has nothing to update. */
             if (APL.homeCovered && APL.homeCovered()) return;
             syncRadioPill();
             update();
-            /* 18 Dec 2026 (owner): the bar's countdown to the next occasion is refreshed on this tick - the same
-               second the clock uses, with no timer of its own */
+            /* 18 Dec 2026 (owner): the bar's countdown to the next occasion is refreshed on this tick */
             if (APL.abrarChrome && APL.abrarChrome.updateCountdown) APL.abrarChrome.updateCountdown();
-        }, 1000);
+        }
+        scheduleMinuteTick();
+        /* the minute-boundary tick: one update when the minute changes, and a 1 s cadence inside the last minute
+           before the next adhan (the design shows seconds there). Re-armed from inside itself, so it cannot drift. */
+        function scheduleMinuteTick() {
+            if (open.mtick) { clearTimeout(open.mtick); open.mtick = null; }
+            var nowMs = Date.now();
+            var toMinute = 60000 - (nowMs % 60000) + 30;
+            var nearAdhan = false;
+            try {
+                if (APL.prayer && APL.prayer.countdown) { var cd = APL.prayer.countdown(); nearAdhan = !!(cd && cd.ms >= 0 && cd.ms <= 60000); }
+            } catch (eCd) {}
+            var delay = nearAdhan ? 1000 : toMinute;
+            open.mtick = setTimeout(function () {
+                open.mtick = null;
+                if (!openFlag) return;
+                try { tickBody(); } catch (eU) {}
+                scheduleMinuteTick();
+            }, delay);
+        }
         /* the times can change under the screen (a new day, a new city) */
         if (!open.timer) open.timer = setInterval(function () { if (openFlag) render(); }, 60000);
         /* 18 Dec 2026 (main): the count is recomputed from Date.now() - never decremented - on a minute tick
@@ -1441,6 +1458,7 @@
         if (ticker) { clearInterval(ticker); ticker = null; }
         if (open.timer) { clearInterval(open.timer); open.timer = null; }
         if (open.minute) { clearInterval(open.minute); open.minute = null; }
+        if (open.mtick) { clearTimeout(open.mtick); open.mtick = null; }
         if (open.onVis) { document.removeEventListener("visibilitychange", open.onVis); open.onVis = null; }
         if (open.onKey) { document.removeEventListener("keydown", open.onKey, true); open.onKey = null; }
         (APL.hideScreen ? APL.hideScreen(root) : root.classList.remove("is-open"));
