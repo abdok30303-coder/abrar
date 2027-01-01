@@ -354,7 +354,11 @@ def write_manifest(out, shipped):
         entries[rel] = {"src_sha256": h, "pkg_sha256": pkg_hash, "pkg_norm_sha256": pkg_norm}
         if h is not None and h != pkg_norm:
             minified.append(rel)
-    dirty = bool(_git("status", "--porcelain"))
+    # round R2: the package this manifest describes was just written, so a tracked package shows up as a change and
+    # would mark every honest build dirty. The state that matters is the SOURCE tree, and main() has already refused
+    # to build unless that was clean - so the flag is read from the source files only, never from releases/.
+    _st = [ln for ln in _git("status", "--porcelain").splitlines() if ln.strip() and "releases/" not in ln]
+    dirty = bool(_st)
     # built_at is the package's own build stamp when it has one: a manifest written later for a package that is
     # already published must not claim the package was built at the moment the manifest was written.
     built_at = ""
