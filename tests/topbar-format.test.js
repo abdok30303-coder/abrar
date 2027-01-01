@@ -106,8 +106,10 @@ homeAPL.countBlocks = function () { var e = win.document.createElement("span"); 
 homeAPL.homeCovered = function () { return false; };
 Object.defineProperty(win.document, "hidden", { configurable: true, value: false });
 win.APL = homeAPL;
-win.setTimeout = function () { return 0; };
-win.setInterval = function (fn, ms) { if (ms === 1000) tick = fn; return 1; };
+/* 2 Jan 2027: the Home tick is no longer a 1 s interval - it is a timeout aimed at the next minute boundary (and 1 s
+   only in the last minute before the adhan). The test captures that callback instead. */
+win.setTimeout = function (fn, ms) { if (ms && ms > 500) tick = fn; return 0; };
+win.setInterval = function (fn, ms) { return 1; };
 win.eval(homeSrc);
 homeAPL.abrarHome.open();
 function line() {
