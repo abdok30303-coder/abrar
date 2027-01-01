@@ -271,7 +271,10 @@ html[dir="rtl"] .statusx { right: auto; left: 40px; flex-direction: column; }
     transition: transform 160ms ease, background 160ms ease;
 }
 .aplx-row__main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.aplx-row__label { font-size: 22px; font-weight: 600; }
+.aplx-row__label { font-size: 26px; font-weight: 600; }
+/* 2 Jan 2027 (main, from Raad's group's measurement): «لا توجد نسخة احتياطية بعد» on the backup screen rendered at
+   22px and «عيد ميلاد · ذكرى زواج · …» on the personal screen at 21px - the last two content lines under 24px in the
+   app. Both go to 26px, the size of the rows and subtitles beside them. */
 .aplx-row__sub { font-size: 15px; color: var(--aplx-ink-2); }
 .aplx-row__value { margin-inline-start: auto; font-size: 19px; color: var(--aplx-ink-2); }
 .aplx-badge {
@@ -2036,7 +2039,7 @@ body.big-text .mq--read .mq__paper { line-height: inherit; }
 /* ===== v7.2.1: personal occasions page (js/personal.js) ===== */
 .pe { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 80; background: rgba(6, 14, 20, .97); color: #f4f7f2; direction: rtl; overflow: hidden; }
 .pe__body { height: 100%; box-sizing: border-box; padding: 30px 56px; overflow-y: auto; }
-.pe__title { margin: 0; font-size: 44px; } .pe__sub { font-size: 21px; opacity: .7; margin: 4px 0 14px; }
+.pe__title { margin: 0; font-size: 44px; } .pe__sub { font-size: 26px; opacity: .7; margin: 4px 0 14px; }
 .pe__f { box-sizing: border-box; border-radius: 22px; background: rgba(255,255,255,.09); }
 .pe__f.is-focused { background: #fff; color: #1d1d1f;  }
 .pe__btn { display: inline-block; padding: 12px 30px; font-size: 26px; font-weight: 700; margin: 6px 0 6px 12px; }

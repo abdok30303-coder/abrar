@@ -40226,8 +40226,39 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
     }
     /* opts: { current: "calculators", reg: function (el, run) {}, cls: "ah-nav abset__nav" } */
+    /* 2 Jan 2027 (main's decision): the hadith screen's 201 ms freeze is its 1.6 MB data file, and the viewer's
+       ring lands on the «الحديث» item before OK is pressed - so the read starts while the ring RESTS there for
+       200 ms (not on the first touch: the ring sweeps the bar on the way to the radio, and 1.6 MB for a viewer
+       heading elsewhere is not a trade worth making). Memory does not change: whoever opens the hadith loads that
+       file anyway; only the moment moves. */
+    var hadithWait = 0, hadithWatched = false, hadithArmed = false;
+    /* the ring lands on the bar while the app is still building; only a real key press arms the prefetch, so
+       nothing is fetched at start-up (main: no preload at start-up) */
+    try { global.document.addEventListener("keydown", function () { hadithArmed = true; }, true); } catch (eArm) {}
+    function preloadHadithData() {
+        var go = function () { try { if (APL.riyad && APL.riyad.load) APL.riyad.load(function () {}); } catch (e) {} };
+        try { if (APL.riyad) { go(); return; } } catch (eR) {}
+        try { if (APL.lazyLoad) APL.lazyLoad("js/riyad.js", go); } catch (eL) {}
+    }
+    function watchHadithRing() {
+        if (hadithWatched) return; hadithWatched = true;
+        try {
+            var orig = APL.setFocus;
+            if (typeof orig !== "function") { hadithWatched = false; return; }
+            APL.setFocus = function (el) {
+                try {
+                    var nav = el && el.getAttribute ? el.getAttribute("data-nav") : null;
+                    if (nav === "hadith" && hadithArmed) {
+                        if (!hadithWait) hadithWait = global.setTimeout(function () { hadithWait = 0; preloadHadithData(); }, 200);
+                    } else if (hadithWait) { global.clearTimeout(hadithWait); hadithWait = 0; }
+                } catch (eW) {}
+                return orig.apply(this, arguments);
+            };
+        } catch (eI) { hadithWatched = false; }
+    }
     function buildNav(opts) {
         opts = opts || {};
+        watchHadithRing();
         var bar = document.createElement("div");
         bar.className = opts.cls || "ah-nav abset__nav";
         navItems(opts.current).forEach(function (it) {
