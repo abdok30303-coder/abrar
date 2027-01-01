@@ -5215,7 +5215,10 @@ body.sx-unified:not(.quran-audio-active) .statusx--wide:not(.statusx--qa) .sx-ev
 body.sx-unified:not(.quran-audio-active) .statusx--wide:not(.statusx--qa) .sx-ev.is-now { background: radial-gradient(closest-side, rgba(var(--aplx-acc-rgb), 0.18), rgba(var(--aplx-acc-rgb), 0)); }
 /* wisdom layer */
 body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-hk .sx-ev { padding: 0; }
-body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-hk .sx-ayah__t { font-family: inherit; font-size: 25px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* 2 Jan 2027 (main, from Raad's group): the 2-line clamp clipped the last line's descenders - the box was 4px short
+   of the text it holds, and at fontScale 150 it showed. The clamp keeps its two lines; the box gets the 5px the
+   glyphs need, so nothing is cut. */
+body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-hk .sx-ayah__t { font-family: inherit; font-size: 25px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: 5px; }
 body.sx-unified:not(.quran-audio-active) .statusx--wide .sx-hk .sx-ayah__s { font-size: 18px; margin-top: 2px; color: #f3c969; opacity: 0.95; }
 /* Ramadan / Eid layer: the card, placed by the widget, loses its own glass */
 body.sx-unified:not(.quran-audio-active) .statusx--wide > .rw {

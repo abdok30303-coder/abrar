@@ -106,6 +106,8 @@ def main():
         W, H = int(w), int(h)
     probe_js = PROBE.replace("SETTLE", str(settle)) % probe
     prefs = {}
+    if "--font" in a:
+        prefs["fontScale"] = a[a.index("--font") + 1]
     if "--lang" in a:
         prefs["language"] = a[a.index("--lang") + 1]
     if "--city" in a:
