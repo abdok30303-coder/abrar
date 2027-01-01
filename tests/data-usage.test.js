@@ -25,7 +25,7 @@ assert.ok(!/\/proc\/net\/dev|net\/dev/.test(code), "no /proc path in the code: A
 assert.ok(!/fetch\(\s*["']http/.test(src), "the module sends nothing anywhere");
 
 function harness(prefs) {
-    var store = {}, p = prefs || {};
+    var store = {}, p = prefs || {}, ticks = [];
     function FakeXHR() { this.__l = {}; this.responseText = ""; this.__h = {}; }
     FakeXHR.prototype.open = function () {};
     FakeXHR.prototype.send = function () {};
@@ -38,6 +38,7 @@ function harness(prefs) {
     var ctx = {
         console: console,
         setTimeout: setTimeout, clearTimeout: clearTimeout,
+        setInterval: function (fn) { ticks.push(fn); return ticks.length; },
         localStorage: {
             getItem: function (k) { return store[k] === undefined ? null : store[k]; },
             setItem: function (k, v) { store[k] = String(v); }
@@ -52,7 +53,7 @@ function harness(prefs) {
     };
     ctx.window = ctx;
     vm.runInNewContext(src, ctx);
-    return { du: ctx.APL.dataUsage, ctx: ctx, FakeXHR: FakeXHR, FakeMedia: FakeMedia, store: store };
+    return { du: ctx.APL.dataUsage, ctx: ctx, FakeXHR: FakeXHR, FakeMedia: FakeMedia, store: store, ticks: ticks };
 }
 
 /* 1. an XHR that says its size: counted from Content-Length */
@@ -117,6 +118,28 @@ function harness(prefs) {
     a.currentTime = 1; a.__l.timeupdate();
     a.currentTime = 300; a.__l.timeupdate();     /* the viewer dragged the bar */
     assert.strictEqual(h.du.today().bySource.radio, Math.round(1 * 96 * 1000 / 8), "only the one real second counts");
+})();
+
+/* 5b. the radio that plays through AVPlay: no <audio> element at all, so its clock is read instead */
+(function () {
+    var h = harness({});
+    var pos = 0;
+    h.ctx.APL.radio = {
+        isPlaying: function () { return true; },
+        clock: function () { return pos; },
+        url: "https://radio.mp3islam.com/listen/refaat/radio.mp3"
+    };
+    var tick = h.ticks[0];
+    assert.ok(typeof tick === "function", "the module started its own clock for the AVPlay radio");
+    tick();
+    pos = 5000; tick();
+    pos = 10000; tick();
+    assert.strictEqual(h.du.today().bySource.radio, Math.round(10 * 96 * 1000 / 8), "10 s of AVPlay radio at 96 kbps");
+    pos = 900000; tick();                                /* the viewer jumped the stream */
+    assert.strictEqual(h.du.today().bySource.radio, Math.round(10 * 96 * 1000 / 8), "a jump is not playback");
+    h.ctx.APL.radio.isPlaying = function () { return false; };
+    pos = 905000; tick();
+    assert.strictEqual(h.du.today().bySource.radio, Math.round(10 * 96 * 1000 / 8), "and a stopped radio adds nothing");
 })();
 
 /* 6. the counter can be switched off, and nothing is recorded while it is */

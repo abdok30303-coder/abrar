@@ -146,6 +146,32 @@
         mp.__abUsage = true;
     }
 
+    /* ---------- estimated: the radio, which plays through the TV's own AVPlay ----------
+       The AVPlay engine is not an <audio> element, so it has no timeupdate and no byte counter at all: hooking
+       HTMLMediaElement alone would have counted only the rare fallback engine and reported a number far too small
+       - the failure the owner named. APL.radio.clock() is the position of the engine actually in use (the listening
+       timer already trusts it), so the same clock is read here every few seconds and the difference is the playing
+       time. A stall leaves the clock still and adds nothing. */
+    var radioLast = -1, radioT = 0;
+    function radioTick() {
+        try {
+            var r = APL.radio;
+            if (!r || !r.isPlaying || !r.isPlaying() || !r.clock) { radioLast = -1; return; }
+            var now = Number(r.clock());
+            if (!(now >= 0)) { radioLast = -1; return; }
+            var d = radioLast >= 0 ? now - radioLast : 0;
+            radioLast = now;
+            if (d <= 0 || d > 20000) return;                 /* a seek or a stall, not playback */
+            var url = String(r.url || "");
+            var kbps = bitrate(url) || RADIO_KBPS;
+            add("radio", Math.round(d / 1000 * kbps * 1000 / 8));
+        } catch (e) {}
+    }
+    function startRadioTicker() {
+        if (radioT || !global.setInterval) return;
+        radioT = global.setInterval(radioTick, 5000);
+    }
+
     /* ---------- what the screen reads ---------- */
     function totalOf(day) { var n = 0; for (var k in day) if (Object.prototype.hasOwnProperty.call(day, k)) n += Number(day[k]) || 0; return n; }
     function today() { var d = load().days[dayKey()] || {}; return { bytes: totalOf(d), bySource: d }; }
@@ -179,6 +205,8 @@
         store = { since: dayKey(), days: {} };
         try { global.localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
     }
+
+    startRadioTicker();
 
     APL.dataUsage = {
         today: today,
