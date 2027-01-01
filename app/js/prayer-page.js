@@ -3852,7 +3852,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function openBgPicker() {
         var W = APL.wallpapers;
         if (!W || !W.choices) return;
-        var items = [["", L("تلقائي (بتتغير لوحدها)", "Automatic (rotating)")]].concat(W.choices());
+        /* 1 Jan 2027: the launcher's USB wallpaper, as one more row in this list (js/usb-wallpaper.js copies the
+           picture onto the TV, so pulling the stick out later changes nothing) */
+        var items = [["", L("تلقائي (بتتغير لوحدها)", "Automatic (rotating)")]].concat(W.choices())
+            .concat([["usb", L("صورة من فلاشة USB", "Picture from a USB stick")]]);
         var box = el("div", "pm-box pm-box--side"), card = el("div", "pm-card pm-card--side");
         card.appendChild(el("div", "pm-head", '<h3>' + L("اختيار الخلفية", "Choose a Background") + '</h3>'));
         var list = el("div", "pm-list pm-list--side"), rows = [], idx = 0, saved = W.pinned() || "";
@@ -3878,6 +3881,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             W.preview(items[idx][0] || null);
         }
         function choose() {
+            if (items[idx][0] === "usb") {
+                if (!APL.usbWall) { if (APL.toast) APL.toast(L("خلفية الفلاشة مش متاحة في النسخة دي", "USB wallpapers are not available in this build"), true); return; }
+                if (!APL.usbWall.storages().length) { if (APL.toast) APL.toast(L("مفيش فلاشة متوصّلة", "No USB stick is connected"), true); return; }
+                popClose();
+                APL.usbWall.choose(0, function () {});
+                return;
+            }
             sys.setPref("wallpaperPick", items[idx][0]);
             if (sys.pref("wallpapers") === false) sys.setPref("wallpapers", true);
             if (APL.toast) APL.toast(items[idx][1], true);

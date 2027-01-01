@@ -1,7 +1,7 @@
 /* Build manifest for Abrar v1.0.90 (Tizen 6.0+) */
 window.APL_BUILD = {
-  "commit": "34ebdfb",
-  "builtAt": "2027-01-01T10:48:53",
+  "commit": "eebe3dd",
+  "builtAt": "2027-01-01T11:57:43",
   "version": "1.0.90",
   "custom": true,
   "scripts": [
@@ -26,6 +26,7 @@ window.APL_BUILD = {
     "js/home-status.js",
     "js/weather.js",
     "js/home-wallpapers.js",
+  "js/usb-wallpaper.js",
     "js/background-engine.js",
     "js/radio-stations.js",
     "js/radio.js",

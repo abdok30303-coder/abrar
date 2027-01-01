@@ -123,7 +123,8 @@
         wallpapers: true,           // the six local photographs behind the Home Screen (home-wallpapers.js)
         wallpaperEvery: 5,          // minutes between two photographs
         wallpaperSource: "local",   // v1.2.108: "local" | "mixed" | "online": online = family-friendly daily collections (home-wallpapers.js)
-        wallpaperPick: "",          // v8.7.92: "" = rotate | packaged file | "custom" (wallpaperUrl)
+        wallpaperPick: "",          // v8.7.92: "" = rotate | packaged file | "custom" (wallpaperUrl) | "usb" (wallpaperUsbPath)
+        wallpaperUsbPath: "",       // 1 Jan 2027: the copy of the picture taken off a USB stick, inside wgt-private
         wallpaperUrl: "",           // v8.7.92: https link of the user's own picture
         onlineWallpaperSource: "both", // "both" | "bing" | "nasa"
         onlineIcons: false,         // v1.2.108: real icons from the App Store catalogue for apps with no tile of their own (autoart.js)

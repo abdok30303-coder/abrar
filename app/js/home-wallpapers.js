@@ -217,6 +217,12 @@
             }
             return customOk ? u : null;
         }
+        /* 1 Jan 2027: a picture off a USB stick, copied into wgt-private first (js/usb-wallpaper.js). The stick
+           itself is never read here: it may already be out of the TV. */
+        if (k === "usb") {
+            var up = String(sys.pref("wallpaperUsbPath") || "");
+            return /^(file:\/\/|\/)/.test(up) ? up : null;
+        }
         for (var j = 0; j < LIST.length; j++) if (LIST[j].file === k) return asset(k);
         return null;
     }
