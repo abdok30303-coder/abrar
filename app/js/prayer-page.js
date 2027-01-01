@@ -497,19 +497,31 @@
         rail.appendChild(handle);
         document.body.appendChild(rail);
         adhScroll = rail;
+        /* 2 Jan 2027 (main, after Raad's group): the rail measured bodyEl, but the box that scrolls on this page is
+           .adh-zone - so max came out 0, the rail never turned on, and the hidden scrollbar left no sign at all
+           that three rows sat below the fold. The rail now measures the real scroller, its handle is as tall as
+           the visible share of the content (not a fixed 344 of 552), and the same ▼ chip the hadith grid shows
+           rides at the end of the last visible row - one affordance, both screens. */
+        var scroller = bodyEl.querySelector(".adh-zone") || bodyEl;
         var paintRail = function () {
-            var max = bodyEl.scrollHeight - bodyEl.clientHeight;
+            var max = scroller.scrollHeight - scroller.clientHeight;
             var on = max > 40;
             rail.classList.toggle("is-on", on);
             if (!on) return;
-            var t = Math.round((bodyEl.scrollTop / max) * 208);
+            var railH = rail.clientHeight || 552;
+            var ratio = scroller.scrollHeight ? (scroller.clientHeight / scroller.scrollHeight) : 1;
+            var hh = Math.max(40, Math.min(railH, Math.round(railH * ratio)));
+            handle.style.height = hh + "px";
+            var travel = railH - hh;
+            var t = Math.round((Math.max(0, scroller.scrollTop) / max) * travel);
             handle.style.transform = "translateY(" + t + "px)";
         };
         adhPaint = paintRail;
         if (!adhScrollBound) {
             adhScrollBound = true;
-            bodyEl.addEventListener("scroll", function () { if (adhPaint) adhPaint(); });
+            scroller.addEventListener("scroll", function () { if (adhPaint) adhPaint(); });
         }
+        moreCue(scroller);
         paintRail();
         global.setTimeout(paintRail, 120);
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
