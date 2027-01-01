@@ -13,6 +13,8 @@ function boot(opts){
     proto.getItem=function(k){ return Object.prototype.hasOwnProperty.call(data,k)?data[k]:null; };
     proto.removeItem=function(k){ delete data[k]; };
     var g={Storage:{prototype:proto}, localStorage:Object.create(proto), APL:{lang:opts.lang||"ar", toast:function(m){ toasts.push(m); }}, APL_ERRLOG:{push:function(a,b,c){ logs.push([a,b,c]); }}};
+    Object.defineProperty(g.localStorage, "length", { get: function () { return Object.keys(data).length; } });
+    g.localStorage.key = function (i) { var ks = Object.keys(data); return ks[i] === undefined ? null : ks[i]; };
     new Function("window", src)(g);
     return {g:g, data:data, toasts:toasts, logs:logs, ls:g.localStorage};
 }
@@ -48,4 +50,11 @@ ok(e2.toasts.length===0, "and shows no storage message");
 var f=boot({failures:99});
 try { f.ls.setItem("apl.errlog","big"); } catch(err){}
 ok(f.toasts.length===0, "the error log write itself stays silent");
-console.log("PASS: full storage: one calm message per session, same error to the caller, log line kept, other errors untouched");
+/* 5. round 51: when the two small keys are not enough, a rebuildable cache goes - Riyad's is up to 3 MB of unpacked
+   JSON that the packed file rebuilds on the next open. Without this a full TV could never make room for a real save. */
+var r=boot({data:{"apl.errlog":"l","apl.weather.last":"w","apl.riyad.cache.1.0.92":"BIG"}, failures:3});
+r.ls.setItem("apl.tasks","q");
+ok(r.data["apl.tasks"]==="q", "after freeing the rebuildable cache the write lands");
+ok(r.data["apl.riyad.cache.1.0.92"]===undefined, "and the cache is the thing that went");
+ok(r.toasts.length===0, "a save that succeeds after freeing says nothing to the viewer");
+console.log("PASS: full storage: one calm message per session, same error to the caller, log line kept, other errors untouched, rebuildable cache freed when it has to be");

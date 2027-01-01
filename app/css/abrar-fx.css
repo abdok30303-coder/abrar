@@ -16,8 +16,9 @@
    matching pref is exactly true. Nothing here changes the app until the user turns it on.
    ============================================================ */
 
-/* 1. Aurora Glow - a gold halo on the focused card or button */
-@keyframes auroraPulse { 0% { opacity: .35; } 100% { opacity: .95; } }
+/* 1. Aurora Glow - a gold halo on the focused card or button.
+   1 Jan 2027: the launcher also declares @keyframes auroraPulse here and never uses it - dead weight in a file the
+   TV parses at start-up, so it is gone (review round 4). */
 .fx-aurora-glow .tile.is-focused,
 .fx-aurora-glow .pw-btn.is-focused,
 .fx-aurora-glow .pw-ic.is-focused,
@@ -59,8 +60,11 @@ body.fx-dynamic-sky[data-sky-phase="night"] .amb__pr.is-next {
 }
 
 /* 3. Chamfered Diamond Glass - a cut, frosted edge on the cards */
-body:not(.reduce-motion).fx-chamfer-glass .tile,
-body:not(.reduce-motion).fx-chamfer-glass .pw-card {
+/* 1 Jan 2027 (review round 12, Claude): the tiles and cards were gated on :not(.reduce-motion) while the buttons
+   were not, so with reduce-motion on the glass vanished from the cards and stayed on the buttons. Nothing here
+   moves: it is a border and a frost, so reduce-motion has no business in this rule. */
+body.fx-chamfer-glass .tile,
+body.fx-chamfer-glass .pw-card {
     border: 1px solid rgba(255, 255, 255, .22);
     box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .32), inset -1px -1px 0 rgba(0, 0, 0, .28), 0 14px 40px rgba(0, 0, 0, .45);
     -webkit-backdrop-filter: blur(20px) saturate(160%);
@@ -101,7 +105,10 @@ body:not(.reduce-motion).fx-living-mesh .bg::after {
 /* 6. Eastern Numerals - the proportional feature on the clock and the times */
 .fx-eastern-numerals .hc__time,
 .fx-eastern-numerals .pw-card__time,
-.fx-eastern-numerals .amb__pt { font-feature-settings: "numr" 1, "cv01" 1; }
+/* 1 Jan 2027 (review round 12, Claude): the feature was "numr", the NUMERATOR form - it draws small raised figures,
+   which is not an eastern digit and is not what the switch says. The digits themselves are already converted at the
+   DOM by js/abrar-numerals.js (digitStyle), so the rule keeps only the font's own variant feature. */
+.fx-eastern-numerals .amb__pt { font-feature-settings: "cv01" 1; }
 
 /* 7. Cinematic Mihrab - depth and a lit centre on the screen saver */
 .fx-cinematic-mihrab .amb {
@@ -142,12 +149,21 @@ body:not(.reduce-motion).fx-living-mesh .bg::after {
 
 /* 12. Focus Shine - a still sheen across the focused tile */
 .fx-focus-shine .tile.is-focused { position: relative; overflow: hidden; }
+/* round 80 (ChatGPT): overflow: hidden on the tile clips the focus ring the app draws OUTSIDE the card
+   (body.rich-fx:not(.no-focus-fx) .tile.is-focused .tile__card, a 3px white ring), so with Focus Highlight on and this
+   effect on the ring lost its outer edge. The ring is drawn inside the card when the two meet: still a visible ring,
+   nothing to clip. */
+body.rich-fx:not(.no-focus-fx) .fx-focus-shine .tile.is-focused .tile__card {
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5), inset 0 0 0 3px rgba(255, 255, 255, 0.85);
+}
 .fx-focus-shine .tile.is-focused::after {
     content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; z-index: 3;
     background: linear-gradient(115deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, .3) 48%, rgba(255, 255, 255, 0) 60%);
 }
 
 /* 13. Blurred Background - the Home Screen picture is drawn blurred.
+   The expensive one: a full-screen 16px filter on a weak TV GPU. It is off unless the user turns it on, which is
+   the whole reason every effect here is opt-in.
    1 Jan 2027: the launcher's picture layers are «#bgA/#bgB» and it blurs an <img> inside them. Abrar's are the
    «.bg» layers, and the picture is their own background-image, so «#bgA img» would have matched nothing. */
 body.fx-blur-bg .bg {
@@ -155,10 +171,29 @@ body.fx-blur-bg .bg {
     -webkit-transform: scale(1.08); transform: scale(1.08);
 }
 
-/* the launcher's stability overrides: with reduce-motion on, nothing of this animates */
-.reduce-motion .fx-living-mesh .bg,
-.reduce-motion .fx-aurora-glow .tile,
-.reduce-motion .fx-animated-weather svg {
+/* 14. Blur + Living Mesh at once (review round 12, Claude). Two separate defects in one place:
+   - the mesh's transform rule is more specific than the blur's, so with both on it replaced scale(1.08) with
+     translateZ(0) and the blurred picture's soft edge showed at the screen's border. Both values now, in a rule that
+     wins over both.
+   - the mesh's animated ::after sits inside the filtered .bg, so every frame of an 18 s animation re-ran a 16 px
+     full-screen blur on a TV GPU. With the blur on, the aurora is drawn still: same look, no per-frame filter. */
+body.fx-blur-bg.fx-living-mesh .bg {
+    -webkit-transform: scale(1.08) translateZ(0); transform: scale(1.08) translateZ(0);
+}
+body.fx-blur-bg.fx-living-mesh .bg::after { animation: none !important; opacity: .38; }
+
+/* the launcher's stability overrides: with reduce-motion on, nothing of this animates.
+   1 Jan 2027 (review round 4, ChatGPT): these were written as descendants (.reduce-motion .fx-living-mesh ...), but
+   both classes sit on <body>, so the rule could never match and reduce-motion did nothing here. Same element now. */
+body.reduce-motion.fx-living-mesh .bg,
+body.reduce-motion.fx-aurora-glow .tile {
     animation: none !important;
     transform: none !important;
+}
+/* 1 Jan 2027 (review round 12, Claude): the weather icon kept animating under reduce-motion - this override named a
+   bare svg (two classes and two elements) and the icon's own rule (three classes) outranked it. It also stripped
+   transforms from every svg on the screen. Named at the same weight as the rule it has to beat, and only there. */
+body.reduce-motion.fx-animated-weather .statusx__row--weather .statusx__ico,
+body.reduce-motion.fx-animated-weather .wx-icon svg {
+    animation: none !important;
 }

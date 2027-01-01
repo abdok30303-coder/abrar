@@ -24,6 +24,8 @@ if (!(mins >= 30 && mins <= 60)) { console.log("FAIL weather cache: the freshnes
 if (!/if \(last && Date\.now\(\) - last\.at < FRESH_MS\) \{ schedule\(\); return; \}/.test(wx)) { console.log("FAIL weather cache: start() still asks for the weather with a fresh reading in hand"); process.exit(1); }
 
 var dir = fs.mkdtempSync(path.join(os.tmpdir(), "abrar-wc-"));
+/* the copy this test works in is deleted when the process ends: 23 GB of them piled up in /tmp */
+process.on("exit", function () { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} });
 function copyTree(from, to) {
     fs.mkdirSync(to, { recursive: true });
     fs.readdirSync(from, { withFileTypes: true }).forEach(function (e) {

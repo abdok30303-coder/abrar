@@ -1,0 +1,15 @@
+/* abrar-blackout.css - the layer of «شاشة سوداء» (js/black-screen.js), 1 Jan 2027.
+
+   One black rectangle over everything the app draws, and nothing else: no animation, no dimming of the sound, no
+   state. The first key of any kind takes it off (the module removes the element itself), so there is no rule here
+   that has to be undone.
+
+   Chromium 76: top/right/bottom/left rather than `inset`, which arrives in Chrome 87. */
+
+.ab-blackout {
+    position: fixed;
+    top: 0; right: 0; bottom: 0; left: 0;
+    background: #000;
+    z-index: 2147483000;   /* above every panel, toast and nav bar the app draws */
+    cursor: none;
+}

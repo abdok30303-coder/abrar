@@ -37,10 +37,24 @@ assert.ok(!/#bgA img/.test(CSSCODE), "and not an <img> that does not exist");
 assert.ok(/fx-living-mesh \.bg\b/.test(CSS), "the living mesh hangs on those same layers, which is all Abrar has");
 assert.ok(!/\.bgblur\b/.test(CSSCODE), "and not the launcher's class name");
 
+/* ---- the rules that have to be on the same element, and the ones that must not be dead ----
+   1 Jan 2027 (review round 4, ChatGPT): the reduce-motion overrides were written as descendants of two classes that
+   both sit on <body>, so they could never match; and a keyframes block nothing used was parsed at every start. */
+assert.ok(/body\.reduce-motion\.fx-living-mesh \.bg/.test(CSS), "the reduce-motion override matches the same element, not a descendant");
+assert.ok(!/\.reduce-motion \.fx-/.test(CSS.replace(/\/\*[\s\S]*?\*\//g, "")), "and no override is left as a descendant");
+assert.ok(!/@keyframes auroraPulse/.test(CSS.replace(/\/\*[\s\S]*?\*\//g, "")), "no keyframes block that nothing uses");
+assert.ok(/MOTION = \{[^}]*fx_animated_weather: 1/.test(src), "the weather icons animate, so reduce-motion wins over them too");
+assert.ok(/fx_eastern_numerals" \) === true \|\| pref\("digitStyle"\) === "arabic"/.test(src) ||
+          /wantArabic = pref\("fx_eastern_numerals"\) === true \|\| pref\("digitStyle"\) === "arabic"/.test(src),
+    "the two digit settings are put in step once at start, not only when one of them changes");
+
 /* ---- the settings screen offers them, driven by the module's own list ---- */
 assert.ok(/ar: "المؤثرات البصرية", en: "Visual effects", rows: rowsFx/.test(settings), "the section is in Settings");
 assert.ok(/APL\.visualEffects\.list\(\)/.test(settings), "and its rows come from the module, not a second list");
-assert.ok(/sw: \{ on:/.test(settings.slice(settings.indexOf("function rowsFx"), settings.indexOf("function rowsFx") + 900)),
+/* 1 Jan 2027 (review round 5): a motion effect suppressed by reduce-motion must not read as simply "On" */
+assert.ok(/الحركة مقلّلة|reduced motion/.test(settings), "a motion switch says when reduce-motion has it off");
+assert.ok(/DU\.estimatedSources && DU\.estimatedSources\[k\]/.test(settings), "a module without estimatedSources cannot throw the data section");
+assert.ok(/sw: \{ on:/.test(settings.slice(settings.indexOf("function rowsFx"), settings.indexOf("var SECTIONS"))),
     "each one is a switch");
 
 /* ---- the behaviour, through the real module ---- */
@@ -118,6 +132,25 @@ function harness(prefs) {
     h.prefs.digitStyle = "west";
     assert.ok(/digitStyle/.test(src), "the module knows about the digit setting");
     assert.ok(/onPref\("fx_eastern_numerals"/.test(src) && /onPref\("digitStyle"/.test(src), "and listens to both sides");
+})();
+
+/* 12. the pair that only shows when two effects are on together, and the reduce-motion overrides (round 12, Claude) */
+(function () {
+    var css = fs.readFileSync(path.join(__dirname, "..", "app", "css", "abrar-fx.css"), "utf8");
+    assert.ok(/body\.fx-blur-bg\.fx-living-mesh \.bg \{[^}]*scale\(1\.08\) translateZ\(0\)/.test(css),
+        "blur and living mesh together keep the blur's scale: the mesh's transform used to replace it and the soft edge showed");
+    assert.ok(/body\.fx-blur-bg\.fx-living-mesh \.bg::after \{[^}]*animation: none !important/.test(css),
+        "and the aurora is drawn still while the whole picture is being blurred every frame");
+    assert.ok(!/body\.reduce-motion\.fx-animated-weather svg \{/.test(css),
+        "reduce-motion no longer strips transforms from every svg on the screen");
+    assert.ok(/body\.reduce-motion\.fx-animated-weather \.statusx__row--weather \.statusx__ico/.test(css),
+        "it names the weather icon itself, at the weight of the rule it has to beat");
+    assert.ok(/body\.fx-chamfer-glass \.tile,\s*\nbody\.fx-chamfer-glass \.pw-card/.test(css),
+        "the chamfered glass is static, so reduce-motion no longer takes it off the cards while leaving it on the buttons");
+    assert.ok(!/font-feature-settings:[^;}]*"numr"/.test(css), "and the eastern-numeral rule no longer asks for numerator figures");
+    /* round 80 (ChatGPT): overflow: hidden on a focused tile clips the ring the app draws outside the card */
+    assert.ok(/body\.rich-fx:not\(\.no-focus-fx\) \.fx-focus-shine \.tile\.is-focused \.tile__card \{[^}]*inset 0 0 0 3px/.test(css),
+        "with Focus Highlight on, the focus-shine tile draws its ring inside the card instead of having it clipped");
 })();
 
 console.log("ok   twelve visual effects, off by default, one body class each, every class backed by a rule");

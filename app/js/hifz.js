@@ -73,6 +73,11 @@
             if (!d || !d.surahs || d.surahs.length !== 114) throw new Error("bad meta");
             meta = d;
             return d;
+        }, function (e) {
+            /* round 24: the rejected promise stayed cached, so after one failed read every later open got the same
+               rejection and the screen never recovered until the app restarted */
+            metaReq = null;
+            throw e;
         });
         return metaReq;
     }

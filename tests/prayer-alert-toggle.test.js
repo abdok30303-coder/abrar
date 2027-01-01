@@ -81,5 +81,12 @@ setTimeout(function () {
           path and this group would be reading the wrong run. */
     on = true;
     w.ctx.localStorage.setItem("apl.alarmIds", JSON.stringify([]));
-    console.log("prayer-alert-toggle: 4 groups ok");
+    
+/* round 42: the alert's own volume clamp must agree with the scheduler's (prayer.js treats under 0.1 as unset). A stored
+   0 used to mean silence here and 0.92 there. */
+(function () {
+    var src = fs.readFileSync(path.join(__dirname, "..", "app", "js", "prayer-alert.js"), "utf8");
+    if (!/v >= 0\.1 && v <= 1/.test(src)) throw Error("the alert's volume clamp still accepts 0");
+})();
+console.log("prayer-alert-toggle: 4 groups ok");
 }, 300);

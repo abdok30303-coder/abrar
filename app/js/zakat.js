@@ -77,7 +77,7 @@
        read online from fitr-values.json in the project repository (updated once a year when Dar al-Ifta announces it); this built-in one is the fallback. */
     var FITR = { year: "1447 / 2026", egp: 35, kg: 2.04 }, FITR_URL = "https://raw.githubusercontent.com/abdok30303-coder/apl-plus-musalla/main/fitr-values.json";
     var FOOD_KG = { wheat: 2.04, rice: 2.5, dates: 1.5, barley: 2, other: 2.04 };   /* approximate weight of one sa' per food; the sa' is a volume and estimates differ */
-    var px = null, pxGen = 0;   /* online prices, fetched once per opening; pxGen drops late replies from an earlier opening: { gold: USD per gram 24k, silver: USD per gram, rates: {USD:1,EGP:..}, at } ; false when the fetch failed */
+    var px = null, pxGen = 0, pxAt = 0;   /* online prices, fetched once per opening; pxGen drops late replies from an earlier opening: { gold: USD per gram 24k, silver: USD per gram, rates: {USD:1,EGP:..}, at } ; false when the fetch failed */
     function getJson(url, cb) {
         var x = new global.XMLHttpRequest(), done = false;
         function fin(v) { if (!done) { done = true; cb(v); } }
@@ -797,7 +797,16 @@
         ensureCss(); if (box) close();
         var sc = setting().cur;
         st = { kind: "cur", items: [], f: 0, v: {}, cur: CURS.some(function (c0) { return c0[0] === sc; }) ? sc : cityCurrency(), done: done };
-        loadNisab(); px = null; fetchPrices(function () { if (st && st.kind === "num" && st.hintEl && /^(gp|sp|pp)$/.test(curId())) st.hintEl.textContent = priceHint(curId()); });
+        loadNisab();
+        /* round 26: every open of this screen fired four requests (two gold/silver prices, the rates, the fitr file),
+           each with a 9 s limit - flipping in and out of the screen ten times meant forty calls. The figures are kept
+           for ten minutes now; after that the next open fetches again. */
+        var hintNow = function () { if (st && st.kind === "num" && st.hintEl && /^(gp|sp|pp)$/.test(curId())) st.hintEl.textContent = priceHint(curId()); };
+        if (px && pxAt && Date.now() - pxAt < 600000) { hintNow(); }
+        else {
+            px = null;
+            fetchPrices(function () { pxAt = Date.now(); hintNow(); });
+        }
         box = el("div", "zk-box apl-gbox"); var head = el("div", "zk-head"); headT = el("h1"); headS = el("p"); head.appendChild(headT); head.appendChild(headS);
         body = el("div", "zk-body"); foot = el("div", "zk-foot"); box.appendChild(head); box.appendChild(body); box.appendChild(foot);
         document.body.appendChild(box);

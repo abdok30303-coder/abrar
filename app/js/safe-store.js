@@ -73,6 +73,24 @@
                     return;
                 } catch (e2) { if (!isQuota(e2)) throw e2; }
             }
+            /* round 51: the two disposable keys are a few KB. The rebuildable caches are megabytes (Riyad's is up to
+               3 MB of unpacked JSON that is rebuilt from the packed file on the next open), and without them a full
+               TV could never make room for a real save - the viewer was told to clear things by hand instead. */
+            var big = [];
+            try {
+                for (var b = 0; b < self.length; b++) {
+                    var bk = self.key(b);
+                    if (bk && /^apl\.riyad\.cache\./.test(bk) && bk !== String(key)) big.push(bk);
+                }
+            } catch (eB) { big = []; }
+            for (var bi = 0; bi < big.length; bi++) {
+                try { self.removeItem(big[bi]); } catch (e1b) { continue; }
+                try {
+                    orig.call(self, key, value);
+                    note("storage full: saved after freeing a rebuildable cache", key);
+                    return;
+                } catch (e2b) { if (!isQuota(e2b)) throw e2b; }
+            }
             note("storage full: could not save", key);
             tellUser();
             throw e;                                                  // same error as before for the caller

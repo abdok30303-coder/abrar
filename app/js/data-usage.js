@@ -40,7 +40,7 @@
         return d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate();
     }
 
-    var store = null, saveT = 0;
+    var store = null, saveT = 0, full = false;   /* full: the store would not take even one day (see save()) */
     function load() {
         if (store) return store;
         try { store = JSON.parse(global.localStorage.getItem(KEY) || "null"); } catch (e) { store = null; }
@@ -49,23 +49,34 @@
     }
     function write() {
         var s = load();
-        try { global.localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; }
+        try { global.localStorage.setItem(KEY, JSON.stringify(s)); full = false; return true; } catch (e) { return false; }
     }
     function save() {
         if (saveT) return;
         saveT = global.setTimeout(function () {
             saveT = 0;
+            prune();
             if (write()) return;
             /* the store is full: keep the last two weeks instead of sixty-two, and if even that does not fit,
                drop the oldest days one by one. A counter that stops recording without saying so is worse than
                a shorter history. */
-            var s = load(), keys = Object.keys(s.days).sort(), i;
-            for (i = 0; i < keys.length - 14; i++) delete s.days[keys[i]];
-            if (write()) return;
-            while (Object.keys(s.days).length > 1) {
-                delete s.days[Object.keys(s.days).sort()[0]];
-                if (write()) return;
+            /* round 81 (Claude, run in a harness): the old code deleted days from the LIVE store and only then tried to
+               write, so a store that was full for a while left the history trimmed to one day in memory - and the first
+               write that succeeded then put that one day over the 62 still saved on disk. The trimming now happens on a
+               copy, one day at a time, and the live store is only replaced by a copy that was actually written. */
+            var live = load(), keys = Object.keys(live.days).sort(), t = { since: live.since, days: {} }, i;
+            for (i = 0; i < keys.length; i++) t.days[keys[i]] = live.days[keys[i]];
+            for (i = 0; i < keys.length; i++) {
+                if (i) delete t.days[keys[i - 1]];
+                try {
+                    global.localStorage.setItem(KEY, JSON.stringify(t));
+                    store = t; full = false;
+                    return;
+                } catch (eW) {}
             }
+            /* one day left and still no room (review round 14, ChatGPT, 1 Jan 2027): the figures were kept in memory
+               and never written, and nothing said so. The screen that shows them says it now, from this flag. */
+            full = true;
         }, 4000);
     }
     function prune() {
@@ -73,14 +84,22 @@
         for (i = 0; i < keys.length - KEEP_DAYS; i++) delete s.days[keys[i]];
     }
     function on() { try { return APL.sys && APL.sys.pref ? APL.sys.pref("dataUsage") !== false : true; } catch (e) { return true; } }
+    /* the size of a body we have as text: UTF-8 bytes, not UTF-16 units. An Arabic response is two bytes per
+       character, and counting characters under-reported it by half (review round 2, Gemini, 1 Jan 2027). */
+    function bytesOf(s) {
+        s = String(s == null ? "" : s);
+        try { if (global.TextEncoder) return new global.TextEncoder().encode(s).length; } catch (e) {}
+        try { if (global.Blob) return new global.Blob([s]).size; } catch (e2) {}
+        return s.length;
+    }
+
     function add(src, bytes) {
         if (!on()) return;                 /* the counter can be switched off: a local record nobody asked for is still a record */
         bytes = Math.round(Number(bytes) || 0);
         if (bytes <= 0 || bytes > 4 * 1024 * 1024 * 1024) return;   /* a bad Content-Length must not poison the day */
         var s = load(), k = dayKey(), day = s.days[k] || (s.days[k] = {});
         day[src] = (day[src] || 0) + bytes;
-        prune();
-        save();
+        save();                      /* the pruning happens in the write, not on every byte counted */
     }
 
     /* ---------- measured: XMLHttpRequest, every call site at once ---------- */
@@ -94,13 +113,20 @@
                 self.__abCounted = function () {
                     try { self.removeEventListener("load", self.__abCounted); } catch (e0) {}
                     self.__abCounted = null;
+                    /* round 81 (Claude, run in a harness): a local file is not internet data - the packaged data files are
+                       read through XHR too, and counting them made the figure a fiction. Only http(s) addresses count. */
+                    if (!/^https?:/i.test(String(self.__abUrl || ""))) return;
                     var len = 0;
                     try { var h = self.getResponseHeader("Content-Length"); if (h) len = parseInt(h, 10) || 0; } catch (e) {}
                     if (!len) {
                         var r = self.response;
-                        if (typeof r === "string") len = r.length;
-                        else if (r && r.byteLength) len = r.byteLength;
-                        else if (typeof self.responseText === "string") len = self.responseText.length;
+                        if (typeof r === "string") len = bytesOf(r);
+                        else if (r && typeof r.byteLength === "number") len = r.byteLength;
+                        else if (r && typeof r.size === "number") len = r.size;
+                        /* responseText THROWS InvalidStateError when the response type is json, blob, arraybuffer or
+                           document - the old code read it anyway, so those answers were never counted and the throw
+                           escaped the listener */
+                        else { try { if (typeof self.responseText === "string") len = bytesOf(self.responseText); } catch (eT) { len = 0; } }
                     }
                     add("data", len);
                 };
@@ -121,7 +147,14 @@
                     var len = 0;
                     try { var h = res.headers && res.headers.get ? res.headers.get("content-length") : null; if (h) len = parseInt(h, 10) || 0; } catch (e) {}
                     if (len) { add("data", len); return; }
-                    if (res.clone) res.clone().text().then(function (t) { add("data", (t || "").length); }, function () {});
+                    /* a body we cannot read (opaque, or already consumed) is not guessed at: counting it as zero is
+                       honest, and cloning a big stream just to measure it costs RAM this TV does not have */
+                    if (res.type === "opaque" || !res.clone) return;
+                    /* round 81 (Claude, measured: a 100 000-byte binary body counted as 300 000): decoding a binary body
+                       as text turns every invalid byte into a 3-byte replacement character. The bytes are read as bytes. */
+                    var cl = res.clone();
+                    if (cl.arrayBuffer) { cl.arrayBuffer().then(function (b) { add("data", (b && b.byteLength) || 0); }, function () {}); return; }
+                    cl.text().then(function (t) { add("data", bytesOf(t)); }, function () {});
                 }, function () {});
             } catch (e) {}
             return p;
@@ -180,7 +213,12 @@
             var d = radioLast >= 0 ? now - radioLast : 0;
             radioLast = now;
             if (d <= 0 || d > 20000) return;                 /* a seek or a stall, not playback */
-            var url = String(r.url || "");
+            /* APL.radio.url is a FUNCTION (radio.js: url: url), so String(r.url) was the source of that function and
+               the address never reached bitrate(): every station was counted at the fallback rate, whatever its own
+               stream said (review round 10, 1 Jan 2027). Read it the way the module offers it, and take a string
+               too, because a test or an older build may hand one over. */
+            var url = "";
+            try { url = String(typeof r.url === "function" ? (r.url() || "") : (r.url || "")); } catch (eU) { url = ""; }
             var kbps = bitrate(url) || RADIO_KBPS;
             add("radio", Math.round(d / 1000 * kbps * 1000 / 8));
         } catch (e) {}
@@ -237,6 +275,7 @@
         fmt: fmt,
         reset: reset,
         add: add,               /* the test and any future module call this; nothing else should need to */
+        full: function () { return !!full; },   /* true when even one day would not fit: the figures are in memory only */
         estimatedSources: ESTIMATED,
         rates: { radio: RADIO_KBPS, quran: QURAN_KBPS }
     };

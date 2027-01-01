@@ -138,4 +138,13 @@ var tmp = fs.mkdtempSync(path.join(os.tmpdir(), "aptree-"));
 
 try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {}
 if (fails) process.exit(1);
+/* round 83 (Claude): four ways the gate could still pass without verifying, or fail on a good tree */
+(function () {
+    var py = fs.readFileSync(path.join(ROOT, "tools", "check-package-tree.py"), "utf8");
+    if (!/if not want:/.test(py) || !/has no normalised package hash recorded/.test(py)) throw Error("a manifest without pkg_norm_sha256 still skips the check");
+    if (!/holds no files - nothing was verified/.test(py)) throw Error("an empty package can still read as OK");
+    if (!/while len\(out\) > 1 and out\[-1\] == 0/.test(py)) throw Error("1.0.90.0 still compares as newer than 1.0.90");
+    if (!/is not a manifest \(a JSON object was expected/.test(py)) throw Error("a manifest that is valid JSON but not an object still crashes");
+})();
+
 console.log("ok   check-package-tree: the version's own package is checked, a changed byte and a stale source are caught, a package without a manifest is refused, unreleased work says so, and a forgotten build fails");

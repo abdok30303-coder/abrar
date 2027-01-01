@@ -107,6 +107,126 @@ typeof globalThis === "undefined" && (window.globalThis = window);
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/errlog.js"]=1;
+/* === js/black-screen.js === */
+/* ============================================================
+   black-screen.js - «شاشة سوداء»: the picture goes black inside Abrar, and any key brings it back.
+
+   The owner's request, 1 Jan 2027: «متنساش خيار شاشة سوداء تتشال بضغط اي زرار».
+
+   What this is not: it is not KEY_POWER. The launcher's «Sleep Now» sends the TV's own power key and leaves the app
+   to the platform; here the app stays where it is and comes back in one press.
+
+   The rules the code below keeps (each one is a way this could go wrong, and the review of 1 Jan 2027 named them):
+     - the FIRST key of any kind takes the layer off and does nothing else in that press - not the screen underneath,
+       and not the button the cursor was on. So the keydown, its auto-repeats and its keyup are all swallowed;
+     - a key HELD DOWN must not close the layer the instant it opens: repeats are swallowed while the layer is on and
+       only a fresh press takes it off;
+     - the listener is registered once, at load, in the capture phase, and this file sits early in the boot list, so
+       it runs before the screens that listen for keys themselves. A listener added when the layer opens would run
+       after theirs and could not stop them;
+     - nothing is written anywhere: no pref, no storage, no flag. An app closed on a black screen opens on the
+       normal screen, because there was never anything to remember;
+     - the sound is untouched. This is not a mute and never touches an audio element, so the adhan and the radio keep
+       playing under it (the launcher does not mute on sleep either: 8.9.378 sleepNow() is the power key only);
+    - DELIBERATE, not a bug (owner's decision, 1 Jan 2027): when the adhan opens while the layer is on, the sound
+       plays and its card stays hidden behind the layer until a key is pressed. The layer is chosen to sleep or to dim
+       the room, not to watch anything, so an adhan that lit the screen would undo what it was turned on for. The card
+       is still there, whole, one key away. Do not make it lift the layer without asking him first.
+   ============================================================ */
+(function (global) {
+    "use strict";
+    var APL = global.APL;
+    if (!APL) return;
+
+    var el = null, on = false, wakeCode = null, wakeT = 0;
+
+    function swallow(e) {
+        try { if (e.preventDefault) e.preventDefault(); } catch (e1) {}
+        try { if (e.stopPropagation) e.stopPropagation(); } catch (e2) {}
+        try { if (e.stopImmediatePropagation) e.stopImmediatePropagation(); } catch (e3) {}
+    }
+
+    /* the press that wakes the screen is over: stop swallowing, forget its code */
+    function endPress() {
+        wakeCode = null;
+        try { global.clearTimeout(wakeT); } catch (e) {}
+        wakeT = 0;
+    }
+
+    /* a keyup that never arrives (the app loses focus mid-press) must not swallow the next press for ever. The
+       window restarts on every repeat of the same press: a viewer who holds the key for three seconds must not have
+       the tail of that press reach the screen underneath (measured on a 1.5 s window: the repeats got through). */
+    function armEnd() {
+        try {
+            if (wakeT) global.clearTimeout(wakeT);
+            wakeT = global.setTimeout(endPress, 1500);
+        } catch (e) {}
+    }
+
+    function onKey(e) {
+        if (!on && wakeCode === null) return;             /* the layer is off and no press is being swallowed */
+        var code = (e && (e.keyCode || e.which)) || 0;
+        if (on) {
+            if (e.type === "keydown" && e.repeat) { swallow(e); return; }   /* a held key does not count as a press */
+            if (e.type === "keydown") { wakeCode = code; hideLayer(); }
+            swallow(e);
+            return;
+        }
+        /* the layer is off, but that press is still going: its repeats and its keyup are not the app's */
+        if (code !== wakeCode) return;
+        /* round 78 (Claude, measured in a fake DOM): a keydown that is NOT a repeat is a fresh press, so the old one
+           must have lost its keyup. Swallowing it made that key dead until the viewer stopped pressing it for 1.5 s, and
+           every new press restarted the window. === false, not !e.repeat: an engine that never sets repeat gives
+           undefined, and those must still be swallowed as repeats. */
+        if (e.type === "keydown" && e.repeat === false) { endPress(); return; }
+        swallow(e);
+        if (e.type === "keyup") endPress();
+        else armEnd();                                     /* still held: the press owns the next 1.5 s too */
+    }
+
+    function hideLayer() {
+        if (!on) return false;
+        on = false;
+        try { if (el && el.parentNode) el.parentNode.removeChild(el); } catch (e2) {}
+        el = null;
+        armEnd();
+        return true;
+    }
+
+    function show() {
+        if (on && el && el.parentNode) return true;        /* already black: nothing to add */
+        var d = global.document;
+        if (!d || !d.body) return false;
+        endPress();
+        el = d.createElement("div");
+        el.className = "ab-blackout";
+        el.setAttribute("aria-hidden", "true");
+        /* a mouse or a touch on a TV is rare, but must not leave the screen black with no way back */
+        try { el.addEventListener("click", function (ev) { swallow(ev); hide(); }); } catch (e0) {}
+        d.body.appendChild(el);
+        on = true;
+        return true;
+    }
+
+    function hide() {
+        var had = hideLayer();
+        endPress();
+        return had;
+    }
+
+    /* registered once, at load: see the note at the top about why this cannot be added when the layer opens */
+    ["keydown", "keypress", "keyup"].forEach(function (type) {
+        try { global.addEventListener(type, onKey, true); } catch (e) {}
+    });
+
+    APL.blackScreen = {
+        show: show,
+        hide: hide,
+        isOn: function () { return on; }
+    };
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/black-screen.js"]=1;
 /* === js/lazy-load.js === */
 /* lazy-load.js - v8.7.98
    Tiny dynamic <script> loader (same technique as boot.js's fallback loader). Keeps settings-tree.js and
@@ -995,6 +1115,24 @@ typeof globalThis === "undefined" && (window.globalThis = window);
                     return;
                 } catch (e2) { if (!isQuota(e2)) throw e2; }
             }
+            /* round 51: the two disposable keys are a few KB. The rebuildable caches are megabytes (Riyad's is up to
+               3 MB of unpacked JSON that is rebuilt from the packed file on the next open), and without them a full
+               TV could never make room for a real save - the viewer was told to clear things by hand instead. */
+            var big = [];
+            try {
+                for (var b = 0; b < self.length; b++) {
+                    var bk = self.key(b);
+                    if (bk && /^apl\.riyad\.cache\./.test(bk) && bk !== String(key)) big.push(bk);
+                }
+            } catch (eB) { big = []; }
+            for (var bi = 0; bi < big.length; bi++) {
+                try { self.removeItem(big[bi]); } catch (e1b) { continue; }
+                try {
+                    orig.call(self, key, value);
+                    note("storage full: saved after freeing a rebuildable cache", key);
+                    return;
+                } catch (e2b) { if (!isQuota(e2b)) throw e2b; }
+            }
             note("storage full: could not save", key);
             tellUser();
             throw e;                                                  // same error as before for the caller
@@ -1036,10 +1174,14 @@ typeof globalThis === "undefined" && (window.globalThis = window);
 
     function arm() {
         if (timer) { global.clearTimeout(timer); timer = 0; }
-        var best = Infinity, h = hidden(), i, j, ks = names();
+        var best = Infinity, h = hidden(), i, j, ks = names(), now = Date.now();
         for (i = 0; i < ks.length; i++) {
             j = jobs[ks[i]];
             if (h && !j.hidden) continue;
+            /* review round 84 (Claude, harness): j.next is an absolute time, so a clock correction backwards left every
+               job waiting out the correction - a 1 s job ran 0 times in the next 10 minutes after a 1 h jump back. A job
+               is never more than one period plus the window away: anything further is pulled to one period from now. */
+            if (j.next - now > j.ms + WINDOW) j.next = now + j.ms;
             if (j.next < best) best = j.next;
         }
         if (best === Infinity) return;
@@ -1093,10 +1235,14 @@ typeof globalThis === "undefined" && (window.globalThis = window);
             }
             pr.addEventListener = function (type, fn, opts) {
                 try {
+                    /* review round 84 (Claude): a bare addEventListener(...) has this === undefined in strict mode, and
+                       WeakMap.set threw, so that listener was added but never counted. It is counted against the global
+                       now, the same target the browser gives it. */
+                    var t = this == null ? global : this;
                     var self_ = !!opts && typeof opts === "object" && opts.once;
                     if (!self_) {
-                        var m = live.get(this);
-                        if (!m) { m = {}; live.set(this, m); }
+                        var m = live.get(t);
+                        if (!m) { m = {}; live.set(t, m); }
                         var k = lk(type, fn, opts);
                         if (!m[k]) { m[k] = 1; lNow++; }
                     }
@@ -1105,7 +1251,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
             };
             pr.removeEventListener = function (type, fn, opts) {
                 try {
-                    var m2 = live.get(this), k2 = lk(type, fn, opts);
+                    var m2 = live.get(this == null ? global : this), k2 = lk(type, fn, opts);
                     if (m2 && m2[k2]) { delete m2[k2]; lNow--; }
                 } catch (e4) {}
                 return rem.apply(this, arguments);
@@ -1203,13 +1349,22 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         if (jobs[name]) { delete jobs[name]; arm(); }
     }
 
-    /* coming back to the front: the jobs that were skipped wait a full period again (the code that needs an
-       immediate refresh on return does it itself, with its own visibilitychange line) */
+    /* coming back to the front: a job that fell due while the launcher was away is moved on to its next slot with its
+       phase kept - NOT a full period from the moment of return. Review round 84 (Claude, harness): the old line reset
+       every job on every return, so a 30-minute job with the launcher hidden briefly every 20 minutes ran 0 times in
+       4 hours (now 8). The code that needs an immediate refresh on return does it itself, with its own line. */
     try {
         global.document.addEventListener("visibilitychange", function () {
+            var ks = names(), now = Date.now(), i, j;
             if (!hidden()) {
-                var ks = names(), now = Date.now();
-                for (var i = 0; i < ks.length; i++) if (!jobs[ks[i]].hidden) jobs[ks[i]].next = now + jobs[ks[i]].ms;
+                for (i = 0; i < ks.length; i++) {
+                    j = jobs[ks[i]];
+                    if (j.hidden || j.next > now) continue;
+                    j.next += Math.ceil((now - j.next + 1) / j.ms) * j.ms;
+                }
+            } else {
+                rafLast = 0;   /* review round 84: frames stop while hidden, and the first one on return was logged as a
+                                  whole-absence "frame gap" - it spoilt max and the tear diagnosis */
             }
             arm();
         });
@@ -1244,7 +1399,11 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         }
         if (APL.netBusy) APL.netBusy(true, (opts && opts.busyWord) || "");   /* v8.9.108 (audit B42): the line comes from the fetch layer */
         var pr = new Promise(function (resolve, reject) {
-            var done = false, ctl = null, o = opts || {};
+            var done = false, ctl = null, o = {};
+            /* a copy of the caller's options, not the object itself: the abort signal was written onto theirs, so two
+               requests sharing one options object left the first one un-abortable and its timeout unable to stop it
+               (review round 17, 1 Jan 2027) */
+            try { if (opts) for (var k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k]; } catch (eO) {}
             try { ctl = global.AbortController ? new global.AbortController() : null; } catch (e) { ctl = null; }
             if (ctl) o.signal = ctl.signal;
             var to = global.setTimeout(function () {
@@ -1274,7 +1433,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
        (a fast answer never flashes it), says the newest request still pending, and hides itself after 20 s whatever
        happens, so a stuck request can never leave a line on the screen for ever. It is text on the page only:
        it never blocks a key, a timer or a repaint. */
-    var busyN = 0, busyEl = null, busyTimer = null, busyShow = null, busyStack = [], busyUp = false;
+    var busyN = 0, busyEl = null, busyTimer = null, busyShow = null, busyStack = [], busyUp = false, busyMuted = false;
     /* v8.9.108 (review 1): one label for one request meant that when the prayer times finished while the weather
        was still loading, the line kept naming the prayer times. The labels are kept in a stack now and the line
        names the most recent request that is still pending. Requests that finish out of order can name each other
@@ -1303,7 +1462,7 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         busyUp = busyN > 0;
     }
     function busy(on, word) {
-        if (on) { busyN++; if (word) busyStack.push(String(word)); }
+        if (on) { busyN++; busyMuted = false; if (word) busyStack.push(String(word)); }
         else {
             busyN = Math.max(0, busyN - 1);
             if (busyN === 0) busyStack.length = 0;
@@ -1313,11 +1472,21 @@ typeof globalThis === "undefined" && (window.globalThis = window);
             /* v8.9.108 (review 1): the line was only painted when the 400 ms timer fired, so a request that ended
                while another was still running left the finished request's name on screen. If the line is already
                up, repaint it with the request that is pending now. */
+            if (busyTimer) global.clearTimeout(busyTimer);
+            /* review round 84 (Claude): this used to zero the counter, so when a request outlived 20 s and a newer one
+               started, the old request's busy(false) took the new one's count down and hid its line. The line is hidden
+               after 20 s instead and the count is left alone, so every request takes off exactly what it added. */
+            busyTimer = global.setTimeout(function () {
+                busyTimer = null;
+                busyMuted = true;
+                if (busyEl) busyEl.style.display = "none";
+                busyUp = false;
+            }, 20000);   /* the line can never stick */
+            if (busyMuted) return busyN;   /* already hidden for this round: a late finish must not put it back up */
             if (busyUp) busyPaint();   /* the line is already up: name the request that is pending now */
             else if (!busyShow) busyShow = global.setTimeout(function () { busyShow = null; if (busyN > 0) busyPaint(); }, 400);
-            if (busyTimer) global.clearTimeout(busyTimer);
-            busyTimer = global.setTimeout(function () { busyN = 0; busyStack.length = 0; busyPaint(); }, 20000);   /* the line can never stick */
         } else {
+            busyMuted = false;
             if (busyShow) { global.clearTimeout(busyShow); busyShow = null; }
             if (busyTimer) { global.clearTimeout(busyTimer); busyTimer = null; }
             busyPaint();
@@ -7578,7 +7747,12 @@ window.APL_LANG_FR = {
  "B": "o",
  "KB": "Ko",
  "MB": "Mo",
- "GB": "Go"
+ "GB": "Go",
+ "Black screen": "Écran noir",
+ "Any key brings it back": "N'importe quelle touche le rétablit",
+ "Start": "Démarrer",
+ "The black screen is not available": "L'écran noir n'est pas disponible",
+ "One press": "Une pression"
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -8937,7 +9111,16 @@ APL.countBlocks = function (ms, cls) {
         });
     }
 
-    function sleepNow() { return remoteKey("KEY_POWER"); }
+    /* 1 Jan 2027 (owner, 1 Jan 2027): «شاشة سوداء تتشال بضغط اي زرار». The screen is not handed to the
+       platform any more: the app draws a black layer over itself (js/black-screen.js) and the first key of any kind
+       takes it off. KEY_POWER stays the fallback for a build that somehow has no layer, so this never becomes a
+       no-op. */
+    function sleepNow() {
+        /* 1 Jan 2027: show() says whether the layer really went up. A false (no body yet) falls through to the
+           power key instead of resolving with nothing on the screen and nothing done. */
+        try { if (APL.blackScreen && APL.blackScreen.show()) return Promise.resolve(); } catch (e) {}
+        return remoteKey("KEY_POWER");
+    }
 
     /* Abrar does not switch the screen to another input and does not launch anything: the platform
        app-control that did it is gone with the privilege it needed. After the adhan the card just closes. */
@@ -11328,50 +11511,118 @@ APL.countBlocks = function (ms, cls) {
         } catch (e) { done([]); }
     }
 
-    /* the copy: temp name, size check, rename, and only then the pref the Home Screen reads */
-    function copyIn(entry, done) {
+    /* the copy: temp name, size check, rename, and only then the pref the Home Screen reads.
+
+       1 Jan 2027 (review round 3, ChatGPT, verified against docs.tizen.org/filesystem API): the launcher's version
+       called entry.copyTo(fileHandle, cb) and file.moveTo(dir, name, cb, fail). Tizen's signatures are
+         copyTo(originFilePath, destinationFilePath, overwrite, onsuccess, onerror)
+         moveTo(originFilePath, destinationFilePath, overwrite, onsuccess, onerror)
+       on the DIRECTORY handle - both arguments are paths and the overwrite flag is not optional. Passing a File
+       handle as the destination is a TypeMismatchError, so the copy never happened. The stick's own directory is
+       the one that copies (the source must be under the invoking directory), and the destination is a full path
+       inside wgt-private. Every failure path deletes the temporary file, and the final name is written with
+       overwrite true so the second wallpaper replaces the first instead of failing. */
+    function wipe(dir, name, done) {
+        try {
+            var old = dir.resolve ? dir.resolve(name) : null;
+            if (old && old.deleteFile) { old.deleteFile(function () { done(); }, function () { done(); }); return; }
+        } catch (e) {}
+        done();
+    }
+
+    /* a copied picture that is no longer the wallpaper is deleted: a TV has little storage, and the copy was only
+       ever made so the Home Screen would not depend on the stick. */
+    function drop(path, done) {
+        done = done || function () {};
+        if (!path) { done(); return; }
         var f = fs();
-        if (!f || !entry) { done(""); return; }
+        if (!f) { done(); return; }
+        try {
+            f.resolve(FOLDER, function (dir) {
+                var name = String(path).split("/").pop();
+                if (!name) { done(); return; }
+                wipe(dir, name, done);
+            }, function () { done(); });
+        } catch (e) { done(); }
+    }
+
+    /* the storage the entry was SCANNED from, not a fresh look at the list (round 79, ChatGPT): enumerating again could
+       pick a different stick - another one inserted, or this one pulled - and the copy would run against the wrong
+       directory for an entry that belongs to the first. */
+    function copyIn(storage, entry, done) {
+        var f = fs();
+        if (!f || !storage || !entry || !entry.fullPath) { done(""); return; }
         var ext = (String(entry.name).match(OK_EXT) || [".jpg"])[0].toLowerCase();
         var finalName = BASE + ext, tempName = BASE + ".part" + ext;
         try {
             f.resolve(FOLDER, function (dir) {
-                dir.createFile(tempName, function (tmp) {
-                    entry.copyTo(tmp, function () {
-                        var size = Number(tmp.fileSize || 0);
-                        if (size && size > MAX_BYTES) { try { tmp.deleteFile(function () {}, function () {}); } catch (e) {} done(""); return; }
+                var tempPath = dir.fullPath + "/" + tempName, finalPath = dir.fullPath + "/" + finalName;
+                var failed = function () { wipe(dir, tempName, function () { done(""); }); };
+                try {
+                    f.resolve(storage.label, function (usb) {
                         try {
-                            if (tmp.moveTo) {
-                                tmp.moveTo(dir, finalName, function (moved) { done(moved && moved.fullPath ? moved.fullPath : ""); },
-                                    function () { done(""); });
-                            } else { done(tmp.fullPath || ""); }
-                        } catch (e2) { done(""); }
+                            usb.copyTo(entry.fullPath, tempPath, true, function (copied) {
+                                var size = Number((copied && copied.fileSize) || 0);
+                                /* an unknown or zero size is a failed copy, not a small one: the wallpaper would be
+                                   a broken picture and nothing would say so */
+                                if (!(size > 0) || size > MAX_BYTES) { failed(); return; }
+                                try {
+                                    dir.moveTo(tempPath, finalPath, true, function (moved) {
+                                        done((moved && moved.fullPath) ? moved.fullPath : finalPath);
+                                    }, failed);
+                                } catch (e3) { failed(); }
+                            }, failed);
+                        } catch (e2) { failed(); }
                     }, function () { done(""); });
-                }, function () { done(""); });
+                } catch (e1) { failed(); }
             }, function () { done(""); });
         } catch (e4) { done(""); }
     }
 
     /* the whole flow, with the choice made by the caller (a list index), so the picker can show the names */
+    var busy = false;
     function choose(index, done) {
+        if (busy) { done(""); return; }                 /* one copy at a time: two taps must not fight over the file */
         var st = storages();
         if (!st.length) { toast(T("مفيش فلاشة متوصّلة", "No USB stick is connected")); done(""); return; }
+        busy = true;
+        var finish = function (path) { busy = false; done(path); };
+        var prev = saved();
         scan(st[0], function (files) {
-            if (!files.length) { toast(T("مفيش صور JPG أو PNG على الفلاشة (بحد أقصى ٨ ميجا)", "No JPG or PNG pictures on the stick (8 MB at most)")); done(""); return; }
+            if (!files.length) { busy = false; toast(T("مفيش صور JPG أو PNG على الفلاشة (بحد أقصى ٨ ميجا)", "No JPG or PNG pictures on the stick (8 MB at most)")); done(""); return; }
             var e = files[Math.max(0, Math.min(files.length - 1, index | 0))];
-            copyIn(e, function (path) {
-                if (!path) { toast(T("مقدرتش أنسخ الصورة · الخلفية القديمة زي ما هي", "The picture could not be copied - the old wallpaper stays")); done(""); return; }
+            copyIn(st[0], e, function (path) {
+                if (!path) { busy = false; toast(T("مقدرتش أنسخ الصورة · الخلفية القديمة زي ما هي", "The picture could not be copied - the old wallpaper stays")); done(""); return; }
                 setPref(KEY, path);
                 setPref("wallpaperPick", "usb");
                 setPref("wallpapers", true);
+                /* the pref has to be readable back, or the screen would say it worked and show nothing */
+                if (saved() !== path) { busy = false; toast(T("مقدرتش أحفظ الخلفية", "The wallpaper could not be saved")); done(""); return; }
+                /* round 79 (ChatGPT): the picture is already in place under its fixed name at this point, so a failed
+                   wallpaperPick does not lose it - but the Home would keep showing the old wallpaper while the app says
+                   it worked. Both prefs the rest of the app reads are checked, and the message says what is true. */
+                if (pref("wallpaperPick") !== "usb") {
+                    busy = false;
+                    toast(T("الصورة اتنسخت بس الاختيار ماتحفظش · جرّب تاني", "The picture was copied but the choice was not saved - try again"));
+                    done("");
+                    return;
+                }
+                /* the picture this one replaces goes: without this every change left up to 8 MB behind on the TV */
+                if (prev && prev !== path) drop(prev);
                 toast(T("الخلفية اتنسخت على التلفزيون واشتغلت", "The wallpaper was copied to the TV and is on"));
-                done(path);
+                finish(path);
             });
         });
     }
 
     function saved() { var p = pref(KEY); return typeof p === "string" ? p : ""; }
-    function clear() { setPref(KEY, ""); setPref("wallpaperPick", ""); }
+    /* taking the wallpaper off the stick leaves the copy behind on a TV with little storage: it goes too */
+    function clear() {
+        var p = saved();
+        setPref(KEY, "");
+        setPref("wallpaperPick", "");
+        drop(p);
+    }
 
     APL.usbWall = {
         storages: storages,
@@ -11423,7 +11674,9 @@ APL.countBlocks = function (ms, cls) {
         { k: "fx_blur_bg", c: "fx-blur-bg", ar: "الخلفية الضبابية", en: "Blurred background" }
     ];
     /* the three that are motion, so reduce-motion turns them off whatever the user chose */
-    var MOTION = { fx_spring_physics: 1, fx_living_mesh: 1, fx_aurora_glow: 1 };
+    /* 1 Jan 2027 (review round 4): the weather icons are an infinite animation too, so reduce-motion wins over
+       them the same way it does over the other three. */
+    var MOTION = { fx_spring_physics: 1, fx_living_mesh: 1, fx_aurora_glow: 1, fx_animated_weather: 1 };
 
     function pref(k) { try { return sys.pref(k); } catch (e) { return undefined; } }
     function setPref(k, v) { try { sys.setPref(k, v); } catch (e) {} }
@@ -11491,6 +11744,15 @@ APL.countBlocks = function (ms, cls) {
             if (pref("fx_eastern_numerals") !== want) setPref("fx_eastern_numerals", want);
         });
 
+        /* 1 Jan 2027 (review round 4): the two digit settings were only reconciled when one of them CHANGED, so a
+           TV that had fx_eastern_numerals true and digitStyle "west" (or the other way round) kept both until the
+           user touched one. They are put in step once, here, before anything is drawn. */
+        try {
+            var wantArabic = pref("fx_eastern_numerals") === true || pref("digitStyle") === "arabic";
+            if (pref("fx_eastern_numerals") !== wantArabic) setPref("fx_eastern_numerals", wantArabic);
+            if ((pref("digitStyle") === "arabic") !== wantArabic) setPref("digitStyle", wantArabic ? "arabic" : "west");
+        } catch (e0) {}
+
         if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply);
         else apply();
 
@@ -11550,18 +11812,43 @@ APL.countBlocks = function (ms, cls) {
         return d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate();
     }
 
-    var store = null, saveT = 0;
+    var store = null, saveT = 0, full = false;   /* full: the store would not take even one day (see save()) */
     function load() {
         if (store) return store;
         try { store = JSON.parse(global.localStorage.getItem(KEY) || "null"); } catch (e) { store = null; }
         if (!store || typeof store !== "object" || !store.days) store = { since: dayKey(), days: {} };
         return store;
     }
+    function write() {
+        var s = load();
+        try { global.localStorage.setItem(KEY, JSON.stringify(s)); full = false; return true; } catch (e) { return false; }
+    }
     function save() {
         if (saveT) return;
         saveT = global.setTimeout(function () {
             saveT = 0;
-            try { global.localStorage.setItem(KEY, JSON.stringify(load())); } catch (e) {}
+            prune();
+            if (write()) return;
+            /* the store is full: keep the last two weeks instead of sixty-two, and if even that does not fit,
+               drop the oldest days one by one. A counter that stops recording without saying so is worse than
+               a shorter history. */
+            /* round 81 (Claude, run in a harness): the old code deleted days from the LIVE store and only then tried to
+               write, so a store that was full for a while left the history trimmed to one day in memory - and the first
+               write that succeeded then put that one day over the 62 still saved on disk. The trimming now happens on a
+               copy, one day at a time, and the live store is only replaced by a copy that was actually written. */
+            var live = load(), keys = Object.keys(live.days).sort(), t = { since: live.since, days: {} }, i;
+            for (i = 0; i < keys.length; i++) t.days[keys[i]] = live.days[keys[i]];
+            for (i = 0; i < keys.length; i++) {
+                if (i) delete t.days[keys[i - 1]];
+                try {
+                    global.localStorage.setItem(KEY, JSON.stringify(t));
+                    store = t; full = false;
+                    return;
+                } catch (eW) {}
+            }
+            /* one day left and still no room (review round 14, ChatGPT, 1 Jan 2027): the figures were kept in memory
+               and never written, and nothing said so. The screen that shows them says it now, from this flag. */
+            full = true;
         }, 4000);
     }
     function prune() {
@@ -11569,14 +11856,22 @@ APL.countBlocks = function (ms, cls) {
         for (i = 0; i < keys.length - KEEP_DAYS; i++) delete s.days[keys[i]];
     }
     function on() { try { return APL.sys && APL.sys.pref ? APL.sys.pref("dataUsage") !== false : true; } catch (e) { return true; } }
+    /* the size of a body we have as text: UTF-8 bytes, not UTF-16 units. An Arabic response is two bytes per
+       character, and counting characters under-reported it by half (review round 2, Gemini, 1 Jan 2027). */
+    function bytesOf(s) {
+        s = String(s == null ? "" : s);
+        try { if (global.TextEncoder) return new global.TextEncoder().encode(s).length; } catch (e) {}
+        try { if (global.Blob) return new global.Blob([s]).size; } catch (e2) {}
+        return s.length;
+    }
+
     function add(src, bytes) {
         if (!on()) return;                 /* the counter can be switched off: a local record nobody asked for is still a record */
         bytes = Math.round(Number(bytes) || 0);
         if (bytes <= 0 || bytes > 4 * 1024 * 1024 * 1024) return;   /* a bad Content-Length must not poison the day */
         var s = load(), k = dayKey(), day = s.days[k] || (s.days[k] = {});
         day[src] = (day[src] || 0) + bytes;
-        prune();
-        save();
+        save();                      /* the pruning happens in the write, not on every byte counted */
     }
 
     /* ---------- measured: XMLHttpRequest, every call site at once ---------- */
@@ -11586,17 +11881,28 @@ APL.countBlocks = function (ms, cls) {
         xp.send = function () {
             var self = this;
             try {
-                self.addEventListener("load", function () {
+                if (self.__abCounted) { try { self.removeEventListener("load", self.__abCounted); } catch (e0) {} }
+                self.__abCounted = function () {
+                    try { self.removeEventListener("load", self.__abCounted); } catch (e0) {}
+                    self.__abCounted = null;
+                    /* round 81 (Claude, run in a harness): a local file is not internet data - the packaged data files are
+                       read through XHR too, and counting them made the figure a fiction. Only http(s) addresses count. */
+                    if (!/^https?:/i.test(String(self.__abUrl || ""))) return;
                     var len = 0;
                     try { var h = self.getResponseHeader("Content-Length"); if (h) len = parseInt(h, 10) || 0; } catch (e) {}
                     if (!len) {
                         var r = self.response;
-                        if (typeof r === "string") len = r.length;
-                        else if (r && r.byteLength) len = r.byteLength;
-                        else if (typeof self.responseText === "string") len = self.responseText.length;
+                        if (typeof r === "string") len = bytesOf(r);
+                        else if (r && typeof r.byteLength === "number") len = r.byteLength;
+                        else if (r && typeof r.size === "number") len = r.size;
+                        /* responseText THROWS InvalidStateError when the response type is json, blob, arraybuffer or
+                           document - the old code read it anyway, so those answers were never counted and the throw
+                           escaped the listener */
+                        else { try { if (typeof self.responseText === "string") len = bytesOf(self.responseText); } catch (eT) { len = 0; } }
                     }
                     add("data", len);
-                });
+                };
+                self.addEventListener("load", self.__abCounted);
             } catch (e) {}
             return xSend.apply(this, arguments);
         };
@@ -11613,7 +11919,14 @@ APL.countBlocks = function (ms, cls) {
                     var len = 0;
                     try { var h = res.headers && res.headers.get ? res.headers.get("content-length") : null; if (h) len = parseInt(h, 10) || 0; } catch (e) {}
                     if (len) { add("data", len); return; }
-                    if (res.clone) res.clone().text().then(function (t) { add("data", (t || "").length); }, function () {});
+                    /* a body we cannot read (opaque, or already consumed) is not guessed at: counting it as zero is
+                       honest, and cloning a big stream just to measure it costs RAM this TV does not have */
+                    if (res.type === "opaque" || !res.clone) return;
+                    /* round 81 (Claude, measured: a 100 000-byte binary body counted as 300 000): decoding a binary body
+                       as text turns every invalid byte into a 3-byte replacement character. The bytes are read as bytes. */
+                    var cl = res.clone();
+                    if (cl.arrayBuffer) { cl.arrayBuffer().then(function (b) { add("data", (b && b.byteLength) || 0); }, function () {}); return; }
+                    cl.text().then(function (t) { add("data", bytesOf(t)); }, function () {});
                 }, function () {});
             } catch (e) {}
             return p;
@@ -11672,7 +11985,12 @@ APL.countBlocks = function (ms, cls) {
             var d = radioLast >= 0 ? now - radioLast : 0;
             radioLast = now;
             if (d <= 0 || d > 20000) return;                 /* a seek or a stall, not playback */
-            var url = String(r.url || "");
+            /* APL.radio.url is a FUNCTION (radio.js: url: url), so String(r.url) was the source of that function and
+               the address never reached bitrate(): every station was counted at the fallback rate, whatever its own
+               stream said (review round 10, 1 Jan 2027). Read it the way the module offers it, and take a string
+               too, because a test or an older build may hand one over. */
+            var url = "";
+            try { url = String(typeof r.url === "function" ? (r.url() || "") : (r.url || "")); } catch (eU) { url = ""; }
             var kbps = bitrate(url) || RADIO_KBPS;
             add("radio", Math.round(d / 1000 * kbps * 1000 / 8));
         } catch (e) {}
@@ -11684,7 +12002,11 @@ APL.countBlocks = function (ms, cls) {
 
     /* ---------- what the screen reads ---------- */
     function totalOf(day) { var n = 0; for (var k in day) if (Object.prototype.hasOwnProperty.call(day, k)) n += Number(day[k]) || 0; return n; }
-    function today() { var d = load().days[dayKey()] || {}; return { bytes: totalOf(d), bySource: d }; }
+    function today() {
+        var d = load().days[dayKey()] || {}, copy = {};
+        for (var k in d) if (Object.prototype.hasOwnProperty.call(d, k)) copy[k] = d[k];
+        return { bytes: totalOf(d), bySource: copy };
+    }
     function month() {
         var s = load(), prefix = dayKey().slice(0, 7), n = 0, est = 0, by = {};
         Object.keys(s.days).forEach(function (k) {
@@ -11725,6 +12047,7 @@ APL.countBlocks = function (ms, cls) {
         fmt: fmt,
         reset: reset,
         add: add,               /* the test and any future module call this; nothing else should need to */
+        full: function () { return !!full; },   /* true when even one day would not fit: the figures are in memory only */
         estimatedSources: ESTIMATED,
         rates: { radio: RADIO_KBPS, quran: QURAN_KBPS }
     };
@@ -15528,6 +15851,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 fire();
             };
             x.onerror = function () { loading = false; tried = true; fire(); };
+            /* round 23: a read that stalls left loading = true for ever - no ayah, no retry, and every later caller
+               queued behind it. The timeout ends it the same way a failure does. */
+            x.timeout = 15000;
+            x.ontimeout = x.onerror;
             x.send();
         } catch (e) { loading = false; tried = true; fire(); }
     }
@@ -15623,7 +15950,9 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     function asset(p) { return p && global.APL_ASSET ? global.APL_ASSET(p) : p; }
     function volume() {
         var v = parseFloat(sys.pref("prayerAlertVolume"));
-        return (v >= 0 && v <= 1) ? v : 0.92;
+        /* round 42: this accepted 0 as a real volume, so a profile that somehow carried 0 played the adhan in silence,
+           while the scheduler's own clamp (prayer.js) treats anything under 0.1 as unset and uses 0.92. One rule. */
+        return (v >= 0.1 && v <= 1) ? v : 0.92;
     }
 
     /* 17 Dec 2026 (review N2): "ended" passed the event object straight into finish(), and finish treats any
@@ -18906,6 +19235,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             if (!d || !d.surahs || d.surahs.length !== 114) throw new Error("bad meta");
             meta = d;
             return d;
+        }, function (e) {
+            /* round 24: the rejected promise stayed cached, so after one failed read every later open got the same
+               rejection and the screen never recovered until the app restarted */
+            metaReq = null;
+            throw e;
         });
         return metaReq;
     }
@@ -20087,8 +20421,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     function fetchList(pkgs) {
         var ctl = global.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
         var filter = { objectTypes: ["MOVIE", "SHOW"] }; if (pkgs) filter.packages = pkgs;
-        return global.fetch(GQL, { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl && ctl.signal,
-            body: JSON.stringify({ query: QUERY, variables: { country: state.country, language: lang(), filter: filter, first: 24 } }) })
+        var req = global.fetch(GQL, { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl && ctl.signal,
+            body: JSON.stringify({ query: QUERY, variables: { country: state.country, language: lang(), filter: filter, first: 24 } }) });
+        /* round 31: without AbortController the 9 s timer did nothing at all - the fetch could hang for ever and
+           state.loading stayed true, so the artwork never loaded and never retried. The race is the timeout then. */
+        if (!ctl) {
+            req = Promise.race([req, new Promise(function (_, rej) { setTimeout(function () { rej(new Error("JustWatch timeout")); }, 9000); })]);
+        }
+        return req
             .then(function (r) { if (!r.ok) throw new Error("JustWatch " + r.status); return r.json(); })   /* v8.9.98: the 9 s timeout also covers reading the body */
             .then(function (j) { clearTimeout(to); if (j && j.errors && !j.data) throw new Error("JustWatch query error"); return parse(j); },
                   function (e) { clearTimeout(to); throw e; });
@@ -23188,6 +23528,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     try { cb(null, JSON.parse(r.responseText)); } catch (err) { cb(err); }
                 };
                 r.onerror = function () { cb(new Error("XHR failed")); };
+                r.timeout = 15000;         /* round 19: this fallback could hang for ever and the page waited on it */
+                r.ontimeout = r.onerror;
                 r.send();
             });
         } else {
@@ -23197,6 +23539,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 try { cb(null, JSON.parse(r.responseText)); } catch (err) { cb(err); }
             };
             r.onerror = function () { cb(new Error("XHR failed")); };
+            r.timeout = 15000;                 /* round 19: this fallback could hang for ever and the page waited on it */
+            r.ontimeout = r.onerror;
             r.send();
         }
     }
@@ -26087,7 +26431,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             .concat([["usb", L("صورة من فلاشة USB", "Picture from a USB stick")]]);
         var box = el("div", "pm-box pm-box--side"), card = el("div", "pm-card pm-card--side");
         card.appendChild(el("div", "pm-head", '<h3>' + L("اختيار الخلفية", "Choose a Background") + '</h3>'));
-        var list = el("div", "pm-list pm-list--side"), rows = [], idx = 0, saved = W.pinned() || "";
+        /* 1 Jan 2027 (review round 13, Gemini): the highlight was worked out from W.pinned(), which for a picture off
+           a stick returns the copied PATH, not the row's key - so with a USB wallpaper on, no row in this list was
+           lit at all. The list is built from wallpaperPick, so the highlight is read from wallpaperPick. */
+        var saved = String(sys.pref("wallpaperPick") || "");
+        if (saved === "custom" && !W.pinned()) saved = "";   /* a link that would not load is not the selection */
+        var list = el("div", "pm-list pm-list--side"), rows = [], idx = 0;
         items.forEach(function (it, i) {
             var r = el("div", "pm-pick" + (it[0] === saved ? " is-on" : ""), "<span>" + it[1] + "</span>");
             r.addEventListener("click", function () { focus(i); choose(); });
@@ -26117,6 +26466,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 APL.usbWall.choose(0, function () {});
                 return;
             }
+            /* 1 Jan 2027: picking anything else makes the copied USB picture dead weight - it is deleted, not left on
+               a TV with little storage. The usb row then shows nothing until a stick is read again. */
+            if (items[idx][0] !== "usb" && APL.usbWall && APL.usbWall.saved()) APL.usbWall.clear();
             sys.setPref("wallpaperPick", items[idx][0]);
             if (sys.pref("wallpapers") === false) sys.setPref("wallpapers", true);
             if (APL.toast) APL.toast(items[idx][1], true);
@@ -30798,6 +31150,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.92:  «شاشة سوداء» في «المظهر» — الشاشة بتبقى سودة جوه أبرار، وأي زرار في الريموت بيرجّعها ومايعملش حاجة تانية في نفس الضغطة، والصوت والأذان شغالين عادي تحتها · خلفية من فلاشة USB بتتنسخ على التلفزيون الأول · عشرة مؤثرات بصرية كلها مطفية لحد ما تشغّلها · وقسم «استهلاك البيانات»: عدّاد على التلفزيون نفسه، مفيش أي إرسال لأي مكان.",
+                "✔ 1.0.91:  خلفية من فلاشة USB — الصورة بتتنسخ على التلفزيون الأول فتقدر تشيل الفلاشة والخلفية تفضل · وعشرة مؤثرات بصرية في «المؤثرات البصرية» جوه الإعدادات، كلها مطفية لحد ما تشغّلها · وصف «إطفاء الشاشة الآن» في «المظهر» · وقسم «استهلاك البيانات»: عدّاد على التلفزيون نفسه يوريك استهلاك أبرار (المقيس، والتقديري مكتوب جنبه) — مفيش أي إرسال لأي مكان.",
                 "✔ 1.0.90:  التحديث بقى من TV-Store على التلفزيون — صف النسخة الجديدة في «حول» مبقاش يفتح متصفح ولا يقول «تنزيل وتثبيت يدوي»؛ بيفتح صفحة أبرار في TV-Store على الشاشة، ولو TV-Store مش موجود بيقول كده ومابيفتحش حاجة. وسجل منبهات الصلاة مبقاش يضيّع منبه: أي حذف بيفشل بيسيب الرقم في السجل، و«موجود بالفعل» بيتقرا من النظام مش من السجل، وقراءة تأكيد بتفشل معناها «مش عارف» مش «اتشال»؛ وقايمة منبهات من غير أرقام بقت «مش معروفة» مش «فاضية».",
                 "✔ 1.0.89:  الحكمة على الشاشة الرئيسية بقت النص لوحده من غير سطر مصدر · صفحة الصلاة بقت تفتح على أول مربع في أول صف، والشمال واليمين بيلفّوا جوه نفس الصف بدل ما يقفوا عند آخره · واختبار جديد بيمنع أي CSS selector مكسور",
                 "✔ 1.0.88:  المهام: الساعة بقت بالدقايق (٩:٣٠ م بدل ٩ م)، والمهمة اللي خلّصتها مابقتش تلبس «فات»، والترتيب بقى المتأخر الأول ثم الأقرب ثم المكتمل · ورياض الصالحين بقى فيه سطر المصدر: sunnah.com",
@@ -30925,6 +31279,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.92:  A Black screen in Appearance - the picture goes black inside Abrar, and any key on the remote brings it back without doing anything else in that press; the sound and the adhan keep playing under it - a wallpaper from a USB stick, copied onto the TV first - ten visual effects, all off until you switch them on - and a Data usage section: a counter on this TV, with nothing sent anywhere.",
+                "✔ 1.0.91:  A wallpaper from a USB stick - the picture is copied onto the TV first, so you can take the stick out and the wallpaper stays - ten visual effects in Settings › Visual effects, all off until you switch them on - a Sleep now row in Appearance - and a Data usage section: a counter on this TV that shows what Abrar itself used (measured, with the estimated part named beside it), and nothing is sent anywhere.",
                 "✔ 1.0.90:  Updates come from TV-Store on the TV now - the new-version row in About no longer opens a browser or says \"download and install manually\"; it opens Abrar's page in TV-Store on the screen itself, and when TV-Store is not on the TV it says so and opens nothing. The prayer alarm record no longer loses an alarm: a remove that fails keeps its id for the next sync, \"already registered\" is read from the system (getAll) rather than the local record, a confirmation read that fails means \"I do not know\" rather than \"it is gone\"; and a system list with no ids reads as unknown, not empty.",
                 "✔ 1.0.89:  The wisdom card on Home is the text alone, with no source line under it - the Prayer page opens on the first tile of the first row and the arrows wrap inside the row instead of stopping at its end - and a new test refuses any broken CSS selector",
                 "✔ 1.0.88:  Tasks: the time now carries its minutes (9:30 pm, not 9 pm), a task you finished no longer wears «missed», and the list puts what was missed first, then the nearest, then what is done - and Riyad as-Salihin now names its source: sunnah.com",
@@ -32671,11 +33027,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function rwLoad() {
         if (RW.data || RW.loading) return;
+        /* round 27: rwSync asks for the file whenever RW.data is empty, and rwSync runs on every rotation - so a
+           missing or unreadable file meant one failed read every 25 seconds, for as long as the widget lived. One
+           attempt per ten minutes now, the same rule the daily-ayah reader keeps. */
+        if (RW.tried && Date.now() - RW.tried < 600000) return;
         RW.loading = true;
         if (APL.dataPack && APL.dataPack.has("data/ramadan/ramadan.json")) {        /* v1.0.24: packed */
             APL.dataPack.get("data/ramadan/ramadan.json", function (e, j) {
                 RW.loading = false;
-                if (!e && j && j.items && j.items.length) { RW.data = j.items; rwSync(true); }
+                if (!e && j && j.items && j.items.length) { RW.data = j.items; rwSync(true); } else { RW.tried = Date.now(); }
             });
             return;
         }
@@ -32684,9 +33044,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         r.timeout = 15000;
         r.onload = function () {
             RW.loading = false;
-            try { var j = JSON.parse(r.responseText); if (j && j.items && j.items.length) { RW.data = j.items; rwSync(true); } } catch (e) {}
+            try { var j = JSON.parse(r.responseText); if (j && j.items && j.items.length) { RW.data = j.items; rwSync(true); return; } } catch (e) {}
+            RW.tried = Date.now();   /* a body that is not the file counts as a failure: do not ask again in a hurry */
         };
-        r.onerror = r.ontimeout = function () { RW.loading = false; };
+        r.onerror = r.ontimeout = function () { RW.loading = false; RW.tried = Date.now(); };
         r.send();
     }
     /* v8.7.87: two live items inside the same widget (same look, same size): the Iftar / Suhoor countdown, and on the odd nights of the last ten the
@@ -36540,6 +36901,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 cb(vt || "", "");
             });
         };
+        /* a local read that stalls must end in the same place as one that fails, not wait for ever (round 19) */
+        xhrT.timeout = 15000;
+        xhrT.ontimeout = xhrT.onerror;
         xhrT.send();
     }
 
@@ -36557,6 +36921,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         xhrM.responseType = "json";
         xhrM.onload = function () { metaDone(xhrM.status === 200 ? xhrM.response : null); };
         xhrM.onerror = function () { cb(""); };
+        xhrM.timeout = 15000;
+        xhrM.ontimeout = xhrM.onerror;
         xhrM.send();
     }
 
@@ -36594,6 +36960,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             xhrJ.responseType = "json";
             xhrJ.onload = function () { juzDone(xhrJ.status === 200 ? xhrJ.response : null); };
             xhrJ.onerror = function () { cb(""); };
+            xhrJ.timeout = 15000;
+            xhrJ.ontimeout = xhrJ.onerror;
             xhrJ.send();
         } catch (e) { cb(""); }
     }
@@ -37560,6 +37928,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     xhrS.responseType = "json";
                     xhrS.onload = function () { searchDone(xhrS.status === 200 ? xhrS.response : null); };
                     xhrS.onerror = checkDone;
+                    xhrS.timeout = 15000;
+                    xhrS.ontimeout = checkDone;
                     xhrS.send();
                 }
             } else {
@@ -37578,6 +37948,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     xhrM.responseType = "json";
                     xhrM.onload = function () { metaDone2(xhrM.status === 200 ? xhrM.response : null); };
                     xhrM.onerror = checkDone;
+                    xhrM.timeout = 15000;
+                    xhrM.ontimeout = checkDone;
                     xhrM.send();
                 }
             } else {
@@ -41658,6 +42030,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     /* ---------- the six sections ---------- */
+    /* 1 Jan 2027 (review round 20): the auto-location switch registered a new prayerCity listener every time it was
+       switched on, and sys.onPref has no way to take one off, so the listeners piled up for the life of the app - each
+       city change then ran every one of them. One listener, registered once, calling whichever activation is current. */
+    var autoReport = null, autoWatched = false;
     function rowsCity() {
         return [
             {
@@ -41695,7 +42071,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                         try { say(APL.autoLocation.describe ? APL.autoLocation.describe() : L("تم تحديد الموقع", "Location set")); } catch (e2) {}
                     };
                     global.setTimeout(report, 4000);
-                    try { if (sys.onPref) sys.onPref("prayerCity", function () { global.setTimeout(report, 300); }); } catch (e3) {}
+                    autoReport = report;
+                    if (!autoWatched) {
+                        autoWatched = true;
+                        try {
+                            if (sys.onPref) sys.onPref("prayerCity", function () {
+                                if (!autoReport) return;
+                                global.setTimeout(function () { if (autoReport) autoReport(); }, 300);
+                            });
+                        } catch (e3) {}
+                    }
                 } }
             }
         ];
@@ -42002,18 +42387,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function rowsLook() {
         return [
-            /* 1 Jan 2027 (owner, 23 Dec): sys.sleepNow() has existed since the launcher (system.js, KEY_POWER to the
-               platform) and nothing in Abrar could reach it - the same gap «المحراب» had. One row, no control
-               centre: the launcher's own row is «Sleep Now» and nothing else. It sits FIRST in the section for the
-               same reason «المحراب الحي» does: this probe presses OK on a section's last row and expects a value to
-               change, and an action row would act instead. */
+            /* 1 Jan 2027 (owner, 1 Jan 2027): «متنساش خيار شاشة سوداء تتشال بضغط اي زرار». Not KEY_POWER to
+               the TV: a black layer inside the app, taken off by the first key of any kind (js/black-screen.js).
+               The row says so beside the name, because a black screen with no stated way back is a fright. It sits
+               FIRST in the section for the same reason «المحراب الحي» does: the settings probe presses OK on a
+               section's last row and expects a value to change, and an action row would act instead. */
             {
-                label: L("إطفاء الشاشة الآن", "Sleep now"),
-                value: function () { return L("بضغطة", "One press"); },
-                action: L("إطفاء", "Sleep"),
+                label: L("شاشة سوداء", "Black screen"),
+                value: function () { return L("أي زرار يرجّعها", "Any key brings it back"); },
+                action: L("تشغيل", "Start"),
                 run: function () {
-                    var p = APL.sys && APL.sys.sleepNow ? APL.sys.sleepNow() : null;
-                    if (p && p.catch) p.catch(function () { say(L("الشاشة مش استجابت", "The screen did not respond")); });
+                    if (APL.blackScreen) { APL.blackScreen.show(); return; }
+                    say(L("الشاشة السوداء مش متاحة", "The black screen is not available"));
                 }
             },
             /* 14 Dec 2026 (owner, via Muse): the theme, the text colour and the home text sit together at the
@@ -42084,7 +42469,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* design round 20 (owner's decision): the text colour is its own section, right after Appearance.
        Inside Appearance its four rows pushed that panel's footer under the nav bar and buried the one
        customisation the owner asked for at the bottom of a mixed list. */
-    /* 1 Jan 2027 (owner, 23 Dec: «زود فيهم كل المميزات دي بلا استثناء»): the launcher's ten visual effects, as
+    /* 1 Jan 2027 (owner, 23 Dec: «زود فيهم كل المميزات دي بلا استثناء»): the launcher's visual effects (twelve in
+       the list the module publishes), as
        switches. The list comes from the module itself (js/visual-fx.js) so a new effect cannot be added there and
        be missing here. Every one is off unless its pref is exactly true; the three that are motion are named as
        such, because «تقليل الحركة» turns them off whatever the switch says. */
@@ -42092,9 +42478,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function rowsFx() {
         var list = (APL.visualEffects && APL.visualEffects.list) ? APL.visualEffects.list() : [];
         return list.map(function (f) {
+            /* 1 Jan 2027 (review round 5, Gemini): with reduce-motion on, the three (now four) motion effects are
+               switched off whatever the pref says, so a row that read "On" would be lying about the screen. The
+               value says so; the switch still shows what the user chose, which is what it changes. */
+            function suppressed() { return f.motion && pref("reduceMotion") === true; }
             return {
                 label: L(f.ar, f.en) + (f.motion ? L(" · حركة", " · motion") : ""),
-                value: function () { return onOff(pref(f.key) === true); },
+                value: function () {
+                    if (pref(f.key) !== true) return onOff(false);
+                    return suppressed() ? L("مفعّل · الحركة مقلّلة", "On · reduced motion") : onOff(true);
+                },
                 sw: { on: function () { return pref(f.key) === true; }, set: function (v) { setPref(f.key, v); } }
             };
         });
@@ -42112,9 +42505,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var est = part === "month" ? m.estimated : 0;
             if (part === "today") {
                 est = 0;
-                for (var k in t.bySource) if (Object.prototype.hasOwnProperty.call(t.bySource, k) && DU.estimatedSources[k]) est += t.bySource[k];
+                for (var k in t.bySource) if (Object.prototype.hasOwnProperty.call(t.bySource, k) && DU.estimatedSources && DU.estimatedSources[k]) est += t.bySource[k];
             }
-            return DU.fmt(bytes) + (est > 0 ? L(" · منه تقديري", " · part estimated") : "");
+            /* a store that will not take even one day keeps the figures in memory only: the row says so rather than
+               showing a number that will be gone after a restart (review round 14, ChatGPT, 1 Jan 2027) */
+            var note = est > 0 ? L(" · منه تقديري", " · part estimated") : "";
+            if (part === "today" && DU.full && DU.full()) note += L(" · مش بيتسجل", " · not being saved");
+            return DU.fmt(bytes) + note;
         }
         function topName() {
             if (!DU) return L("غير متاح", "Not available");

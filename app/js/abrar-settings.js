@@ -176,6 +176,10 @@
     }
 
     /* ---------- the six sections ---------- */
+    /* 1 Jan 2027 (review round 20): the auto-location switch registered a new prayerCity listener every time it was
+       switched on, and sys.onPref has no way to take one off, so the listeners piled up for the life of the app - each
+       city change then ran every one of them. One listener, registered once, calling whichever activation is current. */
+    var autoReport = null, autoWatched = false;
     function rowsCity() {
         return [
             {
@@ -213,7 +217,16 @@
                         try { say(APL.autoLocation.describe ? APL.autoLocation.describe() : L("تم تحديد الموقع", "Location set")); } catch (e2) {}
                     };
                     global.setTimeout(report, 4000);
-                    try { if (sys.onPref) sys.onPref("prayerCity", function () { global.setTimeout(report, 300); }); } catch (e3) {}
+                    autoReport = report;
+                    if (!autoWatched) {
+                        autoWatched = true;
+                        try {
+                            if (sys.onPref) sys.onPref("prayerCity", function () {
+                                if (!autoReport) return;
+                                global.setTimeout(function () { if (autoReport) autoReport(); }, 300);
+                            });
+                        } catch (e3) {}
+                    }
                 } }
             }
         ];
@@ -520,18 +533,18 @@
     }
     function rowsLook() {
         return [
-            /* 1 Jan 2027 (owner, 23 Dec): sys.sleepNow() has existed since the launcher (system.js, KEY_POWER to the
-               platform) and nothing in Abrar could reach it - the same gap «المحراب» had. One row, no control
-               centre: the launcher's own row is «Sleep Now» and nothing else. It sits FIRST in the section for the
-               same reason «المحراب الحي» does: this probe presses OK on a section's last row and expects a value to
-               change, and an action row would act instead. */
+            /* 1 Jan 2027 (owner, 1 Jan 2027): «متنساش خيار شاشة سوداء تتشال بضغط اي زرار». Not KEY_POWER to
+               the TV: a black layer inside the app, taken off by the first key of any kind (js/black-screen.js).
+               The row says so beside the name, because a black screen with no stated way back is a fright. It sits
+               FIRST in the section for the same reason «المحراب الحي» does: the settings probe presses OK on a
+               section's last row and expects a value to change, and an action row would act instead. */
             {
-                label: L("إطفاء الشاشة الآن", "Sleep now"),
-                value: function () { return L("بضغطة", "One press"); },
-                action: L("إطفاء", "Sleep"),
+                label: L("شاشة سوداء", "Black screen"),
+                value: function () { return L("أي زرار يرجّعها", "Any key brings it back"); },
+                action: L("تشغيل", "Start"),
                 run: function () {
-                    var p = APL.sys && APL.sys.sleepNow ? APL.sys.sleepNow() : null;
-                    if (p && p.catch) p.catch(function () { say(L("الشاشة مش استجابت", "The screen did not respond")); });
+                    if (APL.blackScreen) { APL.blackScreen.show(); return; }
+                    say(L("الشاشة السوداء مش متاحة", "The black screen is not available"));
                 }
             },
             /* 14 Dec 2026 (owner, via Muse): the theme, the text colour and the home text sit together at the
@@ -602,7 +615,8 @@
     /* design round 20 (owner's decision): the text colour is its own section, right after Appearance.
        Inside Appearance its four rows pushed that panel's footer under the nav bar and buried the one
        customisation the owner asked for at the bottom of a mixed list. */
-    /* 1 Jan 2027 (owner, 23 Dec: «زود فيهم كل المميزات دي بلا استثناء»): the launcher's ten visual effects, as
+    /* 1 Jan 2027 (owner, 23 Dec: «زود فيهم كل المميزات دي بلا استثناء»): the launcher's visual effects (twelve in
+       the list the module publishes), as
        switches. The list comes from the module itself (js/visual-fx.js) so a new effect cannot be added there and
        be missing here. Every one is off unless its pref is exactly true; the three that are motion are named as
        such, because «تقليل الحركة» turns them off whatever the switch says. */
@@ -610,9 +624,16 @@
     function rowsFx() {
         var list = (APL.visualEffects && APL.visualEffects.list) ? APL.visualEffects.list() : [];
         return list.map(function (f) {
+            /* 1 Jan 2027 (review round 5, Gemini): with reduce-motion on, the three (now four) motion effects are
+               switched off whatever the pref says, so a row that read "On" would be lying about the screen. The
+               value says so; the switch still shows what the user chose, which is what it changes. */
+            function suppressed() { return f.motion && pref("reduceMotion") === true; }
             return {
                 label: L(f.ar, f.en) + (f.motion ? L(" · حركة", " · motion") : ""),
-                value: function () { return onOff(pref(f.key) === true); },
+                value: function () {
+                    if (pref(f.key) !== true) return onOff(false);
+                    return suppressed() ? L("مفعّل · الحركة مقلّلة", "On · reduced motion") : onOff(true);
+                },
                 sw: { on: function () { return pref(f.key) === true; }, set: function (v) { setPref(f.key, v); } }
             };
         });
@@ -630,9 +651,13 @@
             var est = part === "month" ? m.estimated : 0;
             if (part === "today") {
                 est = 0;
-                for (var k in t.bySource) if (Object.prototype.hasOwnProperty.call(t.bySource, k) && DU.estimatedSources[k]) est += t.bySource[k];
+                for (var k in t.bySource) if (Object.prototype.hasOwnProperty.call(t.bySource, k) && DU.estimatedSources && DU.estimatedSources[k]) est += t.bySource[k];
             }
-            return DU.fmt(bytes) + (est > 0 ? L(" · منه تقديري", " · part estimated") : "");
+            /* a store that will not take even one day keeps the figures in memory only: the row says so rather than
+               showing a number that will be gone after a restart (review round 14, ChatGPT, 1 Jan 2027) */
+            var note = est > 0 ? L(" · منه تقديري", " · part estimated") : "";
+            if (part === "today" && DU.full && DU.full()) note += L(" · مش بيتسجل", " · not being saved");
+            return DU.fmt(bytes) + note;
         }
         function topName() {
             if (!DU) return L("غير متاح", "Not available");

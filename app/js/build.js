@@ -1,11 +1,14 @@
-/* Build manifest for Abrar v1.0.90 (Tizen 6.0+) */
+/* Build manifest for Abrar v1.0.92 (Tizen 6.0+) */
 window.APL_BUILD = {
-  "commit": "b8d7881",
-  "builtAt": "2027-01-01T12:16:31",
-  "version": "1.0.90",
+  "commit": "3be4059",
+  "builtAt": "2027-01-01T22:34:47",
+  "version": "1.0.92",
   "custom": true,
   "scripts": [
     "js/errlog.js",
+  /* 1 Jan 2027: first, because the black screen's key listener is registered at load and has to run before the
+     screens' own capture listeners - a listener added when the layer opens would run after theirs. */
+  "js/black-screen.js",
     "js/lazy-load.js",
     "js/inflate.js",
     "js/lzma.js",
