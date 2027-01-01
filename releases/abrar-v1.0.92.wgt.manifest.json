@@ -1,11 +1,11 @@
 {
- "built_at": "2027-01-01T21:14:53Z",
- "commit": "296abb9f17b006f4f2891b709adf2db3f471705e",
+ "built_at": "2027-01-01T21:16:02Z",
+ "commit": "f404a1cb63bbee74da863155066ebcdcc09fc2b4",
  "files": {
   "LICENSES.md": {
-   "pkg_norm_sha256": "562fbfa65a61bbac03c982167b0392ebe8dbbc5ce61c3f371381c67f56e8cf0c",
-   "pkg_sha256": "562fbfa65a61bbac03c982167b0392ebe8dbbc5ce61c3f371381c67f56e8cf0c",
-   "src_sha256": "562fbfa65a61bbac03c982167b0392ebe8dbbc5ce61c3f371381c67f56e8cf0c"
+   "pkg_norm_sha256": "246bc61dbd463aace46d51f20c272496eaf7b611f29495f90020399fa50ba87c",
+   "pkg_sha256": "246bc61dbd463aace46d51f20c272496eaf7b611f29495f90020399fa50ba87c",
+   "src_sha256": "246bc61dbd463aace46d51f20c272496eaf7b611f29495f90020399fa50ba87c"
   },
   "assets/kids-lessons.webp": {
    "pkg_norm_sha256": "0687a2869be5769313066322f1860e7599bab0a287c8fff56e5d761266c27b33",
@@ -93,14 +93,14 @@
    "src_sha256": "8471375a9b829a6cb075695b8d7a24c8c7eb854e8b83d094ee9803f22e0308da"
   },
   "css/abrar-themes.css": {
-   "pkg_norm_sha256": "d2fba9bd9cf3b9f7893749e601d5e5ce6600272543cb2a1f07d626fa92748971",
-   "pkg_sha256": "d2fba9bd9cf3b9f7893749e601d5e5ce6600272543cb2a1f07d626fa92748971",
-   "src_sha256": "020c50cf7b07aeb55d3767e1c946592b038a0aceb6ab5a0d744e2b9874acda76"
+   "pkg_norm_sha256": "6a425b6c1c8487d16c8b48c551cf9212fc610632093b7a201bb71995a809182b",
+   "pkg_sha256": "6a425b6c1c8487d16c8b48c551cf9212fc610632093b7a201bb71995a809182b",
+   "src_sha256": "c73ac3752b923161e656f58a5c6882456452f4544d7c95196f8c5248f9ade09a"
   },
   "css/abrar.css": {
-   "pkg_norm_sha256": "de501ca8ae6cccfe0da4aca1a76dd4e206327d7802b600f3becbd1d41c355fd7",
-   "pkg_sha256": "de501ca8ae6cccfe0da4aca1a76dd4e206327d7802b600f3becbd1d41c355fd7",
-   "src_sha256": "721c1b0d05404f06ea8eea635f6d2dddcc2d307baf1edaaf8310aefb2a03fed5"
+   "pkg_norm_sha256": "af1dc43f7ec98ec139a53cf1fb707f4107ef5635c61720026e021e8f777aa594",
+   "pkg_sha256": "af1dc43f7ec98ec139a53cf1fb707f4107ef5635c61720026e021e8f777aa594",
+   "src_sha256": "33a537ae525e8a104fb6237a4e8367cbe363612ae6934c7dbcbeee3af461427f"
   },
   "css/custom.css": {
    "pkg_norm_sha256": "e3e5887567b3512dd4984dae0d747eadf557c58e5a8bd7979a0a1ea38b6b3018",
@@ -236,6 +236,11 @@
    "pkg_norm_sha256": "4bc9b6cda86ddcfa361e55d2d3a013b268f86886eda5c0b02e2fb2898b584749",
    "pkg_sha256": "4bc9b6cda86ddcfa361e55d2d3a013b268f86886eda5c0b02e2fb2898b584749",
    "src_sha256": "4bc9b6cda86ddcfa361e55d2d3a013b268f86886eda5c0b02e2fb2898b584749"
+  },
+  "fonts/ibm-plex-arabic-700.woff2": {
+   "pkg_norm_sha256": "0f8a03800fbb1997f7dda079cd5972958fa9bb399d056ea76a005285a7db7542",
+   "pkg_sha256": "0f8a03800fbb1997f7dda079cd5972958fa9bb399d056ea76a005285a7db7542",
+   "src_sha256": "0f8a03800fbb1997f7dda079cd5972958fa9bb399d056ea76a005285a7db7542"
   },
   "fonts/tasbih-numerals.ttf": {
    "pkg_norm_sha256": "efa2865ee7258a30c180e7ee3ef80c8a0261d64413fc7bb7a06d45495f64ba32",
@@ -874,7 +879,7 @@
   },
   "js/build.js": {
    "pkg_norm_sha256": "969a35648e7dc0d964303329f4fe64780c406345dc2c3af779cd309b34d465ea",
-   "pkg_sha256": "96971b041dd809737d3f57110baf34f336d76a219003f260e0c30d997ac54110",
+   "pkg_sha256": "65b58f7f233762de271dfcec4e0fdd4b24bc1403d670d5299075868f31dd1801",
    "src_sha256": "969a35648e7dc0d964303329f4fe64780c406345dc2c3af779cd309b34d465ea"
   },
   "js/chess-engine.js": {
@@ -1043,7 +1048,7 @@
    "src_sha256": "9b2df3c5b850848a7d57e7c08ef96db5374d01625df76c3ebb8f3ba949871c05"
   }
  },
- "manifest_written": "2027-01-01T21:14:54Z",
+ "manifest_written": "2027-01-01T21:18:25Z",
  "minified": [
   "css/abrar-blackout.css",
   "css/abrar-calc.css",
@@ -1069,8 +1074,8 @@
   "js/app.bundle.js"
  ],
  "package": "abrar-v1.0.92.wgt",
- "package_sha256": "b4e1b598b498c6707ef044c78a3bd1779d47a79a68dcd3112f27c41a9aca4880",
- "package_size": 9566035,
+ "package_sha256": "cd735c69bd749e66a5619850bea67a9568fce09b22bac17af66730b8cb3cb3cb",
+ "package_size": 9606761,
  "tree_dirty": true,
  "version": "1.0.92"
 }

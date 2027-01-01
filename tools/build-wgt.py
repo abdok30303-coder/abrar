@@ -55,6 +55,10 @@ def _deflate(raw, name):
 # settings-tree.js, background/daemon.sh, background/ramadan-cannon.sh - because a list of files that are not there
 # only suggests files are being shipped. tests/build-wgt.test.js fails if a name here is not in the tree.
 EXCLUDE_NAMES = {"TV-TEST.md", "CHANGELOG.md", "apl-diag.sh",
+                 # 1 Jan 2027 (round P3): QCF_SurahHeader.woff2 was declared in custom.css and used nowhere - no rule
+                 # and no script names the family. The file stays in the repo (nothing is deleted); it just stops
+                 # riding in the package. 118,288 bytes.
+                 "QCF_SurahHeader.woff2",
                  # one raw script nothing loads: kept in the repo, never shipped (keys.local.js and
                  # track-poster.js were removed from the tree on 13 Dec 2026 with the rest of the dead weight)
                  "track-viewer.js"}
