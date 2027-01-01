@@ -204,4 +204,10 @@ assert.ok(/items\[idx\]\[0\] !== "usb" && APL\.usbWall && APL\.usbWall\.saved\(\
     assert.deepStrictEqual(h.log.deleted, [], "and nothing is deleted from under the wallpaper that is on");
 })();
 
+/* 8. the picker's highlight comes from wallpaperPick, not from W.pinned(): for a stick picture pinned() returns the
+   copied path, so no row matched and nothing was lit while a USB wallpaper was on (round 13, Gemini). */
+assert.ok(/var saved = String\(sys\.pref\("wallpaperPick"\) \|\| ""\)/.test(picker),
+    "the picker reads its highlight from wallpaperPick, the same key its rows are built from");
+assert.ok(!/saved = W\.pinned\(\) \|\| ""/.test(picker), "and not from the resolved picture, which is a path for usb");
+
 console.log("ok   a USB picture is copied in with the documented API, checked twice, renamed into place, cleaned up on every failure, reused by name, and deleted when another wallpaper is picked");

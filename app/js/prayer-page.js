@@ -3858,7 +3858,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             .concat([["usb", L("صورة من فلاشة USB", "Picture from a USB stick")]]);
         var box = el("div", "pm-box pm-box--side"), card = el("div", "pm-card pm-card--side");
         card.appendChild(el("div", "pm-head", '<h3>' + L("اختيار الخلفية", "Choose a Background") + '</h3>'));
-        var list = el("div", "pm-list pm-list--side"), rows = [], idx = 0, saved = W.pinned() || "";
+        /* 1 Jan 2027 (review round 13, Gemini): the highlight was worked out from W.pinned(), which for a picture off
+           a stick returns the copied PATH, not the row's key - so with a USB wallpaper on, no row in this list was
+           lit at all. The list is built from wallpaperPick, so the highlight is read from wallpaperPick. */
+        var saved = String(sys.pref("wallpaperPick") || "");
+        if (saved === "custom" && !W.pinned()) saved = "";   /* a link that would not load is not the selection */
+        var list = el("div", "pm-list pm-list--side"), rows = [], idx = 0;
         items.forEach(function (it, i) {
             var r = el("div", "pm-pick" + (it[0] === saved ? " is-on" : ""), "<span>" + it[1] + "</span>");
             r.addEventListener("click", function () { focus(i); choose(); });
