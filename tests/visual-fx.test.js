@@ -27,6 +27,16 @@ CLASSES.forEach(function (c) {
     assert.ok(new RegExp("\\." + c + "\\b").test(CSS), "css/abrar-fx.css carries a rule for ." + c);
 });
 
+/* ---- the rules target the elements Abrar actually has ----
+   1 Jan 2027: the launcher's blurred background hangs on «#bgA img» and its mesh on «.bgblur». Abrar's picture
+   layers carry the picture as their own background-image and its blurred layer is «#bgBlur» (js/glass.js), so a
+   straight copy would have left two switches that change nothing - the one thing the owner ruled out. */
+assert.ok(/body\.fx-blur-bg \.bg\b/.test(CSS), "the blur targets Abrar's picture layers (.bg, js/glass.js:598)");
+var CSSCODE = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
+assert.ok(!/#bgA img/.test(CSSCODE), "and not an <img> that does not exist");
+assert.ok(/fx-living-mesh \.bg\b/.test(CSS), "the living mesh hangs on those same layers, which is all Abrar has");
+assert.ok(!/\.bgblur\b/.test(CSSCODE), "and not the launcher's class name");
+
 /* ---- the settings screen offers them, driven by the module's own list ---- */
 assert.ok(/ar: "المؤثرات البصرية", en: "Visual effects", rows: rowsFx/.test(settings), "the section is in Settings");
 assert.ok(/APL\.visualEffects\.list\(\)/.test(settings), "and its rows come from the module, not a second list");

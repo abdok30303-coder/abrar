@@ -83,10 +83,13 @@ body.fx-chamfer-glass .pw-btn {
     text-shadow: 0 0 14px rgba(255, 215, 0, .7) !important;
 }
 
-/* 5. Living Mesh - a slow aurora over the blurred background (GPU only, no filter) */
+/* 5. Living Mesh - a slow aurora over the home picture (GPU only, no filter).
+   1 Jan 2027: the launcher hangs this on «.bgblur», its own blurred copy. Abrar has no such layer - its pictures
+   live on the «.bg» layers (js/glass.js:598 writes their background-image), so the launcher's selector would have
+   matched nothing and the switch would have done nothing. */
 @keyframes livingMeshFade { 0% { opacity: 0; } 100% { opacity: .38; } }
-body:not(.reduce-motion).fx-living-mesh .bgblur { transform: translateZ(0); }
-body:not(.reduce-motion).fx-living-mesh .bgblur::after {
+body:not(.reduce-motion).fx-living-mesh .bg { transform: translateZ(0); }
+body:not(.reduce-motion).fx-living-mesh .bg::after {
     content: "";
     position: absolute; top: 0; right: 0; bottom: 0; left: 0;
     background: radial-gradient(circle at 65% 35%, rgba(65, 45, 120, .45) 0%, rgba(20, 55, 80, .35) 50%, transparent 80%);
@@ -144,14 +147,16 @@ body:not(.reduce-motion).fx-living-mesh .bgblur::after {
     background: linear-gradient(115deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, .3) 48%, rgba(255, 255, 255, 0) 60%);
 }
 
-/* 13. Blurred Background - the Home Screen picture is drawn blurred */
-body.fx-blur-bg #bgA img, body.fx-blur-bg #bgB img {
+/* 13. Blurred Background - the Home Screen picture is drawn blurred.
+   1 Jan 2027: the launcher's picture layers are «#bgA/#bgB» and it blurs an <img> inside them. Abrar's are the
+   «.bg» layers, and the picture is their own background-image, so «#bgA img» would have matched nothing. */
+body.fx-blur-bg .bg {
     -webkit-filter: blur(16px); filter: blur(16px);
     -webkit-transform: scale(1.08); transform: scale(1.08);
 }
 
 /* the launcher's stability overrides: with reduce-motion on, nothing of this animates */
-.reduce-motion .fx-living-mesh .bgblur,
+.reduce-motion .fx-living-mesh .bg,
 .reduce-motion .fx-aurora-glow .tile,
 .reduce-motion .fx-animated-weather svg {
     animation: none !important;
