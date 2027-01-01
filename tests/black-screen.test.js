@@ -190,4 +190,32 @@ assert.ok(/APL\.blackScreen\.show\(\)/.test(look), "OK starts the layer");
     assert.strictEqual(h.timers.length, 0, "the safety window closed on its own");
 })();
 
+/* 10. a waking keyup that never arrives must not kill that key (round 78, Claude): a fresh keydown is a NEW press, so
+   the old one is over and this press belongs to the app. */
+(function () {
+    var h = harness();
+    h.bs.show();
+    var down = h.listeners.filter(function (x) { return x.n === "keydown"; })[0];
+    function press(repeat) {
+        var sw = { prevented: false };
+        down.fn({ type: "keydown", keyCode: 40, repeat: repeat, preventDefault: function () { sw.prevented = true; }, stopPropagation: function () {}, stopImmediatePropagation: function () {} });
+        return sw.prevented;
+    }
+    assert.ok(press(false), "the waking press is swallowed");
+    assert.strictEqual(h.bs.isOn(), false, "and the layer is off");
+    h.advance(500);                                     /* its keyup is lost */
+    assert.strictEqual(press(false), false, "a new press of the same key 500 ms later is the app's, not the old press's");
+    assert.strictEqual(h.timers.length, 0, "and the lost press is over: no window left armed");
+    /* five presses a second apart: every one of them reaches the app */
+    var through = 0;
+    for (var i = 0; i < 5; i++) { if (!press(false)) through++; h.advance(1000); }
+    assert.strictEqual(through, 5, "five separate presses all reach the app");
+    /* a repeat without the repeat flag set (an engine that never sets it) is still swallowed as a repeat */
+    h.bs.show();
+    assert.ok(press(false), "the layer goes off again");
+    var sw = { prevented: false };
+    down.fn({ type: "keydown", keyCode: 40, preventDefault: function () { sw.prevented = true; }, stopPropagation: function () {}, stopImmediatePropagation: function () {} });
+    assert.ok(sw.prevented, "an event with no repeat flag is treated as a repeat of the waking press, not a new press");
+})();
+
 console.log("ok   black screen: one layer, any key takes it off and does nothing else, nothing remembered, sound untouched");

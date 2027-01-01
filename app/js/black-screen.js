@@ -60,6 +60,11 @@
         }
         /* the layer is off, but that press is still going: its repeats and its keyup are not the app's */
         if (code !== wakeCode) return;
+        /* round 78 (Claude, measured in a fake DOM): a keydown that is NOT a repeat is a fresh press, so the old one
+           must have lost its keyup. Swallowing it made that key dead until the viewer stopped pressing it for 1.5 s, and
+           every new press restarted the window. === false, not !e.repeat: an engine that never sets repeat gives
+           undefined, and those must still be swallowed as repeats. */
+        if (e.type === "keydown" && e.repeat === false) { endPress(); return; }
         swallow(e);
         if (e.type === "keyup") endPress();
         else armEnd();                                     /* still held: the press owns the next 1.5 s too */
