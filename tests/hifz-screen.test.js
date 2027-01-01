@@ -141,6 +141,8 @@ function key(t, code) {
     var src = fs.readFileSync(path.join(dir, "hifz.js"), "utf8");
     ok(src.indexOf("XMLHttpRequest") !== -1 && src.indexOf("data/quran/") !== -1, "بيقرا ملفات القرآن المحلية بس");
     ok(!/https?:\/\//.test(src), "صفر عنوان إنترنت فى الموديول");
+    /* round 24: a failed meta read used to stay cached as a rejected promise, so the screen never recovered */
+    ok(/metaReq = null;/.test(src), "قراءة فاشلة مش بتتخزن: metaReq بيتفضّى عشان المحاولة الجاية تشتغل");
 
     console.log(fails ? (fails + " failed") : "ok   hifz: range, cover, reveal, progress, menu, manifest, both tables");
     process.exit(fails ? 1 : 0);
