@@ -417,6 +417,14 @@ def main():
     if not m:
         sys.exit("build-wgt: no version in app/config.xml")
     version = m.group(1)
+    # 1 Jan 2027 (round R2, the owner's order): a package built from a working tree that still had changes in it
+    # recorded a commit that did not contain those changes - the manifest then names code the package was not built
+    # from, and a release can no longer be reproduced. A clean tree only.
+    _dirty = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, stdout=subprocess.PIPE, text=True).stdout.strip()
+    if _dirty:
+        sys.exit("build-wgt: the tree has uncommitted changes, so the package would not match the commit it names.\n"
+                 "Commit them (or stash them) and build again. In the tree:\n  " +
+                 "\n  ".join(_dirty.splitlines()[:12]))
     bad = _css_structure_problem()
     if bad:
         sys.exit("build-wgt: CSS is structurally broken, fix it before packaging - %s" % bad)
