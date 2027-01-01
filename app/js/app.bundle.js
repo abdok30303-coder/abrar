@@ -127,7 +127,11 @@ typeof globalThis === "undefined" && (window.globalThis = window);
      - nothing is written anywhere: no pref, no storage, no flag. An app closed on a black screen opens on the
        normal screen, because there was never anything to remember;
      - the sound is untouched. This is not a mute and never touches an audio element, so the adhan and the radio keep
-       playing under it (the launcher does not mute on sleep either: 8.9.378 sleepNow() is the power key only).
+       playing under it (the launcher does not mute on sleep either: 8.9.378 sleepNow() is the power key only);
+    - DELIBERATE, not a bug (owner's decision, 1 Jan 2027): when the adhan opens while the layer is on, the sound
+       plays and its card stays hidden behind the layer until a key is pressed. The layer is chosen to sleep or to dim
+       the room, not to watch anything, so an adhan that lit the screen would undo what it was turned on for. The card
+       is still there, whole, one key away. Do not make it lift the layer without asking him first.
    ============================================================ */
 (function (global) {
     "use strict";
