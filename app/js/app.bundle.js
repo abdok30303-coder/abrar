@@ -855,10 +855,14 @@ typeof globalThis === "undefined" && (window.globalThis = window);
     }
 
     /* the cache first, then the published pack; a pack that arrived is kept for the next launch */
+    /* 1 Jan 2027 (round S1): a group that failed keeps the callbacks that asked for it, so the card below can ask
+       again and hand the answer to the screen that is still standing there empty. */
+    var retryCbs = {};
     function loadRemote(g) {
         function settle(err, parsed) {
             var cbs = waiting[g] || [];
             delete waiting[g];
+            if (err) retryCbs[g] = cbs; else delete retryCbs[g];
             if (parsed) containers[g] = parsed;
             for (var i = 0; i < cbs.length; i++) { try { cbs[i](err, parsed); } catch (e) {} }
         }
@@ -879,7 +883,10 @@ typeof globalThis === "undefined" && (window.globalThis = window);
             var x = new global.XMLHttpRequest();
             x.open("GET", REMOTE_BASE + DIR + g + ".pk", true);
             x.responseType = "arraybuffer";
-            x.timeout = 30000;
+            /* 1 Jan 2027 (round S1, the owner's order): 30 s of nothing on a TV with no network read as a broken app.
+               8 s is long past a slow-but-alive line and short enough that the screen answers while the viewer is
+               still looking at it. The cache and everything after a first success are untouched. */
+            x.timeout = 8000;
             x.onload = function () {
                 try {
                     if (x.status !== 0 && (x.status < 200 || x.status >= 300)) throw new Error("HTTP " + x.status);
@@ -894,10 +901,67 @@ typeof globalThis === "undefined" && (window.globalThis = window);
                         ? (APL.lang === "ar" ? "مكتبة الحكم محتاجة إنترنت أول مرة، وبعدها بتتخزن على التلفزيون" : "The wisdom library needs the internet once; after that it stays on the TV")
                         : (APL.lang === "ar" ? "التفسير محتاج إنترنت أول مرة، وبعدها بيتخزن على التلفزيون" : "The tafsir needs the internet once; after that it stays on the TV"));
                 } catch (eT) {}
+                try { if (REMOTE[g] === 1) showCard(g); } catch (eC) {}
                 settle(new Error("offline:" + g));
             };
             try { x.send(); } catch (e) { settle(e); }
         });
+    }
+
+    /* 1 Jan 2027 (round S1, the owner's order): a failed first load is a state on the screen, not a toast that
+       disappears. One card, in the viewer's language, with a "try again" that re-runs the load and answers the screen
+       that asked; Back closes it. The toast stays exactly as it was - this is beside it, not instead of it. */
+    var card = null;
+    function tr(ar, en, fr) {
+        var l = (global.APL && global.APL.lang) || "ar";
+        return l === "ar" ? ar : (l === "fr" ? (fr || en) : en);
+    }
+    function hideCard() {
+        if (card && card.parentNode) card.parentNode.removeChild(card);
+        card = null;
+    }
+    function showCard(g) {
+        if (card) { card.g = g; return; }
+        var el = global.document.createElement("div");
+        el.id = "apl-offline-card";
+        el.setAttribute("role", "alertdialog");
+        el.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9500;max-width:900px;" +
+            "padding:34px 40px;border-radius:24px;background:rgba(12,18,26,.96);color:#f2f5f8;border:1px solid rgba(255,255,255,.18);" +
+            "box-shadow:0 18px 48px rgba(0,0,0,.6);text-align:center;direction:" + ((global.APL && global.APL.lang === "ar") ? "rtl" : "ltr");
+        var t = global.document.createElement("div");
+        t.style.cssText = "font-size:30px;font-weight:700;line-height:1.35;margin-bottom:14px";
+        t.textContent = tr("مفيش إنترنت", "No internet", "Pas de connexion");
+        var b = global.document.createElement("div");
+        b.style.cssText = "font-size:24px;line-height:1.5;opacity:.85;margin-bottom:22px";
+        b.textContent = g === "hekam"
+            ? tr("مكتبة الحكم بتفتح أول مرة بالإنترنت. جرّب تاني لما الاتصال يرجع.", "The wisdom library opens once with the internet. Try again when the connection is back.", "La bibliothèque s'ouvre une fois avec Internet. Réessayez quand la connexion revient.")
+            : tr("التفسير بيفتح أول مرة بالإنترنت. جرّب تاني لما الاتصال يرجع.", "The tafsir opens once with the internet. Try again when the connection is back.", "Le tafsir s'ouvre une fois avec Internet. Réessayez quand la connexion revient.");
+        var btn = global.document.createElement("div");
+        btn.setAttribute("tabindex", "0");
+        btn.style.cssText = "display:inline-block;padding:14px 34px;border-radius:16px;font-size:26px;font-weight:700;" +
+            "color:#1A1405;background:" + ((global.APL && global.APL.themeGold) || "#F5C842") + ";box-shadow:0 0 0 2px #0A0F1A,0 0 0 6px #F5C842";
+        btn.textContent = tr("جرّب تاني", "Try again", "Réessayer");
+        el.appendChild(t); el.appendChild(b); el.appendChild(btn);
+        el.g = g;
+        card = el;
+        global.document.body.appendChild(el);
+        try { btn.focus(); } catch (e) {}
+        function onKey(e) {
+            var c = e.keyCode;
+            if (c === 13) { e.preventDefault(); e.stopPropagation(); retry(el.g); }
+            else if (c === 10009 || c === 27 || c === 461) { e.preventDefault(); e.stopPropagation(); off(); hideCard(); }
+        }
+        function off() { try { global.document.removeEventListener("keydown", onKey, true); } catch (e) {} }
+        el._off = off;
+        global.document.addEventListener("keydown", onKey, true);
+    }
+    function retry(g) {
+        var cbs = retryCbs[g] || [];
+        delete retryCbs[g];
+        hideCard();
+        waiting[g] = (waiting[g] || []).concat(cbs);
+        delete containers[g];
+        loadRemote(g);
     }
 
     function decodedBlock(c, index, cb) {
