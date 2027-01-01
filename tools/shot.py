@@ -12,13 +12,15 @@ caller script, serves it, calibrates the chrome offset, captures, and keeps the 
 viewport is exactly 1920x1080.
 
 Usage:
-  python3 tools/shot.py OUT.png [--probe FILE.js] [--hash '#ar'] [--settle MS] [--seed] [--lang ar] [--city makkah] [--size 1280x720]
+  python3 tools/shot.py OUT.png [--probe FILE.js] [--hash '#ar'] [--settle MS] [--seed] [--lang ar] [--city makkah] [--size 1280x720] [--scale 0.667]
 """
 import os, re, shutil, socket, subprocess, sys, tempfile, threading, http.server, functools
 
 CHROME = shutil.which("google-chrome") or shutil.which("chromium") or "google-chrome"
 W, H = 1920, 1080
 SIZE = None   # --size 1280x720 overrides the capture size (the app also ships to 720 screens)
+SCALE = 1.0   # --scale: the page is laid out for a fixed 1920 canvas (viewport meta), so a 1280 screen SCALES it;
+              # capturing a 1280 window at scale 1 crops the canvas instead of showing what a 1280 TV shows.
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -74,7 +76,7 @@ def serve(site):
 def chrome(url, win_h, out_png, budget):
     tmp = tempfile.mkdtemp(prefix="prof-")
     args = [CHROME, "--headless=new", "--no-sandbox", "--disable-gpu", "--user-data-dir=" + tmp,
-            "--window-size=%d,%d" % (W, win_h), "--force-device-scale-factor=1",
+            "--window-size=%d,%d" % (W, win_h), "--force-device-scale-factor=" + str(SCALE),
             "--virtual-time-budget=%d" % budget]
     if out_png:
         args.append("--screenshot=" + out_png)
@@ -96,6 +98,9 @@ def main():
     settle = int(a[a.index("--settle") + 1]) if "--settle" in a else 1800
     seed = "--seed" in a
     global W, H
+    global SCALE
+    if "--scale" in a:
+        SCALE = float(a[a.index("--scale") + 1])
     if "--size" in a:
         w, h = a[a.index("--size") + 1].lower().split("x")
         W, H = int(w), int(h)
@@ -119,7 +124,7 @@ def main():
         win_h = H + offset
         print("shot: viewport at window %d is %dx%d -> capturing at window %d" % (H, w, h, win_h))
         w2, h2 = chrome(url, win_h, out, settle + 8000)
-        if (w2, h2) != (W, H):
+        if abs(w2 - W) > 8 or abs(h2 - H) > 8:   # a scaled capture rounds by a pixel or two
             if os.path.exists(out):
                 os.remove(out)
             sys.exit("shot: viewport %dx%d, not %dx%d - no screenshot kept" % (w2, h2, W, H))
