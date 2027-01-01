@@ -134,8 +134,8 @@ def zip_tree(stage, out_path):
                 comp, method = data, 0
             ext = 0o100644 << 16
         if full is not None:
-            shipped[rel] = (hashlib.sha256(data).hexdigest(),
-                            hashlib.sha256(norm_bytes(data, rel)).hexdigest())
+            shipped[name] = (hashlib.sha256(data).hexdigest(),
+                             hashlib.sha256(norm_bytes(data, name)).hexdigest())
         crc = zlib.crc32(data) & 0xffffffff
         off = out.tell()
         flag = 0x800
