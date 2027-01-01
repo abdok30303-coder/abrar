@@ -159,7 +159,7 @@
        Home bar has two places that write it - the build and the tick. One function splits it, so the badge is
        its own box in both, and the tick cannot put it back inside the clock. */
     function clockSplit(bp) {
-        var raw = String(clockText(bp) || ""), segs = raw.split(/[\u00b7\u2022]/);
+        var raw = String(clockText(bp) || ""), segs = raw.split(/[\u00b7\u2022]|\s{2,}/);
         return { time: segs.shift().trim(), badge: segs.join(" \u00b7 ").trim() };
     }
     /* design round 10 (Muse): the month names, the hijri suffix and the clock moved into

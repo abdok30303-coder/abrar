@@ -92,8 +92,8 @@
         /* 14 Dec 2026 (#4): L(ar, en) answers in English for every language that is not Arabic, so the French
            bar read «14:53 \u2022 Makkah time». The note is composed around the city name, so it cannot be a key in
            the French table - French gets its own phrase here. */
-        if (APL.lang === "fr") return " heure de " + short;   /* 2 Jan 2027 (main): no bullet beside digits */
-        return L(" \u0628\u062a\u0648\u0642\u064a\u062a " + short, " " + short + " time");
+        if (APL.lang === "fr") return "  heure de " + short;   /* 2 Jan 2027 (main): no bullet beside digits - two spaces, the splitter's own mark */
+        return L("  \u0628\u062a\u0648\u0642\u064a\u062a " + short, "  " + short + " time");
     }
 
     function parts() {
@@ -460,7 +460,7 @@
            the clock's number box and the period vanished) */
         var badgeTxt = "";
         try {
-            var segs = String(p.clock || "").split(/[\u00B7\u2022]/);
+            var segs = String(p.clock || "").split(/[\u00B7\u2022]|\s{2,}/);
             if (segs.length > 1) badgeTxt = segs.slice(1).join(" \u00B7 ").trim();
         } catch (eB) {}
         if (badgeTxt) mid.appendChild(el("span", "ah-top__tz", badgeTxt));

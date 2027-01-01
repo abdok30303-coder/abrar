@@ -39529,8 +39529,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* 14 Dec 2026 (#4): L(ar, en) answers in English for every language that is not Arabic, so the French
            bar read «14:53 \u2022 Makkah time». The note is composed around the city name, so it cannot be a key in
            the French table - French gets its own phrase here. */
-        if (APL.lang === "fr") return " heure de " + short;   /* 2 Jan 2027 (main): no bullet beside digits */
-        return L(" \u0628\u062a\u0648\u0642\u064a\u062a " + short, " " + short + " time");
+        if (APL.lang === "fr") return "  heure de " + short;   /* 2 Jan 2027 (main): no bullet beside digits - two spaces, the splitter's own mark */
+        return L("  \u0628\u062a\u0648\u0642\u064a\u062a " + short, "  " + short + " time");
     }
 
     function parts() {
@@ -39897,7 +39897,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
            the clock's number box and the period vanished) */
         var badgeTxt = "";
         try {
-            var segs = String(p.clock || "").split(/[\u00B7\u2022]/);
+            var segs = String(p.clock || "").split(/[\u00B7\u2022]|\s{2,}/);
             if (segs.length > 1) badgeTxt = segs.slice(1).join(" \u00B7 ").trim();
         } catch (eB) {}
         if (badgeTxt) mid.appendChild(el("span", "ah-top__tz", badgeTxt));
@@ -40650,7 +40650,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        Home bar has two places that write it - the build and the tick. One function splits it, so the badge is
        its own box in both, and the tick cannot put it back inside the clock. */
     function clockSplit(bp) {
-        var raw = String(clockText(bp) || ""), segs = raw.split(/[\u00b7\u2022]/);
+        var raw = String(clockText(bp) || ""), segs = raw.split(/[\u00b7\u2022]|\s{2,}/);
         return { time: segs.shift().trim(), badge: segs.join(" \u00b7 ").trim() };
     }
     /* design round 10 (Muse): the month names, the hijri suffix and the clock moved into
