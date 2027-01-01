@@ -1,6 +1,6 @@
 {
- "built_at": "2027-01-01T23:21:51Z",
- "commit": "de0c7e82f0443534dccee74f14120aa23edc5ddc",
+ "built_at": "2027-01-01T23:39:38Z",
+ "commit": "04135b8aacce2eddf153967ee66e93d3dd39085f",
  "files": {
   "LICENSES.md": {
    "pkg_norm_sha256": "246bc61dbd463aace46d51f20c272496eaf7b611f29495f90020399fa50ba87c",
@@ -879,7 +879,7 @@
   },
   "js/build.js": {
    "pkg_norm_sha256": "08caaa8f748ea1da2746a87ab5c601c0e2489fd8baf8c4d7cfbee08563dfe16d",
-   "pkg_sha256": "4b7472a3f81b8067242c069716c776c766ce2ee892b07fcb38f46d8e2f7881fa",
+   "pkg_sha256": "405fcac94c5c4c814ed72ac12d6ac5371f20e516005550426ec8ff10b65f013a",
    "src_sha256": "08caaa8f748ea1da2746a87ab5c601c0e2489fd8baf8c4d7cfbee08563dfe16d"
   },
   "js/chess-engine.js": {
@@ -1048,7 +1048,7 @@
    "src_sha256": "5dbb39f6fb9a5e2361aaf4826b416af66c84736e27836a7d3b61424d9c79a5d3"
   }
  },
- "manifest_written": "2027-01-01T23:21:53Z",
+ "manifest_written": "2027-01-01T23:39:40Z",
  "minified": [
   "css/abrar-blackout.css",
   "css/abrar-calc.css",
@@ -1074,8 +1074,8 @@
   "js/app.bundle.js"
  ],
  "package": "abrar-v1.0.93.wgt",
- "package_sha256": "0eec9a1e818f5c75d40deb0d47c46636703b01409e60c6b46c5de14c3d2e0557",
- "package_size": 9220058,
+ "package_sha256": "f60e79d402534d832aeece5186aba0d4c0f7a029768c268c1de129f375e4615a",
+ "package_size": 9220057,
  "tree_dirty": false,
  "version": "1.0.93"
 }
