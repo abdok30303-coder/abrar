@@ -160,6 +160,8 @@
             r.open("GET", path, true);
             r.onload = function () { try { cb(null, JSON.parse(r.responseText)); } catch (err) { cb(err); } };
             r.onerror = function () { cb(new Error("XHR failed")); };
+            r.timeout = 15000;                 /* round 19: this fallback could hang for ever and the page waited on it */
+            r.ontimeout = r.onerror;
             r.send();
         }
         if (APL.fetchJSON) APL.fetchJSON(path, 10000).then(function (d) { cb(null, d); }, xhr); else xhr();

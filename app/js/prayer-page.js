@@ -959,6 +959,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                     try { cb(null, JSON.parse(r.responseText)); } catch (err) { cb(err); }
                 };
                 r.onerror = function () { cb(new Error("XHR failed")); };
+                r.timeout = 15000;         /* round 19: this fallback could hang for ever and the page waited on it */
+                r.ontimeout = r.onerror;
                 r.send();
             });
         } else {
@@ -968,6 +970,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 try { cb(null, JSON.parse(r.responseText)); } catch (err) { cb(err); }
             };
             r.onerror = function () { cb(new Error("XHR failed")); };
+            r.timeout = 15000;                 /* round 19: this fallback could hang for ever and the page waited on it */
+            r.ontimeout = r.onerror;
             r.send();
         }
     }
