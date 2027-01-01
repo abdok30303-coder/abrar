@@ -22,5 +22,12 @@ ok(call(1, "2026-12-31").date === "2027-1-1", "and the day after it crosses the 
 var dev = new Date(), devIso = dev.getFullYear() + "-" + (dev.getMonth() + 1) + "-" + dev.getDate();
 ok(call(0, undefined).date === devIso, "without a city day it falls back to the device's date (" + devIso + ")");
 ok(call(0, "not-a-date").date === devIso, "a malformed city day falls back instead of leaking through");
+/* round 27: a failed read of the Ramadan file must not repeat on every rotation (rwSync runs every 25 s and asks
+   again whenever RW.data is empty) - one attempt per ten minutes, like the daily-ayah reader. */
+(function () {
+    if (!/RW\.tried && Date\.now\(\) - RW\.tried < 600000/.test(src)) throw Error("the Ramadan read has no retry backoff");
+    if ((src.match(/RW\.tried = Date\.now\(\)/g) || []).length < 3) throw Error("not every failure path records the attempt");
+})();
+
 console.log(fails ? ("FAILED " + fails) : "PASS: the Ramadan chip counts on the city's day");
 process.exit(fails ? 1 : 0);

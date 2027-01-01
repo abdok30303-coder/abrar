@@ -252,11 +252,15 @@
     }
     function rwLoad() {
         if (RW.data || RW.loading) return;
+        /* round 27: rwSync asks for the file whenever RW.data is empty, and rwSync runs on every rotation - so a
+           missing or unreadable file meant one failed read every 25 seconds, for as long as the widget lived. One
+           attempt per ten minutes now, the same rule the daily-ayah reader keeps. */
+        if (RW.tried && Date.now() - RW.tried < 600000) return;
         RW.loading = true;
         if (APL.dataPack && APL.dataPack.has("data/ramadan/ramadan.json")) {        /* v1.0.24: packed */
             APL.dataPack.get("data/ramadan/ramadan.json", function (e, j) {
                 RW.loading = false;
-                if (!e && j && j.items && j.items.length) { RW.data = j.items; rwSync(true); }
+                if (!e && j && j.items && j.items.length) { RW.data = j.items; rwSync(true); } else { RW.tried = Date.now(); }
             });
             return;
         }
@@ -265,9 +269,10 @@
         r.timeout = 15000;
         r.onload = function () {
             RW.loading = false;
-            try { var j = JSON.parse(r.responseText); if (j && j.items && j.items.length) { RW.data = j.items; rwSync(true); } } catch (e) {}
+            try { var j = JSON.parse(r.responseText); if (j && j.items && j.items.length) { RW.data = j.items; rwSync(true); return; } } catch (e) {}
+            RW.tried = Date.now();   /* a body that is not the file counts as a failure: do not ask again in a hurry */
         };
-        r.onerror = r.ontimeout = function () { RW.loading = false; };
+        r.onerror = r.ontimeout = function () { RW.loading = false; RW.tried = Date.now(); };
         r.send();
     }
     /* v8.7.87: two live items inside the same widget (same look, same size): the Iftar / Suhoor countdown, and on the odd nights of the last ten the
