@@ -5,6 +5,10 @@
    file that arrived and still carried last year's figure therefore said nothing, and the calculator used an old number
    in silence - the one case the warning exists for.
 
+   Known and not fixed (main, 1 Jan 2027): a file whose year arrives in Arabic-Indic digits (١٤٤٧) is stripped to
+   nothing by the freshness check, so the answer is "unknown" and no warning is shown - the same silence this test
+   closes. The fix, when it is wanted, is to convert the digits before the comparison, not to loosen it.
+
    The source now reports three states and the two places that show the warning ask it. This test runs the real function
    out of app/js/zakat.js against the three states, plus the case where the Hijri date cannot be read at all: that one
    keeps the old behaviour instead of throwing. */
@@ -21,13 +25,17 @@ assert.ok(/function fitrFreshness\(\)/.test(block), "the freshness test lives wi
 assert.ok(/function fitrStaleWarning\(\)/.test(block), "and the warning follows it");
 
 function run(state) {
+    var islamic = state.islamic === undefined ? { islamic: { hijriToday: function () { return { y: 1447, m: 1, d: 1 }; } } } : state.islamic;
+    var apl = { lang: state.lang || "ar" };
+    for (var k in islamic) apl[k] = islamic[k];
     var ctx = {
         px: state.px === undefined ? null : state.px,
         FITR: { year: "1447 / 2026", egp: 35, kg: 2.04 },
-        APL: state.islamic === undefined ? { islamic: { hijriToday: function () { return { y: 1447, m: 1, d: 1 }; } } } : state.islamic,
+        APL: apl,
+        ar: function () { return (state.lang || "ar") === "ar"; },
         String: String
     };
-    return vm.runInNewContext(block + "\n; ({fresh: fitrFreshness, warn: fitrStaleWarning});", ctx);
+    return vm.runInNewContext(block + "\n; ({fresh: fitrFreshness, warn: fitrStaleWarning, label: fitrYearLabel});", ctx);
 }
 
 /* 1. a file for this Hijri year: nothing to warn about */
@@ -64,8 +72,22 @@ var msgAr = /fitrStale: \["([^"]*)"،?\s*"([^"]*)"\]/.exec(src) || /fitrStale: \
 assert.ok(msgAr, "the warning string is in the table");
 assert.ok(msgAr[1].indexOf("{y}") >= 0 && msgAr[2].indexOf("{y}") >= 0, "Arabic and English both carry the year placeholder");
 assert.ok(msgAr[1].indexOf("١٤٤٧") < 0 && msgAr[2].indexOf("1447") < 0, "and neither hard-codes a year any more");
-assert.ok(/function fitrStaleText\(\) \{ return T\("fitrStale"\)\.replace\("\{y\}", String\(fitrSrc\(\)\.year \|\| ""\)\); \}/.test(src),
-    "the placeholder is filled from fitrSrc().year");
+assert.ok(/function fitrStaleText\(\) \{ return T\("fitrStale"\)\.replace\("\{y\}", fitrYearLabel\(\)\); \}/.test(src),
+    "the placeholder is filled from the value's own year, written the way the language writes it");
+
+/* 5b. the year reads the way that language writes a year, not as the raw "1447 / 2026" the file carries */
+assert.strictEqual(run({ px: null, lang: "ar" }).label(), "1447هـ / 2026م",
+    "Arabic writes the Hijri year with هـ and the Gregorian with م");
+assert.strictEqual(run({ px: { fitr: { year: "1447 / 2026", egp: 35, kg: 2.04 } }, lang: "en" }).label(), "1447 AH / 2026 CE",
+    "English writes AH and CE");
+assert.strictEqual(run({ px: { fitr: { year: "1447 / 2026", egp: 35, kg: 2.04 } }, lang: "fr" }).label(), "1447 H / 2026",
+    "French writes H");
+
+/* 5c. French is keyed by the English string: a wording change that forgets lang-fr.js silently shows English */
+var frSrc = fs.readFileSync(path.join(__dirname, "..", "app", "js", "lang-fr.js"), "utf8");
+assert.ok(frSrc.indexOf(msgAr[2]) >= 0, "lang-fr.js carries the new English string as its key");
+assert.ok(/\{y\}/.test(frSrc.slice(frSrc.indexOf(msgAr[2]), frSrc.indexOf(msgAr[2]) + 240)),
+    "and the French text carries the year placeholder");
 
 /* 6. both places that show it ask the new function, not the old missing-file test */
 assert.ok(!/!\(px && px\.fitr\)/.test(src.replace(/function fitrFreshness[\s\S]*?\n    \}/, "")),

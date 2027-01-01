@@ -133,6 +133,20 @@
         return fileYear === nowYear ? "current" : "old";
     }
     function fitrStaleWarning() { var f = fitrFreshness(); return f === "absent" || f === "old"; }
+    /* v8.9.379 (main, 1 Jan): the year is written the way the language writes it - "1447هـ / 2026م" in Arabic,
+       "1447 AH / 2026 CE" in English, "1447 H / 2026" in French - and the file carries it as "1447 / 2026".
+       Known, not fixed: a file whose year arrives in Arabic-Indic digits (١٤٤٧) is stripped to nothing by the
+       freshness check above, so the answer is "unknown" and no warning is shown - the same silence this change
+       closes. The fix, when it is wanted, is to convert the digits before the comparison, not to loosen it. */
+    function fitrYearLabel() {
+        var parts = String(fitrSrc().year || "").split("/"), h = (parts[0] || "").trim(), g = (parts[1] || "").trim();
+        if (!h && !g) return "";
+        if (ar()) return h + (h ? "هـ" : "") + (g ? " / " + g + "م" : "");
+        var fr = false;
+        try { fr = APL.lang === "fr"; } catch (e) { fr = false; }
+        if (fr) return h + (h ? " H" : "") + (g ? " / " + g : "");
+        return h + (h ? " AH" : "") + (g ? " / " + g + " CE" : "");
+    }
     function autoPrice(id) {
         if (!st) return 0;
         if (id === "pp") { var fr = fitrSrc(); if (st.cur === "EGP") return fr.egp; var rr = px && px.rates; return (rr && rr.EGP && rr[st.cur]) ? Math.round(fr.egp / rr.EGP * rr[st.cur] * 100) / 100 : 0; }
@@ -265,7 +279,7 @@
         noHawl: ["لم يكتمل الحول بعد، فالزكاة لم تجب عليك الآن.", "The year is not complete yet, so zakat is not due now."],
         hawlAsk: ["مش متأكد من الحول: اكتب فوق التاريخ اللي بلغ فيه مالك النصاب، والحول يكتمل بعد سنة هجرية منه (نحو ٣٥٤ يوماً). الحول شرط لوجوب الزكاة، فمش هنحسبها قبل ما نتأكد.", "Not sure about the hawl: enter above the date your wealth reached the nisab; the hawl completes one Hijri year after it (about 354 days). The hawl is a condition for zakat, so no figure is given until it is settled."],
         noPrice: ["لم يتوفر سعر للتحقق من النصاب (أو تعذّر تقييم أصل من الأصول). هذه الزكاة إن بلغ المال النصاب:", "No price is available to check the nisab (or an asset could not be valued). This is the zakat if the total reaches the nisab:"],
-        fitrStale: ["هذه القيمة لسنة {y}هـ وقد تكون قديمة؛ تحقق من قيمة هذا العام من دار الإفتاء.", "This is the value for {y} and may be outdated; check this year's value from Dar al-Ifta."],
+        fitrStale: ["هذه القيمة لسنة {y} وقد تكون قديمة؛ تحقق من قيمة هذا العام من دار الإفتاء.", "This is the value for {y} and may be outdated; check this year's value from Dar al-Ifta."],
         pure: ["ما يعادل الذهب الخالص (٢٤)", "Pure gold equivalent (24k)"], nisabG: ["النصاب بالجرام", "Nisab in grams"], zakatG: ["الزكاة بالجرام", "Zakat in grams"], zakatV: ["قيمة الزكاة", "Zakat value"], zakatKgL: ["الزكاة بالكيلو", "Zakat in kilograms"],
         goldNote: ["الحلي المستعمل للزينة: العلماء مختلفون في وجوب الزكاة فيه، فاسأل مختصاً. تُحسب هنا كل أنواع الذهب المُدخلة.", "Jewellery worn for adornment: scholars differ on whether zakat is due on it; ask a specialist. All the gold entered is counted here."],
         stockNote: ["الأسهم والصناديق محسوبة بقيمتها السوقية كاملة. بعض الجهات تحسب الاستثمار طويل الأجل بنسبة جزئية من قيمته؛ اسأل مختصاً.", "Shares and funds are counted at their full market value. Some bodies count long-term investments at a fraction of their value; ask a specialist."],
@@ -298,7 +312,7 @@
     };
     function T(k) { var v = TXT[k]; return v ? LT(v, 0, 1) : k; }
     /* v8.9.379: the year in the warning is the year of the value being used, not a figure typed into the sentence */
-    function fitrStaleText() { return T("fitrStale").replace("{y}", String(fitrSrc().year || "")); }
+    function fitrStaleText() { return T("fitrStale").replace("{y}", fitrYearLabel()); }
 
     /* ---------- the guide: short general notes in our own words ---------- */
     var GUIDE = [
