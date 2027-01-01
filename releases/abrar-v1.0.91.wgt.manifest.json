@@ -1,0 +1,1155 @@
+{
+ "built_at": "2027-01-01T10:24:12Z",
+ "commit": "5ed883ca651338a9e65ef0399c310be4604447da",
+ "files": {
+  "LICENSES.md": {
+   "pkg_norm_sha256": "562fbfa65a61bbac03c982167b0392ebe8dbbc5ce61c3f371381c67f56e8cf0c",
+   "pkg_sha256": "562fbfa65a61bbac03c982167b0392ebe8dbbc5ce61c3f371381c67f56e8cf0c",
+   "src_sha256": "562fbfa65a61bbac03c982167b0392ebe8dbbc5ce61c3f371381c67f56e8cf0c"
+  },
+  "assets/kids-lessons.webp": {
+   "pkg_norm_sha256": "0687a2869be5769313066322f1860e7599bab0a287c8fff56e5d761266c27b33",
+   "pkg_sha256": "0687a2869be5769313066322f1860e7599bab0a287c8fff56e5d761266c27b33",
+   "src_sha256": "0687a2869be5769313066322f1860e7599bab0a287c8fff56e5d761266c27b33"
+  },
+  "assets/kids-tasks.webp": {
+   "pkg_norm_sha256": "db38943a3d569176746d1fbf833c3a1ea3724f87077e082db2aef747371c8f36",
+   "pkg_sha256": "db38943a3d569176746d1fbf833c3a1ea3724f87077e082db2aef747371c8f36",
+   "src_sha256": "db38943a3d569176746d1fbf833c3a1ea3724f87077e082db2aef747371c8f36"
+  },
+  "config.xml": {
+   "pkg_norm_sha256": "5716eec1b2514279026274e286447217e2e44ad9fe7d5ad39fafac5f28c57202",
+   "pkg_sha256": "5716eec1b2514279026274e286447217e2e44ad9fe7d5ad39fafac5f28c57202",
+   "src_sha256": "5716eec1b2514279026274e286447217e2e44ad9fe7d5ad39fafac5f28c57202"
+  },
+  "css/abrar-calc.css": {
+   "pkg_norm_sha256": "5413fb833b1f9cd13339c0fc3508c996a80adc6747104c26d38bacd640bf50f6",
+   "pkg_sha256": "5413fb833b1f9cd13339c0fc3508c996a80adc6747104c26d38bacd640bf50f6",
+   "src_sha256": "a79d2fc11042f9d416e44b15e9b8285423a3b369964547be185f79249890280d"
+  },
+  "css/abrar-complaint.css": {
+   "pkg_norm_sha256": "bfee9a2887420ff15c228f98c8650c95557464dc0f826c4e69ec23b194b3d4d7",
+   "pkg_sha256": "bfee9a2887420ff15c228f98c8650c95557464dc0f826c4e69ec23b194b3d4d7",
+   "src_sha256": "0f3430bbf75a5540bbc14c5503558352dc7911f691a5418d8a11447eb44e780c"
+  },
+  "css/abrar-focus-fix.css": {
+   "pkg_norm_sha256": "abc256c27a700684d4857c8429b2eb7955b2a033f791cab9d9bb72011ba66d45",
+   "pkg_sha256": "abc256c27a700684d4857c8429b2eb7955b2a033f791cab9d9bb72011ba66d45",
+   "src_sha256": "2312268c06711198388f863e58c833e4efb751939e82b989206e7da7b9296f09"
+  },
+  "css/abrar-fx.css": {
+   "pkg_norm_sha256": "e23fa23c1e29de61af7f8d0c5a9e3afffcf55d2e7a40dffb5cff4406c805107e",
+   "pkg_sha256": "e23fa23c1e29de61af7f8d0c5a9e3afffcf55d2e7a40dffb5cff4406c805107e",
+   "src_sha256": "1696804abbff64acff0119ce8d5ac92d57c8e03fdfbd1ef02aa884822b5946e8"
+  },
+  "css/abrar-khatma.css": {
+   "pkg_norm_sha256": "735a8c8b7033c470227114ef07ab3e8f42f7f65588a516f270fa59ae60c3310f",
+   "pkg_sha256": "735a8c8b7033c470227114ef07ab3e8f42f7f65588a516f270fa59ae60c3310f",
+   "src_sha256": "2fe387089e77aaaaa61e900058ca47b327156aabea65559a8906cb2d89d36f20"
+  },
+  "css/abrar-numerals.css": {
+   "pkg_norm_sha256": "132bf695bd942ca062f40afd93f636f8dfc50412857774836db6f066f79e1cf4",
+   "pkg_sha256": "132bf695bd942ca062f40afd93f636f8dfc50412857774836db6f066f79e1cf4",
+   "src_sha256": "df886bb60a126e5191005dba2114d913107b2551aee618bbfa7c50c31597200e"
+  },
+  "css/abrar-radio.css": {
+   "pkg_norm_sha256": "0cf43874c8de34fba17df1d71d12ef09b92ee18dd45ce0ae75ca4a5befc89265",
+   "pkg_sha256": "0cf43874c8de34fba17df1d71d12ef09b92ee18dd45ce0ae75ca4a5befc89265",
+   "src_sha256": "bc92229bfa6a5317edd81fff0b2f5316551e43e708394f66a470926226973e6f"
+  },
+  "css/abrar-sahaba.css": {
+   "pkg_norm_sha256": "9351534c491677fe5276ee0ccf0e714ee5435308c67a7cdfb31bcd99709c9d48",
+   "pkg_sha256": "9351534c491677fe5276ee0ccf0e714ee5435308c67a7cdfb31bcd99709c9d48",
+   "src_sha256": "76acf90687702bd89bb5be3a451e7022f2dd3cb5791596fe2b2f039346c7a4bb"
+  },
+  "css/abrar-screens.css": {
+   "pkg_norm_sha256": "44b37a657ae954d8c0ba6de121193020272ace06c7e08e8f68846c5a4bd0ea59",
+   "pkg_sha256": "44b37a657ae954d8c0ba6de121193020272ace06c7e08e8f68846c5a4bd0ea59",
+   "src_sha256": "650f004dd4e3c1d877b3ef331e8aefe8eafd920fc57a5c48768e2f5ccece9662"
+  },
+  "css/abrar-settings.css": {
+   "pkg_norm_sha256": "e8ce90706c5c83228c4b5bbddaade63a3941a66c7982487013438fff7b48c9f2",
+   "pkg_sha256": "e8ce90706c5c83228c4b5bbddaade63a3941a66c7982487013438fff7b48c9f2",
+   "src_sha256": "2e531a7cc12172e70f7897f7a97e22fb49eb246fcaf319050a3975d5ab70dfff"
+  },
+  "css/abrar-talawat.css": {
+   "pkg_norm_sha256": "57a66bdb01498432aa0842aafdbbdd0400597ffcd49d19098cecba01a5f5da3d",
+   "pkg_sha256": "57a66bdb01498432aa0842aafdbbdd0400597ffcd49d19098cecba01a5f5da3d",
+   "src_sha256": "489d163f305af7af345c98aa709db9738116bea8d839aafc49becf35f33d3286"
+  },
+  "css/abrar-tasks.css": {
+   "pkg_norm_sha256": "b74f3f875cba2346c16901b86b5bbed94085e101240537ada7ff98a0b2d34b2f",
+   "pkg_sha256": "b74f3f875cba2346c16901b86b5bbed94085e101240537ada7ff98a0b2d34b2f",
+   "src_sha256": "60b3562673c58973aafc30b17ea1b217aa5ed9cd18580aa08ec9e531a124ae08"
+  },
+  "css/abrar-theme-layer.css": {
+   "pkg_norm_sha256": "4fd47bfbe0c44592c5065c90a30021430a8e92147a6c682adf5e3480ec5a7ed7",
+   "pkg_sha256": "4fd47bfbe0c44592c5065c90a30021430a8e92147a6c682adf5e3480ec5a7ed7",
+   "src_sha256": "8471375a9b829a6cb075695b8d7a24c8c7eb854e8b83d094ee9803f22e0308da"
+  },
+  "css/abrar-themes.css": {
+   "pkg_norm_sha256": "d2fba9bd9cf3b9f7893749e601d5e5ce6600272543cb2a1f07d626fa92748971",
+   "pkg_sha256": "d2fba9bd9cf3b9f7893749e601d5e5ce6600272543cb2a1f07d626fa92748971",
+   "src_sha256": "020c50cf7b07aeb55d3767e1c946592b038a0aceb6ab5a0d744e2b9874acda76"
+  },
+  "css/abrar.css": {
+   "pkg_norm_sha256": "8ef77b59f3fd90f5ef8f31578fd9d35127b7454e5ccd3842110efbd2d7cfe231",
+   "pkg_sha256": "8ef77b59f3fd90f5ef8f31578fd9d35127b7454e5ccd3842110efbd2d7cfe231",
+   "src_sha256": "cdad18d1330295d6318fa6481d636af0e2cb4b7ac68c804b7c15eeaa924d2ced"
+  },
+  "css/custom.css": {
+   "pkg_norm_sha256": "9e9149d00ab77151c21ecefe2f9f0d9002ad1aa6508b984ee86ea1ad0d2cee78",
+   "pkg_sha256": "9e9149d00ab77151c21ecefe2f9f0d9002ad1aa6508b984ee86ea1ad0d2cee78",
+   "src_sha256": "f2ea74aa73490aad63afcc972590270fa7e0d41b6344e155f4eb72ae74fc89d9"
+  },
+  "css/gap-fallback.css": {
+   "pkg_norm_sha256": "c0cd104f0f6a7ec3384de5c7352ef00dd84325128149792e0222792a773184ff",
+   "pkg_sha256": "c0cd104f0f6a7ec3384de5c7352ef00dd84325128149792e0222792a773184ff",
+   "src_sha256": "93c5332e01e45de0ba4554a5c412e9eacd5e51c494ad6d886c8dfd58a9aa38ed"
+  },
+  "css/glass.css": {
+   "pkg_norm_sha256": "72c50497c1aa8b2a6b84d61a06e63a6c5d7878a1c9761a12911d0110db84fdf6",
+   "pkg_sha256": "72c50497c1aa8b2a6b84d61a06e63a6c5d7878a1c9761a12911d0110db84fdf6",
+   "src_sha256": "2360fbfe8ea82720a1df2460d25451ca2e90d412ff95c1c06bc358cd6889b8b6"
+  },
+  "css/luxe.css": {
+   "pkg_norm_sha256": "7b00359afe3f7290dd843c7b9dc5459df47df655b61075e312d19024e9918020",
+   "pkg_sha256": "7b00359afe3f7290dd843c7b9dc5459df47df655b61075e312d19024e9918020",
+   "src_sha256": "504e5f28f820307cdf0c16cc1565aa62d4fa56d51b1bfa95d96666be12a11c54"
+  },
+  "css/shell.css": {
+   "pkg_norm_sha256": "0680368971667c74eff98e1103e91681fb67280bd9d84c729812a680d91b6f5b",
+   "pkg_sha256": "0680368971667c74eff98e1103e91681fb67280bd9d84c729812a680d91b6f5b",
+   "src_sha256": "9591d07b108d90382686f63172f17a9f4db3b3f6e3247de6e2dfacb6bb5237cc"
+  },
+  "data/ayah-daily.json": {
+   "pkg_norm_sha256": "05819729666d1ee5d997aede4326fd23e3fe0bcbbc920926700ed69a872a383f",
+   "pkg_sha256": "05819729666d1ee5d997aede4326fd23e3fe0bcbbc920926700ed69a872a383f",
+   "src_sha256": "05819729666d1ee5d997aede4326fd23e3fe0bcbbc920926700ed69a872a383f"
+  },
+  "data/hijri-uaq.json": {
+   "pkg_norm_sha256": "fe281e1e1aff8cb2c07b0cd492e54d51298552a0cf69787e63e16af0a06b874d",
+   "pkg_sha256": "fe281e1e1aff8cb2c07b0cd492e54d51298552a0cf69787e63e16af0a06b874d",
+   "src_sha256": "fe281e1e1aff8cb2c07b0cd492e54d51298552a0cf69787e63e16af0a06b874d"
+  },
+  "data/ibtihalat.json": {
+   "pkg_norm_sha256": "ab17ae1b17ff9b97b291ea73e8fb59cab6716beb1106e224e8d42bf53bbe96e1",
+   "pkg_sha256": "ab17ae1b17ff9b97b291ea73e8fb59cab6716beb1106e224e8d42bf53bbe96e1",
+   "src_sha256": "ab17ae1b17ff9b97b291ea73e8fb59cab6716beb1106e224e8d42bf53bbe96e1"
+  },
+  "data/majlis/index.json": {
+   "pkg_norm_sha256": "f69aace08199196bf8e37dba6cb40112248f5227652fab7e0765fceec537753c",
+   "pkg_sha256": "f69aace08199196bf8e37dba6cb40112248f5227652fab7e0765fceec537753c",
+   "src_sha256": "f69aace08199196bf8e37dba6cb40112248f5227652fab7e0765fceec537753c"
+  },
+  "data/pack/quran.pk": {
+   "pkg_norm_sha256": "68fdb6e36627be669d53c73a81525d279ca9a794c0c90d05a747dabce214e702",
+   "pkg_sha256": "68fdb6e36627be669d53c73a81525d279ca9a794c0c90d05a747dabce214e702",
+   "src_sha256": "68fdb6e36627be669d53c73a81525d279ca9a794c0c90d05a747dabce214e702"
+  },
+  "data/pack/ramadan.pk": {
+   "pkg_norm_sha256": "33446e39e895df4d11cc26c08056d05bd4854a4229f9f1c07f8fb491c5e6f0b8",
+   "pkg_sha256": "33446e39e895df4d11cc26c08056d05bd4854a4229f9f1c07f8fb491c5e6f0b8",
+   "src_sha256": "33446e39e895df4d11cc26c08056d05bd4854a4229f9f1c07f8fb491c5e6f0b8"
+  },
+  "data/pack/tafsir-en.pk": {
+   "pkg_norm_sha256": "7c47da63baccb68306d72edffbdfa942e0a2685d8735929fa0aa8f82fb97f7b7",
+   "pkg_sha256": "7c47da63baccb68306d72edffbdfa942e0a2685d8735929fa0aa8f82fb97f7b7",
+   "src_sha256": "7c47da63baccb68306d72edffbdfa942e0a2685d8735929fa0aa8f82fb97f7b7"
+  },
+  "data/quran/LICENSE-TANZIL.txt": {
+   "pkg_norm_sha256": "e2dfeee087834f139a484db15555dc3e5c8f0e4476809aef8a78d0661363ed56",
+   "pkg_sha256": "e2dfeee087834f139a484db15555dc3e5c8f0e4476809aef8a78d0661363ed56",
+   "src_sha256": "e2dfeee087834f139a484db15555dc3e5c8f0e4476809aef8a78d0661363ed56"
+  },
+  "data/riyad/riyad.json": {
+   "pkg_norm_sha256": "ff9efd278131d069977dd45a0e735424e9faa28105e81e9bcc0c837fe509e5fa",
+   "pkg_sha256": "ff9efd278131d069977dd45a0e735424e9faa28105e81e9bcc0c837fe509e5fa",
+   "src_sha256": "ff9efd278131d069977dd45a0e735424e9faa28105e81e9bcc0c837fe509e5fa"
+  },
+  "data/tafsir-en/LICENSE-CLEARQURAN.txt": {
+   "pkg_norm_sha256": "29ee9aa6e377d94b71a5acf41201706cbc33066455dc22416233cf9ee4e9c0d3",
+   "pkg_sha256": "29ee9aa6e377d94b71a5acf41201706cbc33066455dc22416233cf9ee4e9c0d3",
+   "src_sha256": "29ee9aa6e377d94b71a5acf41201706cbc33066455dc22416233cf9ee4e9c0d3"
+  },
+  "data/talawat-authors.json": {
+   "pkg_norm_sha256": "25e9953e641cfc033856223a1fa7da372bb0b62f9ad26fadb207d9374b0ebbbf",
+   "pkg_sha256": "25e9953e641cfc033856223a1fa7da372bb0b62f9ad26fadb207d9374b0ebbbf",
+   "src_sha256": "25e9953e641cfc033856223a1fa7da372bb0b62f9ad26fadb207d9374b0ebbbf"
+  },
+  "fonts/APLArabic.woff2": {
+   "pkg_norm_sha256": "1c54e95836b0578cb4a6d1b13141080a98263ad3668ede7c1aa87b8ca7bdfdce",
+   "pkg_sha256": "1c54e95836b0578cb4a6d1b13141080a98263ad3668ede7c1aa87b8ca7bdfdce",
+   "src_sha256": "1c54e95836b0578cb4a6d1b13141080a98263ad3668ede7c1aa87b8ca7bdfdce"
+  },
+  "fonts/AmiriQuran-OFL.txt": {
+   "pkg_norm_sha256": "b32e3b24e2a943b8acbf6ab8d5499bfed737d5176091b7341a8c1e7fbcdeb0fa",
+   "pkg_sha256": "b32e3b24e2a943b8acbf6ab8d5499bfed737d5176091b7341a8c1e7fbcdeb0fa",
+   "src_sha256": "b32e3b24e2a943b8acbf6ab8d5499bfed737d5176091b7341a8c1e7fbcdeb0fa"
+  },
+  "fonts/AmiriQuran.woff2": {
+   "pkg_norm_sha256": "946a05fd04f249c6397351b2a061b9778b8cca673b4d2fcd71709fb163f31368",
+   "pkg_sha256": "946a05fd04f249c6397351b2a061b9778b8cca673b4d2fcd71709fb163f31368",
+   "src_sha256": "946a05fd04f249c6397351b2a061b9778b8cca673b4d2fcd71709fb163f31368"
+  },
+  "fonts/QCF_SurahHeader.woff2": {
+   "pkg_norm_sha256": "9fd4251e3560403c8946a8551bd7bb98cdf1d8ca82da153d133a852aba0ee40b",
+   "pkg_sha256": "9fd4251e3560403c8946a8551bd7bb98cdf1d8ca82da153d133a852aba0ee40b",
+   "src_sha256": "9fd4251e3560403c8946a8551bd7bb98cdf1d8ca82da153d133a852aba0ee40b"
+  },
+  "fonts/amiri.woff2": {
+   "pkg_norm_sha256": "bdc171b6610d7f03a9ded2bbf117dc93e70fece34162673e07416d9a65ffc3e2",
+   "pkg_sha256": "bdc171b6610d7f03a9ded2bbf117dc93e70fece34162673e07416d9a65ffc3e2",
+   "src_sha256": "bdc171b6610d7f03a9ded2bbf117dc93e70fece34162673e07416d9a65ffc3e2"
+  },
+  "fonts/cormorant-400.woff2": {
+   "pkg_norm_sha256": "27feb93502e9785585f12bc99ad647ce36633d2ee32622d0dea7e208ad58dbc3",
+   "pkg_sha256": "27feb93502e9785585f12bc99ad647ce36633d2ee32622d0dea7e208ad58dbc3",
+   "src_sha256": "27feb93502e9785585f12bc99ad647ce36633d2ee32622d0dea7e208ad58dbc3"
+  },
+  "fonts/cormorant-500.woff2": {
+   "pkg_norm_sha256": "93bb22b790cb38233c0368025594adbcfde601e2741a7e6a67f0eec3f6157a43",
+   "pkg_sha256": "93bb22b790cb38233c0368025594adbcfde601e2741a7e6a67f0eec3f6157a43",
+   "src_sha256": "93bb22b790cb38233c0368025594adbcfde601e2741a7e6a67f0eec3f6157a43"
+  },
+  "fonts/ibm-plex-500.woff2": {
+   "pkg_norm_sha256": "0717336fb31fcdcde4b8deb3675bb4a0f7f6d484864afcd6751ac29975962203",
+   "pkg_sha256": "0717336fb31fcdcde4b8deb3675bb4a0f7f6d484864afcd6751ac29975962203",
+   "src_sha256": "0717336fb31fcdcde4b8deb3675bb4a0f7f6d484864afcd6751ac29975962203"
+  },
+  "fonts/ibm-plex-600.woff2": {
+   "pkg_norm_sha256": "8960851d691c054ed38e259bdcf1a6190d157b4203ed5bb32c632a863fb8ec2f",
+   "pkg_sha256": "8960851d691c054ed38e259bdcf1a6190d157b4203ed5bb32c632a863fb8ec2f",
+   "src_sha256": "8960851d691c054ed38e259bdcf1a6190d157b4203ed5bb32c632a863fb8ec2f"
+  },
+  "fonts/ibm-plex-700.woff2": {
+   "pkg_norm_sha256": "da14986078e73c829c7452677fe85e32d37989a2909e3721e819dbc7618494d1",
+   "pkg_sha256": "da14986078e73c829c7452677fe85e32d37989a2909e3721e819dbc7618494d1",
+   "src_sha256": "da14986078e73c829c7452677fe85e32d37989a2909e3721e819dbc7618494d1"
+  },
+  "fonts/ibm-plex-arabic-500.woff2": {
+   "pkg_norm_sha256": "9a20b951fe588db4a828b11da7ac72c2cd51d24c58174b7bb778f859e3fc17fd",
+   "pkg_sha256": "9a20b951fe588db4a828b11da7ac72c2cd51d24c58174b7bb778f859e3fc17fd",
+   "src_sha256": "9a20b951fe588db4a828b11da7ac72c2cd51d24c58174b7bb778f859e3fc17fd"
+  },
+  "fonts/ibm-plex-arabic-600.woff2": {
+   "pkg_norm_sha256": "4bc9b6cda86ddcfa361e55d2d3a013b268f86886eda5c0b02e2fb2898b584749",
+   "pkg_sha256": "4bc9b6cda86ddcfa361e55d2d3a013b268f86886eda5c0b02e2fb2898b584749",
+   "src_sha256": "4bc9b6cda86ddcfa361e55d2d3a013b268f86886eda5c0b02e2fb2898b584749"
+  },
+  "fonts/tasbih-numerals.ttf": {
+   "pkg_norm_sha256": "efa2865ee7258a30c180e7ee3ef80c8a0261d64413fc7bb7a06d45495f64ba32",
+   "pkg_sha256": "efa2865ee7258a30c180e7ee3ef80c8a0261d64413fc7bb7a06d45495f64ba32",
+   "src_sha256": "efa2865ee7258a30c180e7ee3ef80c8a0261d64413fc7bb7a06d45495f64ba32"
+  },
+  "fonts/ui/almarai-arabic-400.woff2": {
+   "pkg_norm_sha256": "2d6f07a11919f5d93c0abc7fa6e5ab42c3a1eb1ce2af4b20dbb9b14ffdeeefe6",
+   "pkg_sha256": "2d6f07a11919f5d93c0abc7fa6e5ab42c3a1eb1ce2af4b20dbb9b14ffdeeefe6",
+   "src_sha256": "2d6f07a11919f5d93c0abc7fa6e5ab42c3a1eb1ce2af4b20dbb9b14ffdeeefe6"
+  },
+  "fonts/ui/almarai-arabic-700.woff2": {
+   "pkg_norm_sha256": "7d53327bf9724af9f72f78aad5adc5667f118e6b6a9dc4f45b5c680c72328255",
+   "pkg_sha256": "7d53327bf9724af9f72f78aad5adc5667f118e6b6a9dc4f45b5c680c72328255",
+   "src_sha256": "7d53327bf9724af9f72f78aad5adc5667f118e6b6a9dc4f45b5c680c72328255"
+  },
+  "fonts/ui/almarai-latin-400.woff2": {
+   "pkg_norm_sha256": "e780381d025eceecade2151461557c9d5201274155310820c56d46797fdfe5ce",
+   "pkg_sha256": "e780381d025eceecade2151461557c9d5201274155310820c56d46797fdfe5ce",
+   "src_sha256": "e780381d025eceecade2151461557c9d5201274155310820c56d46797fdfe5ce"
+  },
+  "fonts/ui/almarai-latin-700.woff2": {
+   "pkg_norm_sha256": "f4ac11ab600d1488d8e52a48e1c570da3157fd791e50a09396893cdcd0978651",
+   "pkg_sha256": "f4ac11ab600d1488d8e52a48e1c570da3157fd791e50a09396893cdcd0978651",
+   "src_sha256": "f4ac11ab600d1488d8e52a48e1c570da3157fd791e50a09396893cdcd0978651"
+  },
+  "fonts/ui/cairo-arabic-400.woff2": {
+   "pkg_norm_sha256": "c76ee3964413a9f6112176843e80ed8f19367504b7d29bdcf1dcad552754b5cd",
+   "pkg_sha256": "c76ee3964413a9f6112176843e80ed8f19367504b7d29bdcf1dcad552754b5cd",
+   "src_sha256": "c76ee3964413a9f6112176843e80ed8f19367504b7d29bdcf1dcad552754b5cd"
+  },
+  "fonts/ui/cairo-arabic-700.woff2": {
+   "pkg_norm_sha256": "1b2e79f00091458f3ec247de0e1ef85fbe39960c1d498d7217b88b73eae3096b",
+   "pkg_sha256": "1b2e79f00091458f3ec247de0e1ef85fbe39960c1d498d7217b88b73eae3096b",
+   "src_sha256": "1b2e79f00091458f3ec247de0e1ef85fbe39960c1d498d7217b88b73eae3096b"
+  },
+  "fonts/ui/cairo-latin-400.woff2": {
+   "pkg_norm_sha256": "55c69260332fa637d9cbef0080c876351307a64b85a9be10e426c0bff0bd0f06",
+   "pkg_sha256": "55c69260332fa637d9cbef0080c876351307a64b85a9be10e426c0bff0bd0f06",
+   "src_sha256": "55c69260332fa637d9cbef0080c876351307a64b85a9be10e426c0bff0bd0f06"
+  },
+  "fonts/ui/cairo-latin-700.woff2": {
+   "pkg_norm_sha256": "53928a284397f1b633b1edf3191477b7b801e21f2a2d667ffc0a4315300bd61e",
+   "pkg_sha256": "53928a284397f1b633b1edf3191477b7b801e21f2a2d667ffc0a4315300bd61e",
+   "src_sha256": "53928a284397f1b633b1edf3191477b7b801e21f2a2d667ffc0a4315300bd61e"
+  },
+  "fonts/ui/changa-arabic-400.woff2": {
+   "pkg_norm_sha256": "1f77c14edde416fef20645111862581d324293371b44df467ff578e44e564193",
+   "pkg_sha256": "1f77c14edde416fef20645111862581d324293371b44df467ff578e44e564193",
+   "src_sha256": "1f77c14edde416fef20645111862581d324293371b44df467ff578e44e564193"
+  },
+  "fonts/ui/changa-arabic-700.woff2": {
+   "pkg_norm_sha256": "8a94c15ce7431eec2c6319833d0a64e0f8c3dadc50ef35f90006f8bea2f7c06f",
+   "pkg_sha256": "8a94c15ce7431eec2c6319833d0a64e0f8c3dadc50ef35f90006f8bea2f7c06f",
+   "src_sha256": "8a94c15ce7431eec2c6319833d0a64e0f8c3dadc50ef35f90006f8bea2f7c06f"
+  },
+  "fonts/ui/changa-latin-400.woff2": {
+   "pkg_norm_sha256": "67b99f4dc40deb9d7d7bc64ce566b321624766d2bf9191bab868bca161fde5e6",
+   "pkg_sha256": "67b99f4dc40deb9d7d7bc64ce566b321624766d2bf9191bab868bca161fde5e6",
+   "src_sha256": "67b99f4dc40deb9d7d7bc64ce566b321624766d2bf9191bab868bca161fde5e6"
+  },
+  "fonts/ui/changa-latin-700.woff2": {
+   "pkg_norm_sha256": "eaa16fae775b8471e95e64d0a5b465ec23f3b650dd300fe3f097a86998279946",
+   "pkg_sha256": "eaa16fae775b8471e95e64d0a5b465ec23f3b650dd300fe3f097a86998279946",
+   "src_sha256": "eaa16fae775b8471e95e64d0a5b465ec23f3b650dd300fe3f097a86998279946"
+  },
+  "fonts/ui/el-messiri-arabic-400.woff2": {
+   "pkg_norm_sha256": "59f0565383c5e64dcf427ed291ca1f49fe95101d97f2bbd7df171f31d725fee3",
+   "pkg_sha256": "59f0565383c5e64dcf427ed291ca1f49fe95101d97f2bbd7df171f31d725fee3",
+   "src_sha256": "59f0565383c5e64dcf427ed291ca1f49fe95101d97f2bbd7df171f31d725fee3"
+  },
+  "fonts/ui/el-messiri-arabic-700.woff2": {
+   "pkg_norm_sha256": "b41be8ee4c5e34be5c46076110bccd629e014d158db1c4850ea79dd60196f94b",
+   "pkg_sha256": "b41be8ee4c5e34be5c46076110bccd629e014d158db1c4850ea79dd60196f94b",
+   "src_sha256": "b41be8ee4c5e34be5c46076110bccd629e014d158db1c4850ea79dd60196f94b"
+  },
+  "fonts/ui/el-messiri-latin-400.woff2": {
+   "pkg_norm_sha256": "07b54a271237e4a335a96adfacfb1248354e7cb6a90d93b192c796556b328c4b",
+   "pkg_sha256": "07b54a271237e4a335a96adfacfb1248354e7cb6a90d93b192c796556b328c4b",
+   "src_sha256": "07b54a271237e4a335a96adfacfb1248354e7cb6a90d93b192c796556b328c4b"
+  },
+  "fonts/ui/el-messiri-latin-700.woff2": {
+   "pkg_norm_sha256": "fc1c3eb4a98dac5a25c670e425c7a0bc0fdd662018ff0500132af486e3eda7c3",
+   "pkg_sha256": "fc1c3eb4a98dac5a25c670e425c7a0bc0fdd662018ff0500132af486e3eda7c3",
+   "src_sha256": "fc1c3eb4a98dac5a25c670e425c7a0bc0fdd662018ff0500132af486e3eda7c3"
+  },
+  "fonts/ui/ibm-plex-sans-arabic-arabic-400.woff2": {
+   "pkg_norm_sha256": "0f78765ee8059fa3b5b57c76b07b03e0f37db37fbfb0a7033a9c77f5f40928a8",
+   "pkg_sha256": "0f78765ee8059fa3b5b57c76b07b03e0f37db37fbfb0a7033a9c77f5f40928a8",
+   "src_sha256": "0f78765ee8059fa3b5b57c76b07b03e0f37db37fbfb0a7033a9c77f5f40928a8"
+  },
+  "fonts/ui/ibm-plex-sans-arabic-arabic-700.woff2": {
+   "pkg_norm_sha256": "606db93920ff70bfb046a7d1e93e8250a2e5732e0b3665761794456e6ba8d6b1",
+   "pkg_sha256": "606db93920ff70bfb046a7d1e93e8250a2e5732e0b3665761794456e6ba8d6b1",
+   "src_sha256": "606db93920ff70bfb046a7d1e93e8250a2e5732e0b3665761794456e6ba8d6b1"
+  },
+  "fonts/ui/ibm-plex-sans-arabic-latin-400.woff2": {
+   "pkg_norm_sha256": "dd788fa82cccaa36b3d81a2b9563a95f81afb2174b552a00cf56f9c0732fa2d8",
+   "pkg_sha256": "dd788fa82cccaa36b3d81a2b9563a95f81afb2174b552a00cf56f9c0732fa2d8",
+   "src_sha256": "dd788fa82cccaa36b3d81a2b9563a95f81afb2174b552a00cf56f9c0732fa2d8"
+  },
+  "fonts/ui/ibm-plex-sans-arabic-latin-700.woff2": {
+   "pkg_norm_sha256": "61cbe32426981c5f63ab97e59326ac398c644b33c71e17284c6ebd0d354edf32",
+   "pkg_sha256": "61cbe32426981c5f63ab97e59326ac398c644b33c71e17284c6ebd0d354edf32",
+   "src_sha256": "61cbe32426981c5f63ab97e59326ac398c644b33c71e17284c6ebd0d354edf32"
+  },
+  "fonts/ui/noto-kufi-arabic-arabic-400.woff2": {
+   "pkg_norm_sha256": "62c74d433f170804b83b97bb9c9f553e5135f9445dc2dbc1327a0dc5b9a9ea48",
+   "pkg_sha256": "62c74d433f170804b83b97bb9c9f553e5135f9445dc2dbc1327a0dc5b9a9ea48",
+   "src_sha256": "62c74d433f170804b83b97bb9c9f553e5135f9445dc2dbc1327a0dc5b9a9ea48"
+  },
+  "fonts/ui/noto-kufi-arabic-arabic-700.woff2": {
+   "pkg_norm_sha256": "fe5a2c1aaccd69ff7bfe43ebeac4b38dd6b240180521dc8f26efe54318227f08",
+   "pkg_sha256": "fe5a2c1aaccd69ff7bfe43ebeac4b38dd6b240180521dc8f26efe54318227f08",
+   "src_sha256": "fe5a2c1aaccd69ff7bfe43ebeac4b38dd6b240180521dc8f26efe54318227f08"
+  },
+  "fonts/ui/noto-kufi-arabic-latin-400.woff2": {
+   "pkg_norm_sha256": "2d4e5418218dc982c7de911274e619789ed0d6b3ae62145a3415b2b637dcfc20",
+   "pkg_sha256": "2d4e5418218dc982c7de911274e619789ed0d6b3ae62145a3415b2b637dcfc20",
+   "src_sha256": "2d4e5418218dc982c7de911274e619789ed0d6b3ae62145a3415b2b637dcfc20"
+  },
+  "fonts/ui/noto-kufi-arabic-latin-700.woff2": {
+   "pkg_norm_sha256": "132936fb1dcd87fae2ae20bf7cab7751e988840dd3f3c23053c349e4f67e8bbe",
+   "pkg_sha256": "132936fb1dcd87fae2ae20bf7cab7751e988840dd3f3c23053c349e4f67e8bbe",
+   "src_sha256": "132936fb1dcd87fae2ae20bf7cab7751e988840dd3f3c23053c349e4f67e8bbe"
+  },
+  "fonts/ui/noto-naskh-arabic-arabic-400.woff2": {
+   "pkg_norm_sha256": "fb4d7f3fc2466cd50c62ffb3fa0ac8294799b6cf16e7c5c2a930565f962723b2",
+   "pkg_sha256": "fb4d7f3fc2466cd50c62ffb3fa0ac8294799b6cf16e7c5c2a930565f962723b2",
+   "src_sha256": "fb4d7f3fc2466cd50c62ffb3fa0ac8294799b6cf16e7c5c2a930565f962723b2"
+  },
+  "fonts/ui/noto-naskh-arabic-arabic-700.woff2": {
+   "pkg_norm_sha256": "e52de1976764e55769480153d2bb1f087540cb142b1bfee6252d798d7ed11f25",
+   "pkg_sha256": "e52de1976764e55769480153d2bb1f087540cb142b1bfee6252d798d7ed11f25",
+   "src_sha256": "e52de1976764e55769480153d2bb1f087540cb142b1bfee6252d798d7ed11f25"
+  },
+  "fonts/ui/noto-naskh-arabic-latin-400.woff2": {
+   "pkg_norm_sha256": "59641b38d17569ecef471bee803f12e35b887776552b5b7332e95a8ae07f3f3d",
+   "pkg_sha256": "59641b38d17569ecef471bee803f12e35b887776552b5b7332e95a8ae07f3f3d",
+   "src_sha256": "59641b38d17569ecef471bee803f12e35b887776552b5b7332e95a8ae07f3f3d"
+  },
+  "fonts/ui/noto-naskh-arabic-latin-700.woff2": {
+   "pkg_norm_sha256": "6b336645d96c5d436ff680c0206a019de5c930c922903ce33e17d91ec7ab66ca",
+   "pkg_sha256": "6b336645d96c5d436ff680c0206a019de5c930c922903ce33e17d91ec7ab66ca",
+   "src_sha256": "6b336645d96c5d436ff680c0206a019de5c930c922903ce33e17d91ec7ab66ca"
+  },
+  "fonts/ui/readex-pro-400.woff2": {
+   "pkg_norm_sha256": "ff05f711a6f1831cbfa4430331d91f7433d79f92a0b250e15bdbc393b0bca7f3",
+   "pkg_sha256": "ff05f711a6f1831cbfa4430331d91f7433d79f92a0b250e15bdbc393b0bca7f3",
+   "src_sha256": "ff05f711a6f1831cbfa4430331d91f7433d79f92a0b250e15bdbc393b0bca7f3"
+  },
+  "fonts/ui/readex-pro-500.woff2": {
+   "pkg_norm_sha256": "a6d8c84e172fbdb29e5e56a0af8ef931eae1d6797a4ba84d82f06978a0229897",
+   "pkg_sha256": "a6d8c84e172fbdb29e5e56a0af8ef931eae1d6797a4ba84d82f06978a0229897",
+   "src_sha256": "a6d8c84e172fbdb29e5e56a0af8ef931eae1d6797a4ba84d82f06978a0229897"
+  },
+  "fonts/ui/readex-pro-700.woff2": {
+   "pkg_norm_sha256": "d3a3e28425a5e98addb84ba91c8ef0bf647b2f5630ef68608354bf04b2b601e7",
+   "pkg_sha256": "d3a3e28425a5e98addb84ba91c8ef0bf647b2f5630ef68608354bf04b2b601e7",
+   "src_sha256": "d3a3e28425a5e98addb84ba91c8ef0bf647b2f5630ef68608354bf04b2b601e7"
+  },
+  "fonts/ui/tajawal-arabic-400.woff2": {
+   "pkg_norm_sha256": "1c2bfa1f27ab9d88ae5d2f3d0fbcbbba8be167409dca71142544e125e908c719",
+   "pkg_sha256": "1c2bfa1f27ab9d88ae5d2f3d0fbcbbba8be167409dca71142544e125e908c719",
+   "src_sha256": "1c2bfa1f27ab9d88ae5d2f3d0fbcbbba8be167409dca71142544e125e908c719"
+  },
+  "fonts/ui/tajawal-arabic-500.woff2": {
+   "pkg_norm_sha256": "189c29da97b423505b508a0f7b334e605723a19cf2966d8dcab96093510772f9",
+   "pkg_sha256": "189c29da97b423505b508a0f7b334e605723a19cf2966d8dcab96093510772f9",
+   "src_sha256": "189c29da97b423505b508a0f7b334e605723a19cf2966d8dcab96093510772f9"
+  },
+  "fonts/ui/tajawal-arabic-700.woff2": {
+   "pkg_norm_sha256": "baea01b90c698bdd646ce91bb344534e5d9b98cefad766ebc94b584b64c02cd2",
+   "pkg_sha256": "baea01b90c698bdd646ce91bb344534e5d9b98cefad766ebc94b584b64c02cd2",
+   "src_sha256": "baea01b90c698bdd646ce91bb344534e5d9b98cefad766ebc94b584b64c02cd2"
+  },
+  "fonts/ui/tajawal-latin-400.woff2": {
+   "pkg_norm_sha256": "70b4c1e4a4c1a1ffc2e5930a26187fbf46f9017e7996f2b99a813216da85e08f",
+   "pkg_sha256": "70b4c1e4a4c1a1ffc2e5930a26187fbf46f9017e7996f2b99a813216da85e08f",
+   "src_sha256": "70b4c1e4a4c1a1ffc2e5930a26187fbf46f9017e7996f2b99a813216da85e08f"
+  },
+  "fonts/ui/tajawal-latin-500.woff2": {
+   "pkg_norm_sha256": "d7186934a6e9241d43fdee3411144ce5ad76a5de5fa71f45ff5cc7d8931d0d49",
+   "pkg_sha256": "d7186934a6e9241d43fdee3411144ce5ad76a5de5fa71f45ff5cc7d8931d0d49",
+   "src_sha256": "d7186934a6e9241d43fdee3411144ce5ad76a5de5fa71f45ff5cc7d8931d0d49"
+  },
+  "fonts/ui/tajawal-latin-700.woff2": {
+   "pkg_norm_sha256": "5714ac15d89da61c510f9c9104db0ab9a63c86254d4e570c87ea50301e68afe0",
+   "pkg_sha256": "5714ac15d89da61c510f9c9104db0ab9a63c86254d4e570c87ea50301e68afe0",
+   "src_sha256": "5714ac15d89da61c510f9c9104db0ab9a63c86254d4e570c87ea50301e68afe0"
+  },
+  "icon.png": {
+   "pkg_norm_sha256": "70b633f4c869f2ceb81493f713d8942a201f681312121440851293a09d06a2a2",
+   "pkg_sha256": "70b633f4c869f2ceb81493f713d8942a201f681312121440851293a09d06a2a2",
+   "src_sha256": "70b633f4c869f2ceb81493f713d8942a201f681312121440851293a09d06a2a2"
+  },
+  "images/apps/settings-tile.webp": {
+   "pkg_norm_sha256": "5295b114a59a59413688b5483134b480d3a189188c902351f44b10975a8482ea",
+   "pkg_sha256": "5295b114a59a59413688b5483134b480d3a189188c902351f44b10975a8482ea",
+   "src_sha256": "5295b114a59a59413688b5483134b480d3a189188c902351f44b10975a8482ea"
+  },
+  "images/avatars/alien.webp": {
+   "pkg_norm_sha256": "ef06b363e2ca2ae1eb91d0c3fc1b72b2d85e1ca2bd92fa7beae28745d4a03f16",
+   "pkg_sha256": "ef06b363e2ca2ae1eb91d0c3fc1b72b2d85e1ca2bd92fa7beae28745d4a03f16",
+   "src_sha256": "ef06b363e2ca2ae1eb91d0c3fc1b72b2d85e1ca2bd92fa7beae28745d4a03f16"
+  },
+  "images/avatars/baby-light.webp": {
+   "pkg_norm_sha256": "fd5dcedda91f0add1f037517f7b02d3dc92d61730ab614da1f840e139264e093",
+   "pkg_sha256": "fd5dcedda91f0add1f037517f7b02d3dc92d61730ab614da1f840e139264e093",
+   "src_sha256": "fd5dcedda91f0add1f037517f7b02d3dc92d61730ab614da1f840e139264e093"
+  },
+  "images/avatars/bear.webp": {
+   "pkg_norm_sha256": "47b029e8ab04703993c8bfa54b17191f79fe2e0a19fadba8f6bf87e8b0437ab7",
+   "pkg_sha256": "47b029e8ab04703993c8bfa54b17191f79fe2e0a19fadba8f6bf87e8b0437ab7",
+   "src_sha256": "47b029e8ab04703993c8bfa54b17191f79fe2e0a19fadba8f6bf87e8b0437ab7"
+  },
+  "images/avatars/boy-light.webp": {
+   "pkg_norm_sha256": "7b193770c3d2a9b89bf1b54fd51e30556149c2181b3f8c588e89b6cb174bcbe1",
+   "pkg_sha256": "7b193770c3d2a9b89bf1b54fd51e30556149c2181b3f8c588e89b6cb174bcbe1",
+   "src_sha256": "7b193770c3d2a9b89bf1b54fd51e30556149c2181b3f8c588e89b6cb174bcbe1"
+  },
+  "images/avatars/cat-face.webp": {
+   "pkg_norm_sha256": "13df96234b73ee7c00ad10352634cd68cb184e591a69a793d0ed845ac44b530b",
+   "pkg_sha256": "13df96234b73ee7c00ad10352634cd68cb184e591a69a793d0ed845ac44b530b",
+   "src_sha256": "13df96234b73ee7c00ad10352634cd68cb184e591a69a793d0ed845ac44b530b"
+  },
+  "images/avatars/child-medium-dark.webp": {
+   "pkg_norm_sha256": "a139922af21846b9de5eaf9af6da49c4d36aa6e64507437b085da0b88aec82d4",
+   "pkg_sha256": "a139922af21846b9de5eaf9af6da49c4d36aa6e64507437b085da0b88aec82d4",
+   "src_sha256": "a139922af21846b9de5eaf9af6da49c4d36aa6e64507437b085da0b88aec82d4"
+  },
+  "images/avatars/dog-face.webp": {
+   "pkg_norm_sha256": "a8d9e5b7fabfcbd0c0041941a6d357a4bb1195f0899187d2d844980ada19a1c3",
+   "pkg_sha256": "a8d9e5b7fabfcbd0c0041941a6d357a4bb1195f0899187d2d844980ada19a1c3",
+   "src_sha256": "a8d9e5b7fabfcbd0c0041941a6d357a4bb1195f0899187d2d844980ada19a1c3"
+  },
+  "images/avatars/fox.webp": {
+   "pkg_norm_sha256": "623de81ed58cfb2fbaadb6d2ef08d65db62fab24d58a9183e1fe57d34d36b8b3",
+   "pkg_sha256": "623de81ed58cfb2fbaadb6d2ef08d65db62fab24d58a9183e1fe57d34d36b8b3",
+   "src_sha256": "623de81ed58cfb2fbaadb6d2ef08d65db62fab24d58a9183e1fe57d34d36b8b3"
+  },
+  "images/avatars/frog.webp": {
+   "pkg_norm_sha256": "4d30d96387aad328e45d5252f4827a06e8deaebf4ba0ec7b97334887a39d4562",
+   "pkg_sha256": "4d30d96387aad328e45d5252f4827a06e8deaebf4ba0ec7b97334887a39d4562",
+   "src_sha256": "4d30d96387aad328e45d5252f4827a06e8deaebf4ba0ec7b97334887a39d4562"
+  },
+  "images/avatars/ghost.webp": {
+   "pkg_norm_sha256": "7204de5bbe8bcb19e0dcdf5807f8a70bef4536e85074acbc2d4f49f3b7b70b15",
+   "pkg_sha256": "7204de5bbe8bcb19e0dcdf5807f8a70bef4536e85074acbc2d4f49f3b7b70b15",
+   "src_sha256": "7204de5bbe8bcb19e0dcdf5807f8a70bef4536e85074acbc2d4f49f3b7b70b15"
+  },
+  "images/avatars/girl-dark.webp": {
+   "pkg_norm_sha256": "afca831d9f75ba9f80f642960fca97c1f61fe28758367e8aa27eaee1bb75182f",
+   "pkg_sha256": "afca831d9f75ba9f80f642960fca97c1f61fe28758367e8aa27eaee1bb75182f",
+   "src_sha256": "afca831d9f75ba9f80f642960fca97c1f61fe28758367e8aa27eaee1bb75182f"
+  },
+  "images/avatars/girl-medium.webp": {
+   "pkg_norm_sha256": "4dfabae501dd62df5cd7774309e668355ba4c15e8605989ee852faf1739a5c0a",
+   "pkg_sha256": "4dfabae501dd62df5cd7774309e668355ba4c15e8605989ee852faf1739a5c0a",
+   "src_sha256": "4dfabae501dd62df5cd7774309e668355ba4c15e8605989ee852faf1739a5c0a"
+  },
+  "images/avatars/hamster.webp": {
+   "pkg_norm_sha256": "7986afd820d9d845272cc7e1f1f6d9c38c2852e73958988d09be2e66845b2932",
+   "pkg_sha256": "7986afd820d9d845272cc7e1f1f6d9c38c2852e73958988d09be2e66845b2932",
+   "src_sha256": "7986afd820d9d845272cc7e1f1f6d9c38c2852e73958988d09be2e66845b2932"
+  },
+  "images/avatars/koala.webp": {
+   "pkg_norm_sha256": "baa942acc99aecf6afb2d7fbea5b30b1642ad292244ebe70f661ee50539f7f26",
+   "pkg_sha256": "baa942acc99aecf6afb2d7fbea5b30b1642ad292244ebe70f661ee50539f7f26",
+   "src_sha256": "baa942acc99aecf6afb2d7fbea5b30b1642ad292244ebe70f661ee50539f7f26"
+  },
+  "images/avatars/lion.webp": {
+   "pkg_norm_sha256": "122763af44cb7a66703f7d9859b87926d0e7c2e4494acb77fa13b45ecf523ff8",
+   "pkg_sha256": "122763af44cb7a66703f7d9859b87926d0e7c2e4494acb77fa13b45ecf523ff8",
+   "src_sha256": "122763af44cb7a66703f7d9859b87926d0e7c2e4494acb77fa13b45ecf523ff8"
+  },
+  "images/avatars/man-bald-medium-dark.webp": {
+   "pkg_norm_sha256": "1bbbdf72d1765a8bd7ce3e7f65118f3121c7e869fcc9990ce807d613e7ff718c",
+   "pkg_sha256": "1bbbdf72d1765a8bd7ce3e7f65118f3121c7e869fcc9990ce807d613e7ff718c",
+   "src_sha256": "1bbbdf72d1765a8bd7ce3e7f65118f3121c7e869fcc9990ce807d613e7ff718c"
+  },
+  "images/avatars/man-beard-medium-light.webp": {
+   "pkg_norm_sha256": "05bbcd9f200fa95801e1d183b427808ad7466eb7214e9954e5bb79222f19fd54",
+   "pkg_sha256": "05bbcd9f200fa95801e1d183b427808ad7466eb7214e9954e5bb79222f19fd54",
+   "src_sha256": "05bbcd9f200fa95801e1d183b427808ad7466eb7214e9954e5bb79222f19fd54"
+  },
+  "images/avatars/man-blonde-hair-medium-light.webp": {
+   "pkg_norm_sha256": "f8bef9668371f6143d03370a68e1e2e6f7cdc8ccbcac0f0eec3b51048958b4f4",
+   "pkg_sha256": "f8bef9668371f6143d03370a68e1e2e6f7cdc8ccbcac0f0eec3b51048958b4f4",
+   "src_sha256": "f8bef9668371f6143d03370a68e1e2e6f7cdc8ccbcac0f0eec3b51048958b4f4"
+  },
+  "images/avatars/man-curly-hair-dark.webp": {
+   "pkg_norm_sha256": "7a1555717b2b1775cca17bbc6072446863c3a1781303e48bbaa35e6e621aeff2",
+   "pkg_sha256": "7a1555717b2b1775cca17bbc6072446863c3a1781303e48bbaa35e6e621aeff2",
+   "src_sha256": "7a1555717b2b1775cca17bbc6072446863c3a1781303e48bbaa35e6e621aeff2"
+  },
+  "images/avatars/man-light.webp": {
+   "pkg_norm_sha256": "f37d980e96da7a10c78ea1513750e725d92b014c88d30fdf99935c2851b1cedb",
+   "pkg_sha256": "f37d980e96da7a10c78ea1513750e725d92b014c88d30fdf99935c2851b1cedb",
+   "src_sha256": "f37d980e96da7a10c78ea1513750e725d92b014c88d30fdf99935c2851b1cedb"
+  },
+  "images/avatars/man-medium-light.webp": {
+   "pkg_norm_sha256": "b1eb5e8df5e2fa0e841da3d5ec55d132640b49daf4da4c8fffb9345d82caf88a",
+   "pkg_sha256": "b1eb5e8df5e2fa0e841da3d5ec55d132640b49daf4da4c8fffb9345d82caf88a",
+   "src_sha256": "b1eb5e8df5e2fa0e841da3d5ec55d132640b49daf4da4c8fffb9345d82caf88a"
+  },
+  "images/avatars/man-red-hair-medium-light.webp": {
+   "pkg_norm_sha256": "fb84a5e35f305103fea6854c07a73f9c833b11d4110863e221346aeb4468621a",
+   "pkg_sha256": "fb84a5e35f305103fea6854c07a73f9c833b11d4110863e221346aeb4468621a",
+   "src_sha256": "fb84a5e35f305103fea6854c07a73f9c833b11d4110863e221346aeb4468621a"
+  },
+  "images/avatars/man-white-hair-light.webp": {
+   "pkg_norm_sha256": "b016ea1d765a30c30bb92d4acc8cb8175d8f33046e4c0a677e2858e253f065b4",
+   "pkg_sha256": "b016ea1d765a30c30bb92d4acc8cb8175d8f33046e4c0a677e2858e253f065b4",
+   "src_sha256": "b016ea1d765a30c30bb92d4acc8cb8175d8f33046e4c0a677e2858e253f065b4"
+  },
+  "images/avatars/monkey-face.webp": {
+   "pkg_norm_sha256": "82f20ae50f5dd4a5915a74567abd765aec48996542be2dd0cad4059f5c646336",
+   "pkg_sha256": "82f20ae50f5dd4a5915a74567abd765aec48996542be2dd0cad4059f5c646336",
+   "src_sha256": "82f20ae50f5dd4a5915a74567abd765aec48996542be2dd0cad4059f5c646336"
+  },
+  "images/avatars/old-man-medium.webp": {
+   "pkg_norm_sha256": "7c80bc95e97e33173ffcb43cd243c68fea7529af96fb4846f6458a6c89c388aa",
+   "pkg_sha256": "7c80bc95e97e33173ffcb43cd243c68fea7529af96fb4846f6458a6c89c388aa",
+   "src_sha256": "7c80bc95e97e33173ffcb43cd243c68fea7529af96fb4846f6458a6c89c388aa"
+  },
+  "images/avatars/old-woman-medium-light.webp": {
+   "pkg_norm_sha256": "2a5bde1779fbfd35027e0abf84344dd8a5ed7aaa99ec5caf60b7088f83ad5a80",
+   "pkg_sha256": "2a5bde1779fbfd35027e0abf84344dd8a5ed7aaa99ec5caf60b7088f83ad5a80",
+   "src_sha256": "2a5bde1779fbfd35027e0abf84344dd8a5ed7aaa99ec5caf60b7088f83ad5a80"
+  },
+  "images/avatars/panda.webp": {
+   "pkg_norm_sha256": "4fbca77ae0e20a70419f3b4f73b4186428691db7a1d5f0b484946aa37b0c013d",
+   "pkg_sha256": "4fbca77ae0e20a70419f3b4f73b4186428691db7a1d5f0b484946aa37b0c013d",
+   "src_sha256": "4fbca77ae0e20a70419f3b4f73b4186428691db7a1d5f0b484946aa37b0c013d"
+  },
+  "images/avatars/person-beard-medium.webp": {
+   "pkg_norm_sha256": "80067a61d5ed8cfb061d4831379b8b4be2d0188fec14f6bab860a8fe765535e2",
+   "pkg_sha256": "80067a61d5ed8cfb061d4831379b8b4be2d0188fec14f6bab860a8fe765535e2",
+   "src_sha256": "80067a61d5ed8cfb061d4831379b8b4be2d0188fec14f6bab860a8fe765535e2"
+  },
+  "images/avatars/person-dark.webp": {
+   "pkg_norm_sha256": "e32620ba5c3af82ba1d435cb3839ed12d210f6b47cbfaa37aaaa46a02d78bbce",
+   "pkg_sha256": "e32620ba5c3af82ba1d435cb3839ed12d210f6b47cbfaa37aaaa46a02d78bbce",
+   "src_sha256": "e32620ba5c3af82ba1d435cb3839ed12d210f6b47cbfaa37aaaa46a02d78bbce"
+  },
+  "images/avatars/rabbit-face.webp": {
+   "pkg_norm_sha256": "d83ab7932beac915ce33736e5334e64ecd793841c043f58ef2d336efd8ce5a20",
+   "pkg_sha256": "d83ab7932beac915ce33736e5334e64ecd793841c043f58ef2d336efd8ce5a20",
+   "src_sha256": "d83ab7932beac915ce33736e5334e64ecd793841c043f58ef2d336efd8ce5a20"
+  },
+  "images/avatars/robot.webp": {
+   "pkg_norm_sha256": "6cce7d235a64ff00355646ebe1714490bb6db1c2698f0da2bb69312b88536ee6",
+   "pkg_sha256": "6cce7d235a64ff00355646ebe1714490bb6db1c2698f0da2bb69312b88536ee6",
+   "src_sha256": "6cce7d235a64ff00355646ebe1714490bb6db1c2698f0da2bb69312b88536ee6"
+  },
+  "images/avatars/tiger-face.webp": {
+   "pkg_norm_sha256": "c61913c178c7b867caac7fa7bee8f704701c51ba4d310d1a7814b1a67b538ec3",
+   "pkg_sha256": "c61913c178c7b867caac7fa7bee8f704701c51ba4d310d1a7814b1a67b538ec3",
+   "src_sha256": "c61913c178c7b867caac7fa7bee8f704701c51ba4d310d1a7814b1a67b538ec3"
+  },
+  "images/avatars/unicorn.webp": {
+   "pkg_norm_sha256": "db557a638f9215b4859ab1128de036efca4e04615d9792bfbfdee47317cf2cb5",
+   "pkg_sha256": "db557a638f9215b4859ab1128de036efca4e04615d9792bfbfdee47317cf2cb5",
+   "src_sha256": "db557a638f9215b4859ab1128de036efca4e04615d9792bfbfdee47317cf2cb5"
+  },
+  "images/avatars/woman-blonde-hair-light.webp": {
+   "pkg_norm_sha256": "8669ccca78961635a50ceee79f5be9325e298d7cd5555728badce7fce6b351bb",
+   "pkg_sha256": "8669ccca78961635a50ceee79f5be9325e298d7cd5555728badce7fce6b351bb",
+   "src_sha256": "8669ccca78961635a50ceee79f5be9325e298d7cd5555728badce7fce6b351bb"
+  },
+  "images/avatars/woman-curly-hair-medium-dark.webp": {
+   "pkg_norm_sha256": "2a64cfaf808618ed64d0e4c62fc4495c1a064bc4b39ec1764063a438de1fa806",
+   "pkg_sha256": "2a64cfaf808618ed64d0e4c62fc4495c1a064bc4b39ec1764063a438de1fa806",
+   "src_sha256": "2a64cfaf808618ed64d0e4c62fc4495c1a064bc4b39ec1764063a438de1fa806"
+  },
+  "images/avatars/woman-dark.webp": {
+   "pkg_norm_sha256": "976716439c6eace46eebc94c4bb1a2479935245de96d46782776065495850e7a",
+   "pkg_sha256": "976716439c6eace46eebc94c4bb1a2479935245de96d46782776065495850e7a",
+   "src_sha256": "976716439c6eace46eebc94c4bb1a2479935245de96d46782776065495850e7a"
+  },
+  "images/avatars/woman-medium.webp": {
+   "pkg_norm_sha256": "85d38b1506d33a5d2f9c36ba95bfd7eec5c951ee5909191b06af35a2a6ebfc31",
+   "pkg_sha256": "85d38b1506d33a5d2f9c36ba95bfd7eec5c951ee5909191b06af35a2a6ebfc31",
+   "src_sha256": "85d38b1506d33a5d2f9c36ba95bfd7eec5c951ee5909191b06af35a2a6ebfc31"
+  },
+  "images/avatars/woman-red-hair-light.webp": {
+   "pkg_norm_sha256": "415648f341d45f34c568de48563cc43b06a03da4f5eaa6b3d27ad51887f38874",
+   "pkg_sha256": "415648f341d45f34c568de48563cc43b06a03da4f5eaa6b3d27ad51887f38874",
+   "src_sha256": "415648f341d45f34c568de48563cc43b06a03da4f5eaa6b3d27ad51887f38874"
+  },
+  "images/avatars/woman-white-hair-medium.webp": {
+   "pkg_norm_sha256": "c3cf870c8c3c5e5c439f1fde6f27cdb7a8b275fcbbf1add21521e1f4a66ffab9",
+   "pkg_sha256": "c3cf870c8c3c5e5c439f1fde6f27cdb7a8b275fcbbf1add21521e1f4a66ffab9",
+   "src_sha256": "c3cf870c8c3c5e5c439f1fde6f27cdb7a8b275fcbbf1add21521e1f4a66ffab9"
+  },
+  "images/avatars/woman-with-headscarf-medium.webp": {
+   "pkg_norm_sha256": "6d8939634ee908acce14f152b21dd0a4a6dfaabe3b9263a3a23241550a0c5785",
+   "pkg_sha256": "6d8939634ee908acce14f152b21dd0a4a6dfaabe3b9263a3a23241550a0c5785",
+   "src_sha256": "6d8939634ee908acce14f152b21dd0a4a6dfaabe3b9263a3a23241550a0c5785"
+  },
+  "images/grain.png": {
+   "pkg_norm_sha256": "41503d3477d7d924de95bfda4f5b087bebaf7d9d658c10f834562ffac231e6cb",
+   "pkg_sha256": "41503d3477d7d924de95bfda4f5b087bebaf7d9d658c10f834562ffac231e6cb",
+   "src_sha256": "41503d3477d7d924de95bfda4f5b087bebaf7d9d658c10f834562ffac231e6cb"
+  },
+  "images/icon-mosque.webp": {
+   "pkg_norm_sha256": "021f3350b36105890545bab5286d9235fd255140556d48440129c4d53b390201",
+   "pkg_sha256": "021f3350b36105890545bab5286d9235fd255140556d48440129c4d53b390201",
+   "src_sha256": "021f3350b36105890545bab5286d9235fd255140556d48440129c4d53b390201"
+  },
+  "images/quran-bg.webp": {
+   "pkg_norm_sha256": "c1dec9ba6d32c4401e41232013ec57fb34ce79bf882fd903f545cfe21ba2cb90",
+   "pkg_sha256": "c1dec9ba6d32c4401e41232013ec57fb34ce79bf882fd903f545cfe21ba2cb90",
+   "src_sha256": "c1dec9ba6d32c4401e41232013ec57fb34ce79bf882fd903f545cfe21ba2cb90"
+  },
+  "images/tasbih/amber-0.webp": {
+   "pkg_norm_sha256": "b925be36d93070efb3f69af2393b395c7fcf46d85b639fbda934357df9457ec6",
+   "pkg_sha256": "b925be36d93070efb3f69af2393b395c7fcf46d85b639fbda934357df9457ec6",
+   "src_sha256": "b925be36d93070efb3f69af2393b395c7fcf46d85b639fbda934357df9457ec6"
+  },
+  "images/tasbih/amber-1.webp": {
+   "pkg_norm_sha256": "502f6fdb36f34e231a05c1a6da05b180cf5f6b81ea8adc5e345170405a36d317",
+   "pkg_sha256": "502f6fdb36f34e231a05c1a6da05b180cf5f6b81ea8adc5e345170405a36d317",
+   "src_sha256": "502f6fdb36f34e231a05c1a6da05b180cf5f6b81ea8adc5e345170405a36d317"
+  },
+  "images/tasbih/amber-2.webp": {
+   "pkg_norm_sha256": "f99cefdc106b57b126c409efe963936a47b3c9a9dc0ea682ee07372eafb8f6b1",
+   "pkg_sha256": "f99cefdc106b57b126c409efe963936a47b3c9a9dc0ea682ee07372eafb8f6b1",
+   "src_sha256": "f99cefdc106b57b126c409efe963936a47b3c9a9dc0ea682ee07372eafb8f6b1"
+  },
+  "images/tasbih/amber-3.webp": {
+   "pkg_norm_sha256": "bc9b6d73d54938c9dd1a44a88443c9ad58b3a6bd23e88baf9731901e1f16b1ed",
+   "pkg_sha256": "bc9b6d73d54938c9dd1a44a88443c9ad58b3a6bd23e88baf9731901e1f16b1ed",
+   "src_sha256": "bc9b6d73d54938c9dd1a44a88443c9ad58b3a6bd23e88baf9731901e1f16b1ed"
+  },
+  "images/tasbih/cord-blue.webp": {
+   "pkg_norm_sha256": "18cd211b3800e845b8ca8cf0a89979cc8633df699b329cffd9a9f51b1c602679",
+   "pkg_sha256": "18cd211b3800e845b8ca8cf0a89979cc8633df699b329cffd9a9f51b1c602679",
+   "src_sha256": "18cd211b3800e845b8ca8cf0a89979cc8633df699b329cffd9a9f51b1c602679"
+  },
+  "images/tasbih/cord-gold.webp": {
+   "pkg_norm_sha256": "795b3bfe9ac2dc40ce28a5ae2baef3ba1b460bb254a8be5d468042322746ed4f",
+   "pkg_sha256": "795b3bfe9ac2dc40ce28a5ae2baef3ba1b460bb254a8be5d468042322746ed4f",
+   "src_sha256": "795b3bfe9ac2dc40ce28a5ae2baef3ba1b460bb254a8be5d468042322746ed4f"
+  },
+  "images/tasbih/cord-red.webp": {
+   "pkg_norm_sha256": "7283838d7b108f91a2bca11e063a4690eff30c3f1bc14c1d8052f4029be6f288",
+   "pkg_sha256": "7283838d7b108f91a2bca11e063a4690eff30c3f1bc14c1d8052f4029be6f288",
+   "src_sha256": "7283838d7b108f91a2bca11e063a4690eff30c3f1bc14c1d8052f4029be6f288"
+  },
+  "images/tasbih/cord-ruby.webp": {
+   "pkg_norm_sha256": "4160d00d918622abea23bfc64e6ea3ad99555d01a641230d6e047be43e0e0b95",
+   "pkg_sha256": "4160d00d918622abea23bfc64e6ea3ad99555d01a641230d6e047be43e0e0b95",
+   "src_sha256": "4160d00d918622abea23bfc64e6ea3ad99555d01a641230d6e047be43e0e0b95"
+  },
+  "images/tasbih/loop-red.webp": {
+   "pkg_norm_sha256": "74c737c4f6964fc5370a1ca99a4690d53f002c61f4c26049971d1501f3f66912",
+   "pkg_sha256": "74c737c4f6964fc5370a1ca99a4690d53f002c61f4c26049971d1501f3f66912",
+   "src_sha256": "74c737c4f6964fc5370a1ca99a4690d53f002c61f4c26049971d1501f3f66912"
+  },
+  "images/tasbih/ring.webp": {
+   "pkg_norm_sha256": "d365af6ce59213bdba465828495f7541b56218190ea3a7c11953f1d5abe07172",
+   "pkg_sha256": "d365af6ce59213bdba465828495f7541b56218190ea3a7c11953f1d5abe07172",
+   "src_sha256": "d365af6ce59213bdba465828495f7541b56218190ea3a7c11953f1d5abe07172"
+  },
+  "images/tasbih/ruby-0.webp": {
+   "pkg_norm_sha256": "da9650d5d17e0dd3034b39b9adc283ba3f8f971e934be507688f43bb39921f7f",
+   "pkg_sha256": "da9650d5d17e0dd3034b39b9adc283ba3f8f971e934be507688f43bb39921f7f",
+   "src_sha256": "da9650d5d17e0dd3034b39b9adc283ba3f8f971e934be507688f43bb39921f7f"
+  },
+  "images/tasbih/ruby-1.webp": {
+   "pkg_norm_sha256": "4c0511ab30edf1e823458f99b67ff8716969b188addf7effd613ec9dc7b50a1a",
+   "pkg_sha256": "4c0511ab30edf1e823458f99b67ff8716969b188addf7effd613ec9dc7b50a1a",
+   "src_sha256": "4c0511ab30edf1e823458f99b67ff8716969b188addf7effd613ec9dc7b50a1a"
+  },
+  "images/tasbih/ruby-2.webp": {
+   "pkg_norm_sha256": "4f559bb7c36c6d73fd011585578039b53167fdbc0875bf9db6c74bb3dc1342a6",
+   "pkg_sha256": "4f559bb7c36c6d73fd011585578039b53167fdbc0875bf9db6c74bb3dc1342a6",
+   "src_sha256": "4f559bb7c36c6d73fd011585578039b53167fdbc0875bf9db6c74bb3dc1342a6"
+  },
+  "images/tasbih/ruby-3.webp": {
+   "pkg_norm_sha256": "d3a7cd2a2541e1bd1205fd893a3a964c9d933fe057800ef06706cc234ff5f30f",
+   "pkg_sha256": "d3a7cd2a2541e1bd1205fd893a3a964c9d933fe057800ef06706cc234ff5f30f",
+   "src_sha256": "d3a7cd2a2541e1bd1205fd893a3a964c9d933fe057800ef06706cc234ff5f30f"
+  },
+  "images/tasbih/tassel-amber.webp": {
+   "pkg_norm_sha256": "8e77021e9c09ebf02366999a90de423440c8b11fbec851872c098dfc99c1c8bc",
+   "pkg_sha256": "8e77021e9c09ebf02366999a90de423440c8b11fbec851872c098dfc99c1c8bc",
+   "src_sha256": "8e77021e9c09ebf02366999a90de423440c8b11fbec851872c098dfc99c1c8bc"
+  },
+  "images/tasbih/turq-0.webp": {
+   "pkg_norm_sha256": "4e9f65fbd5985c73500a45182caad89d8584919a0e26784bf3c63b8f3808c462",
+   "pkg_sha256": "4e9f65fbd5985c73500a45182caad89d8584919a0e26784bf3c63b8f3808c462",
+   "src_sha256": "4e9f65fbd5985c73500a45182caad89d8584919a0e26784bf3c63b8f3808c462"
+  },
+  "images/tasbih/turq-1.webp": {
+   "pkg_norm_sha256": "0c81ebc309966ca1030f084918e60184445a50381c0e8cf99fc21a8f7003abc0",
+   "pkg_sha256": "0c81ebc309966ca1030f084918e60184445a50381c0e8cf99fc21a8f7003abc0",
+   "src_sha256": "0c81ebc309966ca1030f084918e60184445a50381c0e8cf99fc21a8f7003abc0"
+  },
+  "images/tasbih/turq-2.webp": {
+   "pkg_norm_sha256": "153c06dae0e951b190dd5c41580ed0bc1c2c6fed3b53a0f5138750bfccd3323f",
+   "pkg_sha256": "153c06dae0e951b190dd5c41580ed0bc1c2c6fed3b53a0f5138750bfccd3323f",
+   "src_sha256": "153c06dae0e951b190dd5c41580ed0bc1c2c6fed3b53a0f5138750bfccd3323f"
+  },
+  "images/tasbih/turq-3.webp": {
+   "pkg_norm_sha256": "337d5a3166af804261f3071522f267dbf7e94a1d9c65f0ca5b03e3e6d38c1634",
+   "pkg_sha256": "337d5a3166af804261f3071522f267dbf7e94a1d9c65f0ca5b03e3e6d38c1634",
+   "src_sha256": "337d5a3166af804261f3071522f267dbf7e94a1d9c65f0ca5b03e3e6d38c1634"
+  },
+  "images/tasbih/wood-0.webp": {
+   "pkg_norm_sha256": "84ee8d9525abe9492f5ecc5876c8647d5bc580aea2dcebf719ff6a276889070b",
+   "pkg_sha256": "84ee8d9525abe9492f5ecc5876c8647d5bc580aea2dcebf719ff6a276889070b",
+   "src_sha256": "84ee8d9525abe9492f5ecc5876c8647d5bc580aea2dcebf719ff6a276889070b"
+  },
+  "images/tasbih/wood-1.webp": {
+   "pkg_norm_sha256": "45d012b013f78d86b56f7956d7de62c48d79c4d63f979abf83cece01cfd6349d",
+   "pkg_sha256": "45d012b013f78d86b56f7956d7de62c48d79c4d63f979abf83cece01cfd6349d",
+   "src_sha256": "45d012b013f78d86b56f7956d7de62c48d79c4d63f979abf83cece01cfd6349d"
+  },
+  "images/tasbih/wood-2.webp": {
+   "pkg_norm_sha256": "7c407dda730e7faeacff1b12992fd5ffe1fe9ad46a8e24182f3d3837402dae1b",
+   "pkg_sha256": "7c407dda730e7faeacff1b12992fd5ffe1fe9ad46a8e24182f3d3837402dae1b",
+   "src_sha256": "7c407dda730e7faeacff1b12992fd5ffe1fe9ad46a8e24182f3d3837402dae1b"
+  },
+  "images/tasbih/wood-3.webp": {
+   "pkg_norm_sha256": "58075d6213cdbf507e8ca1f6a48d9dd76faee54da0fbe8ddf80cf0a5a33cef83",
+   "pkg_sha256": "58075d6213cdbf507e8ca1f6a48d9dd76faee54da0fbe8ddf80cf0a5a33cef83",
+   "src_sha256": "58075d6213cdbf507e8ca1f6a48d9dd76faee54da0fbe8ddf80cf0a5a33cef83"
+  },
+  "images/tasbih/wood-marker.webp": {
+   "pkg_norm_sha256": "a34bcaccb37ae2bb77583ade1efc96b01032fd59e68281e09682c46e365eeb2f",
+   "pkg_sha256": "a34bcaccb37ae2bb77583ade1efc96b01032fd59e68281e09682c46e365eeb2f",
+   "src_sha256": "a34bcaccb37ae2bb77583ade1efc96b01032fd59e68281e09682c46e365eeb2f"
+  },
+  "images/wallpapers/CREDITS.md": {
+   "pkg_norm_sha256": "7b044a99d85b172d810d7fb867a456f702656310b5d03e96a19ccc3b3b6c1c0d",
+   "pkg_sha256": "7b044a99d85b172d810d7fb867a456f702656310b5d03e96a19ccc3b3b6c1c0d",
+   "src_sha256": "7b044a99d85b172d810d7fb867a456f702656310b5d03e96a19ccc3b3b6c1c0d"
+  },
+  "images/wallpapers/wp21-masjid-haram.webp": {
+   "pkg_norm_sha256": "352b10a784a22dfb46492047ee7125d1b9adc5fa09334a67fb5572eff91d40b5",
+   "pkg_sha256": "352b10a784a22dfb46492047ee7125d1b9adc5fa09334a67fb5572eff91d40b5",
+   "src_sha256": "352b10a784a22dfb46492047ee7125d1b9adc5fa09334a67fb5572eff91d40b5"
+  },
+  "images/wallpapers/wp22-masjid-aqsa.webp": {
+   "pkg_norm_sha256": "892c59518b55c609908d6c4e411e78358ee9058da728a5b3f79e5a5a0d94d3d8",
+   "pkg_sha256": "892c59518b55c609908d6c4e411e78358ee9058da728a5b3f79e5a5a0d94d3d8",
+   "src_sha256": "892c59518b55c609908d6c4e411e78358ee9058da728a5b3f79e5a5a0d94d3d8"
+  },
+  "images/wallpapers/wp23-masjid-nabawi.webp": {
+   "pkg_norm_sha256": "31ba389d0bd5279dd9ac11b5d4d6a6d8b7a22a8943687a025bf21a333b7a3844",
+   "pkg_sha256": "31ba389d0bd5279dd9ac11b5d4d6a6d8b7a22a8943687a025bf21a333b7a3844",
+   "src_sha256": "31ba389d0bd5279dd9ac11b5d4d6a6d8b7a22a8943687a025bf21a333b7a3844"
+  },
+  "images/wallpapers/wp24-madinah-umbrellas.webp": {
+   "pkg_norm_sha256": "3b960f89fbf8269b25be6c39bd54b1dc122e4ea3be907c0983f78f33b7f83e28",
+   "pkg_sha256": "3b960f89fbf8269b25be6c39bd54b1dc122e4ea3be907c0983f78f33b7f83e28",
+   "src_sha256": "3b960f89fbf8269b25be6c39bd54b1dc122e4ea3be907c0983f78f33b7f83e28"
+  },
+  "images/wallpapers/wp25-dome-calligraphy.webp": {
+   "pkg_norm_sha256": "3e01c384a8560a61e6f64da03e65fedf5503ddfd1b4f89960a8ad6b1e04c37af",
+   "pkg_sha256": "3e01c384a8560a61e6f64da03e65fedf5503ddfd1b4f89960a8ad6b1e04c37af",
+   "src_sha256": "3e01c384a8560a61e6f64da03e65fedf5503ddfd1b4f89960a8ad6b1e04c37af"
+  },
+  "images/wallpapers/wp27-mosque-hall.webp": {
+   "pkg_norm_sha256": "1519b1e532e19bd5b0b468cc2290cbcb65a293c65124e727792212a8d3aa2f2d",
+   "pkg_sha256": "1519b1e532e19bd5b0b468cc2290cbcb65a293c65124e727792212a8d3aa2f2d",
+   "src_sha256": "1519b1e532e19bd5b0b468cc2290cbcb65a293c65124e727792212a8d3aa2f2d"
+  },
+  "images/wallpapers/wp29-madinah-courtyard.webp": {
+   "pkg_norm_sha256": "c304d12ad1b69ae168f0a67894184d851add2e6d324dd38ffb5b72213fb9f4fe",
+   "pkg_sha256": "c304d12ad1b69ae168f0a67894184d851add2e6d324dd38ffb5b72213fb9f4fe",
+   "src_sha256": "c304d12ad1b69ae168f0a67894184d851add2e6d324dd38ffb5b72213fb9f4fe"
+  },
+  "images/wallpapers/wp31-kaaba.webp": {
+   "pkg_norm_sha256": "e2e48692252616793ed300794f9ad2d906089bda536e163bc9914df3ffbccc14",
+   "pkg_sha256": "e2e48692252616793ed300794f9ad2d906089bda536e163bc9914df3ffbccc14",
+   "src_sha256": "e2e48692252616793ed300794f9ad2d906089bda536e163bc9914df3ffbccc14"
+  },
+  "images/wallpapers/wp32-madinah-dusk.webp": {
+   "pkg_norm_sha256": "bef61ece87cfe1ef53058dbc331a9e94cd39871b2cfd4f5747d3b3ca3f084819",
+   "pkg_sha256": "bef61ece87cfe1ef53058dbc331a9e94cd39871b2cfd4f5747d3b3ca3f084819",
+   "src_sha256": "bef61ece87cfe1ef53058dbc331a9e94cd39871b2cfd4f5747d3b3ca3f084819"
+  },
+  "images/wallpapers/wp33-quran-page.webp": {
+   "pkg_norm_sha256": "d0caa5a805eb87687fe9364c39905b6d14e1c59946021b271629d6b8f37b6891",
+   "pkg_sha256": "d0caa5a805eb87687fe9364c39905b6d14e1c59946021b271629d6b8f37b6891",
+   "src_sha256": "d0caa5a805eb87687fe9364c39905b6d14e1c59946021b271629d6b8f37b6891"
+  },
+  "images/wallpapers/wp50-dome-old-city.webp": {
+   "pkg_norm_sha256": "dc13493184309c15690a834704ff9357f1573c92e454de78e727628b03b0da03",
+   "pkg_sha256": "dc13493184309c15690a834704ff9357f1573c92e454de78e727628b03b0da03",
+   "src_sha256": "dc13493184309c15690a834704ff9357f1573c92e454de78e727628b03b0da03"
+  },
+  "images/wallpapers/wp52-dome-tiles.webp": {
+   "pkg_norm_sha256": "2f31a82f9017c4ab3a00e5d77c16eaa38a1397b3c1473ee5a71d9ed8959c989d",
+   "pkg_sha256": "2f31a82f9017c4ab3a00e5d77c16eaa38a1397b3c1473ee5a71d9ed8959c989d",
+   "src_sha256": "2f31a82f9017c4ab3a00e5d77c16eaa38a1397b3c1473ee5a71d9ed8959c989d"
+  },
+  "images/wallpapers/wp53-mosque-rose.webp": {
+   "pkg_norm_sha256": "6bbbbc5349ce7d6e0ee0afa92e6dda1eb45d5ee5dced2ff252152ffe18dbe22a",
+   "pkg_sha256": "6bbbbc5349ce7d6e0ee0afa92e6dda1eb45d5ee5dced2ff252152ffe18dbe22a",
+   "src_sha256": "6bbbbc5349ce7d6e0ee0afa92e6dda1eb45d5ee5dced2ff252152ffe18dbe22a"
+  },
+  "index.html": {
+   "pkg_norm_sha256": "deba7a5e0eac0d0623d0b041e427c78d25545071c57d4baa0226a7732e18b581",
+   "pkg_sha256": "deba7a5e0eac0d0623d0b041e427c78d25545071c57d4baa0226a7732e18b581",
+   "src_sha256": "deba7a5e0eac0d0623d0b041e427c78d25545071c57d4baa0226a7732e18b581"
+  },
+  "js/abrar-complaint.js": {
+   "pkg_norm_sha256": "5f487b10560a17aadae19bd4d093a0f39fd2b3e63068a28b0344ae9b59379913",
+   "pkg_sha256": "5f487b10560a17aadae19bd4d093a0f39fd2b3e63068a28b0344ae9b59379913",
+   "src_sha256": "5f487b10560a17aadae19bd4d093a0f39fd2b3e63068a28b0344ae9b59379913"
+  },
+  "js/abrar-drawer.js": {
+   "pkg_norm_sha256": "0dc5ea4e380cd26b041fa2dd8c06be0bf76911ed5bb92728be25e57e26731c2d",
+   "pkg_sha256": "0dc5ea4e380cd26b041fa2dd8c06be0bf76911ed5bb92728be25e57e26731c2d",
+   "src_sha256": "0dc5ea4e380cd26b041fa2dd8c06be0bf76911ed5bb92728be25e57e26731c2d"
+  },
+  "js/abrar-sahaba.js": {
+   "pkg_norm_sha256": "8a157ea00f432c611044c589dd452f08c71b27d492e76e44fe81a8d6e25f391d",
+   "pkg_sha256": "8a157ea00f432c611044c589dd452f08c71b27d492e76e44fe81a8d6e25f391d",
+   "src_sha256": "8a157ea00f432c611044c589dd452f08c71b27d492e76e44fe81a8d6e25f391d"
+  },
+  "js/abrar-talawat.js": {
+   "pkg_norm_sha256": "7d13c26a6ceca0247e0eec2084383d9a4d538a3282893ab64b4e4596e1ab78a4",
+   "pkg_sha256": "7d13c26a6ceca0247e0eec2084383d9a4d538a3282893ab64b4e4596e1ab78a4",
+   "src_sha256": "7d13c26a6ceca0247e0eec2084383d9a4d538a3282893ab64b4e4596e1ab78a4"
+  },
+  "js/abrar-ui-theme.js": {
+   "pkg_norm_sha256": "84f7af20ee651b7052c29149ed5e1961a29241e2d5d8401ce07b7ecda2f65610",
+   "pkg_sha256": "84f7af20ee651b7052c29149ed5e1961a29241e2d5d8401ce07b7ecda2f65610",
+   "src_sha256": "84f7af20ee651b7052c29149ed5e1961a29241e2d5d8401ce07b7ecda2f65610"
+  },
+  "js/adhkar-more.js": {
+   "pkg_norm_sha256": "b6165d763802736ff377ba4169f7ae5fda6950e1e056574ed44cd8cc2e35f3a0",
+   "pkg_sha256": "b6165d763802736ff377ba4169f7ae5fda6950e1e056574ed44cd8cc2e35f3a0",
+   "src_sha256": "b6165d763802736ff377ba4169f7ae5fda6950e1e056574ed44cd8cc2e35f3a0"
+  },
+  "js/app.bundle.js": {
+   "pkg_norm_sha256": "f227fa192b5c0336e95a86890575286f90476f90fa2b7854d29c1782b24e4d76",
+   "pkg_sha256": "f227fa192b5c0336e95a86890575286f90476f90fa2b7854d29c1782b24e4d76",
+   "src_sha256": "1c42f5053428f83ab8ce1f4dc278331677d90cbc61047391466b6e01695ec112"
+  },
+  "js/bank.js": {
+   "pkg_norm_sha256": "88b55b9b24f042781a880a424a8e61e799dc8eb21de3fdad426032cc866f568a",
+   "pkg_sha256": "88b55b9b24f042781a880a424a8e61e799dc8eb21de3fdad426032cc866f568a",
+   "src_sha256": "88b55b9b24f042781a880a424a8e61e799dc8eb21de3fdad426032cc866f568a"
+  },
+  "js/boot.js": {
+   "pkg_norm_sha256": "133854601ee8c8bbf492a0af71e95ad4744f3642203283aceaa2662a967f4659",
+   "pkg_sha256": "133854601ee8c8bbf492a0af71e95ad4744f3642203283aceaa2662a967f4659",
+   "src_sha256": "133854601ee8c8bbf492a0af71e95ad4744f3642203283aceaa2662a967f4659"
+  },
+  "js/build.js": {
+   "pkg_norm_sha256": "005c532b901e3615c02b332bac840a5361363fffb4dc23e87ead8f3e8c8d8f64",
+   "pkg_sha256": "f90e97e0b934bc8430bd2c45c70fb8d33f2887d9d325e1ced44c624554b0301e",
+   "src_sha256": "005c532b901e3615c02b332bac840a5361363fffb4dc23e87ead8f3e8c8d8f64"
+  },
+  "js/card-pack.js": {
+   "pkg_norm_sha256": "227c0422c4b1774518d2c57f9b209282ee9dc8556a3c2d4667406222aaa35035",
+   "pkg_sha256": "227c0422c4b1774518d2c57f9b209282ee9dc8556a3c2d4667406222aaa35035",
+   "src_sha256": "227c0422c4b1774518d2c57f9b209282ee9dc8556a3c2d4667406222aaa35035"
+  },
+  "js/card-source.js": {
+   "pkg_norm_sha256": "4a9d80d515dedd2d60575010f0acbcd3244a2cc4f681f2d4d9f8bfb4b3b4b7ab",
+   "pkg_sha256": "4a9d80d515dedd2d60575010f0acbcd3244a2cc4f681f2d4d9f8bfb4b3b4b7ab",
+   "src_sha256": "4a9d80d515dedd2d60575010f0acbcd3244a2cc4f681f2d4d9f8bfb4b3b4b7ab"
+  },
+  "js/chess-engine.js": {
+   "pkg_norm_sha256": "d83972f1cdac5ea03fa92e42b376f61568592a59e0a6a6d1892c955429603f7f",
+   "pkg_sha256": "d83972f1cdac5ea03fa92e42b376f61568592a59e0a6a6d1892c955429603f7f",
+   "src_sha256": "d83972f1cdac5ea03fa92e42b376f61568592a59e0a6a6d1892c955429603f7f"
+  },
+  "js/chess.js": {
+   "pkg_norm_sha256": "6a943c710a6f8a23ebc49081a05cab11deced043da6f4097049731de9536eb45",
+   "pkg_sha256": "6a943c710a6f8a23ebc49081a05cab11deced043da6f4097049731de9536eb45",
+   "src_sha256": "6a943c710a6f8a23ebc49081a05cab11deced043da6f4097049731de9536eb45"
+  },
+  "js/data-usage.js": {
+   "pkg_norm_sha256": "d83137e78e1b70cb72d55b1b525736c4792f5a2ef6c08583e21d07dfaa91250e",
+   "pkg_sha256": "d83137e78e1b70cb72d55b1b525736c4792f5a2ef6c08583e21d07dfaa91250e",
+   "src_sha256": "d83137e78e1b70cb72d55b1b525736c4792f5a2ef6c08583e21d07dfaa91250e"
+  },
+  "js/drip-engine.js": {
+   "pkg_norm_sha256": "6d295ff89f20cea0471d84feb259309c49809575f04ff5515dd61b8c21aa1ea7",
+   "pkg_sha256": "6d295ff89f20cea0471d84feb259309c49809575f04ff5515dd61b8c21aa1ea7",
+   "src_sha256": "6d295ff89f20cea0471d84feb259309c49809575f04ff5515dd61b8c21aa1ea7"
+  },
+  "js/drip.js": {
+   "pkg_norm_sha256": "160900777643b3613746d0b740799204b2e80e08f1d24c9267e9f9071fc0d3f7",
+   "pkg_sha256": "160900777643b3613746d0b740799204b2e80e08f1d24c9267e9f9071fc0d3f7",
+   "src_sha256": "160900777643b3613746d0b740799204b2e80e08f1d24c9267e9f9071fc0d3f7"
+  },
+  "js/finhealth.js": {
+   "pkg_norm_sha256": "a2b94ec34cb88337fb77cb80813af19001e306d51d875ca3aa8a947f223cc7a4",
+   "pkg_sha256": "a2b94ec34cb88337fb77cb80813af19001e306d51d875ca3aa8a947f223cc7a4",
+   "src_sha256": "a2b94ec34cb88337fb77cb80813af19001e306d51d875ca3aa8a947f223cc7a4"
+  },
+  "js/hadith-saver.js": {
+   "pkg_norm_sha256": "1f16bb9d50f1b10b22dc52ef945410bdcf5b991a5a122572d23844b889b0a2ec",
+   "pkg_sha256": "1f16bb9d50f1b10b22dc52ef945410bdcf5b991a5a122572d23844b889b0a2ec",
+   "src_sha256": "1f16bb9d50f1b10b22dc52ef945410bdcf5b991a5a122572d23844b889b0a2ec"
+  },
+  "js/hijri-convert.js": {
+   "pkg_norm_sha256": "6e5b69a7ce0b326eb6fa497f9baf3990a6b8058a2b6cdbd1212fa9e22eedbdec",
+   "pkg_sha256": "6e5b69a7ce0b326eb6fa497f9baf3990a6b8058a2b6cdbd1212fa9e22eedbdec",
+   "src_sha256": "6e5b69a7ce0b326eb6fa497f9baf3990a6b8058a2b6cdbd1212fa9e22eedbdec"
+  },
+  "js/hijri-uaq.js": {
+   "pkg_norm_sha256": "0645553ce6a6941fc020adf53e6a1ddc236611119cc3802c99efab060f68e8e9",
+   "pkg_sha256": "0645553ce6a6941fc020adf53e6a1ddc236611119cc3802c99efab060f68e8e9",
+   "src_sha256": "0645553ce6a6941fc020adf53e6a1ddc236611119cc3802c99efab060f68e8e9"
+  },
+  "js/hijrical.js": {
+   "pkg_norm_sha256": "da045e4772931f0f9ca61381f43b247e24ed5eef395c02a7ad422cd1b8df6d86",
+   "pkg_sha256": "da045e4772931f0f9ca61381f43b247e24ed5eef395c02a7ad422cd1b8df6d86",
+   "src_sha256": "da045e4772931f0f9ca61381f43b247e24ed5eef395c02a7ad422cd1b8df6d86"
+  },
+  "js/hikam.js": {
+   "pkg_norm_sha256": "11b39500004363c0b7c7f3c8d5e729e0a9e0f95a3a5a546116e10aaf433466d0",
+   "pkg_sha256": "11b39500004363c0b7c7f3c8d5e729e0a9e0f95a3a5a546116e10aaf433466d0",
+   "src_sha256": "11b39500004363c0b7c7f3c8d5e729e0a9e0f95a3a5a546116e10aaf433466d0"
+  },
+  "js/idb-mirror.js": {
+   "pkg_norm_sha256": "852f40e315a8cc83e81e2eb797e87995152de04bc1650c524dd8402a594f03bf",
+   "pkg_sha256": "852f40e315a8cc83e81e2eb797e87995152de04bc1650c524dd8402a594f03bf",
+   "src_sha256": "852f40e315a8cc83e81e2eb797e87995152de04bc1650c524dd8402a594f03bf"
+  },
+  "js/kids.js": {
+   "pkg_norm_sha256": "bb1dde88e9d1a5672f66a2b9cf6beae0c2bc32e02d6de8d2414db581427069c1",
+   "pkg_sha256": "bb1dde88e9d1a5672f66a2b9cf6beae0c2bc32e02d6de8d2414db581427069c1",
+   "src_sha256": "bb1dde88e9d1a5672f66a2b9cf6beae0c2bc32e02d6de8d2414db581427069c1"
+  },
+  "js/lzma.js": {
+   "pkg_norm_sha256": "d1e86b2e7e267db840877237bea6de9d2f6e974e139911c30acf53e65c190302",
+   "pkg_sha256": "d1e86b2e7e267db840877237bea6de9d2f6e974e139911c30acf53e65c190302",
+   "src_sha256": "d1e86b2e7e267db840877237bea6de9d2f6e974e139911c30acf53e65c190302"
+  },
+  "js/mawareeth-engine.js": {
+   "pkg_norm_sha256": "2527fc7608e58b4167043c8efacc7a8b3e865c428042996e1a876c48adab319a",
+   "pkg_sha256": "2527fc7608e58b4167043c8efacc7a8b3e865c428042996e1a876c48adab319a",
+   "src_sha256": "2527fc7608e58b4167043c8efacc7a8b3e865c428042996e1a876c48adab319a"
+  },
+  "js/mawareeth.js": {
+   "pkg_norm_sha256": "d63cbd4d30e6ba292a106a16fd789180c7e4470a22909a52a6cafc124455e92a",
+   "pkg_sha256": "d63cbd4d30e6ba292a106a16fd789180c7e4470a22909a52a6cafc124455e92a",
+   "src_sha256": "d63cbd4d30e6ba292a106a16fd789180c7e4470a22909a52a6cafc124455e92a"
+  },
+  "js/mihrab-screen.js": {
+   "pkg_norm_sha256": "391244f2934e49c54c006180bd3fcf8f35fb0c9dd809f31d38d38bf5f081daef",
+   "pkg_sha256": "391244f2934e49c54c006180bd3fcf8f35fb0c9dd809f31d38d38bf5f081daef",
+   "src_sha256": "391244f2934e49c54c006180bd3fcf8f35fb0c9dd809f31d38d38bf5f081daef"
+  },
+  "js/nisab-data.js": {
+   "pkg_norm_sha256": "7aec9bdc52bbd1ca430de4dcf46ae58b9e9c2852a5d9e52168fb69f45d6ca969",
+   "pkg_sha256": "7aec9bdc52bbd1ca430de4dcf46ae58b9e9c2852a5d9e52168fb69f45d6ca969",
+   "src_sha256": "7aec9bdc52bbd1ca430de4dcf46ae58b9e9c2852a5d9e52168fb69f45d6ca969"
+  },
+  "js/perf-hud.js": {
+   "pkg_norm_sha256": "a8865bcea8c76b4843e7531287bf8ed410a9a498625092b26786d119afaab191",
+   "pkg_sha256": "a8865bcea8c76b4843e7531287bf8ed410a9a498625092b26786d119afaab191",
+   "src_sha256": "a8865bcea8c76b4843e7531287bf8ed410a9a498625092b26786d119afaab191"
+  },
+  "js/qada.js": {
+   "pkg_norm_sha256": "31cd4e058832aa97cd4ce34e061adffe3f52f32d059853b47b9629c1b2bf90c3",
+   "pkg_sha256": "31cd4e058832aa97cd4ce34e061adffe3f52f32d059853b47b9629c1b2bf90c3",
+   "src_sha256": "31cd4e058832aa97cd4ce34e061adffe3f52f32d059853b47b9629c1b2bf90c3"
+  },
+  "js/retire-engine.js": {
+   "pkg_norm_sha256": "bf15d769dfa60f00d14d14061a7640dfb8fed87ac59a8366bcbe7c3e4afd46b5",
+   "pkg_sha256": "bf15d769dfa60f00d14d14061a7640dfb8fed87ac59a8366bcbe7c3e4afd46b5",
+   "src_sha256": "bf15d769dfa60f00d14d14061a7640dfb8fed87ac59a8366bcbe7c3e4afd46b5"
+  },
+  "js/retire.js": {
+   "pkg_norm_sha256": "e7636f1d41e42a905421c86d590d489b2d4c2037816c727f0a15e796ad5f86cf",
+   "pkg_sha256": "e7636f1d41e42a905421c86d590d489b2d4c2037816c727f0a15e796ad5f86cf",
+   "src_sha256": "e7636f1d41e42a905421c86d590d489b2d4c2037816c727f0a15e796ad5f86cf"
+  },
+  "js/riyad.js": {
+   "pkg_norm_sha256": "437176120ad9a8b627b7914d21600ab9659c58ce0cdfae2819a26dfecc9e328b",
+   "pkg_sha256": "437176120ad9a8b627b7914d21600ab9659c58ce0cdfae2819a26dfecc9e328b",
+   "src_sha256": "437176120ad9a8b627b7914d21600ab9659c58ce0cdfae2819a26dfecc9e328b"
+  },
+  "js/sahaba-data.js": {
+   "pkg_norm_sha256": "f57317a8dd4232ce6a82ab4b89e3fa8c346c4045171444a2738339281ee4c909",
+   "pkg_sha256": "f57317a8dd4232ce6a82ab4b89e3fa8c346c4045171444a2738339281ee4c909",
+   "src_sha256": "f57317a8dd4232ce6a82ab4b89e3fa8c346c4045171444a2738339281ee4c909"
+  },
+  "js/sahaba-stories.js": {
+   "pkg_norm_sha256": "210c142ea8bb0bb72b8e0d83ff7ee88a5a5b5f501022b44a6432a29cbe644211",
+   "pkg_sha256": "210c142ea8bb0bb72b8e0d83ff7ee88a5a5b5f501022b44a6432a29cbe644211",
+   "src_sha256": "210c142ea8bb0bb72b8e0d83ff7ee88a5a5b5f501022b44a6432a29cbe644211"
+  },
+  "js/talawat-data.js": {
+   "pkg_norm_sha256": "9ba6944b69623dd364ece82404d60f485b1d2e35820334f467494dc5f89a2572",
+   "pkg_sha256": "9ba6944b69623dd364ece82404d60f485b1d2e35820334f467494dc5f89a2572",
+   "src_sha256": "9ba6944b69623dd364ece82404d60f485b1d2e35820334f467494dc5f89a2572"
+  },
+  "js/tasbih-engine.js": {
+   "pkg_norm_sha256": "ddd64930126904937de4653435fd39fa236be573c4aaa6d4ecf96f1925a2be7c",
+   "pkg_sha256": "ddd64930126904937de4653435fd39fa236be573c4aaa6d4ecf96f1925a2be7c",
+   "src_sha256": "ddd64930126904937de4653435fd39fa236be573c4aaa6d4ecf96f1925a2be7c"
+  },
+  "js/tasbih.js": {
+   "pkg_norm_sha256": "8fb2b9b5786ffc21461b8faace9daf93baeeaf7732d566a204fee04ac0473551",
+   "pkg_sha256": "8fb2b9b5786ffc21461b8faace9daf93baeeaf7732d566a204fee04ac0473551",
+   "src_sha256": "8fb2b9b5786ffc21461b8faace9daf93baeeaf7732d566a204fee04ac0473551"
+  },
+  "js/track-store.js": {
+   "pkg_norm_sha256": "487730d9ae2a203cdf3baa1b836f204f9317dd39595c972d17db060b11e009da",
+   "pkg_sha256": "487730d9ae2a203cdf3baa1b836f204f9317dd39595c972d17db060b11e009da",
+   "src_sha256": "487730d9ae2a203cdf3baa1b836f204f9317dd39595c972d17db060b11e009da"
+  },
+  "js/usb-wallpaper.js": {
+   "pkg_norm_sha256": "600be1bbf4d5bad7f2825643aeae870e17e34d40590e8b287b5d8f6c2c4f1264",
+   "pkg_sha256": "600be1bbf4d5bad7f2825643aeae870e17e34d40590e8b287b5d8f6c2c4f1264",
+   "src_sha256": "600be1bbf4d5bad7f2825643aeae870e17e34d40590e8b287b5d8f6c2c4f1264"
+  },
+  "js/visual-fx.js": {
+   "pkg_norm_sha256": "d80885d9fbe24e5fb384555694e69b4eb881341c1372153581ecadcee84587d3",
+   "pkg_sha256": "d80885d9fbe24e5fb384555694e69b4eb881341c1372153581ecadcee84587d3",
+   "src_sha256": "d80885d9fbe24e5fb384555694e69b4eb881341c1372153581ecadcee84587d3"
+  },
+  "js/zakat-engine.js": {
+   "pkg_norm_sha256": "f47f24afdf7f833c2ff7d2f48e1a036868bc3caa80ca2865808ffb4438eb8456",
+   "pkg_sha256": "f47f24afdf7f833c2ff7d2f48e1a036868bc3caa80ca2865808ffb4438eb8456",
+   "src_sha256": "f47f24afdf7f833c2ff7d2f48e1a036868bc3caa80ca2865808ffb4438eb8456"
+  },
+  "js/zakat.js": {
+   "pkg_norm_sha256": "38cc66966a3ceacbce70e89769d02f26f8bb94655a89533787d6300cbee775a2",
+   "pkg_sha256": "38cc66966a3ceacbce70e89769d02f26f8bb94655a89533787d6300cbee775a2",
+   "src_sha256": "38cc66966a3ceacbce70e89769d02f26f8bb94655a89533787d6300cbee775a2"
+  },
+  "nisab.json": {
+   "pkg_norm_sha256": "4f817c5dc05635b90af70a035fc0bd36f9e1c491049166138c24a860cd957bf7",
+   "pkg_sha256": "4f817c5dc05635b90af70a035fc0bd36f9e1c491049166138c24a860cd957bf7",
+   "src_sha256": "4f817c5dc05635b90af70a035fc0bd36f9e1c491049166138c24a860cd957bf7"
+  },
+  "sounds/README.md": {
+   "pkg_norm_sha256": "9194fefd7256185c9f61dd455bc4e77e0dbadf844f525d3e5b6cb6297a40d748",
+   "pkg_sha256": "9194fefd7256185c9f61dd455bc4e77e0dbadf844f525d3e5b6cb6297a40d748",
+   "src_sha256": "9194fefd7256185c9f61dd455bc4e77e0dbadf844f525d3e5b6cb6297a40d748"
+  },
+  "sounds/prayer/asr.mp3": {
+   "pkg_norm_sha256": "9d004a4dcb8ba6d356967bf194da7842788ed348bd00128e2ba5befae097792f",
+   "pkg_sha256": "9d004a4dcb8ba6d356967bf194da7842788ed348bd00128e2ba5befae097792f",
+   "src_sha256": "9d004a4dcb8ba6d356967bf194da7842788ed348bd00128e2ba5befae097792f"
+  },
+  "sounds/prayer/dhuhr.mp3": {
+   "pkg_norm_sha256": "35bedb44ca5ae00bae671c27e94fd579eb5813a40b5ab3742776a1ea2b434b40",
+   "pkg_sha256": "35bedb44ca5ae00bae671c27e94fd579eb5813a40b5ab3742776a1ea2b434b40",
+   "src_sha256": "35bedb44ca5ae00bae671c27e94fd579eb5813a40b5ab3742776a1ea2b434b40"
+  },
+  "sounds/prayer/fajr.mp3": {
+   "pkg_norm_sha256": "ca401e5ff1d7cc51be21353fd2b9ee61f10743b7625f1c97d199a3d14e2886e4",
+   "pkg_sha256": "ca401e5ff1d7cc51be21353fd2b9ee61f10743b7625f1c97d199a3d14e2886e4",
+   "src_sha256": "ca401e5ff1d7cc51be21353fd2b9ee61f10743b7625f1c97d199a3d14e2886e4"
+  },
+  "sounds/prayer/isha.mp3": {
+   "pkg_norm_sha256": "7204df4ab8bf88fa33c6ae3edd9f6ca5b53535a202d91d324b5f4b2220ac1c3c",
+   "pkg_sha256": "7204df4ab8bf88fa33c6ae3edd9f6ca5b53535a202d91d324b5f4b2220ac1c3c",
+   "src_sha256": "7204df4ab8bf88fa33c6ae3edd9f6ca5b53535a202d91d324b5f4b2220ac1c3c"
+  },
+  "sounds/prayer/maghrib.mp3": {
+   "pkg_norm_sha256": "dfa9d41ae297e7cc5d79392657cf899137a772c93976da9e36f25054d41f7ef2",
+   "pkg_sha256": "dfa9d41ae297e7cc5d79392657cf899137a772c93976da9e36f25054d41f7ef2",
+   "src_sha256": "dfa9d41ae297e7cc5d79392657cf899137a772c93976da9e36f25054d41f7ef2"
+  },
+  "sounds/ramadan-cannon.mp3": {
+   "pkg_norm_sha256": "ae6ca41aafac02e4aa0c00448a8c21b28c1b04b46b20980e3665eef22c4df3e8",
+   "pkg_sha256": "ae6ca41aafac02e4aa0c00448a8c21b28c1b04b46b20980e3665eef22c4df3e8",
+   "src_sha256": "ae6ca41aafac02e4aa0c00448a8c21b28c1b04b46b20980e3665eef22c4df3e8"
+  },
+  "sounds/task-alert.mp3": {
+   "pkg_norm_sha256": "8cb7e85352f81a2ae72c6475e311c021c6974f89023124575ae7c21356487da6",
+   "pkg_sha256": "8cb7e85352f81a2ae72c6475e311c021c6974f89023124575ae7c21356487da6",
+   "src_sha256": "8cb7e85352f81a2ae72c6475e311c021c6974f89023124575ae7c21356487da6"
+  },
+  "version.json": {
+   "pkg_norm_sha256": "35b74951f017bf20444dd762eae20e45c66c06dbba3409e743caa64ab18743aa",
+   "pkg_sha256": "35b74951f017bf20444dd762eae20e45c66c06dbba3409e743caa64ab18743aa",
+   "src_sha256": "35b74951f017bf20444dd762eae20e45c66c06dbba3409e743caa64ab18743aa"
+  }
+ },
+ "manifest_written": "2027-01-01T10:24:41Z",
+ "minified": [
+  "css/abrar-calc.css",
+  "css/abrar-complaint.css",
+  "css/abrar-focus-fix.css",
+  "css/abrar-fx.css",
+  "css/abrar-khatma.css",
+  "css/abrar-numerals.css",
+  "css/abrar-radio.css",
+  "css/abrar-sahaba.css",
+  "css/abrar-screens.css",
+  "css/abrar-settings.css",
+  "css/abrar-talawat.css",
+  "css/abrar-tasks.css",
+  "css/abrar-theme-layer.css",
+  "css/abrar-themes.css",
+  "css/abrar.css",
+  "css/custom.css",
+  "css/gap-fallback.css",
+  "css/glass.css",
+  "css/luxe.css",
+  "css/shell.css",
+  "js/app.bundle.js"
+ ],
+ "package": "abrar-v1.0.91.wgt",
+ "package_sha256": "cd137f7f9ce20c7ef839135a4158981188d63f18dd17a8df9bcb937bdc178c10",
+ "package_size": 9755327,
+ "tree_dirty": true,
+ "version": "1.0.91"
+}

@@ -11336,7 +11336,12 @@ APL.countBlocks = function (ms, cls) {
         var finalName = BASE + ext, tempName = BASE + ".part" + ext;
         try {
             f.resolve(FOLDER, function (dir) {
-                dir.createFile(tempName, function (tmp) {
+                /* 1 Jan 2027 (review): a stick pulled out mid-copy, or a failed rename, leaves the .part file
+                   behind - and createFile on a name that exists FAILS, so one bad attempt would have made this
+                   feature fail for ever. The old temporary is removed first, and a create that still fails
+                   because of it is retried once through resolve. */
+                var make = function (retry) {
+                    dir.createFile(tempName, function (tmp) {
                     entry.copyTo(tmp, function () {
                         var size = Number(tmp.fileSize || 0);
                         if (size && size > MAX_BYTES) { try { tmp.deleteFile(function () {}, function () {}); } catch (e) {} done(""); return; }
@@ -11347,7 +11352,20 @@ APL.countBlocks = function (ms, cls) {
                             } else { done(tmp.fullPath || ""); }
                         } catch (e2) { done(""); }
                     }, function () { done(""); });
-                }, function () { done(""); });
+                    }, function () {
+                        if (!retry) { done(""); return; }
+                        try {
+                            var old = dir.resolve ? dir.resolve(tempName) : null;
+                            if (old && old.deleteFile) old.deleteFile(function () { make(false); }, function () { done(""); });
+                            else done("");
+                        } catch (eR) { done(""); }
+                    });
+                };
+                try {
+                    var stale = dir.resolve ? dir.resolve(tempName) : null;
+                    if (stale && stale.deleteFile) stale.deleteFile(function () { make(true); }, function () { make(false); });
+                    else make(true);
+                } catch (eS) { make(true); }
             }, function () { done(""); });
         } catch (e4) { done(""); }
     }
@@ -11557,11 +11575,25 @@ APL.countBlocks = function (ms, cls) {
         if (!store || typeof store !== "object" || !store.days) store = { since: dayKey(), days: {} };
         return store;
     }
+    function write() {
+        var s = load();
+        try { global.localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; }
+    }
     function save() {
         if (saveT) return;
         saveT = global.setTimeout(function () {
             saveT = 0;
-            try { global.localStorage.setItem(KEY, JSON.stringify(load())); } catch (e) {}
+            if (write()) return;
+            /* the store is full: keep the last two weeks instead of sixty-two, and if even that does not fit,
+               drop the oldest days one by one. A counter that stops recording without saying so is worse than
+               a shorter history. */
+            var s = load(), keys = Object.keys(s.days).sort(), i;
+            for (i = 0; i < keys.length - 14; i++) delete s.days[keys[i]];
+            if (write()) return;
+            while (Object.keys(s.days).length > 1) {
+                delete s.days[Object.keys(s.days).sort()[0]];
+                if (write()) return;
+            }
         }, 4000);
     }
     function prune() {
@@ -11586,7 +11618,10 @@ APL.countBlocks = function (ms, cls) {
         xp.send = function () {
             var self = this;
             try {
-                self.addEventListener("load", function () {
+                if (self.__abCounted) { try { self.removeEventListener("load", self.__abCounted); } catch (e0) {} }
+                self.__abCounted = function () {
+                    try { self.removeEventListener("load", self.__abCounted); } catch (e0) {}
+                    self.__abCounted = null;
                     var len = 0;
                     try { var h = self.getResponseHeader("Content-Length"); if (h) len = parseInt(h, 10) || 0; } catch (e) {}
                     if (!len) {
@@ -11596,7 +11631,8 @@ APL.countBlocks = function (ms, cls) {
                         else if (typeof self.responseText === "string") len = self.responseText.length;
                     }
                     add("data", len);
-                });
+                };
+                self.addEventListener("load", self.__abCounted);
             } catch (e) {}
             return xSend.apply(this, arguments);
         };
@@ -11684,7 +11720,11 @@ APL.countBlocks = function (ms, cls) {
 
     /* ---------- what the screen reads ---------- */
     function totalOf(day) { var n = 0; for (var k in day) if (Object.prototype.hasOwnProperty.call(day, k)) n += Number(day[k]) || 0; return n; }
-    function today() { var d = load().days[dayKey()] || {}; return { bytes: totalOf(d), bySource: d }; }
+    function today() {
+        var d = load().days[dayKey()] || {}, copy = {};
+        for (var k in d) if (Object.prototype.hasOwnProperty.call(d, k)) copy[k] = d[k];
+        return { bytes: totalOf(d), bySource: copy };
+    }
     function month() {
         var s = load(), prefix = dayKey().slice(0, 7), n = 0, est = 0, by = {};
         Object.keys(s.days).forEach(function (k) {
@@ -30798,6 +30838,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.91:  خلفية من فلاشة USB — الصورة بتتنسخ على التلفزيون الأول فتقدر تشيل الفلاشة والخلفية تفضل · وعشرة مؤثرات بصرية في «المؤثرات البصرية» جوه الإعدادات، كلها مطفية لحد ما تشغّلها · وصف «إطفاء الشاشة الآن» في «المظهر» · وقسم «استهلاك البيانات»: عدّاد على التلفزيون نفسه يوريك استهلاك أبرار (المقيس، والتقديري مكتوب جنبه) — مفيش أي إرسال لأي مكان.",
                 "✔ 1.0.90:  التحديث بقى من TV-Store على التلفزيون — صف النسخة الجديدة في «حول» مبقاش يفتح متصفح ولا يقول «تنزيل وتثبيت يدوي»؛ بيفتح صفحة أبرار في TV-Store على الشاشة، ولو TV-Store مش موجود بيقول كده ومابيفتحش حاجة. وسجل منبهات الصلاة مبقاش يضيّع منبه: أي حذف بيفشل بيسيب الرقم في السجل، و«موجود بالفعل» بيتقرا من النظام مش من السجل، وقراءة تأكيد بتفشل معناها «مش عارف» مش «اتشال»؛ وقايمة منبهات من غير أرقام بقت «مش معروفة» مش «فاضية».",
                 "✔ 1.0.89:  الحكمة على الشاشة الرئيسية بقت النص لوحده من غير سطر مصدر · صفحة الصلاة بقت تفتح على أول مربع في أول صف، والشمال واليمين بيلفّوا جوه نفس الصف بدل ما يقفوا عند آخره · واختبار جديد بيمنع أي CSS selector مكسور",
                 "✔ 1.0.88:  المهام: الساعة بقت بالدقايق (٩:٣٠ م بدل ٩ م)، والمهمة اللي خلّصتها مابقتش تلبس «فات»، والترتيب بقى المتأخر الأول ثم الأقرب ثم المكتمل · ورياض الصالحين بقى فيه سطر المصدر: sunnah.com",
@@ -30925,6 +30966,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.91:  A wallpaper from a USB stick - the picture is copied onto the TV first, so you can take the stick out and the wallpaper stays - ten visual effects in Settings › Visual effects, all off until you switch them on - a Sleep now row in Appearance - and a Data usage section: a counter on this TV that shows what Abrar itself used (measured, with the estimated part named beside it), and nothing is sent anywhere.",
                 "✔ 1.0.90:  Updates come from TV-Store on the TV now - the new-version row in About no longer opens a browser or says \"download and install manually\"; it opens Abrar's page in TV-Store on the screen itself, and when TV-Store is not on the TV it says so and opens nothing. The prayer alarm record no longer loses an alarm: a remove that fails keeps its id for the next sync, \"already registered\" is read from the system (getAll) rather than the local record, a confirmation read that fails means \"I do not know\" rather than \"it is gone\"; and a system list with no ids reads as unknown, not empty.",
                 "✔ 1.0.89:  The wisdom card on Home is the text alone, with no source line under it - the Prayer page opens on the first tile of the first row and the arrows wrap inside the row instead of stopping at its end - and a new test refuses any broken CSS selector",
                 "✔ 1.0.88:  Tasks: the time now carries its minutes (9:30 pm, not 9 pm), a task you finished no longer wears «missed», and the list puts what was missed first, then the nearest, then what is done - and Riyad as-Salihin now names its source: sunnah.com",
