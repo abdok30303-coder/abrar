@@ -10,6 +10,16 @@
      node tools/clip-audit.js --scale 150     # one scale
      node tools/clip-audit.js --screen radio  # one screen
 
+   Lazy screens (zakat, mawareeth, qada, tracker, sahaba, drip, kids) load their module on first use and are
+   not in this sweep yet: APL.zakat is undefined until abrar-calc's loader has run.
+
+   The floor: a fractional line-height (1.6 x 32px = 51.2) rounds the line box up and the box down, so
+   scrollHeight sits 1px over clientHeight on every row of that class. That 1px is the browser's rounding, not
+   a glyph outside the box (the line box is centred on the font's em box, and the ink is inside it - checked by
+   eye at 150% on the adhkar tiles and the radio cards). Rows are therefore split: CUT means the box is more
+   than 1px smaller than its content or the text overflows sideways, and everything else is reported as
+   "within a rounding pixel".
+
    An element that clips on purpose (text-overflow: ellipsis, or a known scroller) is reported separately: the
    count that matters is CUT = clipped, overflowing, and not asking for an ellipsis.
 */
@@ -38,7 +48,6 @@ var SCREENS = [
     ["tasbih", "APL.tasbih.open()"],
     ["calc", "APL.abrarCalc.open()"],
     ["settings", "APL.abrarSettings.open()"],
-    ["zakat", "APL.zakat.open()"],
     ["khatma", "APL.khatma.open()"],
     ["tasks", "APL.tasksPage.open()"]
 ];
@@ -124,7 +133,9 @@ var PROBE = "(" + function (screens, scales, settle) {
         }
         cuts.sort(function (a, b) { return (b.lost - a.lost) || (b.dv - a.dv) || (b.dh - a.dh); });
         /* a cut that matters: the glyphs are taller than the box by more than a rounding pixel */
-        return { cuts: cuts.filter(function (r) { return r.lost > 1 || r.dh > 0; }), onPurpose: onPurpose, soft: cuts.filter(function (r) { return !(r.lost > 1 || r.dh > 0); }).length };
+        var hard = cuts.filter(function (r) { return r.dh > 0 || r.dv > 1; });
+        var soft = cuts.filter(function (r) { return !(r.dh > 0 || r.dv > 1); });
+        return { cuts: hard, onPurpose: onPurpose, soft: soft.length, softRows: soft.slice(0, 24) };
     }
     var out = [];
     var si = 0, xi = 0;
@@ -137,7 +148,7 @@ var PROBE = "(" + function (screens, scales, settle) {
         setTimeout(function () {
             try {
                 var res = scan();
-                out.push({ screen: sc[0], scale: scale, cut: res.cuts.length, soft: res.soft, onPurpose: res.onPurpose, rows: res.cuts.slice(0, 8) });
+                out.push({ screen: sc[0], scale: scale, cut: res.cuts.length, soft: res.soft, onPurpose: res.onPurpose, rows: res.cuts.slice(0, 24), softRows: res.softRows });
             } catch (e2) { out.push({ screen: sc[0], scale: scale, err: "scan " + String(e2).slice(0, 60) }); }
             try { if (ran && APL.closeTop) APL.closeTop(); } catch (e3) {}
             setTimeout(function () {
@@ -181,6 +192,7 @@ setTimeout(function () {
         if (d.err) { console.log(d.screen + " @" + d.scale + "%: ERROR " + d.err); return; }
         total += d.cut;
         console.log(d.screen + " @" + d.scale + "%: " + d.cut + " cut" + (d.soft ? " +" + d.soft + " within a rounding pixel" : "") + (d.onPurpose ? " (" + d.onPurpose + " ellipsis by design)" : ""));
+        (d.softRows || []).forEach(function (r) { console.log("    (soft) " + r.el + " boxH=" + r.box + " lh=" + r.lh + " fs=" + r.fs + " dv=" + r.dv + " «" + r.text + "»"); });
         d.rows.forEach(function (r) { console.log("    " + r.el + " lost=" + r.lost + "px ink=" + r.ink + " boxH=" + r.box + " lh=" + r.lh + " fs=" + r.fs + " dv=" + r.dv + " dh=" + r.dh + " «" + r.text + "»"); });
     });
     console.log("TOTAL CUT: " + total);
