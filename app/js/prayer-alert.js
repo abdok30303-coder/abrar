@@ -43,7 +43,9 @@
     function asset(p) { return p && global.APL_ASSET ? global.APL_ASSET(p) : p; }
     function volume() {
         var v = parseFloat(sys.pref("prayerAlertVolume"));
-        return (v >= 0 && v <= 1) ? v : 0.92;
+        /* round 42: this accepted 0 as a real volume, so a profile that somehow carried 0 played the adhan in silence,
+           while the scheduler's own clamp (prayer.js) treats anything under 0.1 as unset and uses 0.92. One rule. */
+        return (v >= 0.1 && v <= 1) ? v : 0.92;
     }
 
     /* 17 Dec 2026 (review N2): "ended" passed the event object straight into finish(), and finish treats any
