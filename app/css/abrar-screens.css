@@ -125,7 +125,10 @@ body.has-abrar-home #skyB { opacity: 0; }
 /* v1.46 (AI panel 12 Dec 2026): the same reason as the counter - the bar's «•» sat right before an
    Arabic-Indic number («مكة المكرمة • ١٢ ديسمبر»), and a round dot there reads as «٠». The glyph is
    hidden and a thin upright rule is drawn in its place: same gap, nothing round. */
-.ah-top__dot { font-size: 0; line-height: 0; width: 2px; height: 22px; border-radius: 1px; background: rgba(199, 205, 216, .38); display: inline-block; vertical-align: middle; flex: none; }
+.ah-top__dot { font-size: 0; line-height: 0; width: 14px; height: 22px; background: none; display: inline-block; vertical-align: middle; flex: none; }
+/* 2 Jan 2027 (main, read from 3 m): the 2px vertical bar between the city, the date, the clock and the Hijri sat
+   right against digits and read as a 1 or a 0. The rule: no symbolic separator next to a number in a date or
+   time line. The element stays (layout and tests unchanged) and becomes a plain gap. */
 .ah-brand { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 700; color: var(--ab-text); }
 /* 18 Dec 2026 (owner): the bar carries the countdown to the next Islamic occasion. Claude's format decision:
    one line, no ellipsis (an ellipsis can cut a number), the size in vw so 1920x1080 and 1280x720 keep the same

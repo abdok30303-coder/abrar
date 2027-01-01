@@ -78,7 +78,7 @@
         ensureUi();
         wash.style.display = ""; chip.style.display = "";
         var s = status(Date.now());
-        chip.textContent = APL.enx("\uD83C\uDF19 رمضان • يوم " + dg(dayNo()) + (s ? " • " + s : ""));
+        chip.textContent = APL.enx("\uD83C\uDF19 رمضان، يوم " + dg(dayNo()) + (s ? "، " + s : ""));   /* 2 Jan 2027 (main): no bullet beside a number */
     }
 
     var cannonAudio = null, cannonLast = Q("لسه ما اتجرّبش على التلفزيون", "Not tried on the TV yet"), cannonPending = false;

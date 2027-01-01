@@ -8006,7 +8006,7 @@ window.APL_LANG_FR = {
 "العشاء بعد ": "Isha in ",
 "وقت التراويح": "Taraweeh time",
 "الفجر بعد ": "Fajr in ",
-"رمضان • يوم ": "Ramadan • Day ",
+"رمضان، يوم ": "Ramadan, Day ",
 "لسه ما اتجرّبش على التلفزيون": "Not tested on the TV yet",
 "طلب تشغيل HTML5؛ سماعه على التلفزيون مش مؤكّد": "HTML5 play requested; hearing it on the TV is not confirmed",
 "HTML5 رفض التشغيل؛ جرّب Vetro": "HTML5 refused to play; try Vetro",
@@ -8022,7 +8022,7 @@ window.APL_LANG_FR = {
 "شغّال": "On",
 "الحالة: ": "Status: ",
 "مش في رمضان دلوقتي": "not in Ramadan now",
-" • يوم ": " • Day ",
+"، يوم ": ", Day ",
 " من رمضان": " of Ramadan",
 "\nالختمة: صفحة ": "\nKhatma: page ",
 " (المفروض توصل صفحة ": " (you should reach page ",
@@ -32968,7 +32968,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         ensureUi();
         wash.style.display = ""; chip.style.display = "";
         var s = status(Date.now());
-        chip.textContent = APL.enx("\uD83C\uDF19 رمضان • يوم " + dg(dayNo()) + (s ? " • " + s : ""));
+        chip.textContent = APL.enx("\uD83C\uDF19 رمضان، يوم " + dg(dayNo()) + (s ? "، " + s : ""));   /* 2 Jan 2027 (main): no bullet beside a number */
     }
 
     var cannonAudio = null, cannonLast = Q("لسه ما اتجرّبش على التلفزيون", "Not tried on the TV yet"), cannonPending = false;
@@ -39529,8 +39529,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         /* 14 Dec 2026 (#4): L(ar, en) answers in English for every language that is not Arabic, so the French
            bar read «14:53 \u2022 Makkah time». The note is composed around the city name, so it cannot be a key in
            the French table - French gets its own phrase here. */
-        if (APL.lang === "fr") return " \u2022 heure de " + short;
-        return L(" \u2022 \u0628\u062a\u0648\u0642\u064a\u062a " + short, " \u2022 " + short + " time");
+        if (APL.lang === "fr") return " heure de " + short;   /* 2 Jan 2027 (main): no bullet beside digits */
+        return L(" \u0628\u062a\u0648\u0642\u064a\u062a " + short, " " + short + " time");
     }
 
     function parts() {
