@@ -76,11 +76,12 @@ window.addEventListener("load", function () {
         var names = secNames();
         /* 14 Dec 2026 (measured on fea9365): the screen carries seven sections. Round 20 counted eight
            because «لون النص» had a section of its own; the text-colour rows now live inside Apparence. */
-        if (names.length !== 7) why.push("sections=" + names.length);
+        /* 1 Jan 2027: «المؤثرات البصرية» is the eighth section (the launcher's twelve visual effects). */
+        if (names.length !== 8) why.push("sections=" + names.length);
         if (!rows().length) { document.title = "SET-FAIL no-rows"; return; }
 
         /* pass 1: each section, the rows inside it, and the way back out */
-        for (var s = 0; s < 7; s++) {
+        for (var s = 0; s < 8; s++) {
             at("pass1-sec" + s);
             if (onBar()) await key(UP);
             if (secIdx() !== s) why.push("sec" + s + ":cursor=" + secIdx());
@@ -196,7 +197,8 @@ window.addEventListener("load", function () {
            17 Dec 2026: «تجربة صوت التنبيه» added one row to «الصوت والتنبيهات», so the sound section is 5
            and the total 27. The count is here to catch a section that loses its rows, not to freeze the
            list: every section must still have at least one row and the cursor must still walk them all. */
-        if (total !== 27) why.push("rows=" + total);
+        /* 1 Jan 2027: 27 + «إطفاء الشاشة الآن» in Appearance + the twelve effect switches = 40. */
+        if (total !== 40) why.push("rows=" + total);
         at("done");
         document.title = (why.length ? "SET-FAIL " : "SET-OK ") +
             "sections=" + names.length + " rows=" + counts.join("/") +

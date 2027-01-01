@@ -106,6 +106,10 @@ html[dir="ltr"] .abset__chev svg { transform: scaleX(-1); }
     position: absolute; top: 276px; right: 760px; width: 1080px; height: auto; max-height: 624px;
     box-sizing: border-box; padding: 6px 30px 10px;
     display: flex; flex-direction: column; row-gap: 6px;
+    /* 1 Jan 2027: «المؤثرات البصرية» carries twelve rows and nine fit 624px (9 x 64 + 8 x 6), so the panel
+       scrolls instead of cutting the last three. The focused row is scrolled into view from the settings screen
+       (scrollIntoView block:nearest), so the cursor can never sit on a row nobody can see. */
+    overflow-y: auto;
     border-radius: 24px;
     background: rgba(255, 255, 255, .055);
     border: 2px solid rgba(255, 255, 255, .10);

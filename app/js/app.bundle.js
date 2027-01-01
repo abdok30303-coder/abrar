@@ -41733,6 +41733,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function rowsLook() {
         return [
+            /* 1 Jan 2027 (owner, 23 Dec): sys.sleepNow() has existed since the launcher (system.js, KEY_POWER to the
+               platform) and nothing in Abrar could reach it - the same gap «المحراب» had. One row, no control
+               centre: the launcher's own row is «Sleep Now» and nothing else. It sits FIRST in the section for the
+               same reason «المحراب الحي» does: this probe presses OK on a section's last row and expects a value to
+               change, and an action row would act instead. */
+            {
+                label: L("إطفاء الشاشة الآن", "Sleep now"),
+                value: function () { return L("بضغطة", "One press"); },
+                action: L("إطفاء", "Sleep"),
+                run: function () {
+                    var p = APL.sys && APL.sys.sleepNow ? APL.sys.sleepNow() : null;
+                    if (p && p.catch) p.catch(function () { say(L("الشاشة مش استجابت", "The screen did not respond")); });
+                }
+            },
             /* 14 Dec 2026 (owner, via Muse): the theme, the text colour and the home text sit together at the
                top of «المظهر», each showing its current value and each opening a list. */
             {
@@ -41801,6 +41815,22 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* design round 20 (owner's decision): the text colour is its own section, right after Appearance.
        Inside Appearance its four rows pushed that panel's footer under the nav bar and buried the one
        customisation the owner asked for at the bottom of a mixed list. */
+    /* 1 Jan 2027 (owner, 23 Dec: «زود فيهم كل المميزات دي بلا استثناء»): the launcher's ten visual effects, as
+       switches. The list comes from the module itself (js/visual-fx.js) so a new effect cannot be added there and
+       be missing here. Every one is off unless its pref is exactly true; the three that are motion are named as
+       such, because «تقليل الحركة» turns them off whatever the switch says. */
+    function onOff(v) { return v ? L("مفعّل", "On") : L("مطفأ", "Off"); }
+    function rowsFx() {
+        var list = (APL.visualEffects && APL.visualEffects.list) ? APL.visualEffects.list() : [];
+        return list.map(function (f) {
+            return {
+                label: L(f.ar, f.en) + (f.motion ? L(" · حركة", " · motion") : ""),
+                value: function () { return onOff(pref(f.key) === true); },
+                sw: { on: function () { return pref(f.key) === true; }, set: function (v) { setPref(f.key, v); } }
+            };
+        });
+    }
+
     var SECTIONS = [
         { ar: "المدينة والموقع", en: "City and location", rows: rowsCity },
         { ar: "طريقة حساب المواقيت", en: "Prayer time method", rows: rowsMethod },
@@ -41808,6 +41838,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         { ar: "حجم خط الواجهة", en: "Interface text size", rows: rowsFont },
         { ar: "الصوت والتنبيهات", en: "Sound and alerts", rows: rowsSound },
         { ar: "المظهر", en: "Appearance", rows: rowsLook },
+        { ar: "المؤثرات البصرية", en: "Visual effects", rows: rowsFx },
         { ar: "عن أبرار", en: "About Abrar", rows: rowsAbout }
     ];
     /* 14 Dec 2026 (measured): SEC_COUNT was the literal 8 and stayed 8 when the «الثيم» section was added, so
@@ -42345,6 +42376,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 if (i >= 0 && i < ROW0 && i !== secIdx) { secIdx = i; render(i, i); return; }
                 /* back on this screen after a change made elsewhere (a new city): draw the rows again */
                 refreshIfTop();
+                /* 1 Jan 2027: «المؤثرات البصرية» has twelve rows and the panel holds nine, so the panel scrolls
+                   now. The row under the cursor is kept in view, the same way the picker's list does it. */
+                try {
+                    var t = tiles[i];
+                    if (t && t.el && panelEl && panelEl.contains(t.el) && t.el.scrollIntoView) t.el.scrollIntoView({ block: "nearest" });
+                } catch (e) {}
             },
             onSelect: function (i, e) {
                 var t = tiles[i];
