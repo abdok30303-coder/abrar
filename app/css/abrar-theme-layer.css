@@ -77,7 +77,11 @@
 
 /* committee 12:41: one title on the card (name + adhan time), the counter under it,
    nothing floating in the middle of the card */
-.pp2-next { box-sizing: border-box; padding: 22px 36px 18px; height: 620px; display: flex; flex-direction: column; gap: 8px; }
+.pp2-next { box-sizing: border-box; padding: 22px 36px 18px; height: 620px; display: flex; flex-direction: column; gap: 8px;
+    /* 2 Jan 2027 (main, clip audit): as a flex item this card SHRANK below its content - box 344px, content
+       371px, and its own foot ended 11px under the card's edge, so the countdown's last line was cut. A card
+       never shrinks past its content now; the page has the room (the times card beside it is 710px tall). */
+    flex-shrink: 0; min-height: min-content; }
 .pp2-next__mid { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
 .pp2-next__name { font-size: 48px; font-weight: 700; color: var(--ab-text); }
 /* gold is a cursor, a nav pill, one primary action or an ayah mark - never a functional time */
@@ -142,7 +146,10 @@
 .pp2__right { justify-content: flex-start; gap: 20px; }
 .pp2__links { margin-top: auto; }
 .pp2__left { height: 100%; }
-.pp2-times { display: flex; flex-direction: column; height: 100%; }
+.pp2-times { display: flex; flex-direction: column; height: 100%;
+    /* 2 Jan 2027 (clip audit, French): the six prayer rows are 34-42px taller than this card in French and
+       4px taller at 150% in Arabic, so the last row was cut. The card may not be shorter than its rows. */
+    min-height: min-content; }
 .pp2-row { flex: 1 1 0; min-height: 74px; margin-bottom: 0; }
 .pp2-times .pp2-row + .pp2-row { margin-top: 8px; }
 /* 13 Dec 2026: the estimate line under the table needs 45px the card did not have. The rows give it
