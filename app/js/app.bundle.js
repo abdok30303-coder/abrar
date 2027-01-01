@@ -714,7 +714,9 @@ typeof globalThis === "undefined" && (window.globalThis = window);
     var APL = global.APL = global.APL || {};
 
     /* the folders tools/pack-data.py packs. A path under any other folder is read as a plain file. */
-    var GROUPS = { hekam: 1, tafsir: 1, "tafsir-muyassar": 1, "tafsir-en": 1, quran: 1, ramadan: 1 };
+    /* 1 Jan 2027 (round P6): riyad rides in a container too - 809,372 bytes instead of the 1,198,583-byte deflate
+       wrapper, with the same complete content and no network (the pack ships inside the package). */
+    var GROUPS = { hekam: 1, tafsir: 1, "tafsir-muyassar": 1, "tafsir-en": 1, quran: 1, ramadan: 1, riyad: 1 };
     var DIR = "data/pack/";
     var BLOCK_CACHE = 6;      /* decoded blocks kept: a page re-reads the same block while it is open */
     var OBJ_CACHE = 10;       /* parsed files kept, so a file is expanded at most once per run */

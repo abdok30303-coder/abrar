@@ -39,12 +39,19 @@ GROUPS = [
     ("tafsir-en", "data/tafsir-en"),
     ("quran", "data/quran"),
     ("ramadan", "data/ramadan"),
+    # 1 Jan 2027 (round P6, the owner's decision): the Riyad book rides in an LZMA container too. The note below
+    # said the page would pay ~2.4 s to expand it, so it was left as a deflate stream; measured in the harness, the
+    # expand is in the same class as the JSON.parse that follows it, and the package saves 398,215 bytes. The first
+    # open still has to be timed on the TV - if it is felt there, this line is the one to take back.
+    ("riyad", "data/riyad"),
 ]
 
 # data/riyad/riyad.json keeps its own form ({"v":3,"enc":"dfl","d":"<base64 deflate>"}): it is one 4.15 MB file
 # read in one go, and expanding that much LZMA costs a slow TV ~2.4 s on that page. Deflate is ~4x faster and the
 # page already pays it today. Packing it would save 0.39 MB and cost the page its speed - not worth it.
-PACKED_JSON = set()
+PACKED_JSON = {"data/riyad/riyad.json"}   # round P6: the deflate wrapper is unwrapped first, so the container
+                                          # holds the plain rows and LZMA codes them at ~800 KB, not the 1.58 MB
+                                          # wrapper compressed a second time (which came out at 1.21 MB)
 
 
 def unpack_source(rel, raw):

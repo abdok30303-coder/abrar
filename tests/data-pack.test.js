@@ -36,7 +36,17 @@ function readContainer(file) {
     return c;
 }
 
-function sourceBytes(rel) { return fs.readFileSync(path.join(app, rel)); }
+/* round P6: one file is packed from its unwrapped form - data/riyad/riyad.json ships as a deflate wrapper
+   ({"v":3,"enc":"dfl","d":"<base64>"}), and the container holds the plain rows inside it, which is what makes the
+   book 809,372 bytes instead of 1,198,583. The comparison has to unwrap it the same way tools/pack-data.py does. */
+var UNWRAPPED = { "data/riyad/riyad.json": 1 };
+function sourceBytes(rel) {
+    var raw = fs.readFileSync(path.join(app, rel));
+    if (!UNWRAPPED[rel]) return raw;
+    var o = JSON.parse(raw.toString("utf8"));
+    assert.strictEqual(o.enc, "dfl", rel + ": the wrapper says how it is packed");
+    return zlib.inflateRawSync(Buffer.from(o.d, "base64"));
+}
 
 var groups = fs.readdirSync(packDir).filter(function (f) { return /\.pk$/.test(f); }).sort();
 assert.ok(groups.length >= 6, "six containers");

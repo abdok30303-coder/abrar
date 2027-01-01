@@ -263,8 +263,19 @@
         }
         var cached = readCache();
         if (cached) { data = cached; flush(true); return; }
-        loadJSON(FILE, function (e, d) {
-            /* the file ships as one deflate stream: APL.packData turns it back into the objects below */
+        /* 1 Jan 2027 (round P6): the book ships inside data/pack/riyad.pk now (LZMA, 809,372 bytes instead of the
+           1,198,583-byte deflate wrapper). The container is read from the package - nothing is fetched - and the file
+           itself is still read directly when the container is not there (the repo, the tests, an older install). */
+        function readBook(cb) {
+            if (APL.dataPack && APL.dataPack.getP) {
+                APL.dataPack.getP(FILE).then(function (d) { cb(null, d); }, function (e) { cb(e || new Error("pack")); });
+                return;
+            }
+            loadJSON(FILE, cb);
+        }
+        readBook(function (e, d) {
+            /* rows come back as arrays in the order the file's own "f" header names: packData.riyad turns them into
+               the objects below, and leaves an already-unpacked book alone */
             if (!e && d && APL.packData) d = APL.packData.riyad(d);
             var ok = !e && d && d.hadiths && d.doors;
             if (ok) {
