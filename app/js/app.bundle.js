@@ -1355,7 +1355,11 @@ typeof globalThis === "undefined" && (window.globalThis = window);
         }
         if (APL.netBusy) APL.netBusy(true, (opts && opts.busyWord) || "");   /* v8.9.108 (audit B42): the line comes from the fetch layer */
         var pr = new Promise(function (resolve, reject) {
-            var done = false, ctl = null, o = opts || {};
+            var done = false, ctl = null, o = {};
+            /* a copy of the caller's options, not the object itself: the abort signal was written onto theirs, so two
+               requests sharing one options object left the first one un-abortable and its timeout unable to stop it
+               (review round 17, 1 Jan 2027) */
+            try { if (opts) for (var k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k]; } catch (eO) {}
             try { ctl = global.AbortController ? new global.AbortController() : null; } catch (e) { ctl = null; }
             if (ctl) o.signal = ctl.signal;
             var to = global.setTimeout(function () {
