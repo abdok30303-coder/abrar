@@ -1,6 +1,6 @@
 {
- "built_at": "2027-01-01T22:44:40Z",
- "commit": "faed12ab034ecdc03f8f0836237be1bff0a4634a",
+ "built_at": "2027-01-01T22:47:31Z",
+ "commit": "3dca5452c5790e6d8e722be5ce56d105e0c965c4",
  "files": {
   "LICENSES.md": {
    "pkg_norm_sha256": "246bc61dbd463aace46d51f20c272496eaf7b611f29495f90020399fa50ba87c",
@@ -103,9 +103,9 @@
    "src_sha256": "d29f2eb67ad27ef67e5b2ead3c156bfb242088a41c18eb31b62b5f35e0b20272"
   },
   "css/custom.css": {
-   "pkg_norm_sha256": "e2a963eab5f44231127b6bd451c55217f7739a8b2843fdf4e234ab66f687e86d",
-   "pkg_sha256": "e2a963eab5f44231127b6bd451c55217f7739a8b2843fdf4e234ab66f687e86d",
-   "src_sha256": "192d443ee62751dcd7febb6783989a87b5a5e889b703a55c0f645090e2def14e"
+   "pkg_norm_sha256": "99745cfb52745175e960168db7266132417544d1880afbb4ef4b53635ed1b737",
+   "pkg_sha256": "99745cfb52745175e960168db7266132417544d1880afbb4ef4b53635ed1b737",
+   "src_sha256": "b8a9b49544665c95383755bbbb16790e6e1f8ef19b4a7ea01084dfbbef2cc9e4"
   },
   "css/gap-fallback.css": {
    "pkg_norm_sha256": "c0cd104f0f6a7ec3384de5c7352ef00dd84325128149792e0222792a773184ff",
@@ -879,7 +879,7 @@
   },
   "js/build.js": {
    "pkg_norm_sha256": "08caaa8f748ea1da2746a87ab5c601c0e2489fd8baf8c4d7cfbee08563dfe16d",
-   "pkg_sha256": "88660d429fbc51ae7022f193614ba29cc6c34dc06d43f77a169d9ea824c9a742",
+   "pkg_sha256": "1ae965089b2f1607ef30fc35209788d313276228c51237fee7cd707653791c40",
    "src_sha256": "08caaa8f748ea1da2746a87ab5c601c0e2489fd8baf8c4d7cfbee08563dfe16d"
   },
   "js/chess-engine.js": {
@@ -1048,7 +1048,7 @@
    "src_sha256": "5dbb39f6fb9a5e2361aaf4826b416af66c84736e27836a7d3b61424d9c79a5d3"
   }
  },
- "manifest_written": "2027-01-01T22:44:43Z",
+ "manifest_written": "2027-01-01T22:47:34Z",
  "minified": [
   "css/abrar-blackout.css",
   "css/abrar-calc.css",
@@ -1074,8 +1074,8 @@
   "js/app.bundle.js"
  ],
  "package": "abrar-v1.0.93.wgt",
- "package_sha256": "a0a36b830c393780a00d8c424f92e9b514d3171e28ab730a07d7f9ff9b72823a",
- "package_size": 9219892,
+ "package_sha256": "79b581f2deca331e7e8e9586577699f6f785b63c91abb0eedc9c0f18b04b6b9a",
+ "package_size": 9219896,
  "tree_dirty": false,
  "version": "1.0.93"
 }
