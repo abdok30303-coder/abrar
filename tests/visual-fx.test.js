@@ -134,4 +134,20 @@ function harness(prefs) {
     assert.ok(/onPref\("fx_eastern_numerals"/.test(src) && /onPref\("digitStyle"/.test(src), "and listens to both sides");
 })();
 
+/* 12. the pair that only shows when two effects are on together, and the reduce-motion overrides (round 12, Claude) */
+(function () {
+    var css = fs.readFileSync(path.join(__dirname, "..", "app", "css", "abrar-fx.css"), "utf8");
+    assert.ok(/body\.fx-blur-bg\.fx-living-mesh \.bg \{[^}]*scale\(1\.08\) translateZ\(0\)/.test(css),
+        "blur and living mesh together keep the blur's scale: the mesh's transform used to replace it and the soft edge showed");
+    assert.ok(/body\.fx-blur-bg\.fx-living-mesh \.bg::after \{[^}]*animation: none !important/.test(css),
+        "and the aurora is drawn still while the whole picture is being blurred every frame");
+    assert.ok(!/body\.reduce-motion\.fx-animated-weather svg \{/.test(css),
+        "reduce-motion no longer strips transforms from every svg on the screen");
+    assert.ok(/body\.reduce-motion\.fx-animated-weather \.statusx__row--weather \.statusx__ico/.test(css),
+        "it names the weather icon itself, at the weight of the rule it has to beat");
+    assert.ok(/body\.fx-chamfer-glass \.tile,\s*\nbody\.fx-chamfer-glass \.pw-card/.test(css),
+        "the chamfered glass is static, so reduce-motion no longer takes it off the cards while leaving it on the buttons");
+    assert.ok(!/font-feature-settings:[^;}]*"numr"/.test(css), "and the eastern-numeral rule no longer asks for numerator figures");
+})();
+
 console.log("ok   twelve visual effects, off by default, one body class each, every class backed by a rule");
