@@ -20335,8 +20335,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     function fetchList(pkgs) {
         var ctl = global.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
         var filter = { objectTypes: ["MOVIE", "SHOW"] }; if (pkgs) filter.packages = pkgs;
-        return global.fetch(GQL, { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl && ctl.signal,
-            body: JSON.stringify({ query: QUERY, variables: { country: state.country, language: lang(), filter: filter, first: 24 } }) })
+        var req = global.fetch(GQL, { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl && ctl.signal,
+            body: JSON.stringify({ query: QUERY, variables: { country: state.country, language: lang(), filter: filter, first: 24 } }) });
+        /* round 31: without AbortController the 9 s timer did nothing at all - the fetch could hang for ever and
+           state.loading stayed true, so the artwork never loaded and never retried. The race is the timeout then. */
+        if (!ctl) {
+            req = Promise.race([req, new Promise(function (_, rej) { setTimeout(function () { rej(new Error("JustWatch timeout")); }, 9000); })]);
+        }
+        return req
             .then(function (r) { if (!r.ok) throw new Error("JustWatch " + r.status); return r.json(); })   /* v8.9.98: the 9 s timeout also covers reading the body */
             .then(function (j) { clearTimeout(to); if (j && j.errors && !j.data) throw new Error("JustWatch query error"); return parse(j); },
                   function (e) { clearTimeout(to); throw e; });
