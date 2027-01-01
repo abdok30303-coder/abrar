@@ -73,7 +73,12 @@
         var finalName = BASE + ext, tempName = BASE + ".part" + ext;
         try {
             f.resolve(FOLDER, function (dir) {
-                dir.createFile(tempName, function (tmp) {
+                /* 1 Jan 2027 (review): a stick pulled out mid-copy, or a failed rename, leaves the .part file
+                   behind - and createFile on a name that exists FAILS, so one bad attempt would have made this
+                   feature fail for ever. The old temporary is removed first, and a create that still fails
+                   because of it is retried once through resolve. */
+                var make = function (retry) {
+                    dir.createFile(tempName, function (tmp) {
                     entry.copyTo(tmp, function () {
                         var size = Number(tmp.fileSize || 0);
                         if (size && size > MAX_BYTES) { try { tmp.deleteFile(function () {}, function () {}); } catch (e) {} done(""); return; }
@@ -84,7 +89,20 @@
                             } else { done(tmp.fullPath || ""); }
                         } catch (e2) { done(""); }
                     }, function () { done(""); });
-                }, function () { done(""); });
+                    }, function () {
+                        if (!retry) { done(""); return; }
+                        try {
+                            var old = dir.resolve ? dir.resolve(tempName) : null;
+                            if (old && old.deleteFile) old.deleteFile(function () { make(false); }, function () { done(""); });
+                            else done("");
+                        } catch (eR) { done(""); }
+                    });
+                };
+                try {
+                    var stale = dir.resolve ? dir.resolve(tempName) : null;
+                    if (stale && stale.deleteFile) stale.deleteFile(function () { make(true); }, function () { make(false); });
+                    else make(true);
+                } catch (eS) { make(true); }
             }, function () { done(""); });
         } catch (e4) { done(""); }
     }

@@ -37,7 +37,16 @@ assert.ok(/صورة من فلاشة USB/.test(picker) && /APL\.usbWall\.choose/.
 function harness(opts) {
     opts = opts || {};
     var prefs = {}, toasts = [], log = { created: [], copied: [], renamed: [], deleted: [] };
+    var stale = opts.stalePart ? { name: "abrar-wallpaper.part.jpg" } : null;
     var dir = {
+        /* 1 Jan 2027 (review): a .part left by a stick pulled out mid-copy. createFile on an existing name fails,
+           so the module has to clear it - otherwise the feature fails for ever after one bad attempt. */
+        resolve: function (name) {
+            if (!stale || name !== stale.name) return null;
+            return {
+                deleteFile: function (ok) { log.deleted.push(name); stale = null; ok(); }
+            };
+        },
         listFiles: function (ok) {
             ok((opts.files || []).map(function (f) {
                 return {
@@ -50,7 +59,8 @@ function harness(opts) {
                 };
             }));
         },
-        createFile: function (name, ok) {
+        createFile: function (name, ok, fail) {
+            if (stale && name === stale.name) { if (fail) fail(); return; }   /* the platform refuses an existing name */
             log.created.push(name);
             ok({
                 fullPath: "/wgt-private/" + name, fileSize: 0,
@@ -116,6 +126,16 @@ function harness(opts) {
     assert.deepStrictEqual(h.log.renamed, [], "nothing is renamed into place");
     assert.strictEqual(got, "", "the caller is told it failed");
     assert.strictEqual(h.prefs.wallpaperPick, undefined, "the wallpaper that was there stays the wallpaper");
+})();
+
+/* 3b. a temporary file left behind by an earlier attempt does not break the next one */
+(function () {
+    var h = harness({ files: [{ name: "sea.jpg", size: 900000 }], stalePart: true });
+    var got = null;
+    h.wall.choose(0, function (p) { got = p; });
+    assert.deepStrictEqual(h.log.deleted, ["abrar-wallpaper.part.jpg"], "the old temporary is cleared first");
+    assert.strictEqual(got, "/wgt-private/abrar-wallpaper.jpg", "and the copy still lands");
+    assert.strictEqual(h.prefs.wallpaperPick, "usb", "with the wallpaper switched to it");
 })();
 
 /* 4. no stick, and no platform filesystem at all: a message, never a throw */

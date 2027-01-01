@@ -47,11 +47,25 @@
         if (!store || typeof store !== "object" || !store.days) store = { since: dayKey(), days: {} };
         return store;
     }
+    function write() {
+        var s = load();
+        try { global.localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; }
+    }
     function save() {
         if (saveT) return;
         saveT = global.setTimeout(function () {
             saveT = 0;
-            try { global.localStorage.setItem(KEY, JSON.stringify(load())); } catch (e) {}
+            if (write()) return;
+            /* the store is full: keep the last two weeks instead of sixty-two, and if even that does not fit,
+               drop the oldest days one by one. A counter that stops recording without saying so is worse than
+               a shorter history. */
+            var s = load(), keys = Object.keys(s.days).sort(), i;
+            for (i = 0; i < keys.length - 14; i++) delete s.days[keys[i]];
+            if (write()) return;
+            while (Object.keys(s.days).length > 1) {
+                delete s.days[Object.keys(s.days).sort()[0]];
+                if (write()) return;
+            }
         }, 4000);
     }
     function prune() {
@@ -76,7 +90,10 @@
         xp.send = function () {
             var self = this;
             try {
-                self.addEventListener("load", function () {
+                if (self.__abCounted) { try { self.removeEventListener("load", self.__abCounted); } catch (e0) {} }
+                self.__abCounted = function () {
+                    try { self.removeEventListener("load", self.__abCounted); } catch (e0) {}
+                    self.__abCounted = null;
                     var len = 0;
                     try { var h = self.getResponseHeader("Content-Length"); if (h) len = parseInt(h, 10) || 0; } catch (e) {}
                     if (!len) {
@@ -86,7 +103,8 @@
                         else if (typeof self.responseText === "string") len = self.responseText.length;
                     }
                     add("data", len);
-                });
+                };
+                self.addEventListener("load", self.__abCounted);
             } catch (e) {}
             return xSend.apply(this, arguments);
         };
@@ -174,7 +192,11 @@
 
     /* ---------- what the screen reads ---------- */
     function totalOf(day) { var n = 0; for (var k in day) if (Object.prototype.hasOwnProperty.call(day, k)) n += Number(day[k]) || 0; return n; }
-    function today() { var d = load().days[dayKey()] || {}; return { bytes: totalOf(d), bySource: d }; }
+    function today() {
+        var d = load().days[dayKey()] || {}, copy = {};
+        for (var k in d) if (Object.prototype.hasOwnProperty.call(d, k)) copy[k] = d[k];
+        return { bytes: totalOf(d), bySource: copy };
+    }
     function month() {
         var s = load(), prefix = dayKey().slice(0, 7), n = 0, est = 0, by = {};
         Object.keys(s.days).forEach(function (k) {

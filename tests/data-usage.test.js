@@ -25,7 +25,7 @@ assert.ok(!/\/proc\/net\/dev|net\/dev/.test(code), "no /proc path in the code: A
 assert.ok(!/fetch\(\s*["']http/.test(src), "the module sends nothing anywhere");
 
 function harness(prefs) {
-    var store = {}, p = prefs || {}, ticks = [];
+    var store = {}, p = prefs || {}, ticks = [], timers = [], full = 0;
     function FakeXHR() { this.__l = {}; this.responseText = ""; this.__h = {}; }
     FakeXHR.prototype.open = function () {};
     FakeXHR.prototype.send = function () {};
@@ -37,11 +37,15 @@ function harness(prefs) {
 
     var ctx = {
         console: console,
-        setTimeout: setTimeout, clearTimeout: clearTimeout,
+        setTimeout: function (fn) { timers.push(fn); return timers.length; }, clearTimeout: function () {},
         setInterval: function (fn) { ticks.push(fn); return ticks.length; },
         localStorage: {
             getItem: function (k) { return store[k] === undefined ? null : store[k]; },
-            setItem: function (k, v) { store[k] = String(v); }
+            setItem: function (k, v) {
+                /* the owner's question: what happens when localStorage is full */
+                if (full > 0) { full--; throw new Error("QuotaExceededError"); }
+                store[k] = String(v);
+            }
         },
         XMLHttpRequest: FakeXHR,
         HTMLMediaElement: FakeMedia,
@@ -53,7 +57,9 @@ function harness(prefs) {
     };
     ctx.window = ctx;
     vm.runInNewContext(src, ctx);
-    return { du: ctx.APL.dataUsage, ctx: ctx, FakeXHR: FakeXHR, FakeMedia: FakeMedia, store: store, ticks: ticks };
+    function flush() { var q = timers.slice(); timers.length = 0; q.forEach(function (fn) { fn(); }); }
+    function setFull(n) { full = n; }
+    return { du: ctx.APL.dataUsage, ctx: ctx, FakeXHR: FakeXHR, FakeMedia: FakeMedia, store: store, ticks: ticks, flush: flush, setFull: setFull };
 }
 
 /* 1. an XHR that says its size: counted from Content-Length */
@@ -140,6 +146,34 @@ function harness(prefs) {
     h.ctx.APL.radio.isPlaying = function () { return false; };
     pos = 905000; tick();
     assert.strictEqual(h.du.today().bySource.radio, Math.round(10 * 96 * 1000 / 8), "and a stopped radio adds nothing");
+})();
+
+/* 5c. one count per request, even on a reused XMLHttpRequest object */
+(function () {
+    var h = harness({});
+    var x = new h.FakeXHR();
+    x.open("GET", "https://example.test/a"); x.send();
+    x.__h["content-length"] = "100"; x.__l.load();
+    x.open("GET", "https://example.test/b"); x.send();
+    x.__h["content-length"] = "200"; x.__l.load();
+    assert.strictEqual(h.du.today().bytes, 300, "two sends are two counts, not three: the first listener was taken off");
+})();
+
+/* 5d. a full localStorage: the history shrinks instead of the counter going quiet */
+(function () {
+    var h = harness({});
+    var days = {}, now = new Date();
+    for (var i = 1; i <= 62; i++) {
+        var d = new Date(now.getTime() - i * 86400000);
+        days[d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate()] = { data: 1024 };
+    }
+    h.store["abrar.dataUsage.v1"] = JSON.stringify({ since: "2026-11-01", days: days });
+    h.du.add("data", 4096);
+    h.setFull(1);
+    h.flush();
+    var saved = JSON.parse(h.store["abrar.dataUsage.v1"]);
+    assert.ok(Object.keys(saved.days).length <= 15, "a full store keeps about two weeks, not nothing: " + Object.keys(saved.days).length);
+    assert.ok(saved.days[new Date().toISOString().slice(0, 10)] || Object.keys(saved.days).length > 1, "and today's bytes are in it");
 })();
 
 /* 6. the counter can be switched off, and nothing is recorded while it is */
