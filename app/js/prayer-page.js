@@ -1485,11 +1485,11 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var card = el("div", "aplx-row");
             card.setAttribute("role", "status");
             card.innerHTML = '<div class="aplx-row__main"><span class="aplx-row__label">' +
-                (ar ? "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0635\u0641\u062D\u0629" : "This page didn't load") + '</span>' +
-                '<span class="aplx-row__sub">' + (ar ? "\u0627\u0644\u0645\u0644\u0641 \u0646\u0627\u0642\u0635 \u0623\u0648 \u0627\u0644\u062A\u062D\u0645\u064A\u0644 \u0648\u0642\u0641 \u2014 \u062F\u0648\u0633 OK \u0644\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u062A\u0627\u0646\u064A" : "A file is missing or loading stopped - press OK to try again") + '</span></div>';
+                (ar ? "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0635\u0641\u062D\u0629" : (APL.lang === "fr" ? "Cette page ne s'est pas charg\u00E9e" : "This page didn't load")) + '</span>' +
+                '<span class="aplx-row__sub">' + (ar ? "\u0627\u0644\u0645\u0644\u0641 \u0646\u0627\u0642\u0635 \u0623\u0648 \u0627\u0644\u062A\u062D\u0645\u064A\u0644 \u0648\u0642\u0641 \u2014 \u062F\u0648\u0633 OK \u0644\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u062A\u0627\u0646\u064A" : (APL.lang === "fr" ? "Un fichier manque ou le chargement s'est arr\u00EAt\u00E9 \u2014 appuyez sur OK pour r\u00E9essayer" : "A file is missing or loading stopped - press OK to try again")) + '</span></div>';
             bodyEl.appendChild(card);
             var again = el("div", "adhh-tile adhh-tile--rnd", '<div class="adhh-ico">' + APL.icon("refresh", 56, 1.5) + '</div><div class="adhh-name">' +
-                (ar ? "\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629" : "Try again") + '</div>');
+                (ar ? "\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629" : (APL.lang === "fr" ? "R\u00E9essayer" : "Try again")) + '</div>');
             var run = function () { try { render(); } catch (e) {} };
             again.addEventListener("click", run);
             tiles.push({ el: again, run: run });

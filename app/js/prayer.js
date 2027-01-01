@@ -1119,6 +1119,15 @@
         nameOf: nameOf,
         names: function () { return NAMES.map(function (n) { return { key: n[0], name: nameOf(n[0]) }; }); },
         hijri: function () {
+            try {
+                /* 1 Jan 2027 (main): one Hijri date for the whole app. abrarChrome.appHijri() builds it from the
+                   CITY's civil day (appToday) and advances it after maghrib; hijriToday() reads the DEVICE's day,
+                   so the bar and this screen could describe two different days. */
+                if (APL.abrarChrome && APL.abrarChrome.appHijri && APL.islamic && APL.islamic.hijriText) {
+                    var hc = APL.abrarChrome.appHijri();
+                    if (hc && hc.m >= 1 && hc.m <= 12) return (hc.exact ? "" : "\u2248 ") + APL.islamic.hijriText(hc);
+                }
+            } catch (eC) {}
             try {                                               // v8.7.27: the same date as the Home Screen (offset, month corrections, calendar of the place)
                 if (APL.islamic && APL.islamic.hijriToday) {
                     var hh = APL.islamic.hijriToday();

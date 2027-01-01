@@ -173,6 +173,42 @@
         var h12 = h % 12; if (!h12) h12 = 12;
         return barNum(h12 + ":" + pad(mi)) + " " + (h < 12 ? L("ص", "AM") : L("م", "PM")) + driftNote();
     }
+    /* ---- one clock for the whole app (main, 1 Jan 2027) ----
+       Every screen that prints a date takes it from these two functions, so no screen can compute its own day:
+         appToday()  the CITY's civil date and weekday - what a Gregorian calendar says where the user is
+         appHijri()  the Hijri date of that same civil day, advanced one day once today's maghrib has passed
+                     (the Islamic day begins at maghrib - the owner's 14 Dec rule, kept)
+       The advance moves the Hijri ONLY. A civil day changes at midnight, never at maghrib. */
+    function appToday() {
+        try {
+            var c = APL.cityClock;
+            /* the same zone the bar's clock uses (cityZone, not barZone: barZone is unset until a screen sets it,
+               and an unset zone silently answered the DEVICE's day - «١ يناير» beside a Makkah clock reading 00:57) */
+            var z = (typeof cityZone === "function") ? cityZone() : barZone();
+            if (c && c.parts) { var q = c.parts(z, new Date()); return { y: q.y, mo: q.mo, d: q.d, dow: q.dow, h: q.h, mi: q.mi, s: q.s }; }
+        } catch (e) {}
+        var d = new Date();
+        return { y: d.getFullYear(), mo: d.getMonth() + 1, d: d.getDate(), dow: d.getDay(), h: d.getHours(), mi: d.getMinutes(), s: d.getSeconds() };
+    }
+    function afterMaghrib() {
+        try {
+            var I = APL.islamic;
+            if (!I || !I.today || !I.todayAfterMaghrib) return false;
+            return (I.todayAfterMaghrib() - I.today()) > 0;
+        } catch (e) { return false; }
+    }
+    function appHijri() {
+        try {
+            var I = APL.islamic, t = appToday();
+            if (!I || !I.toHijri || !I.jdn) return null;
+            var j = I.jdn(t.y, t.mo, t.d) + (afterMaghrib() ? 1 : 0);
+            var g = I.ymd(j);
+            return I.toHijri(g.y, g.m, g.d);
+        } catch (e) { return null; }
+    }
+    function appTodayJdn() {
+        try { var t = appToday(); return APL.islamic.jdn(t.y, t.mo, t.d); } catch (e) { return null; }
+    }
     function barDate() {
         var day, mon, year, dow;
         try {
@@ -185,14 +221,13 @@
                Gregorian day and the weekday from the city's clock, the Hijri date from APL.prayer.hijri(), which
                moves a day at maghrib. Two sources for «today» in one line. The date follows the Hijri's own day
                now: when the Hijri advances, the Gregorian date and its name advance with it. */
-            var when = new Date();
-            try {
-                if (APL.islamic && APL.islamic.today && APL.islamic.todayAfterMaghrib) {
-                    var sh = APL.islamic.todayAfterMaghrib() - APL.islamic.today();
-                    if (sh) when = new Date(when.getTime() + sh * 86400000);
-                }
-            } catch (eS) {}
-            if (c && c.parts) { var q = c.parts(barZone(), when); day = q.d; mon = q.mo; year = q.y; dow = q.dow; }
+            /* 1 Jan 2027 (main, after Raad's group found three dates on one screen): the +1 day that followed the
+               Hijri across maghrib moved the GREGORIAN date and its name too, and stacked on a city clock that
+               may already be past midnight - the bar printed «الجمعة ١ يناير» while the prayer panel beside it
+               printed «السبت ٢ يناير». A civil day changes at midnight and at no other time, so this is the
+               city's own y/m/d/weekday with no shift; the maghrib advance lives in the Hijri date alone. */
+            var aq = appToday();
+            if (aq) { day = aq.d; mon = aq.mo; year = aq.y; dow = aq.dow; }
         } catch (e) {}
         if (day === undefined) { var d = when || new Date(); day = d.getDate(); mon = d.getMonth() + 1; year = d.getFullYear(); dow = d.getDay(); }
         var dn = (typeof dow === "number") ? (APL.lang === "ar" ? DAY_AR[dow] : (APL.lang === "fr" ? DAY_FR : DAY_EN)[dow]) : "";
@@ -233,7 +268,10 @@
 
     function barHijri() {
         var s = "";
-        try { if (APL.prayer && APL.prayer.hijri) s = APL.prayer.hijri() || ""; } catch (e) { s = ""; }
+        /* 1 Jan 2027 (main): the bar's Hijri date is the Hijri of the SAME civil day the bar prints - appHijri()
+           builds it from appToday() and advances it after maghrib, so the two halves of the line describe one day */
+        try { var h = appHijri(); if (h && APL.islamic && APL.islamic.hijriText) s = APL.islamic.hijriText(h) || ""; } catch (eH) { s = ""; }
+        if (!s) { try { if (APL.prayer && APL.prayer.hijri) s = APL.prayer.hijri() || ""; } catch (e) { s = ""; } }
         if (!s) return s;
         /* outside Arabic the Hijri date carries no «H» / «AH» marker: «6 Rajab 1448» */
         if (APL.lang !== "ar") return s.replace(/\s*(A\.?H\.?|H\.?)\s*$/, "");
@@ -322,10 +360,13 @@
         return a + (lang === "ar" ? " و" : (lang === "fr" ? " et " : " and ")) + b;
     }
     function cdSpan(days, now, lang, short) {
-        var rem = days * 86400 - (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds());
+        /* days is a whole number of civil days (main, 1 Jan 2027), so a day count is printed as that count and
+           nothing else: 1 Jan -> 8 Feb reads «٣٨ يومًا» at any hour. Hours and minutes are only used once the
+           occasion is today, where the clock still matters. */
+        if (days >= 1) return cdPart(lang, "day", days);
+        var rem = 86400 - (now.h * 3600 + now.mi * 60 + now.s);
         if (rem <= 0) return "";
-        var d = Math.floor(rem / 86400), h = Math.floor(rem % 86400 / 3600), m = Math.floor(rem % 3600 / 60), sec = rem % 60;
-        if (d >= 1) return short ? cdPart(lang, "day", d) : cdJoin(lang, cdPart(lang, "day", d), h ? cdPart(lang, "hour", h) : "");
+        var d = 0, h = Math.floor(rem % 86400 / 3600), m = Math.floor(rem % 3600 / 60), sec = rem % 60;
         if (h >= 1) return short ? cdPart(lang, "hour", h) : cdJoin(lang, cdPart(lang, "hour", h), m ? cdPart(lang, "minute", m) : "");
         if (m >= 1) return cdPart(lang, "minute", m);
         return cdPart(lang, "second", sec || 1);
@@ -335,17 +376,23 @@
         try {
             var I = APL.islamic;
             if (!I || !I.occasions) return "";
-            var o = I.occasions(), now = new Date(), lang = cdLang(), i, st, list;
+            var o = I.occasions(), lang = cdLang(), i, st, list;
+            var tJ = appTodayJdn(), tNow = appToday();
             var groups = [o.core || [], o.all || []];
             for (var g = 0; g < groups.length; g++) {
                 list = groups[g];
                 for (i = 0; i < list.length; i++) {
                     st = list[i];
-                    if (!st || typeof st.days !== "number" || st.days > 120) continue;
+                    if (!st || typeof st.start !== "number") continue;
+                    /* 1 Jan 2027 (main): the countdown is the distance between two GREGORIAN dates read on the
+                       same clock - «١ يناير ← ٨ فبراير = ٣٨ يوم» - not a Hijri day count minus the clock's
+                       time of day, which read two days short in the evening. */
+                    var days = (tJ === null) ? st.days : (st.start - tJ);
+                    if (typeof days !== "number" || days < 0 || days > 120) continue;
                     var nm = (st.ev && st.ev.names) ? st.ev.names[lang === "ar" ? 0 : (lang === "fr" ? 2 : 1)] : st.name;
                     if (!nm) continue;
-                    if (st.days <= 0) return nm + (lang === "ar" ? " اليوم" : (lang === "fr" ? " aujourd'hui" : " today"));
-                    var sp = cdSpan(st.days, now, lang, short);
+                    if (days <= 0) return nm + (lang === "ar" ? " اليوم" : (lang === "fr" ? " aujourd'hui" : " today"));
+                    var sp = cdSpan(days, tNow, lang, short);
                     if (sp) return nm + (lang === "ar" ? " بعد " : (lang === "fr" ? " dans " : " in ")) + sp;
                 }
             }
@@ -559,7 +606,8 @@
     }
     APL.abrarChrome = {
         wxTick: wxTick, topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine,
-        updateCountdown: updateCountdown, withBarTiles: withBarTiles };
+        updateCountdown: updateCountdown, withBarTiles: withBarTiles,
+        appToday: appToday, appHijri: appHijri, appTodayJdn: appTodayJdn };
 })(window);
 
 /* ============================================================
