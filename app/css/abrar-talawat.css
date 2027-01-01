@@ -120,7 +120,7 @@
 .tlw .tlw-tab.is-focused, .tlw .tlw-search.is-focused, .tlw .tlw-favp.is-focused,
 .tlw .tlw-kb__k.is-focused, .tlw .tlw-now__stop.is-focused, .tlw .tlw-headrow.is-focused {
     outline: none !important;
-    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important;
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus) !important;
 }
 .tlw .tlw-tab.is-focused, .tlw .tlw-search.is-focused, .tlw .tlw-favp.is-focused,
 .tlw .tlw-kb__k.is-focused, .tlw .tlw-now__stop.is-focused { background: var(--ab-gold); color: #1A1405; border-color: transparent; }
@@ -243,5 +243,5 @@ body.screensaver-active [data-reel], body.mihrab-active [data-reel] { display: n
 .tlw-sec-card__c { font-size: 24px; color: var(--ab-text-2); }
 .tlw .tlw-sec-card.is-focused, .tlw .tlw-sec-card:focus {
     outline: none !important;
-    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important;
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus) !important;
 }

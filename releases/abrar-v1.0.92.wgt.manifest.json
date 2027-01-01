@@ -1,6 +1,6 @@
 {
- "built_at": "2027-01-01T21:16:02Z",
- "commit": "f404a1cb63bbee74da863155066ebcdcc09fc2b4",
+ "built_at": "2027-01-01T21:20:15Z",
+ "commit": "2b503cf981149645c40bcb5d5862cb195ef4a93b",
  "files": {
   "LICENSES.md": {
    "pkg_norm_sha256": "246bc61dbd463aace46d51f20c272496eaf7b611f29495f90020399fa50ba87c",
@@ -157,6 +157,11 @@
    "pkg_sha256": "33446e39e895df4d11cc26c08056d05bd4854a4229f9f1c07f8fb491c5e6f0b8",
    "src_sha256": "33446e39e895df4d11cc26c08056d05bd4854a4229f9f1c07f8fb491c5e6f0b8"
   },
+  "data/pack/riyad.pk": {
+   "pkg_norm_sha256": "efa6f922eb39b404f88af3897ad71d0019df5f29084e265ad5ef03ea342430bd",
+   "pkg_sha256": "efa6f922eb39b404f88af3897ad71d0019df5f29084e265ad5ef03ea342430bd",
+   "src_sha256": "efa6f922eb39b404f88af3897ad71d0019df5f29084e265ad5ef03ea342430bd"
+  },
   "data/pack/tafsir-en.pk": {
    "pkg_norm_sha256": "7c47da63baccb68306d72edffbdfa942e0a2685d8735929fa0aa8f82fb97f7b7",
    "pkg_sha256": "7c47da63baccb68306d72edffbdfa942e0a2685d8735929fa0aa8f82fb97f7b7",
@@ -166,11 +171,6 @@
    "pkg_norm_sha256": "e2dfeee087834f139a484db15555dc3e5c8f0e4476809aef8a78d0661363ed56",
    "pkg_sha256": "e2dfeee087834f139a484db15555dc3e5c8f0e4476809aef8a78d0661363ed56",
    "src_sha256": "e2dfeee087834f139a484db15555dc3e5c8f0e4476809aef8a78d0661363ed56"
-  },
-  "data/riyad/riyad.json": {
-   "pkg_norm_sha256": "ff9efd278131d069977dd45a0e735424e9faa28105e81e9bcc0c837fe509e5fa",
-   "pkg_sha256": "ff9efd278131d069977dd45a0e735424e9faa28105e81e9bcc0c837fe509e5fa",
-   "src_sha256": "ff9efd278131d069977dd45a0e735424e9faa28105e81e9bcc0c837fe509e5fa"
   },
   "data/tafsir-en/LICENSE-CLEARQURAN.txt": {
    "pkg_norm_sha256": "29ee9aa6e377d94b71a5acf41201706cbc33066455dc22416233cf9ee4e9c0d3",
@@ -863,9 +863,9 @@
    "src_sha256": "b6165d763802736ff377ba4169f7ae5fda6950e1e056574ed44cd8cc2e35f3a0"
   },
   "js/app.bundle.js": {
-   "pkg_norm_sha256": "d9b16d8014b0296bd449a3d45635230cc1974574158adea089bdb330b984e9e6",
-   "pkg_sha256": "d9b16d8014b0296bd449a3d45635230cc1974574158adea089bdb330b984e9e6",
-   "src_sha256": "9520a40140353035b9d5d5a8f99a260333611c13d3518fe01db5beeb66d9ddc5"
+   "pkg_norm_sha256": "dece90bf5cde27c12c6545a6b8127099668518cfb528c0dd56d4ee8ed04eb8f4",
+   "pkg_sha256": "dece90bf5cde27c12c6545a6b8127099668518cfb528c0dd56d4ee8ed04eb8f4",
+   "src_sha256": "340e779dc51bae5275ae81463acbe63a10b3aac5d893e5edfd07e38c9175ed75"
   },
   "js/bank.js": {
    "pkg_norm_sha256": "88b55b9b24f042781a880a424a8e61e799dc8eb21de3fdad426032cc866f568a",
@@ -879,7 +879,7 @@
   },
   "js/build.js": {
    "pkg_norm_sha256": "969a35648e7dc0d964303329f4fe64780c406345dc2c3af779cd309b34d465ea",
-   "pkg_sha256": "65b58f7f233762de271dfcec4e0fdd4b24bc1403d670d5299075868f31dd1801",
+   "pkg_sha256": "81c075373a69ae677f441a0a12eaaf44cd59f0c5fa7319a25cb75ab0c2752d87",
    "src_sha256": "969a35648e7dc0d964303329f4fe64780c406345dc2c3af779cd309b34d465ea"
   },
   "js/chess-engine.js": {
@@ -968,9 +968,9 @@
    "src_sha256": "e7636f1d41e42a905421c86d590d489b2d4c2037816c727f0a15e796ad5f86cf"
   },
   "js/riyad.js": {
-   "pkg_norm_sha256": "f10bcc53ef8e495d9672aafcdfd4cf0ed60a0296a7d92faedec2621c11096b54",
-   "pkg_sha256": "f10bcc53ef8e495d9672aafcdfd4cf0ed60a0296a7d92faedec2621c11096b54",
-   "src_sha256": "f10bcc53ef8e495d9672aafcdfd4cf0ed60a0296a7d92faedec2621c11096b54"
+   "pkg_norm_sha256": "e54be220e37a3b4abe468266c94eef84acdfa6bee2ae46c18c6a1a28527f643f",
+   "pkg_sha256": "e54be220e37a3b4abe468266c94eef84acdfa6bee2ae46c18c6a1a28527f643f",
+   "src_sha256": "e54be220e37a3b4abe468266c94eef84acdfa6bee2ae46c18c6a1a28527f643f"
   },
   "js/tasbih-engine.js": {
    "pkg_norm_sha256": "ddd64930126904937de4653435fd39fa236be573c4aaa6d4ecf96f1925a2be7c",
@@ -1048,7 +1048,7 @@
    "src_sha256": "9b2df3c5b850848a7d57e7c08ef96db5374d01625df76c3ebb8f3ba949871c05"
   }
  },
- "manifest_written": "2027-01-01T21:18:25Z",
+ "manifest_written": "2027-01-01T21:20:16Z",
  "minified": [
   "css/abrar-blackout.css",
   "css/abrar-calc.css",
@@ -1074,8 +1074,8 @@
   "js/app.bundle.js"
  ],
  "package": "abrar-v1.0.92.wgt",
- "package_sha256": "cd735c69bd749e66a5619850bea67a9568fce09b22bac17af66730b8cb3cb3cb",
- "package_size": 9606761,
+ "package_sha256": "2a2f097e5b218bd11e1fdeb6234f0a640fd6729f262cc506aee1a5c1c85b9321",
+ "package_size": 9217792,
  "tree_dirty": true,
  "version": "1.0.92"
 }

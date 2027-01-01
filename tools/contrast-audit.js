@@ -23,6 +23,8 @@ function opt(name, dflt) { var i = args.indexOf(name); return i >= 0 ? args[i + 
 var SETTLE = parseInt(opt("--settle", "2500"), 10);
 var THEMES = (opt("--themes", "glass,lite,mashrabiya,night,nightink,sepia")).split(",");
 var OPEN = opt("--open", "");   /* a screen to open before the audit: any JS, run in the page */
+var SHOT = opt("--shot", "");   /* --shot out.png: capture the same page instead of auditing it */
+var THEME1 = opt("--theme", "");
 
 var dir = fs.mkdtempSync(path.join(os.tmpdir(), "abrar-contrast-"));
 process.on("exit", function () { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} });
@@ -119,7 +121,9 @@ var html = fs.readFileSync(index, "utf8");
 var seed = "<script>try{localStorage.setItem('apl.newsSeen'," + JSON.stringify(version()) + ");localStorage.setItem('apl.newsSeenEver','1');localStorage.setItem('apl.firstrun.city','1');}catch(e){}</script>";
 html = html.replace('<script src="js/build.js"></script>',
     '<script src="stub.js"></script>\n    ' + seed + '\n    <script src="js/build.js"></script>');
-html = html.replace("</body>", '<script>setTimeout(function(){' + PROBE + ';},' + SETTLE + ');</script>\n</body>');
+if (SHOT && THEME1) html = html.replace('<script src="js/build.js"></script>',
+    '<script>document.documentElement.setAttribute("data-theme",' + JSON.stringify(THEME1) + ');</script>\n    <script src="js/build.js"></script>');
+if (!SHOT) html = html.replace("</body>", '<script>setTimeout(function(){' + PROBE + ';},' + SETTLE + ');</script>\n</body>');
 fs.writeFileSync(index, html);
 function version() {
     try { return (/"version":\s*"([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, "app", "js", "build.js"), "utf8")) || [])[1] || "1"; }
@@ -132,10 +136,12 @@ function finish(code, msg) { if (msg) console.log(msg); try { server.kill("SIGKI
 setTimeout(function () {
     var dom = "";
     try {
+        var extra = SHOT ? ["--screenshot=" + path.resolve(SHOT), "--window-size=1920,1223"] : ["--dump-dom"];
         dom = cp.execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
-            "--window-size=1920,1080", "--virtual-time-budget=60000", "--user-data-dir=" + path.join(dir, "prof"),
-            "--dump-dom", "http://127.0.0.1:" + port + "/index.html"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 110000 });
+            "--window-size=1920,1080", "--virtual-time-budget=60000", "--user-data-dir=" + path.join(dir, "prof")]
+            .concat(extra).concat(["http://127.0.0.1:" + port + "/index.html"]), { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 110000 });
     } catch (e) { finish(1, "FAIL contrast audit: the browser did not return a page: " + (e && e.message)); }
+    if (SHOT) { finish(0, "shot: " + path.resolve(SHOT)); }
     var m = /<title>([\s\S]*?)<\/title>/.exec(dom);
     var t = m ? m[1] : "";
     if (t.indexOf("CONTRAST") !== 0) finish(1, "FAIL contrast audit: the probe did not finish (" + t.slice(0, 80) + ")");

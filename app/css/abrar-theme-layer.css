@@ -47,7 +47,7 @@
     /* 12 Dec 2026 (owner): a box-shadow ring, not an outline - Chromium 85 (Tizen 6.5) draws an outline as a
        hard rectangle that ignores border-radius. Cards and rows take the ring and the halo, never a scale. */
     outline: none;
-    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus);
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus);
     transition: none;
 }
 /* small controls may grow; big cards and rows never do */
@@ -215,7 +215,7 @@ body.font-150 .pp2-note__v { font-size: calc(30px * 1.15); }
 .adhh-tile.is-focused {
     background: rgba(255, 255, 255, .10) !important;
     border-color: rgba(255, 255, 255, .16) !important;
-    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important;
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus) !important;
 }
 /* the week strip: the current day is a raised surface, not a gold one */
 .adhh-day.on { border-color: rgba(255, 255, 255, .30) !important; background: rgba(255, 255, 255, .10) !important; }
@@ -350,7 +350,7 @@ body.has-abrar-bars-page .ab-screen .ah-nav { visibility: hidden !important; }
 
 /* the other focus tiles of the reader (menu rows, tool buttons) keep the gold ring: only the paper, which
    holds the focus the whole time the reader is open, is marked by its own edge instead. */
-.mq .mq__focus.is-focused { box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus) !important; }
+.mq .mq__focus.is-focused { box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus) !important; }
 
 /* the launcher tints the mushaf's focused page with the system accent; inside Abrar that accent is white,
    so the focus mark is the gold ring alone (design system) with no second coloured line under it */

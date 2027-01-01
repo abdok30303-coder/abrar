@@ -83,7 +83,7 @@ html[dir="ltr"] .abset__chev svg { transform: scaleX(-1); }
 .abset__sec.is-sel.is-focused .abset__secn, .abset__sec.is-sel:focus .abset__secn,
 .abset__sec.is-sel.is-focused .abset__chev, .abset__sec.is-sel:focus .abset__chev { color: var(--ab-text); }
 .abset__sec.is-focused, .abset__sec:focus {
-    outline: none; box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus); transition: none;
+    outline: none; box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus); transition: none;
     border-color: transparent;
 }
 
@@ -125,7 +125,7 @@ html[dir="ltr"] .abset__chev svg { transform: scaleX(-1); }
 }
 .abset__row:last-of-type { border-bottom: 0; }
 .abset__row.is-focused, .abset__row:focus {
-    outline: none; box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 5px var(--ab-focus); transition: none; border-radius: 14px;
+    outline: none; box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus); transition: none; border-radius: 14px;
 }
 .abset__lbl { flex: 1 1 auto; min-width: 0; font-size: 28px; font-weight: 600; color: var(--ab-text); }
 /* Interface text size (Settings > Text size): the row is 96px tall and holds one line, so the label and its
