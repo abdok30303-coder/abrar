@@ -35,7 +35,9 @@
         { k: "fx_blur_bg", c: "fx-blur-bg", ar: "الخلفية الضبابية", en: "Blurred background" }
     ];
     /* the three that are motion, so reduce-motion turns them off whatever the user chose */
-    var MOTION = { fx_spring_physics: 1, fx_living_mesh: 1, fx_aurora_glow: 1 };
+    /* 1 Jan 2027 (review round 4): the weather icons are an infinite animation too, so reduce-motion wins over
+       them the same way it does over the other three. */
+    var MOTION = { fx_spring_physics: 1, fx_living_mesh: 1, fx_aurora_glow: 1, fx_animated_weather: 1 };
 
     function pref(k) { try { return sys.pref(k); } catch (e) { return undefined; } }
     function setPref(k, v) { try { sys.setPref(k, v); } catch (e) {} }
@@ -102,6 +104,15 @@
             var want = v === "arabic";
             if (pref("fx_eastern_numerals") !== want) setPref("fx_eastern_numerals", want);
         });
+
+        /* 1 Jan 2027 (review round 4): the two digit settings were only reconciled when one of them CHANGED, so a
+           TV that had fx_eastern_numerals true and digitStyle "west" (or the other way round) kept both until the
+           user touched one. They are put in step once, here, before anything is drawn. */
+        try {
+            var wantArabic = pref("fx_eastern_numerals") === true || pref("digitStyle") === "arabic";
+            if (pref("fx_eastern_numerals") !== wantArabic) setPref("fx_eastern_numerals", wantArabic);
+            if ((pref("digitStyle") === "arabic") !== wantArabic) setPref("digitStyle", wantArabic ? "arabic" : "west");
+        } catch (e0) {}
 
         if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply);
         else apply();

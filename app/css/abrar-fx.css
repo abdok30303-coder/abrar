@@ -16,8 +16,9 @@
    matching pref is exactly true. Nothing here changes the app until the user turns it on.
    ============================================================ */
 
-/* 1. Aurora Glow - a gold halo on the focused card or button */
-@keyframes auroraPulse { 0% { opacity: .35; } 100% { opacity: .95; } }
+/* 1. Aurora Glow - a gold halo on the focused card or button.
+   1 Jan 2027: the launcher also declares @keyframes auroraPulse here and never uses it - dead weight in a file the
+   TV parses at start-up, so it is gone (review round 4). */
 .fx-aurora-glow .tile.is-focused,
 .fx-aurora-glow .pw-btn.is-focused,
 .fx-aurora-glow .pw-ic.is-focused,
@@ -148,6 +149,8 @@ body:not(.reduce-motion).fx-living-mesh .bg::after {
 }
 
 /* 13. Blurred Background - the Home Screen picture is drawn blurred.
+   The expensive one: a full-screen 16px filter on a weak TV GPU. It is off unless the user turns it on, which is
+   the whole reason every effect here is opt-in.
    1 Jan 2027: the launcher's picture layers are «#bgA/#bgB» and it blurs an <img> inside them. Abrar's are the
    «.bg» layers, and the picture is their own background-image, so «#bgA img» would have matched nothing. */
 body.fx-blur-bg .bg {
@@ -155,10 +158,12 @@ body.fx-blur-bg .bg {
     -webkit-transform: scale(1.08); transform: scale(1.08);
 }
 
-/* the launcher's stability overrides: with reduce-motion on, nothing of this animates */
-.reduce-motion .fx-living-mesh .bg,
-.reduce-motion .fx-aurora-glow .tile,
-.reduce-motion .fx-animated-weather svg {
+/* the launcher's stability overrides: with reduce-motion on, nothing of this animates.
+   1 Jan 2027 (review round 4, ChatGPT): these were written as descendants (.reduce-motion .fx-living-mesh ...), but
+   both classes sit on <body>, so the rule could never match and reduce-motion did nothing here. Same element now. */
+body.reduce-motion.fx-living-mesh .bg,
+body.reduce-motion.fx-aurora-glow .tile,
+body.reduce-motion.fx-animated-weather svg {
     animation: none !important;
     transform: none !important;
 }

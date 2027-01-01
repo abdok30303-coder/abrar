@@ -37,6 +37,17 @@ assert.ok(!/#bgA img/.test(CSSCODE), "and not an <img> that does not exist");
 assert.ok(/fx-living-mesh \.bg\b/.test(CSS), "the living mesh hangs on those same layers, which is all Abrar has");
 assert.ok(!/\.bgblur\b/.test(CSSCODE), "and not the launcher's class name");
 
+/* ---- the rules that have to be on the same element, and the ones that must not be dead ----
+   1 Jan 2027 (review round 4, ChatGPT): the reduce-motion overrides were written as descendants of two classes that
+   both sit on <body>, so they could never match; and a keyframes block nothing used was parsed at every start. */
+assert.ok(/body\.reduce-motion\.fx-living-mesh \.bg/.test(CSS), "the reduce-motion override matches the same element, not a descendant");
+assert.ok(!/\.reduce-motion \.fx-/.test(CSS.replace(/\/\*[\s\S]*?\*\//g, "")), "and no override is left as a descendant");
+assert.ok(!/@keyframes auroraPulse/.test(CSS.replace(/\/\*[\s\S]*?\*\//g, "")), "no keyframes block that nothing uses");
+assert.ok(/MOTION = \{[^}]*fx_animated_weather: 1/.test(src), "the weather icons animate, so reduce-motion wins over them too");
+assert.ok(/fx_eastern_numerals" \) === true \|\| pref\("digitStyle"\) === "arabic"/.test(src) ||
+          /wantArabic = pref\("fx_eastern_numerals"\) === true \|\| pref\("digitStyle"\) === "arabic"/.test(src),
+    "the two digit settings are put in step once at start, not only when one of them changes");
+
 /* ---- the settings screen offers them, driven by the module's own list ---- */
 assert.ok(/ar: "المؤثرات البصرية", en: "Visual effects", rows: rowsFx/.test(settings), "the section is in Settings");
 assert.ok(/APL\.visualEffects\.list\(\)/.test(settings), "and its rows come from the module, not a second list");
