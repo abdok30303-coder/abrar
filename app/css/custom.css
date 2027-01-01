@@ -6627,7 +6627,10 @@ body.quran-audio-active .qa-widget-slot { left: 88px; right: 88px; padding: 8px;
 body.quran-audio-active #quran-audio-page { top: 82px !important; left: 80px !important; right: 80px !important; width: auto !important; height: 583px !important; margin: 0 !important; }
 body.quran-audio-active .qa-widget-slot .statusx--wide .sx-top {
     display: grid !important; grid-template-columns: 660px 360px 260px 400px;
-    grid-template-rows: 1fr 1fr; gap: 16px; width: 100% !important; height: 350px; box-sizing: border-box;
+    /* 2 Jan 2027 (clip audit): 1fr 1fr on a fixed 350px grid squeezed the occasion row to 350 while its content
+       needed 360, so the last line of «مناسبات إسلامية» was cut. minmax(min-content, 1fr) never goes below the
+       content, and the card (583px) has the 10px. */
+    grid-template-rows: minmax(min-content, 1fr) minmax(min-content, 1fr); gap: 16px; width: 100% !important; height: 350px; box-sizing: border-box;
 }
 body.quran-audio-active .qa-widget-slot .statusx__row {
     min-width: 0 !important; width: auto !important; margin: 0 !important; padding: 0 16px !important;

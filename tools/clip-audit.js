@@ -133,16 +133,21 @@ var PROBE = "(" + function (screens, scales, settle) {
                    radio cards were ellipsis boxes losing 3-6px of their digits' descenders) */
                 /* an ellipsis is the DESIGN for a long name: it cuts sideways on purpose. It says nothing about a
                    box that is too short, so it never excuses a vertical overflow. */
-                ellipsisH: cs.textOverflow === "ellipsis" && ox !== "visible"
+                ellipsisH: cs.textOverflow === "ellipsis" && ox !== "visible",
+                /* a line clamp is the design for a tile name: it shows N lines and stops. It is a truncation like
+                   an ellipsis, so it is counted apart - but a clamp without an ellipsis truncates silently, and
+                   that is what the note in the output is for. */
+                clamp: (cs.webkitLineClamp || "none") !== "none"
             };
-            var excusedH = row.ellipsisH && dv <= CUT_MIN;
+            var excusedH = row.clamp || (row.ellipsisH && dv <= CUT_MIN);
             if (excusedH) { onPurpose++; continue; }
             cuts.push(row);
         }
         cuts.sort(function (a, b) { return (b.lost - a.lost) || (b.dv - a.dv) || (b.dh - a.dh); });
         /* a cut that matters: the glyphs are taller than the box by more than a rounding pixel */
-        var hard = cuts.filter(function (r) { return r.dv > CUT_MIN || (r.dh > 0 && !r.ellipsisH); });
-        var soft = cuts.filter(function (r) { return !(r.dv > CUT_MIN || (r.dh > 0 && !r.ellipsisH)); });
+        cuts.forEach(function (r) { if (r.clamp && !r.ellipsisH) r.note = "clamped without an ellipsis"; });
+        var hard = cuts.filter(function (r) { return r.dv > CUT_MIN || (r.dh > 0 && !r.ellipsisH && !r.clamp); });
+        var soft = cuts.filter(function (r) { return !(r.dv > CUT_MIN || (r.dh > 0 && !r.ellipsisH && !r.clamp)); });
         return { cuts: hard, onPurpose: onPurpose, soft: soft.length, softRows: soft.slice(0, 24) };
     }
     var out = [];
