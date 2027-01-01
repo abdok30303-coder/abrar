@@ -33,7 +33,11 @@ var src=fs.readFileSync(path.join(__dirname,'../app/js/zakat.js'),'utf8');
 ok(/var j = global\.APL_NISAB;/.test(src), "zakat.js reads the bundled copy");
 ok(/if \(nisabTried\) return; nisabTried = 1;/.test(src), "it applies it once per session");
 ok(/try \{ Z\.setNisab\(j\); \} catch \(e\) \{\}/.test(src), "a bad copy is caught and ignored");
-ok(/loadNisab\(\); px = null; fetchPrices/.test(src), "it applies when the calculator opens");
+/* round 85: round 26 put a ten-minute cache in front of the price fetch, so this test's exact line stopped matching
+   while the code still did the right thing - it now checks the two halves of that decision */
+ok(/loadNisab\(\);/.test(src), "it applies when the calculator opens");
+ok(/if \(px && pxAt && Date\.now\(\) - pxAt < 600000\)/.test(src) && /px = null;\s*\n\s*fetchPrices\(/.test(src),
+   "the prices are fetched on open, or reused while under ten minutes old");
 /* the loader chain loads the data file before the engine, and a missing file is not fatal */
 var pp=fs.readFileSync(path.join(__dirname,'../app/js/prayer-page.js'),'utf8');
 ok(/APL\.lazyLoad\("js\/nisab-data\.js", function \(\) \{/.test(pp), "openZakat loads nisab-data.js first, ignoring failure");
