@@ -26,6 +26,8 @@ if (!/isPrayerAlert\(playingKey\)/.test(testFn[0])) { console.log("FAIL alert te
 if (!/FILES\[key\]/.test(testFn[0])) { console.log("FAIL alert test row: the trial does not use the alert's own file table"); process.exit(1); }
 
 var dir = fs.mkdtempSync(path.join(os.tmpdir(), "abrar-at-"));
+/* the copy this test works in is deleted when the process ends: 23 GB of them piled up in /tmp */
+process.on("exit", function () { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} });
 function copyTree(from, to) {
     fs.mkdirSync(to, { recursive: true });
     fs.readdirSync(from, { withFileTypes: true }).forEach(function (e) {
