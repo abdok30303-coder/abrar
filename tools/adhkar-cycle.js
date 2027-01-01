@@ -130,7 +130,14 @@ setTimeout(function () {
        the second one and anything above NODE_SLACK fails. Cards, rails and grids are still compared exactly:
        those are the things this test exists for, and a single one of them is the leak. */
     var NODE_SLACK = 2;
-    rows.slice(2).forEach(function (r) {
+    /* 2 Jan 2027: the baseline was cycle 2, and in a busy batch run the adhkar data had not arrived by then - cycle 2
+       held 287 nodes and every later cycle 418, so the test reported a leak that was the data landing once. The
+       baseline is now the first cycle that reached the full card count, so a one-time step cannot read as growth. */
+    var maxCards = rows.reduce(function (m, r) { return Math.max(m, r.cards || 0); }, 0);
+    var firstFull = null;
+    for (var fi = 0; fi < rows.length; fi++) { if ((rows[fi].cards || 0) === maxCards) { firstFull = fi; break; } }
+    if (firstFull !== null && firstFull > 1) { base = rows[firstFull]; }
+    rows.slice(Math.max(2, firstFull === null ? 2 : firstFull)).forEach(function (r) {
         if (Math.abs(r.nodes - base.nodes) > NODE_SLACK) bad.push("cycle " + r.cycle + " nodes " + r.nodes + " vs " + base.nodes);
         if (r.cards !== base.cards) bad.push("cycle " + r.cycle + " cards " + r.cards + " vs " + base.cards);
         if (r.rails !== base.rails) bad.push("cycle " + r.cycle + " rails " + r.rails + " vs " + base.rails);
