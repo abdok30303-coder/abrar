@@ -177,7 +177,12 @@ body::after {
     /* 12 Dec 2026 (owner): a box-shadow ring follows border-radius on Chromium 85 (Tizen 6.5); an outline
        is painted as a hard rectangle there. 3px gold + a 28px halo. */
     outline: none !important;
-    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus) !important;
+    /* 1 Jan 2027 (round G3, the group's measurement): this !important made the base rule beat every more specific
+       focus rule in the app that did not carry !important of its own - 57 of the 100 focus rules drew a shadow that
+       nobody could see (drawer, top bar, every settings row, radio buttons, cards). The rule keeps its job - it must
+       still win over a library's or a reset's box-shadow: none - but it wins on specificity now, so a screen that
+       says something more precise is heard. A screen that needs !important keeps it. */
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus);
     outline-offset: 0 !important;
     /* v0.2.1 (design round 6, Muse): the dark belt. The ring lands on white cards, on the paper theme
        and on bright wallpapers, where a gold line on its own has nothing to separate it from the
