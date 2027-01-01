@@ -100,9 +100,12 @@
         } catch (e) { done(); }
     }
 
-    function copyIn(entry, done) {
-        var f = fs(), st = storages();
-        if (!f || !entry || !entry.fullPath || !st.length) { done(""); return; }
+    /* the storage the entry was SCANNED from, not a fresh look at the list (round 79, ChatGPT): enumerating again could
+       pick a different stick - another one inserted, or this one pulled - and the copy would run against the wrong
+       directory for an entry that belongs to the first. */
+    function copyIn(storage, entry, done) {
+        var f = fs();
+        if (!f || !storage || !entry || !entry.fullPath) { done(""); return; }
         var ext = (String(entry.name).match(OK_EXT) || [".jpg"])[0].toLowerCase();
         var finalName = BASE + ext, tempName = BASE + ".part" + ext;
         try {
@@ -110,7 +113,7 @@
                 var tempPath = dir.fullPath + "/" + tempName, finalPath = dir.fullPath + "/" + finalName;
                 var failed = function () { wipe(dir, tempName, function () { done(""); }); };
                 try {
-                    f.resolve(st[0].label, function (usb) {
+                    f.resolve(storage.label, function (usb) {
                         try {
                             usb.copyTo(entry.fullPath, tempPath, true, function (copied) {
                                 var size = Number((copied && copied.fileSize) || 0);
@@ -142,13 +145,22 @@
         scan(st[0], function (files) {
             if (!files.length) { busy = false; toast(T("مفيش صور JPG أو PNG على الفلاشة (بحد أقصى ٨ ميجا)", "No JPG or PNG pictures on the stick (8 MB at most)")); done(""); return; }
             var e = files[Math.max(0, Math.min(files.length - 1, index | 0))];
-            copyIn(e, function (path) {
+            copyIn(st[0], e, function (path) {
                 if (!path) { busy = false; toast(T("مقدرتش أنسخ الصورة · الخلفية القديمة زي ما هي", "The picture could not be copied - the old wallpaper stays")); done(""); return; }
                 setPref(KEY, path);
                 setPref("wallpaperPick", "usb");
                 setPref("wallpapers", true);
                 /* the pref has to be readable back, or the screen would say it worked and show nothing */
                 if (saved() !== path) { busy = false; toast(T("مقدرتش أحفظ الخلفية", "The wallpaper could not be saved")); done(""); return; }
+                /* round 79 (ChatGPT): the picture is already in place under its fixed name at this point, so a failed
+                   wallpaperPick does not lose it - but the Home would keep showing the old wallpaper while the app says
+                   it worked. Both prefs the rest of the app reads are checked, and the message says what is true. */
+                if (pref("wallpaperPick") !== "usb") {
+                    busy = false;
+                    toast(T("الصورة اتنسخت بس الاختيار ماتحفظش · جرّب تاني", "The picture was copied but the choice was not saved - try again"));
+                    done("");
+                    return;
+                }
                 /* the picture this one replaces goes: without this every change left up to 8 MB behind on the TV */
                 if (prev && prev !== path) drop(prev);
                 toast(T("الخلفية اتنسخت على التلفزيون واشتغلت", "The wallpaper was copied to the TV and is on"));

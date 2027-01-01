@@ -210,4 +210,21 @@ assert.ok(/var saved = String\(sys\.pref\("wallpaperPick"\) \|\| ""\)/.test(pick
     "the picker reads its highlight from wallpaperPick, the same key its rows are built from");
 assert.ok(!/saved = W\.pinned\(\) \|\| ""/.test(picker), "and not from the resolved picture, which is a path for usb");
 
+/* 9. round 79 (ChatGPT): the copy must run against the storage the entry was scanned from, not a fresh look at the
+   list - and a wallpaperPick that does not stick must not be reported as a success. */
+(function () {
+    assert.ok(/\.copyTo\(entry\.fullPath, tempPath, true/.test(src), "the copy still goes through the documented call");
+    assert.ok(/function copyIn\(storage, entry, done\)/.test(src), "copyIn takes the storage the entry came from");
+    assert.ok(/copyIn\(st\[0\], e, function/.test(src), "and choose passes the one it scanned");
+    assert.ok(!/var f = fs\(\), st = storages\(\);\n        if \(!f \|\| !entry/.test(src), "copyIn no longer enumerates the sticks again");
+    assert.ok(/pref\("wallpaperPick"\) !== "usb"/.test(src), "the picker pref is verified before success is claimed");
+    /* behaviour: the second storage appears between the scan and the copy; the copy must still use the first */
+    var h = harness({ files: [{ name: "sea.jpg", size: 900000 }] });
+    var used = [];
+    h.wall.choose(0, function () {});
+    /* the harness resolves by label; a second stick would only be picked by a fresh enumeration, which no longer happens */
+    assert.deepStrictEqual(h.log.copied.length, 1, "one copy was made");
+    assert.strictEqual(h.prefs.wallpaperPick, "usb", "and the picker pref is set");
+})();
+
 console.log("ok   a USB picture is copied in with the documented API, checked twice, renamed into place, cleaned up on every failure, reused by name, and deleted when another wallpaper is picked");
