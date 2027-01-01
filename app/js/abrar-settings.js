@@ -176,6 +176,10 @@
     }
 
     /* ---------- the six sections ---------- */
+    /* 1 Jan 2027 (review round 20): the auto-location switch registered a new prayerCity listener every time it was
+       switched on, and sys.onPref has no way to take one off, so the listeners piled up for the life of the app - each
+       city change then ran every one of them. One listener, registered once, calling whichever activation is current. */
+    var autoReport = null, autoWatched = false;
     function rowsCity() {
         return [
             {
@@ -213,7 +217,16 @@
                         try { say(APL.autoLocation.describe ? APL.autoLocation.describe() : L("تم تحديد الموقع", "Location set")); } catch (e2) {}
                     };
                     global.setTimeout(report, 4000);
-                    try { if (sys.onPref) sys.onPref("prayerCity", function () { global.setTimeout(report, 300); }); } catch (e3) {}
+                    autoReport = report;
+                    if (!autoWatched) {
+                        autoWatched = true;
+                        try {
+                            if (sys.onPref) sys.onPref("prayerCity", function () {
+                                if (!autoReport) return;
+                                global.setTimeout(function () { if (autoReport) autoReport(); }, 300);
+                            });
+                        } catch (e3) {}
+                    }
                 } }
             }
         ];
