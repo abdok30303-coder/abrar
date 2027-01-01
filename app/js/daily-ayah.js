@@ -49,6 +49,10 @@
                 fire();
             };
             x.onerror = function () { loading = false; tried = true; fire(); };
+            /* round 23: a read that stalls left loading = true for ever - no ayah, no retry, and every later caller
+               queued behind it. The timeout ends it the same way a failure does. */
+            x.timeout = 15000;
+            x.ontimeout = x.onerror;
             x.send();
         } catch (e) { loading = false; tried = true; fire(); }
     }

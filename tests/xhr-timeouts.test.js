@@ -6,7 +6,7 @@ var dir = path.join(__dirname, "..", "app", "js");
 var bad = [];
 fs.readdirSync(dir).filter(function (f) { return /\.js$/.test(f) && f !== "app.bundle.js"; }).forEach(function (f) {
     var s = fs.readFileSync(path.join(dir, f), "utf8");
-    var re = /new XMLHttpRequest\(\)/g, m;
+    var re = /new (?:global\.)?XMLHttpRequest\(\)/g, m;
     while ((m = re.exec(s))) {
         /* from the request's creation to its send(): the timeout and the error handler live in that block, however
            the file is wrapped */
