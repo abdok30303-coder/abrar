@@ -1,6 +1,6 @@
 {
- "built_at": "2027-01-01T21:14:25Z",
- "commit": "2d05ddfffa1df117de9d39a3091926d717261419",
+ "built_at": "2027-01-01T21:14:53Z",
+ "commit": "296abb9f17b006f4f2891b709adf2db3f471705e",
  "files": {
   "LICENSES.md": {
    "pkg_norm_sha256": "562fbfa65a61bbac03c982167b0392ebe8dbbc5ce61c3f371381c67f56e8cf0c",
@@ -98,14 +98,14 @@
    "src_sha256": "020c50cf7b07aeb55d3767e1c946592b038a0aceb6ab5a0d744e2b9874acda76"
   },
   "css/abrar.css": {
-   "pkg_norm_sha256": "8ef77b59f3fd90f5ef8f31578fd9d35127b7454e5ccd3842110efbd2d7cfe231",
-   "pkg_sha256": "8ef77b59f3fd90f5ef8f31578fd9d35127b7454e5ccd3842110efbd2d7cfe231",
-   "src_sha256": "cdad18d1330295d6318fa6481d636af0e2cb4b7ac68c804b7c15eeaa924d2ced"
+   "pkg_norm_sha256": "de501ca8ae6cccfe0da4aca1a76dd4e206327d7802b600f3becbd1d41c355fd7",
+   "pkg_sha256": "de501ca8ae6cccfe0da4aca1a76dd4e206327d7802b600f3becbd1d41c355fd7",
+   "src_sha256": "721c1b0d05404f06ea8eea635f6d2dddcc2d307baf1edaaf8310aefb2a03fed5"
   },
   "css/custom.css": {
-   "pkg_norm_sha256": "9e9149d00ab77151c21ecefe2f9f0d9002ad1aa6508b984ee86ea1ad0d2cee78",
-   "pkg_sha256": "9e9149d00ab77151c21ecefe2f9f0d9002ad1aa6508b984ee86ea1ad0d2cee78",
-   "src_sha256": "f2ea74aa73490aad63afcc972590270fa7e0d41b6344e155f4eb72ae74fc89d9"
+   "pkg_norm_sha256": "e3e5887567b3512dd4984dae0d747eadf557c58e5a8bd7979a0a1ea38b6b3018",
+   "pkg_sha256": "e3e5887567b3512dd4984dae0d747eadf557c58e5a8bd7979a0a1ea38b6b3018",
+   "src_sha256": "4fa81df9a02bbc08d76d8a44359edb5eb3353e5967bfe6a49c56ac858f0fc1b4"
   },
   "css/gap-fallback.css": {
    "pkg_norm_sha256": "c0cd104f0f6a7ec3384de5c7352ef00dd84325128149792e0222792a773184ff",
@@ -123,9 +123,9 @@
    "src_sha256": "504e5f28f820307cdf0c16cc1565aa62d4fa56d51b1bfa95d96666be12a11c54"
   },
   "css/shell.css": {
-   "pkg_norm_sha256": "0680368971667c74eff98e1103e91681fb67280bd9d84c729812a680d91b6f5b",
-   "pkg_sha256": "0680368971667c74eff98e1103e91681fb67280bd9d84c729812a680d91b6f5b",
-   "src_sha256": "9591d07b108d90382686f63172f17a9f4db3b3f6e3247de6e2dfacb6bb5237cc"
+   "pkg_norm_sha256": "8c165bf5995ec8c4e2a2df93f451be27e7c253a8ed9d3434beaeb45b52d5694d",
+   "pkg_sha256": "8c165bf5995ec8c4e2a2df93f451be27e7c253a8ed9d3434beaeb45b52d5694d",
+   "src_sha256": "317b3f9a0a90651890bd458904540972c134304a37632b7ef39da709c7417eed"
   },
   "data/ayah-daily.json": {
    "pkg_norm_sha256": "05819729666d1ee5d997aede4326fd23e3fe0bcbbc920926700ed69a872a383f",
@@ -196,11 +196,6 @@
    "pkg_norm_sha256": "946a05fd04f249c6397351b2a061b9778b8cca673b4d2fcd71709fb163f31368",
    "pkg_sha256": "946a05fd04f249c6397351b2a061b9778b8cca673b4d2fcd71709fb163f31368",
    "src_sha256": "946a05fd04f249c6397351b2a061b9778b8cca673b4d2fcd71709fb163f31368"
-  },
-  "fonts/QCF_SurahHeader.woff2": {
-   "pkg_norm_sha256": "9fd4251e3560403c8946a8551bd7bb98cdf1d8ca82da153d133a852aba0ee40b",
-   "pkg_sha256": "9fd4251e3560403c8946a8551bd7bb98cdf1d8ca82da153d133a852aba0ee40b",
-   "src_sha256": "9fd4251e3560403c8946a8551bd7bb98cdf1d8ca82da153d133a852aba0ee40b"
   },
   "fonts/amiri.woff2": {
    "pkg_norm_sha256": "bdc171b6610d7f03a9ded2bbf117dc93e70fece34162673e07416d9a65ffc3e2",
@@ -879,7 +874,7 @@
   },
   "js/build.js": {
    "pkg_norm_sha256": "969a35648e7dc0d964303329f4fe64780c406345dc2c3af779cd309b34d465ea",
-   "pkg_sha256": "9e5b484c7322bff0d3344edaaab0f429451391e38c09b01a993446a4dd7d372d",
+   "pkg_sha256": "96971b041dd809737d3f57110baf34f336d76a219003f260e0c30d997ac54110",
    "src_sha256": "969a35648e7dc0d964303329f4fe64780c406345dc2c3af779cd309b34d465ea"
   },
   "js/chess-engine.js": {
@@ -1048,7 +1043,7 @@
    "src_sha256": "9b2df3c5b850848a7d57e7c08ef96db5374d01625df76c3ebb8f3ba949871c05"
   }
  },
- "manifest_written": "2027-01-01T21:14:27Z",
+ "manifest_written": "2027-01-01T21:14:54Z",
  "minified": [
   "css/abrar-blackout.css",
   "css/abrar-calc.css",
@@ -1074,8 +1069,8 @@
   "js/app.bundle.js"
  ],
  "package": "abrar-v1.0.92.wgt",
- "package_sha256": "cd8d9907f27368e8aaa2cec6b66b0931f2ef8b164bae7e8f4327363a2a701d6f",
- "package_size": 9684634,
+ "package_sha256": "b4e1b598b498c6707ef044c78a3bd1779d47a79a68dcd3112f27c41a9aca4880",
+ "package_size": 9566035,
  "tree_dirty": true,
  "version": "1.0.92"
 }

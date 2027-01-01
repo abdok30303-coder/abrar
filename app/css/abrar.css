@@ -16,11 +16,11 @@
 
 @font-face { font-family: "Plex Arabic"; src: url("../fonts/ibm-plex-arabic-500.woff2") format("woff2"); font-weight: 500; font-display: optional; }
 @font-face { font-family: "Plex Arabic"; src: url("../fonts/ibm-plex-arabic-600.woff2") format("woff2"); font-weight: 600; font-display: optional; }
-/* 1 Jan 2027 (round P2): the 700 of this family pointed at ibm-plex-sans-arabic-arabic-700 - a different typeface from
-the 500 and 600 beside it, so bold Arabic on these screens was drawn in another font. The tree has no ibm-plex-arabic-700,
-so bold uses the same family's heaviest weight (600). Same face at every weight now; the look is "not verified" until the
-owner sees it on his TV. */
-@font-face { font-family: "Plex Arabic"; src: url("../fonts/ibm-plex-arabic-600.woff2") format("woff2"); font-weight: 700; font-display: optional; }
+/* 1 Jan 2027 (round P2/P4): the 700 of this family pointed at ibm-plex-sans-arabic-arabic-700, a different file from the
+500 and 600 beside it. ibm-plex-arabic-700.woff2 is the real IBM Plex Sans Arabic Bold now (OFL, subset to exactly the
+same 679 characters as the 600), so every weight of this family is the same typeface. Not verified visually: he has to
+see it on his TV. */
+@font-face { font-family: "Plex Arabic"; src: url("../fonts/ibm-plex-arabic-700.woff2") format("woff2"); font-weight: 700; font-display: optional; }
 @font-face { font-family: "Plex Sans"; src: url("../fonts/ibm-plex-500.woff2") format("woff2"); font-weight: 500; font-display: optional; }
 @font-face { font-family: "Plex Sans"; src: url("../fonts/ibm-plex-600.woff2") format("woff2"); font-weight: 600; font-display: optional; }
 @font-face { font-family: "Plex Sans"; src: url("../fonts/ibm-plex-700.woff2") format("woff2"); font-weight: 700; font-display: optional; }

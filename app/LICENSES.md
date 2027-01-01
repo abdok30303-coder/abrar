@@ -49,6 +49,13 @@ for a credit, the app shows it: on the screen that uses the work and in Settings
 - Source: <https://github.com/google/fonts/tree/main/ofl/amiriquran>
 - Licence: SIL Open Font License 1.1 — `fonts/AmiriQuran-OFL.txt`.
 
+## IBM Plex Sans Arabic (fonts/ibm-plex-*.woff2, fonts/ui/ibm-plex-sans-arabic-*.woff2)
+
+- Used for: the interface text when the font setting is «Plex» - regular, semibold and bold.
+- Source: IBM Plex, <https://github.com/IBM/plex> (packages/plex-sans-arabic), retrieved 2026-12-11;
+  the bold was added 2027-01-01 and is subset to the same 679 characters as the semibold beside it.
+- Licence: SIL Open Font License 1.1 — <https://scripts.sil.org/OFL>
+
 ## Recitations and radio streams
 
 - Recitations and the radio station list are played from their publishers' own servers; no
