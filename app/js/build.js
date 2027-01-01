@@ -1,7 +1,7 @@
 /* Build manifest for Abrar v1.0.93 (Tizen 6.0+) */
 window.APL_BUILD = {
-  "commit": "b5ea29f",
-  "builtAt": "2027-01-02T01:40:46",
+  "commit": "efdcc75",
+  "builtAt": "2027-01-02T01:46:40",
   "version": "1.0.93",
   "custom": true,
   "scripts": [
@@ -19,7 +19,6 @@ window.APL_BUILD = {
     "js/site-config.js",
     "js/diag.js",
     "js/lang-ar.js",
-    "js/lang-fr.js",
     "js/i18n.js",
     "js/abrar-numerals.js",
     "js/card-pack.js",

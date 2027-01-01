@@ -124,6 +124,25 @@
          or the newer version downloaded by the automatic update. -->
     <!-- v8.7.57: a second copy of the settings in IndexedDB; does nothing if it is not available -->
     <script src="js/idb-mirror.js"></script>
+    <!-- 2 Jan 2027 (main): the French table is 403 KB of the bundle and an Arabic or English viewer never reads a
+         word of it. It is NOT in the bundle any more; it is loaded here, from the package itself (no network), only
+         when the saved preference or the screen says French - and written synchronously so it is in place before
+         i18n reads it. If the file is missing the launcher boots exactly as before, in the language it falls back to. -->
+    <script>
+    (function () {
+        var fr = false;
+        try {
+            var p = JSON.parse(localStorage.getItem("apl.prefs") || "null") || {};
+            var c = p.language;
+            if (c === "fr") fr = true;
+            else if (c !== "ar" && c !== "en") {
+                var l = String((navigator.language || navigator.userLanguage || "")).toLowerCase();
+                fr = l.indexOf("fr") === 0;
+            }
+        } catch (e) {}
+        if (fr) document.write('<script src="js/lang-fr.js"><\/script>');
+    })();
+    </script>
     <script src="js/build.js"></script>
     <script src="js/boot.js"></script>
     <script src="js/abrar-ui-theme.js"></script>

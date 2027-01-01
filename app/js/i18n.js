@@ -402,6 +402,43 @@
         return (pref === "en" || pref === "ar" || pref === "fr") ? pref : screenLanguage();
     };
     APL.setLang = applyLang;
+    /* 2 Jan 2027 (main): js/lang-fr.js is no longer in the bundle - it is 403 KB and an Arabic or English viewer
+       never reads a word of it. It ships beside the bundle in the package and is loaded on demand (index.html for a
+       French viewer at boot, loadFrench() when the language is switched at runtime). These two calls are the whole
+       hand-off: the table is published to i18n and the active language picks it up without a reload. */
+    APL.setFrenchTable = function (tbl) {
+        if (!tbl || typeof tbl !== "object" || !Object.keys(tbl).length) return false;
+        global.APL_LANG_FR = tbl;
+        FR = tbl;
+        TABLES.fr = tbl;
+        if (lang === "fr") { table = tbl; ciFor = null; ciIdx = null; }
+        return true;
+    };
+    APL.hasFrench = function () {
+        try { return !!(global.APL_LANG_FR && Object.keys(global.APL_LANG_FR).length); } catch (e) { return false; }
+    };
+    APL.loadFrench = function (cb) {
+        var done = false;
+        function finish(err) {
+            if (done) return;
+            done = true;
+            if (!err) { try { if (!APL.setFrenchTable(global.APL_LANG_FR)) err = new Error("empty table"); } catch (e) { err = e; } }
+            if (err) { try { if (global.APL_ERRLOG && global.APL_ERRLOG.push) global.APL_ERRLOG.push("caught", String(err.message || err), "i18n.js: loadFrench"); } catch (e2) {} }
+            if (cb) cb(err || null);
+        }
+        if (APL.hasFrench()) { finish(null); return; }
+        try {
+            var s = document.createElement("script");
+            s.src = "js/lang-fr.js";          /* the package's own file: no network, works offline */
+            s.async = false;
+            s.onload = function () { finish(null); };
+            s.onerror = function () { finish(new Error("lang-fr.js did not load")); };
+            (document.head || document.documentElement).appendChild(s);
+            /* a local file on a TV is instant; if it is not there, the caller hears about it and keeps the language
+               it has instead of waiting on a blank screen */
+            global.setTimeout(function () { if (!done) finish(new Error("lang-fr.js timed out")); }, 4000);
+        } catch (e) { finish(e); }
+    };
     APL.t = t;
     APL.tx = t;   /* inline Arabic/English pairs: the English side is the key into the French table (not a literal APL.t key, so the Arabic-keys test does not apply) */
     APL.num = num;

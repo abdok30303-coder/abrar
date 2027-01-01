@@ -871,6 +871,31 @@
         render(back);
         if (back !== null && back !== undefined) nav.focus(back);
     }
+    /* a small chip at the bottom of the screen while the French table loads: the screen keeps working, it does not
+       go blank and it does not wait on a black frame (main's condition on the lazy French table) */
+    function noteChip(text, life) {
+        try {
+            var d = el("div", "abset__chip", "");
+            d.textContent = String(text);
+            d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:56px;z-index:60;" +
+                "padding:10px 20px;border-radius:14px;font-size:22px;font-weight:600;" +
+                "background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)";
+            document.body.appendChild(d);
+            if (life) global.setTimeout(function () { dropNote(d); }, life);
+            return d;
+        } catch (e) { return null; }
+    }
+    function dropNote(d) { try { if (d && d.parentNode) d.parentNode.removeChild(d); } catch (e) {} }
+    /* the tail of the language switch, shared by the direct path and the one that waited for js/lang-fr.js */
+    function pickApplyAfterLang(want, keepSec, back) {
+        if (APL.setLang && APL.setLang(want)) {
+            try { rebuildScreen(keepSec, back); } catch (e2) { try { open(); } catch (e3) {} }
+            try { openPick("lang", back); } catch (e4) {}
+            return;
+        }
+        global.setTimeout(function () { try { global.location.reload(); } catch (e) {} }, 500);
+    }
+
     function pickApply(idx) {
         if (!pick) return;
         var o = (pick.cells && pick.cells[idx]) ? pick.cells[idx] : pick.options[idx];
@@ -884,8 +909,27 @@
                language closed Settings and looked like it had worked because the screen changed - while the
                interface stayed in the old language. Settings stays where it is and redraws itself in the new
                language, with the cursor back on the language row. */
+            var prevPref = pref("language") || "auto";
             setPref("language", o.id);
             var want = APL.resolveLang ? APL.resolveLang(o.id) : o.id;
+            /* 2 Jan 2027 (main): the French table is 403 KB and is no longer in the bundle. Choosing French here
+               loads it from the package's own js/lang-fr.js - offline, no network - and the screen says it is
+               loading instead of standing still. If the file is not there the preference goes back to what it was
+               and the interface keeps the language it already had: nothing goes blank and nothing crashes. */
+            if (want === "fr" && APL.loadFrench && APL.hasFrench && !APL.hasFrench()) {
+                var chip = noteChip(L("\u062c\u0627\u0631\u064d \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0641\u0631\u0646\u0633\u064a\u0629\u2026", "Chargement du fran\u00e7ais\u2026"));
+                APL.loadFrench(function (err) {
+                    dropNote(chip);
+                    if (err) {
+                        setPref("language", prevPref);
+                        noteChip(L("\u062a\u0639\u0630\u0651\u0631 \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0641\u0631\u0646\u0633\u064a\u0629", "French could not be loaded"), 3200);
+                        try { render(back); } catch (eN) {}
+                        return;
+                    }
+                    pickApplyAfterLang(want, keepSec, back);
+                });
+                return;
+            }
             if (APL.setLang && APL.setLang(want)) {
                 /* 14 Dec 2026 (measured, 1280x720): render() only rebuilds the list and the panel, so the title,
                    the top bar and the screen's own direction stayed in the old language - the rows came back in
