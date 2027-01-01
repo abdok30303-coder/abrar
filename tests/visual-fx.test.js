@@ -148,6 +148,9 @@ function harness(prefs) {
     assert.ok(/body\.fx-chamfer-glass \.tile,\s*\nbody\.fx-chamfer-glass \.pw-card/.test(css),
         "the chamfered glass is static, so reduce-motion no longer takes it off the cards while leaving it on the buttons");
     assert.ok(!/font-feature-settings:[^;}]*"numr"/.test(css), "and the eastern-numeral rule no longer asks for numerator figures");
+    /* round 80 (ChatGPT): overflow: hidden on a focused tile clips the ring the app draws outside the card */
+    assert.ok(/body\.rich-fx:not\(\.no-focus-fx\) \.fx-focus-shine \.tile\.is-focused \.tile__card \{[^}]*inset 0 0 0 3px/.test(css),
+        "with Focus Highlight on, the focus-shine tile draws its ring inside the card instead of having it clipped");
 })();
 
 console.log("ok   twelve visual effects, off by default, one body class each, every class backed by a rule");

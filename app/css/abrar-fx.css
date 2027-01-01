@@ -149,6 +149,13 @@ body:not(.reduce-motion).fx-living-mesh .bg::after {
 
 /* 12. Focus Shine - a still sheen across the focused tile */
 .fx-focus-shine .tile.is-focused { position: relative; overflow: hidden; }
+/* round 80 (ChatGPT): overflow: hidden on the tile clips the focus ring the app draws OUTSIDE the card
+   (body.rich-fx:not(.no-focus-fx) .tile.is-focused .tile__card, a 3px white ring), so with Focus Highlight on and this
+   effect on the ring lost its outer edge. The ring is drawn inside the card when the two meet: still a visible ring,
+   nothing to clip. */
+body.rich-fx:not(.no-focus-fx) .fx-focus-shine .tile.is-focused .tile__card {
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5), inset 0 0 0 3px rgba(255, 255, 255, 0.85);
+}
 .fx-focus-shine .tile.is-focused::after {
     content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; z-index: 3;
     background: linear-gradient(115deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, .3) 48%, rgba(255, 255, 255, 0) 60%);
