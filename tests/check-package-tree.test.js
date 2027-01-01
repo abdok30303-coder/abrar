@@ -5,19 +5,34 @@
    possible (21 of 220 shipped files legitimately differ).
 
    What this test drives, through the real script and the real package in releases/:
-     1. the package that was published passes;
+     1. the package for the version in app/version.json passes (--current);
      2. one changed byte inside one shipped file is caught (and named);
      3. a tree file that is no longer the one the package was built from is caught;
-     4. a package with no manifest is refused, not passed.
-   Before the script existed there was nothing to run, and every one of these four was unanswerable.
+     4. a package with no manifest is refused, not passed;
+     5. a tree whose version is ahead of every package (unreleased work) passes with a note;
+     6. a version with no package that is not ahead of the newest one is refused - a forgotten build must not pass.
+   Before the script existed there was nothing to run, and every one of these was unanswerable.
+
+   1 Jan 2027 (main): the test used to name releases/abrar-v1.0.90.wgt in full, so from the next release on it would
+   have checked the previous package against the new tree and blocked the tag forever. The version now comes from
+   app/version.json, and a missing package passes only while the tree is ahead of the last one.
 */
 "use strict";
 var assert = require("assert"), fs = require("fs"), os = require("os"), path = require("path"),
     cp = require("child_process"), zlib = require("zlib");
 var ROOT = path.join(__dirname, "..");
-var PKG = path.join(ROOT, "releases", "abrar-v1.0.90.wgt");
-var MAN = PKG + ".manifest.json";
 var CHECK = path.join(ROOT, "tools", "check-package-tree.py");
+var RELEASES = path.join(ROOT, "releases");
+
+/* The newest package in releases/ is the fixture for the refusals: they test the checker, not the version. */
+function vkey(v) { return v.split(".").map(function (n) { return parseInt(n, 10) || 0; }); }
+var packages = fs.readdirSync(RELEASES)
+    .map(function (n) { return /^abrar-v(\d[0-9.]*)\.wgt$/.exec(n); })
+    .filter(Boolean).map(function (m) { return m[1]; });
+packages.sort(function (a, b) { var x = vkey(a), y = vkey(b); for (var i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] - y[i]; } return 0; });
+assert(packages.length > 0, "releases/ carries at least one package");
+var PKG = path.join(RELEASES, "abrar-v" + packages[packages.length - 1] + ".wgt");
+var MAN = PKG + ".manifest.json";
 
 var fails = 0;
 function ok(cond, msg) { if (!cond) { console.log("FAIL " + msg); fails++; } }
@@ -28,12 +43,27 @@ function run(pkg, man) {
     return { code: r.status, out: (r.stdout || "") + (r.stderr || "") };
 }
 
+/* --current is the mode the suite uses: app/version.json decides which package is checked */
+function runCurrent(app) {
+    var r = cp.spawnSync("python3", [CHECK, "--current", app], { encoding: "utf8" });
+    return { code: r.status, out: (r.stdout || "") + (r.stderr || "") };
+}
+
+function fixture(version, names) {
+    var dir = fs.mkdtempSync(path.join(os.tmpdir(), "apcur-"));
+    fs.mkdirSync(path.join(dir, "app"));
+    fs.mkdirSync(path.join(dir, "releases"));
+    fs.writeFileSync(path.join(dir, "app", "version.json"), JSON.stringify({ version: version }));
+    names.forEach(function (n) { fs.writeFileSync(path.join(dir, "releases", n), "x"); });
+    return dir;
+}
+
 assert(fs.existsSync(CHECK), "tools/check-package-tree.py exists");
 assert(fs.existsSync(PKG) && fs.existsSync(MAN), "the published package and its manifest exist");
 
-/* 1. the published package passes */
-var good = run(PKG, null);
-ok(good.code === 0, "1: the published package matches its tree - got: " + good.out.trim().split("\n")[0]);
+/* 1. the package the tree claims to be passes */
+var good = runCurrent(path.join(ROOT, "app"));
+ok(good.code === 0, "1: the package for this tree's version matches it - got: " + good.out.trim().split("\n")[0]);
 
 var tmp = fs.mkdtempSync(path.join(os.tmpdir(), "aptree-"));
 
@@ -80,6 +110,32 @@ var tmp = fs.mkdtempSync(path.join(os.tmpdir(), "aptree-"));
     ok(/manifest/.test(r.out), "4: the message says the manifest is what is missing");
 })();
 
+/* 5. unreleased work: the tree's version is ahead of every package, so there is nothing to prove yet */
+(function () {
+    var dir = fixture("1.0.91", ["abrar-v1.0.90.wgt", "abrar-v1.0.90.wgt.sha256"]);
+    var r = runCurrent(path.join(dir, "app"));
+    ok(r.code === 0, "5: a version ahead of every package passes - got: " + r.out.trim());
+    ok(/no package for 1\.0\.91 yet/.test(r.out), "5: and the note names the version it is waiting for");
+    fs.rmSync(dir, { recursive: true, force: true });
+})();
+
+/* 6. a version whose package was never built is refused - a forgotten build must not pass the suite */
+(function () {
+    /* 6a: the version matches the newest package on record, but its .wgt is not there */
+    var same = fixture("1.0.90", ["abrar-v1.0.90.wgt.sha256"]);
+    var r1 = runCurrent(path.join(same, "app"));
+    ok(r1.code !== 0, "6a: the version's own package missing while its .sha256 is here is refused");
+    ok(/abrar-v1\.0\.90\.wgt does not exist/.test(r1.out), "6a: and the message names the file that is missing");
+    fs.rmSync(same, { recursive: true, force: true });
+
+    /* 6b: the tree is behind the newest package: this is not the tree being published */
+    var behind = fixture("1.0.89", ["abrar-v1.0.90.wgt"]);
+    var r2 = runCurrent(path.join(behind, "app"));
+    ok(r2.code !== 0, "6b: a tree older than the newest package is refused");
+    ok(/not newer than the last package/.test(r2.out), "6b: and the message says why");
+    fs.rmSync(behind, { recursive: true, force: true });
+})();
+
 try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {}
 if (fails) process.exit(1);
-console.log("ok   check-package-tree: the published package matches its tree, a changed byte and a stale source are both caught, a package without a manifest is refused");
+console.log("ok   check-package-tree: the version's own package is checked, a changed byte and a stale source are caught, a package without a manifest is refused, unreleased work says so, and a forgotten build fails");

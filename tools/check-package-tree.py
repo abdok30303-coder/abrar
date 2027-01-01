@@ -18,11 +18,18 @@ came from and the hash of the bytes that went into the package. This script chec
 
 Usage:
   python3 tools/check-package-tree.py releases/abrar-v1.0.90.wgt [app] [--manifest path]
+  python3 tools/check-package-tree.py --current [app]     # the package this tree claims to be
+
+--current is what the test suite runs. The version in app/version.json decides which package is checked, so a
+release checks its own package instead of the previous one. When no package exists for that version the answer
+depends on where the tree stands: ahead of every package in releases/ is unreleased work and says so; not ahead
+means the package for this version was never built, and that fails.
 """
 import hashlib
 import importlib.util
 import json
 import os
+import re
 import sys
 import zipfile
 
@@ -53,6 +60,47 @@ def shippable(app, builder):
     return out
 
 
+def version_key(v):
+    """"1.0.90" -> (1, 0, 90), so 1.0.90 sorts above 1.0.9 (a string compare puts 1.0.9 last)."""
+    out = []
+    for part in str(v).split("."):
+        digits = "".join(ch for ch in part if ch.isdigit())
+        out.append(int(digits) if digits else 0)
+    return tuple(out)
+
+
+def current_package(app):
+    """The package the tree claims to be, or None when the tree is ahead of every package (unreleased work).
+
+    A version whose package is missing while an equal or newer package is already in releases/ is a package that
+    was never built: that is a failure, not a pass, or a forgotten build would go through the suite unnoticed.
+    """
+    version_file = os.path.join(app, "version.json")
+    if not os.path.isfile(version_file):
+        sys.exit("check-package-tree: %s does not exist" % version_file)
+    with open(version_file, encoding="utf-8") as f:
+        version = str(json.load(f).get("version") or "")
+    if not version:
+        sys.exit("check-package-tree: %s carries no version" % version_file)
+    rel = os.path.join(os.path.dirname(os.path.abspath(app)), "releases")
+    known = set()
+    if os.path.isdir(rel):
+        for name in os.listdir(rel):
+            m = re.match(r"^abrar-v(\d[0-9.]*)\.wgt", name)
+            if m:
+                known.add(m.group(1))
+    pkg = os.path.join(rel, "abrar-v%s.wgt" % version)
+    if os.path.isfile(pkg):
+        return pkg
+    newest = max(known, key=version_key) if known else ""
+    if not known or version_key(version) > version_key(newest):
+        print("check-package-tree: no package for %s yet - the tree is ahead of the last package (%s), nothing to prove"
+              % (version, newest or "none"))
+        return None
+    sys.exit("check-package-tree: releases/abrar-v%s.wgt does not exist, and %s is not newer than the last package "
+             "(%s) - build the package for this version before it is published" % (version, version, newest))
+
+
 def main(argv):
     args = [a for a in argv[1:]]
     manifest_path = None
@@ -60,10 +108,17 @@ def main(argv):
         i = args.index("--manifest")
         manifest_path = args[i + 1]
         del args[i:i + 2]
-    if not args:
-        sys.exit("usage: check-package-tree.py <package.wgt> [app-dir] [--manifest path]")
-    pkg = args[0]
-    app = args[1] if len(args) > 1 else os.path.join(ROOT, "app")
+    if "--current" in args:
+        del args[args.index("--current")]
+        app = args[0] if args else os.path.join(ROOT, "app")
+        pkg = current_package(app)
+        if pkg is None:
+            return 0
+    else:
+        if not args:
+            sys.exit("usage: check-package-tree.py <package.wgt> [app-dir] [--manifest path]")
+        pkg = args[0]
+        app = args[1] if len(args) > 1 else os.path.join(ROOT, "app")
     manifest_path = manifest_path or (pkg + ".manifest.json")
 
     if not os.path.isfile(pkg):
