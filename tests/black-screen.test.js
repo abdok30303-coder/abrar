@@ -19,6 +19,8 @@ var css = fs.readFileSync(path.join(ROOT, "app", "css", "abrar-blackout.css"), "
 
 /* ---- it ships, and the layer is drawn by a rule of its own ---- */
 assert.ok(/"js\/black-screen\.js"/.test(build), "the module is in the boot list");
+assert.ok(build.indexOf('"js/black-screen.js"') < build.indexOf('"js/system.js"'),
+    "and before the screens: its key listener has to be registered first to win the capture race");
 assert.ok(/href="css\/abrar-blackout\.css"/.test(index), "its stylesheet is linked");
 assert.ok(/\.ab-blackout\s*\{[^}]*position:\s*fixed/.test(css) && /background:\s*#000/.test(css), "the layer covers the screen in black");
 assert.ok(/z-index:\s*2147483000/.test(css), "and sits above everything the app draws");
@@ -62,12 +64,15 @@ function harness() {
 (function () {
     var h = harness();
     assert.strictEqual(h.bs.isOn(), false, "nothing is on before it is asked for");
+    assert.strictEqual(h.listeners.filter(function (l) { return l.cap; }).length, 3,
+        "the listeners are registered at load (keydown, keypress, keyup), before any screen's own");
     h.bs.show();
     h.bs.show();
     assert.strictEqual(h.children.length, 1, "one layer, however many times it is asked for");
     assert.strictEqual(h.children[0].className, "ab-blackout", "and it is the black layer");
     assert.strictEqual(h.bs.isOn(), true, "the screen is black");
     assert.ok(h.listeners.some(function (l) { return l.n === "keydown" && l.cap; }), "the key listener is on the capture phase");
+    assert.strictEqual(h.bs.show(), true, "show() says the layer is up, so its caller can trust it");
 })();
 
 /* 2. any key takes it off, and that press does nothing else */
@@ -76,9 +81,12 @@ KEYS.forEach(function (key) {
     var h = harness();
     h.bs.show();
     var l = h.listeners.filter(function (x) { return x.n === "keydown"; })[0];
+    var up = h.listeners.filter(function (x) { return x.n === "keyup"; })[0];
     var swallowed = { defaultPrevented: false, stopped: false, immediate: false };
     l.fn({
+        type: "keydown",
         key: key,
+        keyCode: 1000 + KEYS.indexOf(key),
         preventDefault: function () { swallowed.defaultPrevented = true; },
         stopPropagation: function () { swallowed.stopped = true; },
         stopImmediatePropagation: function () { swallowed.immediate = true; }
@@ -87,8 +95,29 @@ KEYS.forEach(function (key) {
     assert.strictEqual(h.children.length, 0, key + " removes the layer");
     assert.ok(swallowed.defaultPrevented && swallowed.stopped && swallowed.immediate,
         key + ": the waking press is swallowed, so it cannot also press a button");
-    assert.strictEqual(h.listeners.length, 0, key + ": and the listener is gone");
+    /* the press is not over until its keyup: the keyup is swallowed too, and then the swallow state ends */
+    var swallowedUp = { prevented: false };
+    up.fn({ type: "keyup", keyCode: 1000 + KEYS.indexOf(key), key: key, preventDefault: function () { swallowedUp.prevented = true; }, stopPropagation: function () {}, stopImmediatePropagation: function () {} });
+    assert.ok(swallowedUp.prevented, key + ": the keyup of that same press is swallowed as well");
 });
+
+/* 2b. a key held down: the repeat does not close it, and after it is closed the repeats are still swallowed */
+(function () {
+    var h = harness();
+    h.bs.show();
+    var down = h.listeners.filter(function (x) { return x.n === "keydown"; })[0];
+    var sw = { prevented: false };
+    function ev(repeat, code) {
+        return { type: "keydown", repeat: repeat, keyCode: code, preventDefault: function () { sw.prevented = true; }, stopPropagation: function () {}, stopImmediatePropagation: function () {} };
+    }
+    down.fn(ev(true, 13));
+    assert.strictEqual(h.bs.isOn(), true, "an auto-repeat does not close the black screen");
+    down.fn(ev(false, 13));
+    assert.strictEqual(h.bs.isOn(), false, "a fresh press does");
+    sw.prevented = false;
+    down.fn(ev(true, 13));
+    assert.strictEqual(sw.prevented, true, "and the repeats of the held key never reach the screen underneath");
+})();
 
 /* 3. nothing was written while it was on or off: a restart opens on the normal screen */
 (function () {
@@ -103,7 +132,7 @@ KEYS.forEach(function (key) {
 (function () {
     var fn = /function sleepNow\(\) \{[\s\S]*?\n    \}/.exec(system);
     assert.ok(fn, "sleepNow is still in system.js");
-    assert.ok(/APL\.blackScreen\.show\(\)/.test(fn[0]), "sleepNow shows the layer");
+    assert.ok(/APL\.blackScreen && APL\.blackScreen\.show\(\)/.test(fn[0]), "sleepNow shows the layer only if it went up");
     assert.ok(/KEY_POWER/.test(fn[0]), "and keeps the power key only as the fallback");
 })();
 

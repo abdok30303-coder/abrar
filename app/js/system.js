@@ -569,7 +569,9 @@
        takes it off. KEY_POWER stays the fallback for a build that somehow has no layer, so this never becomes a
        no-op. */
     function sleepNow() {
-        try { if (APL.blackScreen) { APL.blackScreen.show(); return Promise.resolve(); } } catch (e) {}
+        /* 1 Jan 2027: show() says whether the layer really went up. A false (no body yet) falls through to the
+           power key instead of resolving with nothing on the screen and nothing done. */
+        try { if (APL.blackScreen && APL.blackScreen.show()) return Promise.resolve(); } catch (e) {}
         return remoteKey("KEY_POWER");
     }
 
