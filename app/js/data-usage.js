@@ -206,6 +206,11 @@
     var radioLast = -1, radioT = 0;
     function radioTick() {
         try {
+            /* 2 Jan 2027 (bg-timers: 1 repeating interval still firing while hidden): the radio cannot be playing
+               while the launcher is not the app in front, so this 5 s wake-up did nothing twelve times a minute,
+               forever. Skipped while hidden; the listening clock reads the engine's own position, so nothing is
+               lost when the viewer comes back. */
+            if (global.document && global.document.hidden) { radioLast = -1; return; }
             var r = APL.radio;
             if (!r || !r.isPlaying || !r.isPlaying() || !r.clock) { radioLast = -1; return; }
             var now = Number(r.clock());
@@ -227,6 +232,23 @@
         if (radioT || !global.setInterval) return;
         radioT = global.setInterval(radioTick, 5000);
     }
+    function stopRadioTicker() {
+        if (!radioT || !global.clearInterval) return;
+        try { global.clearInterval(radioT); } catch (e) {}
+        radioT = 0;
+        radioLast = -1;
+    }
+    /* 2 Jan 2027 (bg-timers): the 5 s radio ticker was the one repeating interval still waking the JS thread while
+       the launcher was in the background - twelve wake-ups a minute for a radio that cannot be playing then. The
+       ticker is stopped while the app is hidden and restarted when it is back; the listening clock reads the
+       engine's own position, so the interval that was missed adds nothing. */
+    try {
+        if (global.document && global.document.addEventListener) {
+            global.document.addEventListener("visibilitychange", function () {
+                if (global.document.hidden) stopRadioTicker(); else startRadioTicker();
+            });
+        }
+    } catch (eVis) {}
 
     /* ---------- what the screen reads ---------- */
     function totalOf(day) { var n = 0; for (var k in day) if (Object.prototype.hasOwnProperty.call(day, k)) n += Number(day[k]) || 0; return n; }
