@@ -225,3 +225,15 @@ html body .tb-box .tb-countwrap.is-focused {
 html[data-theme="glass"] .adhkar__chip.is-focused {
     box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus, #F5C842) !important;
 }
+
+/* 2 Jan 2027 (main's question: does any element rely on :focus for its ring?): these three are the answer in
+   the other direction - they take real DOM focus (an inline task input, the prompt box, the folder-name box),
+   they switch the browser's outline off, and no rule anywhere gave them a ring: typing on a TV with no mark
+   on the box you are typing into. They get the same two-stop ring as everything else, in the app's own
+   variables, and only on real focus - the remote's .is-focused ring is untouched. */
+.task-inline-input:focus,
+.pprompt__input:focus,
+.folder__input:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus, #E8C86A);
+}
