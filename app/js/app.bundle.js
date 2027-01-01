@@ -38931,7 +38931,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        go blank and it does not wait on a black frame (main's condition on the lazy French table) */
     function noteChip(text, life) {
         try {
-            var d = el("div", "abset__chip", "");
+            var d = el("div", "abset__note", "");
             d.textContent = String(text);
             d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:56px;z-index:60;" +
                 "padding:10px 20px;border-radius:14px;font-size:22px;font-weight:600;" +
