@@ -12,12 +12,13 @@ caller script, serves it, calibrates the chrome offset, captures, and keeps the 
 viewport is exactly 1920x1080.
 
 Usage:
-  python3 tools/shot.py OUT.png [--probe FILE.js] [--hash '#ar'] [--settle MS] [--seed] [--lang ar] [--city makkah]
+  python3 tools/shot.py OUT.png [--probe FILE.js] [--hash '#ar'] [--settle MS] [--seed] [--lang ar] [--city makkah] [--size 1280x720]
 """
 import os, re, shutil, socket, subprocess, sys, tempfile, threading, http.server, functools
 
 CHROME = shutil.which("google-chrome") or shutil.which("chromium") or "google-chrome"
 W, H = 1920, 1080
+SIZE = None   # --size 1280x720 overrides the capture size (the app also ships to 720 screens)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -94,6 +95,10 @@ def main():
         probe = open(a[a.index("--probe") + 1], encoding="utf-8").read()
     settle = int(a[a.index("--settle") + 1]) if "--settle" in a else 1800
     seed = "--seed" in a
+    global W, H
+    if "--size" in a:
+        w, h = a[a.index("--size") + 1].lower().split("x")
+        W, H = int(w), int(h)
     probe_js = PROBE.replace("SETTLE", str(settle)) % probe
     prefs = {}
     if "--lang" in a:
