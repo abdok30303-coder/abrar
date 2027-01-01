@@ -39,6 +39,16 @@
         wakeT = 0;
     }
 
+    /* a keyup that never arrives (the app loses focus mid-press) must not swallow the next press for ever. The
+       window restarts on every repeat of the same press: a viewer who holds the key for three seconds must not have
+       the tail of that press reach the screen underneath (measured on a 1.5 s window: the repeats got through). */
+    function armEnd() {
+        try {
+            if (wakeT) global.clearTimeout(wakeT);
+            wakeT = global.setTimeout(endPress, 1500);
+        } catch (e) {}
+    }
+
     function onKey(e) {
         if (!on && wakeCode === null) return;             /* the layer is off and no press is being swallowed */
         var code = (e && (e.keyCode || e.which)) || 0;
@@ -49,8 +59,10 @@
             return;
         }
         /* the layer is off, but that press is still going: its repeats and its keyup are not the app's */
-        if (code === wakeCode) swallow(e);
-        if (e.type === "keyup" && code === wakeCode) endPress();
+        if (code !== wakeCode) return;
+        swallow(e);
+        if (e.type === "keyup") endPress();
+        else armEnd();                                     /* still held: the press owns the next 1.5 s too */
     }
 
     function hideLayer() {
@@ -58,11 +70,7 @@
         on = false;
         try { if (el && el.parentNode) el.parentNode.removeChild(el); } catch (e2) {}
         el = null;
-        /* a keyup that never arrives (the app loses focus mid-press) must not swallow the next press for ever */
-        try {
-            if (wakeT) global.clearTimeout(wakeT);
-            wakeT = global.setTimeout(endPress, 1500);
-        } catch (e3) {}
+        armEnd();
         return true;
     }
 

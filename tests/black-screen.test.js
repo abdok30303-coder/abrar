@@ -55,9 +55,22 @@ function harness() {
             for (var i = listeners.length - 1; i >= 0; i--) if (listeners[i].fn === fn) listeners.splice(i, 1);
         }
     };
+    /* the module arms a 1.5 s window with setTimeout; without a clock here it could never be tested */
+    var timers = [], nextId = 1, clock = 0;
+    ctx.setTimeout = function (fn, ms) { var id = nextId++; timers.push({ id: id, at: clock + (ms || 0), fn: fn }); return id; };
+    ctx.clearTimeout = function (id) { for (var i = 0; i < timers.length; i++) if (timers[i].id === id) { timers.splice(i, 1); return; } };
     ctx.window = ctx;
     vm.runInNewContext(src, ctx);
-    return { bs: ctx.APL.blackScreen, children: children, listeners: listeners, removed: removed, prefs: prefs };
+    function advance(ms) {
+        clock += ms;
+        for (;;) {
+            var due = timers.filter(function (t) { return t.at <= clock; }).sort(function (a, b) { return a.at - b.at; })[0];
+            if (!due) return;
+            timers.splice(timers.indexOf(due), 1);
+            due.fn();
+        }
+    }
+    return { bs: ctx.APL.blackScreen, children: children, listeners: listeners, removed: removed, prefs: prefs, advance: advance, timers: timers };
 }
 
 /* 1. the layer goes up, and only once */
@@ -141,5 +154,40 @@ var look = settings.slice(settings.indexOf("function rowsLook()"), settings.inde
 assert.ok(/label: L\("شاشة سوداء", "Black screen"\)/.test(look), "the row is called «شاشة سوداء»");
 assert.ok(/أي زرار يرجّعها/.test(look), "and the way back is written beside it");
 assert.ok(/APL\.blackScreen\.show\(\)/.test(look), "OK starts the layer");
+
+/* 8. a key held past the 1.5 s window: the tail of that press is still not the app's. Without the restart the
+   window ran out mid-press and the later repeats and the keyup reached the screen underneath. */
+(function () {
+    var h = harness();
+    h.bs.show();
+    var down = h.listeners.filter(function (x) { return x.n === "keydown"; })[0];
+    var up = h.listeners.filter(function (x) { return x.n === "keyup"; })[0];
+    function ev(type, code, repeat) {
+        var sw = { prevented: false };
+        var e = { type: type, keyCode: code, repeat: !!repeat, preventDefault: function () { sw.prevented = true; }, stopPropagation: function () {}, stopImmediatePropagation: function () {} };
+        if (type === "keydown") down.fn(e); else up.fn(e);
+        return sw.prevented;
+    }
+    assert.ok(ev("keydown", 40), "the press that takes the layer off is swallowed");
+    assert.strictEqual(h.bs.isOn(), false, "and the layer is off");
+    h.advance(1000);
+    assert.ok(ev("keydown", 40, true), "a repeat one second in is swallowed");
+    h.advance(1000);                                  /* 2 s since the layer came off, 1 s since the repeat */
+    assert.ok(ev("keydown", 40, true), "and so is one two seconds in: the window restarted with the press");
+    h.advance(1000);
+    assert.ok(ev("keyup", 40), "the keyup of that press is swallowed too");
+    assert.strictEqual(h.timers.length, 0, "and the press is over: no timer is left armed");
+    assert.strictEqual(ev("keydown", 40), false, "the next press of that key is the app's again");
+})();
+
+/* 9. a keyup that never comes: the window still ends the press, so nothing is swallowed for ever */
+(function () {
+    var h = harness();
+    h.bs.show();
+    var down = h.listeners.filter(function (x) { return x.n === "keydown"; })[0];
+    down.fn({ type: "keydown", keyCode: 40, preventDefault: function () {}, stopPropagation: function () {}, stopImmediatePropagation: function () {} });
+    h.advance(1600);
+    assert.strictEqual(h.timers.length, 0, "the safety window closed on its own");
+})();
 
 console.log("ok   black screen: one layer, any key takes it off and does nothing else, nothing remembered, sound untouched");
