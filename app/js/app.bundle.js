@@ -11801,12 +11801,19 @@ APL.countBlocks = function (ms, cls) {
             /* the store is full: keep the last two weeks instead of sixty-two, and if even that does not fit,
                drop the oldest days one by one. A counter that stops recording without saying so is worse than
                a shorter history. */
-            var s = load(), keys = Object.keys(s.days).sort(), i;
-            for (i = 0; i < keys.length - 14; i++) delete s.days[keys[i]];
-            if (write()) return;
-            while (Object.keys(s.days).length > 1) {
-                delete s.days[Object.keys(s.days).sort()[0]];
-                if (write()) return;
+            /* round 81 (Claude, run in a harness): the old code deleted days from the LIVE store and only then tried to
+               write, so a store that was full for a while left the history trimmed to one day in memory - and the first
+               write that succeeded then put that one day over the 62 still saved on disk. The trimming now happens on a
+               copy, one day at a time, and the live store is only replaced by a copy that was actually written. */
+            var live = load(), keys = Object.keys(live.days).sort(), t = { since: live.since, days: {} }, i;
+            for (i = 0; i < keys.length; i++) t.days[keys[i]] = live.days[keys[i]];
+            for (i = 0; i < keys.length; i++) {
+                if (i) delete t.days[keys[i - 1]];
+                try {
+                    global.localStorage.setItem(KEY, JSON.stringify(t));
+                    store = t; full = false;
+                    return;
+                } catch (eW) {}
             }
             /* one day left and still no room (review round 14, ChatGPT, 1 Jan 2027): the figures were kept in memory
                and never written, and nothing said so. The screen that shows them says it now, from this flag. */
@@ -11847,13 +11854,20 @@ APL.countBlocks = function (ms, cls) {
                 self.__abCounted = function () {
                     try { self.removeEventListener("load", self.__abCounted); } catch (e0) {}
                     self.__abCounted = null;
+                    /* round 81 (Claude, run in a harness): a local file is not internet data - the packaged data files are
+                       read through XHR too, and counting them made the figure a fiction. Only http(s) addresses count. */
+                    if (!/^https?:/i.test(String(self.__abUrl || ""))) return;
                     var len = 0;
                     try { var h = self.getResponseHeader("Content-Length"); if (h) len = parseInt(h, 10) || 0; } catch (e) {}
                     if (!len) {
                         var r = self.response;
                         if (typeof r === "string") len = bytesOf(r);
-                        else if (r && r.byteLength) len = r.byteLength;
-                        else if (typeof self.responseText === "string") len = bytesOf(self.responseText);
+                        else if (r && typeof r.byteLength === "number") len = r.byteLength;
+                        else if (r && typeof r.size === "number") len = r.size;
+                        /* responseText THROWS InvalidStateError when the response type is json, blob, arraybuffer or
+                           document - the old code read it anyway, so those answers were never counted and the throw
+                           escaped the listener */
+                        else { try { if (typeof self.responseText === "string") len = bytesOf(self.responseText); } catch (eT) { len = 0; } }
                     }
                     add("data", len);
                 };
@@ -11877,7 +11891,11 @@ APL.countBlocks = function (ms, cls) {
                     /* a body we cannot read (opaque, or already consumed) is not guessed at: counting it as zero is
                        honest, and cloning a big stream just to measure it costs RAM this TV does not have */
                     if (res.type === "opaque" || !res.clone) return;
-                    res.clone().text().then(function (t) { add("data", bytesOf(t)); }, function () {});
+                    /* round 81 (Claude, measured: a 100 000-byte binary body counted as 300 000): decoding a binary body
+                       as text turns every invalid byte into a 3-byte replacement character. The bytes are read as bytes. */
+                    var cl = res.clone();
+                    if (cl.arrayBuffer) { cl.arrayBuffer().then(function (b) { add("data", (b && b.byteLength) || 0); }, function () {}); return; }
+                    cl.text().then(function (t) { add("data", bytesOf(t)); }, function () {});
                 }, function () {});
             } catch (e) {}
             return p;
