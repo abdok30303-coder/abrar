@@ -31,5 +31,10 @@ assert.strictEqual(boot("auto", "fr-FR", {}).APL.lang, "en", "an empty French ta
 assert.strictEqual(boot("auto", "ar-EG", FR).APL.lang, "ar");
 /* 3. the picker and the build list */
 var st = fs.readFileSync(path.join(dir, "abrar-settings.js"), "utf8"); assert.ok(/"fr"/.test(st) && /Français/.test(st), "picker offers Français");
-var bj = fs.readFileSync(path.join(dir, "build.js"), "utf8"); assert.ok(bj.indexOf("js/lang-fr.js") > bj.indexOf("js/lang-ar.js") && bj.indexOf("js/lang-fr.js") < bj.indexOf("js/i18n.js"), "lang-fr.js loads before i18n.js");
+/* 2 Jan 2027 (main): the French table is no longer in the bundle - it is 403 KB and an Arabic or English viewer
+   never reads it. The ordering guarantee moved with it: index.html writes js/lang-fr.js before js/build.js, and
+   build.js must NOT list it any more (a manifest entry would put it back in the bundle). */
+var bj = fs.readFileSync(path.join(dir, "build.js"), "utf8"); assert.ok(bj.indexOf("js/lang-fr.js") < 0, "js/lang-fr.js is not in the bundle manifest any more");
+var ix = fs.readFileSync(path.join(path.dirname(dir), "index.html"), "utf8");
+assert.ok(ix.indexOf("js/lang-fr.js") >= 0 && ix.indexOf("js/lang-fr.js") < ix.indexOf("js/build.js"), "index.html loads lang-fr.js before the bundle");
 console.log("ok   french infra: no \"en\" comparisons, fr is LTR with English fallback, Arabic unchanged");
