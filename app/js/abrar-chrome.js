@@ -155,7 +155,10 @@
        the city's. The cause is here: when the city clock had nothing to give, this fell back to the
        DEVICE's hours and still printed the city badge. The device clock is not a fallback for a line that
        claims the city's time; with no city clock the bar prints no time at all. */
-    function barClock() {
+    /* 2 Jan 2027 (main): the clock is a VALUE first and a string second. barClockNow() answers
+       { h, mi, pm, ok } and barClock() only formats it - so no caller has to read the printed text back to
+       find out what time it shows (a badge word with a «م» in it turned 2:01 ص into 2:01 م once already). */
+    function barClockNow() {
         var t = "", n = cityNow(), h = null, mi = 0, m;
         if (n) t = n.time || "";
         if (t) {
@@ -168,10 +171,15 @@
                 if (c && c.parts) { var q = c.parts(barZone(), new Date()); h = q.h; mi = q.mi; }
             } catch (e) {}
         }
-        if (h === null) return barNum("--:--") + driftNote();
-        if (use24()) return barNum(pad(h) + ":" + pad(mi)) + driftNote();
-        var h12 = h % 12; if (!h12) h12 = 12;
-        return barNum(h12 + ":" + pad(mi)) + " " + (h < 12 ? L("ص", "AM") : L("م", "PM")) + driftNote();
+        if (h === null) return { h: null, mi: 0, pm: false, ok: false };
+        return { h: h, mi: mi, pm: h >= 12, ok: true };
+    }
+    function barClock() {
+        var v = barClockNow();
+        if (!v.ok) return barNum("--:--") + driftNote();
+        if (use24()) return barNum(pad(v.h) + ":" + pad(v.mi)) + driftNote();
+        var h12 = v.h % 12; if (!h12) h12 = 12;
+        return barNum(h12 + ":" + pad(v.mi)) + " " + (v.h < 12 ? L("ص", "AM") : L("م", "PM")) + driftNote();
     }
     /* ---- one clock for the whole app (main, 1 Jan 2027) ----
        Every screen that prints a date takes it from these two functions, so no screen can compute its own day:
@@ -321,7 +329,7 @@
     function barParts() {
         var city = "";
         try { city = (APL.prayer && APL.prayer.cityName && APL.prayer.cityName()) || ""; } catch (e) {}
-        return { city: city, date: barDate(), clock: barClock(), hijri: barHijri() };
+        return { city: city, date: barDate(), clock: barClock(), clockNow: barClockNow(), hijri: barHijri() };
     }
 
     var BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>';
@@ -437,7 +445,17 @@
            LTR and the Arabic «م» jumps to its right, so the bar read «م 12:14». Two spans in an RTL flex box
            put the digits on the right and the period on their left, the way it reads, on every TV. */
         var clk = el("span", "ah-top__clock");
-        var cp = clockParts(p.clock);
+        /* the number and the period come from the value the bar just formatted (clockNow), never from
+           re-reading the printed text: clockParts(p.clock) was the fragile path main flagged */
+        var cnow = p.clockNow || null;
+        var cp;
+        if (cnow && cnow.ok) {
+            var hh = use24() ? cnow.h : (cnow.h % 12 || 12);
+            cp = { num: (use24() ? pad(hh) : String(hh)) + ":" + pad(cnow.mi), period: use24() ? "" : (cnow.h < 12 ? L("ص", "AM") : L("م", "PM")) };
+            clk.setAttribute("data-h", String(cnow.h));
+            clk.setAttribute("data-mi", String(cnow.mi));
+            clk.setAttribute("data-pm", cnow.pm ? "1" : "0");
+        } else cp = clockParts(p.clock);
         /* D14: the bar's clock was the only number in the Arabic interface still written in Latin digits,
            while the date beside it was Arabic-Indic. It is born in the chosen set, like every other number. */
         clk.appendChild(el("span", "ah-top__clocknum", (APL.digits ? APL.digits(cp.num) : cp.num)));
@@ -610,7 +628,7 @@
     APL.abrarChrome = {
         wxTick: wxTick, topBar: topBar, clockParts: clockParts, openTasbih: openTasbih, barParts: barParts, dayLine: dayLine,
         updateCountdown: updateCountdown, withBarTiles: withBarTiles,
-        appToday: appToday, appHijri: appHijri, appTodayJdn: appTodayJdn };
+        appToday: appToday, appHijri: appHijri, appTodayJdn: appTodayJdn, clockNow: barClockNow };
 })(window);
 
 /* ============================================================

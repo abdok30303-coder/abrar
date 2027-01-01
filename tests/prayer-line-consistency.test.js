@@ -72,7 +72,14 @@ fs.writeFileSync(path.join(dir, "plprobe.js"), [
     "  }",
     "  function key() { var e = new KeyboardEvent('keydown', { bubbles: true, cancelable: true }); Object.defineProperty(e, 'keyCode', { get: function () { return 40; } }); document.dispatchEvent(e); }",
     "  function read() {",
-    "    var clock = hm12(txt('.ah-top__clock'));",
+    /* 2 Jan 2027 (main): the clock is read from the value the bar writes beside its text (data-h/data-mi/data-pm),
+       not by parsing the printed line - a badge word with a «م» in it once turned 2:01 ص into 2:01 م. The text
+       parse stays only as a fallback for a bar that does not carry the attributes. */
+    "    var clock = (function(){ var n = document.querySelector('.ah-top__clock'); if (!n) return null;",
+    "      var h = n.getAttribute('data-h'), mi = n.getAttribute('data-mi'), pm = n.getAttribute('data-pm');",
+    "      if (h === null || mi === null) return hm12(txt('.ah-top__clock'));",
+    "      var hv = +h; if (pm === '1' && hv < 12) hv += 12; if (pm === '0' && hv === 12) hv = 0;",
+    "      return (hv % 24) * 60 + (+mi); })();",
     "    var adhan = txt('.ah-hero__adhan'), count = txt('.ah-hero__count');",
     "    if (clock === null || !adhan || !count) return null;",
     "    var nums = count.match(/\\d+/g) || [];",

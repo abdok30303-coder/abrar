@@ -337,6 +337,16 @@
            own split never ran here. The badge is its own box, as in the shared bar. */
         var cks = clockSplit(bp);
         refs.clock = el("span", "ah-top__clock", cks.time);
+        /* 2 Jan 2027 (main): the Home bar's clock carries its own value beside its text, so nothing has to read
+           the printed time back (the same shape the shared bar writes) */
+        try {
+            var cn = bp && bp.clockNow;
+            if (cn && cn.ok) {
+                refs.clock.setAttribute("data-h", String(cn.h));
+                refs.clock.setAttribute("data-mi", String(cn.mi));
+                refs.clock.setAttribute("data-pm", cn.pm ? "1" : "0");
+            }
+        } catch (eCN) {}
         /* v1.41: three boxes with a gap, like the shared bar: one string collapsed its spaces next to
            Arabic-Indic digits and the date read as one word («١١ديسمبر٢٠٢٦»). */
         /* design row 33: one element, non-breaking spaces (see abrar-chrome.js) */
@@ -1231,6 +1241,15 @@
         if (refs.clock) {
             var cks2 = clockSplit(bp);
             updateText(refs.clock, cks2.time);
+            /* the value rides with the text on every tick, or the bar would print one time and carry another */
+            try {
+                var cn2 = bp && bp.clockNow;
+                if (cn2 && cn2.ok) {
+                    refs.clock.setAttribute("data-h", String(cn2.h));
+                    refs.clock.setAttribute("data-mi", String(cn2.mi));
+                    refs.clock.setAttribute("data-pm", cn2.pm ? "1" : "0");
+                }
+            } catch (eCN2) {}
             if (refs.tz) updateText(refs.tz, cks2.badge);
         }
         if (refs.city) updateText(refs.city, bp ? bp.city : cityName());
