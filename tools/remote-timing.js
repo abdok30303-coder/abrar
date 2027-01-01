@@ -163,10 +163,9 @@ setTimeout(function () {
                 var ltMin = Math.min.apply(null, ok.map(function (r) { return r.longTask || 0; }));
                 var settledMin = Math.min.apply(null, ok.map(function (r) { return r.settled >= 0 ? r.settled : 1e9; }));
                 var ltMaxWorst = Math.max.apply(null, ok.map(function (r) { return r.ltMax || 0; }));
-                out.push({ key: key, built: best.built, builtMedian: med.built, firstFrame: best.firstFrame,
-                           settled: settledMin === 1e9 ? -1 : settledMin, ltMax: ltMaxWorst,
-                           longTask: ltMin, runs: ok.length,
-                           spread: ok[ok.length - 1].built - ok[0].built });
+                var lt800Worst = Math.max.apply(null, ok.map(function (r) { return r.lt800 || 0; }));
+                out.push({ key: key, firstFrame: best.firstFrame, lt800: lt800Worst, ltMax: ltMaxWorst,
+                           settled: settledMin === 1e9 ? -1 : settledMin, runs: ok.length });
                 loop();
                 return;
             }
