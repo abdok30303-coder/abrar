@@ -2493,13 +2493,7 @@ body.mihrab-active .hekam-widget {
 /* ============================================================
    v8.7.0: King Fahd Complex Hafs Font & Quran Audio Widget
    ============================================================ */
-@font-face {
-    font-family: "QCF_SurahHeader";
-    src: url("../fonts/QCF_SurahHeader.woff2") format("woff2");
-    font-weight: normal;
-    font-style: normal;
-    font-display: optional;
-}
+
 
 
 /* ============================================================
