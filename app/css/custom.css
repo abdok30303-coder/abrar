@@ -1588,7 +1588,9 @@ body.wall-tint .scrim { background-image: linear-gradient(180deg, var(--wall-tin
 .mq__subtitle { font-size: 21px; line-height: 1.6; color: var(--mq-muted); }
 .mq__edition { font-family: "APL Hafs",serif; font-size: 35px; line-height: 1.7; border: 1px solid var(--mq-stroke); border-radius: 22px; padding: 3px 24px; color: var(--mq-green); margin-right: 20px; }
 .mq__main { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; padding: 24px 30px 12px; }
-.mq__footer { flex: none; padding: 16px 30px 22px; color: var(--mq-muted); font-size: 17px; line-height: 1.7; border-top: 1px solid var(--mq-stroke); }
+/* 1 Jan 2027 (round G6, measured on the running page): this was the ONLY text under 20px that actually renders -
+   every other screen's smallest line is 28px. 17px at 3 m is ~0.85 arc-minutes. */
+.mq__footer { flex: none; padding: 16px 30px 22px; color: var(--mq-muted); font-size: 20px; line-height: 1.7; border-top: 1px solid var(--mq-stroke); }
 .mq__toolbar { display: grid; grid-template-columns: repeat(6, auto) minmax(150px,1fr); grid-column-gap: 8px; margin-bottom: 18px; flex: none; }
 .mq__toolbar .mq__button { text-align: center; padding: 11px 12px; font-size: 20px; white-space: nowrap; }
 .mq__button--green { background: rgba(var(--aplx-acc-rgb),.08); color: var(--mq-green); }
@@ -1666,7 +1668,7 @@ html[dir="ltr"] .mq__surah-note { direction: ltr; }
     .mq__menu { padding: 12px 11px; font-size: 18px; } .mq__menu svg { width: 22px; height: 22px; margin-left: 10px; }
     .mq__menus { grid-row-gap: 6px; } .mq__side-foot { font-size: 14px; padding-top: 14px; }
     .mq__head { padding: 18px 24px; } .mq__title { font-size: 28px; margin-bottom: 5px; } .mq__subtitle { font-size: 16px; }
-    .mq__main { padding: 16px 20px 8px; } .mq__footer { padding: 10px 20px 13px; font-size: 14px; }
+    .mq__main { padding: 16px 20px 8px; } .mq__footer { padding: 10px 20px 13px; font-size: 20px; }   /* round G6: 14px on a 720 line was not readable either */
     .mq__edition { font-size: 27px; padding: 2px 16px; border-radius: 16px; }
     .mq__toolbar { grid-column-gap: 6px; margin-bottom: 12px; grid-template-columns: auto auto auto auto minmax(110px,1fr); }
     .mq__toolbar .mq__button { font-size: 16px; padding: 10px 12px; }
