@@ -42295,7 +42295,8 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     /* design round 20 (owner's decision): the text colour is its own section, right after Appearance.
        Inside Appearance its four rows pushed that panel's footer under the nav bar and buried the one
        customisation the owner asked for at the bottom of a mixed list. */
-    /* 1 Jan 2027 (owner, 23 Dec: «زود فيهم كل المميزات دي بلا استثناء»): the launcher's ten visual effects, as
+    /* 1 Jan 2027 (owner, 23 Dec: «زود فيهم كل المميزات دي بلا استثناء»): the launcher's visual effects (twelve in
+       the list the module publishes), as
        switches. The list comes from the module itself (js/visual-fx.js) so a new effect cannot be added there and
        be missing here. Every one is off unless its pref is exactly true; the three that are motion are named as
        such, because «تقليل الحركة» turns them off whatever the switch says. */
@@ -42303,9 +42304,16 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     function rowsFx() {
         var list = (APL.visualEffects && APL.visualEffects.list) ? APL.visualEffects.list() : [];
         return list.map(function (f) {
+            /* 1 Jan 2027 (review round 5, Gemini): with reduce-motion on, the three (now four) motion effects are
+               switched off whatever the pref says, so a row that read "On" would be lying about the screen. The
+               value says so; the switch still shows what the user chose, which is what it changes. */
+            function suppressed() { return f.motion && pref("reduceMotion") === true; }
             return {
                 label: L(f.ar, f.en) + (f.motion ? L(" · حركة", " · motion") : ""),
-                value: function () { return onOff(pref(f.key) === true); },
+                value: function () {
+                    if (pref(f.key) !== true) return onOff(false);
+                    return suppressed() ? L("مفعّل · الحركة مقلّلة", "On · reduced motion") : onOff(true);
+                },
                 sw: { on: function () { return pref(f.key) === true; }, set: function (v) { setPref(f.key, v); } }
             };
         });
@@ -42323,7 +42331,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var est = part === "month" ? m.estimated : 0;
             if (part === "today") {
                 est = 0;
-                for (var k in t.bySource) if (Object.prototype.hasOwnProperty.call(t.bySource, k) && DU.estimatedSources[k]) est += t.bySource[k];
+                for (var k in t.bySource) if (Object.prototype.hasOwnProperty.call(t.bySource, k) && DU.estimatedSources && DU.estimatedSources[k]) est += t.bySource[k];
             }
             return DU.fmt(bytes) + (est > 0 ? L(" · منه تقديري", " · part estimated") : "");
         }

@@ -51,7 +51,10 @@ assert.ok(/fx_eastern_numerals" \) === true \|\| pref\("digitStyle"\) === "arabi
 /* ---- the settings screen offers them, driven by the module's own list ---- */
 assert.ok(/ar: "المؤثرات البصرية", en: "Visual effects", rows: rowsFx/.test(settings), "the section is in Settings");
 assert.ok(/APL\.visualEffects\.list\(\)/.test(settings), "and its rows come from the module, not a second list");
-assert.ok(/sw: \{ on:/.test(settings.slice(settings.indexOf("function rowsFx"), settings.indexOf("function rowsFx") + 900)),
+/* 1 Jan 2027 (review round 5): a motion effect suppressed by reduce-motion must not read as simply "On" */
+assert.ok(/الحركة مقلّلة|reduced motion/.test(settings), "a motion switch says when reduce-motion has it off");
+assert.ok(/DU\.estimatedSources && DU\.estimatedSources\[k\]/.test(settings), "a module without estimatedSources cannot throw the data section");
+assert.ok(/sw: \{ on:/.test(settings.slice(settings.indexOf("function rowsFx"), settings.indexOf("var SECTIONS"))),
     "each one is a switch");
 
 /* ---- the behaviour, through the real module ---- */
