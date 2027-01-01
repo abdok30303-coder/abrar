@@ -474,7 +474,10 @@ body.font-150 .ah-hero__calc { font-size: calc(28px * 1.35); line-height: 1.66; 
 .ah-drawer__row.is-focused {
     /* the app's one ring, not an inner hairline: the drawer's focused row had no ring the eye could find */
     background: rgba(245, 200, 66, .16); color: var(--ab-text);
-    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus);
+    /* 1 Jan 2027 (round G2, measured): the ring was already here, but the drawer panel clips what is drawn outside the
+       row - the focused row measured 1.25:1 against the row beside it, i.e. no indicator at all. The ring is drawn
+       INSIDE the row now, so the clip cannot take it: gold #F5C842 on the row's own background is ~7:1. */
+    box-shadow: inset 0 0 0 3px var(--ab-focus, #F5C842);
 }
 .ah-drawer__row.is-focused .ah-drawer__ico { color: #F5C842; }
 

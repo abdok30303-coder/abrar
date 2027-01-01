@@ -1579,7 +1579,7 @@ body.wall-tint .scrim { background-image: linear-gradient(180deg, var(--wall-tin
 .mq__menu { display: flex; align-items: center; border-color: transparent; background: transparent; padding: 17px 16px; }
 .mq__menu svg { width: 27px; height: 27px; flex: none; margin-left: 15px; opacity: .82; }
 .mq__menu.is-active { background: rgba(var(--aplx-acc-rgb),.1); color: var(--mq-green); border-color: rgba(var(--aplx-acc-rgb),.2); }
-.mq__focus.is-focused { outline: none; border-color: var(--mq-green); box-shadow: inset 0 0 0 1px var(--mq-green); }
+.mq__focus.is-focused { outline: none; border-color: var(--mq-green); box-shadow: inset 0 0 0 2px var(--mq-green); }
 .mq__button.is-focused { background: var(--mq-green); color: #102409; box-shadow: none; } /* v8.9.112: no outer shadow: one cheap repaint per focus move on TV */
 .mq__side-foot { margin-top: auto; padding: 24px 10px 0; color: var(--mq-muted); font-size: 28px; line-height: 1.9; text-align: center; white-space: pre-line; }
 .mq__pane { display: flex; flex-direction: column; }
@@ -1593,7 +1593,7 @@ body.wall-tint .scrim { background-image: linear-gradient(180deg, var(--wall-tin
 .mq__toolbar .mq__button { text-align: center; padding: 11px 12px; font-size: 20px; white-space: nowrap; }
 .mq__button--green { background: rgba(var(--aplx-acc-rgb),.08); color: var(--mq-green); }
 .mq__paper { flex: 1; min-height: 0; padding: 25px 40px 36px; overflow-y: auto; border-radius: 24px; border: 1px solid var(--mq-stroke); background: rgba(5,15,16,.43); font-family: "APL Hafs", "Noto Naskh Arabic", "Amiri", serif; font-size: 42px; font-weight: 400; line-height: 2.2; cursor: default; overscroll-behavior: contain; }
-.mq__paper.is-focused { border-color: rgba(var(--aplx-acc-rgb),.6); box-shadow: inset 0 0 0 1px rgba(var(--aplx-acc-rgb),.18); }
+.mq__paper.is-focused { border-color: rgba(var(--aplx-acc-rgb),.6); box-shadow: inset 0 0 0 2px rgba(var(--aplx-acc-rgb),.35); }
 .mq__surah-title { font-family: "Segoe UI",Tahoma,sans-serif; display: flex; align-items: center; justify-content: space-between; font-size: 28px; line-height: 1.8; background: linear-gradient(90deg,rgba(var(--aplx-acc-rgb),.025),rgba(var(--aplx-acc-rgb),.11)); border: 1px solid rgba(var(--aplx-acc-rgb),.16); border-radius: 15px; color: var(--mq-green); padding: 11px 22px; margin: 12px 0 20px; }
 .mq__surah-note { color: var(--mq-muted); font-size: 28px; margin-right: 20px; }
 /* v1.44 (D38): the mushaf page is an Arabic page and its root is rtl, but this line is interface
@@ -1621,7 +1621,7 @@ html[dir="ltr"] .mq__surah-note { direction: ltr; }
 .mq__searchbar { display: grid; grid-template-columns: minmax(0,1fr) auto; grid-column-gap: 12px; margin-bottom: 20px; flex: none; }
 .mq__input { width: 100%; min-width: 0; background: rgba(4,14,15,.45); border: 1px solid var(--mq-stroke); border-radius: 18px; color: var(--mq-ink); font-family: inherit; font-size: 27px; padding: 13px 22px; outline: none; }
 .mq__input::placeholder { color: var(--mq-muted); }
-.mq__input:focus { border-color: var(--mq-green); box-shadow: inset 0 0 0 1px var(--mq-green); }
+.mq__input:focus { border-color: var(--mq-green); box-shadow: inset 0 0 0 2px var(--mq-green); }
 .mq__search-layout { display: grid; grid-template-columns: 306px minmax(0,1fr); grid-column-gap: 22px; flex: 1; min-height: 0; }
 .mq__keyboard { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); grid-auto-rows: 54px; grid-gap: 8px; align-content: start; overflow-y: auto; min-height: 0; padding: 3px; }
 .mq__key { text-align: center; padding: 6px 0; font-size: 27px; border-radius: 13px; display: flex; align-items: center; justify-content: center; }
@@ -3978,7 +3978,7 @@ body.quran-audio-active .qa-widget-slot .statusx--qa {
    element by 5.5 %, and the page (always focused) grew wider than its pane, which clips the overflow, so a word or two
    disappeared at each side. The reading page is never scaled now. */
 .mq__paper.is-focused,
-.mq__paper.mq__focus.is-focused { transform: none !important; box-shadow: inset 0 0 0 1px var(--mq-green, #a6e22e) !important; }
+.mq__paper.mq__focus.is-focused { transform: none !important; box-shadow: inset 0 0 0 2px var(--mq-green, #a6e22e) !important; }
 
 /* Screen-edge safety for the Mushaf reading view and the tafsir: the page keeps a margin from the TV's edges
    (some TVs hide a few pixels). Its size is set with the "حواف الشاشة" button (quran.js). */
@@ -4003,7 +4003,7 @@ body.quran-audio-active .qa-widget-slot .statusx--qa {
 .mq .is-focused,
 .mq .mq__button.is-focused,
 .mq .mq__menu.is-focused { transform: none !important; transition: background-color 90ms linear, color 90ms linear, border-color 90ms linear !important; box-shadow: none !important; }
-.mq .mq__focus.is-focused { box-shadow: inset 0 0 0 1px var(--mq-green, #a6e22e) !important; }
+.mq .mq__focus.is-focused { box-shadow: inset 0 0 0 2px var(--mq-green, #a6e22e) !important; }
 /* no backdrop blur on the Mushaf panels: the side panel is nearly opaque anyway and the blur made every move slow */
 .rich-fx:not(.perf):not(.auto-perf) .mq__pane,
 .rich-fx:not(.perf):not(.auto-perf) .mq__side { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
