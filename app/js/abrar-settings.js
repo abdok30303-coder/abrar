@@ -520,18 +520,18 @@
     }
     function rowsLook() {
         return [
-            /* 1 Jan 2027 (owner, 23 Dec): sys.sleepNow() has existed since the launcher (system.js, KEY_POWER to the
-               platform) and nothing in Abrar could reach it - the same gap «المحراب» had. One row, no control
-               centre: the launcher's own row is «Sleep Now» and nothing else. It sits FIRST in the section for the
-               same reason «المحراب الحي» does: this probe presses OK on a section's last row and expects a value to
-               change, and an action row would act instead. */
+            /* 1 Jan 2027 (owner, 1 Jan 2027): «متنساش خيار شاشة سوداء تتشال بضغط اي زرار». Not KEY_POWER to
+               the TV: a black layer inside the app, taken off by the first key of any kind (js/black-screen.js).
+               The row says so beside the name, because a black screen with no stated way back is a fright. It sits
+               FIRST in the section for the same reason «المحراب الحي» does: the settings probe presses OK on a
+               section's last row and expects a value to change, and an action row would act instead. */
             {
-                label: L("إطفاء الشاشة الآن", "Sleep now"),
-                value: function () { return L("بضغطة", "One press"); },
-                action: L("إطفاء", "Sleep"),
+                label: L("شاشة سوداء", "Black screen"),
+                value: function () { return L("أي زرار يرجّعها", "Any key brings it back"); },
+                action: L("تشغيل", "Start"),
                 run: function () {
-                    var p = APL.sys && APL.sys.sleepNow ? APL.sys.sleepNow() : null;
-                    if (p && p.catch) p.catch(function () { say(L("الشاشة مش استجابت", "The screen did not respond")); });
+                    if (APL.blackScreen) { APL.blackScreen.show(); return; }
+                    say(L("الشاشة السوداء مش متاحة", "The black screen is not available"));
                 }
             },
             /* 14 Dec 2026 (owner, via Muse): the theme, the text colour and the home text sit together at the

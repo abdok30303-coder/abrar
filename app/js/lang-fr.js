@@ -4107,5 +4107,10 @@ window.APL_LANG_FR = {
  "B": "o",
  "KB": "Ko",
  "MB": "Mo",
- "GB": "Go"
+ "GB": "Go",
+ "Black screen": "Écran noir",
+ "Any key brings it back": "N'importe quelle touche le rétablit",
+ "Start": "Démarrer",
+ "The black screen is not available": "L'écran noir n'est pas disponible",
+ "One press": "Une pression"
 };

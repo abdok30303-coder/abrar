@@ -564,7 +564,14 @@
         });
     }
 
-    function sleepNow() { return remoteKey("KEY_POWER"); }
+    /* 1 Jan 2027 (owner, 1 Jan 2027): «شاشة سوداء تتشال بضغط اي زرار». The screen is not handed to the
+       platform any more: the app draws a black layer over itself (js/black-screen.js) and the first key of any kind
+       takes it off. KEY_POWER stays the fallback for a build that somehow has no layer, so this never becomes a
+       no-op. */
+    function sleepNow() {
+        try { if (APL.blackScreen) { APL.blackScreen.show(); return Promise.resolve(); } } catch (e) {}
+        return remoteKey("KEY_POWER");
+    }
 
     /* Abrar does not switch the screen to another input and does not launch anything: the platform
        app-control that did it is gone with the privilege it needed. After the adhan the card just closes. */

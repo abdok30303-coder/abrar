@@ -7578,7 +7578,12 @@ window.APL_LANG_FR = {
  "B": "o",
  "KB": "Ko",
  "MB": "Mo",
- "GB": "Go"
+ "GB": "Go",
+ "Black screen": "Écran noir",
+ "Any key brings it back": "N'importe quelle touche le rétablit",
+ "Start": "Démarrer",
+ "The black screen is not available": "L'écran noir n'est pas disponible",
+ "One press": "Une pression"
 };
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lang-fr.js"]=1;
@@ -8937,7 +8942,14 @@ APL.countBlocks = function (ms, cls) {
         });
     }
 
-    function sleepNow() { return remoteKey("KEY_POWER"); }
+    /* 1 Jan 2027 (owner, 1 Jan 2027): «شاشة سوداء تتشال بضغط اي زرار». The screen is not handed to the
+       platform any more: the app draws a black layer over itself (js/black-screen.js) and the first key of any kind
+       takes it off. KEY_POWER stays the fallback for a build that somehow has no layer, so this never becomes a
+       no-op. */
+    function sleepNow() {
+        try { if (APL.blackScreen) { APL.blackScreen.show(); return Promise.resolve(); } } catch (e) {}
+        return remoteKey("KEY_POWER");
+    }
 
     /* Abrar does not switch the screen to another input and does not launch anything: the platform
        app-control that did it is gone with the privilege it needed. After the adhan the card just closes. */
@@ -11525,6 +11537,74 @@ APL.countBlocks = function (ms, cls) {
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/visual-fx.js"]=1;
+/* === js/black-screen.js === */
+/* ============================================================
+   black-screen.js - «شاشة سوداء»: the picture goes black inside Abrar, and any key brings it back.
+
+   The owner's request 1 Jan 2027: «متنساش خيار شاشة سوداء تتشال بضغط اي زرار».
+
+   What this is not: it is not KEY_POWER. The launcher's «Sleep Now» sends the TV's own power key and leaves the
+   app to the platform; the owner wants a layer inside the app instead, so the app stays where it is and comes back
+   in one press.
+
+   What it does:
+     - one black layer over the whole screen, above every other layer Abrar draws;
+     - the FIRST key of any kind takes it off and does nothing else in that press - the listener sits on the window
+       in the capture phase, so the press that wakes the screen never reaches a screen's own handler and never moves
+       the cursor;
+     - nothing is written anywhere: no pref, no storage, no flag. Close the app on a black screen and it opens on
+       the normal screen, because there was never anything to remember;
+     - the sound is untouched. This is not a mute and never touches an audio element, so the adhan and the radio
+       keep playing under it (the launcher does not mute on sleep either - checked in 8.9.378: sleepNow() is the
+       power key and nothing else).
+   ============================================================ */
+(function (global) {
+    "use strict";
+    var APL = global.APL;
+    if (!APL) return;
+
+    var el = null, on = false;
+
+    /* any key at all: arrows, OK, back, colour keys, digits, volume */
+    function anyKey(e) {
+        try { if (e && e.preventDefault) e.preventDefault(); } catch (e1) {}
+        try { if (e && e.stopPropagation) e.stopPropagation(); } catch (e2) {}
+        try { if (e && e.stopImmediatePropagation) e.stopImmediatePropagation(); } catch (e3) {}
+        hide();
+    }
+
+    function show() {
+        if (on) return true;
+        var d = global.document;
+        if (!d || !d.body) return false;
+        el = d.createElement("div");
+        el.className = "ab-blackout";
+        el.setAttribute("aria-hidden", "true");
+        /* a mouse or a touch on a TV is rare but must not leave the screen black with no way back */
+        try { el.addEventListener("click", hide); } catch (e0) {}
+        d.body.appendChild(el);
+        try { global.addEventListener("keydown", anyKey, true); } catch (e4) {}
+        on = true;
+        return true;
+    }
+
+    function hide() {
+        if (!on) return false;
+        on = false;
+        try { global.removeEventListener("keydown", anyKey, true); } catch (e) {}
+        try { if (el && el.parentNode) el.parentNode.removeChild(el); } catch (e2) {}
+        el = null;
+        return true;
+    }
+
+    APL.blackScreen = {
+        show: show,
+        hide: hide,
+        isOn: function () { return on; }
+    };
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/black-screen.js"]=1;
 /* === js/data-usage.js === */
 /* ============================================================
    data-usage.js - how much internet data Abrar itself used, on this TV, for the person using it.
@@ -30838,6 +30918,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
 
     /* 3) What's New (v3.3.3): shown once per version, 8 s after the Home Screen is up; also in Settings > Performance. Untested on the TV. */
     var NEWS_AR = [
+                "✔ 1.0.92:  «شاشة سوداء» في «المظهر» — الشاشة بتبقى سودة جوه أبرار، وأي زرار في الريموت بيرجّعها ومايعملش حاجة تانية في نفس الضغطة، والصوت والأذان شغالين عادي تحتها · خلفية من فلاشة USB بتتنسخ على التلفزيون الأول · عشرة مؤثرات بصرية كلها مطفية لحد ما تشغّلها · وقسم «استهلاك البيانات»: عدّاد على التلفزيون نفسه، مفيش أي إرسال لأي مكان.",
                 "✔ 1.0.91:  خلفية من فلاشة USB — الصورة بتتنسخ على التلفزيون الأول فتقدر تشيل الفلاشة والخلفية تفضل · وعشرة مؤثرات بصرية في «المؤثرات البصرية» جوه الإعدادات، كلها مطفية لحد ما تشغّلها · وصف «إطفاء الشاشة الآن» في «المظهر» · وقسم «استهلاك البيانات»: عدّاد على التلفزيون نفسه يوريك استهلاك أبرار (المقيس، والتقديري مكتوب جنبه) — مفيش أي إرسال لأي مكان.",
                 "✔ 1.0.90:  التحديث بقى من TV-Store على التلفزيون — صف النسخة الجديدة في «حول» مبقاش يفتح متصفح ولا يقول «تنزيل وتثبيت يدوي»؛ بيفتح صفحة أبرار في TV-Store على الشاشة، ولو TV-Store مش موجود بيقول كده ومابيفتحش حاجة. وسجل منبهات الصلاة مبقاش يضيّع منبه: أي حذف بيفشل بيسيب الرقم في السجل، و«موجود بالفعل» بيتقرا من النظام مش من السجل، وقراءة تأكيد بتفشل معناها «مش عارف» مش «اتشال»؛ وقايمة منبهات من غير أرقام بقت «مش معروفة» مش «فاضية».",
                 "✔ 1.0.89:  الحكمة على الشاشة الرئيسية بقت النص لوحده من غير سطر مصدر · صفحة الصلاة بقت تفتح على أول مربع في أول صف، والشمال واليمين بيلفّوا جوه نفس الصف بدل ما يقفوا عند آخره · واختبار جديد بيمنع أي CSS selector مكسور",
@@ -30966,6 +31047,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 "✔ 0.1.0:  أبرار أول إصدار مستقل — نفس مميزات أبرار لكن كتطبيق عادي بدون روت وبدون لانشر: مواقيت الصلاة والأذان، الهجري، رمضان والعيدين، المصحف والتلاوة والتفسير، التحفيظ، الراديو والأناشيد، الأذكار، السبحة، الخلفيات والودجت، وحاسبات الميراث والزكاة والقضاء والكفارة. الشاشة الرئيسية بقت صفحات أبرار نفسها.",
     ];
     var NEWS_EN = [
+                "✔ 1.0.92:  A Black screen in Appearance - the picture goes black inside Abrar, and any key on the remote brings it back without doing anything else in that press; the sound and the adhan keep playing under it - a wallpaper from a USB stick, copied onto the TV first - ten visual effects, all off until you switch them on - and a Data usage section: a counter on this TV, with nothing sent anywhere.",
                 "✔ 1.0.91:  A wallpaper from a USB stick - the picture is copied onto the TV first, so you can take the stick out and the wallpaper stays - ten visual effects in Settings › Visual effects, all off until you switch them on - a Sleep now row in Appearance - and a Data usage section: a counter on this TV that shows what Abrar itself used (measured, with the estimated part named beside it), and nothing is sent anywhere.",
                 "✔ 1.0.90:  Updates come from TV-Store on the TV now - the new-version row in About no longer opens a browser or says \"download and install manually\"; it opens Abrar's page in TV-Store on the screen itself, and when TV-Store is not on the TV it says so and opens nothing. The prayer alarm record no longer loses an alarm: a remove that fails keeps its id for the next sync, \"already registered\" is read from the system (getAll) rather than the local record, a confirmation read that fails means \"I do not know\" rather than \"it is gone\"; and a system list with no ids reads as unknown, not empty.",
                 "✔ 1.0.89:  The wisdom card on Home is the text alone, with no source line under it - the Prayer page opens on the first tile of the first row and the arrows wrap inside the row instead of stopping at its end - and a new test refuses any broken CSS selector",
@@ -42044,18 +42126,18 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
     function rowsLook() {
         return [
-            /* 1 Jan 2027 (owner, 23 Dec): sys.sleepNow() has existed since the launcher (system.js, KEY_POWER to the
-               platform) and nothing in Abrar could reach it - the same gap «المحراب» had. One row, no control
-               centre: the launcher's own row is «Sleep Now» and nothing else. It sits FIRST in the section for the
-               same reason «المحراب الحي» does: this probe presses OK on a section's last row and expects a value to
-               change, and an action row would act instead. */
+            /* 1 Jan 2027 (owner, 1 Jan 2027): «متنساش خيار شاشة سوداء تتشال بضغط اي زرار». Not KEY_POWER to
+               the TV: a black layer inside the app, taken off by the first key of any kind (js/black-screen.js).
+               The row says so beside the name, because a black screen with no stated way back is a fright. It sits
+               FIRST in the section for the same reason «المحراب الحي» does: the settings probe presses OK on a
+               section's last row and expects a value to change, and an action row would act instead. */
             {
-                label: L("إطفاء الشاشة الآن", "Sleep now"),
-                value: function () { return L("بضغطة", "One press"); },
-                action: L("إطفاء", "Sleep"),
+                label: L("شاشة سوداء", "Black screen"),
+                value: function () { return L("أي زرار يرجّعها", "Any key brings it back"); },
+                action: L("تشغيل", "Start"),
                 run: function () {
-                    var p = APL.sys && APL.sys.sleepNow ? APL.sys.sleepNow() : null;
-                    if (p && p.catch) p.catch(function () { say(L("الشاشة مش استجابت", "The screen did not respond")); });
+                    if (APL.blackScreen) { APL.blackScreen.show(); return; }
+                    say(L("الشاشة السوداء مش متاحة", "The black screen is not available"));
                 }
             },
             /* 14 Dec 2026 (owner, via Muse): the theme, the text colour and the home text sit together at the
