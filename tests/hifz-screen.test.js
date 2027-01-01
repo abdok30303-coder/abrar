@@ -27,12 +27,17 @@ var META = { format: 1, surahs: SURAHS, juz: [0, 798], pages: [0], opening: "ب"
 var JUZ1 = { format: 1, juz: 1, start: 0, verses: [] };
 for (var v = 0; v < 798; v++) JUZ1.verses.push("آية رقم " + (v + 1));
 
+var metaFails = 0, metaCalls = 0;   /* round 86: the meta read can be made to fail, and every request is counted */
 function FakeXHR() {
     var self = this;
     this.open = function (m, url) { self.url = url; };
     this.send = function () {
         var data = null;
-        if (/meta\.json$/.test(self.url)) data = META;
+        if (/meta\.json$/.test(self.url)) {
+            metaCalls++;
+            if (metaFails > 0) { metaFails--; self.status = 500; self.responseText = ""; self.onload(); return; }
+            data = META;
+        }
         else if (/juz\/01\.json$/.test(self.url)) data = JUZ1;
         if (data) { self.status = 200; self.responseText = JSON.stringify(data); self.onload(); }
         else { self.status = 404; self.responseText = "no"; self.onload(); }
@@ -63,6 +68,29 @@ var ctx = { window: win, document: doc, console: console, Math: Math, Date: Date
 vm.runInNewContext(fs.readFileSync(path.join(dir, "hifz.js"), "utf8"), ctx);
 var H = win.APL.hifz;
 
+function bootHifz() {
+    var b = mkEl("body"), h = mkEl("head"), d = { body: b, head: h, createElement: mkEl }, st = {};
+    var w = {
+        document: d, console: console, Math: Math, Date: Date, Promise: Promise, XMLHttpRequest: FakeXHR,
+        setTimeout: function () { return 0; }, clearTimeout: function () {},
+        localStorage: {
+            getItem: function (k) { return Object.prototype.hasOwnProperty.call(st, k) ? st[k] : null; },
+            setItem: function (k, v) { st[k] = String(v); }
+        }
+    };
+    w.window = w;
+    w.APL = {
+        lang: "ar",
+        KEY: { UP: 38, DOWN: 40, LEFT: 37, RIGHT: 39, ENTER: 13, RETURN: 10009, ESC: 27 },
+        digits: function (x) { return String(x); },
+        quran: { surahName: function (x) { return x; } }
+    };
+    var c = { window: w, document: d, console: console, Math: Math, Date: Date, Promise: Promise,
+        Object: Object, JSON: JSON, String: String, Array: Array, Number: Number, parseInt: parseInt,
+        XMLHttpRequest: FakeXHR, setTimeout: w.setTimeout, clearTimeout: w.clearTimeout };
+    vm.runInNewContext(fs.readFileSync(path.join(dir, "hifz.js"), "utf8"), c);
+    return { win: w, body: b };
+}
 function tick() { return new Promise(function (r) { setImmediate(r); }); }
 function key(t, code) {
     var el = body.children[0];
@@ -141,8 +169,20 @@ function key(t, code) {
     var src = fs.readFileSync(path.join(dir, "hifz.js"), "utf8");
     ok(src.indexOf("XMLHttpRequest") !== -1 && src.indexOf("data/quran/") !== -1, "بيقرا ملفات القرآن المحلية بس");
     ok(!/https?:\/\//.test(src), "صفر عنوان إنترنت فى الموديول");
-    /* round 24: a failed meta read used to stay cached as a rejected promise, so the screen never recovered */
-    ok(/metaReq = null;/.test(src), "قراءة فاشلة مش بتتخزن: metaReq بيتفضّى عشان المحاولة الجاية تشتغل");
+    /* round 24: a failed meta read used to stay cached as a rejected promise, so the screen never recovered.
+       round 86: the old check was /metaReq = null;/ - which the declaration at the top of the module satisfies on its
+       own, so it passed on the broken code. It is measured on a fresh copy of the module now. */
+    ok(/metaReq = null;\s*throw e;/.test(src), "قراءة فاشلة مش بتتخزن: metaReq بيتفضّى فى مسار الفشل");
+    var B2 = bootHifz(), c0 = metaCalls;
+    metaFails = 1;
+    B2.win.APL.hifz.open();
+    await tick(); await tick(); await tick();
+    ok(metaCalls === c0 + 1, "أول قراءة فاشلة: طلب واحد (اللى فشل)");
+    B2.win.APL.hifz.close();
+    B2.win.APL.hifz.open();
+    await tick(); await tick(); await tick(); await tick();
+    ok(metaCalls === c0 + 2, "بعد فشل، الفتحة اللى بعدها بتطلب الملف تانى");
+    ok(B2.body.children[0] && B2.body.children[0].innerHTML.indexOf("سورة1") !== -1, "وبتشتغل عادى بعد الفشل");
 
     console.log(fails ? (fails + " failed") : "ok   hifz: range, cover, reveal, progress, menu, manifest, both tables");
     process.exit(fails ? 1 : 0);
