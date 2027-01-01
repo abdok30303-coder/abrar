@@ -312,7 +312,7 @@ body.font-150 .ah-hero__line .ah-hero__adhan { white-space: nowrap !important; f
    720 (pixel A/B: the band appears only when the clip is lifted). Muse's patch offered 1.6 (fits with 0.4px of
    room at 1080) and the owner chose 1.5 instead: 180 + 51.6 = 231.6 of the 244 the card's inner box has, a 12px
    margin, because the margin matters more than sitting flush. */
-.ah-wis__in .sx-ayah__t { font-size: 40px; line-height: 1.5; color: var(--ab-text); font-weight: 500; }
+.ah-wis__in .sx-ayah__t { font-size: 40px; line-height: 1.6; color: var(--ab-text); font-weight: 500; }   /* 2 Jan 2027 (main, the ayah-tile pattern): the 40px line box at 1.5 was 60px and the glyphs need 64 - scrollHeight sat 4px over clientHeight, so the diacritics of the top line lived outside the clip. 1.6 = 64px. */
 .ah-wis__in .sx-ayah__s { font-family: "Plex Arabic", "APL Tajawal", sans-serif; font-size: 32px; font-weight: 600; line-height: 1.3; color: var(--ab-text-2); margin-top: 10px; }
 .ah-wis.is-empty { display: none; }
 .ab-screen__inner.no-wis .ah-wis { display: none; }

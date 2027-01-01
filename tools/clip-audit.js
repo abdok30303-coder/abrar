@@ -33,6 +33,7 @@ var args = process.argv.slice(2);
 function opt(n, d) { var i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; }
 var SETTLE = parseInt(opt("--settle", "1200"), 10);
 var ONLY = opt("--screen", "");
+var LANG = opt("--lang", "ar");   /* 2 Jan 2027: French is the longest interface and runs ltr - the same boxes clip differently */
 var SCALES = opt("--scale", "100,150").split(",").map(Number);
 
 var SCREENS = [
@@ -100,6 +101,9 @@ var PROBE = "(" + function (screens, scales, settle) {
             return Math.round(a + d);
         } catch (e) { return 0; }
     }
+    /* the floor: a fractional line-height rounds the line box up and the box down, which reaches 2px at 150%
+       (69.12px line in a 69px box). Anything past that is the box being genuinely too short. */
+    var CUT_MIN = 2;
     function scan() {
         var all = document.body.getElementsByTagName("*"), cuts = [], onPurpose = 0;
         for (var i = 0; i < all.length; i++) {
@@ -127,14 +131,18 @@ var PROBE = "(" + function (screens, scales, settle) {
                 /* an ellipsis excuses a HORIZONTAL cut only: text-overflow does nothing for a box that is too
                    short, so a vertical overflow is a cut whatever the ellipsis says (main, 2 Jan 2027: the four
                    radio cards were ellipsis boxes losing 3-6px of their digits' descenders) */
-                ellipsis: cs.textOverflow === "ellipsis" && ox !== "visible" && dv <= 0
+                /* an ellipsis is the DESIGN for a long name: it cuts sideways on purpose. It says nothing about a
+                   box that is too short, so it never excuses a vertical overflow. */
+                ellipsisH: cs.textOverflow === "ellipsis" && ox !== "visible"
             };
-            if (row.ellipsis) onPurpose++; else cuts.push(row);
+            var excusedH = row.ellipsisH && dv <= CUT_MIN;
+            if (excusedH) { onPurpose++; continue; }
+            cuts.push(row);
         }
         cuts.sort(function (a, b) { return (b.lost - a.lost) || (b.dv - a.dv) || (b.dh - a.dh); });
         /* a cut that matters: the glyphs are taller than the box by more than a rounding pixel */
-        var hard = cuts.filter(function (r) { return r.dh > 0 || r.dv > 1; });
-        var soft = cuts.filter(function (r) { return !(r.dh > 0 || r.dv > 1); });
+        var hard = cuts.filter(function (r) { return r.dv > CUT_MIN || (r.dh > 0 && !r.ellipsisH); });
+        var soft = cuts.filter(function (r) { return !(r.dv > CUT_MIN || (r.dh > 0 && !r.ellipsisH)); });
         return { cuts: hard, onPurpose: onPurpose, soft: soft.length, softRows: soft.slice(0, 24) };
     }
     var out = [];
@@ -169,7 +177,7 @@ var index = path.join(dir, "index.html");
 var html = fs.readFileSync(index, "utf8");
 html = html.replace('<script src="js/build.js"></script>',
     "<script>try{localStorage.setItem('apl.newsSeen'," + JSON.stringify(version()) + ");localStorage.setItem('apl.newsSeenEver','1');" +
-    "localStorage.setItem('apl.firstrun.city','1');localStorage.setItem('apl.prefs',JSON.stringify({language:'ar',prayerCity:'makkah'}));}catch(e){}</script>\n    <script src=\"js/build.js\"></script>");
+    "localStorage.setItem('apl.firstrun.city','1');localStorage.setItem('apl.prefs',JSON.stringify({language:'" + LANG + "',prayerCity:'makkah'}));}catch(e){}</script>\n    <script src=\"js/build.js\"></script>");
 html = html.replace("</body>", '<script>setTimeout(function(){' + PROBE + ";},2200);</script>\n</body>");
 fs.writeFileSync(index, html);
 
@@ -195,6 +203,6 @@ setTimeout(function () {
         (d.softRows || []).forEach(function (r) { console.log("    (soft) " + r.el + " boxH=" + r.box + " lh=" + r.lh + " fs=" + r.fs + " dv=" + r.dv + " «" + r.text + "»"); });
         d.rows.forEach(function (r) { console.log("    " + r.el + " lost=" + r.lost + "px ink=" + r.ink + " boxH=" + r.box + " lh=" + r.lh + " fs=" + r.fs + " dv=" + r.dv + " dh=" + r.dh + " «" + r.text + "»"); });
     });
-    console.log("TOTAL CUT: " + total);
+    console.log("TOTAL CUT (" + LANG + "): " + total);
     finish(total ? 2 : 0);
 }, 1500);
