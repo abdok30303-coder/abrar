@@ -47,8 +47,8 @@ var PROBE = [
     '  function now() { return Math.round(performance.now()); }',
     '  /* round 23: the DOM going quiet is noisy (the Home, the clock and the animator all settle at their own',
     '     pace), so every run also adds up the long tasks the open caused - that is CPU the TV actually spends. */',
-    '  var longTask = 0;',
-    '  try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { longTask += e.duration; }); }).observe({ entryTypes: ["longtask"] }); } catch (e) {}',
+    '  var longTask = 0, ltCount = 0, ltMax = 0, ltEnd = 0;',
+    '  try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { longTask += e.duration; ltCount++; if (e.duration > ltMax) ltMax = Math.round(e.duration); ltEnd = Math.round(e.startTime + e.duration); }); }).observe({ entryTypes: ["longtask"] }); } catch (e) {}',
     '  var key = (location.hash || "#").replace("#", "") || "prayer";',
     '  var tries = 0;',
     '  (function waitHome() {',
@@ -61,7 +61,15 @@ var PROBE = [
     '      if (done) return; done = true;',
     '      /* the title is set here, not from a rAF: a screen with a running animation can hold the',
     '         frame callback past the headless run and the report never lands */',
-    '      document.title = "SCREEN" + JSON.stringify({ key: key, firstFrame: firstFrame, built: quiet ? quiet - t0 : -1, longTask: Math.round(longTask) });',
+    '      /* 2 Jan 2027 (main): "built" counted every DOM mutation, and the bar being BUILT ONCE produced most of them,',
+    '         so it measured construction rather than what a viewer feels. The reported number is now "settled": the',
+    '         screen has stopped changing AND no long task is running, both true for a 120 ms window - plus the two',
+    '         numbers a viewer feels directly, the first frame and the worst freeze. */',
+    '      var lastMutation = quiet ? quiet - 120 - t0 : -1;',
+    '      var lastLT = ltEnd ? ltEnd - t0 : -1;',
+    '      var settled = -1;',
+    '      if (lastMutation >= 0) settled = Math.max(lastMutation, lastLT) + 120;',
+    '      document.title = "SCREEN" + JSON.stringify({ key: key, firstFrame: firstFrame, built: quiet ? quiet - t0 : -1, settled: settled, lastMutation: lastMutation, longTask: Math.round(longTask), ltCount: ltCount, ltMax: ltMax });',
     '    }',
     '    var obs = new MutationObserver(function () { clearTimeout(timer); timer = setTimeout(function () { quiet = now(); obs.disconnect(); finish(); }, 120); });',
     '    var firstFrame = -1;',
@@ -127,7 +135,10 @@ setTimeout(function () {
                    machine, the same build) and the long-task total, not one median that hides both ends. */
                 var best = ok[0], med = ok[Math.floor(ok.length / 2)];
                 var ltMin = Math.min.apply(null, ok.map(function (r) { return r.longTask || 0; }));
+                var settledMin = Math.min.apply(null, ok.map(function (r) { return r.settled >= 0 ? r.settled : 1e9; }));
+                var ltMaxWorst = Math.max.apply(null, ok.map(function (r) { return r.ltMax || 0; }));
                 out.push({ key: key, built: best.built, builtMedian: med.built, firstFrame: best.firstFrame,
+                           settled: settledMin === 1e9 ? -1 : settledMin, ltMax: ltMaxWorst,
                            longTask: ltMin, runs: ok.length,
                            spread: ok[ok.length - 1].built - ok[0].built });
                 loop();
