@@ -40005,15 +40005,25 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (APL.riyad || !APL.lazyLoad) return;
         APL.lazyLoad("js/riyad.js", function () {});
     }
+    /* 2 Jan 2027 (measured): the adhkar screen's first open waited 896 ms for js/adhkar-more.js - the grid itself
+       builds in 16 ms once the file is there. The file is fetched while the TV sits on the Home Screen, from an
+       idle callback, exactly like the tasbih and the hadith above. */
+    function preloadAdhkar() {
+        if (!APL.lazyLoad) return;
+        try { if (APL.adhkarLib && APL.adhkarLib.length) return; } catch (e) {}
+        APL.lazyLoad("js/adhkar-more.js", function () {});
+    }
     try {
         if (global.requestIdleCallback) {
             global.requestIdleCallback(preloadTasbih, { timeout: 6000 });
             global.requestIdleCallback(preloadRiyad, { timeout: 8000 });
+            global.requestIdleCallback(preloadAdhkar, { timeout: 7000 });
         } else {
             global.setTimeout(preloadTasbih, 2500);
             global.setTimeout(preloadRiyad, 3000);
+            global.setTimeout(preloadAdhkar, 3500);
         }
-    } catch (e) { global.setTimeout(preloadTasbih, 2500); global.setTimeout(preloadRiyad, 3000); }
+    } catch (e) { global.setTimeout(preloadTasbih, 2500); global.setTimeout(preloadRiyad, 3000); global.setTimeout(preloadAdhkar, 3500); }
     /* 12 Dec 2026 (owner): a button in the shared top bar was reachable by a mouse and by nothing else -
        the remote's arrows never landed on it, on any screen that carries this bar. The owner's rule: every
        top-bar control that DOES something is a tile the remote can reach, and it comes LAST in the list, so
