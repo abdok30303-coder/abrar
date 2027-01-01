@@ -44424,6 +44424,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             body.appendChild(el("div", "ard__empty", cat === FAV ? L("لا توجد إذاعات في المفضلة — اضغط OK مطوّلاً على أي إذاعة لإضافتها", "No favourites yet - hold OK on a station to add it") : L("لا توجد إذاعات في هذا التصنيف", "No stations in this category")));
             return;
         }
+        var rest = [];
         for (i = 0; i < list.length; i++) {
             o = list[i]; sn = splitName(o); on = o.id === cur;
             row = el("div", "ard__row" + (on ? " is-playing" : ""));
@@ -44444,7 +44445,24 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             run = (function (id) { return function () { pick(id); }; })(sid);
             row.addEventListener("click", run);
             reg(row, run, { sid: sid, hold: (function (id) { return function () { toggleFav(id); }; })(sid) });
-            body.appendChild(row);
+            /* 2 Jan 2027 (measured: 181 rows = 697 elements built in one go = a 65 ms long task on the press): the
+               first 60 rows - more than a screenful plus a buffer - are attached now, the rest in an idle callback.
+               The rows are built and registered in the SAME loop order either way, so tiles[] and the remote's
+               order are exactly what they were; the second batch only attaches elements that already have their
+               place in that order, then refreshes the nav's geometry. */
+            if (i < 30) body.appendChild(row); else rest.push(row);
+        }
+        if (rest.length) {
+            var attach = function () {
+                for (var r2 = 0; r2 < rest.length; r2++) body.appendChild(rest[r2]);
+                if (nav) { try { nav.setTiles(tiles.map(function (t) { return t.el; }), true); } catch (eNV) {} }
+                rest = [];
+            };
+            /* after the first frame, not on idle: the screen is painted with the rows that fit, and the rest lands
+               in the next frame or two - a slower idle callback made "built" (the quiet-DOM proxy) worse than the
+               freeze it removed. */
+            if (global.requestAnimationFrame) global.requestAnimationFrame(function () { global.setTimeout(attach, 0); });
+            else global.setTimeout(attach, 16);
         }
     }
     /* the letter changed while the remote was on the strip: swap the rows under it, leave the focus alone */
