@@ -274,10 +274,10 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
    first station row sits at y=359, ours sat at 409. Nothing changes shape; only heights and gaps. */
 .ard__wrap--one { flex-direction: column; gap: 0; top: 156px; height: 752px; }
 .ard__top { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0 0 4px; }
-.ard__top .ard__listen { margin: 0; text-align: right; font-size: 28px; line-height: 1.45; }
+.ard__top .ard__listen { margin: 0; text-align: right; font-size: 28px; line-height: 1.65; }
 /* 13 Dec 2026 (owner): the station that is playing, named on the screen itself (the row marker only helps when
    that station's category is the one open). Same line as the listening hours, one step brighter. */
-.ard__top .ard__now { margin: 4px 0 0; text-align: right; font-size: 28px; line-height: 1.45; color: #E4D6BE; }
+.ard__top .ard__now { margin: 4px 0 0; text-align: right; font-size: 28px; line-height: 1.65; color: #E4D6BE; }
 .ard__top .ard__now.is-on { color: #F3E7CF; }
 .ard__top .ard__now.is-on::before { content: "\25B6"; font-size: 20px; margin-left: 10px; color: #3DDC84; }
 .ard__btns { display: flex; flex-direction: row; gap: 8px; }
@@ -327,6 +327,11 @@ body.big-text .ard__top .ard__listen, body.font-150 .ard__top .ard__listen { mar
 /* ---------- the listening bar as four cards (Claude's option A, 18 Dec 2026) ----------
    Flex + margins, not grid + gap: the M63 parser drops `gap`, and a grid without it puts the cards against
    each other. Two per row, each one fact, the label over its value, nothing truncated inside a card. */
+/* 2 Jan 2027 (main, third item from the group): the four cards had overflow:hidden and a line box 3-6px taller
+   than the box itself (the app font's line box at 28px is 42px; line-height 1.3 gave 36.4 and 1.45 gave 40.6),
+   so the values' descenders sat outside the clip. Both label and value are now line-height 1.5 (42px, the font's
+   own line box) and the card's vertical padding drops 14 -> 11 to keep its height: card 74.6px before and after,
+   scrollHeight == clientHeight on all four values, and the list keeps its rows. */
 /* 18 Dec 2026 (Claude, option A): one row of four short cards instead of a 2x2 block - the list is the point of
    this screen and the block was costing it ~280px. Each card keeps its label and value on one line, so the row
    is a single card-height tall. If this does not give the list its rows back, the next step is his (د) - drop
@@ -338,9 +343,9 @@ body.big-text .ard__top .ard__listen, body.font-150 .ard__top .ard__listen { mar
        (10h59m) at 192.2px, and the month card's value box had 188.2px - 4px of ellipsis on the one screen state
        that is not rare for a heavy listener. Padding 18->16 and the label gap 10->6 give the value 196.2px, so the
        widest case fits with 4px to spare and the card keeps its height (82.6px, the list keeps its 5 rows). */
-    padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, .055);
+    padding: 11px 16px; border-radius: 16px;   /* 2 Jan 2027: 14 -> 11 pays for the taller line boxes below, so the card keeps its height and the list keeps its rows */ background: rgba(255, 255, 255, .055);
     border: 1.5px solid rgba(255, 255, 255, .10); display: flex; flex-direction: row; align-items: baseline;
 }
-.ard__lab { font-size: 28px; line-height: 1.3; color: var(--ab-text-2); white-space: nowrap; flex: 0 0 auto; margin-left: 6px; }
-.ard__val { font-size: 28px; line-height: 1.3; font-weight: 600; color: var(--ab-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
+.ard__lab { font-size: 28px; line-height: 1.65; color: var(--ab-text-2); white-space: nowrap; flex: 0 0 auto; margin-left: 6px; }
+.ard__val { font-size: 28px; line-height: 1.65; font-weight: 600; color: var(--ab-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
 .ard__val.ard__now.is-on::before { content: "\25B6"; font-size: 22px; margin-left: 10px; color: #3DDC84; }

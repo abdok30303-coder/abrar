@@ -19,6 +19,7 @@ import os, re, shutil, socket, subprocess, sys, tempfile, threading, http.server
 CHROME = shutil.which("google-chrome") or shutil.which("chromium") or "google-chrome"
 W, H = 1920, 1080
 SIZE = None   # --size 1280x720 overrides the capture size (the app also ships to 720 screens)
+LAST_DOM = ""
 SCALE = 1.0   # --scale: the page is laid out for a fixed 1920 canvas (viewport meta), so a 1280 screen SCALES it;
               # capturing a 1280 window at scale 1 crops the canvas instead of showing what a 1280 TV shows.
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -84,6 +85,11 @@ def chrome(url, win_h, out_png, budget):
     r = subprocess.run(args, capture_output=True, text=True, timeout=150)
     shutil.rmtree(tmp, ignore_errors=True)
     m = re.search(r'data-shot="(\d+)x(\d+)"', r.stdout)
+    # 2 Jan 2027: --diag prints a probe's DIAG:: line from the same DOM the picture came from. Reading a
+    # value off the pixels is not evidence (main, on a clock that looked an hour off); the probe's own
+    # report from the captured page is.
+    global LAST_DOM
+    LAST_DOM = r.stdout
     return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
 
 
@@ -131,6 +137,9 @@ def main():
                 os.remove(out)
             sys.exit("shot: viewport %dx%d, not %dx%d - no screenshot kept" % (w2, h2, W, H))
         print("shot: kept %s at %dx%d viewport" % (out, w2, h2))
+        if "--diag" in a:
+            dm = re.search(r'DIAG::(.*?)</div>', LAST_DOM or "", re.S)
+            print("shot diag: " + (dm.group(1) if dm else "(the probe printed no DIAG)"))
     finally:
         httpd.shutdown()
         shutil.rmtree(tmp, ignore_errors=True)
