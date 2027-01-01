@@ -123,7 +123,13 @@ html = html.replace('<script src="js/build.js"></script>',
     '<script src="stub.js"></script>\n    ' + seed + '\n    <script src="js/build.js"></script>');
 if (SHOT && THEME1) html = html.replace('<script src="js/build.js"></script>',
     '<script>document.documentElement.setAttribute("data-theme",' + JSON.stringify(THEME1) + ');</script>\n    <script src="js/build.js"></script>');
-if (!SHOT) html = html.replace("</body>", '<script>setTimeout(function(){' + PROBE + ';},' + SETTLE + ');</script>\n</body>');
+/* 1 Jan 2027 (main, verified by Raad's group): the probe that runs --open was injected ONLY when --shot was
+   absent, so --shot --open silently ignored the screen and captured the Home screen instead. Any picture
+   taken that way was not the screen it claimed. The probe now runs in both modes; in --shot mode it only
+   opens the screen (the full audit loop would repaint the theme before the capture) and reports a marker
+   that the capture step refuses to save without. */
+var SHOTPROBE = "(function(){try{" + (OPEN || "") + ";document.title='OPENOK';}catch(e){document.title='OPENFAIL '+e.message;}})()";
+html = html.replace("</body>", '<script>setTimeout(function(){' + (SHOT ? SHOTPROBE : PROBE) + ';},' + SETTLE + ');</script>\n</body>');
 fs.writeFileSync(index, html);
 function version() {
     try { return (/"version":\s*"([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, "app", "js", "build.js"), "utf8")) || [])[1] || "1"; }
@@ -136,12 +142,17 @@ function finish(code, msg) { if (msg) console.log(msg); try { server.kill("SIGKI
 setTimeout(function () {
     var dom = "";
     try {
-        var extra = SHOT ? ["--screenshot=" + path.resolve(SHOT), "--window-size=1920,1223"] : ["--dump-dom"];
+        var extra = SHOT ? ["--screenshot=" + path.resolve(SHOT), "--window-size=1920,1223", "--dump-dom"] : ["--dump-dom"];
         dom = cp.execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
             "--window-size=1920,1080", "--virtual-time-budget=60000", "--user-data-dir=" + path.join(dir, "prof")]
             .concat(extra).concat(["http://127.0.0.1:" + port + "/index.html"]), { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 110000 });
     } catch (e) { finish(1, "FAIL contrast audit: the browser did not return a page: " + (e && e.message)); }
-    if (SHOT) { finish(0, "shot: " + path.resolve(SHOT)); }
+    if (SHOT) {
+        var ms = /<title>([\s\S]*?)<\/title>/.exec(dom), mt = ms ? ms[1] : "";
+        if (mt.indexOf("OPENFAIL") === 0) { try { fs.unlinkSync(path.resolve(SHOT)); } catch (e) {} finish(1, "FAIL shot: --open threw: " + mt.slice(9, 90)); }
+        if (OPEN && mt.indexOf("OPENOK") !== 0) { try { fs.unlinkSync(path.resolve(SHOT)); } catch (e) {} finish(1, "FAIL shot: the --open probe never ran, so the picture is not the screen you asked for (" + mt.slice(0, 60) + ")"); }
+        finish(0, "shot: " + path.resolve(SHOT) + (OPEN ? " (screen opened)" : " (Home)"));
+    }
     var m = /<title>([\s\S]*?)<\/title>/.exec(dom);
     var t = m ? m[1] : "";
     if (t.indexOf("CONTRAST") !== 0) finish(1, "FAIL contrast audit: the probe did not finish (" + t.slice(0, 80) + ")");
