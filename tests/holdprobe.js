@@ -67,6 +67,10 @@ window.addEventListener("load", function () {
     }
 
     async function run() {
+        /* round 102: the probe is appended straight after build.js, so it used to run before the app had booted and
+           report "no-page" about one run in three - a flaky release gate, not a flaky app. It waits for the modules
+           now, up to 20 s, and only then calls it a failure. */
+        for (var w = 0; w < 100 && !(window.APL && APL.prayerPage && APL.prayerPage.openRiyad && APL.riyad); w++) await pause(200);
         if (!window.APL || !APL.prayerPage || !APL.prayerPage.openRiyad || !APL.riyad) { document.title = "HOLD-FAIL no-page"; return; }
         APL.prayerPage.open();
         await pause(700);

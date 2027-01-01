@@ -16,6 +16,9 @@ window.addEventListener("load", function () {
 
     async function run() {
         var why = [];
+        /* round 102: the probe runs straight after build.js, so it can beat the app's own boot and report
+           'no-page' about one run in three - a flaky gate, not a flaky app. Wait for the modules first. */
+        for (var w = 0; w < 100 && !(window.APL && APL.prayerPage && APL.prayerPage.openRiyad); w++) await pause(200);
         if (!window.APL || !APL.prayerPage || !APL.prayerPage.openRiyad) { document.title = "DOORS-FAIL no-page"; return; }
         APL.prayerPage.open();
         await pause(700);
