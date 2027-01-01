@@ -24107,7 +24107,32 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         tiles.push({ el: c, run: run });
         return c;
     }
-    function loadFail() { if (APL.toast) APL.toast(APL.lang === "ar" ? "\u062A\u0639\u0630\u0651\u0631 \u0641\u062A\u062D \u0647\u0630\u0647 \u0627\u0644\u0635\u0641\u062D\u0629" : "Couldn't open this page", true); }   /* v8.9.97: a failed lazy load used to be a dead tap */
+    function loadFail() {
+        if (APL.toast) APL.toast(APL.lang === "ar" ? "\u062A\u0639\u0630\u0651\u0631 \u0641\u062A\u062D \u0647\u0630\u0647 \u0627\u0644\u0635\u0641\u062D\u0629" : "Couldn't open this page", true);
+        /* 1 Jan 2027 (stability round, measured with every data/ request answered 404): the toast faded and left
+           «جارٍ التحميل…» sitting in the page body for good - a screen that looks like it is still working and
+           never will, with nothing on it but «رجوع». A failed load now paints a real failure state in the page and
+           puts the remote on a retry tile, so the same key that opened the page can try again. */
+        try {
+            if (!bodyEl || !root || !root.parentNode) return;
+            var ar = APL.lang === "ar";
+            bodyEl.innerHTML = "";
+            tiles = [];
+            var card = el("div", "aplx-row");
+            card.setAttribute("role", "status");
+            card.innerHTML = '<div class="aplx-row__main"><span class="aplx-row__label">' +
+                (ar ? "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0635\u0641\u062D\u0629" : "This page didn't load") + '</span>' +
+                '<span class="aplx-row__sub">' + (ar ? "\u0627\u0644\u0645\u0644\u0641 \u0646\u0627\u0642\u0635 \u0623\u0648 \u0627\u0644\u062A\u062D\u0645\u064A\u0644 \u0648\u0642\u0641 \u2014 \u062F\u0648\u0633 OK \u0644\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u062A\u0627\u0646\u064A" : "A file is missing or loading stopped - press OK to try again") + '</span></div>';
+            bodyEl.appendChild(card);
+            var again = el("div", "adhh-tile adhh-tile--rnd", '<div class="adhh-ico">' + APL.icon("refresh", 56, 1.5) + '</div><div class="adhh-name">' +
+                (ar ? "\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629" : "Try again") + '</div>');
+            var run = function () { try { render(); } catch (e) {} };
+            again.addEventListener("click", run);
+            tiles.push({ el: again, run: run });
+            bodyEl.appendChild(again);
+            try { nav.setTiles(tiles.map(function (t) { return t.el; }), true); nav.focus(0); } catch (e2) {}
+        } catch (e) {}
+    }   /* v8.9.97: a failed lazy load used to be a dead tap */
     function openLazyWin(name, file) {
         mainReturn = focusIndex;
         /* 13 Dec 2026 (panel): every one of these returned silently when the lazy loader was missing, so a tap on
