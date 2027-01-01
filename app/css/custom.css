@@ -5926,6 +5926,10 @@ html.lang-fr .svc-mini__name { font-size: 15px; }
 body.perf .mq__tafsir-modal { background: #150f13; }
 body.perf .mq__tf-content { scroll-behavior: auto; }
 .mq__tf-foot .mq__stat-hint { font-size: 22px; opacity: .85; color: #e8d8b4; }
+/* 2 Jan 2027 (measured on the tafsir view, 1920): .mq__stat-main had NO rule at all - «تفسير السعدي · سورة …»
+   rendered at the browser's 14px, the only content text under 20px left anywhere in the app. It takes the size
+   of the hint beside it. */
+.mq__stat-main { font-size: 24px; line-height: 1.35; }
 .mq__tf-content::-webkit-scrollbar { width: 10px; } .mq__tf-content::-webkit-scrollbar-track { background: rgba(255,255,255,.05); border-radius: 6px; } .mq__tf-content::-webkit-scrollbar-thumb { background: rgba(232,182,76,.7); border-radius: 6px; }
 
 /* Wisdom page: 4 x 3 grid of big tiles, one strong gold focus, the "all sections" door as a wide bar under them */
