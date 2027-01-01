@@ -3888,6 +3888,9 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
                 APL.usbWall.choose(0, function () {});
                 return;
             }
+            /* 1 Jan 2027: picking anything else makes the copied USB picture dead weight - it is deleted, not left on
+               a TV with little storage. The usb row then shows nothing until a stick is read again. */
+            if (items[idx][0] !== "usb" && APL.usbWall && APL.usbWall.saved()) APL.usbWall.clear();
             sys.setPref("wallpaperPick", items[idx][0]);
             if (sys.pref("wallpapers") === false) sys.setPref("wallpapers", true);
             if (APL.toast) APL.toast(items[idx][1], true);

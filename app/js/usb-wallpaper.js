@@ -84,6 +84,22 @@
         done();
     }
 
+    /* a copied picture that is no longer the wallpaper is deleted: a TV has little storage, and the copy was only
+       ever made so the Home Screen would not depend on the stick. */
+    function drop(path, done) {
+        done = done || function () {};
+        if (!path) { done(); return; }
+        var f = fs();
+        if (!f) { done(); return; }
+        try {
+            f.resolve(FOLDER, function (dir) {
+                var name = String(path).split("/").pop();
+                if (!name) { done(); return; }
+                wipe(dir, name, done);
+            }, function () { done(); });
+        } catch (e) { done(); }
+    }
+
     function copyIn(entry, done) {
         var f = fs(), st = storages();
         if (!f || !entry || !entry.fullPath || !st.length) { done(""); return; }
@@ -122,6 +138,7 @@
         if (!st.length) { toast(T("مفيش فلاشة متوصّلة", "No USB stick is connected")); done(""); return; }
         busy = true;
         var finish = function (path) { busy = false; done(path); };
+        var prev = saved();
         scan(st[0], function (files) {
             if (!files.length) { busy = false; toast(T("مفيش صور JPG أو PNG على الفلاشة (بحد أقصى ٨ ميجا)", "No JPG or PNG pictures on the stick (8 MB at most)")); done(""); return; }
             var e = files[Math.max(0, Math.min(files.length - 1, index | 0))];
@@ -132,6 +149,8 @@
                 setPref("wallpapers", true);
                 /* the pref has to be readable back, or the screen would say it worked and show nothing */
                 if (saved() !== path) { busy = false; toast(T("مقدرتش أحفظ الخلفية", "The wallpaper could not be saved")); done(""); return; }
+                /* the picture this one replaces goes: without this every change left up to 8 MB behind on the TV */
+                if (prev && prev !== path) drop(prev);
                 toast(T("الخلفية اتنسخت على التلفزيون واشتغلت", "The wallpaper was copied to the TV and is on"));
                 finish(path);
             });
@@ -144,15 +163,7 @@
         var p = saved();
         setPref(KEY, "");
         setPref("wallpaperPick", "");
-        if (!p) return;
-        var f = fs();
-        if (!f) return;
-        try {
-            f.resolve(FOLDER, function (dir) {
-                var name = String(p).split("/").pop();
-                if (name) wipe(dir, name, function () {});
-            }, function () {});
-        } catch (e) {}
+        drop(p);
     }
 
     APL.usbWall = {

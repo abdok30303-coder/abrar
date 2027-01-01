@@ -187,4 +187,21 @@ function harness(opts) {
     assert.strictEqual(h.prefs.wallpaperUsbPath, "", "and the pref is cleared");
 })();
 
-console.log("ok   a USB picture is copied in with the documented API, checked twice, renamed into place, cleaned up on every failure, and only then used");
+/* 6. the picker is the only way in, so it is also the way out: picking anything else deletes the copy. Before this
+   clear() existed and nothing ever called it, so the picture stayed on the TV for good. */
+assert.ok(/items\[idx\]\[0\] !== "usb" && APL\.usbWall && APL\.usbWall\.saved\(\)\) APL\.usbWall\.clear\(\)/.test(picker),
+    "choosing another wallpaper clears the copied picture, not just the pref");
+
+/* 7. a second picture reuses the same name, so the copies never pile up: measured through the real module */
+(function () {
+    var h = harness({ files: [{ name: "sea.jpg", size: 900000 }] });
+    h.wall.choose(0, function () {});
+    var first = h.prefs.wallpaperUsbPath;
+    h.wall.choose(0, function () {});
+    var second = h.prefs.wallpaperUsbPath;
+    assert.strictEqual(second, first, "the same file name is reused");
+    assert.deepStrictEqual(Object.keys(h.existing), ["abrar-wallpaper.jpg"], "so there is one copy on the TV, never a pile");
+    assert.deepStrictEqual(h.log.deleted, [], "and nothing is deleted from under the wallpaper that is on");
+})();
+
+console.log("ok   a USB picture is copied in with the documented API, checked twice, renamed into place, cleaned up on every failure, reused by name, and deleted when another wallpaper is picked");
