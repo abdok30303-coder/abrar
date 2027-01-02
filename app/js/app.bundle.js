@@ -19216,6 +19216,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
        listener was added to bodyEl on every build - so a visit left one rail behind in the document and one
        more listener on the body for every open. One listener now, reading the painter of the current build. */
     var adhPaint = null, adhScrollBound = false;
+    /* 2 Jan 2027 (main, measured 3/3): adhScrollBound was set once and never reset, so a rebuild - which is
+       what opening a section and coming back does - made a NEW .adh-zone while the only scroll listener
+       stayed on the old, detached one (isConnected=false). The handle froze at 0 or lagged a step. The
+       listener now follows the scroller: the old one is unbound when a new one replaces it. */
+    var adhBoundZone = null, adhScrollHandler = null, adhResizeBound = false;
     /* 12 Dec 2026 (performance, measured): opening the adhkar home rebuilt all 27 cards and threw the reader's
        place away - on every reopen bodyEl.scrollTop went 180 -> 0 and the focus went tile 16 -> tile 0. The
        built body is kept and reused while nothing it draws from has changed (the language, the section sizes,
@@ -19388,7 +19393,9 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             var hh = Math.max(40, Math.min(railH, Math.round(railH * ratio)));
             handle.style.height = hh + "px";
             var travel = railH - hh;
-            var t = Math.round((Math.max(0, scroller.scrollTop) / max) * travel);
+            /* clamp: at the end of the list scrollTop can sit a pixel under max (fractional layout), and the handle
+               used to stop at 215 of its 255 px of travel instead of reaching the end. */
+            var t = Math.round(Math.min(1, Math.max(0, scroller.scrollTop) / max) * travel);
             handle.style.transform = "translateY(" + t + "px)";
             var more = scroller.scrollTop < max - 8;
             railMore.style.opacity = more ? "1" : "0";
@@ -19398,9 +19405,17 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             scroller.classList.toggle("is-more", more);
         };
         adhPaint = paintRail;
-        if (!adhScrollBound) {
-            adhScrollBound = true;
-            scroller.addEventListener("scroll", function () { if (adhPaint) adhPaint(); });
+        adhScrollBound = true;
+        if (adhBoundZone && adhBoundZone !== scroller && adhScrollHandler) {
+            try { adhBoundZone.removeEventListener("scroll", adhScrollHandler); } catch (eUB) {}
+        }
+        if (adhBoundZone !== scroller) {
+            adhScrollHandler = function () { if (adhPaint) adhPaint(); };
+            scroller.addEventListener("scroll", adhScrollHandler);
+            adhBoundZone = scroller;
+        }
+        if (!adhResizeBound) {
+            adhResizeBound = true;
             /* the app re-lays out on a resize (1280 <-> 1920, or the TV's own scale): the rail's box is taken from
                the scroller, so it has to be taken again after the layout moves, not only at build time */
             global.addEventListener("resize", function () { if (adhPaint) adhPaint(); });
