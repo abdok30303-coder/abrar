@@ -74,8 +74,17 @@ jobs:
           # been titled "Salah Launcher vX" with the launcher's package ids and install notes. The title and the
           # notes below are Abrar's own, the .sha256 now goes up with the .wgt, and an existing release is still
           # made the latest one.
-          assets="$file"
-          if [ -f "$file.sha256" ]; then assets="$file $file.sha256"; fi
+          # 2 Jan 2027 (main, from the 1.0.92 release page): the checks step verifies the package through its
+          # manifest (check-package-tree.py reads it), and then the manifest was never uploaded - so the proof of
+          # what went into the package was checked and thrown away, and the release page carried a .wgt and a
+          # .sha256 with nothing saying which tree they came from. The manifest is an asset now, and a release
+          # without one does not happen at all: the artifact and the proof ship together or not at all.
+          if [ ! -f "$file.manifest.json" ]; then
+            echo "::error::Missing $file.manifest.json for $TAG - the package has no build manifest to publish beside it."
+            exit 1
+          fi
+          assets="$file $file.manifest.json"
+          if [ -f "$file.sha256" ]; then assets="$file $file.sha256 $file.manifest.json"; fi
           # 18 Dec 2026 (owner): a .wgt on a USB stick does not install on a Samsung TV - Samsung says so itself.
           # The description carries the verified route (developer mode + sdb) and says the USB way does not work.
           # docs/install.md is the same text, step by step.
