@@ -28,8 +28,12 @@
 .ab-screen .ab-row.is-focused,
 .ab-screen .ab-card:not(.abc__card).is-focused,
 .ab-screen .ab-card:not(.abc__card):focus,
-.ab-screen button.is-focused:not(.ab-nav-item):not(.abc__card),
-.ab-screen [tabindex].is-focused:not(.ab-nav-item):not(.abc__card) {
+/* 2 Jan 2027 (nav redesign): the exclusion here names .ab-nav-item (the old navbar's class), not the
+   bar this app actually builds, so every .ah-nav__item matched this group and the !important ring beat
+   the nav's own 4px dark edge - measured: the focused item reported the 2px+6px pair even after the nav
+   rules changed. The nav item is excluded by its real class now. */
+.ab-screen button.is-focused:not(.ab-nav-item):not(.ah-nav__item):not(.abc__card),
+.ab-screen [tabindex].is-focused:not(.ab-nav-item):not(.ah-nav__item):not(.abc__card) {
     /* 12 Dec 2026 (owner): the ring is a box-shadow so it follows border-radius on Chromium 85 (Tizen 6.5),
        where an outline is drawn as a hard rectangle. 3px gold ring + a 28px soft halo, nothing else. */
     outline: none !important;
@@ -143,8 +147,11 @@ html[dir="ltr"] body .adh-card__n { line-height: 1.6 !important; padding-bottom:
    outline and a lighter fill instead. Two languages for the same job: on a TV the remote's
    position is the only thing telling a viewer what OK will do, so it gets one mark, the design
    system's own: gold 4px, 3px gap of background. */
-html body .is-focused,
-html body .ab-screen .is-focused,
+/* 2 Jan 2027 (nav redesign): this group is `html body .is-focused` with !important, so it caught the nav
+   item too and painted the old 2px+6px ring over the nav's 4px dark edge - measured: the focused item
+   still reported that pair after the nav rules changed. The nav item is excluded from the group. */
+html body .is-focused:not(.ah-nav__item),
+html body .ab-screen .is-focused:not(.ah-nav__item),
 html body .aplpage .is-focused,
 html body .ab-card:not(.abc__card).is-focused,
 html body .adh-card.is-focused,

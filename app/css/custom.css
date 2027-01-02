@@ -3436,7 +3436,10 @@ body.auto-perf.rich-fx .aplpage--glass .aplx-row{
 .qa-pill.is-focused,
 .qa-btn.is-focused,
 .dock__item.is-focused,
-.is-focused {
+/* 2 Jan 2027 (nav redesign): this catch-all `.is-focused` also carried the nav item, so it painted a white
+   2px ring over the nav's 4px dark edge AND gave it a 160ms transition - the owner's nav has no motion at
+   all. The nav item is excluded; its own rules in abrar-screens.css are the only ones that apply. */
+.is-focused:not(.ah-nav__item) {
     
     transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 160ms cubic-bezier(0.2, 0.8, 0.2, 1) !important;
     outline: none !important;
