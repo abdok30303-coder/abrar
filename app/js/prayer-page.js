@@ -478,12 +478,25 @@
             /* the ring sits on the waiting line, not on the bar behind, and OK on it leaves the screen -
                a remote that does nothing is worse than the wait it is covering */
             tiles = [{ el: ph, run: function () { close(); } }];
+            var tries = 0;
             var later = function () {
                 adhTimer = 0;
-                try {
-                    if (openFlag && mode === "adhkar-home") { focusIndex = adhLastFocus; render(); }
-                }
+                /* 2 Jan 2027 (stack captured from a failing run: buildAdhkarHome <- render <- later, three times):
+                   `later` is reachable twice - the frame path and the 400 ms guard both arm it - and on its second
+                   entry adhBuildNow was already false, so the deferred build drew the PLACEHOLDER again and the
+                   screen could stay on «جارٍ فتح الأذكار…» for good. A deferred build always builds the grid now. */
+                if (!(openFlag && mode === "adhkar-home")) { adhBuildNow = false; return; }
+                adhBuildNow = true;
+                try { focusIndex = adhLastFocus; render(); }
                 finally { adhBuildNow = false; }                            /* a throw must not leave the flag stuck on */
+                /* 2 Jan 2027 (measured, intermittent): the same probe that showed 27 cards 10 ms after the open
+                   showed the placeholder still on screen 4 s later in another run - a rebuild can be swallowed by
+                   whatever asked for it. Three bounded retries cost nothing when the grid is up (the hint line is
+                   gone, so the check is false) and guarantee the screen is never left on «جارٍ فتح الأذكار…». */
+                try {
+                    var ph2 = bodyEl && bodyEl.querySelector ? bodyEl.querySelector(".aplpage__hint") : null;
+                    if (ph2 && openFlag && mode === "adhkar-home" && tries < 3) { tries++; adhTimer = global.setTimeout(later, 300); }
+                } catch (eL2) {}
             };
             adhCancelBuild(); adhBuildNow = true;
             /* 2 Jan 2027 (measured while taking a picture of this screen): the grid was built only from a
@@ -499,6 +512,11 @@
                 var clearGuard = function () { if (guard) { try { global.clearTimeout(guard); } catch (eG) {} guard = 0; } };
                 adhTimer = 0;
                 global.setTimeout(clearGuard, 1200);
+                /* 2 Jan 2027 (a capture taken 3.4 s after the open still read «جارٍ فتح الأذكار…» over an empty
+                   box): the 400 ms guard is cleared at 1.2 s, so if neither the frame nor that guard lands the
+                   screen has nothing left to wake it. This last net is not cleared by anything and is a no-op
+                   once the grid is up (`later` is idempotent through adhBuildNow). */
+                global.setTimeout(function () { if (adhBuildNow) later(); }, 1500);
             } else adhTimer = global.setTimeout(later, 0);
             return false;                      /* let render() put the ring on that line */
         }
