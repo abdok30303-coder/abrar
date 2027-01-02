@@ -86,6 +86,11 @@ def chrome(url, win_h, out_png, budget):
     args = [CHROME, "--headless=new", "--no-sandbox", "--disable-gpu", "--user-data-dir=" + tmp,
             "--window-size=%d,%d" % (W, win_h), "--force-device-scale-factor=" + str(SCALE),
             "--virtual-time-budget=%d" % budget]
+    # 2 Jan 2027: the TV's own language is a real boot path (a French TV with no saved preference) and there was
+    # no way to reach it from this tool - every shot ran an en-US browser. SHOT_BROWSER_LANG=fr sets it.
+    _bl = os.environ.get("SHOT_BROWSER_LANG")
+    if _bl:
+        args += ["--lang=" + _bl, "--accept-lang=" + _bl]
     if out_png:
         args.append("--screenshot=" + out_png)
     args += ["--dump-dom", url]

@@ -33082,7 +33082,12 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         var d = new Date(at);
         var hh = d.getHours(), mm = d.getMinutes();
         var h12 = hh % 12; if (!h12) h12 = 12;
-        var t = num(h12) + ":" + ("0" + mm).slice(-2) + (hh < 12 ? L(" ص", " AM") : L(" م", " PM"));
+        /* 2 Jan 2027 (measured, fr screenshot of Settings): this line is Arabic "ص/م" or English "AM/PM", and the
+           French side had no entry, so a French viewer read "today 5.04 AM" - an English half-sentence inside a
+           French line. French runs on the 24-hour clock and has no AM/PM at all: 05:04. */
+        var t = (APL.lang === "fr")
+            ? ("0" + hh).slice(-2) + ":" + ("0" + mm).slice(-2)
+            : num(h12) + ":" + ("0" + mm).slice(-2) + (hh < 12 ? L(" ص", " AM") : L(" م", " PM"));
         var today = new Date();
         var sameDay = d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
         return L("آخر تحديث للموقع: ", "Last location update: ") + (sameDay ? L("اليوم ", "today ") : (num(d.getDate()) + "/" + num(d.getMonth() + 1) + " ")) + t;
