@@ -40,12 +40,25 @@ window.addEventListener("load", function () {
         if (!nav) { document.title = "DOORS-FAIL no-nav"; return; }
 
         function cur() { var f = document.querySelector(".is-focused"); return f ? tiles.indexOf(f) : -1; }
+        async function settleHeight(el, ms) {
+            var last = -1, t0 = Date.now();
+            while (Date.now() - t0 < ms) {
+                var h = Math.round(el.getBoundingClientRect().height);
+                if (h > 0 && h === last) return;
+                last = h;
+                await pause(60);
+            }
+        }
 
         var sizes = [["100", ""], ["125", "big-text"], ["150", "font-150"]], report = [], wins = [], grids = [];
         for (var i = 0; i < sizes.length; i++) {
             document.body.classList.remove("big-text", "font-150");
             if (sizes[i][1]) document.body.classList.add(sizes[i][1]);
-            await pause(320);
+            /* 2 Jan 2027: 320 ms was enough on an idle machine and not under load - the scroller had not been
+               re-laid out when its height was measured (win=0 at 125/150%) and the ring was pressed before the
+               grid settled, so the same code passed and failed on the same commit. The probe waits for the
+               height to stop changing instead of for a fixed time. */
+            await settleHeight(sc, 900);
 
             var cs = getComputedStyle(sc);
             if (cs.overflowY !== "auto" && cs.overflowY !== "scroll") why.push(sizes[i][0] + "% overflow=" + cs.overflowY);
@@ -68,9 +81,9 @@ window.addEventListener("load", function () {
             await pause(140);
             seen[0] = 1;
             for (var row = 0; row < 4; row++) {
-                for (var j = 0; j < 4; j++) { fire(LEFT); await pause(95); var a = cur(); if (a >= 0) seen[a] = 1; }
-                for (var k = 0; k < 4; k++) { fire(RIGHT); await pause(70); }
-                if (row < 3) { fire(DOWN); await pause(130); var b = cur(); if (b >= 0) seen[b] = 1; }
+                for (var j = 0; j < 4; j++) { fire(LEFT); await pause(150); var a = cur(); if (a >= 0) seen[a] = 1; }
+                for (var k = 0; k < 4; k++) { fire(RIGHT); await pause(120); }
+                if (row < 3) { fire(DOWN); await pause(200); var b = cur(); if (b >= 0) seen[b] = 1; }
             }
             var reached = Object.keys(seen).length;
             if (reached !== 20) why.push(sizes[i][0] + "% reached=" + reached);
