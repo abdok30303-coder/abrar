@@ -503,3 +503,13 @@ html[data-theme="lite"]       { --nav-bg: rgba(7, 11, 18, .68);  --nav-text: #FF
 html body.reduce-motion .is-focused,
 html body.reduce-motion .is-focused::before,
 html body.reduce-motion .is-focused::after { transition: none !important; }
+
+/* 2 Jan 2027 (main, from Raad's group): the rule above only stops the element that IS focused. The adhkar card
+   carries its own 180 ms transition on six properties whatever its focus state, so the card the ring just LEFT
+   still animated back for 180 ms - measured on fa3725b with document.getAnimations() after a focus move: 12
+   running transitions (two cards x six properties), and still 12 at +660 ms, against 37 with the preference off.
+   The fade is not the information; under reduce-motion the card does not animate in either direction.
+   Specificity: `html body .adh-card ... !important` above is 0,1,2; this is 0,2,2, so it wins without needing
+   to sit later in the file - it sits here anyway, with the rest of the reduce-motion block. */
+html body.reduce-motion .adh-card,
+html body.reduce-motion .adh-card.is-focused { transition: none !important; }

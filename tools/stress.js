@@ -104,11 +104,18 @@ function probe(caseName, soakMin) {
         "  var res=[];" +
         "  try {" +
         "   for(var si=0;si<SC.length;si++){" +
-        "    var nm=SC[si][0], fn=SC[si][1], sel=SC[si][2], a0=0, a1=0;" +
+        "    var nm=SC[si][0], fn=SC[si][1], sel=SC[si][2], a25=0, a0=0, a1=0;" +
         "    try{ fn(); }catch(eO){ out.errs.push('open:'+nm); }" +
-        "    await W(900); try{ a0=q(sel); }catch(eA){}" +
+        /* 2 Jan 2027 (main): the old case sampled at 900ms and 2500ms only, so on ace9f16 - where the second
+           entry into later() redrew the placeholder and the grid was already empty by 900ms - a0 was 0 and the
+           case passed while the screen was blank. A first sample at 250ms sees the cards the screen really drew,
+           and the fail condition is now "something was there and the last sample is 0" rather than "a0>0". */
+        "    await W(250); try{ a25=q(sel); }catch(eP){}" +
+        "    await W(650); try{ a0=q(sel); }catch(eA){}" +
         "    await W(2500); try{ a1=q(sel); }catch(eB){}" +
-        "    res.push({screen:nm,atOpen:a0,after:a1,drained:(a0>0&&a1===0)});" +
+        /* and the screen must not still be showing the loading line at the end, whatever the card count says. */
+        "    var ph=''; try{ ph=(document.body.innerText||'').indexOf('جارٍ فتح الأذكار')>=0 ? 'loading-line' : ''; }catch(eF){}" +
+        "    res.push({screen:nm,at250:a25,atOpen:a0,after:a1,drained:((a25>0||a0>0)&&a1===0),stuck:ph});" +
         "    try{ if(APL.prayerPage&&APL.prayerPage.close) APL.prayerPage.close(); }catch(eC){}" +
         "    try{ if(APL.tasbih&&APL.tasbih.close) APL.tasbih.close(); }catch(eD){}" +
         "    try{ if(APL.quranAudio&&APL.quranAudio.close) APL.quranAudio.close(); }catch(eE){}" +
@@ -188,9 +195,11 @@ CASES.forEach(function (c) {
     } else if (c === "hold") {
         var scr = (r.result && r.result.screens) || [];
         var drained = scr.filter(function (x) { return x.drained; });
-        line += "  " + scr.map(function (x) { return x.screen + " " + x.atOpen + "->" + x.after; }).join(" · ");
+        var stuck = scr.filter(function (x) { return x.stuck; });
+        line += "  " + scr.map(function (x) { return x.screen + " " + x.at250 + "/" + x.atOpen + "->" + x.after; }).join(" · ");
         if (drained.length) { line += "  DRAINED: " + drained.map(function (x) { return x.screen; }).join(","); bad++; }
-        else if (scr.length < 6) { line += "  (only " + scr.length + " screens ran)"; bad++; }
+        if (stuck.length) { line += "  STILL-LOADING: " + stuck.map(function (x) { return x.screen; }).join(","); bad++; }
+        if (!drained.length && !stuck.length && scr.length < 6) { line += "  (only " + scr.length + " screens ran)"; bad++; }
     } else if (c === "soak") {
         line += "  " + r.result.minutes + " min, " + r.result.samples + " samples, heap " + r.result.heapMin + "-" + r.result.heapMax +
             " MB (delta " + r.result.heapDelta + "), nodes " + r.result.nodesFirst + " -> " + r.result.nodesLast;
