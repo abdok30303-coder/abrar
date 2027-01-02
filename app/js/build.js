@@ -1,7 +1,7 @@
 /* Build manifest for Abrar v1.0.93 (Tizen 6.0+) */
 window.APL_BUILD = {
-  "commit": "6156a98",
-  "builtAt": "2027-01-02T10:10:34",
+  "commit": "555b9df",
+  "builtAt": "2027-01-02T12:38:19",
   "version": "1.0.93",
   "custom": true,
   "scripts": [
