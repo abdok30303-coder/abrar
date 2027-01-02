@@ -17,8 +17,17 @@ window.addEventListener("load", function () {
         var sh = String(cs.boxShadow || "");
         /* the ring is the two-stop shadow the app draws: a 2px inner stop and the gold band outside it. Round G1 made
            that band the 4px the owner's rule asks for, so the outer stop is 6px (it was 5px for a 3px band). The
-           colour is read from the theme token, so the shape is what is asserted here, not one hex value. */
+           colour is read from the theme token, so the shape is what is asserted here, not one hex value.
+           2 Jan 2027 (owner's nav redesign): the BAR's focus is no longer the ring pair - it is a filled gold rect
+           with a single 4px dark edge (box-shadow 0 0 0 4px). Both shapes are the app's own mark, so the bar item is
+           accepted when it carries a 4px edge AND a real fill; every other element still needs the ring pair. */
         window.__ringShadow = sh;
+        var inBar = !!(f.closest && f.closest(".ah-nav, .abset__nav"));
+        if (inBar) {
+            var bg = String(cs.backgroundColor || "");
+            var filled = bg && bg !== "transparent" && !/rgba\(0, 0, 0, 0\)/.test(bg);
+            return sh !== "none" && /0px 0px 0px 4px/.test(sh) && filled;
+        }
         return sh !== "none" && /0px 0px 0px 6px/.test(sh);
     }
     async function run() {
