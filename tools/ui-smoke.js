@@ -85,7 +85,22 @@ function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     /* 13 Dec 2026: this counted the old launcher shelf (#row0), which v0.2.46 removed - it was always 0 and
        made the tool look broken. The Home Screen's own cards are the right count now. */
     out.home_tiles = win.document.querySelectorAll(".ah-card, .ah-go, .ah-hero").length;
-    var pages = [["prayerPage", "open"], ["quran", "open"], ["quranAudio", "open"], ["tasksPage", "open"],
+    /* 2 Jan 2027 (main): the listening screen is lazy now, so APL.quranAudio does not exist at boot - the entry
+       reports "missing" and the tool looked broken. The opener loads it and then opens it, the way a press does. */
+    out.quranAudio = await new Promise(function (res) {
+        try {
+            if (A.quranAudio && A.quranAudio.open) { A.quranAudio.open(); res("ok"); return; }
+            if (!A.openListen) { res("missing"); return; }
+            A.openListen();
+            var tries = 0;
+            var iv = setInterval(function () {
+                tries++;
+                if (A.quranAudio && A.quranAudio.open) { clearInterval(iv); res("ok (loaded on demand)"); }
+                else if (tries > 40) { clearInterval(iv); res("missing"); }
+            }, 100);
+        } catch (e) { res("THROW " + e.message); }
+    });
+    var pages = [["prayerPage", "open"], ["quran", "open"], ["tasksPage", "open"],
                  ["abrarSettings", "open"], ["backup", "open"], ["khatma", "panel"], ["radio", "toggle"],
                  /* 23 Dec 2026: «تلاوات مختارة» is a page of the radio; it boots with its own data module */
                  ["abrarTalawat", "open"]];

@@ -44,7 +44,7 @@ var SCREENS = [
     ["hekam", "APL.prayerPage.openHekam()"],
     ["weather", "APL.prayerPage.openWeather()"],
     ["mushaf", "APL.quran.open()"],
-    ["listen", "APL.quranAudio.open()"],
+    ["listen", "APL.openListen ? APL.openListen() : APL.quranAudio.open()"],
     ["radio", "APL.abrarRadio.open()"],
     ["tasbih", "APL.tasbih.open()"],
     ["calc", "APL.abrarCalc.open()"],
@@ -146,9 +146,10 @@ var PROBE = "(" + function (screens, scales, settle) {
         cuts.sort(function (a, b) { return (b.lost - a.lost) || (b.dv - a.dv) || (b.dh - a.dh); });
         /* a cut that matters: the glyphs are taller than the box by more than a rounding pixel */
         cuts.forEach(function (r) { if (r.clamp && !r.ellipsisH) r.note = "clamped without an ellipsis"; });
+        var nodes = document.body.getElementsByTagName("*").length;
         var hard = cuts.filter(function (r) { return r.dv > CUT_MIN || (r.dh > 0 && !r.ellipsisH && !r.clamp); });
         var soft = cuts.filter(function (r) { return !(r.dv > CUT_MIN || (r.dh > 0 && !r.ellipsisH && !r.clamp)); });
-        return { cuts: hard, onPurpose: onPurpose, soft: soft.length, softRows: soft.slice(0, 24) };
+        return { cuts: hard, onPurpose: onPurpose, soft: soft.length, softRows: soft.slice(0, 24), nodes: nodes };
     }
     var out = [];
     var si = 0, xi = 0;
@@ -161,7 +162,7 @@ var PROBE = "(" + function (screens, scales, settle) {
         setTimeout(function () {
             try {
                 var res = scan();
-                out.push({ screen: sc[0], scale: scale, cut: res.cuts.length, soft: res.soft, onPurpose: res.onPurpose, rows: res.cuts.slice(0, 24), softRows: res.softRows });
+                out.push({ screen: sc[0], scale: scale, cut: res.cuts.length, soft: res.soft, onPurpose: res.onPurpose, nodes: res.nodes, rows: res.cuts.slice(0, 24), softRows: res.softRows });
             } catch (e2) { out.push({ screen: sc[0], scale: scale, err: "scan " + String(e2).slice(0, 60) }); }
             try { if (ran && APL.closeTop) APL.closeTop(); } catch (e3) {}
             setTimeout(function () {
@@ -204,7 +205,11 @@ setTimeout(function () {
     data.forEach(function (d) {
         if (d.err) { console.log(d.screen + " @" + d.scale + "%: ERROR " + d.err); return; }
         total += d.cut;
-        console.log(d.screen + " @" + d.scale + "%: " + d.cut + " cut" + (d.soft ? " +" + d.soft + " within a rounding pixel" : "") + (d.onPurpose ? " (" + d.onPurpose + " ellipsis by design)" : ""));
+        /* a screen that never opened reads exactly like a clean screen - 0 cuts and no rows. The node count is the
+           difference: the Home Screen's own shell is ~46 nodes, every real screen is in the hundreds. */
+        var opened = (d.nodes || 0) > 120;
+        if (!opened) total += 1000;
+        console.log(d.screen + " @" + d.scale + "%: " + (opened ? "" : "SCREEN DID NOT OPEN, ") + d.cut + " cut" + (d.soft ? " +" + d.soft + " within a rounding pixel" : "") + (d.onPurpose ? " (" + d.onPurpose + " ellipsis by design)" : ""));
         (d.softRows || []).forEach(function (r) { console.log("    (soft) " + r.el + " boxH=" + r.box + " lh=" + r.lh + " fs=" + r.fs + " dv=" + r.dv + " «" + r.text + "»"); });
         d.rows.forEach(function (r) { console.log("    " + r.el + " lost=" + r.lost + "px ink=" + r.ink + " boxH=" + r.box + " lh=" + r.lh + " fs=" + r.fs + " dv=" + r.dv + " dh=" + r.dh + " «" + r.text + "»"); });
     });

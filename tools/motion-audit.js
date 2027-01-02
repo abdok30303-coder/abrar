@@ -54,7 +54,7 @@ var SCREENS = [
     ["hekam", "APL.prayerPage.openHekam()"],
     ["weather", "APL.prayerPage.openWeather()"],
     ["mushaf", "APL.quran.open()"],
-    ["listen", "APL.quranAudio.open()"],
+    ["listen", "APL.openListen ? APL.openListen() : APL.quranAudio.open()"],
     ["radio", "APL.abrarRadio.open()"],
     ["tasbih", "APL.tasbih.open()"],
     ["calc", "APL.abrarCalc.open()"],
