@@ -71,10 +71,19 @@ var times = block(home, "function buildTimes()", "function paintShapeClasses()")
 assert.ok(times.indexOf("reg(card") === -1, "the times card is still a focus station");
 
 var wis = block(home, "function buildWisdom()", "function fillWisdom");
-assert.ok(/APL\.quran\.atVerse\(v\.s, v\.a\)/.test(wis), "the verse card does not open its verse in the mushaf");
+/* 2 Jan 2027: js/quran.js left the bundle, so the card goes through APL.openQuran (which loads the reader and
+   then jumps to the verse) instead of calling the reader directly - a direct call is a dead press before the
+   module arrives. The behaviour is the same; the shape of the call is not. */
+assert.ok(/APL\.openQuran\(v\.s, v\.a\)/.test(wis), "the verse card does not open its verse in the mushaf");
+assert.ok(/APL\.openQuran/.test(wis) && wis.indexOf("APL.quran.atVerse") === -1,
+    "the verse card still calls the reader directly, which is a dead press while the reader is lazy");
 
 var act = block(home, "function buildAction()", "function render()");
-assert.ok(/APL\.quran\.resume\(\)/.test(act), "«متابعة» does not open the saved position");
+assert.ok(/APL\.openQuran\("resume"\)/.test(act), "«متابعة» does not open the saved position");
+/* the opener itself has to keep both routes: a verse, and the saved position */
+var opener = block(read("app/js/abrar-chrome.js"), "function openQuran(", "APL.openQuran = openQuran;");
+assert.ok(/APL\.quran\.atVerse\(a, b\)/.test(opener), "APL.openQuran does not carry the verse route");
+assert.ok(/APL\.quran\.resume\(\)/.test(opener), "APL.openQuran does not carry the resume route");
 
 /* the hero keeps going to the prayer page, and it is the first station */
 var hero = block(home, "function buildHero()", "function buildTimes()");

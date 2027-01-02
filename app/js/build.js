@@ -1,7 +1,7 @@
 /* Build manifest for Abrar v1.0.93 (Tizen 6.0+) */
 window.APL_BUILD = {
-  "commit": "1ef9649",
-  "builtAt": "2027-01-02T03:45:14",
+  "commit": "22bc4d4",
+  "builtAt": "2027-01-02T03:56:01",
   "version": "1.0.93",
   "custom": true,
   "scripts": [
@@ -22,6 +22,9 @@ window.APL_BUILD = {
     "js/site-config.js",
     "js/diag.js",
     "js/lang-ar.js",
+    /* 2 Jan 2027: 1.4 KB of surah names in the bundle so the Home card can name a surah without the
+       134 KB mushaf reader (js/quran.js, now lazy like the other screens). */
+    "js/surah-names.js",
     "js/i18n.js",
     "js/abrar-numerals.js",
     "js/card-pack.js",
@@ -92,7 +95,6 @@ window.APL_BUILD = {
     "js/khatma.js",
     "js/ramadan.js",
     "js/prayer-flow.js",
-    "js/quran.js",
     "js/personal.js",
     "js/abrar-chrome.js",
     "js/session-resume.js",

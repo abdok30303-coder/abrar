@@ -32,7 +32,8 @@ var PROBE = [
     '    var SCREENS = [',
     '      { key: "home", open: function () { APL.abrarHome.open(); } },',
     '      { key: "prayer", open: function () { APL.prayerPage.open(); } },',
-    '      { key: "mushaf", open: function () { APL.quran.open(); } },',
+    /* 2 Jan 2027: the mushaf reader is lazy - open it the way a press does, through the opener */
+    '      { key: "mushaf", open: function () { if (APL.openQuran) APL.openQuran(); else if (APL.quran) APL.quran.open(); } },',
     '      { key: "hadith", open: function () { APL.prayerPage.openRiyad(); } },',
     '      { key: "adhkar", open: function () { APL.prayerPage.openAdhkar(); } },',
     '      { key: "tasbih", open: function () { APL.openTasbih(); } },',

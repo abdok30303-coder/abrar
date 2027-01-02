@@ -31,7 +31,9 @@
     /* the screens worth coming back to, and the one call that opens each */
     var SCREENS = {
         prayer: function () { if (APL.prayerPage && APL.prayerPage.open) APL.prayerPage.open(); },
-        mushaf: function () { if (APL.quran && APL.quran.open) APL.quran.open(); },
+        /* 2 Jan 2027: the mushaf reader is lazy now - resume through the one opener, which loads it (and says
+           so if it cannot) instead of silently doing nothing when the module is not there yet. */
+        mushaf: function () { if (APL.openQuran) APL.openQuran(); else if (APL.quran && APL.quran.open) APL.quran.open(); },
         adhkar: function () { if (APL.prayerPage && APL.prayerPage.openAdhkar) APL.prayerPage.openAdhkar(); },
         hadith: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); },
         /* 13 Dec 2026 (owner, measured twice on a clean profile): the tasbih reader was recorded and

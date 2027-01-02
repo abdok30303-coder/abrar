@@ -82,7 +82,7 @@
                Latin like every other interface number.
                v1.44 (D41): in English the label is English too. «سورة الإسراء: 80» under an English
                «Verse of the day» was the last Arabic line on an otherwise English screen. The surah
-               names come from APL.quran.surahName, the same list the mushaf uses - no second copy.
+               names come from APL.surahNameEn (js/surah-names.js), the same list the mushaf uses - no second copy.
                French has no surah-name list yet, so French keeps the Arabic reference (the owner's
                call). The test is written as «not Arabic and not French» on purpose: this repo forbids
                comparing a language to "en", because that sends every other language into the Arabic
@@ -91,8 +91,10 @@
                French screen. French has no surah-name list of its own, and the English one is the standard
                transliteration, so French uses the same names with «Sourate» and French spacing before the
                colon - one list, no second copy. */
-            if (APL.lang !== "ar" && APL.quran && APL.quran.surahName && v.s) {
-                ref = (APL.lang === "fr" ? "Sourate " : "Surah ") + APL.quran.surahName(v.s) + (APL.lang === "fr" ? " : " : ": ") + v.a;
+            /* 2 Jan 2027: the names are in the bundle (js/surah-names.js) - the mushaf reader is lazy now, and this
+               card is drawn before anyone has opened it. */
+            if (APL.lang !== "ar" && APL.surahNameEn && v.s) {
+                ref = (APL.lang === "fr" ? "Sourate " : "Surah ") + APL.surahNameEn(Number(v.s)) + (APL.lang === "fr" ? " : " : ": ") + v.a;
             }
             return '<div class="sx-ev sx-ayah"><div class="sx-ayah__t">' + v.text +
                 '</div><div class="sx-ayah__s">' + ref + '</div></div>';

@@ -1,38 +1,64 @@
-/* tests/mushaf-prewarm.test.js — the mushaf's index is fetched while the TV sits on the Home Screen
-   (AI round 9, lightness).
+/* tests/mushaf-prewarm.test.js — what became of the mushaf's prewarm (2 Jan 2027, main's order).
 
-   The mushaf is the biggest screen in the app and its first press used to wait for meta.json and
-   the page table before it could draw anything. It is now fetched after the Home Screen has painted,
-   so the first press has nothing to wait for. Two things must stay true: the prewarm only loads the
-   index (never a surah, never the reader), and it can never open the screen by itself.
+   History: AI round 9 fetched the mushaf's index (meta.json + the page table) after the Home Screen had painted,
+   because the reader itself was IN the bundle and only its index was missing at the first press - 380 ms became
+   140 ms for zero bytes.
+
+   Now js/quran.js (134,780 bytes, 5.1% of the bundle) is lazy, so a prewarm of the reader would fetch the same
+   135 KB at start-up and give the whole saving back (main's own measurement of the adhkar preload: the bytes came
+   back inside the first third of a second). The prewarm is gone. What must stay true:
+
+     1. the reader is not in the bundle and still ships as its own file;
+     2. nothing on the Home path prewarms or opens it at start-up;
+     3. one opener, APL.openQuran, and it loads the reader through APL.loadFail - so a missing file is a message on
+        the screen with a retry, not a dead press;
+     4. the surah names the Home card needs are in the bundle (js/surah-names.js), so the card works before the
+        reader has ever been opened;
+     5. the reader's own index path still reads the index only - no surah text at open.
 */
 "use strict";
 var assert = require("assert");
 var fs = require("fs");
 var path = require("path");
 
-var q = fs.readFileSync(path.join(__dirname, "..", "app", "js", "quran.js"), "utf8");
-var home = fs.readFileSync(path.join(__dirname, "..", "app", "js", "abrar-home.js"), "utf8");
+var APP = path.join(__dirname, "..", "app", "js");
+function read(f) { return fs.readFileSync(path.join(APP, f), "utf8"); }
 
-/* the export exists and calls load() only */
-assert.ok(/prewarm: function \(\) \{ try \{ if \(!opened && !data\) load\(\); \} catch \(e\) \{\} \}/.test(q),
-    "APL.quran.prewarm is missing, or it does more than fetch the index");
+var q = read("quran.js");
+var home = read("abrar-home.js");
+var chrome = read("abrar-chrome.js");
+var build = read("build.js");
+var names = read("surah-names.js");
 
-/* load() is the index path: meta.json only, no surah file */
+/* 1. out of the bundle, still shipped */
+assert.ok(build.indexOf('"js/quran.js"') < 0, "js/quran.js is back in the bundle manifest");
+assert.ok(fs.existsSync(path.join(APP, "quran.js")), "js/quran.js is not in the tree, so the opener has nothing to load");
+assert.ok(build.indexOf('"js/surah-names.js"') >= 0, "js/surah-names.js is not in the bundle");
+
+/* 2. nothing prewarms or opens the reader on the Home path */
+assert.ok(home.indexOf("APL.quran.prewarm") < 0, "the Home screen still prewarms the reader, which puts its 135 KB back at start-up");
+/* the opener is the only route the Home screen uses (a direct APL.quran.open() is a dead press while the reader
+   is lazy); the fallbacks inside the opener's own call sites are fine, so count the opener's uses instead */
+assert.ok((home.match(/APL\.openQuran/g) || []).length >= 4, "the Home screen does not go through APL.openQuran for the mushaf and its verses");
+
+/* 3. one opener, with the failure surface */
+var opener = chrome.slice(chrome.indexOf("function openQuran("), chrome.indexOf("APL.openQuran = openQuran;"));
+assert.ok(opener.length > 100, "APL.openQuran is missing");
+assert.ok(/APL\.loadFail\.load\(\["js\/quran\.js"\]/.test(opener), "APL.openQuran does not load the reader through the failure surface");
+assert.ok(/APL\.loadFail\.show\("js\/quran\.js"/.test(chrome), "a failed mushaf load has no message naming the file");
+assert.ok(/APL\.quran\.atVerse\(a, b\)/.test(opener), "APL.openQuran lost the verse route");
+assert.ok(/APL\.quran\.resume\(\)/.test(opener), "APL.openQuran lost the resume route");
+
+/* 4. the names the Home card needs are in the bundle */
+assert.ok(/APL\.SN_EN = SN_EN/.test(names), "js/surah-names.js does not export the list");
+assert.ok(/APL\.SN_EN && APL\.SN_EN\.length === 114/.test(q), "quran.js does not read the bundle's name list");
+assert.ok(/APL\.surahNameEn/.test(home), "the Home verse card does not use the bundle's names");
+assert.ok(/APL\.surahNameEn/.test(read("daily-ayah.js")), "the daily ayah's reference does not use the bundle's names");
+
+/* 5. the index path is still the index only */
 var load = q.slice(q.indexOf("function load() {"), q.indexOf("function pad2("));
-assert.ok(load.indexOf('getJSON("meta.json"') > -1, "load() is not the index fetch");
-assert.ok(load.indexOf("loadJuz") === -1 && load.indexOf("loadRange") === -1,
-    "the prewarm path must not pull a surah's text");
+assert.ok(load.length > 0, "load() is missing from quran.js");
+assert.ok(load.indexOf('getJSON("meta.json"') >= 0, "load() does not read the index");
+assert.ok(!/surah\/|data\/quran\/surah/.test(load), "load() pulls a surah's text at open");
 
-/* it never opens the screen: no open() call in the prewarm body */
-var pre = q.slice(q.indexOf("prewarm: function () {"), q.indexOf("prewarm: function () {") + 220);
-assert.ok(pre.indexOf("open(") === -1, "prewarm must not open the mushaf");
-
-/* the Home Screen calls it, after the first painted frame, on a timer rather than in the boot */
-assert.ok(/APL\.quran\.prewarm\(\)/.test(home), "nothing calls the prewarm");
-/* design round 21: it is scheduled off the painted frame - an idle callback with a timeout, so it
-   never competes with the Home Screen's own paint - and still never runs inside the boot itself */
-assert.ok(/requestIdleCallback\(go, \{ timeout: 2500 \}\)|setTimeout\(go, 1500\)/.test(home),
-    "the prewarm must be scheduled after the painted frame, not run inside the boot");
-
-console.log("mushaf-prewarm: ok");
+console.log("ok   mushaf: the reader is lazy and opened through APL.openQuran with a message on failure, the names stay in the bundle, and the index path is still the index only");

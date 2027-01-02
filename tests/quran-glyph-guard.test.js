@@ -27,7 +27,9 @@ function marker(file) {
     return { src: src, open: decode(m[1]), close: decode(m[2]) };
 }
 
-["app/js/quran.js", "app/js/app.bundle.js"].forEach(function (f) {
+/* 2 Jan 2027: js/quran.js is lazy now, so the bundle no longer holds the mushaf's markup - the reader is the one
+   file that prints this mark, and the tafsir surfaces it carries are checked inside it. */
+["app/js/quran.js"].forEach(function (f) {
     var b = marker(f);
     assert.ok(b.open.indexOf("\uFD3F") > -1, f + ": the ayah marker must open with U+FD3F");
     assert.ok(b.close.indexOf("\uFD3E") > -1, f + ": the ayah marker must close with U+FD3E");
@@ -45,4 +47,4 @@ function marker(file) {
     var marks = (b.src.match(/\\ufd3f/g) || []).length;
     assert.ok(marks >= 3, f + ": the page, the tafsir badge and the tafsir window must all print the ornate pair (found " + marks + ")");
 });
-console.log("ok   ayah marker is U+FD3F <digits> U+FD3E on the page and in both tafsir surfaces, in quran.js and in the bundle");
+console.log("ok   ayah marker is U+FD3F <digits> U+FD3E on the page and in both tafsir surfaces, in the lazy reader");

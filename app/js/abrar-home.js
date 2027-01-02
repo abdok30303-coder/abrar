@@ -91,7 +91,7 @@
     var NAV_ITEMS = [
         { key: "home", ar: "الرئيسية", en: "Home", icon: "home", run: function () { focusTile(heroEl, primaryIdx); } },
         { key: "prayer", ar: "الصلاة", en: "Prayer", icon: "prayer", run: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
-        { key: "mushaf", ar: "المصحف", en: "Mushaf", icon: "mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
+        { key: "mushaf", ar: "المصحف", en: "Mushaf", icon: "mushaf", run: function () { if (APL.openQuran) APL.openQuran(); else if (APL.quran) APL.quran.open(); } },
         /* 13 Dec 2026 (owner): the listening page had no entry of its own - it was reachable only from the prayer
            page's tools card and a home tile. It sits next to the Mushaf, where the owner asked for it. */
         { key: "listen", ar: "الاستماع", en: "Listen", icon: "headphones", run: function () { if (APL.openListen) APL.openListen(); } },
@@ -686,8 +686,10 @@
                 stackData.ayah = v;
                 var ref = v.ref;
                 try {
-                    if (APL.lang !== "ar" && APL.quran && APL.quran.surahName && v.s) {
-                        ref = (APL.lang === "fr" ? "Sourate " : "Surah ") + APL.quran.surahName(v.s) + (APL.lang === "fr" ? " : " : ": ") + v.a;
+                    /* 2 Jan 2027: the name comes from the bundle's 1.4 KB table (APL.SN_EN), not from the mushaf
+                       reader - the reader is lazy now and an English/French Home must still name the surah. */
+                    if (APL.lang !== "ar" && APL.surahNameEn && v.s) {
+                        ref = (APL.lang === "fr" ? "Sourate " : "Surah ") + APL.surahNameEn(Number(v.s)) + (APL.lang === "fr" ? " : " : ": ") + v.a;
                     }
                 } catch (eR) {}
                 putText("ayah", v.text, ref);
@@ -786,8 +788,8 @@
         if (kind === "ayah") {
             var v = stackData.ayah;
             try {
-                if (v && APL.quran && APL.quran.atVerse) { APL.quran.atVerse(v.s, v.a); return; }
-                if (APL.quran) { APL.quran.open(); return; }
+                if (v && APL.openQuran) { APL.openQuran(v.s, v.a); return; }
+                if (APL.openQuran) { APL.openQuran(); return; }
             } catch (eA) {}
             if (APL.prayerPage && APL.prayerPage.open) APL.prayerPage.open();
             return;
@@ -823,8 +825,8 @@
         var jump = function () {
             try {
                 var v = APL.dailyAyah ? APL.dailyAyah.today() : null;
-                if (v && APL.quran && APL.quran.atVerse) { APL.quran.atVerse(v.s, v.a); return; }
-                if (APL.quran) { APL.quran.open(); return; }
+                if (v && APL.openQuran) { APL.openQuran(v.s, v.a); return; }
+                if (APL.openQuran) { APL.openQuran(); return; }
             } catch (e) {}
             if (APL.prayerPage && APL.prayerPage.openHekam) APL.prayerPage.openHekam();
         };
@@ -1073,9 +1075,9 @@
            from the bar and from the reading screen. */
         var run = function () {
             try {
-                if (APL.quran && APL.quran.resume) { APL.quran.resume(); return; }
+                if (APL.openQuran) { APL.openQuran("resume"); return; }
                 if (APL.khatma && APL.khatma.open) { APL.khatma.open(page); return; }
-                if (APL.quran) APL.quran.open(page);
+                if (APL.openQuran) APL.openQuran(page);
             } catch (e) {}
         };
         card.addEventListener("click", run);
@@ -1371,19 +1373,12 @@
                     whenFree(function () {
                         if (global.APL_DRAW_SHELF) { var draw = global.APL_DRAW_SHELF; global.APL_DRAW_SHELF = null; global.setTimeout(draw, 0); }
                     });
-                    /* v0.2.1 (AI round 9): the mushaf's index is fetched while the TV sits on the Home
-                       Screen, so the first press on «المصحف» does not wait for it. */
-                    /* design round 21: on an idle callback rather than a flat 1.5s, so the index is
-                       usually there before the first press (the mushaf's cold open measured 380ms with
-                       the index still pending and 140ms with it loaded) and never competes with the
-                       Home Screen's own paint. The timeout is the guarantee, not the schedule. */
-                    whenFree(function () {
-                        var go = function () { try { if (APL.quran && APL.quran.prewarm) APL.quran.prewarm(); } catch (eP) {} };
-                        try {
-                            if (global.requestIdleCallback) global.requestIdleCallback(go, { timeout: 2500 });
-                            else global.setTimeout(go, 1500);
-                        } catch (eI) { global.setTimeout(go, 1500); }
-                    });
+                    /* 2 Jan 2027 (main's order: quran.js out of the bundle): this idle prewarm existed because
+                       the mushaf's reader was IN the bundle and only its index was missing at the first press -
+                       it saved 240 ms (380 -> 140) for 0 bytes. Now the reader itself is lazy, so prewarming it
+                       here would fetch the same 135 KB at start-up and give the whole saving back (main's own
+                       measurement of the adhkar preload: the bytes came back inside the first third of a second).
+                       The first press on «المصحف» pays the load once, with a message if it cannot arrive. */
                     /* v0.2.1 (AI round 11, session-resume): the TV tore the webview down on the screen the
                        reader was on; the Home Screen is up and quiet, so put that screen back - silently,
                        once, and only if it is still a screen this build can open. */

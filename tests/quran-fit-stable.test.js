@@ -32,7 +32,7 @@ function runOnce(tag) {
     var index = path.join(dir, "index.html");
     var html = fs.readFileSync(index, "utf8");
     html = html.replace('<script src="js/build.js"></script>',
-        '<script src="stub.js"></script>\n    <script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(String(e.message||e.error));});</script>\n    <script src="js/build.js"></script>\n    <script src="quranfitprobe.js"></script>');
+        '<script src="stub.js"></script>\n    <script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(String(e.message||e.error));});</script>\n    <script src="js/build.js"></script>\n    <script src="js/quran.js"></script>\n    <script src="quranfitprobe.js"></script>');
     fs.writeFileSync(index, html);
     var port = tag === "a" ? 8961 : 8962;
     var server = cp.spawn("python3", ["-m", "http.server", String(port)], { cwd: dir, stdio: "ignore" });

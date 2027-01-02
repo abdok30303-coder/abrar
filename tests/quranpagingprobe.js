@@ -7,7 +7,7 @@ window.addEventListener("load", function () {
            header on the paper itself (.mq__subtitle), which is the same fact in the same words. */
         function pos() { var p = document.querySelector(".mq__subtitle") || document.querySelector(".mq-read-head__pos"); return p ? p.textContent : "none"; }
         function key(code) { document.dispatchEvent(new KeyboardEvent("keydown", { keyCode: code, which: code, bubbles: true, cancelable: true })); }
-        try { APL.quran.open(); } catch (e) { out.push("open_failed=" + e.message); }
+        try { if (APL.openQuran) APL.openQuran(); else APL.quran.open(); } catch (e) { out.push("open_failed=" + e.message); }
         setTimeout(function () {
             out.push("p0=" + pos());
             key(37);                                   /* left: the next page */

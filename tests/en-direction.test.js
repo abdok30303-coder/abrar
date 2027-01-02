@@ -45,20 +45,26 @@ ok(/var deeper = APL\.lang === "ar" \? "\\u2039" : "\\u203a"/.test(pp), "the go-
 /* ---- 4. the surah-name list is exported, and home uses it ---- */
 var q = src("quran.js");
 ok(/surahName: function/.test(q), "quran.js does not export its surah-name list");
-ok(/var SN_EN = \[/.test(q), "quran.js lost its English surah-name list");
+/* 2 Jan 2027: js/quran.js left the bundle, so the 114 English names live in js/surah-names.js (in the bundle) and
+   the reader reads them from there. The invariant is unchanged: one list, exported, and the verse reference uses it
+   before the reader has ever been opened. */
+var sn = src("surah-names.js");
+ok(/var SN_EN = \[/.test(sn), "js/surah-names.js lost the English surah-name list");
+ok(/APL\.SN_EN = SN_EN/.test(sn), "js/surah-names.js does not export the list");
+ok(/APL\.SN_EN && APL\.SN_EN\.length === 114/.test(q), "quran.js does not read the bundle's list");
 var da = src("daily-ayah.js");
-ok(/APL\.quran\.surahName\(v\.s\)/.test(da), "home's verse reference does not use the exported surah names");
+ok(/APL\.surahNameEn\(|APL\.quran\.surahName\(v\.s\)/.test(da), "home's verse reference does not use the exported surah names");
 /* 14 Dec 2026 (owner, on the French Home shot): French keeps the Arabic reference no more - «سورة القصص: 24»
    was the last Arabic line on a French screen. The gate is «not Arabic» now, and French takes «Sourate» with
    French spacing before the colon while every other language takes «Surah». */
-ok(/APL\.lang !== "ar" && APL\.quran && APL\.quran\.surahName/.test(da), "home's verse reference is not gated on a non-Arabic language");
+ok(/APL\.lang !== "ar" && APL\.surahNameEn/.test(da), "home's verse reference is not gated on a non-Arabic language");
 ok(da.indexOf('(APL.lang === "fr" ? "Sourate " : "Surah ")') >= 0, "the French verse reference does not say «Sourate»");
 ok(da.indexOf('(APL.lang === "fr" ? " : " : ": ")') >= 0, "the French verse reference does not use French spacing before the colon");
 ok(da.indexOf('APL.lang !== "fr"') < 0, "the verse reference still excludes French");
 /* the English list must cover all 114 surahs, or a reference would fall back to Arabic mid-sentence */
-var names = q.match(/var SN_EN = \[([\s\S]*?)\];/)[1].split('", "').length;
+var names = sn.match(/var SN_EN = \[([\s\S]*?)\];/)[1].split('", "').length;
 ok(/typeof x === "number"/.test(q), "surahName does not take a surah number, so home gets an Arabic name before the mushaf data loads");
-var list = q.match(/var SN_EN = \[([\s\S]*?)\];/)[1].replace(/^"|"$/g, "").split('", "');
+var list = sn.match(/var SN_EN = \[([\s\S]*?)\];/)[1].replace(/^"|"$/g, "").split('", "');
 ok(list[16] === "Al-Isra", "surah 17 is " + list[16] + ", not Al-Isra");
 ok(list[1] === "Al-Baqarah", "surah 2 is " + list[1] + ", not Al-Baqarah");
 ok(names === 114, "English surah-name list has " + names + " names, not 114");

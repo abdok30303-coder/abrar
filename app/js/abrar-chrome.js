@@ -603,6 +603,31 @@
         if (APL.toast) APL.toast(L("تعذّر فتح هذه الصفحة", "Couldn't open this page"), true);
     }
     APL.openListen = openListen;
+
+    /* 2 Jan 2027 (main's order): js/quran.js is 134,780 bytes and it is the mushaf reader. The Arabic Home never
+       needs it (its card reads the surah name, which is in the bundle now); an English or French Home reads the
+       name from APL.SN_EN. So the reader leaves the bundle and arrives on the first press, with the same failure
+       surface as every other lazy screen - a press that cannot load says so and OK retries.
+       open(page) opens the reader; openVerse(s, a) jumps to a verse; resume() goes back to the saved position. */
+    function openQuran(a, b) {
+        var run = function () {
+            if (!APL.quran) { quranFail(); return; }
+            try {
+                if (b !== undefined && APL.quran.atVerse) { APL.quran.atVerse(a, b); return; }
+                if (a === "resume" && APL.quran.resume) { APL.quran.resume(); return; }
+                APL.quran.open(a);
+            } catch (e) { quranFail(); }
+        };
+        if (APL.quran) { run(); return true; }
+        if (!APL.lazyLoad || !APL.loadFail) { quranFail(); return false; }
+        APL.loadFail.load(["js/quran.js"], run);
+        return true;
+    }
+    function quranFail() {
+        if (APL.loadFail) { APL.loadFail.show("js/quran.js", function () { openQuran(); }); return; }
+        if (APL.toast) APL.toast(L("تعذّر فتح هذه الصفحة", "Couldn't open this page"), true);
+    }
+    APL.openQuran = openQuran;
     /* 2 Jan 2027 (measured): the adhkar screen's first open waited 896 ms for js/adhkar-more.js - the grid itself
        builds in 16 ms once the file is there. The file is fetched while the TV sits on the Home Screen, from an
        idle callback, exactly like the tasbih and the hadith above. */
@@ -700,7 +725,7 @@
     var ITEMS = [
         { ar: "الرئيسية", icon: "home", en: "Home", go: function () { if (APL.abrarHome) APL.abrarHome.open(); } },
         { ar: "الصلاة", icon: "prayer", en: "Prayer", go: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
-        { ar: "المصحف", icon: "mushaf", en: "Mushaf", go: function () { if (APL.quran) APL.quran.open(); } },
+        { ar: "المصحف", icon: "mushaf", en: "Mushaf", go: function () { if (APL.openQuran) APL.openQuran(); else if (APL.quran) APL.quran.open(); } },
         /* 13 Dec 2026 (owner): the listening page, next to the Mushaf */
         { ar: "الاستماع", icon: "headphones", en: "Listen", go: function () { if (APL.openListen) APL.openListen(); } },
         { ar: "الأذكار", icon: "adhkar", en: "Adhkar", go: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },

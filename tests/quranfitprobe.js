@@ -8,6 +8,8 @@ window.addEventListener("load", function () {
     function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     (async function () {
         try {
+            /* 2 Jan 2027: the reader is lazy - ask the opener for it (which is what a press does), then wait */
+            if (window.APL && !APL.quran && APL.openQuran) { try { APL.openQuran(); } catch (eQ) {} }
             for (var i = 0; i < 80 && !(window.APL && APL.quran); i++) await wait(100);
             if (!window.APL || !APL.quran) return finish("FIT-FAIL no APL.quran");
             var pages = [1, 2, 20, 100, 604], out = [], j;

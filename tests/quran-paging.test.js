@@ -33,7 +33,7 @@ fs.copyFileSync(path.join(__dirname, "quranpagingprobe.js"), path.join(dir, "qur
 var index = path.join(dir, "index.html");
 var html = fs.readFileSync(index, "utf8");
 html = html.replace('<script src="js/build.js"></script>',
-    '<script src="stub.js"></script>\n    <script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(String(e.message||e.error));});</script>\n    <script src="js/build.js"></script>\n    <script src="quranpagingprobe.js"></script>');
+    '<script src="stub.js"></script>\n    <script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(String(e.message||e.error));});</script>\n    <script src="js/build.js"></script>\n    <script src="js/quran.js"></script>\n    <script src="quranpagingprobe.js"></script>');
 fs.writeFileSync(index, html);
 
 var port = 8981;
