@@ -19259,8 +19259,19 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
                 finally { adhBuildNow = false; }                            /* a throw must not leave the flag stuck on */
             };
             adhCancelBuild(); adhBuildNow = true;
+            /* 2 Jan 2027 (measured while taking a picture of this screen): the grid was built only from a
+               requestAnimationFrame callback, and when frames do not come - a headless capture, a TV that has
+               stopped painting, a screen that is not visible - the page sat on «جارٍ فتح الأذكار…» with nothing on
+               it and no way forward. The frame is still the fast path; a 400 ms timer is the guarantee, and
+               `later` is idempotent (adhBuildNow guards it), so whichever comes first wins and the other does
+               nothing. */
+            var guard = 0;
             if (global.requestAnimationFrame) {
                 adhRaf = global.requestAnimationFrame(function () { adhRaf = 0; adhTimer = global.setTimeout(later, 0); });
+                guard = global.setTimeout(function () { if (adhBuildNow) later(); }, 400);
+                var clearGuard = function () { if (guard) { try { global.clearTimeout(guard); } catch (eG) {} guard = 0; } };
+                adhTimer = 0;
+                global.setTimeout(clearGuard, 1200);
             } else adhTimer = global.setTimeout(later, 0);
             return false;                      /* let render() put the ring on that line */
         }

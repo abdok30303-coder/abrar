@@ -14,7 +14,7 @@ viewport is exactly 1920x1080.
 Usage:
   python3 tools/shot.py OUT.png [--probe FILE.js] [--hash '#ar'] [--settle MS] [--seed] [--lang ar] [--city makkah] [--size 1280x720] [--scale 0.667]
 """
-import os, re, shutil, socket, subprocess, sys, tempfile, threading, http.server, functools
+import json, os, re, shutil, socket, subprocess, sys, tempfile, threading, http.server, functools
 
 CHROME = shutil.which("google-chrome") or shutil.which("chromium") or "google-chrome"
 W, H = 1920, 1080
@@ -55,7 +55,10 @@ def build_site(probe_js, seed, prefs_js=""):
         # 1 Jan 2027 (improvement round 1): --seed skipped the what's-new panel but not the first-run country grid, so
         # every "seeded" shot was a picture of the first-run screen. apl.firstrun.city is the flag shouldShow() reads.
         s = s.replace("<script src=\"js/build.js\">",
-                      "<script>try{localStorage.setItem(\"apl.newsSeen\"," + build_version() + ");localStorage.setItem('apl.newsSeenEver','1');"
+                      # 2 Jan 2027: the version was written unquoted (setItem("apl.newsSeen",1.0.93)), which is a
+                      # SYNTAX error in the inline script - so the whole seed threw and every --seed shot since 1 Jan
+                      # was a picture of the first-run country grid, not of the screen asked for. Quoted now.
+                      "<script>try{localStorage.setItem(\"apl.newsSeen\"," + json.dumps(build_version()) + ");localStorage.setItem('apl.newsSeenEver','1');"
                       "localStorage.setItem('apl.firstrun.city','1');}catch(e){}</script>"
                       "<script src=\"js/build.js\">", 1)
     if prefs_js:
@@ -118,8 +121,12 @@ def main():
         prefs["language"] = a[a.index("--lang") + 1]
     if "--city" in a:
         prefs["prayerCity"] = a[a.index("--city") + 1]
+    # 2 Jan 2027: this wrote apl.firstrun.city = "" whenever --lang was passed without --city, and an empty string is
+    # falsy to the first-run check - so every shot taken with --lang but no --city drew the country grid on top of the
+    # screen asked for (the seed above was correct; this line undid it). The key is written only when there is a city.
     prefs_js = ("<script>try{localStorage.setItem(\"apl.prefs\",JSON.stringify(" + repr(prefs).replace("'", '"') + "));"
-                "localStorage.setItem(\"apl.firstrun.city\",\"" + prefs.get("prayerCity", "") + "\");}catch(e){}</script>") if prefs else ""
+                + ("localStorage.setItem(\"apl.firstrun.city\",\"" + prefs["prayerCity"] + "\");" if prefs.get("prayerCity") else "")
+                + "}catch(e){}</script>") if prefs else ""
     tmp, site = build_site(probe_js, seed, prefs_js)
     httpd, url = serve(site)
     if "--hash" in a:
