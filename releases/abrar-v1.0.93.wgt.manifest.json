@@ -1,6 +1,6 @@
 {
- "built_at": "2027-01-02T02:03:53Z",
- "commit": "49ab3255fc251f6d00e45d780164bcb93dbefd1e",
+ "built_at": "2027-01-02T02:04:54Z",
+ "commit": "c17e48c54e3bda1224e6e6b13f3af7427d29c2b7",
  "files": {
   "LICENSES.md": {
    "pkg_norm_sha256": "246bc61dbd463aace46d51f20c272496eaf7b611f29495f90020399fa50ba87c",
@@ -879,7 +879,7 @@
   },
   "js/build.js": {
    "pkg_norm_sha256": "a0886801db64ad92f1a70423ef583751f02eea2eb466e7ac9c879157734d6545",
-   "pkg_sha256": "2bf21d302d8f16f1b07dc282cc4d87de7e159ad439c3dbc294f792b065e624a6",
+   "pkg_sha256": "f02c0e63c7523687f9e15817d006ffad7f03a6e28ce793cf6aa4957054a422ad",
    "src_sha256": "a0886801db64ad92f1a70423ef583751f02eea2eb466e7ac9c879157734d6545"
   },
   "js/chess-engine.js": {
@@ -977,6 +977,11 @@
    "pkg_sha256": "da7162a56056729801372fc0d0c5b4a02b9ebde63f65d7b6edff5cb071567c00",
    "src_sha256": "da7162a56056729801372fc0d0c5b4a02b9ebde63f65d7b6edff5cb071567c00"
   },
+  "js/quran.js": {
+   "pkg_norm_sha256": "ce6d35403f9e8d8a83c27b0b39338ac7aca2d328cad65cfa15bb78bddeee8c2b",
+   "pkg_sha256": "ce6d35403f9e8d8a83c27b0b39338ac7aca2d328cad65cfa15bb78bddeee8c2b",
+   "src_sha256": "ce6d35403f9e8d8a83c27b0b39338ac7aca2d328cad65cfa15bb78bddeee8c2b"
+  },
   "js/retire-engine.js": {
    "pkg_norm_sha256": "bf15d769dfa60f00d14d14061a7640dfb8fed87ac59a8366bcbe7c3e4afd46b5",
    "pkg_sha256": "bf15d769dfa60f00d14d14061a7640dfb8fed87ac59a8366bcbe7c3e4afd46b5",
@@ -1073,7 +1078,7 @@
    "src_sha256": "911d02098a793a44d1ee389d36f72a5e635de28c4717793671f2493176bfc284"
   }
  },
- "manifest_written": "2027-01-02T02:03:55Z",
+ "manifest_written": "2027-01-02T02:04:56Z",
  "minified": [
   "css/abrar-blackout.css",
   "css/abrar-calc.css",
@@ -1099,8 +1104,8 @@
   "js/app.bundle.js"
  ],
  "package": "abrar-v1.0.93.wgt",
- "package_sha256": "f1dc84f658a93f4aaf468bba30b7a3a099e50568f88fd51199fc0396ccfde5f6",
- "package_size": 9223876,
+ "package_sha256": "8862e598b92a8eb4f4638542998a79c45089eb62395a2ebeb049fc60ace62c0a",
+ "package_size": 9262701,
  "tree_dirty": false,
  "version": "1.0.93"
 }
