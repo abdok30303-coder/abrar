@@ -2806,6 +2806,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     function openWeather() {
+        /* 2 Jan 2027 (found by the new cold-open entry for this screen): called on a page that had never been
+           built, buildWeather() reached `bodyEl.innerHTML` with bodyEl undefined and threw
+           «Cannot set properties of undefined (setting 'innerHTML')». Both of today's callers (the home weather
+           card and the prayer page's own weather button) open the page first, so a viewer never saw it - but a
+           public entry that throws on a cold page is a trap for the next caller. open() builds the shell and is a
+           no-op redraw when the page is already open. */
+        if (!root) open();
         mainReturn = focusIndex;
         mode = "weather";
         focusIndex = 0;

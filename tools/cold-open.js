@@ -33,7 +33,14 @@ var SCREENS = [
     ["sahaba", "APL.abrarSahaba && APL.abrarSahaba.open()", "APL.abrarSahaba", ".sah .ard__row, .ard__list--flat .ard__row"],
     /* 2 Jan 2027: talawat is lazy now, so a direct APL.abrarTalawat.open() is a no-op on a cold page - the real
        entry is the radio's «تلاوات مختارة» row, which is where a viewer goes. */
-    ["talawat", "(function(){ try { APL.abrarRadio.open(); } catch (e) {} setTimeout(function(){ var b = document.querySelector('.ard__btn--talawat'); if (b) b.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, 400); return true; })()", "APL.abrarTalawat", ".tlw"]
+    ["talawat", "(function(){ try { APL.abrarRadio.open(); } catch (e) {} setTimeout(function(){ var b = document.querySelector('.ard__btn--talawat'); if (b) b.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, 400); return true; })()", "APL.abrarTalawat", ".tlw"],
+    /* 2 Jan 2027: the four screens inside js/prayer-page.js that the bar and the drawer open directly. They are in
+       the boot bundle today, so they cannot be "not loaded yet" - but a dead press on any of them is the same
+       failure, and nothing was pressing them from a cold page until now. */
+    ["prayer", "APL.prayerPage.open()", "APL.prayerPage", ".pw__grid, .pw__col"],
+    ["hekam", "APL.prayerPage.openHekam()", "APL.prayerPage", ".adhh-grid--hk .adhh-tile, .adhh-tile"],
+    ["weather", "APL.prayerPage.openWeather()", "APL.prayerPage", "[class*=wx], [class*=weather], .aplpage__body"],
+    ["stations", "APL.prayerPage.openStations()", "APL.prayerPage", ".ard__row"]
 ];
 if (ONLY) SCREENS = SCREENS.filter(function (s) { return s[0] === ONLY; });
 
