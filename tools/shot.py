@@ -102,7 +102,11 @@ def serve(site):
 
 def chrome(url, win_h, out_png, budget):
     tmp = tempfile.mkdtemp(prefix="prof-")
-    args = [CHROME, "--headless=new", "--no-sandbox", "--disable-gpu", "--user-data-dir=" + tmp,
+    # 2 Jan 2027 (Tasks screen): --headless=new drops the painted layer of UI that is created after the first
+    # layout (the nav bar and the foot line on a screen opened by a probe were laid out at y=924 and never drawn,
+    # while old headless draws them). SHOT_HEADLESS=old is the verification capture for a screen whose bottom
+    # matters; the default stays new, which is what the rest of the pictures were taken with.
+    args = [CHROME, "--headless=" + os.environ.get("SHOT_HEADLESS", "new"), "--no-sandbox", "--disable-gpu", "--user-data-dir=" + tmp,
             "--window-size=%d,%d" % (W, win_h), "--force-device-scale-factor=" + str(SCALE),
             "--virtual-time-budget=%d" % budget,
             # 2 Jan 2027 (main, Tasks bar): under --virtual-time-budget Chrome can hand back a frame drawn from
