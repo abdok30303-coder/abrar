@@ -262,6 +262,148 @@ typeof globalThis === "undefined" && (window.globalThis = window);
 })(window);
 
 ;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/lazy-load.js"]=1;
+/* === js/load-fail.js === */
+/* ============================================================
+   load-fail.js — one failure surface for every lazy module.
+
+   2 Jan 2027 (main's measurement, every lazy file answered 404): five of the seven lazy modules failed SILENTLY.
+   js/riyad.js said «تعذّر تحميل الصفحة · الملف ناقص أو التحميل وقف» and that was the only one. The rest either
+   did nothing at all (js/tasbih.js, js/tasbih-engine.js, js/quran-audio.js, js/qa-mi-timings.js - the press was
+   dead and the app stayed on Home) or, worse, showed a screen that looked finished (js/adhkar-more.js: five
+   sections instead of twenty-seven, with «جارٍ فتح الأذكار…» still on it). Zero JS errors in every case: a silent
+   failure, which is worse than a crash.
+
+   This file is the one place that says so. It is in the bundle (2 KB) so it is always there when a lazy file is
+   not:
+
+     APL.loadFail.load(["js/tasbih-engine.js", "js/tasbih.js"], openNow)
+        loads in order; the first failure, or a load still running after 8 s, puts a message on the screen with
+        the file's name and a retry on OK. Nothing waits for ever and nothing fails without a word.
+     APL.loadFail.show(file, retry)   the message alone (a caller that loads its own way)
+     APL.loadFail.hide()              take it down (a successful load or a Back does this)
+
+   The message is a fixed box above the bottom bar: it does not take the remote, the screen behind it still
+   navigates, OK retries and Back dismisses. When the missing file is put back, the next press loads it and the
+   screen opens - no restart (js/lazy-load.js keeps a failed path retryable).
+   ============================================================ */
+(function (global) {
+    "use strict";
+    var APL = global.APL = global.APL || {};
+    var doc = global.document;
+
+    var WATCHDOG_MS = 8000;      /* a load still running after this is a failure the viewer is told about */
+    var box = null, keyH = null, retryFn = null;
+
+    function lang() { return APL.lang === "ar" ? "ar" : (APL.lang === "fr" ? "fr" : "en"); }
+    function T(a, e, f) { var l = lang(); return l === "ar" ? a : (l === "fr" ? (f || e) : e); }
+
+    var CSS =
+        "#apl-loadfail{position:fixed;left:50%;bottom:128px;transform:translateX(-50%);z-index:9400;max-width:1120px;" +
+        "padding:18px 36px;border-radius:18px;background:rgba(20,15,11,.95);color:#fff;text-align:center;" +
+        "box-shadow:0 0 0 2px rgba(217,161,132,.6),0 12px 34px rgba(0,0,0,.6);font-size:26px;line-height:1.45}" +
+        "#apl-loadfail .lf-t{font-size:30px;font-weight:700;color:#f2d9c7}" +
+        "#apl-loadfail .lf-s{margin-top:6px;font-size:24px;opacity:.95}" +
+        "#apl-loadfail .lf-f{margin-top:4px;font-size:19px;opacity:.55;direction:ltr;unicode-bidi:embed}" +
+        /* 1280x720: the box keeps one line per part instead of growing over the grid it is describing */
+        "@media (max-height:800px){#apl-loadfail{bottom:96px;padding:12px 24px;font-size:20px}" +
+        "#apl-loadfail .lf-t{font-size:23px}#apl-loadfail .lf-s{font-size:19px}#apl-loadfail .lf-f{font-size:15px}}";
+
+    function ensureCss() {
+        if (!doc || doc.getElementById("apl-loadfail-css")) return;
+        var s = doc.createElement("style");
+        s.id = "apl-loadfail-css";
+        s.textContent = CSS;
+        (doc.head || doc.documentElement).appendChild(s);
+    }
+
+    function hide() {
+        retryFn = null;
+        if (keyH) { try { doc.removeEventListener("keydown", keyH, true); } catch (e) {} keyH = null; }
+        if (box) { try { if (box.parentNode) box.parentNode.removeChild(box); } catch (e2) {} box = null; }
+    }
+
+    function onKey(ev) {
+        var k = ev.keyCode || ev.which;
+        /* OK / Enter: try the load again. Back: put the message away and let the viewer carry on. */
+        if (k === 13 || k === 29443) {
+            try { ev.preventDefault(); ev.stopPropagation(); } catch (e) {}
+            var r = retryFn; hide();
+            if (r) { try { r(); } catch (e2) {} }
+            return;
+        }
+        if (k === 461 || k === 8 || k === 27) {
+            try { ev.stopPropagation(); } catch (e) {}
+            hide();
+        }
+    }
+
+    function show(file, retry) {
+        if (!doc || !doc.body) return;
+        ensureCss();
+        if (!box) {
+            box = doc.createElement("div");
+            box.id = "apl-loadfail";
+            box.setAttribute("role", "status");
+            doc.body.appendChild(box);
+        }
+        var name = String(file || "").replace(/^js\//, "");
+        box.innerHTML =
+            '<div class="lf-t">' + T("\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u062C\u0632\u0621 \u0645\u0646 \u0627\u0644\u062A\u0637\u0628\u064A\u0642",
+                "Part of the app didn't load", "Une partie de l'app ne s'est pas charg\u00E9e") + '</div>' +
+            '<div class="lf-s">' + T("\u0627\u0644\u0645\u0644\u0641 \u0646\u0627\u0642\u0635 \u0623\u0648 \u0627\u0644\u062A\u062D\u0645\u064A\u0644 \u0648\u0642\u0641 \u2014 \u062F\u0648\u0633 OK \u0644\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u062A\u0627\u0646\u064A",
+                "A file is missing or loading stopped \u2014 press OK to try again",
+                "Un fichier manque ou le chargement s'est arr\u00EAt\u00E9 \u2014 appuyez sur OK pour r\u00E9essayer") + '</div>' +
+            (name ? '<div class="lf-f">' + name + '</div>' : '');
+        retryFn = (typeof retry === "function") ? retry : null;
+        if (!keyH) { keyH = onKey; try { doc.addEventListener("keydown", keyH, true); } catch (e3) {} }
+    }
+
+    /* Load these files in order, then open. A failure - or a load still running after 8 s - puts the message up
+       with a retry, so no press is dead and no screen waits for ever. Files already loaded are instant
+       (js/lazy-load.js answers true from its own table). */
+    function load(files, onOk) {
+        if (!files || !files.length) { if (onOk) { try { onOk(); } catch (e) {} } return; }
+        if (!APL.lazyLoad) { show(files[0], null); return; }
+        var i = 0;
+        function step() {
+            if (i >= files.length) {
+                hide();
+                if (onOk) { try { onOk(); } catch (e) {} }
+                return;
+            }
+            var f = files[i++], spoke = false, timer = 0;
+            function again() { i = 0; step(); }
+            timer = global.setTimeout(function () {
+                if (spoke) return;
+                spoke = true;
+                show(f, again);
+            }, WATCHDOG_MS);
+            APL.lazyLoad(f, function (ok) {
+                if (spoke) {
+                    /* the watchdog spoke first: a late arrival is still good news - carry on with the chain */
+                    if (ok) { hide(); step(); }
+                    return;
+                }
+                spoke = true;
+                try { global.clearTimeout(timer); } catch (e) {}
+                if (!ok) { show(f, again); return; }
+                step();
+            });
+        }
+        step();
+    }
+
+    APL.loadFail = {
+        load: load,
+        show: show,
+        hide: hide,
+        isShown: function () { return !!box; },
+        text: function () { return box ? String(box.textContent || "") : ""; },
+        _watchdogMs: WATCHDOG_MS
+    };
+})(window);
+
+;(window.APL_BUNDLE_DONE=window.APL_BUNDLE_DONE||{})["js/load-fail.js"]=1;
 /* === js/inflate.js === */
 /* ============================================================
    inflate.js — raw DEFLATE (RFC 1951) decompression, no dependency.
@@ -18894,6 +19036,28 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     }
     var barsOn = false;
     var adhLastFocus = 0;   /* 12 Dec 2026: the section the reader left on, so a reopen puts the ring back there */
+    /* 2 Jan 2027 (main, every lazy file answered 404): with js/adhkar-more.js missing this screen drew five
+       sections and said nothing - the reader could not tell it was seeing a fifth of the page. The flag is set
+       by a failed (or a too-slow) load and the home says so in its own row, with a retry tile. */
+    var adhkarLibMissing = false;
+    /* One loader for js/adhkar-more.js, used by the open and by the retry tile. A failure - or a load still
+       running after 8 s, which is what a stalled request looks like on a TV - sets adhkarLibMissing and redraws,
+       so the page never waits for ever and never shows five sections as if they were the whole page. */
+    function adhkarLoadMore() {
+        if (!APL.lazyLoad) { adhkarLibMissing = true; try { if (mode === "adhkar-home") render(); } catch (e0) {} return; }
+        openAdhkar.waiting = true;
+        var spoke = false, timer = 0;
+        var land = function (ok) {
+            if (spoke) return;
+            spoke = true;
+            if (timer) { try { global.clearTimeout(timer); } catch (e1) {} timer = 0; }
+            openAdhkar.waiting = false;
+            adhkarLibMissing = !(ok && APL.adhkarLib && APL.adhkarLib.length);
+            try { if (mode === "adhkar-home") render(); } catch (eR) {}
+        };
+        timer = global.setTimeout(function () { land(false); }, 8000);
+        APL.lazyLoad("js/adhkar-more.js", land);
+    }
     function openAdhkar(tab) {
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("prayer");
@@ -18901,13 +19065,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
            screen before the delayed preload lands would see five sections and an empty grid. The screen asks for it
            itself and draws again when it arrives - the same shape openZakat and openMaw use. If the file never
            arrives the five quick lists stay on screen; nothing is blank. */
-        if (APL.lazyLoad && !(APL.adhkarLib && APL.adhkarLib.length) && !openAdhkar.waiting) {
-            openAdhkar.waiting = true;
-            APL.lazyLoad("js/adhkar-more.js", function (ok) {
-                openAdhkar.waiting = false;
-                if (ok && APL.adhkarLib && APL.adhkarLib.length) { try { if (mode === "adhkar-home") render(); } catch (eR) {} }
-            });
-        }
+        if (APL.lazyLoad && !(APL.adhkarLib && APL.adhkarLib.length) && !openAdhkar.waiting) adhkarLoadMore();
         var wasOpenA = openFlag;
         ensureOpen();
         readerHostedPage = !wasOpenA;
@@ -19085,8 +19243,15 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
            list (35): all 24 sleep texts and all 3 waking texts live there, so the cards would repeat them. */
         var lib = [];
         (APL.adhkarLib || []).forEach(function (c, k) { if (k !== 0 && k !== 10) lib.push(k); });
-        titleEl.textContent = ar ? ("الأذكار  " + dg(ADH_TABS.length + lib.length) + " قسمًا")
-            : (TX("Adhkar") + "  " + dg(ADH_TABS.length + lib.length) + " " + TX("sections"));
+        /* when the library file did not arrive the title counts what is missing as well, so "5 sections" is never
+           read as the whole page (the extra count comes from the icon list, which mirrors the library's 24) */
+        var missing = adhkarLibMissing && !lib.length;
+        var total = ADH_TABS.length + (missing ? Math.max(0, ADHH_CAT_ICONS.length - 2) : lib.length);
+        titleEl.textContent = missing
+            ? (ar ? ("الأذكار  " + dg(ADH_TABS.length) + " من " + dg(total) + " قسمًا")
+                  : (TX("Adhkar") + "  " + dg(ADH_TABS.length) + " " + TX("of") + " " + dg(total) + " " + TX("sections")))
+            : (ar ? ("الأذكار  " + dg(total) + " قسمًا")
+                  : (TX("Adhkar") + "  " + dg(total) + " " + TX("sections")));
         subEl.textContent = ar ? "اختار القسم" : TX("Pick a section");
         var zone = el("div", "adh-zone");
         /* v1.41: the seven-day strip is gone. It re-read the tasbih counters into a row that looked like a
@@ -19100,6 +19265,26 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             adhkarCard(grid, "c" + k, LT(APL.adhkarLib[k], 0, 1), ADHH_CAT_ICONS[k] || "book",
                 ((APL.adhkar && APL.adhkar["c" + k]) || []).length);
         });
+        if (missing) {
+            /* the row that says so: a full-width line under the five that did load, then a retry tile in the grid */
+            var miss = el("div", "adh-miss");
+            miss.setAttribute("role", "status");
+            miss.innerHTML = '<div class="adh-miss__t">' +
+                (ar ? ("بقية الأقسام (" + dg(Math.max(0, ADHH_CAT_ICONS.length - 2)) + ") لم تُحمّل")
+                    : (TX("The other sections") + " (" + dg(Math.max(0, ADHH_CAT_ICONS.length - 2)) + ") " + TX("didn't load"))) + '</div>' +
+                '<div class="adh-miss__s">' +
+                (ar ? "الملف ناقص أو التحميل وقف — اختار «إعادة المحاولة» تحت"
+                    : TX("A file is missing or loading stopped — pick \u201CTry again\u201D below")) + '</div>';
+            zone.appendChild(miss);
+            var again = el("div", "adh-card adh-card--retry",
+                '<div class="adh-card__ico">' + APL.icon("refresh", 40, 1.6) + '</div>' +
+                '<div class="adh-card__w"><div class="adh-card__n">' + (ar ? "إعادة المحاولة" : TX("Try again")) + '</div>' +
+                '<div class="adh-card__c">' + (ar ? "تحميل بقية الأقسام" : TX("Load the other sections")) + '</div></div>');
+            var retry = function () { adhkarLoadMore(); try { if (mode === "adhkar-home") render(); } catch (eRT) {} };
+            again.addEventListener("click", retry);
+            grid.appendChild(again);
+            tiles.push({ el: again, run: retry });
+        }
         zone.appendChild(grid);
         bodyEl.appendChild(zone);
         /* design round 25 (Muse 15): three rows of sections sit below the fold and nothing said so. One
@@ -19158,12 +19343,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             if (APL.toast) APL.toast(L("لا توجد أذكار في هذا القسم", "There are no adhkar in this section"));
             return;
         }
-        var go = function () { if (APL.tasbih) APL.tasbih.open(null, { tab: tab }); };
-        if (APL.tasbih) { go(); return; }
-        if (!APL.lazyLoad) return;
+        var go = function () { try { if (APL.tasbih && APL.tasbihEngine) APL.tasbih.open(null, { tab: tab }); else loadFail(); } catch (eG) { loadFail(); } };
+        if (APL.tasbih && APL.tasbihEngine) { go(); return; }
+        if (!APL.lazyLoad) { loadFail(); return; }
+        /* 2 Jan 2027 (main): the engine and the screen are two files and either can be the missing one. Both are
+           required, and a failure is the page's own failure state (the retry tile), not a silent return. */
         APL.lazyLoad("js/tasbih-engine.js", function (ok) {
             if (!ok) { loadFail(); return; }
-            APL.lazyLoad("js/tasbih.js", function (ok2) { if (ok2 && APL.tasbih) go(); else loadFail(); });
+            APL.lazyLoad("js/tasbih.js", function (ok2) { if (ok2 && APL.tasbih && APL.tasbihEngine) go(); else loadFail(); });
         });
     }
 
@@ -32479,18 +32666,28 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        fresh start the module was not there yet and the entry did nothing at all: a dead tab. One opener,
        used by every entry, loads it first and then opens it. */
     function openTasbih() {
-        if (APL.tasbih) { APL.tasbih.open(); return true; }
-        if (!APL.lazyLoad) { tasbihFail(); return false; }
-        APL.lazyLoad("js/tasbih-engine.js", function () {
-            APL.lazyLoad("js/tasbih.js", function (ok) {
-                if (ok && APL.tasbih) APL.tasbih.open(); else tasbihFail();
-            });
+        /* the engine and the screen are two files: with only the screen loaded (the idle preload can land one and
+           not the other) APL.tasbih existed, its open() did nothing without APL.tasbihEngine, and the press was
+           silent - measured with js/tasbih-engine.js answered 404. Both are required before a press counts. */
+        if (APL.tasbih && APL.tasbihEngine) {
+            try { APL.tasbih.open(); } catch (eT) { tasbihFail(); }
+            return true;
+        }
+        if (!APL.lazyLoad || !APL.loadFail) { tasbihFail(); return false; }
+        /* 2 Jan 2027 (main): two files, one press. Both are named in the failure message and both are retried
+           together, so a missing engine or a missing screen is a message on the screen, never a dead tab. */
+        APL.loadFail.load(["js/tasbih-engine.js", "js/tasbih.js"], function () {
+            if (APL.tasbih && APL.tasbihEngine) {
+                try { APL.tasbih.open(); return; } catch (eO) { tasbihFail(); return; }
+            }
+            tasbihFail();
         });
         return true;
     }
     /* Claude's review, 12 Dec 2026 (item 5): a lazy module that never arrives used to leave the press
        with nothing at all - the same silent dead tap as the calculators. A failed load says so. */
     function tasbihFail() {
+        if (APL.loadFail) { APL.loadFail.show("js/tasbih.js", function () { openTasbih(); }); return; }
         if (APL.toast) APL.toast(L("تعذّر فتح هذه الصفحة", "Couldn't open this page"), true);
     }
     APL.openTasbih = openTasbih;
@@ -32522,15 +32719,20 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
        bytes wait until a viewer asks for the screen. A failed load says so instead of a dead tab. */
     function openListen() {
         if (APL.quranAudio) { APL.quranAudio.open(); return true; }
-        if (!APL.lazyLoad) { listenFail(); return false; }
-        APL.lazyLoad("js/qa-mi-timings.js", function () {
-            APL.lazyLoad("js/quran-audio.js", function (ok) {
-                if (ok && APL.quranAudio) APL.quranAudio.open(); else listenFail();
-            });
+        if (!APL.lazyLoad || !APL.loadFail) { listenFail(); return false; }
+        /* 2 Jan 2027 (main): the first file's result was thrown away, so a missing js/qa-mi-timings.js still went on
+           to load the screen and the press did nothing at all. Both files are checked now, both are named in the
+           message, and OK retries the pair. */
+        APL.loadFail.load(["js/qa-mi-timings.js", "js/quran-audio.js"], function () {
+            if (APL.quranAudio && APL.quranAudio.open) {
+                try { APL.quranAudio.open(); return; } catch (e) { listenFail(); return; }
+            }
+            listenFail();
         });
         return true;
     }
     function listenFail() {
+        if (APL.loadFail) { APL.loadFail.show("js/quran-audio.js", function () { openListen(); }); return; }
         if (APL.toast) APL.toast(L("تعذّر فتح هذه الصفحة", "Couldn't open this page"), true);
     }
     APL.openListen = openListen;
@@ -33195,6 +33397,10 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad();
     }
     function openTasbih() {
+        /* 2 Jan 2027 (main): the Home tile loaded the two files itself and threw both results away, so with
+           js/tasbih.js missing the tile was a dead press with no message. One opener now - the bottom bar's,
+           which names the file and retries on OK - so every entry fails the same visible way. */
+        if (APL.openTasbih) { APL.openTasbih(); return; }
         if (APL.tasbih) { APL.tasbih.open(); return; }
         if (!APL.lazyLoad) return;
         APL.lazyLoad("js/tasbih-engine.js", function (ok) {

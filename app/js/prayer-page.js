@@ -292,6 +292,28 @@
     }
     var barsOn = false;
     var adhLastFocus = 0;   /* 12 Dec 2026: the section the reader left on, so a reopen puts the ring back there */
+    /* 2 Jan 2027 (main, every lazy file answered 404): with js/adhkar-more.js missing this screen drew five
+       sections and said nothing - the reader could not tell it was seeing a fifth of the page. The flag is set
+       by a failed (or a too-slow) load and the home says so in its own row, with a retry tile. */
+    var adhkarLibMissing = false;
+    /* One loader for js/adhkar-more.js, used by the open and by the retry tile. A failure - or a load still
+       running after 8 s, which is what a stalled request looks like on a TV - sets adhkarLibMissing and redraws,
+       so the page never waits for ever and never shows five sections as if they were the whole page. */
+    function adhkarLoadMore() {
+        if (!APL.lazyLoad) { adhkarLibMissing = true; try { if (mode === "adhkar-home") render(); } catch (e0) {} return; }
+        openAdhkar.waiting = true;
+        var spoke = false, timer = 0;
+        var land = function (ok) {
+            if (spoke) return;
+            spoke = true;
+            if (timer) { try { global.clearTimeout(timer); } catch (e1) {} timer = 0; }
+            openAdhkar.waiting = false;
+            adhkarLibMissing = !(ok && APL.adhkarLib && APL.adhkarLib.length);
+            try { if (mode === "adhkar-home") render(); } catch (eR) {}
+        };
+        timer = global.setTimeout(function () { land(false); }, 8000);
+        APL.lazyLoad("js/adhkar-more.js", land);
+    }
     function openAdhkar(tab) {
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("prayer");
@@ -299,13 +321,7 @@
            screen before the delayed preload lands would see five sections and an empty grid. The screen asks for it
            itself and draws again when it arrives - the same shape openZakat and openMaw use. If the file never
            arrives the five quick lists stay on screen; nothing is blank. */
-        if (APL.lazyLoad && !(APL.adhkarLib && APL.adhkarLib.length) && !openAdhkar.waiting) {
-            openAdhkar.waiting = true;
-            APL.lazyLoad("js/adhkar-more.js", function (ok) {
-                openAdhkar.waiting = false;
-                if (ok && APL.adhkarLib && APL.adhkarLib.length) { try { if (mode === "adhkar-home") render(); } catch (eR) {} }
-            });
-        }
+        if (APL.lazyLoad && !(APL.adhkarLib && APL.adhkarLib.length) && !openAdhkar.waiting) adhkarLoadMore();
         var wasOpenA = openFlag;
         ensureOpen();
         readerHostedPage = !wasOpenA;
@@ -483,8 +499,15 @@
            list (35): all 24 sleep texts and all 3 waking texts live there, so the cards would repeat them. */
         var lib = [];
         (APL.adhkarLib || []).forEach(function (c, k) { if (k !== 0 && k !== 10) lib.push(k); });
-        titleEl.textContent = ar ? ("الأذكار  " + dg(ADH_TABS.length + lib.length) + " قسمًا")
-            : (TX("Adhkar") + "  " + dg(ADH_TABS.length + lib.length) + " " + TX("sections"));
+        /* when the library file did not arrive the title counts what is missing as well, so "5 sections" is never
+           read as the whole page (the extra count comes from the icon list, which mirrors the library's 24) */
+        var missing = adhkarLibMissing && !lib.length;
+        var total = ADH_TABS.length + (missing ? Math.max(0, ADHH_CAT_ICONS.length - 2) : lib.length);
+        titleEl.textContent = missing
+            ? (ar ? ("الأذكار  " + dg(ADH_TABS.length) + " من " + dg(total) + " قسمًا")
+                  : (TX("Adhkar") + "  " + dg(ADH_TABS.length) + " " + TX("of") + " " + dg(total) + " " + TX("sections")))
+            : (ar ? ("الأذكار  " + dg(total) + " قسمًا")
+                  : (TX("Adhkar") + "  " + dg(total) + " " + TX("sections")));
         subEl.textContent = ar ? "اختار القسم" : TX("Pick a section");
         var zone = el("div", "adh-zone");
         /* v1.41: the seven-day strip is gone. It re-read the tasbih counters into a row that looked like a
@@ -498,6 +521,26 @@
             adhkarCard(grid, "c" + k, LT(APL.adhkarLib[k], 0, 1), ADHH_CAT_ICONS[k] || "book",
                 ((APL.adhkar && APL.adhkar["c" + k]) || []).length);
         });
+        if (missing) {
+            /* the row that says so: a full-width line under the five that did load, then a retry tile in the grid */
+            var miss = el("div", "adh-miss");
+            miss.setAttribute("role", "status");
+            miss.innerHTML = '<div class="adh-miss__t">' +
+                (ar ? ("بقية الأقسام (" + dg(Math.max(0, ADHH_CAT_ICONS.length - 2)) + ") لم تُحمّل")
+                    : (TX("The other sections") + " (" + dg(Math.max(0, ADHH_CAT_ICONS.length - 2)) + ") " + TX("didn't load"))) + '</div>' +
+                '<div class="adh-miss__s">' +
+                (ar ? "الملف ناقص أو التحميل وقف — اختار «إعادة المحاولة» تحت"
+                    : TX("A file is missing or loading stopped — pick \u201CTry again\u201D below")) + '</div>';
+            zone.appendChild(miss);
+            var again = el("div", "adh-card adh-card--retry",
+                '<div class="adh-card__ico">' + APL.icon("refresh", 40, 1.6) + '</div>' +
+                '<div class="adh-card__w"><div class="adh-card__n">' + (ar ? "إعادة المحاولة" : TX("Try again")) + '</div>' +
+                '<div class="adh-card__c">' + (ar ? "تحميل بقية الأقسام" : TX("Load the other sections")) + '</div></div>');
+            var retry = function () { adhkarLoadMore(); try { if (mode === "adhkar-home") render(); } catch (eRT) {} };
+            again.addEventListener("click", retry);
+            grid.appendChild(again);
+            tiles.push({ el: again, run: retry });
+        }
         zone.appendChild(grid);
         bodyEl.appendChild(zone);
         /* design round 25 (Muse 15): three rows of sections sit below the fold and nothing said so. One
@@ -556,12 +599,14 @@
             if (APL.toast) APL.toast(L("لا توجد أذكار في هذا القسم", "There are no adhkar in this section"));
             return;
         }
-        var go = function () { if (APL.tasbih) APL.tasbih.open(null, { tab: tab }); };
-        if (APL.tasbih) { go(); return; }
-        if (!APL.lazyLoad) return;
+        var go = function () { try { if (APL.tasbih && APL.tasbihEngine) APL.tasbih.open(null, { tab: tab }); else loadFail(); } catch (eG) { loadFail(); } };
+        if (APL.tasbih && APL.tasbihEngine) { go(); return; }
+        if (!APL.lazyLoad) { loadFail(); return; }
+        /* 2 Jan 2027 (main): the engine and the screen are two files and either can be the missing one. Both are
+           required, and a failure is the page's own failure state (the retry tile), not a silent return. */
         APL.lazyLoad("js/tasbih-engine.js", function (ok) {
             if (!ok) { loadFail(); return; }
-            APL.lazyLoad("js/tasbih.js", function (ok2) { if (ok2 && APL.tasbih) go(); else loadFail(); });
+            APL.lazyLoad("js/tasbih.js", function (ok2) { if (ok2 && APL.tasbih && APL.tasbihEngine) go(); else loadFail(); });
         });
     }
 

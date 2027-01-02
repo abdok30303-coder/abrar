@@ -110,6 +110,10 @@
         if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad();
     }
     function openTasbih() {
+        /* 2 Jan 2027 (main): the Home tile loaded the two files itself and threw both results away, so with
+           js/tasbih.js missing the tile was a dead press with no message. One opener now - the bottom bar's,
+           which names the file and retries on OK - so every entry fails the same visible way. */
+        if (APL.openTasbih) { APL.openTasbih(); return; }
         if (APL.tasbih) { APL.tasbih.open(); return; }
         if (!APL.lazyLoad) return;
         APL.lazyLoad("js/tasbih-engine.js", function (ok) {

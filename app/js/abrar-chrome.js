@@ -533,18 +533,28 @@
        fresh start the module was not there yet and the entry did nothing at all: a dead tab. One opener,
        used by every entry, loads it first and then opens it. */
     function openTasbih() {
-        if (APL.tasbih) { APL.tasbih.open(); return true; }
-        if (!APL.lazyLoad) { tasbihFail(); return false; }
-        APL.lazyLoad("js/tasbih-engine.js", function () {
-            APL.lazyLoad("js/tasbih.js", function (ok) {
-                if (ok && APL.tasbih) APL.tasbih.open(); else tasbihFail();
-            });
+        /* the engine and the screen are two files: with only the screen loaded (the idle preload can land one and
+           not the other) APL.tasbih existed, its open() did nothing without APL.tasbihEngine, and the press was
+           silent - measured with js/tasbih-engine.js answered 404. Both are required before a press counts. */
+        if (APL.tasbih && APL.tasbihEngine) {
+            try { APL.tasbih.open(); } catch (eT) { tasbihFail(); }
+            return true;
+        }
+        if (!APL.lazyLoad || !APL.loadFail) { tasbihFail(); return false; }
+        /* 2 Jan 2027 (main): two files, one press. Both are named in the failure message and both are retried
+           together, so a missing engine or a missing screen is a message on the screen, never a dead tab. */
+        APL.loadFail.load(["js/tasbih-engine.js", "js/tasbih.js"], function () {
+            if (APL.tasbih && APL.tasbihEngine) {
+                try { APL.tasbih.open(); return; } catch (eO) { tasbihFail(); return; }
+            }
+            tasbihFail();
         });
         return true;
     }
     /* Claude's review, 12 Dec 2026 (item 5): a lazy module that never arrives used to leave the press
        with nothing at all - the same silent dead tap as the calculators. A failed load says so. */
     function tasbihFail() {
+        if (APL.loadFail) { APL.loadFail.show("js/tasbih.js", function () { openTasbih(); }); return; }
         if (APL.toast) APL.toast(L("تعذّر فتح هذه الصفحة", "Couldn't open this page"), true);
     }
     APL.openTasbih = openTasbih;
@@ -576,15 +586,20 @@
        bytes wait until a viewer asks for the screen. A failed load says so instead of a dead tab. */
     function openListen() {
         if (APL.quranAudio) { APL.quranAudio.open(); return true; }
-        if (!APL.lazyLoad) { listenFail(); return false; }
-        APL.lazyLoad("js/qa-mi-timings.js", function () {
-            APL.lazyLoad("js/quran-audio.js", function (ok) {
-                if (ok && APL.quranAudio) APL.quranAudio.open(); else listenFail();
-            });
+        if (!APL.lazyLoad || !APL.loadFail) { listenFail(); return false; }
+        /* 2 Jan 2027 (main): the first file's result was thrown away, so a missing js/qa-mi-timings.js still went on
+           to load the screen and the press did nothing at all. Both files are checked now, both are named in the
+           message, and OK retries the pair. */
+        APL.loadFail.load(["js/qa-mi-timings.js", "js/quran-audio.js"], function () {
+            if (APL.quranAudio && APL.quranAudio.open) {
+                try { APL.quranAudio.open(); return; } catch (e) { listenFail(); return; }
+            }
+            listenFail();
         });
         return true;
     }
     function listenFail() {
+        if (APL.loadFail) { APL.loadFail.show("js/quran-audio.js", function () { openListen(); }); return; }
         if (APL.toast) APL.toast(L("تعذّر فتح هذه الصفحة", "Couldn't open this page"), true);
     }
     APL.openListen = openListen;

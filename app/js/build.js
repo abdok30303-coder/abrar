@@ -1,7 +1,7 @@
 /* Build manifest for Abrar v1.0.93 (Tizen 6.0+) */
 window.APL_BUILD = {
-  "commit": "ee44de5",
-  "builtAt": "2027-01-02T03:25:48",
+  "commit": "212b45d",
+  "builtAt": "2027-01-02T03:33:24",
   "version": "1.0.93",
   "custom": true,
   "scripts": [
@@ -10,6 +10,9 @@ window.APL_BUILD = {
      screens' own capture listeners - a listener added when the layer opens would run after theirs. */
   "js/black-screen.js",
     "js/lazy-load.js",
+    /* 2 Jan 2027: the one place a failed lazy load says so. In the bundle, so it is always there when a lazy
+       file is not (main: five of seven modules failed silently with every lazy file answered 404). */
+    "js/load-fail.js",
     "js/inflate.js",
     "js/lzma.js",
     "js/data-pack.js",

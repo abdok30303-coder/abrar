@@ -8,6 +8,7 @@
     "js/errlog.js",
     "js/black-screen.js",
     "js/lazy-load.js",
+    "js/load-fail.js",
     "js/inflate.js",
     "js/lzma.js",
     "js/data-pack.js",
