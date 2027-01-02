@@ -213,8 +213,7 @@ html[dir="rtl"] .ard__hm { direction: rtl; }
 .ard .ard__row.is-focused, .ard .ard__row:focus,
 .ard .ard__tbtn.is-focused, .ard .ard__tbtn:focus,
 .ard .ard__volrow.is-focused, .ard .ard__volrow:focus,
-.ard .ard__restart.is-focused, .ard .ard__restart:focus,
-.ard .ah-nav__item.is-focused, .ard .ah-nav__item:focus {
+.ard .ard__restart.is-focused, .ard .ard__restart:focus {
     outline: none !important; box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus) !important;
     outline-offset: 3px !important;
     box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus) !important;

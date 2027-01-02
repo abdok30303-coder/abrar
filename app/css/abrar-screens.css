@@ -348,7 +348,9 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
 .ah-nav {
     position: absolute; top: 924px; right: 80px; width: 1760px; height: 96px;
     box-sizing: border-box; padding: 0 8px; display: flex; align-items: center; gap: 24px;
-    background: var(--ab-bar);
+    /* 2 Jan 2027 (owner): the bar's colour is one variable, --nav-bg, so a theme has exactly two knobs
+       here - the bar and its ink. Both are declared per theme in abrar-themes.css. */
+    background: var(--nav-bg, var(--ab-bar));
     border: 1.5px solid rgba(255, 255, 255, .16);
     border-radius: 24px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
@@ -363,7 +365,8 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
        longest label in the longest language has its room and nothing is clipped or overlapped. */
     flex: 1 1 auto; min-width: 0; height: 72px; border-radius: 16px;
     display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 2px; box-sizing: border-box;
-    font-size: 28px; white-space: nowrap; font-weight: 600; color: var(--ab-text);
+    font-size: 28px; white-space: nowrap; font-weight: 600; color: var(--nav-text, var(--ab-text));
+    position: relative;   /* the current-item bar under the word is placed against the item */
 }
 /* 14 Dec 2026 (owner): eleven labelled items and a 24px gap between them do not fit with a 40px icon; the icon
    gives way before the label, which stays 28px. The pill then never touches the neighbour's text. */
@@ -372,14 +375,18 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
 /* review 2: the gold fill belongs to the active element only */
 /* v1.41: the current item is white, not gold. Gold in this app is one thing - an indicator - and a
    gold capsule beside a gold focus ring spends it twice on the same screen. */
-/* v1.46 (owner 12 Dec 2026): the client photographed the current item as an empty white capsule -
-   a white fill with nothing readable on it. The fill was here; the ink was inherited, and an icon
-   that draws with currentColor has nothing of its own if that inheritance is lost. The ink is
-   written out for the item, its label and its icon, so the current item cannot come out blank. */
-.ah-nav__item.is-current { color: var(--ab-nav-on-ink, #0A0F1A); background: var(--ab-nav-on, #FFFFFF); }
-.ah-nav__item.is-current span { color: var(--ab-nav-on-ink, #0A0F1A); }
-.ah-nav__item.is-current svg, .ah-nav__item.is-current svg * { color: var(--ab-focus-ring-in, #0A0F1A); stroke: var(--ab-focus-ring-in, #0A0F1A); fill: none; }
-.ah-nav__item.is-current svg [fill]:not([fill="none"]) { fill: var(--ab-focus-ring-in, #0A0F1A); }
+/* 2 Jan 2027 (owner, nav redesign): the white capsule is gone. Gold now means one thing only - the remote
+   is standing on this item - so the screen you are on shows itself with a 72x8 bar under its word in the
+   theme's own text colour, and the word goes bold. No fill, no frame, no scale, no motion. The item's own
+   box is 72px tall, so an 8px bar at bottom:4px sits inside it and can never touch the neighbour. */
+.ah-nav__item.is-current { color: var(--nav-text, var(--ab-text)); background: none; font-weight: 700; }
+.ah-nav__item.is-current span { color: var(--nav-text, var(--ab-text)); font-weight: 700; }
+.ah-nav__item.is-current::after {
+    content: ""; position: absolute; left: 50%; bottom: 4px; width: 72px; height: 8px;
+    margin-left: -36px; border-radius: 4px; background: currentColor;
+}
+.ah-nav__item.is-current svg, .ah-nav__item.is-current svg * { color: var(--nav-text, var(--ab-text)); stroke: var(--nav-text, var(--ab-text)); fill: none; }
+.ah-nav__item.is-current svg [fill]:not([fill="none"]) { fill: var(--nav-text, var(--ab-text)); }
 
 /* ---------- focus: one 4px gold ring, no white frame anywhere ---------- */
 .ah-hero.is-focused, .ah-times.is-focused, .ah-wis.is-focused, .ah-go.is-focused,
@@ -390,11 +397,25 @@ html[dir="ltr"] .ah-go__chev svg { transform: scaleX(-1); }
     box-shadow: 0 12px 32px rgba(0, 0, 0, .35), 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus);
     transition: none;
 }
+/* 2 Jan 2027 (owner, nav redesign): focus is a filled rounded rect in the theme's own gold, 16px radius,
+   #141414 ink, and a 4px dark edge drawn as a shadow (a border would move the layout). #FFC43D was the
+   suggestion that came in; the app's own --ab-gold is used instead and #141414 on it is measured per theme.
+   No scale, no motion. */
 .ah-nav__item.is-focused, .ah-nav__item:focus {
     outline: none;
-    box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus);
+    background: var(--nav-focus, var(--ab-gold));
+    color: var(--nav-focus-ink, #141414);
+    border-radius: 16px;
+    box-shadow: 0 0 0 4px var(--nav-edge, #141414);
     transition: none;
 }
+.ah-nav__item.is-focused span, .ah-nav__item:focus span { color: var(--nav-focus-ink, #141414); }
+.ah-nav__item.is-focused svg, .ah-nav__item.is-focused svg *,
+.ah-nav__item:focus svg, .ah-nav__item:focus svg * { color: var(--nav-focus-ink, #141414); stroke: var(--nav-focus-ink, #141414); fill: none; }
+.ah-nav__item.is-focused svg [fill]:not([fill="none"]),
+.ah-nav__item:focus svg [fill]:not([fill="none"]) { fill: var(--nav-focus-ink, #141414); }
+/* both at once: the gold rect and the bar under the word, the bar in the ink so it reads on the gold */
+.ah-nav__item.is-current.is-focused::after, .ah-nav__item.is-current:focus::after { background: var(--nav-focus-ink, #141414); }
 
 /* v1.30: the offline source note under the hero's counter — a quiet line, never gold */
 .ah-hero__calc { font-size: 28px; font-weight: 500; line-height: 1.66; color: var(--ab-text-2); margin-top: 10px; }   /* 40px box for a 45px glyph box: measured clip 3; 1.66 is the measured Arabic box */

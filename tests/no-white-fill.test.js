@@ -1,14 +1,15 @@
-/* tests/no-white-fill.test.js - the solid white pill is the «you are here» mark, and nothing else.
+/* tests/no-white-fill.test.js - nothing on the launcher is filled solid white as a state mark.
 
    Design round 26 (Muse 22): the prayer rows carried a solid white «now»/«next» chip while the row
    itself already carried the state, and the light theme's focused prayer card was filled white too -
-   a second, louder answer to "where am I". Muse's rule: the solid white pill belongs to the bottom
-   bar's current item and to nothing else; a focused element is marked by its ring, never by a white
-   fill. The other white in the CSS (the 12px "playing" dot, the tiny status dots) is not a fill and
-   stays.
+   a second, louder answer to "where am I". That rule stands: a focused element is marked by its ring,
+   never by a white fill.
 
-   This reads the stylesheets and fails if a solid white fill comes back on those two chips or on the
-   focused card, or if the pill itself loses its white.
+   2 Jan 2027 (owner, nav redesign): the white pill on the bottom bar's current item is GONE - the owner
+   read it as a blank capsule and replaced it with a 72x8 bar under the word. So the last white fill on
+   the launcher is retired, and this test now guards the new shape: the current item must carry no fill
+   at all and must carry that bar. The other white in the CSS (the 12px "playing" dot, the tiny status
+   dots) is not a fill and stays.
 */
 "use strict";
 var fs = require("fs"), path = require("path");
@@ -43,8 +44,21 @@ bodies(".theme-light .aplpage--glass .praynext.is-focused").forEach(function (t)
     check(!WHITE.test(t), "the focused prayer card is filled white again");
 });
 
-var pill = bodies(".ah-nav__item.is-current");
-check(pill.some(function (t) { return WHITE.test(t); }), "the bottom bar's current item lost its white pill");
+/* 2 Jan 2027: the white pill is retired. The current item carries no fill, and its mark is a 72x8 bar
+   drawn by ::after in the theme's own text colour. */
+var cur = bodies(".ah-nav__item.is-current");
+check(cur.length > 0, ".ah-nav__item.is-current has no rule");
+cur.forEach(function (t) { check(!WHITE.test(t), "the bottom bar's current item is filled white again"); });
+check(cur.some(function (t) { return /background:\s*none/.test(t); }), "the current item should carry no fill at all");
+
+var bar = bodies(".ah-nav__item.is-current::after");
+check(bar.length > 0, "the current item has no ::after bar");
+if (bar.length) {
+    var t0 = bar.join(" ");
+    check(/width:\s*72px/.test(t0), "the current-item bar should be 72px wide");
+    check(/height:\s*8px/.test(t0), "the current-item bar should be 8px tall");
+    check(/background:\s*currentColor/.test(t0), "the current-item bar should take the theme's text colour");
+}
 
 if (fails.length) { fails.forEach(function (f) { console.log("FAIL " + f); }); process.exit(1); }
-console.log("ok: white is the pill and the dots, not a fill on chips or focus");
+console.log("ok: no white fill anywhere, and the current item carries the 72x8 bar");

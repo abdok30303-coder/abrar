@@ -62,7 +62,11 @@ def build_site(probe_js, seed, prefs_js=""):
                       "localStorage.setItem('apl.firstrun.city','1');}catch(e){}</script>"
                       "<script src=\"js/build.js\">", 1)
     if prefs_js:
-        s = s.replace('<script src="js/build.js">', prefs_js + '<script src="js/build.js">', 1)
+        # 2 Jan 2027: this injected the prefs immediately before js/build.js, which is AFTER index.html's own
+        # French check - so --lang fr never reached the check, the 403 KB lang-fr.js was never loaded, and every
+        # "French" shot of the night was English with dir=ltr. The prefs now go in at idb-mirror.js, which is
+        # before that check, so the page boots in the language the flag names.
+        s = s.replace('<script src="js/idb-mirror.js"></script>', prefs_js + '<script src="js/idb-mirror.js"></script>', 1)
     s = s.replace("</body>", "<script src=\"shot-probe.js\"></script></body>", 1)
     open(idx, "w", encoding="utf-8").write(s)
     open(os.path.join(site, "shot-probe.js"), "w", encoding="utf-8").write(probe_js)

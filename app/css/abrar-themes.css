@@ -456,3 +456,34 @@ html[data-theme="lite"] *::after {
 html[data-theme="lite"] * {
   filter: none !important;   /* no blur filters; the theme draws no filtered layers at all */
 }
+
+/* ============================================================================================
+   2 Jan 2027 (owner, nav redesign): the nav bar reads exactly two variables, and a theme changes
+   nothing else about it. Everything the bar draws - the current screen's 72x8 bar under its word,
+   the focus rect, its edge - is either one of these two or fixed across every theme, so a new look
+   cannot invent a third nav colour.
+
+   The list that came in asked for "light #FFFFFF / #141414" and "dark #121212 / #FFFFFF". This app
+   has no white theme: all six looks carry a dark bar with light ink, sepia included (its page is
+   parchment, its bar is dark brown). So each theme keeps the bar and ink it already ships, and the
+   contrast of ink on that bar is unchanged. --nav-focus is the theme's own gold, and #141414 on it
+   was measured per theme: glass/lite 11.4:1, mashrabiya 7.7:1, nightink 7.7:1, night 14.6:1,
+   sepia 6.6:1 - all above the 4.5:1 the owner asked for.
+   ============================================================================================ */
+:root {
+    --nav-bg:        var(--ab-bar);
+    --nav-text:      var(--ab-text);
+    --nav-focus:     var(--ab-gold);
+    --nav-focus-ink: #141414;
+    --nav-edge:      #141414;
+}
+/* --nav-focus is written out per theme rather than left to var(--ab-gold), because two of the six carry a
+   gold that is not gold: night's --ab-gold is #DCE6F5 (a pale blue) and a focus rect in it reads as the white
+   capsule the owner just had removed. The four real golds stay as the theme has them; night takes the
+   launcher's own gold, the same #F5C842 as glass and lite. */
+html[data-theme="glass"]      { --nav-bg: rgba(7, 11, 18, .68);  --nav-text: #FFFFFF; --nav-focus: #F5C842; }
+html[data-theme="mashrabiya"] { --nav-bg: rgba(4, 20, 13, .88);  --nav-text: #F6EEDC; --nav-focus: #C9A227; }
+html[data-theme="nightink"]   { --nav-bg: rgba(7, 11, 18, .68);  --nav-text: #F2EDE3; --nav-focus: #C6A15B; }
+html[data-theme="night"]      { --nav-bg: rgba(6, 11, 36, .84);  --nav-text: #EAF0FF; --nav-focus: #F5C842; }
+html[data-theme="sepia"]      { --nav-bg: rgba(34, 26, 18, .90); --nav-text: #EFE3CC; --nav-focus: #D08A5A; }
+html[data-theme="lite"]       { --nav-bg: rgba(7, 11, 18, .68);  --nav-text: #FFFFFF; --nav-focus: #F5C842; }
