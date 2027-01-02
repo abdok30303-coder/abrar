@@ -487,3 +487,19 @@ html[data-theme="nightink"]   { --nav-bg: rgba(7, 11, 18, .68);  --nav-text: #F2
 html[data-theme="night"]      { --nav-bg: rgba(6, 11, 36, .84);  --nav-text: #EAF0FF; --nav-focus: #F5C842; }
 html[data-theme="sepia"]      { --nav-bg: rgba(34, 26, 18, .90); --nav-text: #EFE3CC; --nav-focus: #D08A5A; }
 html[data-theme="lite"]       { --nav-bg: rgba(7, 11, 18, .68);  --nav-text: #FFFFFF; --nav-focus: #F5C842; }
+
+/* ============================================================================================
+   2 Jan 2027 (measured with tools/motion-audit.js --mode on): with the viewer's reduce-motion preference ON,
+   moving focus still animated - the adhkar card ran six transitions on every move (background-colour, four
+   border sides, box-shadow) and one focused element on seven other screens ran one each: 16 running
+   transitions in the reduced-motion state. The ring and the fill are the mark; the fade is not the
+   information, so under reduce-motion a focused element does not animate at all.
+
+   This rule lives at the END of this file on purpose: the adhkar card's own 180 ms transition above is
+   `html body .adh-card ... !important` (specificity 0,2,2) and this file loads last, so an equal-specificity
+   rule written here wins on order. Written in abrar-focus-fix.css (0,2,1, and earlier in the load order) it
+   lost - measured: the computed duration stayed 0.18s until the sheet was bisected.
+   ============================================================================================ */
+html body.reduce-motion .is-focused,
+html body.reduce-motion .is-focused::before,
+html body.reduce-motion .is-focused::after { transition: none !important; }
