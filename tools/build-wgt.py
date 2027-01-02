@@ -61,7 +61,11 @@ EXCLUDE_NAMES = {"TV-TEST.md", "CHANGELOG.md", "apl-diag.sh",
                  "QCF_SurahHeader.woff2",
                  # one raw script nothing loads: kept in the repo, never shipped (keys.local.js and
                  # track-poster.js were removed from the tree on 13 Dec 2026 with the rest of the dead weight)
-                 "track-viewer.js"}
+                 "track-viewer.js",
+                 # 2 Jan 2027: perf-hud.js is a developer switch (localStorage["apl.perfHud"]), in no manifest and
+                 # loaded by nothing in the tree. It used to be listed in bundle-only.txt, which says "this file is
+                 # inside the bundle" - it was not, so it was in neither. It stays in the repo and is skipped here.
+                 "perf-hud.js"}
 EXCLUDE_EXT = {".cs", ".csproj"}
 # 18 Dec 2026 (main): the hikam library and the tafsir are fetched on the first open and cached on the TV, so the
 # package carries neither. Everything they hold stays published in the repo (branch data-v1) and the app reads it
