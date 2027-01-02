@@ -1,6 +1,6 @@
 {
- "built_at": "2027-01-01T23:55:34Z",
- "commit": "c684f12687f3b0f96eec87d6ca6a7c9ce74a7038",
+ "built_at": "2027-01-02T00:11:56Z",
+ "commit": "0549c6439a8a5a81e6e214ae69e1d7784f30f882",
  "files": {
   "LICENSES.md": {
    "pkg_norm_sha256": "246bc61dbd463aace46d51f20c272496eaf7b611f29495f90020399fa50ba87c",
@@ -863,9 +863,9 @@
    "src_sha256": "b6165d763802736ff377ba4169f7ae5fda6950e1e056574ed44cd8cc2e35f3a0"
   },
   "js/app.bundle.js": {
-   "pkg_norm_sha256": "865340f30a65bedd36d8c81b26067a86b40e2a957641e7869cb96f38e5fb9e95",
-   "pkg_sha256": "865340f30a65bedd36d8c81b26067a86b40e2a957641e7869cb96f38e5fb9e95",
-   "src_sha256": "be2b49546e74ebc60a49ddd34e894f4062c202f40dde7fe872cbf865940dfe2b"
+   "pkg_norm_sha256": "267b63ff2a8d77029202675d27636c66035127c0a703bb5fe22a5f78e7c7f45e",
+   "pkg_sha256": "267b63ff2a8d77029202675d27636c66035127c0a703bb5fe22a5f78e7c7f45e",
+   "src_sha256": "4a796a03e069d603e36a407c166c0ad24bbbd3042c87659eb5808e24d4261e64"
   },
   "js/bank.js": {
    "pkg_norm_sha256": "88b55b9b24f042781a880a424a8e61e799dc8eb21de3fdad426032cc866f568a",
@@ -878,9 +878,9 @@
    "src_sha256": "133854601ee8c8bbf492a0af71e95ad4744f3642203283aceaa2662a967f4659"
   },
   "js/build.js": {
-   "pkg_norm_sha256": "637f050454d9f16cff3029c53b0a60d00c4ed9265d8dfd6ff039019f8165d15f",
-   "pkg_sha256": "f3414b3fd5c2bdace521e1431daebe73c55d8bd2e24ff853c13ae20540c5c8c8",
-   "src_sha256": "637f050454d9f16cff3029c53b0a60d00c4ed9265d8dfd6ff039019f8165d15f"
+   "pkg_norm_sha256": "846c96599b57cf59eebb8abff7de9bcd08e3aca5afb6e58ca7bcb3425c4ba64a",
+   "pkg_sha256": "e9067f94be7b1cdc3f36ee68840ca51d794ec31ab564c7b38c91d0423f3db683",
+   "src_sha256": "846c96599b57cf59eebb8abff7de9bcd08e3aca5afb6e58ca7bcb3425c4ba64a"
   },
   "js/chess-engine.js": {
    "pkg_norm_sha256": "d83972f1cdac5ea03fa92e42b376f61568592a59e0a6a6d1892c955429603f7f",
@@ -957,10 +957,20 @@
    "pkg_sha256": "7aec9bdc52bbd1ca430de4dcf46ae58b9e9c2852a5d9e52168fb69f45d6ca969",
    "src_sha256": "7aec9bdc52bbd1ca430de4dcf46ae58b9e9c2852a5d9e52168fb69f45d6ca969"
   },
+  "js/qa-mi-timings.js": {
+   "pkg_norm_sha256": "13486c055b0fb253a59cbefeb0bfe4a63532b695dec97228eed267fb60628a0d",
+   "pkg_sha256": "13486c055b0fb253a59cbefeb0bfe4a63532b695dec97228eed267fb60628a0d",
+   "src_sha256": "13486c055b0fb253a59cbefeb0bfe4a63532b695dec97228eed267fb60628a0d"
+  },
   "js/qada.js": {
    "pkg_norm_sha256": "31cd4e058832aa97cd4ce34e061adffe3f52f32d059853b47b9629c1b2bf90c3",
    "pkg_sha256": "31cd4e058832aa97cd4ce34e061adffe3f52f32d059853b47b9629c1b2bf90c3",
    "src_sha256": "31cd4e058832aa97cd4ce34e061adffe3f52f32d059853b47b9629c1b2bf90c3"
+  },
+  "js/quran-audio.js": {
+   "pkg_norm_sha256": "9f4c10cb5790d338169529ae0735218f7d65160c8d824bd5b9b458453f05d20c",
+   "pkg_sha256": "9f4c10cb5790d338169529ae0735218f7d65160c8d824bd5b9b458453f05d20c",
+   "src_sha256": "9f4c10cb5790d338169529ae0735218f7d65160c8d824bd5b9b458453f05d20c"
   },
   "js/retire-engine.js": {
    "pkg_norm_sha256": "bf15d769dfa60f00d14d14061a7640dfb8fed87ac59a8366bcbe7c3e4afd46b5",
@@ -1048,12 +1058,12 @@
    "src_sha256": "8cb7e85352f81a2ae72c6475e311c021c6974f89023124575ae7c21356487da6"
   },
   "version.json": {
-   "pkg_norm_sha256": "673fb02b916a37dc7cfec143b7b2390f2c26e0d3c93fecf1ea30f91b2678371b",
-   "pkg_sha256": "673fb02b916a37dc7cfec143b7b2390f2c26e0d3c93fecf1ea30f91b2678371b",
-   "src_sha256": "673fb02b916a37dc7cfec143b7b2390f2c26e0d3c93fecf1ea30f91b2678371b"
+   "pkg_norm_sha256": "5775877bec16f1ade797f26a70b53ec0a104af21b01116d55549b41f991bbe9a",
+   "pkg_sha256": "5775877bec16f1ade797f26a70b53ec0a104af21b01116d55549b41f991bbe9a",
+   "src_sha256": "5775877bec16f1ade797f26a70b53ec0a104af21b01116d55549b41f991bbe9a"
   }
  },
- "manifest_written": "2027-01-01T23:55:37Z",
+ "manifest_written": "2027-01-02T00:11:58Z",
  "minified": [
   "css/abrar-blackout.css",
   "css/abrar-calc.css",
@@ -1079,8 +1089,8 @@
   "js/app.bundle.js"
  ],
  "package": "abrar-v1.0.93.wgt",
- "package_sha256": "c47882dd1daa06e848d065012807a440e11ec93f82d2ac3aec075395e42f852b",
- "package_size": 9224665,
+ "package_sha256": "0c95cb429d659fa360e725511307d728ddb7ebed2a75aaa62d08d2f00fae24e1",
+ "package_size": 9240731,
  "tree_dirty": false,
  "version": "1.0.93"
 }
