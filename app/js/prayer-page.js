@@ -514,12 +514,21 @@
            the visible share of the content (not a fixed 344 of 552), and the same ▼ chip the hadith grid shows
            rides at the end of the last visible row - one affordance, both screens. */
         var scroller = bodyEl.querySelector(".adh-zone") || bodyEl;
+        /* 2 Jan 2027 (stability round, measured at 1280x720): the rail was a fixed 552px box at top 180 while the
+           box that really scrolls is 368px tall starting at 190 - so on the owner's 720 set the rail ran 155px past
+           the bottom edge and its handle claimed 53% of the page was visible when the true share was 35.5%. The
+           rail now takes its top and height from the scroller on every paint (1920: 301+552, 1280: 190+368), so
+           the handle length and its travel describe the page a viewer is actually looking at. */
         var paintRail = function () {
             var max = scroller.scrollHeight - scroller.clientHeight;
             var on = max > 40;
             rail.classList.toggle("is-on", on);
             if (!on) return;
-            var railH = rail.clientHeight || 552;
+            var rc = scroller.getBoundingClientRect();
+            var railH = Math.max(80, Math.round(rc.height));
+            rail.style.top = Math.round(rc.top) + "px";
+            rail.style.height = railH + "px";
+            rail.style.left = Math.max(10, Math.round(rc.left) - 14) + "px";
             var ratio = scroller.scrollHeight ? (scroller.clientHeight / scroller.scrollHeight) : 1;
             var hh = Math.max(40, Math.min(railH, Math.round(railH * ratio)));
             handle.style.height = hh + "px";
@@ -531,10 +540,14 @@
         if (!adhScrollBound) {
             adhScrollBound = true;
             scroller.addEventListener("scroll", function () { if (adhPaint) adhPaint(); });
+            /* the app re-lays out on a resize (1280 <-> 1920, or the TV's own scale): the rail's box is taken from
+               the scroller, so it has to be taken again after the layout moves, not only at build time */
+            global.addEventListener("resize", function () { if (adhPaint) adhPaint(); });
         }
         moreCue(scroller);
         paintRail();
         global.setTimeout(paintRail, 120);
+        global.setTimeout(paintRail, 600);   /* after the tiles settle and the fonts land, the scroller's height is final */
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fitAdhkarTiles);
         hintEl.textContent = ar ? "OK: فتح القسم · رجوع" : TX("OK: open the section · Back");
     }

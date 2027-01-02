@@ -6472,16 +6472,19 @@ body.txt-mauve .mq__paper.is-paper .mq__basmala {
 }
 
 /* design round 25 (Muse 15): the adhkar page hides three rows below the fold and had no way to say so.
-   A 6px rail on the left at x=52, a neutral handle (never gold - gold means the focused element), 344
-   long, travelling 208 as the page scrolls. */
+   A rail on the left, a neutral handle (never gold - gold means the focused element), travelling as the page
+   scrolls. 2 Jan 2027: the track was rgba(199,205,216,.14), which composites to rgb(28,29,30) on the black
+   page - 1.24:1, under the 3:1 a UI element needs, so on a TV the handle looked like a bar floating with no
+   track behind it. It is .45 now (rgb(90,92,97), 3.0:1) and 8px wide, and top/height/left come from the
+   scroller at paint time (see paintRail) instead of a fixed 552 box. */
 .adh-scroll {
-    position: fixed; left: 52px; top: 180px; width: 6px; height: 552px;
-    border-radius: 3px; background: rgba(199, 205, 216, .14);
+    position: fixed; left: 43px; top: 180px; width: 8px; height: 552px;
+    border-radius: 4px; background: rgba(199, 205, 216, .45);
     opacity: 0; transition: opacity 180ms ease; pointer-events: none; z-index: 63;
 }
 .adh-scroll.is-on { opacity: 1; }
 .adh-scroll__h {
-    width: 6px; height: 344px; border-radius: 3px; background: #C7CDD8;
+    width: 8px; height: 344px; border-radius: 4px; background: #C7CDD8;
     transition: transform 120ms linear;
 }
 
