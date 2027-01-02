@@ -19355,6 +19355,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
            own end cap now - on the scroll indicator, at the screen edge, where a viewer reads it as "there is more
            below" and not as a mark on a card. */
         var railMore = el("div", "adh-scroll__more", "\u25BC");
+        /* 2 Jan 2027 (measured on the built app): the handle was created, sized and moved by paintRail on every
+           scroll - and never put in the page. The rail therefore drew an 8px track with nothing on it: a viewer
+           saw a static grey bar at the screen edge that said nothing about where he was in the list, and the only
+           thing that ever changed was the end chip. One line puts the handle in. */
+        rail.appendChild(handle);
         rail.appendChild(railMore);
         document.body.appendChild(rail);
         adhScroll = rail;
