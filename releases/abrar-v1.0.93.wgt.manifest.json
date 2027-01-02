@@ -1,6 +1,6 @@
 {
- "built_at": "2027-01-02T02:01:47Z",
- "commit": "650de3245f2782e8ce5a8dc49b2b342876697805",
+ "built_at": "2027-01-02T02:03:53Z",
+ "commit": "49ab3255fc251f6d00e45d780164bcb93dbefd1e",
  "files": {
   "LICENSES.md": {
    "pkg_norm_sha256": "246bc61dbd463aace46d51f20c272496eaf7b611f29495f90020399fa50ba87c",
@@ -103,9 +103,9 @@
    "src_sha256": "d29f2eb67ad27ef67e5b2ead3c156bfb242088a41c18eb31b62b5f35e0b20272"
   },
   "css/custom.css": {
-   "pkg_norm_sha256": "2794b27432d3c440c680829472806ead22a421211d7c361e4242a19ab6bee6be",
-   "pkg_sha256": "2794b27432d3c440c680829472806ead22a421211d7c361e4242a19ab6bee6be",
-   "src_sha256": "09e6702bac8ef52000fc37c5fde34dd08dcc4f75f601d3d7ce75a26297028827"
+   "pkg_norm_sha256": "0ee49ee451da0cde9cfc9e03de5ec98e52551e622b2ecf812864e7047474363a",
+   "pkg_sha256": "0ee49ee451da0cde9cfc9e03de5ec98e52551e622b2ecf812864e7047474363a",
+   "src_sha256": "157acd421d90eefa98c12adb96891d2f188bc23b544a0fa16b240aeed3ea9393"
   },
   "css/gap-fallback.css": {
    "pkg_norm_sha256": "c0cd104f0f6a7ec3384de5c7352ef00dd84325128149792e0222792a773184ff",
@@ -879,7 +879,7 @@
   },
   "js/build.js": {
    "pkg_norm_sha256": "a0886801db64ad92f1a70423ef583751f02eea2eb466e7ac9c879157734d6545",
-   "pkg_sha256": "c4c5783356a866b6815b3902cc57cb92639c66601e0b4f756d82b1f0aa30ef28",
+   "pkg_sha256": "2bf21d302d8f16f1b07dc282cc4d87de7e159ad439c3dbc294f792b065e624a6",
    "src_sha256": "a0886801db64ad92f1a70423ef583751f02eea2eb466e7ac9c879157734d6545"
   },
   "js/chess-engine.js": {
@@ -953,9 +953,9 @@
    "src_sha256": "2527fc7608e58b4167043c8efacc7a8b3e865c428042996e1a876c48adab319a"
   },
   "js/mawareeth.js": {
-   "pkg_norm_sha256": "d63cbd4d30e6ba292a106a16fd789180c7e4470a22909a52a6cafc124455e92a",
-   "pkg_sha256": "d63cbd4d30e6ba292a106a16fd789180c7e4470a22909a52a6cafc124455e92a",
-   "src_sha256": "d63cbd4d30e6ba292a106a16fd789180c7e4470a22909a52a6cafc124455e92a"
+   "pkg_norm_sha256": "e3824303277a18e2cf54003825994b58183dd042ee0b2e2e75aa0155e25c1625",
+   "pkg_sha256": "e3824303277a18e2cf54003825994b58183dd042ee0b2e2e75aa0155e25c1625",
+   "src_sha256": "e3824303277a18e2cf54003825994b58183dd042ee0b2e2e75aa0155e25c1625"
   },
   "js/nisab-data.js": {
    "pkg_norm_sha256": "7aec9bdc52bbd1ca430de4dcf46ae58b9e9c2852a5d9e52168fb69f45d6ca969",
@@ -1073,7 +1073,7 @@
    "src_sha256": "911d02098a793a44d1ee389d36f72a5e635de28c4717793671f2493176bfc284"
   }
  },
- "manifest_written": "2027-01-02T02:01:49Z",
+ "manifest_written": "2027-01-02T02:03:55Z",
  "minified": [
   "css/abrar-blackout.css",
   "css/abrar-calc.css",
@@ -1099,8 +1099,8 @@
   "js/app.bundle.js"
  ],
  "package": "abrar-v1.0.93.wgt",
- "package_sha256": "4fc2193c44d94554bb110be484b5451eb520b9414b3d8683531c32fd2629c6c9",
- "package_size": 9223682,
+ "package_sha256": "f1dc84f658a93f4aaf468bba30b7a3a099e50568f88fd51199fc0396ccfde5f6",
+ "package_size": 9223876,
  "tree_dirty": false,
  "version": "1.0.93"
 }
