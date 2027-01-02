@@ -23,7 +23,14 @@ window.addEventListener("load", function () {
         APL.prayerPage.open();
         await pause(700);
         APL.prayerPage.openRiyad();
-        await pause(1200);
+        /* 2 Jan 2027: js/riyad.js is lazy now, and openRiyad() asks for it and draws again when it arrives - so the
+           grid can appear after the first paint. Wait for the twenty tiles instead of a fixed 1200 ms, then take the
+           elements again: the redraw replaces them, and the old references would measure a detached node. */
+        for (var w2 = 0; w2 < 40; w2++) {
+            if (document.querySelectorAll(".adhh-grid--hk .adhh-tile").length === 20) break;
+            await pause(200);
+        }
+        await pause(600);
 
         var sc = document.querySelector(".adhh-scroll"), grid = document.querySelector(".adhh-grid--hk");
         var tiles = [].slice.call(document.querySelectorAll(".adhh-grid--hk .adhh-tile"));

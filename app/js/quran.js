@@ -1024,7 +1024,7 @@
             card.appendChild(el("span", "mq__index-num", dg(k + 1)));
             var content = el("div", "mq__index-copy");
             content.appendChild(el("div", "mq__index-name", Q("سورة ", "Surah ") + SN(m.name) + Q("  آية ", "  verse ") + dg(m.ayah)));
-            content.appendChild(el("div", "mq__index-meta", Q("صفحة ", "Page ") + dg(m.page) + Q(" · الجزء ", " · Juz ") + dg(m.juz)));
+            content.appendChild(el("div", "mq__index-meta", Q("صفحة ", "Page ") + dg(m.page) + Q("  الجزء ", "  Juz ") + dg(m.juz)));
             card.appendChild(content); card.appendChild(el("span", "mq__index-arrow", "\u2039")); card._bm = n; grid.appendChild(card);
         })(a[i], i);
         main.appendChild(grid);
@@ -1101,7 +1101,7 @@
         }
         for (var i = first; i < end; i++) (function (n) {
             var m = meta(n), row = button("", "result-" + n, function () { jump(n, "search", "result-" + n); }, "mq__result");
-            row.appendChild(el("div", "mq__result-ref", Q("سورة ", "Surah ") + SN(m.name) + Q("  آية ", "  verse ") + dg(m.ayah) + Q(" · الجزء ", " · Juz ") + dg(m.juz) + Q("  ص ", "  p. ") + dg(m.page)));
+            row.appendChild(el("div", "mq__result-ref", Q("سورة ", "Surah ") + SN(m.name) + Q("  آية ", "  verse ") + dg(m.ayah) + Q("  الجزء ", "  Juz ") + dg(m.juz) + Q("  ص ", "  p. ") + dg(m.page)));
             row.appendChild(el("div", "mq__result-text", resultText(n))); resultList.appendChild(row);
         })(matches[i]);
         if (total > LIMIT) {
@@ -1343,7 +1343,7 @@
                     returnTo = { view: "search-book", focus: "sb-result-" + idxInPage };
                     openAyahTafsir(rec.surah, rec.ayah, rec.title, "");
                 }, "mq__result");
-                var refText = Q("تفسير السعدي · سورة ", "Tafsir al-Saadi · Surah ") + SN(rec.title) + Q(" · الآية ", " · verse ") + dg(rec.ayah);
+                var refText = Q("تفسير السعدي · سورة ", "Tafsir al-Saadi · Surah ") + SN(rec.title) + Q("  الآية ", "  verse ") + dg(rec.ayah);
                 row.appendChild(el("div", "mq__result-ref", refText));
                 row.appendChild(el("div", "mq__result-text mq__result-text--book", sbSnippet(rec.raw, rec.norm, q)));
                 sbResultList.appendChild(row);

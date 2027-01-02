@@ -1062,6 +1062,15 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         return true;
     }
     function openRiyad() {
+        /* 2 Jan 2027 (doors-scroll test caught it): js/riyad.js is lazy now, so a press before the idle preload
+           landed opened an empty page. The screen asks for its own module and draws again when it arrives. */
+        if (APL.lazyLoad && !APL.riyad && !openRiyad.waiting) {
+            openRiyad.waiting = true;
+            APL.lazyLoad("js/riyad.js", function (ok) {
+                openRiyad.waiting = false;
+                if (ok && APL.riyad && mode === "riyad-home") { try { render(); } catch (eR) {} }
+            });
+        }
         var wasOpen = openFlag;
         ensureOpen();
         readerHostedPage = !wasOpen;

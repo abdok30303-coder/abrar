@@ -20,6 +20,8 @@ window.addEventListener("load", function () {
         var out = {};
         /* round 102: the probe runs straight after build.js, so it can beat the app's own boot and report
            'no-page' about one run in three - a flaky gate, not a flaky app. Wait for the modules first. */
+        /* 2 Jan 2027: the listening screen is lazy - a press goes through APL.openListen(), which loads it */
+        if (window.APL && APL.openListen) { try { APL.openListen(); } catch (eL) {} }
         for (var w = 0; w < 100 && !(window.APL && APL.quranAudio && APL.quranAudio.open); w++) await pause(200);
         if (!window.APL || !APL.quranAudio || !APL.quranAudio.open) { document.title = "LF-FAIL no-page"; return; }
         APL.quranAudio.open();
