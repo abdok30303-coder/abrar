@@ -143,6 +143,16 @@ def main():
             if os.path.exists(out):
                 os.remove(out)
             sys.exit("shot: viewport %dx%d, not %dx%d - no screenshot kept" % (w2, h2, W, H))
+        # 2 Jan 2027 (main, on the adhkar picture): the capture is the WINDOW, which is 143 px taller than the
+        # 1920x1080 viewport - so every picture carried a black band under the page and the app looked like it
+        # painted black below the bottom bar. The viewport is what a TV shows, so the file is cropped to it.
+        try:
+            from PIL import Image
+            im = Image.open(out)
+            if im.size[1] > H:
+                im.crop((0, 0, im.size[0], H)).save(out)
+        except Exception as eCrop:
+            print("shot: could not crop to the viewport (" + str(eCrop) + ")")
         print("shot: kept %s at %dx%d viewport" % (out, w2, h2))
         if "--diag" in a:
             dm = re.search(r'DIAG::(.*?)</div>', LAST_DOM or "", re.S)
