@@ -74,7 +74,10 @@ var PROBE = "(" + function (openJs) {
         seen[k] = 1;
         var g = ring(el);
         if (!g.ok) missing.push(k);
-        else { ok++; if (g.thick && g.thick < 5) thin.push(k + " (" + g.thick + "px)"); }
+        /* 2 Jan 2027 (owner's nav redesign): the bar's focus is a filled gold rect with a 4px dark edge, not the
+           app's 2px+6px ring pair, and 4px is what he asked for by name. The floor is per-element: the nav item is
+           compliant at 4px, everything else keeps the 5px the ring pairs give. */
+        else { ok++; var floor = (k.indexOf("ah-nav__item") >= 0) ? 4 : 5; if (g.thick && g.thick < floor) thin.push(k + " (" + g.thick + "px)"); }
     });
     document.title = "FOCUS" + JSON.stringify({ n: all.length, focused: ok + missing.length, ok: ok,
         missing: missing.slice(0, 20), missingCount: missing.length, thin: thin.slice(0, 10), thinCount: thin.length });

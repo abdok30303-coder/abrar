@@ -30582,6 +30582,30 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
     }
 
     /* opts.back: a sub-screen hands the bar the way out, and the bar puts «رجوع» first on the left */
+    /* 2 Jan 2027 (measured, fr prayer screen 1920x1080): the French bar is the longest of the three - the
+       countdown «Ramadan dans 37 jours» is 64px wider than English's and 141 wider than Arabic's - and on a
+       sub-screen (which also carries «رجوع» and «خيارات») the centre was 825px against the 994 it needs, so the
+       Gregorian date printed 83px of 158 («sam…») and the Hijri 102px of 195 («24 Ra…»). Arabic and English are
+       not cut (0 CUT each, measured), so this is not a language rule: after the bar is on screen it measures
+       itself, and if a date is being cut it gives up the timezone label first («heure de Makkah» repeats the city
+       «Makkah» printed beside it) and measures again. Nothing is removed unless the row is actually cutting. */
+    function fitTopBar(bar) {
+        try {
+            if (!bar || !bar.parentNode) return;
+            var dates = [].slice.call(bar.querySelectorAll(".ah-top__date"));
+            if (!dates.length) return;
+            function cut() { return dates.some(function (d) { return d.scrollWidth > d.clientWidth + 1; }); }
+            if (!cut()) return;
+            var tz = bar.querySelector(".ah-top__tz");
+            if (tz && tz.style.display !== "none") { tz.style.display = "none"; }
+        } catch (e) {}
+    }
+    function scheduleFit(bar) {
+        try {
+            if (window.requestAnimationFrame) window.requestAnimationFrame(function () { fitTopBar(bar); });
+            window.setTimeout(function () { fitTopBar(bar); }, 150);
+        } catch (e) {}
+    }
     function topBar(opts) {
         var bar = el("div", "ah-top");
         var right = el("div", "ah-top__side");
@@ -30677,6 +30701,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         });
         left.appendChild(opt);
         bar.appendChild(left);
+        scheduleFit(bar);
         return bar;
     }
 
