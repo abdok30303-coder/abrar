@@ -110,6 +110,14 @@ def main():
     global SCALE
     if "--scale" in a:
         SCALE = float(a[a.index("--scale") + 1])
+    # 2 Jan 2027: a 1280 TV shows the 1920 canvas scaled (the app's viewport meta), and a 1280 WINDOW in headless
+    # Chrome lays out at 1285 CSS px instead - it crops the canvas rather than scaling it (measured: innerWidth 1285,
+    # dpr 0.667 with --force-device-scale-factor). So the honest 1280 picture is the 1920 frame scaled down, which is
+    # what the TV's own scaler does; --downscale writes that, and the file is a 1280x720 picture of the same frame.
+    downscale = None
+    if "--downscale" in a:
+        _dw, _dh = a[a.index("--downscale") + 1].lower().split("x")
+        downscale = (int(_dw), int(_dh))
     if "--size" in a:
         w, h = a[a.index("--size") + 1].lower().split("x")
         W, H = int(w), int(h)
@@ -153,6 +161,14 @@ def main():
                 im.crop((0, 0, im.size[0], H)).save(out)
         except Exception as eCrop:
             print("shot: could not crop to the viewport (" + str(eCrop) + ")")
+        if downscale:
+            try:
+                from PIL import Image
+                im = Image.open(out).convert("RGB").resize(downscale, Image.LANCZOS)
+                im.save(out)
+                print("shot: scaled to %dx%d (the 1920 frame as a 1280 screen shows it)" % downscale)
+            except Exception as eD:
+                print("shot: could not downscale (" + str(eD) + ")")
         print("shot: kept %s at %dx%d viewport" % (out, w2, h2))
         if "--diag" in a:
             dm = re.search(r'DIAG::(.*?)</div>', LAST_DOM or "", re.S)
