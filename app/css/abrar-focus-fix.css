@@ -244,3 +244,13 @@ html[data-theme="glass"] .adhkar__chip.is-focused {
     outline: none;
     box-shadow: 0 0 0 2px var(--ab-focus-ring-in, #0A0F1A), 0 0 0 6px var(--ab-focus, #E8C86A);
 }
+
+/* 2 Jan 2027 (measured with tools/motion-audit.js --mode on): with the viewer's reduce-motion preference ON, moving
+   focus still animated - the adhkar card ran six transitions on every move (background-colour, four border sides,
+   box-shadow) and a focused element on the prayer, weather, mushaf, radio, settings, khatma and tasks screens ran one
+   each: 16 running transitions in the reduced-motion state. The ring and the fill are the mark; the fade is not the
+   information, so under reduce-motion a focused element does not animate at all. Nothing else is touched - the toast
+   and the rest of the app keep their own transitions. */
+body.reduce-motion .is-focused,
+body.reduce-motion .is-focused::before,
+body.reduce-motion .is-focused::after { transition: none !important; }
