@@ -94,7 +94,7 @@
         { key: "mushaf", ar: "المصحف", en: "Mushaf", icon: "mushaf", run: function () { if (APL.quran) APL.quran.open(); } },
         /* 13 Dec 2026 (owner): the listening page had no entry of its own - it was reachable only from the prayer
            page's tools card and a home tile. It sits next to the Mushaf, where the owner asked for it. */
-        { key: "listen", ar: "الاستماع", en: "Listen", icon: "headphones", run: function () { if (APL.quranAudio) APL.quranAudio.open(); } },
+        { key: "listen", ar: "الاستماع", en: "Listen", icon: "headphones", run: function () { if (APL.openListen) APL.openListen(); } },
         { key: "adhkar", ar: "الأذكار", en: "Adhkar", icon: "adhkar", run: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
         { key: "tasbih", ar: "السبحة", en: "Tasbih", icon: "beads", run: function () { openTasbih(); } },
         { key: "hadith", ar: "الحديث", en: "Hadith", icon: "hadith", run: function () { openHadith(); } },

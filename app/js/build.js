@@ -1,7 +1,7 @@
 /* Build manifest for Abrar v1.0.93 (Tizen 6.0+) */
 window.APL_BUILD = {
-  "commit": "70cd994",
-  "builtAt": "2027-01-02T01:55:34",
+  "commit": "c4d3fea",
+  "builtAt": "2027-01-02T02:10:45",
   "version": "1.0.93",
   "custom": true,
   "scripts": [
@@ -91,8 +91,6 @@ window.APL_BUILD = {
     "js/prayer-flow.js",
     "js/quran.js",
     "js/personal.js",
-    "js/qa-mi-timings.js",
-    "js/quran-audio.js",
     "js/abrar-chrome.js",
     "js/session-resume.js",
     "js/abrar-drawer.js",

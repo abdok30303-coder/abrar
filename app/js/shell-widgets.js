@@ -371,7 +371,7 @@
               run: function () { if (APL.quran) APL.quran.open(); } },
             { id: "abrar.listen", name: ar ? "استماع القرآن" : "Listen to the Quran", virtual: true, accent: "#0d9488", eyebrow: ar ? "أبرار" : "ABRAR",
               tileHtml: abTile("headphones", "#0d9488", 96), shelfHtml: abTile("headphones", "#0d9488", 190),
-              run: function () { if (APL.quranAudio) APL.quranAudio.open(); } },
+              run: function () { if (APL.openListen) APL.openListen(); } },
             { id: "abrar.radio", name: ar ? "الراديو والأناشيد" : "Radio and Nasheeds", virtual: true, accent: "#b4791f", eyebrow: ar ? "أبرار" : "ABRAR",
               tileHtml: abTile("music", "#b4791f", 96), shelfHtml: abTile("music", "#b4791f", 190),
               run: function () { if (APL.prayerPage && APL.prayerPage.openStations) APL.prayerPage.openStations(); } },

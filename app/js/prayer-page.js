@@ -1768,7 +1768,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         row.appendChild(quranEntry);
 
         var quranAudioEntry = pwBtn(APL.lang === "ar" ? "استماع القرآن" : TX("Listen"), "headphones", false, false, function () {
-            if (APL.quranAudio) APL.quranAudio.open();
+            if (APL.openListen) APL.openListen(); else if (APL.quranAudio) APL.quranAudio.open();
         });
         quranAudioEntry.classList.add("pw-btn--adhkar", "pw-btn--quran-audio");
         row.appendChild(quranAudioEntry);

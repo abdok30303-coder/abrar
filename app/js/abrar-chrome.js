@@ -568,6 +568,31 @@
         if (APL.riyad || !APL.lazyLoad) return;
         APL.lazyLoad("js/riyad.js", function () {});
     }
+    /* 2 Jan 2027 (main): the listening screen and its ayah timings are 294 KB of source (191 KB + 103 KB) that a
+       viewer who never presses «الاستماع» never reads. Both are out of the bundle and load from the package's own
+       files, the same way the tasbih and the hadith do - and they are fetched on an idle callback while the TV sits
+       on the Home Screen, so the first press is as fast as it was. A failed load says so instead of a dead tab. */
+    function openListen() {
+        if (APL.quranAudio) { APL.quranAudio.open(); return true; }
+        if (!APL.lazyLoad) { listenFail(); return false; }
+        APL.lazyLoad("js/qa-mi-timings.js", function () {
+            APL.lazyLoad("js/quran-audio.js", function (ok) {
+                if (ok && APL.quranAudio) APL.quranAudio.open(); else listenFail();
+            });
+        });
+        return true;
+    }
+    function listenFail() {
+        if (APL.toast) APL.toast(L("تعذّر فتح هذه الصفحة", "Couldn't open this page"), true);
+    }
+    APL.openListen = openListen;
+    function preloadListen() {
+        if (APL.quranAudio || !APL.lazyLoad) return;
+        APL.lazyLoad("js/qa-mi-timings.js", function () {
+            if (APL.quranAudio) return;
+            APL.lazyLoad("js/quran-audio.js", function () {});
+        });
+    }
     /* 2 Jan 2027 (measured): the adhkar screen's first open waited 896 ms for js/adhkar-more.js - the grid itself
        builds in 16 ms once the file is there. The file is fetched while the TV sits on the Home Screen, from an
        idle callback, exactly like the tasbih and the hadith above. */
@@ -581,12 +606,14 @@
             global.requestIdleCallback(preloadTasbih, { timeout: 6000 });
             global.requestIdleCallback(preloadRiyad, { timeout: 8000 });
             global.requestIdleCallback(preloadAdhkar, { timeout: 7000 });
+            global.requestIdleCallback(preloadListen, { timeout: 9000 });
         } else {
             global.setTimeout(preloadTasbih, 2500);
             global.setTimeout(preloadRiyad, 3000);
             global.setTimeout(preloadAdhkar, 3500);
+            global.setTimeout(preloadListen, 4000);
         }
-    } catch (e) { global.setTimeout(preloadTasbih, 2500); global.setTimeout(preloadRiyad, 3000); global.setTimeout(preloadAdhkar, 3500); }
+    } catch (e) { global.setTimeout(preloadTasbih, 2500); global.setTimeout(preloadRiyad, 3000); global.setTimeout(preloadAdhkar, 3500); global.setTimeout(preloadListen, 4000); }
     /* 12 Dec 2026 (owner): a button in the shared top bar was reachable by a mouse and by nothing else -
        the remote's arrows never landed on it, on any screen that carries this bar. The owner's rule: every
        top-bar control that DOES something is a tile the remote can reach, and it comes LAST in the list, so
@@ -661,7 +688,7 @@
         { ar: "الصلاة", icon: "prayer", en: "Prayer", go: function () { if (APL.prayerPage) APL.prayerPage.open(); } },
         { ar: "المصحف", icon: "mushaf", en: "Mushaf", go: function () { if (APL.quran) APL.quran.open(); } },
         /* 13 Dec 2026 (owner): the listening page, next to the Mushaf */
-        { ar: "الاستماع", icon: "headphones", en: "Listen", go: function () { if (APL.quranAudio) APL.quranAudio.open(); } },
+        { ar: "الاستماع", icon: "headphones", en: "Listen", go: function () { if (APL.openListen) APL.openListen(); } },
         { ar: "الأذكار", icon: "adhkar", en: "Adhkar", go: function () { if (APL.prayerPage) APL.prayerPage.openAdhkar(); } },
         { ar: "السبحة", icon: "beads", en: "Tasbih", go: function () { if (APL.openTasbih) APL.openTasbih(); } },
         { ar: "الحديث", icon: "hadith", en: "Hadith", go: function () { if (APL.prayerPage && APL.prayerPage.openRiyad) APL.prayerPage.openRiyad(); } },
