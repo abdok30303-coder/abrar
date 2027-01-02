@@ -4131,7 +4131,9 @@ body.perf .cc__dim, body.auto-perf .cc__dim { background: rgba(4, 6, 12, 0.92); 
     scrollbar-width: none; -ms-overflow-style: none; }
 .stn__list::-webkit-scrollbar { display: none; }
 .stn__list .aplx-row { flex: none; padding: 20px 30px; min-height: 40px; }
-.stn__list .aplx-row__label { font-size: 32px; }
+/* 2 Jan 2027 (Raad's group): this label was declared twice - 32px here and 25px in the v8.7.68 block below, which
+   is later in the file and always wins. The 32px line was dead weight (and a trap: anyone editing it would see
+   nothing change). The live one is the 25px rule further down; the sub-line stays 22px there. */
 .stn__list .aplx-row__sub { font-size: 22px; }
 .stn__list .aplx-badge { font-size: 24px; }
 .stn__cat { flex: none; padding: 18px 12px 2px; font-size: 26px; font-weight: 600; color: rgba(255, 255, 255, 0.62); }

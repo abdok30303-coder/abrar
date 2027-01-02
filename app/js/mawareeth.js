@@ -222,8 +222,13 @@
     function drawStart() {
         st.kind = "start";
         body.appendChild(el("div", "", "<h2>" + esc(ar() ? "ماذا تريد؟" : TX("What would you like to do?")) + "</h2>"));
-        [[ar() ? "ابدأ الحساب" : TX("Start the calculation"), ar() ? "سؤال واحد في كل شاشة، وكلها اختيارية" : TX("One question per screen, all optional")], [ar() ? "عن المواريث" : TX("About inheritance"), ar() ? "ما تحسبه الحاسبة وما لا تشمله والمصادر" : TX("What it calculates, what it lacks, the sources")]].forEach(function (o) {
-            var r = el("div", "mw-row", "<div>" + esc(o[0]) + '<small style="display:block;font-size:22px;opacity:.7">' + esc(o[1]) + "</small></div>"); st.items.push(r); body.appendChild(r);
+        /* 2 Jan 2027 (main, from Raad's group): the second line of «عن المواريث» is what the calculator does and
+           does not do, and where it comes from - a disclaimer and sources, which a viewer has to be able to read.
+           It was 22px like the usage hint above it; it is 26px now, the size the app uses for a line that matters.
+           «سؤال واحد في كل شاشة، وكلها اختيارية» is a usage hint and stays 22px. */
+        [[ar() ? "ابدأ الحساب" : TX("Start the calculation"), ar() ? "سؤال واحد في كل شاشة، وكلها اختيارية" : TX("One question per screen, all optional"), 22],
+         [ar() ? "عن المواريث" : TX("About inheritance"), ar() ? "ما تحسبه الحاسبة وما لا تشمله والمصادر" : TX("What it calculates, what it lacks, the sources"), 26]].forEach(function (o) {
+            var r = el("div", "mw-row", "<div>" + esc(o[0]) + '<small style="display:block;font-size:' + o[2] + 'px;opacity:.75">' + esc(o[1]) + "</small></div>"); st.items.push(r); body.appendChild(r);
         });
         body.appendChild(el("div", "mw-ban", esc(T("disclaimer"))));
         foot.textContent = ar() ? "▲▼ للتنقل · OK للاختيار · رجوع للخروج" : TX("\u25B2\u25BC move \u00B7 OK select \u00B7 Back to close");
