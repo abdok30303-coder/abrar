@@ -37,7 +37,26 @@ def build_version():
 
 PROBE = """
 (function(){
-  function report(){ document.documentElement.setAttribute('data-shot', window.innerWidth+'x'+window.innerHeight); }
+  /* 2 Jan 2027 (main, after the Tasks bar): a picture is only evidence if the page was laid out for the
+     viewport it was photographed at. In this headless Chrome the CSS `vh` unit follows the WINDOW while
+     window.innerHeight follows the VIEWPORT, so any element positioned with vh (the nav bar, the foot line)
+     is PAINTED (window_height - viewport_height) * fraction lower than getBoundingClientRect() reports - the
+     Tasks bar sat at 1046 instead of 924 and fell outside the 1080-row crop. The probe therefore measures a
+     real 100vh element next to innerHeight and the bar's rect, and the shot is marked UNSOUND when they
+     disagree. Layout-based audits (clip, contrast, focus, motion) read rects and computed styles, so they are
+     not affected by this; pictures are. */
+  function report(){
+    var d=document.createElement('div');
+    d.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:100vh';
+    document.body.appendChild(d);
+    var vh=Math.round(d.getBoundingClientRect().height*100)/100;
+    d.parentNode.removeChild(d);
+    var nav=document.querySelector('.ab-bar--nav');
+    var nt=nav?Math.round(nav.getBoundingClientRect().top*100)/100:-1;
+    document.documentElement.setAttribute('data-shot', window.innerWidth+'x'+window.innerHeight);
+    document.documentElement.setAttribute('data-vh', String(vh));
+    document.documentElement.setAttribute('data-navtop', String(nt));
+  }
   document.addEventListener('DOMContentLoaded', function(){ setTimeout(report, SETTLE); });
   setTimeout(report, SETTLE+800);
   %s
@@ -85,7 +104,12 @@ def chrome(url, win_h, out_png, budget):
     tmp = tempfile.mkdtemp(prefix="prof-")
     args = [CHROME, "--headless=new", "--no-sandbox", "--disable-gpu", "--user-data-dir=" + tmp,
             "--window-size=%d,%d" % (W, win_h), "--force-device-scale-factor=" + str(SCALE),
-            "--virtual-time-budget=%d" % budget]
+            "--virtual-time-budget=%d" % budget,
+            # 2 Jan 2027 (main, Tasks bar): under --virtual-time-budget Chrome can hand back a frame drawn from
+            # an EARLIER layout - two bars whose rects both read y=924 were painted at y=503 and y=1046, i.e.
+            # positions from layout generations that no longer exist. These two flags make the capture wait for
+            # every compositor stage before drawing, which is what the screenshot is supposed to be.
+            "--run-all-compositor-stages-before-draw", "--disable-new-content-rendering-timeout"]
     # 2 Jan 2027: the TV's own language is a real boot path (a French TV with no saved preference) and there was
     # no way to reach it from this tool - every shot ran an en-US browser. SHOT_BROWSER_LANG=fr sets it.
     _bl = os.environ.get("SHOT_BROWSER_LANG")
@@ -97,6 +121,9 @@ def chrome(url, win_h, out_png, budget):
     r = subprocess.run(args, capture_output=True, text=True, timeout=150)
     shutil.rmtree(tmp, ignore_errors=True)
     m = re.search(r'data-shot="(\d+)x(\d+)"', r.stdout)
+    global LAST_VH, LAST_NAVTOP
+    mv = re.search(r'data-vh="([\d.]+)"', r.stdout); LAST_VH = float(mv.group(1)) if mv else -1
+    mn = re.search(r'data-navtop="(-?[\d.]+)"', r.stdout); LAST_NAVTOP = float(mn.group(1)) if mn else -1
     # 2 Jan 2027: --diag prints a probe's DIAG:: line from the same DOM the picture came from. Reading a
     # value off the pixels is not evidence (main, on a clock that looked an hour off); the probe's own
     # report from the captured page is.
@@ -156,6 +183,13 @@ def main():
         win_h = H + offset
         print("shot: viewport at window %d is %dx%d -> capturing at window %d" % (H, w, h, win_h))
         w2, h2 = chrome(url, win_h, out, settle + 8000)
+        # 2 Jan 2027 (main): the soundness line. vh must equal the viewport the picture was taken at, or every
+        # vh-positioned element in that picture sits (win_h - h) * fraction lower than the DOM says.
+        _sound = abs(LAST_VH - h2) <= 2
+        print("shot: viewport %dx%d, vh %s, bar top %s -> %s" % (w2, h2, LAST_VH, LAST_NAVTOP,
+              "SOUND" if _sound else "UNSOUND (vh != viewport: vh-positioned elements are painted lower than the DOM says)"))
+        if not _sound and out and os.path.exists(out):
+            os.rename(out, out + ".unsound.png")
         if abs(w2 - W) > 8 or abs(h2 - H) > 8:   # a scaled capture rounds by a pixel or two
             if os.path.exists(out):
                 os.remove(out)
