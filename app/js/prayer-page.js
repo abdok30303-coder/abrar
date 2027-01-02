@@ -548,7 +548,12 @@
            to scroll. */
         if (adhScroll) { try { adhScroll.parentNode.removeChild(adhScroll); } catch (eSC) {} adhScroll = null; }
         var rail = el("div", "adh-scroll"), handle = el("div", "adh-scroll__h");
-        rail.appendChild(handle);
+        /* 2 Jan 2027 (main, from the picture): the ▼ chip lived inside the scroller at the end of the last visible
+           row, so it sat on the edge of a tile and read as part of that tile («تكبيرات العيدين»). It is the rail's
+           own end cap now - on the scroll indicator, at the screen edge, where a viewer reads it as "there is more
+           below" and not as a mark on a card. */
+        var railMore = el("div", "adh-scroll__more", "\u25BC");
+        rail.appendChild(railMore);
         document.body.appendChild(rail);
         adhScroll = rail;
         /* 2 Jan 2027 (main, after Raad's group): the rail measured bodyEl, but the box that scrolls on this page is
@@ -578,6 +583,12 @@
             var travel = railH - hh;
             var t = Math.round((Math.max(0, scroller.scrollTop) / max) * travel);
             handle.style.transform = "translateY(" + t + "px)";
+            var more = scroller.scrollTop < max - 8;
+            railMore.style.opacity = more ? "1" : "0";
+            /* 2 Jan 2027 (main): the fourth row was cut through the middle of a line («٢٠ ذكرًا» sliced). A 44px
+               fade at the bottom edge of the scroller says "there is more" instead of "this is chopped", and it is
+               off at the end of the list so the last row is never faded. */
+            scroller.classList.toggle("is-more", more);
         };
         adhPaint = paintRail;
         if (!adhScrollBound) {
@@ -587,7 +598,6 @@
                the scroller, so it has to be taken again after the layout moves, not only at build time */
             global.addEventListener("resize", function () { if (adhPaint) adhPaint(); });
         }
-        moreCue(scroller);
         paintRail();
         global.setTimeout(paintRail, 120);
         global.setTimeout(paintRail, 600);   /* after the tiles settle and the fonts land, the scroller's height is final */
