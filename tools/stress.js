@@ -90,6 +90,32 @@ function probe(caseName, soakMin) {
         "  APL.prayerPage.openAdhkar();await W(700);var a={before:q('.adh-card')};" +
         "  APL.setLang('fr');await W(250);APL.setLang('en');await W(250);APL.setLang('ar');await W(500);" +
         "  a.after=q('.adh-card');a.zones=q('.adh-zone');a.rail=q('.adh-scroll');finish(a);" +
+        /* 2 Jan 2027: the adhkar screen drew its 27 cards 10 ms after the open and then emptied itself back to
+           «جارٍ فتح الأذكار…» a moment later in 1 run out of 3 - a dead press every tool reported green, because each
+           sampled once. This case opens a lazy screen, waits 2.5 s and counts again. */
+        " } else if(CASE==='hold'){" +
+        "  var SC=[" +
+        "   ['adhkar',function(){APL.prayerPage.openAdhkar();},'.adh-card']," +
+        "   ['hadith',function(){APL.prayerPage.openRiyad();},'.adhh-tile']," +
+        "   ['tasbih',function(){APL.openTasbih&&APL.openTasbih();},'.tb-box']," +
+        "   ['listen',function(){APL.openListen&&APL.openListen();},'[class^=qa-]']," +
+        "   ['zakat',function(){APL.openZakat&&APL.openZakat();},'[class^=zk]']," +
+        "   ['mawareeth',function(){APL.openMaw&&APL.openMaw();},'[class^=mw]']];" +
+        "  var res=[];" +
+        "  try {" +
+        "   for(var si=0;si<SC.length;si++){" +
+        "    var nm=SC[si][0], fn=SC[si][1], sel=SC[si][2], a0=0, a1=0;" +
+        "    try{ fn(); }catch(eO){ out.errs.push('open:'+nm); }" +
+        "    await W(900); try{ a0=q(sel); }catch(eA){}" +
+        "    await W(2500); try{ a1=q(sel); }catch(eB){}" +
+        "    res.push({screen:nm,atOpen:a0,after:a1,drained:(a0>0&&a1===0)});" +
+        "    try{ if(APL.prayerPage&&APL.prayerPage.close) APL.prayerPage.close(); }catch(eC){}" +
+        "    try{ if(APL.tasbih&&APL.tasbih.close) APL.tasbih.close(); }catch(eD){}" +
+        "    try{ if(APL.quranAudio&&APL.quranAudio.close) APL.quranAudio.close(); }catch(eE){}" +
+        "    await W(400);" +
+        "   }" +
+        "  } catch(eH){ out.errs.push('hold:'+String(eH.message||eH).slice(0,90)); }" +
+        "  finish({screens:res});" +
         " } else if(CASE==='theme'){" +
         "  APL.openListen();APL.setUiTheme('lite');await W(60);APL.setUiTheme('sepia');await W(60);APL.setUiTheme('nightink');" +
         "  await W(1500);finish({qa:!!APL.quranAudio,theme:document.documentElement.getAttribute('data-theme'),s:state()});" +
@@ -132,7 +158,7 @@ function run(caseName, soakMin, budgetMs) {
     try { return JSON.parse(m[1]); } catch (e2) { return { case: caseName, err: "bad diag" }; }
 }
 
-var CASES = ["press", "mash", "lang", "theme", "fast"];
+var CASES = ["press", "mash", "lang", "theme", "fast", "hold"];
 if (ONLY) CASES = [ONLY];
 if (SOAK_MIN > 0 && !ONLY) CASES.push("soak");
 
@@ -159,6 +185,12 @@ CASES.forEach(function (c) {
     } else if (c === "fast") {
         line += "  left(zones/rail/doors)=" + r.result.zones + "/" + r.result.rail + "/" + r.result.doors;
         if (r.result.zones || r.result.rail) bad++;
+    } else if (c === "hold") {
+        var scr = (r.result && r.result.screens) || [];
+        var drained = scr.filter(function (x) { return x.drained; });
+        line += "  " + scr.map(function (x) { return x.screen + " " + x.atOpen + "->" + x.after; }).join(" · ");
+        if (drained.length) { line += "  DRAINED: " + drained.map(function (x) { return x.screen; }).join(","); bad++; }
+        else if (scr.length < 6) { line += "  (only " + scr.length + " screens ran)"; bad++; }
     } else if (c === "soak") {
         line += "  " + r.result.minutes + " min, " + r.result.samples + " samples, heap " + r.result.heapMin + "-" + r.result.heapMax +
             " MB (delta " + r.result.heapDelta + "), nodes " + r.result.nodesFirst + " -> " + r.result.nodesLast;
