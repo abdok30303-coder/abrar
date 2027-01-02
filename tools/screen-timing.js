@@ -36,7 +36,7 @@ var PROBE = [
     'window.addEventListener("load", function () {',
     '  var OPEN = {',
     '    prayer: function () { APL.prayerPage.open(); },',
-    '    mushaf: function () { APL.quran.open(); },',
+    '    mushaf: function () { if (APL.openQuran) APL.openQuran(); else APL.quran.open(); },',
     '    adhkar: function () { APL.prayerPage.openAdhkar(); },',
     '    tasbih: function () { APL.openTasbih(); },',
     '    hadith: function () { APL.prayerPage.openRiyad(); },',
