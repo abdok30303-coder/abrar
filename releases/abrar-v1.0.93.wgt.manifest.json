@@ -1,6 +1,6 @@
 {
- "built_at": "2027-01-02T01:45:14Z",
- "commit": "0558af74e3f8a8e9bb6db377eba050dc2fa4eed5",
+ "built_at": "2027-01-02T02:01:47Z",
+ "commit": "650de3245f2782e8ce5a8dc49b2b342876697805",
  "files": {
   "LICENSES.md": {
    "pkg_norm_sha256": "246bc61dbd463aace46d51f20c272496eaf7b611f29495f90020399fa50ba87c",
@@ -863,9 +863,9 @@
    "src_sha256": "b6165d763802736ff377ba4169f7ae5fda6950e1e056574ed44cd8cc2e35f3a0"
   },
   "js/app.bundle.js": {
-   "pkg_norm_sha256": "acba144fd17e69db0c01b702348e3f00ccf85d929610dde4f0e3bc29a2dbf3be",
-   "pkg_sha256": "acba144fd17e69db0c01b702348e3f00ccf85d929610dde4f0e3bc29a2dbf3be",
-   "src_sha256": "14c5b839247eeb5ec926be5347201bf6eda9a32a8d88d2953f43065efc4afe4e"
+   "pkg_norm_sha256": "394805c2c32d6b8073e00ba82368033cbef424abd010a634c2980c86dbc27604",
+   "pkg_sha256": "394805c2c32d6b8073e00ba82368033cbef424abd010a634c2980c86dbc27604",
+   "src_sha256": "daf57b0c51c38d2434e74f0665bbe477f2f4395d6a51ded3652571d51b003af0"
   },
   "js/bank.js": {
    "pkg_norm_sha256": "88b55b9b24f042781a880a424a8e61e799dc8eb21de3fdad426032cc866f568a",
@@ -878,9 +878,9 @@
    "src_sha256": "133854601ee8c8bbf492a0af71e95ad4744f3642203283aceaa2662a967f4659"
   },
   "js/build.js": {
-   "pkg_norm_sha256": "d278428bd0cc2b40240128bc1305a2171d6342916653208841a26d4c05d892da",
-   "pkg_sha256": "ea24e3ca28627aaa300a0cb8138129591d376d9dc5f91bcc7af51642a07dd5e9",
-   "src_sha256": "d278428bd0cc2b40240128bc1305a2171d6342916653208841a26d4c05d892da"
+   "pkg_norm_sha256": "a0886801db64ad92f1a70423ef583751f02eea2eb466e7ac9c879157734d6545",
+   "pkg_sha256": "c4c5783356a866b6815b3902cc57cb92639c66601e0b4f756d82b1f0aa30ef28",
+   "src_sha256": "a0886801db64ad92f1a70423ef583751f02eea2eb466e7ac9c879157734d6545"
   },
   "js/chess-engine.js": {
    "pkg_norm_sha256": "d83972f1cdac5ea03fa92e42b376f61568592a59e0a6a6d1892c955429603f7f",
@@ -992,6 +992,11 @@
    "pkg_sha256": "e54be220e37a3b4abe468266c94eef84acdfa6bee2ae46c18c6a1a28527f643f",
    "src_sha256": "e54be220e37a3b4abe468266c94eef84acdfa6bee2ae46c18c6a1a28527f643f"
   },
+  "js/surah-names.js": {
+   "pkg_norm_sha256": "58e8d4564a9a64a3fc6274bc488f376872c984f4a0c1dbe8d80573adc87de086",
+   "pkg_sha256": "58e8d4564a9a64a3fc6274bc488f376872c984f4a0c1dbe8d80573adc87de086",
+   "src_sha256": "58e8d4564a9a64a3fc6274bc488f376872c984f4a0c1dbe8d80573adc87de086"
+  },
   "js/tasbih-engine.js": {
    "pkg_norm_sha256": "ddd64930126904937de4653435fd39fa236be573c4aaa6d4ecf96f1925a2be7c",
    "pkg_sha256": "ddd64930126904937de4653435fd39fa236be573c4aaa6d4ecf96f1925a2be7c",
@@ -1063,12 +1068,12 @@
    "src_sha256": "8cb7e85352f81a2ae72c6475e311c021c6974f89023124575ae7c21356487da6"
   },
   "version.json": {
-   "pkg_norm_sha256": "04e5c5651d257d4e529e2e735d271709cc124986b54a92dc166f0989768eeed0",
-   "pkg_sha256": "04e5c5651d257d4e529e2e735d271709cc124986b54a92dc166f0989768eeed0",
-   "src_sha256": "04e5c5651d257d4e529e2e735d271709cc124986b54a92dc166f0989768eeed0"
+   "pkg_norm_sha256": "911d02098a793a44d1ee389d36f72a5e635de28c4717793671f2493176bfc284",
+   "pkg_sha256": "911d02098a793a44d1ee389d36f72a5e635de28c4717793671f2493176bfc284",
+   "src_sha256": "911d02098a793a44d1ee389d36f72a5e635de28c4717793671f2493176bfc284"
   }
  },
- "manifest_written": "2027-01-02T01:45:16Z",
+ "manifest_written": "2027-01-02T02:01:49Z",
  "minified": [
   "css/abrar-blackout.css",
   "css/abrar-calc.css",
@@ -1094,8 +1099,8 @@
   "js/app.bundle.js"
  ],
  "package": "abrar-v1.0.93.wgt",
- "package_sha256": "60b93aa25eed930daf355a61fab7a8caba4fb376d3e5bf608a51fb29f46486d9",
- "package_size": 9246182,
+ "package_sha256": "4fc2193c44d94554bb110be484b5451eb520b9414b3d8683531c32fd2629c6c9",
+ "package_size": 9223682,
  "tree_dirty": false,
  "version": "1.0.93"
 }
