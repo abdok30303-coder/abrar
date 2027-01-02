@@ -197,16 +197,16 @@
         ["others", "ramadan", "شهر رمضان المبارك", "Ramadan"],
         /* 19 Dec 2026: the stations the provider added since this list was built - each verified live (HTTP 200
            on qurango.net/radio/<id>) before adding, with the source's own name. Nothing renamed, no English invented. */
-        ["biography_of_the_prophet", "shmaeel", "الشمائل المحمدية", ""],
+        ["biography_of_the_prophet", "shmaeel", "الشمائل المحمدية", "Al-Shama'il al-Muhammadiyah"],
         ["translation", "mokhtasr-french", "المختصر في تفسير القرآن الكريم باللغة الفرنسية", ""],
         ["translation", "mokhtasr-filipino", "المختصر في تفسير القرآن الكريم باللغة الفلبينية", ""],
         ["translation", "farsi-tadabor", "تدبر معاني القرآن باللغة الفارسية - أهل القرآن", ""],
         ["others", "SixDaysOfShawwal", "ستة أيام من شوال", ""],
-        ["others", "ten_dhul_hijjah", "عشر ذي الحجة", ""],
-        ["quran", "ali_alhuthaifi_qalon", "علي الحذيفي (برواية قالون)", ""],
+        ["others", "ten_dhul_hijjah", "عشر ذي الحجة", "The Ten Days of Dhul-Hijjah"],
+        ["quran", "ali_alhuthaifi_qalon", "علي الحذيفي (برواية قالون)", "Ali Al-Huthaifi (Rewayat Qalon A'n Nafi')"],
         ["quran", "M_Alfaqih", "محمد الفقيه", ""],
-        ["quran", "muftah_alsaltany", "مفتاح السلطني", ""],
-        ["quran", "nourin_siddig", "نورين محمد صديق", ""],
+        ["quran", "muftah_alsaltany", "مفتاح السلطني", "Muftah Al-Saltany"],
+        ["quran", "nourin_siddig", "نورين محمد صديق", "Nourin Mohamed Siddig"],
         ["others", "TheDayofAshoora", "يوم عاشوراء", ""],
     ];
     /* v8.7.69: the language of each non-Arabic station, taken from what MP3Quran itself says in the station's name
