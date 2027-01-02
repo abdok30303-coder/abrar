@@ -31,7 +31,9 @@ var SCREENS = [
     ["qada", "APL.openQada && APL.openQada()", "APL.qada", "[class^=qd], [class*=qada]"],
     ["tracker", "APL.openTracker && APL.openTracker()", "APL.tracker", "[class^=tr], [class*=track]"],
     ["sahaba", "APL.abrarSahaba && APL.abrarSahaba.open()", "APL.abrarSahaba", ".sah .ard__row, .ard__list--flat .ard__row"],
-    ["talawat", "APL.abrarTalawat && APL.abrarTalawat.open()", "APL.abrarTalawat", ".tlw"]
+    /* 2 Jan 2027: talawat is lazy now, so a direct APL.abrarTalawat.open() is a no-op on a cold page - the real
+       entry is the radio's «تلاوات مختارة» row, which is where a viewer goes. */
+    ["talawat", "(function(){ try { APL.abrarRadio.open(); } catch (e) {} setTimeout(function(){ var b = document.querySelector('.ard__btn--talawat'); if (b) b.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, 400); return true; })()", "APL.abrarTalawat", ".tlw"]
 ];
 if (ONLY) SCREENS = SCREENS.filter(function (s) { return s[0] === ONLY; });
 
