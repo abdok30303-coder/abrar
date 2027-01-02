@@ -48,7 +48,7 @@
         "رواية حفص عن عاصم": "Riwayat Hafs 'an 'Asim",
         "● أوفلاين بالكامل": "● Fully offline",
         "حفص": "Hafs",
-        "114 سورة · 30 جزءًا\nنص مُشكّل من مشروع تنزيل": "114 surahs · 30 juz\nVocalized text from the Tanzil Project",
+        "114 سورة  30 جزءًا\nنص مُشكّل من مشروع تنزيل": "114 surahs  30 juz\nVocalized text from the Tanzil Project",
         "◄ التالية": "◄ Next",
         "السابقة ►": "Previous ►",
         "− أ": "− A",
@@ -484,7 +484,7 @@
         /* v7.2.0/v8.4.1: reading controls live here; shown in read and book views */
         toolsEl = el("div", "mq__tools");
         aside.appendChild(toolsEl);
-        aside.appendChild(el("div", "mq__side-foot", T("114 سورة · 30 جزءًا\nنص مُشكّل من مشروع تنزيل")));
+        aside.appendChild(el("div", "mq__side-foot", T("114 سورة  30 جزءًا\nنص مُشكّل من مشروع تنزيل")));
         var pane = el("div", "mq__pane"), head = el("header", "mq__head"), h = el("div", "");
         title = el("h1", "mq__title"); sub = el("div", "mq__subtitle"); h.appendChild(title); h.appendChild(sub); head.appendChild(h);
         var badge = el("div", "mq__edition", T("حفص")); head.appendChild(badge); pane.appendChild(head);
@@ -884,7 +884,7 @@
            screen. Every render of the reader claims the cursor for its own item. */
         try { if (APL.abrarChrome && APL.abrarChrome.setBarCurrent) APL.abrarChrome.setBarCurrent("mushaf"); } catch (eCur) {}
         var page = APL.khatma.state().page, from = data.pages[page - 1], end = data.pages[page], m = meta(from);
-        header(Q("سورة ", "Surah ") + SN(m.name), Q("صفحة ", "Page ") + dg(page) + Q(" من ", " of ") + dg(604) + Q(" · الجزء ", " · Juz ") + dg(m.juz) + Q(" · حفص عن عاصم", " · Hafs"), "");
+        header(Q("سورة ", "Surah ") + SN(m.name), Q("صفحة ", "Page ") + dg(page) + Q(" من ", " of ") + dg(604) + Q("  الجزء ", "  Juz ") + dg(m.juz) + Q("  حفص عن عاصم", "  Hafs"), "");
         if (brandTitle) {
             brandTitle.textContent = Q("سورة ", "Surah ") + SN(m.name);
             /* v8.9.122: the same page line again in the brand bar at 14px - the header carries it now, at 32px. */
@@ -917,7 +917,7 @@
                 heading.appendChild(el("span", "mq__surah-note",
                     (APL.countText ? APL.countText(data.surahs[info.surah - 1][2], "آية", "verses", "آيات")
                                    : dg(data.surahs[info.surah - 1][2]) + Q(" آية", " verses")) +
-                    Q(" · صفحة ", " · Page ") + dg(page) + Q(" من ", " of ") + dg(604)));
+                    Q("  صفحة ", "  Page ") + dg(page) + Q(" من ", " of ") + dg(604)));
                 readBody.appendChild(heading);
                 if (split.opening) readBody.appendChild(el("div", "mq__basmala", split.opening));
                 flow = el("div", "mq__flow"); readBody.appendChild(flow); last = info.surah;
@@ -1023,7 +1023,7 @@
             var card = button("", "entry-" + k, function () { jump(n, "bookmarks", "entry-" + k); }, "mq__index-card");
             card.appendChild(el("span", "mq__index-num", dg(k + 1)));
             var content = el("div", "mq__index-copy");
-            content.appendChild(el("div", "mq__index-name", Q("سورة ", "Surah ") + SN(m.name) + Q(" · آية ", " · verse ") + dg(m.ayah)));
+            content.appendChild(el("div", "mq__index-name", Q("سورة ", "Surah ") + SN(m.name) + Q("  آية ", "  verse ") + dg(m.ayah)));
             content.appendChild(el("div", "mq__index-meta", Q("صفحة ", "Page ") + dg(m.page) + Q(" · الجزء ", " · Juz ") + dg(m.juz)));
             card.appendChild(content); card.appendChild(el("span", "mq__index-arrow", "\u2039")); card._bm = n; grid.appendChild(card);
         })(a[i], i);
@@ -1048,7 +1048,7 @@
             card.appendChild(el("span", "mq__index-num", dg(n + 1)));
             var content = el("div", "mq__index-copy");
             content.appendChild(el("div", "mq__index-name", surahs ? Q("سورة ", "Surah ") + SN(m.name) : Q("الجزء ", "Juz ") + dg(n + 1)));
-            content.appendChild(el("div", "mq__index-meta", surahs ? dg(data.surahs[n][2]) + Q(" آية · صفحة ", " verses · page ") + dg(m.page) : Q("سورة ", "Surah ") + SN(m.name) + Q(" · آية ", " · verse ") + dg(m.ayah) + Q(" · ص ", " · p. ") + dg(m.page)));
+            content.appendChild(el("div", "mq__index-meta", surahs ? dg(data.surahs[n][2]) + Q(" آية  صفحة ", " verses  page ") + dg(m.page) : Q("سورة ", "Surah ") + SN(m.name) + Q("  آية ", "  verse ") + dg(m.ayah) + Q("  ص ", "  p. ") + dg(m.page)));
             card.appendChild(content); card.appendChild(el("span", "mq__index-arrow", "‹")); grid.appendChild(card);
         })(i);
         main.appendChild(grid);
@@ -1101,7 +1101,7 @@
         }
         for (var i = first; i < end; i++) (function (n) {
             var m = meta(n), row = button("", "result-" + n, function () { jump(n, "search", "result-" + n); }, "mq__result");
-            row.appendChild(el("div", "mq__result-ref", Q("سورة ", "Surah ") + SN(m.name) + Q(" · آية ", " · verse ") + dg(m.ayah) + Q(" · الجزء ", " · Juz ") + dg(m.juz) + Q(" · ص ", " · p. ") + dg(m.page)));
+            row.appendChild(el("div", "mq__result-ref", Q("سورة ", "Surah ") + SN(m.name) + Q("  آية ", "  verse ") + dg(m.ayah) + Q(" · الجزء ", " · Juz ") + dg(m.juz) + Q("  ص ", "  p. ") + dg(m.page)));
             row.appendChild(el("div", "mq__result-text", resultText(n))); resultList.appendChild(row);
         })(matches[i]);
         if (total > LIMIT) {

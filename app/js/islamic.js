@@ -629,7 +629,10 @@
             st.name = pick(ev.names);
             st.hijri = hijriText({ d: ev.d, m: ev.m, y: mo.y }, ev.night ? { night: ev.night } : null);
             var g = gregorian(start);
-            st.dateText = g.full + (ev.evening ? " · " + pick(EVENING) : "");
+            /* 2 Jan 2027 (the bar's own rule, found by the separator scan): a symbolic separator right after a
+               number in a date line reads as a zero or a one («٢٠٢٧ · مساءً»). Two spaces, the same fix the bar's
+               timezone note took. */
+            st.dateText = g.full + (ev.evening ? "  " + pick(EVENING) : "");
             return st;
         }
         return null;
