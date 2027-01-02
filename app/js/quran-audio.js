@@ -1599,7 +1599,9 @@
         var sObj = getSurahObj(curSurah);
         var rObj = getReciterObj(curReciter);
 
-        var surahLabel = "سورة " + sObj.name_ar + " (" + sObj.type + " - " + toEastern(sObj.verses) + " آية)";
+        /* 2 Jan 2027 (main, separator rule): a dash right before a number reads as a minus or a stray mark.
+           The type and the verse count are two facts, so they are separated by a comma. */
+        var surahLabel = "سورة " + sObj.name_ar + " (" + sObj.type + "، " + toEastern(sObj.verses) + " آية)";
         btnSurah.querySelector(".qa-pill-txt").textContent = surahLabel;
         btnReciter.querySelector(".qa-pill-txt").textContent = rObj.name_ar;
     }

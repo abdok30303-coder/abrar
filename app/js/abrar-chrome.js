@@ -600,7 +600,13 @@
         if (global.requestIdleCallback) {
             global.requestIdleCallback(preloadTasbih, { timeout: 6000 });
             global.requestIdleCallback(preloadRiyad, { timeout: 8000 });
-            global.requestIdleCallback(preloadAdhkar, { timeout: 7000 });
+            /* 2 Jan 2027 (main's measurement): this fired at 151 ms and pulled 282 KB of js/adhkar-more.js into the
+               middle of the first paint. The preload is worth keeping (it saves 124 ms on the adhkar's first open),
+               so it is DELAYED instead of dropped: nothing starts before the Home Screen has been quiet for 2.5 s. */
+            global.setTimeout(function () {
+                if (global.requestIdleCallback) global.requestIdleCallback(preloadAdhkar, { timeout: 6000 });
+                else preloadAdhkar();
+            }, 2500);
         } else {
             global.setTimeout(preloadTasbih, 2500);
             global.setTimeout(preloadRiyad, 3000);

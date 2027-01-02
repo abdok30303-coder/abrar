@@ -100,10 +100,24 @@
 
     /* v8.7.98: adhkar-more.js (24 extra categories, plus extra items appended to the five lists above) is no longer in
        the eager bundle. It loads right after these lists exist, in the background. */
+    /* 2 Jan 2027 (main's measurement): this ran at module evaluation, so 282 KB of js/adhkar-more.js was fetched at
+       247 ms - in the middle of the first paint. The load is worth keeping (it saves 124 ms on the adhkar's first
+       open) so it is DELAYED, not dropped: nothing starts until the Home Screen has been quiet for 2.5 s, and the
+       adhkar screen itself loads it on demand if a viewer gets there first. */
+    /* a test harness hands this module a bare window without timers: fall back to loading at once there, so the
+       merge tests still see the library (a TV always has setTimeout). */
+    var later = (typeof window.setTimeout === "function")
+        ? function (fn, ms) { window.setTimeout(fn, ms); }
+        : function (fn) { fn(); };
     if (APL.lazyLoad) {
-        APL.lazyLoad("js/adhkar-more.js", function () {
-            if (APL.prayerPage && APL.prayerPage.refresh) APL.prayerPage.refresh();
-        });
+        later(function () {
+            var go = function () {
+                APL.lazyLoad("js/adhkar-more.js", function () {
+                    if (APL.prayerPage && APL.prayerPage.refresh) APL.prayerPage.refresh();
+                });
+            };
+            if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 6000 }); else go();
+        }, 2500);
     } else if (window.console && console.warn) {
         console.warn("[adhkar] APL.lazyLoad missing - adhkar-more.js not loaded, the 24 library categories are unavailable");
     }

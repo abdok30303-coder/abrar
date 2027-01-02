@@ -14917,10 +14917,24 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
 
     /* v8.7.98: adhkar-more.js (24 extra categories, plus extra items appended to the five lists above) is no longer in
        the eager bundle. It loads right after these lists exist, in the background. */
+    /* 2 Jan 2027 (main's measurement): this ran at module evaluation, so 282 KB of js/adhkar-more.js was fetched at
+       247 ms - in the middle of the first paint. The load is worth keeping (it saves 124 ms on the adhkar's first
+       open) so it is DELAYED, not dropped: nothing starts until the Home Screen has been quiet for 2.5 s, and the
+       adhkar screen itself loads it on demand if a viewer gets there first. */
+    /* a test harness hands this module a bare window without timers: fall back to loading at once there, so the
+       merge tests still see the library (a TV always has setTimeout). */
+    var later = (typeof window.setTimeout === "function")
+        ? function (fn, ms) { window.setTimeout(fn, ms); }
+        : function (fn) { fn(); };
     if (APL.lazyLoad) {
-        APL.lazyLoad("js/adhkar-more.js", function () {
-            if (APL.prayerPage && APL.prayerPage.refresh) APL.prayerPage.refresh();
-        });
+        later(function () {
+            var go = function () {
+                APL.lazyLoad("js/adhkar-more.js", function () {
+                    if (APL.prayerPage && APL.prayerPage.refresh) APL.prayerPage.refresh();
+                });
+            };
+            if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 6000 }); else go();
+        }, 2500);
     } else if (window.console && console.warn) {
         console.warn("[adhkar] APL.lazyLoad missing - adhkar-more.js not loaded, the 24 library categories are unavailable");
     }
@@ -18883,6 +18897,17 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
     function openAdhkar(tab) {
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("prayer");
+        /* 2 Jan 2027 (main): js/adhkar-more.js is no longer fetched during the first paint, so a viewer who opens this
+           screen before the delayed preload lands would see five sections and an empty grid. The screen asks for it
+           itself and draws again when it arrives - the same shape openZakat and openMaw use. If the file never
+           arrives the five quick lists stay on screen; nothing is blank. */
+        if (APL.lazyLoad && !(APL.adhkarLib && APL.adhkarLib.length) && !openAdhkar.waiting) {
+            openAdhkar.waiting = true;
+            APL.lazyLoad("js/adhkar-more.js", function (ok) {
+                openAdhkar.waiting = false;
+                if (ok && APL.adhkarLib && APL.adhkarLib.length) { try { if (mode === "adhkar-home") render(); } catch (eR) {} }
+            });
+        }
         var wasOpenA = openFlag;
         ensureOpen();
         readerHostedPage = !wasOpenA;
@@ -19030,8 +19055,8 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
             (APL.adhkarLib || []).forEach(function (c, k) { if (k !== 0 && k !== 10) libN++; });
             bodyEl.innerHTML = "";
             tiles = [];
-            titleEl.textContent = ar0 ? ("الأذكار · " + dg(ADH_TABS.length + libN) + " قسمًا")
-                : (TX("Adhkar") + " · " + dg(ADH_TABS.length + libN) + " " + TX("sections"));
+            titleEl.textContent = ar0 ? ("الأذكار  " + dg(ADH_TABS.length + libN) + " قسمًا")
+                : (TX("Adhkar") + "  " + dg(ADH_TABS.length + libN) + " " + TX("sections"));
             subEl.textContent = ar0 ? "اختار القسم" : TX("Pick a section");
             hintEl.textContent = "";
             var ph = el("p", "aplpage__hint", ar0 ? "جارٍ فتح الأذكار…" : TX("Opening the adhkar…"));
@@ -19060,8 +19085,8 @@ if (typeof module !== "undefined" && module.exports) { module.exports.APL = (typ
            list (35): all 24 sleep texts and all 3 waking texts live there, so the cards would repeat them. */
         var lib = [];
         (APL.adhkarLib || []).forEach(function (c, k) { if (k !== 0 && k !== 10) lib.push(k); });
-        titleEl.textContent = ar ? ("الأذكار · " + dg(ADH_TABS.length + lib.length) + " قسمًا")
-            : (TX("Adhkar") + " · " + dg(ADH_TABS.length + lib.length) + " " + TX("sections"));
+        titleEl.textContent = ar ? ("الأذكار  " + dg(ADH_TABS.length + lib.length) + " قسمًا")
+            : (TX("Adhkar") + "  " + dg(ADH_TABS.length + lib.length) + " " + TX("sections"));
         subEl.textContent = ar ? "اختار القسم" : TX("Pick a section");
         var zone = el("div", "adh-zone");
         /* v1.41: the seven-day strip is gone. It re-read the tasbih counters into a row that looked like a
@@ -21021,7 +21046,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var st = list[0], nm = st.ev.names || [];
             var name = nm.length ? (APL.lang === "ar" ? nm[0] : (APL.lang === "fr" && nm[2] ? nm[2] : nm[1])) : (st.name || "");
             var days = (typeof st.days === "number" && st.days > 0) ? st.days : 0;
-            return el("div", "pp2-occ", name + (days ? " \u00b7 " + dg(days) + " " + L("\u064a\u0648\u0645", "days") : ""));
+            return el("div", "pp2-occ", name + (days ? "  " + dg(days) + " " + L("\u064a\u0648\u0645", "days") : ""));
         } catch (e) { return null; }
     }
 
@@ -32499,7 +32524,13 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
         if (global.requestIdleCallback) {
             global.requestIdleCallback(preloadTasbih, { timeout: 6000 });
             global.requestIdleCallback(preloadRiyad, { timeout: 8000 });
-            global.requestIdleCallback(preloadAdhkar, { timeout: 7000 });
+            /* 2 Jan 2027 (main's measurement): this fired at 151 ms and pulled 282 KB of js/adhkar-more.js into the
+               middle of the first paint. The preload is worth keeping (it saves 124 ms on the adhkar's first open),
+               so it is DELAYED instead of dropped: nothing starts before the Home Screen has been quiet for 2.5 s. */
+            global.setTimeout(function () {
+                if (global.requestIdleCallback) global.requestIdleCallback(preloadAdhkar, { timeout: 6000 });
+                else preloadAdhkar();
+            }, 2500);
         } else {
             global.setTimeout(preloadTasbih, 2500);
             global.setTimeout(preloadRiyad, 3000);

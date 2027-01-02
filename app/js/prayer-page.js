@@ -295,6 +295,17 @@
     function openAdhkar(tab) {
         /* v1.46: one screen open at a time - see APL.closeScreens in js/navigation.js */
         if (APL.closeScreens) APL.closeScreens("prayer");
+        /* 2 Jan 2027 (main): js/adhkar-more.js is no longer fetched during the first paint, so a viewer who opens this
+           screen before the delayed preload lands would see five sections and an empty grid. The screen asks for it
+           itself and draws again when it arrives - the same shape openZakat and openMaw use. If the file never
+           arrives the five quick lists stay on screen; nothing is blank. */
+        if (APL.lazyLoad && !(APL.adhkarLib && APL.adhkarLib.length) && !openAdhkar.waiting) {
+            openAdhkar.waiting = true;
+            APL.lazyLoad("js/adhkar-more.js", function (ok) {
+                openAdhkar.waiting = false;
+                if (ok && APL.adhkarLib && APL.adhkarLib.length) { try { if (mode === "adhkar-home") render(); } catch (eR) {} }
+            });
+        }
         var wasOpenA = openFlag;
         ensureOpen();
         readerHostedPage = !wasOpenA;
@@ -442,8 +453,8 @@
             (APL.adhkarLib || []).forEach(function (c, k) { if (k !== 0 && k !== 10) libN++; });
             bodyEl.innerHTML = "";
             tiles = [];
-            titleEl.textContent = ar0 ? ("الأذكار · " + dg(ADH_TABS.length + libN) + " قسمًا")
-                : (TX("Adhkar") + " · " + dg(ADH_TABS.length + libN) + " " + TX("sections"));
+            titleEl.textContent = ar0 ? ("الأذكار  " + dg(ADH_TABS.length + libN) + " قسمًا")
+                : (TX("Adhkar") + "  " + dg(ADH_TABS.length + libN) + " " + TX("sections"));
             subEl.textContent = ar0 ? "اختار القسم" : TX("Pick a section");
             hintEl.textContent = "";
             var ph = el("p", "aplpage__hint", ar0 ? "جارٍ فتح الأذكار…" : TX("Opening the adhkar…"));
@@ -472,8 +483,8 @@
            list (35): all 24 sleep texts and all 3 waking texts live there, so the cards would repeat them. */
         var lib = [];
         (APL.adhkarLib || []).forEach(function (c, k) { if (k !== 0 && k !== 10) lib.push(k); });
-        titleEl.textContent = ar ? ("الأذكار · " + dg(ADH_TABS.length + lib.length) + " قسمًا")
-            : (TX("Adhkar") + " · " + dg(ADH_TABS.length + lib.length) + " " + TX("sections"));
+        titleEl.textContent = ar ? ("الأذكار  " + dg(ADH_TABS.length + lib.length) + " قسمًا")
+            : (TX("Adhkar") + "  " + dg(ADH_TABS.length + lib.length) + " " + TX("sections"));
         subEl.textContent = ar ? "اختار القسم" : TX("Pick a section");
         var zone = el("div", "adh-zone");
         /* v1.41: the seven-day strip is gone. It re-read the tasbih counters into a row that looked like a
@@ -2433,7 +2444,7 @@ var whenHtml = whenTxt ? '<div class="adhkar__when">' + whenTxt + '</div>' : "";
             var st = list[0], nm = st.ev.names || [];
             var name = nm.length ? (APL.lang === "ar" ? nm[0] : (APL.lang === "fr" && nm[2] ? nm[2] : nm[1])) : (st.name || "");
             var days = (typeof st.days === "number" && st.days > 0) ? st.days : 0;
-            return el("div", "pp2-occ", name + (days ? " \u00b7 " + dg(days) + " " + L("\u064a\u0648\u0645", "days") : ""));
+            return el("div", "pp2-occ", name + (days ? "  " + dg(days) + " " + L("\u064a\u0648\u0645", "days") : ""));
         } catch (e) { return null; }
     }
 
