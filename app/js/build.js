@@ -1,7 +1,7 @@
 /* Build manifest for Abrar v1.0.93 (Tizen 6.0+) */
 window.APL_BUILD = {
-  "commit": "09c8d80",
-  "builtAt": "2027-01-02T04:04:54",
+  "commit": "e75db03",
+  "builtAt": "2027-01-02T04:06:06",
   "version": "1.0.93",
   "custom": true,
   "scripts": [
@@ -106,7 +106,6 @@ window.APL_BUILD = {
     "js/abrar-calc.js",
     "js/abrar-radio.js",
     "js/abrar-sahaba.js",
-    "js/abrar-talawat.js",
     "js/abrar-diag-screen.js",
     "js/abrar-ui-theme.js"
   ],

@@ -686,13 +686,25 @@
         }
         /* 23 Dec 2026 (owner: «أبرار هندرِج ميزة تلاوات مختارة برضه فيه»): the recitations page of
            شبكة تلاوة, opened from here the way the Companions' stories are - the same pill, the same row. */
-        if (APL.abrarTalawat) {
-            var tlwBtn = el("div", "ard__btn ard__btn--talawat", L("تلاوات مختارة", "Selected recitations"));
-            var tlwRun = function () { try { APL.abrarTalawat.open(); } catch (eT) {} };
-            tlwBtn.addEventListener("click", tlwRun);
-            reg(tlwBtn, tlwRun);
-            btns.appendChild(tlwBtn);
-        }
+        /* 2 Jan 2027 (main's order: talawat next): js/abrar-talawat.js is 73,981 bytes and this row is the only
+           way in. The button is always drawn now - it used to be conditional on the module, so making the page lazy
+           would have removed the row itself - and the press loads the page with the same failure surface as every
+           other lazy screen (a message naming the file, OK retries). */
+        var tlwBtn = el("div", "ard__btn ard__btn--talawat", L("تلاوات مختارة", "Selected recitations"));
+        var tlwRun = function () {
+            if (APL.abrarTalawat && APL.abrarTalawat.open) { try { APL.abrarTalawat.open(); } catch (eT) {} return; }
+            if (APL.loadFail) {
+                APL.loadFail.load(["js/abrar-talawat.js"], function () {
+                    if (APL.abrarTalawat && APL.abrarTalawat.open) { try { APL.abrarTalawat.open(); } catch (e2) {} }
+                    else if (APL.loadFail) APL.loadFail.show("js/abrar-talawat.js", tlwRun);
+                });
+                return;
+            }
+            if (APL.lazyLoad) APL.lazyLoad("js/abrar-talawat.js", function (ok) { if (ok && APL.abrarTalawat) APL.abrarTalawat.open(); });
+        };
+        tlwBtn.addEventListener("click", tlwRun);
+        reg(tlwBtn, tlwRun);
+        btns.appendChild(tlwBtn);
         top.appendChild(btns);
         wrap.appendChild(top);
         wrap.appendChild(listCard());
